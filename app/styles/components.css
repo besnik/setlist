@@ -429,13 +429,14 @@
   white-space: pre;
 }
 
-/* Notice bar: fixed at the top of the window, above every screen; text and one button. */
+/* Notice bar: fixed at the top of the window, above every screen (also above the
+   sticky bars of the screens, z-index 1); text and one button. */
 .notice-bar {
   position: fixed;
   top: 0;
   right: 0;
   left: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: var(--space-3);
