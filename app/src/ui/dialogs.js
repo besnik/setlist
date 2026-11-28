@@ -8,16 +8,24 @@
 //   screen's own Escape (ui/events.js onKeys on document), so it only closes the dialog.
 // - A tap outside: a click on the backdrop and on the dialog's own padding both have
 //   the <dialog> as their target, so the click position is compared with its rectangle.
+// - A dialog removed from the page while open fires no close event, so its question
+//   would never settle: a screen calls closeDialogs(root) before it hides or renders
+//   the part of the page that holds the dialog again.
+// - Safari does not focus a button when it is clicked, so the screen passes the
+//   opening button; without it the focused element is used.
 
 /**
  * Opens the dialog as a modal and waits for a choice.
  * @param {HTMLDialogElement} dialog
+ * @param {Element | null} [opener] gets the focus back on close; the focused element by default
  * @returns {Promise<string>} the value of the chosen button; the first button's value
- *   when the dialog was closed with Escape, a tap outside or closeDialogs()
+ *   when the dialog was closed with Escape, a tap outside or closeDialogs(). Button
+ *   values must not be empty (an empty one reads as the safe choice).
  */
-export function openDialog(dialog) {
+export function openDialog(dialog, opener = document.activeElement) {
+  // Browsers ignore showModal() on an open modal: a second question would never settle.
+  if (dialog.open) return Promise.reject(new Error(`openDialog: the dialog '${dialog.id}' is already open.`));
   const safeChoice = dialog.querySelector('[data-dialog-choice]')?.value ?? '';
-  const opener = document.activeElement;
 
   const onClick = (event) => {
     const choice = event.target.closest?.('[data-dialog-choice]');
@@ -37,11 +45,13 @@ export function openDialog(dialog) {
       // Escape closes the native dialog without a value.
       resolve(dialog.returnValue || safeChoice);
     };
+    // Opened first: when that throws (e.g. not in the page), the promise
+    // rejects and no listeners are left behind.
+    dialog.showModal();
+    dialog.returnValue = '';
     dialog.addEventListener('click', onClick);
     dialog.addEventListener('keydown', onKeyDown);
     dialog.addEventListener('close', onClose);
-    dialog.returnValue = '';
-    dialog.showModal();
   });
 }
 

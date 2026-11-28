@@ -2,7 +2,8 @@
 // "Components (M5)", Help button): a small "?" next to a label and the dialog it
 // opens. The screen gives the title and the content, so other screens can reuse it.
 // Pure: the screen opens the dialog on the button's 'open-help' action with
-// ui/dialogs.js; the button names its dialog in aria-controls.
+// ui/dialogs.js; the button names its dialog in aria-controls. Place it next to the
+// label element, never inside it: a tap in the dialog would also reach the label's field.
 
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
