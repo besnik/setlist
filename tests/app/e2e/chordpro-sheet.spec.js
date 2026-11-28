@@ -127,6 +127,7 @@ test('chords, lyrics and the comment have their styles', async ({ page }) => {
 // Rule (Font size): A+ grows lyrics, chords, marks and the comment; the title keeps its size.
 test('the font size changes the whole ChordPro sheet only', async ({ page }) => {
   await page.goto(SONG);
+  await expect(page.locator('.chordpro-comment')).toBeVisible();
   const sizes = () =>
     page.evaluate(() =>
       ['.chordpro-text', '.chordpro-chord', '.chordpro-mark__text', '.chordpro-comment', '.song-header h1'].map((selector) => getComputedStyle(document.querySelector(selector)).fontSize),

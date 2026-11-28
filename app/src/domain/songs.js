@@ -15,6 +15,8 @@
  * @property {Notation} notation
  * @property {string} [source] where the song came from, as plain text (e.g. 'akordy.sk'); never a link
  * @property {string} [importedAt] the date of import, 'YYYY-MM-DD'
+ * @property {string} createdAt when the song was added, an ISO date-time ('2026-11-28T09:30:00.000Z')
+ * @property {string} updatedAt when the song was last edited (the same as createdAt until then)
  */
 
 /**
@@ -25,14 +27,15 @@
 
 /**
  * `international`: B is B, Bb is B flat. `german` (Central European): H is B, B is B flat.
- * @typedef {'international' | 'german'} Notation
+ * `unknown`: nobody knows; chords are shown as written (ADR 0008, amended in M5).
+ * @typedef {'international' | 'german' | 'unknown'} Notation
  */
 
 /** @type {readonly SongFormat[]} */
 export const SONG_FORMATS = Object.freeze(['plain', 'chordpro']);
 
 /** @type {readonly Notation[]} */
-export const NOTATIONS = Object.freeze(['international', 'german']);
+export const NOTATIONS = Object.freeze(['international', 'german', 'unknown']);
 
 /**
  * The song's format; a missing or unknown one counts as `plain`, which shows every
@@ -45,12 +48,13 @@ export function songFormat(format) {
 }
 
 /**
- * The song's notation; a missing or unknown one counts as `international`.
+ * The song's notation; a missing or unrecognized one counts as `unknown`: the app
+ * admits it does not know rather than guess.
  * @param {unknown} notation
  * @returns {Notation}
  */
 export function songNotation(notation) {
-  return NOTATIONS.includes(/** @type {Notation} */ (notation)) ? /** @type {Notation} */ (notation) : 'international';
+  return NOTATIONS.includes(/** @type {Notation} */ (notation)) ? /** @type {Notation} */ (notation) : 'unknown';
 }
 
 /**

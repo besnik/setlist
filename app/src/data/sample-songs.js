@@ -1,9 +1,11 @@
 // The sample songs (product spec songs.md, "Sample songs"): public-domain songs with
-// chords, shown on the first start. Until Manage songs (M5) they are the only songs.
-// Each has the song header of "Song format (M4)"; a `source` only when the song
-// was checked against a website.
+// chords. data/database.js writes them as ordinary songs on the very first start only
+// (ADR 0009), with that start as their added and edited time; the song repository
+// shows them from memory when the browser does not allow storage. Each has the song
+// header of "Song format (M4)"; a `source` only when the song was checked against a
+// website.
 
-/** @type {import('../domain/songs.js').Song[]} */
+/** @type {Omit<import('../domain/songs.js').Song, 'createdAt' | 'updatedAt'>[]} */
 export const SAMPLE_SONGS = [
   {
     id: 'sample-amazing-grace',

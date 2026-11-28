@@ -1,12 +1,14 @@
 // The Songs screen (product spec songs.md, "Song list" and "Search"): loads the
 // songs, shows the list and filters it as the user types. It keeps its state in
 // memory while the app is open — the search text, the scroll position (restored
-// when the screen shows again) and the app version shown below the list.
+// when the screen shows again) and the app version shown below the list. Damaged
+// stored songs the repository left out are logged as a count, without their content.
 
 import { listSongs } from '../../data/song-repository.js';
 import { searchSongs, sortSongs } from '../../domain/songs.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';
+import { log } from '../log.js';
 import { songList, songsView, versionLine } from '../views/songs-view.js';
 
 /** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void }} */
@@ -16,7 +18,11 @@ export function createSongsScreen() {
   let version = null;
 
   return {
-    load: async () => sortSongs(await listSongs()),
+    async load() {
+      const { songs, skipped } = await listSongs();
+      if (skipped > 0) log.warn(`Damaged songs in storage left out: ${skipped}`);
+      return sortSongs(songs);
+    },
 
     show(root, songs) {
       render(root, songsView({ songs, shown: searchSongs(songs, query), query, version }));

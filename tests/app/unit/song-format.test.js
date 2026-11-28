@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NOTATIONS, SONG_FORMATS, songFormat, songNotation, splitLines } from '../../../app/src/domain/songs.js';
-import { listSongs } from '../../../app/src/data/song-repository.js';
+import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
 import { songView } from '../../../app/src/ui/views/song-view.js';
 
 // Rule: a missing or unknown format is shown as `plain`.
@@ -14,11 +14,12 @@ test('a missing or unknown format counts as plain', () => {
   for (const unknown of [undefined, null, '', 'ChordPro', 'tabs', 1]) assert.equal(songFormat(unknown), 'plain', String(unknown));
 });
 
-// Rule: a missing or unknown notation counts as `international`.
-test('a missing or unknown notation counts as international', () => {
+// Rule: a missing or unknown notation counts as `unknown` (changed in M5).
+test('a missing or unknown notation counts as unknown', () => {
   assert.equal(songNotation('international'), 'international');
   assert.equal(songNotation('german'), 'german');
-  for (const unknown of [undefined, null, '', 'German', 'czech', 0]) assert.equal(songNotation(unknown), 'international', String(unknown));
+  assert.equal(songNotation('unknown'), 'unknown');
+  for (const unknown of [undefined, null, '', 'German', 'czech', 0]) assert.equal(songNotation(unknown), 'unknown', String(unknown));
 });
 
 // Rule: `\r\n` and `\r` count as one line break, like `\n`; empty lines keep their place.
@@ -35,14 +36,14 @@ test('the plain sheet reads Windows line ends', () => {
 });
 
 // Rule (Sample songs): the four English songs are `plain`, `international`, with no source.
-test('the sample songs carry a valid song header', async () => {
-  for (const song of await listSongs()) {
+test('the sample songs carry a valid song header', () => {
+  for (const song of SAMPLE_SONGS) {
     assert.ok(SONG_FORMATS.includes(song.format), `${song.title} has a known format`);
     assert.ok(NOTATIONS.includes(song.notation), `${song.title} has a known notation`);
     if (song.importedAt !== undefined) assert.match(song.importedAt, /^\d{4}-\d{2}-\d{2}$/);
   }
   const englishIds = ['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-greensleeves', 'sample-when-the-saints'];
-  const english = (await listSongs()).filter((song) => englishIds.includes(song.id));
+  const english = SAMPLE_SONGS.filter((song) => englishIds.includes(song.id));
   assert.equal(english.length, 4);
   for (const song of english) assert.deepEqual([song.format, song.notation, song.source], ['plain', 'international', undefined], song.title);
 });
