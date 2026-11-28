@@ -1,7 +1,7 @@
 # M5 — Manage songs
 
 - **Description:** Implementation of the manage songs tasks T-039–T-047 (rows for tasks whose PRs used leads).
-- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), T-046 (this PR)
+- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), [#71](https://github.com/besnik/setlist/pull/71) (T-046)
 - **Date:** 2026-11-28
 
 ## Lead runs
