@@ -13,7 +13,20 @@
 // so `from` is still right after Back, Forward and a reload, and a screen can tell
 // whether going back leads to the Songs screen. An entry without that state is new
 // (a link, a typed address): it gets the next index and the screen shown last.
+//
+// Leave guard (product spec songs.md, "Unsaved changes"): the shown screen may give a
+// guard, `{ unsaved, ask }`. When the address changes (Back, Forward, the Android back
+// gesture, a typed address or a link) while the guard says unsaved, the router puts
+// the screen's entry back first (`history.go(-move)`, the hashchange that causes is
+// ignored), so the address stays the screen's while it asks; Discard repeats the move
+// with the guard off, Keep editing stays. An open dialog is closed first (Safari does
+// not close it on Back by itself); Back while the guard's own question is open counts
+// as Keep editing. The screen leaves by its own buttons through `navigation.leave`,
+// which asks the same way; back(), home() and replace() leave without asking (e.g.
+// after a save). Reloading or closing the tab with unsaved changes gets the browser's
+// own question (beforeunload).
 
+import { closeDialogs } from './dialogs.js';
 import { routeOf } from './routes.js';
 
 /** @typedef {import('./routes.js').Route} Route */
@@ -26,6 +39,18 @@ import { routeOf } from './routes.js';
  * @property {() => void} home replaces the address with the Songs screen's (no new history entry)
  * @property {(hash: string) => void} replace replaces the address with this hash (no new history
  *   entry); the entry keeps its `from`, e.g. a saved new song's Song view is "from" where the form was
+ * @property {(guard: LeaveGuard) => void} guard asks before the screen is left while it has unsaved
+ *   changes; back(), home() and replace() turn it off (the screen chose to leave)
+ * @property {(go: () => void) => Promise<void>} leave the screen's own way out (Cancel, Escape): asks
+ *   the guard first when there are unsaved changes, then runs `go` (e.g. back) unless the answer was to stay
+ */
+
+/**
+ * What the router asks a screen before it is left.
+ * @typedef {object} LeaveGuard
+ * @property {() => boolean} unsaved whether leaving now would lose changes
+ * @property {() => Promise<boolean>} ask shows the screen's question; true to leave (Discard).
+ *   Resolves false when its dialog is closed from outside (closeDialogs).
  */
 
 /** @typedef {{ index: number, from: Route['screen'] | null }} EntryState */
@@ -48,17 +73,47 @@ export function startRouter(root, screens) {
   let shown = null;
   let index = 0; // the index of the entry shown last
   let latest = 0; // counts address changes, to drop data that arrives late
+  /** @type {LeaveGuard | null} */
+  let guard = null; // the shown screen's; null while it has none or is being left
+  let asking = false; // the guard's question is open
+  /** @type {(() => void) | null} */
+  let restored = null; // resolves the wait for the hashchange of putting the entry back
 
   // Screens set their own scroll position; the browser's restore on Back would fight it.
   history.scrollRestoration = 'manual';
 
-  const back = () => history.back(); // the hashchange then shows the previous screen
+  const back = () => {
+    guard = null;
+    history.back(); // the hashchange then shows the previous screen
+  };
   const replace = (hash) => {
+    guard = null;
     // The current entry's state (index and from) stays with the new address.
     history.replaceState(history.state, '', hash || location.pathname + location.search);
     showAddress(); // replaceState fires no hashchange
   };
   const home = () => replace('');
+  const setGuard = (screenGuard) => {
+    guard = screenGuard;
+  };
+
+  // Whether the guard lets the screen go: asks when there are unsaved changes. A
+  // second question while one is open is an answer to stay.
+  async function mayLeave() {
+    if (guard === null || !guard.unsaved()) return true;
+    if (asking) return false;
+    closeDialogs(root); // e.g. an open help; the question takes its place
+    asking = true;
+    try {
+      return await guard.ask();
+    } finally {
+      asking = false;
+    }
+  }
+
+  const leave = async (go) => {
+    if (await mayLeave()) go();
+  };
 
   // The state of the current entry; a new entry gets it now (replaceState with the
   // same address fires no hashchange).
@@ -81,11 +136,57 @@ export function startRouter(root, screens) {
     if (request !== latest) return;
     if (data === null) return home(); // the Songs screen always has data, so this ends
     hide();
+    guard = null;
     root.dataset.screen = route.screen; // e.g. the stage screen drops the column's top padding
-    hide = screen.show(root, data, { from: state.from, back, home, replace });
+    hide = screen.show(root, data, { from: state.from, back, home, replace, guard: setGuard, leave });
     shown = route.screen;
   }
 
-  window.addEventListener('hashchange', showAddress);
+  async function onHashChange() {
+    if (restored) {
+      // The entry put back below: the screen is still shown, nothing to do.
+      restored();
+      restored = null;
+      return;
+    }
+    const move = moveTo(history.state, index);
+    if (guard === null || move === 0 || !guard.unsaved()) {
+      showAddress();
+      return;
+    }
+    // Back to the screen's entry before anything else, so the address stays its own.
+    await new Promise((resolve) => {
+      restored = resolve;
+      history.go(-move);
+    });
+    if (asking) {
+      closeDialogs(root); // Back while the question is open: Keep editing
+      return;
+    }
+    if (!(await mayLeave())) return;
+    guard = null;
+    history.go(move); // the hashchange then shows where the user was going
+  }
+
+  window.addEventListener('hashchange', onHashChange);
+  window.addEventListener('beforeunload', (event) => {
+    if (!guard?.unsaved()) return;
+    event.preventDefault(); // the browser asks "Leave site?"
+    event.returnValue = ''; // the same for browsers that only read this
+  });
   return showAddress();
+}
+
+/**
+ * How many entries the history moved from the shown entry to the new one: from the
+ * new entry's index, or one step forward for an entry without state (a typed address
+ * or a link). 0 when it cannot be told (an entry with the same index), so the router
+ * does not try to put it back (history.go(0) would reload the page).
+ * @param {unknown} state history.state of the new entry
+ * @param {number} index the index of the shown entry
+ * @returns {number}
+ */
+export function moveTo(state, index) {
+  const target = /** @type {Partial<EntryState> | null} */ (state)?.index;
+  return Number.isInteger(target) ? target - index : 1;
 }

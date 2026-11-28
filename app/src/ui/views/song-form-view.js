@@ -27,6 +27,9 @@ import { helpButton } from '../components/help-button.js';
 /** The id of the delete question's dialog, so the screen can open it. */
 export const DELETE_DIALOG_ID = 'delete-song-dialog';
 
+/** The id of the Discard question's dialog (unsaved changes), so the screen can open it. */
+export const DISCARD_DIALOG_ID = 'discard-changes-dialog';
+
 const FAILURES = Object.freeze({
   save: 'Could not save the song.',
   delete: 'Could not delete the song.',
@@ -92,6 +95,14 @@ export function songFormView({ heading, song, fields, errors, failure }) {
       ${song && html`<p class="song-form__id-line">${idLine(song)}</p>`}
       ${song && deleteSong(song)}
     </div>
+    ${dialog({
+      id: DISCARD_DIALOG_ID,
+      title: 'Discard changes?',
+      buttons: [
+        { label: 'Keep editing', value: 'keep' },
+        { label: 'Discard', value: 'discard', variant: 'danger' },
+      ],
+    })}
   `;
 }
 

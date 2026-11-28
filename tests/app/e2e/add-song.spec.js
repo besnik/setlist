@@ -89,6 +89,7 @@ test('Cancel saves nothing and goes back', async ({ page }) => {
   await openForm(page);
   await field(page, 'Title').fill('Not saved');
   await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Discard' }).click(); // unsaved-changes.spec.js
   await expect(songsHeading(page)).toBeVisible();
   await expect(page.getByText('7 songs')).toBeVisible();
 

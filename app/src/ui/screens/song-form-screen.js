@@ -12,15 +12,18 @@
 // history entries (its Song view) show the Songs screen too, as the song is unknown.
 // A failed save or delete keeps everything typed on screen and shows the failure
 // message. The "?" buttons open their help dialogs.
+// Unsaved changes: the form has them while a field differs from what it showed when
+// it opened. Leaving then asks first ("Discard changes?"): Cancel and Escape here,
+// Back, a typed address and the like through the router's leave guard (ui/router.js).
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { addSong, deleteSong, getSong, updateSong } from '../../data/song-repository.js';
 import { cleanLine, songFieldErrors } from '../../domain/song-fields.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
-import { delegate } from '../events.js';
+import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { songHash } from '../routes.js';
-import { DELETE_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
+import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
 
 /** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
 
@@ -58,8 +61,17 @@ export function createSongFormScreen() {
 
       // Opened by its address (no screen of the app before it), there may be nothing
       // to go back to, so Cancel shows the Songs screen (or the song) in its place.
-      const cancel = navigation.from !== null ? navigation.back
+      const close = navigation.from !== null ? navigation.back
         : song ? () => navigation.replace(songHash(song.id)) : navigation.home;
+      // Cancel and Escape: ask first when there are unsaved changes.
+      const cancel = () => navigation.leave(close);
+
+      navigation.guard({
+        // A field differs from what the form opened with (as typed, before cleaning).
+        unsaved: () => !sameFields(readFields(root), opened),
+        // Keep editing (also Escape, a tap outside, Back) is the safe choice.
+        ask: async () => (await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DISCARD_DIALOG_ID)))) === 'discard',
+      });
 
       // Shows the saved song. From this song's Song view (the only way to the edit form
       // but a typed address), going back keeps the history as it was before Edit.
@@ -123,6 +135,13 @@ export function createSongFormScreen() {
 
       draw();
       window.scrollTo(0, 0);
+      const stopKeys = onKeys(document, {
+        // Without preventDefault, the browser closes the question this press opens.
+        Escape: (event) => {
+          event.preventDefault();
+          cancel();
+        },
+      });
       const stop = delegate(root, 'click', {
         cancel,
         save,
@@ -133,6 +152,7 @@ export function createSongFormScreen() {
         shown = false;
         closeDialogs(root);
         stop();
+        stopKeys();
       };
     },
   };
