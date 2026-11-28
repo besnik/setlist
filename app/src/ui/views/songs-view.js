@@ -1,6 +1,6 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-// (M5)", Add): page header with the song count and the Add button, the search field,
-// then the list or the empty state.
+// (M5)", Add and Delete): page header with the song count and the Add button, the search field,
+// then the list or an empty state.
 // The list sits in its own element, so typing re-renders only the list and the
 // search field keeps its focus and cursor. The app version is filled in below the
 // list once the service worker has answered. Each row is a link to the song's
@@ -28,7 +28,7 @@ export function songsView({ songs, shown, query, version }) {
     </header>
     <input class="search-field" type="search" placeholder="Search title, artist, key"
       aria-label="Search songs" autocomplete="off" value="${query}" data-action="search">
-    <div id="song-list">${songList(shown)}</div>
+    <div id="song-list">${songList(songs, shown)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
   `;
 }
@@ -46,10 +46,13 @@ export function versionLine(version) {
 }
 
 /**
- * The list of songs, or the empty state when no song matches.
- * @param {import('../../domain/songs.js').Song[]} shown
+ * The list of songs, or the empty state: "No songs yet" for an empty songbook (also
+ * while a search text is typed), "No songs found." when no song matches the search.
+ * @param {import('../../domain/songs.js').Song[]} songs all songs
+ * @param {import('../../domain/songs.js').Song[]} shown the songs that match the search
  */
-export function songList(shown) {
+export function songList(songs, shown) {
+  if (songs.length === 0) return html`<p class="empty-state">No songs yet. Tap + to add one.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
   return html`<ul class="song-list">${shown.map(songRow)}</ul>`;
 }

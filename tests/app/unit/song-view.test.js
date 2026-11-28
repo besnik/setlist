@@ -30,7 +30,7 @@ test('the Edit button links to the edit form', () => {
 
 // Rule (Open and close): every row links to the song's own address, with the id encoded.
 test('a song row links to its Song view', () => {
-  assert.match(String(songList([song])), /<a class="song-row" href="#\/song\/my%20song%2F1">/);
+  assert.match(String(songList([song], [song])), /<a class="song-row" href="#\/song\/my%20song%2F1">/);
 });
 
 // Rule (Chord lines): only chord lines are marked; empty lines keep their place.

@@ -3,13 +3,15 @@
 // and Save, the failure message after a failed save, then the fields in the order of
 // the spec, each with its message when Save found a problem. Format and notation are
 // radio choices with a help button next to their label. The edit form ends with the
-// id line (short id and dates; Edit). A pure view: state in, HTML
-// out; the screen (ui/screens/song-form-screen.js) reads the fields and saves.
+// id line (short id and dates; Edit) and the Delete song button with its question
+// (Delete). A pure view: state in, HTML out; the screen
+// (ui/screens/song-form-screen.js) reads the fields, saves and deletes.
 //
 // Typing and pasting are never cut off (no maxlength): a too long field is reported
 // on Save, so no text is lost silently.
 
 import { html } from '../html.js';
+import { dialog } from '../components/dialog.js';
 import { helpButton } from '../components/help-button.js';
 
 /**
@@ -18,8 +20,17 @@ import { helpButton } from '../components/help-button.js';
  * @property {import('../../domain/songs.js').Song | null} song the stored song being edited; null in the add form
  * @property {import('../../domain/song-fields.js').SongFields} fields the values shown, as typed
  * @property {import('../../domain/song-fields.js').FieldError[]} errors the problems the last Save found
- * @property {boolean} failed whether the last Save could not write the song
+ * @property {'save' | 'delete' | null} failure what the storage could not do last (Save
+ *   or Delete); null when nothing failed
  */
+
+/** The id of the delete question's dialog, so the screen can open it. */
+export const DELETE_DIALOG_ID = 'delete-song-dialog';
+
+const FAILURES = Object.freeze({
+  save: 'Could not save the song.',
+  delete: 'Could not delete the song.',
+});
 
 /** The ids of the fields' elements, so the screen can read them and focus one. */
 export const FIELD_IDS = Object.freeze({
@@ -61,7 +72,7 @@ const NOTATION_HELP = html`
 `;
 
 /** @param {SongFormState} state */
-export function songFormView({ heading, song, fields, errors, failed }) {
+export function songFormView({ heading, song, fields, errors, failure }) {
   const messageOf = (field) => errors.find((error) => error.field === field)?.message;
   return html`
     <div class="form-bar">
@@ -69,7 +80,7 @@ export function songFormView({ heading, song, fields, errors, failed }) {
       <h1 class="form-bar__heading">${heading}</h1>
       <button class="pill-button pill-button--accent" type="button" data-action="save">Save</button>
     </div>
-    ${failed && html`<p class="failure-message song-form__failure" role="alert">Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.</p>`}
+    ${failure && html`<p class="failure-message song-form__failure" role="alert">${FAILURES[failure]} The device's storage is full or not available. Your text is still here — copy it somewhere safe.</p>`}
     <div class="song-form">
       ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title') })}
       ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist') })}
@@ -79,7 +90,30 @@ export function songFormView({ heading, song, fields, errors, failed }) {
       ${textField({ value: fields.text, message: messageOf('text') })}
       ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
       ${song && html`<p class="song-form__id-line">${idLine(song)}</p>`}
+      ${song && deleteSong(song)}
     </div>
+  `;
+}
+
+/**
+ * The Delete song button at the very end of the edit form, far from Save, and its
+ * question. The title is the stored song's (not what is typed), as it is that song
+ * that goes; it wraps, never shortened. Cancel is the safe choice.
+ * @param {import('../../domain/songs.js').Song} song
+ */
+function deleteSong(song) {
+  return html`
+    <button class="pill-button pill-button--danger-outline song-form__delete" type="button"
+      data-action="delete" aria-haspopup="dialog" aria-controls="${DELETE_DIALOG_ID}">Delete song</button>
+    ${dialog({
+      id: DELETE_DIALOG_ID,
+      title: `Delete “${song.title}”?`,
+      content: html`<p>This cannot be undone.</p>`,
+      buttons: [
+        { label: 'Cancel', value: 'cancel' },
+        { label: 'Delete', value: 'delete', variant: 'danger' },
+      ],
+    })}
   `;
 }
 

@@ -31,7 +31,7 @@ export function createSongsScreen() {
       const stop = delegate(root, 'input', {
         search: (event, input) => {
           query = input.value;
-          render(root.querySelector('#song-list'), songList(searchSongs(songs, query)));
+          render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query)));
         },
       });
       return () => {

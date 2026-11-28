@@ -7,17 +7,20 @@
 // - an edited song: back to its Song view when the form was opened from it, so the
 //   form is not left in the history; else its Song view takes the form's place. Saved
 //   only when a field changed after cleaning, so the edited time stays otherwise.
-// Cancel goes back without saving. A failed save keeps everything typed on screen
-// and shows the failure message. The "?" buttons open their help dialogs.
+// Cancel goes back without saving. Delete song (edit form) asks first; Delete then
+// removes the song and shows the Songs screen in the form's place: the song's other
+// history entries (its Song view) show the Songs screen too, as the song is unknown.
+// A failed save or delete keeps everything typed on screen and shows the failure
+// message. The "?" buttons open their help dialogs.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { addSong, getSong, updateSong } from '../../data/song-repository.js';
+import { addSong, deleteSong, getSong, updateSong } from '../../data/song-repository.js';
 import { cleanLine, songFieldErrors } from '../../domain/song-fields.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';
 import { songHash } from '../routes.js';
-import { FIELD_IDS, songFormView } from '../views/song-form-view.js';
+import { DELETE_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
 
 /** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
 
@@ -44,8 +47,8 @@ export function createSongFormScreen() {
     show(root, { song }, navigation) {
       const opened = song ? fieldsOf(song) : NEW_SONG;
       /** @type {import('../views/song-form-view.js').SongFormState} */
-      let state = { heading: song ? 'Edit song' : 'New song', song, fields: opened, errors: [], failed: false };
-      let saving = false; // a second tap on Save while saving does not add the song twice
+      let state = { heading: song ? 'Edit song' : 'New song', song, fields: opened, errors: [], failure: null };
+      let saving = false; // a second tap on Save (or Delete) while busy does not write twice
       let shown = true;
 
       const draw = () => {
@@ -68,7 +71,7 @@ export function createSongFormScreen() {
         const fields = cleanFields(typed);
         const errors = songFieldErrors(fields);
         // The form keeps showing what was typed; the failure message goes until this Save fails.
-        state = { ...state, fields: typed, errors, failed: false };
+        state = { ...state, fields: typed, errors, failure: null };
         if (errors.length > 0) {
           draw();
           focusField(root, errors[0].field);
@@ -84,15 +87,38 @@ export function createSongFormScreen() {
           if (shown) showSaved(id);
         } catch (error) {
           if (!STORAGE_FAILURES.has(error?.name)) throw error;
-          if (!shown) return; // left meanwhile: nothing on screen to keep
-          state = { ...state, failed: true };
-          draw();
-          window.scrollTo(0, 0); // the message sits at the top of the form
-          // The pressed Save button was drawn again: give the focus back to the new one.
-          /** @type {HTMLElement} */ (root.querySelector('[data-action="save"]')).focus({ preventScroll: true });
+          if (shown) showFailure('save');
         } finally {
           saving = false;
         }
+      }
+
+      // Asks first; Delete removes the song. The Songs screen takes the form's place,
+      // and Back then reaches the song's Song view, which shows the Songs screen too.
+      async function remove(_event, button) {
+        if (saving) return;
+        const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DELETE_DIALOG_ID)), button);
+        if (choice !== 'delete' || !shown) return;
+        saving = true;
+        try {
+          await deleteSong(song.id);
+          if (shown) navigation.home();
+        } catch (error) {
+          if (!STORAGE_FAILURES.has(error?.name)) throw error;
+          if (shown) showFailure('delete');
+        } finally {
+          saving = false;
+        }
+      }
+
+      // Draws the form again with what is typed and the failure message at its top,
+      // and gives the focus back to the redrawn button that was pressed (Save or Delete song).
+      /** @param {'save' | 'delete'} failure */
+      function showFailure(failure) {
+        state = { ...state, fields: readFields(root), failure };
+        draw();
+        window.scrollTo(0, 0);
+        /** @type {HTMLElement} */ (root.querySelector(`[data-action="${failure}"]`)).focus({ preventScroll: true });
       }
 
       draw();
@@ -100,6 +126,7 @@ export function createSongFormScreen() {
       const stop = delegate(root, 'click', {
         cancel,
         save,
+        delete: remove,
         'open-help': (_event, button) => openDialog(document.getElementById(button.getAttribute('aria-controls')), button),
       });
       return () => {

@@ -76,10 +76,18 @@ test('without storage the repository returns the seven sample songs', async () =
 // Rule (Song list): the artist reads "Unknown artist" when empty; without a key the row has no chip.
 // Song data is escaped (ADR 0004).
 test('a row without artist or key shows "Unknown artist" and no chip; song data is escaped', () => {
-  const markup = String(songList([song('<b>Tom & Jerry</b>')]));
+  const songs = [song('<b>Tom & Jerry</b>')];
+  const markup = String(songList(songs, songs));
   assert.match(markup, /Unknown artist/);
   assert.doesNotMatch(markup, /key-chip/);
   assert.match(markup, /&lt;b&gt;Tom &amp; Jerry&lt;\/b&gt;/);
+});
+
+// Rules (Search; Manage songs, Delete): no match shows "No songs found."; an empty
+// songbook shows "No songs yet" instead, also while a search text is typed.
+test('the empty states: no match, and no songs at all', () => {
+  assert.match(String(songList([song('A')], [])), /<p class="empty-state">No songs found\.<\/p>/);
+  assert.match(String(songList([], [])), /<p class="empty-state">No songs yet\. Tap \+ to add one\.<\/p>/);
 });
 
 // Routing (Song view, M3): getSong returns a copy of one song, or null for an unknown id
