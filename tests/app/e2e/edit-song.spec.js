@@ -119,6 +119,7 @@ test('Cancel saves nothing and shows the song', async ({ page }) => {
   await openForm(page);
   await field(page, 'Title').fill('Not saved');
   await page.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Discard' }).click(); // unsaved-changes.spec.js
   await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
   expect(await hash(page)).toBe(`#/song/${GRACE}`);
 
