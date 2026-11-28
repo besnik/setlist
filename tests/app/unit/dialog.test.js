@@ -1,0 +1,59 @@
+// Dialog and help button (design guidelines, "Components (M5)"; product spec
+// songs.md, "Help next to a field"): the pure markup — title, content and buttons,
+// the safe choice first with the focus, and every given text escaped.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { html } from '../../../app/src/ui/html.js';
+import { dialog } from '../../../app/src/ui/components/dialog.js';
+import { helpButton } from '../../../app/src/ui/components/help-button.js';
+
+const ATTACK = '"><img src=x onerror=alert(1)>';
+
+test('a dialog names its title and lists its buttons, the safe choice first with the focus', () => {
+  const markup = String(dialog({
+    id: 'delete-question',
+    title: 'Delete “Amazing Grace”?',
+    content: html`<p>This cannot be undone.</p>`,
+    buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Delete', value: 'delete', variant: 'danger' }],
+  }));
+  assert.match(markup, /^<dialog class="dialog" id="delete-question" aria-labelledby="delete-question-title">/);
+  assert.match(markup, /<h2 class="dialog__title" id="delete-question-title">Delete “Amazing Grace”\?<\/h2>/);
+  assert.match(markup, /<div class="dialog__content"><p>This cannot be undone.<\/p><\/div>/);
+  const buttons = markup.match(/<button[^>]*>[^<]*<\/button>/g);
+  assert.deepEqual(buttons, [
+    '<button class="pill-button pill-button--plain" type="button" value="cancel" data-dialog-choice autofocus>Cancel</button>',
+    '<button class="pill-button pill-button--danger" type="button" value="delete" data-dialog-choice >Delete</button>',
+  ]);
+});
+
+test('a dialog without content has no content box', () => {
+  const markup = String(dialog({ id: 'discard', title: 'Discard changes?', buttons: [{ label: 'Keep editing', value: 'keep' }] }));
+  assert.doesNotMatch(markup, /dialog__content/);
+});
+
+// Rule (Security): a song title in the delete question is user input and shows as text.
+test('a dialog escapes its title, button labels and values', () => {
+  const markup = String(dialog({ id: 'q', title: `Delete “${ATTACK}”?`, buttons: [{ label: ATTACK, value: ATTACK }] }));
+  assert.doesNotMatch(markup, /<img/);
+  assert.match(markup, /Delete “&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;”\?/);
+  assert.match(markup, /value="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/);
+});
+
+test('a help button names its dialog and opens it with one Close button', () => {
+  const markup = String(helpButton({ id: 'format-help', title: 'Format', content: html`<p>Chords over lyrics</p><pre class="help-example">G  C\nla la</pre>` }));
+  assert.match(markup, /<button class="help-button" type="button" aria-label="Help: Format" title="Help: Format" aria-haspopup="dialog" aria-controls="format-help" data-action="open-help">/);
+  assert.match(markup, /<span class="help-button__circle" aria-hidden="true">\?<\/span>/);
+  assert.match(markup, /<dialog class="dialog" id="format-help" aria-labelledby="format-help-title">/);
+  assert.match(markup, /<h2 class="dialog__title" id="format-help-title">Format<\/h2>/);
+  assert.match(markup, /<pre class="help-example">G  C\nla la<\/pre>/);
+  assert.deepEqual(markup.match(/<button[^>]*data-dialog-choice[^>]*>[^<]*<\/button>/g), [
+    '<button class="pill-button pill-button--plain" type="button" value="close" data-dialog-choice autofocus>Close</button>',
+  ]);
+});
+
+test('a help button escapes its title and id', () => {
+  const markup = String(helpButton({ id: ATTACK, title: ATTACK, content: html`<p>x</p>` }));
+  assert.doesNotMatch(markup, /<img/);
+  assert.match(markup, /aria-label="Help: &quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/);
+});

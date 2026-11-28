@@ -62,6 +62,7 @@ Decision: [ADR 0006](docs/decisions/0006-screens-views-and-components.md).
 ```
 app/src/ui/
   html.js, events.js  safe rendering; delegated events and keys
+  dialogs.js          opens a dialog (components/dialog.js) as a modal and resolves with the chosen button
   log.js              the app's log (see "Errors and logging")
   wake-lock.js        keeps the screen on (Screen Wake Lock), started and stopped by a screen;
                       needs a secure context, so on a phone it works on the deployed site,
@@ -71,13 +72,15 @@ app/src/ui/
   router.js           follows the address and shows one screen at a time
   screens/            one module per screen: state, actions, side effects
   views/              pure: state → HTML, one per screen
-  components/         pure: small templates shared by views (key chip, stage button, the plain and ChordPro song sheets)
+  components/         pure: small templates shared by views (key chip, stage button, the plain and ChordPro song sheets,
+                      dialog, help button)
 ```
 
 - **Routing** uses the URL hash: `#/song/<id>` (id encoded) is the Song view, anything else the Songs screen. Links, Back, reload and the Android back gesture need no extra code.
 - **A screen** is made by a factory (`createSongsScreen()`) and is `{ load?(route), show(root, data, navigation) }`. `load` returns the data or `null` for something that does not exist (the router then replaces the address with the Songs screen's). `show` renders a view, registers the screen's actions (`delegate`, `onKeys`) and side effects, and returns `hide()`, which undoes them. A screen keeps its own state in memory (e.g. the search text and scroll position of the Songs screen); the router sets `history.scrollRestoration = 'manual'`, so screens set their scroll position themselves.
 - **The router** calls `load`, then `hide()` of the old screen and `show` of the new one, and sets `data-screen` on the root (styles per screen). Data that arrives after a newer address is dropped. `navigation` tells the screen where it came from and lets it go `back()` or `home()`.
 - **Views and components are pure** (state in, HTML out): they import only `ui/html.js`, `ui/routes.js`, other views and components, and `domain/`, and use no browser globals — `npm run check` enforces it. They can be unit-tested in Node (risky ones are, e.g. the Song view; the others are covered by e2e).
+- **Dialogs** are native `<dialog>` elements in the screen's markup: `components/dialog.js` builds the title, content and buttons (the safe choice first; it gets the focus), `components/help-button.js` a "?" button with its dialog (the button names it in `aria-controls`, its action is `open-help`). The screen opens one with `openDialog(dialog)` from `ui/dialogs.js`, which resolves with the chosen button's value; Escape and a tap outside the dialog's rectangle (the backdrop and the dialog's padding share the same click target) resolve with the safe choice, and the focus returns to the element that had it. While a dialog is open, Escape does not reach the screen's `onKeys`. `closeDialogs(root)` closes open dialogs with their safe choice (e.g. before a screen is hidden).
 - **Styles** follow the same split: `styles/components.css` for shared components, one file per screen (`songs-screen.css`, `song-screen.css`).
 - `main.js` only wires: it creates the screens, starts the router and the service worker — `npm run check` enforces it (no state, own functions, listeners, rendering or work with the address).
 

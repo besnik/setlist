@@ -1,5 +1,5 @@
-/* Shared components (docs/design/guidelines.md, "Components"; the stage
-   components in songs.md, "Song view screen (M3)"): parts used by more than one
+/* Shared components (docs/design/guidelines.md, "Components" and "Components (M5)";
+   the stage components in songs.md, "Song view screen (M3)"): parts used by more than one
    screen. Styles of a single screen live in its own file (songs-screen.css, …). */
 
 /* Key chip: the song's key, in the song list and the Song view. */
@@ -169,4 +169,293 @@
   font-family: var(--font-mono);
   font-size: 0.8em;
   font-weight: 700;
+}
+
+/* ---- Components (M5): forms and dialogs (docs/design/guidelines.md, "Components (M5)") ---- */
+
+/* Pill button: 44 px high, one line. Variants: plain (Cancel, Close), accent (Save),
+   danger (Delete, Discard in a question), danger outline (Delete song). */
+.pill-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pill-button--plain:active:not(:disabled) {
+  background: var(--color-line);
+}
+
+.pill-button--accent {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+.pill-button--danger {
+  background: var(--color-danger);
+  color: var(--color-on-accent);
+}
+
+.pill-button--danger-outline {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.pill-button--accent:active:not(:disabled),
+.pill-button--danger:active:not(:disabled),
+.add-button:active:not(:disabled) {
+  filter: brightness(0.85);
+}
+
+.pill-button--danger-outline:active:not(:disabled) {
+  background: var(--color-line);
+}
+
+.pill-button:focus-visible,
+.add-button:focus-visible,
+.help-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pill-button:disabled,
+.add-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* Round add button: 44 × 44 px, accent fill; the plus is an inline SVG (20 px, currentColor). */
+.add-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Text field: the look of the search field. Label above, message below. */
+.field-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--color-ink);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: var(--text-small-leading);
+}
+
+.text-field {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+
+.text-field::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.text-field:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+/* Error: a field with aria-invalid="true" and its message. */
+.text-field[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.field-message {
+  margin: var(--space-1) 0 0;
+  color: var(--color-danger);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+/* Radio choice: the native radio and its label in one row, the whole row the target. */
+.radio-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.radio-choice input {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+/* Help button: a "?" in a 24 px circle inside a 44 × 44 px touch target, next to a
+   label; the negative margin keeps the larger target from pushing the label row apart. */
+.help-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: calc((24px - var(--touch-min)) / 2);
+  margin-left: calc(var(--space-2) - (var(--touch-min) - 24px) / 2);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.help-button__circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid var(--color-muted);
+  border-radius: var(--radius-pill);
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Dialog: a native modal <dialog>. Below 600 px a bottom sheet; from 600 px a centered
+   card. At most 85 % of the screen high; the content scrolls inside, the buttons stay. */
+.dialog {
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  max-height: 85vh;
+  max-height: 85dvh;
+  margin: auto 0 0;
+  padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.dialog[open] {
+  display: flex;
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+@media (min-width: 600px) {
+  .dialog {
+    max-width: 420px;
+    margin: auto;
+    padding: var(--space-5);
+    border-radius: var(--radius-dialog);
+  }
+}
+
+.dialog__title {
+  flex-shrink: 0;
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.dialog__content {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.dialog__content > :first-child {
+  margin-top: 0;
+}
+
+.dialog__content > :last-child {
+  margin-bottom: 0;
+}
+
+.dialog__buttons {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+/* An example in a help text: mono 14 px on the page background, scrolls sideways inside. */
+.help-example {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-chip);
+  background: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre;
+}
+
+/* Notice bar: fixed at the top of the window, above every screen; text and one button. */
+.notice-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--gutter);
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.notice-bar__text {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+/* Failure message: a box in the flow of a screen with a danger bar on the left. */
+.failure-message {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-danger);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
