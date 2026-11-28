@@ -17,7 +17,7 @@
 | T-042 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-042 QA with structure questions | qa-lead | standard | 52,673 | 1:17 | 8 | 0 blocking, 8 other (5 fixed, 1 documented, 2 accepted) |
 | T-045 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
-| T-045 QA with structure questions | qa-lead | standard | 40,572 | 1:20 | 5 | 0 blocking, 3 other (1 fixed with a test, 1 to tech debt, 1 left to CI: WebKit) |
+| T-045 QA with structure questions | qa-lead | standard | 40,572 | 1:20 | 5 | 0 blocking, 3 other (1 fixed with a test, 1 fixed after CI: late or dropped history moves, 1 left to CI: WebKit) |
 | **Total** | | | **198,834** | **4:43** | **25** | |
 
 ## What drove cost

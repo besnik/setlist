@@ -29,6 +29,9 @@
 import { closeDialogs } from './dialogs.js';
 import { routeOf } from './routes.js';
 
+// How long putting an entry back may take before the router checks it and tries again.
+const RETRY_MS = 1000;
+
 /** @typedef {import('./routes.js').Route} Route */
 
 /**
@@ -77,7 +80,7 @@ export function startRouter(root, screens) {
   let guard = null; // the shown screen's; null while it has none or is being left
   let asking = false; // the guard's question is open
   /** @type {(() => void) | null} */
-  let restored = null; // resolves the wait for the hashchange of putting the entry back
+  let restoring = null; // while the shown entry is put back: checks each hashchange
 
   // Screens set their own scroll position; the browser's restore on Back would fight it.
   history.scrollRestoration = 'manual';
@@ -143,13 +146,14 @@ export function startRouter(root, screens) {
   }
 
   async function onHashChange() {
-    if (restored) {
-      // The entry put back below: the screen is still shown, nothing to do.
-      restored();
-      restored = null;
+    if (restoring) {
+      // While the shown entry is put back below, the screen stays as it is.
+      restoring();
       return;
     }
     const move = moveTo(history.state, index);
+    // A late hashchange of the shown entry itself (after it was put back): keep the screen.
+    if (move === 0 && guard !== null) return;
     if (guard === null || move === 0 || !guard.unsaved()) {
       showAddress();
       return;
@@ -165,20 +169,33 @@ export function startRouter(root, screens) {
     history.go(move); // the hashchange then shows where the user was going
   }
 
-  // Moves the history back by `move` to the shown entry; its hashchange is ignored.
-  // A second quick Back can move the history again before the first is put back
-  // (both land on one hashchange), so the entry is checked and put back once more.
-  async function putBack(move) {
-    await go(-move);
-    const drift = moveTo(history.state, index);
-    if (drift !== 0) await go(-drift);
-  }
-
-  /** @param {number} delta */
-  function go(delta) {
+  // Moves the history back to the shown entry, `move` entries away; done when an
+  // address change lands on it. The browser may report a move late (two quick Backs
+  // fire two hashchanges, the second after the entry was put back) or drop one (e.g.
+  // while it still finishes its own Back): when no change lands on the entry for a
+  // while, the router checks where the history is and moves again.
+  function putBack(move) {
     return new Promise((resolve) => {
-      restored = resolve;
-      history.go(delta);
+      let timer = 0;
+      const landed = () => {
+        if (moveTo(history.state, index) !== 0) return false;
+        clearTimeout(timer);
+        restoring = null;
+        resolve();
+        return true;
+      };
+      const retry = () => {
+        if (landed()) return;
+        history.go(-moveTo(history.state, index));
+        timer = setTimeout(retry, RETRY_MS);
+      };
+      restoring = () => {
+        if (landed()) return;
+        clearTimeout(timer); // still moving: wait for the next change
+        timer = setTimeout(retry, RETRY_MS);
+      };
+      history.go(-move);
+      timer = setTimeout(retry, RETRY_MS);
     });
   }
 
