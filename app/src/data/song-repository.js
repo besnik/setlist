@@ -7,11 +7,16 @@
 //
 // When the browser does not allow storage, reading falls back to the sample songs in
 // memory, so the app still works for reading; every write then rejects with the
-// failure's name (STORAGE_FAILURES in data/database.js) for the screen to show.
+// failure's name (STORAGE_FAILURES in data/database.js) for the screen to show. A
+// database closed by a newer app version (InvalidStateError) is not refused storage:
+// reads reject then too, rather than show the sample songs in place of the user's.
 
-import { SONGS, STORAGE_FAILURES, get, getAll, put, remove } from './database.js';
+import { SONGS, get, getAll, put, remove } from './database.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 import { songFieldErrors, validateSong } from '../domain/song-fields.js';
+
+// The failures of a browser that refuses storage or has none (data/database.js).
+const STORAGE_REFUSED = new Set(['StorageUnavailableError', 'SecurityError']);
 
 /**
  * Returns all songs, in no particular order, and the number of stored records left
@@ -48,14 +53,18 @@ export async function addSong(fields) {
 /**
  * Saves the changed fields of a song and sets its edited time to now; the added time
  * and the date of import stay. A song deleted in another tab meanwhile is saved again
- * (with its added time now), so nothing typed is lost.
+ * (with its added time now), so nothing typed is lost. A damaged stored record is
+ * never overwritten (it stays in storage untouched): that is a bug in the caller,
+ * since a damaged song is not shown and cannot be edited.
  * @param {string} id
  * @param {import('../domain/song-fields.js').SongFields} fields cleaned and without errors (songFieldErrors)
  * @returns {Promise<import('../domain/songs.js').Song>}
  */
 export async function updateSong(id, fields) {
   const now = new Date().toISOString();
-  const stored = validateSong(await get(SONGS, id));
+  const record = await get(SONGS, id);
+  const stored = record === undefined ? null : validateSong(record);
+  if (record !== undefined && stored === null) throw new TypeError('Song not saved: its stored record is damaged');
   const kept = stored ? { createdAt: stored.createdAt, importedAt: stored.importedAt } : { createdAt: now };
   return save({ id, ...kept, updatedAt: now }, fields);
 }
@@ -95,12 +104,12 @@ function askToKeepData() {
 }
 
 // Reads from storage; when storage is refused or not there, the fallback (the sample
-// songs in memory). Any other failure is a bug and is rethrown.
+// songs in memory). Any other failure (also a closed database) is rethrown.
 async function readOrSamples(read, fallback) {
   try {
     return await read();
   } catch (error) {
-    if (!STORAGE_FAILURES.has(error?.name)) throw error;
+    if (!STORAGE_REFUSED.has(error?.name)) throw error;
     return fallback();
   }
 }
