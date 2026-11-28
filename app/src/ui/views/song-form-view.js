@@ -71,26 +71,27 @@ export function songFormView({ heading, fields, errors, failed }) {
     <div class="song-form">
       ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title') })}
       ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist') })}
-      ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), asWritten: true })}
+      ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), asWritten: true, placeholder: 'e.g. Am' })}
       ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), help: FORMAT_HELP })}
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
-      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true })}
+      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, placeholder: 'e.g. akordy.sk' })}
     </div>
   `;
 }
 
 /** A one-line text field with its label and, after a failed check, its message. */
 // Text, key and source are typed as written: no autocorrect, capitals or spell-check
-// (`Ami` stays `Ami`); title and artist keep the browser's defaults.
-function lineField({ field, label, value, message, asWritten = false }) {
+// (`Ami` stays `Ami`); title and artist keep the browser's defaults. Key and source
+// show a muted example while empty (a placeholder: nothing appears or moves on focus).
+function lineField({ field, label, value, message, asWritten = false, placeholder = '' }) {
   const id = FIELD_IDS[field];
   const invalid = message ? 'true' : 'false';
   const describedBy = message ? `${id}-message` : '';
   // Two templates, because an attribute value cannot be left out (html.js): an empty
   // spellcheck="" would turn spell-checking on.
   const input = asWritten
-    ? html`<input class="text-field" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`
+    ? html`<input class="text-field" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${placeholder}" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`
     : html`<input class="text-field" id="${id}" type="text" autocomplete="off" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`;
   return html`
     <div class="song-form__field song-form__field--${field}">

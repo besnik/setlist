@@ -176,11 +176,11 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   |---|---|---|---|---|
   | Title | one line | yes | 200 characters | |
   | Artist | one line | no | 200 characters | empty shows "Unknown artist" as before |
-  | Key | one line | no | 20 characters | e.g. `Am`; written in the song's notation; not checked against the chord pattern |
+  | Key | one line | no | 20 characters | e.g. `Am` (shown muted in the empty field); written in the song's notation; not checked against the chord pattern |
   | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand |
   | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR 0008; chosen by hand |
   | Text | many lines | no | 50 000 characters | lyrics with chords; a song may have no text yet |
-  | Source | one line | no | 100 characters | plain text, e.g. `akordy.sk`; empty means no source |
+  | Source | one line | no | 100 characters | plain text, e.g. `akordy.sk` (shown muted in the empty field); empty means no source |
 
 - Rule: the text is saved exactly as typed or pasted: every space, tab, empty line (also at the start and the end) and character stays. Nothing in it is removed or replaced. The one exception is made by the browser in every text field: line breaks are saved as `\n` (a pasted `\r\n` becomes `\n`).
 - Rule: when the song is saved, the one-line fields (title, artist, key, source) are cleaned: spaces at the start and the end are removed, a tab or a line break inside becomes one space, and invisible control characters are removed (the ASCII control characters, the zero-width space and the byte order mark, and the marks that change the text direction). Letters, accents, emoji and all visible characters stay.
@@ -491,7 +491,7 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 
 - **Page:** the same column, gutters and background as every screen; like the Song view, **no top padding** above the bar, which sits at the very top.
 - **Form bar:** sticky (`position: sticky; top: 0`), `--color-bg`, 1 px `--color-line` bottom border, padding `--space-2` 0. Left Cancel (pill), right Save (accent pill), the heading ("New song" / "Edit song", `row` step, ink) centered between them, one line with an ellipsis. The bar stays visible while the page scrolls and while the phone keyboard is open, so Save is always one tap away.
-- **Fields:** label above its field, `--space-1` between them, `--space-4` between fields. Text fields use the text field component; the key field is 120 px wide (20 characters fit when scrolled; a key is short). The field message sits `--space-1` below its field.
+- **Fields:** label above its field, `--space-1` between them, `--space-4` between fields. Text fields use the text field component; the key field is 120 px wide (20 characters fit when scrolled; a key is short). Key and source show an example as a placeholder in `--color-muted` while empty (`e.g. Am`, `e.g. akordy.sk`); the other fields have none, as their labels say enough (CEO, 2026-11-28). A placeholder appears nowhere else and nothing appears on focus, so the layout never moves. The field message sits `--space-1` below its field.
 - **Radio choices:** the native radio button with its label, each row at least 44 px high (the whole row is the target), `accent-color: var(--color-accent)`. Vertical, because "International — B, Bb" does not fit half of a 288 px column.
 - **Text area:** the text field component, but `--font-mono` 16 px, line height 1.5, `white-space: pre` (`wrap="off"`), 18 rows, `resize: vertical`, padding `--space-3`. No spell-check, autocorrect or autocapitalize.
 - **Failure message:** at the top of the form, below the bar: `--color-surface` background, 4 px `--color-danger` bar on the left, `--radius-card`, padding `--space-3` `--space-4`, `body` text in ink. The screen scrolls to it when it appears.

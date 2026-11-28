@@ -86,3 +86,11 @@ test('format and notation each have their help', () => {
   assert.match(markup, /<pre class="help-example">\[G\]Amazing \[C\]grace, how \[G\]sweet<\/pre>/);
   assert.match(markup, /<strong>German<\/strong> — <code>H<\/code> is B, <code>B<\/code> is B flat\. Used in Slovak, Czech and German songbooks\./);
 });
+
+// Rule (Song form, UX Fields): key and source show a muted example while empty; title and artist none.
+test('key and source show an example, the other fields none', () => {
+  const markup = form();
+  assert.match(markup, /id="song-key"[^>]*placeholder="e\.g\. Am"/);
+  assert.match(markup, /id="song-source"[^>]*placeholder="e\.g\. akordy\.sk"/);
+  assert.equal(markup.match(/placeholder=/g).length, 2);
+});
