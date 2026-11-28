@@ -1,0 +1,24 @@
+// The app was updated in another tab (product spec songs.md, "Manage songs (M5)"):
+// a newer app version changed the stored data, so this tab has let go of the
+// storage (data/database.js, onOutdated). The notice bar (design guidelines,
+// "Components (M5)", Notice bar) says so at the top of the window, above every
+// screen, with one button that reloads the tab. The screen below stays as it is, so
+// an open form keeps its text on screen to be copied; a Save there fails with the
+// form's own message.
+
+import { delegate } from './events.js';
+import { html, render } from './html.js';
+import { log } from './log.js';
+
+/** Shows the notice bar once; later calls change nothing. */
+export function showUpdateNotice() {
+  if (document.querySelector('.notice-bar')) return;
+  log.info('The app was updated in another tab: storage closed, reload needed');
+  const bar = document.createElement('div');
+  bar.className = 'notice-bar';
+  bar.setAttribute('role', 'status');
+  render(bar, html`<p class="notice-bar__text">The app was updated.</p>
+<button class="pill-button pill-button--plain" type="button" data-action="reload">Reload</button>`);
+  delegate(bar, 'click', { reload: () => location.reload() });
+  document.body.append(bar);
+}

@@ -1,16 +1,22 @@
 // Start-up of the app: wires the layers together. The router shows the screen the
 // address names (ui/router.js, ui/screens/); the service worker stores the app for
 // offline use and tells its version (install-offline.md). Errors nothing else
-// catches are logged (ui/log.js, ARCHITECTURE.md "Errors and logging").
+// catches are logged (ui/log.js, ARCHITECTURE.md "Errors and logging"). When a newer
+// app version takes over the storage in another tab, a notice asks to reload
+// (ui/update-notice.js).
 
 import { appVersion, registerServiceWorker } from './data/app-version.js';
+import { onOutdated } from './data/database.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
 import { createSongFormScreen } from './ui/screens/song-form-screen.js';
 import { createSongScreen } from './ui/screens/song-screen.js';
 import { createSongsScreen } from './ui/screens/songs-screen.js';
+import { showUpdateNotice } from './ui/update-notice.js';
 
 logUncaughtErrors();
+// A newer app version opened the storage in another tab: ask the user to reload.
+onOutdated(showUpdateNotice);
 
 const songsScreen = createSongsScreen();
 const songFormScreen = createSongFormScreen();

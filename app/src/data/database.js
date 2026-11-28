@@ -8,7 +8,8 @@
 // STORAGE_FAILURES: storage refused or not there (StorageUnavailableError, made here
 // when the database cannot be opened; SecurityError), storage full
 // (QuotaExceededError), and the database closed because a newer app version opened
-// it in another tab (InvalidStateError). Anything else is a bug and is not hidden.
+// it in another tab, or already holds data of a newer version when this app version
+// opens it (InvalidStateError). Anything else is a bug and is not hidden.
 
 import { SAMPLE_SONGS } from './sample-songs.js';
 
@@ -28,14 +29,24 @@ let opening = null;
 
 /** @type {Array<() => void>} */
 const outdatedListeners = [];
+let isOutdated = false;
 
 /**
- * Calls back once when a newer app version opened the database in another tab. The
- * database is closed by then: every later read or write fails with InvalidStateError.
+ * Calls back once when a newer app version took over the data: it opened the
+ * database in another tab, or had already done so when this app version first opens
+ * it. The database is closed by then (or never opened): every later read or write
+ * fails with InvalidStateError.
  * @param {() => void} callback
  */
 export function onOutdated(callback) {
   outdatedListeners.push(callback);
+}
+
+// Tells the listeners, once per app run.
+function outdated() {
+  if (isOutdated) return;
+  isOutdated = true;
+  outdatedListeners.forEach((callback) => callback());
 }
 
 /**
@@ -109,16 +120,25 @@ function open() {
       return unavailable(error);
     }
     request.onupgradeneeded = (event) => upgrade(request.result, event.oldVersion);
-    // Any refused open (private mode, a database of a newer version, a broken
-    // profile) means this app version cannot use storage now.
-    request.onerror = () => unavailable(request.error);
+    request.onerror = () => {
+      // The data are of a newer version than this app knows: a newer app version
+      // opened them (in another tab, before this one). Like a closed database, not
+      // refused storage, so the sample songs never show in place of the user's.
+      if (request.error?.name === 'VersionError') {
+        outdated();
+        return reject(Object.assign(new Error('The data belong to a newer app version', { cause: request.error }), { name: 'InvalidStateError' }));
+      }
+      // Any other refused open (private mode, a broken profile) means this app
+      // version cannot use storage now.
+      unavailable(request.error);
+    };
     request.onsuccess = () => {
       const db = request.result;
       // A newer app version wants to upgrade the data: let go, so it is not blocked,
       // and tell the app (it asks the user to reload).
       db.onversionchange = () => {
         db.close();
-        outdatedListeners.forEach((callback) => callback());
+        outdated();
       };
       resolve(db);
     };

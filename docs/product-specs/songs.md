@@ -243,7 +243,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 **The app was updated in another tab**
 
-- Rule: given the app is open in a tab and a newer version of the app that changes the stored data starts in another tab, then the old tab stops using the storage and shows a bar at the top: "The app was updated." with one button, Reload, which reloads the tab. An open form keeps its text on screen so it can be copied; a Save there fails with the message of *Save fails*.
+- Rule: given the app is open in a tab and a newer version of the app that changes the stored data starts in another tab, then the old tab stops using the storage and shows a bar at the top: "The app was updated." with one button, Reload, which reloads the tab. An open form keeps its text on screen so it can be copied; a Save there fails with the message of *Save fails*. The same when a tab of the old version opens the storage only after the newer version did (the user's songs are never replaced by the sample songs).
 - Rule: changes of the songs in another tab of the same version need nothing: each screen reads the songs when it opens (a song added in another tab shows in the list the next time the Songs screen opens).
 
 **Security** — every field (title, artist, key, source, text) is user input that may hold an attack.
@@ -530,7 +530,7 @@ Song format (M4): the code (`Song` type in `domain/songs.js`, the readers in `do
 
 Manage songs (M5):
 
-- **Storage:** [ADR 0009](../decisions/0009-song-storage.md) — IndexedDB used directly, database `setlist`, version 1, one store `songs` (key `id`). Records have exactly the `Song` shape. The sample songs are written in the upgrade from no database only. The data version is the database version; `versionchange` → close and tell the app. `navigator.storage.persist()` after a successful save when `navigator.storage.persisted()` is false (feature-detect; ignore the answer).
+- **Storage:** [ADR 0009](../decisions/0009-song-storage.md) — IndexedDB used directly, database `setlist`, version 1, one store `songs` (key `id`). Records have exactly the `Song` shape. The sample songs are written in the upgrade from no database only. The data version is the database version; `versionchange` → close and tell the app; an open refused with `VersionError` (data of a newer version) → tell the app too, and reads and writes fail with `InvalidStateError`. `navigator.storage.persist()` after a successful save when `navigator.storage.persisted()` is false (feature-detect; ignore the answer).
 - **Song fields:** the `Song` type gains `createdAt` and `updatedAt` (ISO date-time strings from `new Date().toISOString()`); new songs get `crypto.randomUUID()` (a secure context: `https` or `localhost`; the dev server's LAN address is not one — note for testing on a phone). The form never sets `importedAt`.
 - **Where the code goes:**
   - `domain/song-fields.js` (new) — the limits (domain constants), `cleanLine(value)` (trim, tab / line break → space, control characters removed), `songFieldErrors(fields)` (required title, maximum lengths, allowed format and notation → a list of `{ field, message }`), and `validateSong(record)` → `Song | null` (types, lengths, non-empty id, ISO dates; unknown format / notation → the M4 fallbacks). One job: the rules of a song's fields. Pure, unit tests with every rule above. `domain/songs.js` keeps the type, order and search.
