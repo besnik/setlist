@@ -1,7 +1,7 @@
 # M5 — Manage songs
 
 - **Description:** Implementation of the manage songs tasks T-039–T-047 (rows for tasks whose PRs used leads).
-- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042)
+- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), T-045 PR
 - **Date:** 2026-11-28
 
 ## Lead runs
@@ -16,7 +16,9 @@
 | T-041 light QA with structure questions | qa-lead | standard | 38,231 | 1:00 | 5 | 0 blocking, 9 other (4 fixed, 1 for the CEO, 4 accepted or left to T-042 / T-045) |
 | T-042 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-042 QA with structure questions | qa-lead | standard | 52,673 | 1:17 | 8 | 0 blocking, 8 other (5 fixed, 1 documented, 2 accepted) |
-| **Total** | | | **158,262** | **3:23** | **20** | |
+| T-045 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-045 QA with structure questions | qa-lead | standard | 40,572 | 1:20 | 5 | 0 blocking, 3 other (1 fixed with a test, 1 to tech debt, 1 left to CI: WebKit) |
+| **Total** | | | **198,834** | **4:43** | **25** | |
 
 ## What drove cost
 
@@ -24,3 +26,4 @@
 - T-041: a larger task (new shared components and the dialog mechanism), so one QA run with the structure questions; the GM implemented it.
 - T-042: a larger task (new screen, router change), so one QA run with the structure questions; the GM implemented it.
 - T-040: a small change in a risky area (security), so one light QA run; the GM implemented it.
+- T-045: a larger task (a new cross-cutting mechanism in the router), so one QA run with the structure questions; the GM implemented it.

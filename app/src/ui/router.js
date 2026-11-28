@@ -155,17 +155,31 @@ export function startRouter(root, screens) {
       return;
     }
     // Back to the screen's entry before anything else, so the address stays its own.
-    await new Promise((resolve) => {
-      restored = resolve;
-      history.go(-move);
-    });
+    await putBack(move);
     if (asking) {
       closeDialogs(root); // Back while the question is open: Keep editing
       return;
     }
-    if (!(await mayLeave())) return;
+    if (!(await mayLeave())) return; // Keep editing
     guard = null;
     history.go(move); // the hashchange then shows where the user was going
+  }
+
+  // Moves the history back by `move` to the shown entry; its hashchange is ignored.
+  // A second quick Back can move the history again before the first is put back
+  // (both land on one hashchange), so the entry is checked and put back once more.
+  async function putBack(move) {
+    await go(-move);
+    const drift = moveTo(history.state, index);
+    if (drift !== 0) await go(-drift);
+  }
+
+  /** @param {number} delta */
+  function go(delta) {
+    return new Promise((resolve) => {
+      restored = resolve;
+      history.go(delta);
+    });
   }
 
   window.addEventListener('hashchange', onHashChange);

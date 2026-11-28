@@ -165,3 +165,21 @@ test('closing the tab with changes gets the browser question', async ({ page }) 
   await page.reload();
   expect(asked).toEqual(['beforeunload']);
 });
+
+// Rule: the address stays the form's while it asks — also after two quick Backs,
+// which reach the router as one move of two entries.
+test('two quick Backs keep the form and its address', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('link', { name: /Amazing Grace/ }).click();
+  await page.getByRole('link', { name: 'Edit song' }).click();
+  await field(page, 'Key').fill('A');
+  await page.evaluate(() => {
+    history.back();
+    history.back();
+  });
+  await expect(question(page)).toBeVisible();
+  await expect.poll(() => hash(page)).toBe(`#/song/${GRACE}/edit`);
+  await question(page).getByRole('button', { name: 'Keep editing' }).click();
+  await expect(field(page, 'Key')).toHaveValue('A');
+  expect(await hash(page)).toBe(`#/song/${GRACE}/edit`);
+});
