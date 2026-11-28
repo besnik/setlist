@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.11.28.3';
+const VERSION = '2026.11.28.4';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -45,14 +45,17 @@ const FILES = [
   'src/ui/components/key-chip.js',
   'src/ui/components/plain-sheet.js',
   'src/ui/components/stage-button.js',
+  'src/ui/screens/song-form-screen.js',
   'src/ui/screens/song-screen.js',
   'src/ui/screens/songs-screen.js',
+  'src/ui/views/song-form-view.js',
   'src/ui/views/song-view.js',
   'src/ui/views/songs-view.js',
   'src/ui/wake-lock.js',
   'styles/base.css',
   'styles/components.css',
   'styles/fonts.css',
+  'styles/song-form-screen.css',
   'styles/song-screen.css',
   'styles/songs-screen.css',
   'styles/tokens.css',

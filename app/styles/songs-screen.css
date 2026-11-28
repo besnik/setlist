@@ -1,7 +1,20 @@
-/* The Songs screen (product spec songs.md, "Song list" and "Search"): page header,
-   search field, song rows, empty state, version line. */
+/* The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
+   (M5)"): page header with the Add button, search field, song rows, empty state,
+   version line. The Add button itself is a shared component (components.css). */
 
-/* Page header: the screen heading with the count line below it. */
+/* Page header: the screen heading with the count line below it; the Add button on
+   the right, centered on the header's height. */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-header__text {
+  flex: 1;
+  min-width: 0;
+}
+
 .page-header__count {
   margin: var(--space-1) 0 0;
   color: var(--color-muted);

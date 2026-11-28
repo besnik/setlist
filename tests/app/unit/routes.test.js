@@ -1,9 +1,10 @@
-// Router (product spec songs.md, "Song view (M3)", Routing): `#/song/<id>` is the
-// Song view, anything else the Songs screen; ids are encoded in the address.
+// Router (product spec songs.md, "Song view (M3)", Routing; "Manage songs (M5)", Add):
+// `#/song/<id>` is the Song view, `#/new` the form of a new song, anything else the
+// Songs screen; ids are encoded in the address.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { routeOf, songHash } from '../../../app/src/ui/routes.js';
+import { NEW_SONG_HASH, routeOf, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -23,4 +24,11 @@ test('ids with special characters survive the address', () => {
     assert.match(hash, /^#\/song\/[^/#?]+$/, id);
     assert.deepEqual(routeOf(hash), { screen: 'song', id });
   }
+});
+
+// Rule (Manage songs (M5), Add): the form of a new song has the address #/new.
+test('#/new is the form of a new song', () => {
+  assert.equal(NEW_SONG_HASH, '#/new');
+  assert.deepEqual(routeOf('#/new'), { screen: 'new-song' });
+  for (const hash of ['#/new/', '#/new/x', '#new', '#/New']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
 });

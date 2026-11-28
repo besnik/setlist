@@ -1,0 +1,89 @@
+/* The song form screen (product spec songs.md, "Manage songs (M5)", UX "Song form
+   screen"): the sticky form bar, the fields and the text area. The pill buttons, text
+   fields, radio choices, help button, dialog and failure message are shared
+   components (components.css). */
+
+/* Like the Song view, the form bar sits at the very top: no top padding of the column. */
+#app[data-screen="new-song"] {
+  padding-top: 0;
+}
+
+/* Form bar: sticky, so Save stays one tap away while the page scrolls and while the
+   phone keyboard is open. Cancel left, Save right, the heading centered between them. */
+.form-bar {
+  position: sticky;
+  top: 0;
+  /* Above the fields: a focused field's outline would otherwise draw over the bar. */
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.form-bar__heading {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+.song-form__failure {
+  margin-top: var(--space-4);
+}
+
+.song-form__field {
+  margin-top: var(--space-4);
+}
+
+.song-form__field:first-child {
+  margin-top: var(--space-5);
+}
+
+/* A short key: 20 characters fit when scrolled. */
+.song-form__field--key .text-field {
+  width: 120px;
+}
+
+/* A hint below a field (Source): always shown, so the layout never moves. */
+.song-form__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+/* The label and its help button in one row; the label then needs no gap of its own. */
+.song-form__label-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-1);
+}
+
+.song-form__label-row .field-label {
+  margin-bottom: 0;
+}
+
+/* Song text: mono, no wrapping — a long line scrolls sideways inside the field, so a
+   chord line stays above its lyrics; the page itself never scrolls sideways. */
+.song-form__text {
+  height: auto;
+  padding: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+  resize: vertical;
+}
