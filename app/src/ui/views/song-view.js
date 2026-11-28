@@ -1,11 +1,11 @@
 // The Song view (product spec songs.md, "Song view screen (M3)"): a stage screen
 // with a sticky top bar (close button; A− and A+ for the font size) above the song
 // header and the song sheet. The sheet is chosen by the song's format ("Song format
-// (M4)"); its font size is the user's choice. A pure view: state in, HTML out.
+// (M4)"); its font size is the user's choice. A pure view: state in, HTML out. It
+// trusts the `Song` type: the repository checked the song when reading it.
 
 import { html } from '../html.js';
 import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
-import { songFormat } from '../../domain/songs.js';
 import { chordproSheet } from '../components/chordpro-sheet.js';
 import { keyChip } from '../components/key-chip.js';
 import { plainSheet } from '../components/plain-sheet.js';
@@ -46,19 +46,19 @@ function fontSizeButtons(fontSize) {
 
 /**
  * The quiet source line at the end ("Source: akordy.sk"): plain text, never a link;
- * nothing for a missing or empty source.
+ * nothing for a missing or empty source; spaces around it are ignored.
  * @param {string | undefined} source
  */
 function sourceLine(source) {
-  const text = typeof source === 'string' ? source.trim() : '';
+  const text = source?.trim() ?? '';
   return text ? html`<p class="song-source">Source: ${text}</p>` : '';
 }
 
 /**
- * The sheet for the song's format; an unknown format shows as plain (songFormat).
+ * The sheet for the song's format.
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize
  */
 function songSheet(song, fontSize) {
-  return songFormat(song.format) === 'chordpro' ? chordproSheet(song.text, fontSize) : plainSheet(song.text, fontSize);
+  return song.format === 'chordpro' ? chordproSheet(song.text, fontSize) : plainSheet(song.text, fontSize);
 }

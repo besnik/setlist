@@ -51,8 +51,11 @@ test('the count label is singular for one song', () => {
 });
 
 // Rule (Sample songs): the public-domain songs with chords, artist "Traditional".
-test('the repository returns the seven sample songs', async () => {
-  const songs = await listSongs();
+// Rule (Saved on the device): without storage (Node has no IndexedDB, like a browser
+// that refuses it) the repository reads the sample songs from memory.
+test('without storage the repository returns the seven sample songs', async () => {
+  const { songs, skipped } = await listSongs();
+  assert.equal(skipped, 0);
   assert.deepEqual(
     songs.map((s) => [s.title, s.key, s.artist]).sort(),
     [
@@ -67,7 +70,7 @@ test('the repository returns the seven sample songs', async () => {
   );
   for (const s of songs) assert.ok(s.id && s.text.length > 0, `${s.title} has an id and text`);
   songs[0].title = 'changed';
-  assert.notEqual((await listSongs())[0].title, 'changed', 'callers get copies');
+  assert.notEqual((await listSongs()).songs[0].title, 'changed', 'callers get copies');
 });
 
 // Rule (Song list): the artist reads "Unknown artist" when empty; without a key the row has no chip.
@@ -79,7 +82,8 @@ test('a row without artist or key shows "Unknown artist" and no chip; song data 
   assert.match(markup, /&lt;b&gt;Tom &amp; Jerry&lt;\/b&gt;/);
 });
 
-// Routing (Song view, M3): getSong returns a copy of one song, or null for an unknown id.
+// Routing (Song view, M3): getSong returns a copy of one song, or null for an unknown id
+// (here without storage, from the sample songs in memory).
 test('getSong returns a copy of the song or null', async () => {
   const song = await getSong('sample-amazing-grace');
   assert.equal(song.title, 'Amazing Grace');

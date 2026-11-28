@@ -24,6 +24,11 @@ Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and mos
 - **Private** — your songs stay on your device.
 - **Free and open** — open source under the MIT license.
 
+## Good to know
+
+- **Your songs live only on this device**, in this browser, until backup arrives with import and export. Keep your main songbook somewhere else too.
+- **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
+
 ## Contributing
 
 Ideas and feedback are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).

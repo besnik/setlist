@@ -1,0 +1,107 @@
+// The rules of a song's fields (product spec songs.md, "Manage songs (M5)": Song form,
+// Saved on the device, Security): the maximum lengths, the clean-up of one-line
+// fields, the errors shown when saving, and the check of a record read from storage.
+// Pure logic, no browser APIs. Not a security filter: safety comes from escaping on
+// output (ui/html.js); cleanLine only tidies one-line fields.
+
+import { NOTATIONS, SONG_FORMATS, songFormat, songNotation } from './songs.js';
+
+/**
+ * The maximum length of each text field, in UTF-16 code units (what a browser
+ * counts: an emoji counts as 2).
+ */
+export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 20, source: 100, text: 50000 });
+
+/**
+ * The fields the user enters (the song form). `source` empty means no source.
+ * @typedef {object} SongFields
+ * @property {string} title
+ * @property {string} artist
+ * @property {string} key
+ * @property {import('./songs.js').SongFormat} format
+ * @property {import('./songs.js').Notation} notation
+ * @property {string} text
+ * @property {string} source
+ */
+
+/** @typedef {{ field: keyof SongFields, message: string }} FieldError */
+
+// Invisible characters removed from one-line fields: the ASCII control characters
+// (tab and line breaks are turned into spaces first), the zero-width space, the byte
+// order mark, and the marks that change the text direction.
+const LINE_BREAK_OR_TAB = /\r\n|[\t\n\r]/g;
+const INVISIBLE = /[\u0000-\u001F\u007F​﻿؜‎‏‪-‮⁦-⁩]/g;
+
+/**
+ * Cleans a one-line field (title, artist, key, source): a tab or a line break becomes
+ * one space, invisible control characters are removed, spaces around are trimmed.
+ * Letters, accents, emoji and all visible characters stay.
+ * @param {string} value
+ * @returns {string}
+ */
+export function cleanLine(value) {
+  return value.replace(LINE_BREAK_OR_TAB, ' ').replace(INVISIBLE, '').trim();
+}
+
+/**
+ * The errors that stop a save, in the order of the form's fields: the title is
+ * required, no field is longer than its maximum, the format and the notation are
+ * allowed values. Expects the one-line fields already cleaned (cleanLine).
+ * @param {SongFields} fields
+ * @returns {FieldError[]}
+ */
+export function songFieldErrors(fields) {
+  /** @type {FieldError[]} */
+  const errors = [];
+  const tooLong = (field) => {
+    const length = fields[field].length;
+    const max = SONG_FIELD_LIMITS[field];
+    if (length > max) errors.push({ field, message: `Too long: ${length} characters, at most ${max}.` });
+  };
+  if (fields.title.trim() === '') errors.push({ field: 'title', message: 'Enter a title.' });
+  else tooLong('title');
+  tooLong('artist');
+  tooLong('key');
+  if (!SONG_FORMATS.includes(fields.format)) errors.push({ field: 'format', message: 'Choose a format.' });
+  if (!NOTATIONS.includes(fields.notation)) errors.push({ field: 'notation', message: 'Choose a notation.' });
+  tooLong('text');
+  tooLong('source');
+  return errors;
+}
+
+// An ISO date-time as made by `new Date().toISOString()`, and a date 'YYYY-MM-DD'.
+const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+const isText = (value, max) => typeof value === 'string' && value.length <= max;
+const isDate = (value, pattern) => typeof value === 'string' && pattern.test(value) && !Number.isNaN(Date.parse(value));
+
+/**
+ * Checks a record read from storage and returns it as a `Song`, or null when it is
+ * damaged: not an object, a missing id, a field of the wrong type or longer than its
+ * maximum, or a date that is not one. A missing or unknown format or notation is not
+ * damage: it gets the fallback of "Song format" (`plain`, `unknown`). The result has
+ * only the fields of the `Song` type; the record is not changed.
+ * @param {unknown} record
+ * @returns {import('./songs.js').Song | null}
+ */
+export function validateSong(record) {
+  if (typeof record !== 'object' || record === null) return null;
+  const { id, title, artist, key, text, source, importedAt, createdAt, updatedAt, format, notation } = /** @type {Record<string, unknown>} */ (record);
+  const valid =
+    typeof id === 'string' && id !== '' &&
+    isText(title, SONG_FIELD_LIMITS.title) &&
+    isText(artist, SONG_FIELD_LIMITS.artist) &&
+    isText(key, SONG_FIELD_LIMITS.key) &&
+    isText(text, SONG_FIELD_LIMITS.text) &&
+    (source === undefined || isText(source, SONG_FIELD_LIMITS.source)) &&
+    (importedAt === undefined || isDate(importedAt, ISO_DATE)) &&
+    isDate(createdAt, ISO_DATE_TIME) &&
+    isDate(updatedAt, ISO_DATE_TIME);
+  if (!valid) return null;
+  /** @type {import('./songs.js').Song} */
+  const song = { id, title, artist, key, text, format: songFormat(format), notation: songNotation(notation), createdAt, updatedAt };
+  if (source !== undefined) song.source = source;
+  if (importedAt !== undefined) song.importedAt = importedAt;
+  return song;
+}

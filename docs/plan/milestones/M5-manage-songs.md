@@ -1,6 +1,6 @@
 # M5 — Manage songs
 
-- **Status:** not started — tasks approved by the CEO on 2026-11-28 (spec PR [#57](https://github.com/besnik/setlist/pull/57))
+- **Status:** in-progress — tasks approved by the CEO on 2026-11-28 (spec PR [#57](https://github.com/besnik/setlist/pull/57)); T-039 done
 
 ## Goal
 

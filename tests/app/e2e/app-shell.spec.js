@@ -26,6 +26,7 @@ test('fonts and all assets come from the app', async ({ page, baseURL }) => {
   });
 
   await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible(); // the fonts load with the first screen
   await page.evaluate(() => document.fonts.ready);
   const loaded = await page.evaluate(() =>
     [...document.fonts].filter((font) => font.status === 'loaded').map((font) => `${font.family} ${font.weight}`),

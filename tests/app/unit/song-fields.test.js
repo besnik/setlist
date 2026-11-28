@@ -1,0 +1,111 @@
+// The rules of a song's fields (product spec songs.md, "Manage songs (M5)": Song form,
+// Saved on the device, Security): cleaning one-line fields, the errors that stop a
+// save, and the check of a record read from storage (domain/song-fields.js).
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SONG_FIELD_LIMITS, cleanLine, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
+import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
+
+const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', ...changes });
+const record = (changes = {}) => ({
+  id: '3f2a91c4-0000-4000-8000-000000000000', title: 'Song', artist: 'Band', key: 'Am', text: 'Am\nla la',
+  format: 'plain', notation: 'german', createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
+});
+
+// Rule (Song form): one-line fields are trimmed, a tab or a line break inside becomes
+// one space, invisible control characters are removed; visible characters stay.
+test('cleanLine trims, turns tabs and line breaks into spaces and removes invisible characters', () => {
+  assert.equal(cleanLine('  Amazing Grace \t'), 'Amazing Grace');
+  assert.equal(cleanLine('Amazing\tGrace'), 'Amazing Grace');
+  assert.equal(cleanLine('Amazing\r\nGrace\nnow\rthen'), 'Amazing Grace now then');
+  assert.equal(cleanLine('A\u0000m\u0007\u001B\u007F'), 'Am');
+  assert.equal(cleanLine('﻿Tichá​ noc'), 'Tichá noc');
+  assert.equal(cleanLine('‮evil‬ ‎‏⁦x⁩؜'), 'evil x');
+  assert.equal(cleanLine('Pieseň 🎸 <b>&</b> "x"'), 'Pieseň 🎸 <b>&</b> "x"');
+  assert.equal(cleanLine(' \t\n '), '');
+});
+
+// Rule (Song form): the title is required ("Enter a title."); empty or only spaces counts as empty.
+test('an empty title stops the save', () => {
+  assert.deepEqual(songFieldErrors(fields({ title: '' })), [{ field: 'title', message: 'Enter a title.' }]);
+  assert.deepEqual(songFieldErrors(fields({ title: '   ' })), [{ field: 'title', message: 'Enter a title.' }]);
+  assert.deepEqual(songFieldErrors(fields()), []);
+});
+
+// Rule (Song form): every field at its maximum is saved; one character more shows
+// "Too long: N characters, at most M."; an emoji counts as 2.
+test('each field may be as long as its maximum and no longer', () => {
+  for (const [field, max] of Object.entries(SONG_FIELD_LIMITS)) {
+    assert.deepEqual(songFieldErrors(fields({ [field]: 'x'.repeat(max) })), [], `${field} at ${max}`);
+    assert.deepEqual(songFieldErrors(fields({ [field]: 'x'.repeat(max + 1) })), [{ field, message: `Too long: ${max + 1} characters, at most ${max}.` }], `${field} at ${max + 1}`);
+  }
+  assert.deepEqual(songFieldErrors(fields({ title: `${'x'.repeat(199)}🎸` })), [{ field: 'title', message: 'Too long: 201 characters, at most 200.' }]);
+  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, source: 100, text: 50000 });
+});
+
+// Rule (Song form): the format takes two values and the notation three; nothing else is saved.
+// Errors come in the order of the form's fields.
+test('only the allowed format and notation are saved; errors follow the field order', () => {
+  for (const format of ['plain', 'chordpro']) assert.deepEqual(songFieldErrors(fields({ format })), []);
+  for (const notation of ['international', 'german', 'unknown']) assert.deepEqual(songFieldErrors(fields({ notation })), []);
+  assert.deepEqual(
+    songFieldErrors(fields({ title: '', key: 'x'.repeat(21), format: 'tabs', notation: 'czech', source: 'x'.repeat(101) })).map((error) => error.field),
+    ['title', 'key', 'format', 'notation', 'source'],
+  );
+});
+
+// Rule (Saved on the device): a valid record is read as a Song with only the fields of the type.
+test('validateSong returns a valid record as a Song', () => {
+  assert.deepEqual(validateSong(record()), record());
+  assert.deepEqual(validateSong(record({ source: 'akordy.sk', importedAt: '2026-11-20' })), record({ source: 'akordy.sk', importedAt: '2026-11-20' }));
+  assert.deepEqual(validateSong(record({ extra: 'x' })), record(), 'unknown fields are left out');
+  assert.deepEqual(validateSong(record({ title: '', text: 'x'.repeat(50000) })), record({ title: '', text: 'x'.repeat(50000) }));
+  const stored = record();
+  validateSong(stored).title = 'changed';
+  assert.equal(stored.title, 'Song', 'the record is not changed');
+});
+
+// Rule (Saved on the device): a damaged record (wrong type, longer than its maximum,
+// missing id, a date that is not one) is left out.
+test('validateSong rejects a damaged record', () => {
+  for (const damaged of [null, undefined, 'song', 42, []]) assert.equal(validateSong(damaged), null, String(damaged));
+  const cases = {
+    id: [undefined, '', 7],
+    title: [undefined, 1, null, 'x'.repeat(201)],
+    artist: [undefined, false, 'x'.repeat(201)],
+    key: [undefined, ['Am'], 'x'.repeat(21)],
+    text: [undefined, {}, 'x'.repeat(50001)],
+    source: [null, 1, 'x'.repeat(101)],
+    importedAt: [null, '2026-13-45', '20.11.2026', 20261120],
+    createdAt: [undefined, '', 'yesterday', '2026-11-28', 1764322200000],
+    updatedAt: [undefined, '2026-02-30T25:00:00.000Z', 'x'],
+  };
+  for (const [field, values] of Object.entries(cases)) {
+    for (const value of values) assert.equal(validateSong(record({ [field]: value })), null, `${field}: ${JSON.stringify(value)}`);
+  }
+});
+
+// Rule (Saved on the device, Song format): only a missing or unknown format or
+// notation is not damage; they get the fallbacks `plain` and `unknown`.
+test('validateSong gives an unknown format and notation their fallbacks', () => {
+  const { format, notation, ...rest } = record();
+  assert.deepEqual(validateSong(rest), record({ format: 'plain', notation: 'unknown' }));
+  assert.deepEqual(validateSong(record({ format: 'ChordPro', notation: 7 })), record({ format: 'plain', notation: 'unknown' }));
+  assert.deepEqual(validateSong(record({ format: 'chordpro', notation: 'unknown' })), record({ format: 'chordpro', notation: 'unknown' }));
+});
+
+// Rule (Security): field values are kept as written, attack strings included — no sanitizer.
+test('validateSong keeps markup in the fields as written', () => {
+  const attack = '<img src=x onerror=alert(1)>';
+  assert.deepEqual(validateSong(record({ title: attack, text: `[${attack}]` })), record({ title: attack, text: `[${attack}]` }));
+});
+
+// Rule (Sample songs): every sample song, with the times of the first start, is a valid song.
+test('the sample songs are valid songs', () => {
+  const now = new Date().toISOString();
+  for (const song of SAMPLE_SONGS) {
+    const stored = { ...song, createdAt: now, updatedAt: now };
+    assert.deepEqual(validateSong(stored), stored, song.title);
+  }
+});
