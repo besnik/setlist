@@ -15,6 +15,9 @@
   --color-accent: #e8501f;
   --color-chord: #c2410c;
   --color-tint: #fdece5;
+  --color-danger: #c8372a;
+  --color-accent-fill: #c2410c;
+  --color-on-accent: #ffffff;
 
   /* Typography */
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -46,6 +49,7 @@
   --space-6: 32px;
   --radius-chip: 8px;
   --radius-card: 14px;
+  --radius-dialog: 20px;
   --radius-pill: 999px;
   --touch-min: 44px;
   --touch-stage: 56px;
@@ -69,5 +73,8 @@
     --color-accent: #ff7a4d;
     --color-chord: #ffa27d;
     --color-tint: #2a1a14;
+    --color-danger: #ff6b5e;
+    --color-accent-fill: #ff7a4d;
+    --color-on-accent: #0e1013;
   }
 }
