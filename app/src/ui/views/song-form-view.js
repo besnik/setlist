@@ -2,7 +2,8 @@
 // a field, Save fails; UX "Song form screen"): a sticky bar with Cancel, the heading
 // and Save, the failure message after a failed save, then the fields in the order of
 // the spec, each with its message when Save found a problem. Format and notation are
-// radio choices with a help button next to their label. A pure view: state in, HTML
+// radio choices with a help button next to their label. The edit form ends with the
+// id line (short id and dates; Edit). A pure view: state in, HTML
 // out; the screen (ui/screens/song-form-screen.js) reads the fields and saves.
 //
 // Typing and pasting are never cut off (no maxlength): a too long field is reported
@@ -13,7 +14,8 @@ import { helpButton } from '../components/help-button.js';
 
 /**
  * @typedef {object} SongFormState
- * @property {string} heading 'New song'
+ * @property {string} heading 'New song' or 'Edit song'
+ * @property {import('../../domain/songs.js').Song | null} song the stored song being edited; null in the add form
  * @property {import('../../domain/song-fields.js').SongFields} fields the values shown, as typed
  * @property {import('../../domain/song-fields.js').FieldError[]} errors the problems the last Save found
  * @property {boolean} failed whether the last Save could not write the song
@@ -59,7 +61,7 @@ const NOTATION_HELP = html`
 `;
 
 /** @param {SongFormState} state */
-export function songFormView({ heading, fields, errors, failed }) {
+export function songFormView({ heading, song, fields, errors, failed }) {
   const messageOf = (field) => errors.find((error) => error.field === field)?.message;
   return html`
     <div class="form-bar">
@@ -76,8 +78,28 @@ export function songFormView({ heading, fields, errors, failed }) {
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
       ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
+      ${song && html`<p class="song-form__id-line">${idLine(song)}</p>`}
     </div>
   `;
+}
+
+// A random id (crypto.randomUUID()); other ids (the sample songs) are shown whole.
+const RANDOM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/**
+ * The muted line at the end of the edit form, e.g. `ID 3f2a91 · added 28 Nov 2026 ·
+ * edited 2 Dec 2026`: the first six characters of a random id, dates in the device's
+ * time zone; "edited" is left out while the song was never edited after it was added.
+ * @param {Pick<import('../../domain/songs.js').Song, 'id' | 'createdAt' | 'updatedAt'>} song
+ * @returns {string}
+ */
+export function idLine({ id, createdAt, updatedAt }) {
+  const shortId = RANDOM_ID.test(id) ? id.slice(0, 6) : id;
+  const parts = [`ID ${shortId}`, `added ${DATE.format(new Date(createdAt))}`];
+  if (updatedAt !== createdAt) parts.push(`edited ${DATE.format(new Date(updatedAt))}`);
+  return parts.join(' · ');
 }
 
 /** A one-line text field with its label and, after a failed check, its message. */

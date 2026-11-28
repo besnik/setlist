@@ -1,10 +1,10 @@
-// Router (product spec songs.md, "Song view (M3)", Routing; "Manage songs (M5)", Add):
-// `#/song/<id>` is the Song view, `#/new` the form of a new song, anything else the
-// Songs screen; ids are encoded in the address.
+// Router (product spec songs.md, "Song view (M3)", Routing; "Manage songs (M5)", Add,
+// Edit): `#/song/<id>` is the Song view, `#/song/<id>/edit` its edit form, `#/new` the
+// form of a new song, anything else the Songs screen; ids are encoded in the address.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW_SONG_HASH, routeOf, songHash } from '../../../app/src/ui/routes.js';
+import { NEW_SONG_HASH, editSongHash, routeOf, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -31,4 +31,17 @@ test('#/new is the form of a new song', () => {
   assert.equal(NEW_SONG_HASH, '#/new');
   assert.deepEqual(routeOf('#/new'), { screen: 'new-song' });
   for (const hash of ['#/new/', '#/new/x', '#new', '#/New']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+});
+
+// Rule (Manage songs (M5), Edit): the edit form of a song has the address #/song/<song id>/edit.
+test('#/song/<id>/edit is the edit form of that song', () => {
+  assert.deepEqual(routeOf('#/song/sample-amazing-grace/edit'), { screen: 'edit-song', id: 'sample-amazing-grace' });
+  for (const id of ['a b', 'a/b', 'č#?%&', 'edit']) {
+    const hash = editSongHash(id);
+    assert.equal(hash, `${songHash(id)}/edit`);
+    assert.deepEqual(routeOf(hash), { screen: 'edit-song', id }, id);
+  }
+  for (const hash of ['#/song/x/edit/', '#/song/x/Edit', '#/song//edit', '#/song/x/edit/y', '#/song/%E0/edit']) {
+    assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+  }
 });

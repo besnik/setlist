@@ -1,5 +1,5 @@
 // The Song view (product spec songs.md, "Song view screen (M3)"): a stage screen
-// with a sticky top bar (close button; A− and A+ for the font size) above the song
+// with a sticky top bar (close and Edit; A− and A+ for the font size) above the song
 // header and the song sheet. The sheet is chosen by the song's format ("Song format
 // (M4)"); its font size is the user's choice. A pure view: state in, HTML out. It
 // trusts the `Song` type: the repository checked the song when reading it.
@@ -9,7 +9,8 @@ import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
 import { chordproSheet } from '../components/chordpro-sheet.js';
 import { keyChip } from '../components/key-chip.js';
 import { plainSheet } from '../components/plain-sheet.js';
-import { CLOSE_ICON, stageButton } from '../components/stage-button.js';
+import { CLOSE_ICON, EDIT_ICON, stageButton } from '../components/stage-button.js';
+import { editSongHash } from '../routes.js';
 
 /**
  * @param {import('../../domain/songs.js').Song} song
@@ -19,6 +20,7 @@ export function songView(song, fontSize) {
   return html`
     <div class="stage-bar">
       ${stageButton({ name: 'Close', action: 'close-song', content: CLOSE_ICON })}
+      ${stageButton({ name: 'Edit song', href: editSongHash(song.id), content: EDIT_ICON })}
       <div class="stage-bar__end">${fontSizeButtons(fontSize)}</div>
     </div>
     <header class="song-header">

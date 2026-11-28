@@ -4,7 +4,8 @@
    components (components.css). */
 
 /* Like the Song view, the form bar sits at the very top: no top padding of the column. */
-#app[data-screen="new-song"] {
+#app[data-screen="new-song"],
+#app[data-screen="edit-song"] {
   padding-top: 0;
 }
 
@@ -52,6 +53,15 @@
 /* A short key: 20 characters fit when scrolled. */
 .song-form__field--key .text-field {
   width: 120px;
+}
+
+/* The id line at the end of the edit form: short id and dates, quiet, wraps. */
+.song-form__id-line {
+  margin: var(--space-5) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
 }
 
 /* A hint below a field (Source): always shown, so the layout never moves. */
