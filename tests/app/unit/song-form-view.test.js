@@ -1,0 +1,88 @@
+// Song form view (product spec songs.md, "Manage songs (M5)": Song form, Help next
+// to a field, Save fails, Security): the pure markup of the add form — fields in
+// order with their values escaped, the radio states, the messages, the help texts,
+// the text kept as written (also a leading empty line) and no cut-off of typing.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { songFormView } from '../../../app/src/ui/views/song-form-view.js';
+
+const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' };
+const form = (state = {}) => String(songFormView({ heading: 'New song', fields: EMPTY, errors: [], failed: false, ...state }));
+const ATTACK = '"><img src=x onerror=alert(1)>';
+
+// Rule (Song form): the fields in the order of the spec, with Cancel, the heading and Save.
+test('the add form shows its bar and the fields in order', () => {
+  const markup = form();
+  assert.match(markup, /data-action="cancel">Cancel<\/button>\s*<h1 class="form-bar__heading">New song<\/h1>\s*<button[^>]*data-action="save">Save<\/button>/);
+  const labels = [...markup.matchAll(/class="field-label"[^>]*>([^<]+)</g)].map((match) => match[1]);
+  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Format', 'Notation', 'Text', 'Source']);
+  assert.doesNotMatch(markup, /failure-message|field-message|aria-invalid="true"/);
+});
+
+// Rules (Add, Song form): a new song starts with `plain` and `german`; only the
+// allowed values can be chosen, with the labels of the spec.
+test('the radio choices offer the allowed values and check the current ones', () => {
+  const choices = (markup) => [...markup.matchAll(/<input type="radio" name="(\w+)" value="(\w+)" ?(checked)?>\s*<span>([^<]+)</g)]
+    .map(([, name, value, checked, label]) => `${name}:${value}${checked ? '*' : ''} ${label}`);
+  assert.deepEqual(choices(form()), [
+    'format:plain* Chords over lyrics',
+    'format:chordpro ChordPro',
+    'notation:international International — B, Bb',
+    'notation:german* German — H, B',
+    'notation:unknown Not sure — chords shown as written',
+  ]);
+  const unknown = choices(form({ fields: { ...EMPTY, format: 'chordpro', notation: 'unknown' } }));
+  assert.deepEqual(unknown.filter((choice) => choice.includes('*')), ['format:chordpro* ChordPro', 'notation:unknown* Not sure — chords shown as written']);
+});
+
+// Rules (Song form, Security): values are shown as typed, escaped; typing is never cut off.
+test('the values are escaped and nothing limits typing', () => {
+  const fields = { title: ATTACK, artist: ATTACK, key: ATTACK, format: 'plain', notation: 'german', text: `</textarea>${ATTACK}`, source: ATTACK };
+  const markup = form({ fields });
+  assert.doesNotMatch(markup, /<img|<\/textarea><img/);
+  assert.equal(markup.match(/value="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/g).length, 4);
+  assert.match(markup, />\n&lt;\/textarea&gt;&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;<\/textarea>/);
+  assert.doesNotMatch(markup, /maxlength/);
+});
+
+// Rule (Song form): the text is kept exactly as written. The HTML parser drops one
+// line break right after <textarea>, so the view writes one there.
+test('the text area keeps a leading empty line', () => {
+  const markup = form({ fields: { ...EMPTY, text: '\n\nG\nla\n\n' } });
+  assert.match(markup, /<textarea[^>]*>\n\n\nG\nla\n\n<\/textarea>/);
+});
+
+// Rules (Song form): the text, key and source are typed as written; the text area is
+// monospaced in its stylesheet and does not wrap lines.
+test('text, key and source are not corrected', () => {
+  const markup = form();
+  for (const id of ['song-key', 'song-source']) {
+    assert.match(markup, new RegExp(`id="${id}"[^>]*autocapitalize="off" autocorrect="off" spellcheck="false"`), id);
+  }
+  assert.match(markup, /<textarea[^>]*rows="18" wrap="off"[^>]*autocapitalize="off" autocorrect="off" spellcheck="false"/);
+  assert.doesNotMatch(markup.match(/<input[^>]*id="song-title"[^>]*>/)[0], /spellcheck|autocapitalize/);
+});
+
+// Rules (Song form): a field with a problem is marked and its message shown below it.
+test('a field with a problem shows its message', () => {
+  const markup = form({ errors: [{ field: 'title', message: 'Enter a title.' }, { field: 'key', message: 'Too long: 21 characters, at most 20.' }] });
+  assert.match(markup, /id="song-title"[^>]*aria-invalid="true" aria-describedby="song-title-message">\s*<p class="field-message" id="song-title-message">Enter a title\.<\/p>/);
+  assert.match(markup, /<p class="field-message" id="song-key-message">Too long: 21 characters, at most 20\.<\/p>/);
+  assert.match(markup, /id="song-artist"[^>]*aria-invalid="false" aria-describedby="">/);
+});
+
+// Rule (Save fails): the failure message at the top of the form.
+test('a failed save shows the failure message', () => {
+  assert.match(form({ failed: true }), /<p class="failure-message[^"]*" role="alert">Could not save the song\. The device's storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
+});
+
+// Rule (Help next to a field): Format and Notation each have a "?" button with its help.
+test('format and notation each have their help', () => {
+  const markup = form();
+  assert.match(markup, /aria-label="Help: Format"[^>]*aria-controls="song-format-help"/);
+  assert.match(markup, /aria-label="Help: Notation"[^>]*aria-controls="song-notation-help"/);
+  assert.match(markup, /<pre class="help-example">G {11}C {8}G\nAmazing grace, how sweet<\/pre>/);
+  assert.match(markup, /<pre class="help-example">\[G\]Amazing \[C\]grace, how \[G\]sweet<\/pre>/);
+  assert.match(markup, /<strong>German<\/strong> — <code>H<\/code> is B, <code>B<\/code> is B flat\. Used in Slovak, Czech and German songbooks\./);
+});

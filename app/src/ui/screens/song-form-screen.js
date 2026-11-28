@@ -1,0 +1,130 @@
+// The song form screen (product spec songs.md, "Manage songs (M5)": Add, Song form,
+// Help next to a field, Save fails): the form of a new song at `#/new`. Save cleans
+// the one-line fields, checks every field (domain/song-fields.js) and saves the song;
+// the Song view of the new song then takes the form's place in the history
+// (navigation.replace), so Back and × there lead to where the form was opened from.
+// Cancel goes back without saving. A failed save keeps everything typed on screen
+// and shows the failure message. The "?" buttons open their help dialogs.
+
+import { STORAGE_FAILURES } from '../../data/database.js';
+import { addSong } from '../../data/song-repository.js';
+import { cleanLine, songFieldErrors } from '../../domain/song-fields.js';
+import { closeDialogs, openDialog } from '../dialogs.js';
+import { delegate } from '../events.js';
+import { render } from '../html.js';
+import { songHash } from '../routes.js';
+import { FIELD_IDS, songFormView } from '../views/song-form-view.js';
+
+/** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
+
+/**
+ * What the add form shows when it opens (the notation `german`: most of the app's
+ * users are Slovak and Czech musicians).
+ * @type {Readonly<SongFields>}
+ */
+const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' });
+
+/** @returns {import('../router.js').Screen} */
+export function createSongFormScreen() {
+  return {
+    show(root, _data, navigation) {
+      /** @type {import('../views/song-form-view.js').SongFormState} */
+      let state = { heading: 'New song', fields: NEW_SONG, errors: [], failed: false };
+      let saving = false; // a second tap on Save while saving does not add the song twice
+      let shown = true;
+
+      const draw = () => {
+        closeDialogs(root); // an open dialog removed by render would never settle
+        render(root, songFormView(state));
+      };
+
+      // Opened by its address (no screen of the app before it), there may be nothing
+      // to go back to, so Cancel shows the Songs screen in its place.
+      const cancel = navigation.from === null ? navigation.home : navigation.back;
+
+      async function save() {
+        if (saving) return;
+        const typed = readFields(root);
+        const fields = cleanFields(typed);
+        const errors = songFieldErrors(fields);
+        // The form keeps showing what was typed; the failure message goes until this Save fails.
+        state = { ...state, fields: typed, errors, failed: false };
+        if (errors.length > 0) {
+          draw();
+          focusField(root, errors[0].field);
+          return;
+        }
+        saving = true;
+        try {
+          const song = await addSong(fields);
+          if (shown) navigation.replace(songHash(song.id));
+        } catch (error) {
+          if (!STORAGE_FAILURES.has(error?.name)) throw error;
+          if (!shown) return; // left meanwhile: nothing on screen to keep
+          state = { ...state, failed: true };
+          draw();
+          window.scrollTo(0, 0); // the message sits at the top of the form
+        } finally {
+          saving = false;
+        }
+      }
+
+      draw();
+      window.scrollTo(0, 0);
+      const stop = delegate(root, 'click', {
+        cancel,
+        save,
+        'open-help': (_event, button) => openDialog(document.getElementById(button.getAttribute('aria-controls')), button),
+      });
+      return () => {
+        shown = false;
+        closeDialogs(root);
+        stop();
+      };
+    },
+  };
+}
+
+/**
+ * The fields as the form shows them now (text area values have `\n` line breaks).
+ * @param {ParentNode} root
+ * @returns {SongFields}
+ */
+function readFields(root) {
+  const value = (field) => /** @type {HTMLInputElement} */ (root.querySelector(`#${FIELD_IDS[field]}`)).value;
+  const choice = (name) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[name="${name}"]:checked`))?.value ?? '';
+  return {
+    title: value('title'),
+    artist: value('artist'),
+    key: value('key'),
+    format: /** @type {SongFields['format']} */ (choice('format')),
+    notation: /** @type {SongFields['notation']} */ (choice('notation')),
+    text: value('text'),
+    source: value('source'),
+  };
+}
+
+/**
+ * The fields as they are saved: the one-line fields cleaned, the text as written.
+ * @param {SongFields} fields
+ * @returns {SongFields}
+ */
+function cleanFields(fields) {
+  const { title, artist, key, source } = fields;
+  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), source: cleanLine(source) };
+}
+
+/**
+ * Puts the focus on a field that has a problem, scrolled to the middle of the
+ * screen, so the sticky bar does not cover it.
+ * @param {ParentNode} root
+ * @param {keyof SongFields} field
+ */
+function focusField(root, field) {
+  const element = field === 'format' || field === 'notation'
+    ? root.querySelector(`input[name="${field}"]:checked`) ?? root.querySelector(`input[name="${field}"]`)
+    : root.querySelector(`#${FIELD_IDS[field]}`);
+  if (!(element instanceof HTMLElement)) return;
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: 'center' });
+}

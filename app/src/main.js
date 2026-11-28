@@ -6,13 +6,18 @@
 import { appVersion, registerServiceWorker } from './data/app-version.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
+import { createSongFormScreen } from './ui/screens/song-form-screen.js';
 import { createSongScreen } from './ui/screens/song-screen.js';
 import { createSongsScreen } from './ui/screens/songs-screen.js';
 
 logUncaughtErrors();
 
 const songsScreen = createSongsScreen();
-await startRouter(document.getElementById('app'), { songs: songsScreen, song: createSongScreen() });
+await startRouter(document.getElementById('app'), {
+  songs: songsScreen,
+  song: createSongScreen(),
+  'new-song': createSongFormScreen(),
+});
 
 // After the first screen, so neither delays it. A failure here never breaks the app:
 // without a worker it only does not work offline.

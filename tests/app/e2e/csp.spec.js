@@ -46,6 +46,15 @@ test('using every screen causes no violation', async ({ page }) => {
   // A ChordPro song sets its sizes in a style attribute.
   await page.goto('./#/song/sample-a-od-presova');
   await expect(page.locator('.chordpro-sheet')).toBeVisible();
+  // The song form: a help dialog, a problem in a field, then a saved song.
+  await page.goto('./#/new');
+  await page.getByRole('button', { name: 'Help: Format' }).click();
+  await page.getByRole('dialog', { name: 'Format' }).getByRole('button', { name: 'Close' }).click();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Enter a title.')).toBeVisible();
+  await page.getByLabel('Title', { exact: true }).fill('New');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByRole('heading', { name: 'New' })).toBeVisible();
 
   const fonts = await page.evaluate(async () => {
     await document.fonts.ready;

@@ -1,0 +1,148 @@
+// The song form (product spec songs.md, "Manage songs (M5)": Song form, Help next to
+// a field, Save fails; UX "Song form screen"): a sticky bar with Cancel, the heading
+// and Save, the failure message after a failed save, then the fields in the order of
+// the spec, each with its message when Save found a problem. Format and notation are
+// radio choices with a help button next to their label. A pure view: state in, HTML
+// out; the screen (ui/screens/song-form-screen.js) reads the fields and saves.
+//
+// Typing and pasting are never cut off (no maxlength): a too long field is reported
+// on Save, so no text is lost silently.
+
+import { html } from '../html.js';
+import { helpButton } from '../components/help-button.js';
+
+/**
+ * @typedef {object} SongFormState
+ * @property {string} heading 'New song'
+ * @property {import('../../domain/song-fields.js').SongFields} fields the values shown, as typed
+ * @property {import('../../domain/song-fields.js').FieldError[]} errors the problems the last Save found
+ * @property {boolean} failed whether the last Save could not write the song
+ */
+
+/** The ids of the fields' elements, so the screen can read them and focus one. */
+export const FIELD_IDS = Object.freeze({
+  title: 'song-title',
+  artist: 'song-artist',
+  key: 'song-key',
+  format: 'song-format',
+  notation: 'song-notation',
+  text: 'song-text',
+  source: 'song-source',
+});
+
+const FORMATS = [
+  { value: 'plain', label: 'Chords over lyrics' },
+  { value: 'chordpro', label: 'ChordPro' },
+];
+
+const NOTATION_CHOICES = [
+  { value: 'international', label: 'International — B, Bb' },
+  { value: 'german', label: 'German — H, B' },
+  { value: 'unknown', label: 'Not sure — chords shown as written' },
+];
+
+const FORMAT_HELP = html`
+  <p><strong>Chords over lyrics</strong> — a line of chords above each line of lyrics, as on most song websites:</p>
+  <pre class="help-example">G           C        G
+Amazing grace, how sweet</pre>
+  <p><strong>ChordPro</strong> — chords in square brackets, right before the syllable they belong to. Chords stay on their syllables when a line wraps on a small screen:</p>
+  <pre class="help-example">[G]Amazing [C]grace, how [G]sweet</pre>
+  <p>In ChordPro, <code>{sov}</code> and <code>{eov}</code> mark a verse, <code>{soc}</code> and <code>{eoc}</code> the chorus, and <code>{c: Capo 2}</code> adds a comment.</p>
+`;
+
+const NOTATION_HELP = html`
+  <p>Which letter means which chord in this song:</p>
+  <p><strong>International</strong> — <code>B</code> is B, <code>Bb</code> is B flat. Used in English songbooks.</p>
+  <p><strong>German</strong> — <code>H</code> is B, <code>B</code> is B flat. Used in Slovak, Czech and German songbooks.</p>
+  <p><strong>Not sure</strong> — choose this when you do not know. Chords are always shown as written.</p>
+  <p>The app shows chords as written. The notation tells later features (such as transposing) what <code>B</code> means.</p>
+`;
+
+/** @param {SongFormState} state */
+export function songFormView({ heading, fields, errors, failed }) {
+  const messageOf = (field) => errors.find((error) => error.field === field)?.message;
+  return html`
+    <div class="form-bar">
+      <button class="pill-button pill-button--plain" type="button" data-action="cancel">Cancel</button>
+      <h1 class="form-bar__heading">${heading}</h1>
+      <button class="pill-button pill-button--accent" type="button" data-action="save">Save</button>
+    </div>
+    ${failed && html`<p class="failure-message song-form__failure" role="alert">Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.</p>`}
+    <div class="song-form">
+      ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title') })}
+      ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist') })}
+      ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), asWritten: true })}
+      ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), help: FORMAT_HELP })}
+      ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), help: NOTATION_HELP })}
+      ${textField({ value: fields.text, message: messageOf('text') })}
+      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true })}
+    </div>
+  `;
+}
+
+/** A one-line text field with its label and, after a failed check, its message. */
+// Text, key and source are typed as written: no autocorrect, capitals or spell-check
+// (`Ami` stays `Ami`); title and artist keep the browser's defaults.
+function lineField({ field, label, value, message, asWritten = false }) {
+  const id = FIELD_IDS[field];
+  const invalid = message ? 'true' : 'false';
+  const describedBy = message ? `${id}-message` : '';
+  // Two templates, because an attribute value cannot be left out (html.js): an empty
+  // spellcheck="" would turn spell-checking on.
+  const input = asWritten
+    ? html`<input class="text-field" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`
+    : html`<input class="text-field" id="${id}" type="text" autocomplete="off" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`;
+  return html`
+    <div class="song-form__field song-form__field--${field}">
+      <label class="field-label" for="${id}">${label}</label>
+      ${input}
+      ${fieldMessage(id, message)}
+    </div>
+  `;
+}
+
+/**
+ * The song text: monospaced and without wrapping, so a chord line stays above its
+ * lyrics. The HTML parser drops one line break right after <textarea>, so one is
+ * written there: a text that starts with an empty line keeps it.
+ */
+function textField({ value, message }) {
+  const id = FIELD_IDS.text;
+  return html`
+    <div class="song-form__field song-form__field--text">
+      <label class="field-label" for="${id}">Text</label>
+      <textarea class="text-field song-form__text" id="${id}" rows="18" wrap="off"
+        autocapitalize="off" autocorrect="off" spellcheck="false" aria-invalid="${message ? 'true' : 'false'}" aria-describedby="${message ? `${id}-message` : ''}">
+${value}</textarea>
+      ${fieldMessage(id, message)}
+    </div>
+  `;
+}
+
+/** Radio choices (one per row) under a label with its help button. */
+function radioField({ field, label, choices, value, message, help }) {
+  const id = FIELD_IDS[field];
+  return html`
+    <div class="song-form__field">
+      <div class="song-form__label-row">
+        <span class="field-label" id="${id}-label">${label}</span>
+        ${helpButton({ id: `${id}-help`, title: label, content: help })}
+      </div>
+      <div class="song-form__choices" id="${id}" role="radiogroup" aria-labelledby="${id}-label"
+        aria-describedby="${message ? `${id}-message` : ''}">
+        ${choices.map((choice) => html`
+          <label class="radio-choice">
+            <input type="radio" name="${field}" value="${choice.value}" ${choice.value === value && 'checked'}>
+            <span>${choice.label}</span>
+          </label>
+        `)}
+      </div>
+      ${fieldMessage(id, message)}
+    </div>
+  `;
+}
+
+/** The message below a field, or nothing. */
+function fieldMessage(id, message) {
+  return message ? html`<p class="field-message" id="${id}-message">${message}</p>` : '';
+}
