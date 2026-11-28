@@ -87,10 +87,14 @@ test('format and notation each have their help', () => {
   assert.match(markup, /<strong>German<\/strong> — <code>H<\/code> is B, <code>B<\/code> is B flat\. Used in Slovak, Czech and German songbooks\./);
 });
 
-// Rule (Song form, UX Fields): key and source show a muted example while empty; title and artist none.
-test('key and source show an example, the other fields none', () => {
+// Rule (Song form, UX Fields): the key shows a muted example while empty, the source
+// a hint below it; the other fields neither.
+test('the key shows an example and the source a hint', () => {
   const markup = form();
   assert.match(markup, /id="song-key"[^>]*placeholder="e\.g\. Am"/);
-  assert.match(markup, /id="song-source"[^>]*placeholder="e\.g\. akordy\.sk"/);
-  assert.equal(markup.match(/placeholder=/g).length, 2);
+  assert.equal(markup.match(/placeholder="[^"]/g).length, 1);
+  assert.match(markup, /id="song-source"[^>]*aria-describedby="song-source-hint">\s*<p class="song-form__hint" id="song-source-hint">Optional, e\.g\. the name of a website<\/p>/);
+  assert.equal(markup.match(/song-form__hint"/g).length, 1);
+  const withError = form({ errors: [{ field: 'source', message: 'Too long: 101 characters, at most 100.' }] });
+  assert.match(withError, /id="song-source"[^>]*aria-describedby="song-source-hint song-source-message"/);
 });

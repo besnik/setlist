@@ -75,19 +75,20 @@ export function songFormView({ heading, fields, errors, failed }) {
       ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), help: FORMAT_HELP })}
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
-      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, placeholder: 'e.g. akordy.sk' })}
+      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
     </div>
   `;
 }
 
 /** A one-line text field with its label and, after a failed check, its message. */
 // Text, key and source are typed as written: no autocorrect, capitals or spell-check
-// (`Ami` stays `Ami`); title and artist keep the browser's defaults. Key and source
-// show a muted example while empty (a placeholder: nothing appears or moves on focus).
-function lineField({ field, label, value, message, asWritten = false, placeholder = '' }) {
+// (`Ami` stays `Ami`); title and artist keep the browser's defaults. The key shows a
+// muted example while empty (a placeholder), the source a muted hint below it that is
+// always there: nothing appears or moves on focus.
+function lineField({ field, label, value, message, asWritten = false, placeholder = '', hint = '' }) {
   const id = FIELD_IDS[field];
   const invalid = message ? 'true' : 'false';
-  const describedBy = message ? `${id}-message` : '';
+  const describedBy = [hint && `${id}-hint`, message && `${id}-message`].filter(Boolean).join(' ');
   // Two templates, because an attribute value cannot be left out (html.js): an empty
   // spellcheck="" would turn spell-checking on.
   const input = asWritten
@@ -97,6 +98,7 @@ function lineField({ field, label, value, message, asWritten = false, placeholde
     <div class="song-form__field song-form__field--${field}">
       <label class="field-label" for="${id}">${label}</label>
       ${input}
+      ${hint && html`<p class="song-form__hint" id="${id}-hint">${hint}</p>`}
       ${fieldMessage(id, message)}
     </div>
   `;
