@@ -56,6 +56,8 @@ export function createSongFormScreen() {
         }
         saving = true;
         try {
+          // Left during the save (e.g. Cancel): the song is still saved, as Save was
+          // tapped; only the screen no longer changes.
           const song = await addSong(fields);
           if (shown) navigation.replace(songHash(song.id));
         } catch (error) {
@@ -64,6 +66,8 @@ export function createSongFormScreen() {
           state = { ...state, failed: true };
           draw();
           window.scrollTo(0, 0); // the message sits at the top of the form
+          // The pressed Save button was drawn again: give the focus back to the new one.
+          /** @type {HTMLElement} */ (root.querySelector('[data-action="save"]')).focus({ preventScroll: true });
         } finally {
           saving = false;
         }

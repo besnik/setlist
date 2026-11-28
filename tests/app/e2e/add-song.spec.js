@@ -92,11 +92,32 @@ test('Cancel saves nothing and goes back', async ({ page }) => {
   await expect(songsHeading(page)).toBeVisible();
   await expect(page.getByText('7 songs')).toBeVisible();
 
+  // A typed address is a new document: a goto from the loaded app would only change its hash.
+  await page.goto('about:blank');
   await page.goto('./#/new');
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(songsHeading(page)).toBeVisible();
   expect(await hash(page)).toBe('');
+  expect(await page.evaluate(() => history.state)).toEqual({ index: 0, from: null });
   expect(await storedSongs(page)).toHaveLength(7);
+});
+
+// Router history state (spec notes): an entry remembers where it was opened from,
+// also after Back, Forward and a reload, so Cancel still goes back to the Songs screen.
+test('the form remembers where it came from after Back, Forward and a reload', async ({ page }) => {
+  await openForm(page);
+  expect(await page.evaluate(() => history.state)).toEqual({ index: 1, from: 'songs' });
+  await page.goBack();
+  await expect(songsHeading(page)).toBeVisible();
+  await page.goForward();
+  await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
+  expect(await page.evaluate(() => history.state)).toEqual({ index: 1, from: 'songs' });
+
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(songsHeading(page)).toBeVisible();
+  expect(await page.evaluate(() => history.state)).toEqual({ index: 0, from: null });
 });
 
 // Rule (Song form): an empty title (or only spaces) saves nothing; the message
@@ -154,6 +175,7 @@ test('a full storage keeps the text and shows the failure message', async ({ pag
   await expect(message).toHaveText("Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.");
   await expect(field(page, 'Title')).toHaveValue('Full');
   await expect(field(page, 'Text')).toHaveValue('G\nevery word typed');
+  await expect(save(page)).toBeFocused();
   expect(await hash(page)).toBe('#/new');
 
   await page.evaluate(() => { IDBObjectStore.prototype.put = window.realPut; });
@@ -211,7 +233,7 @@ test('no sideways page scroll at 320 px with a long line', async ({ page }) => {
   await field(page, 'Title').fill('x'.repeat(300));
   await save(page).click();
 
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const text = field(page, 'Text');
   expect(await text.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
   await expect(text).toHaveCSS('white-space', 'pre');

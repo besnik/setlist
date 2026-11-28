@@ -41,10 +41,6 @@
   margin-top: var(--space-4);
 }
 
-.song-form {
-  padding-bottom: var(--space-1);
-}
-
 .song-form__field {
   margin-top: var(--space-4);
 }
