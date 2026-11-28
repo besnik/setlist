@@ -13,10 +13,12 @@ import { createSongsScreen } from './ui/screens/songs-screen.js';
 logUncaughtErrors();
 
 const songsScreen = createSongsScreen();
+const songFormScreen = createSongFormScreen();
 await startRouter(document.getElementById('app'), {
   songs: songsScreen,
   song: createSongScreen(),
-  'new-song': createSongFormScreen(),
+  'new-song': songFormScreen,
+  'edit-song': songFormScreen,
 });
 
 // After the first screen, so neither delays it. A failure here never breaks the app:

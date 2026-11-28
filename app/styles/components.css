@@ -51,6 +51,7 @@
   font-size: var(--text-row-size);
   font-weight: var(--text-row-weight);
   line-height: var(--text-row-leading);
+  text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }

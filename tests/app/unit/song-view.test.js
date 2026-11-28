@@ -21,6 +21,13 @@ test('the Song view shows fallbacks and escapes song data', () => {
   assert.match(String(songView({ ...song, key: 'Am' }, 16)), /<span class="key-chip">Am<\/span>/);
 });
 
+// Rule (Manage songs (M5), Edit): the Edit button next to the close button opens the
+// song's edit form, with the id encoded.
+test('the Edit button links to the edit form', () => {
+  assert.match(String(songView(song, 16)),
+    /data-action="close-song"[^>]*>.*?<\/button>\s*<a class="stage-button" href="#\/song\/my%20song%2F1\/edit" aria-label="Edit song" title="Edit song"><svg/s);
+});
+
 // Rule (Open and close): every row links to the song's own address, with the id encoded.
 test('a song row links to its Song view', () => {
   assert.match(String(songList([song])), /<a class="song-row" href="#\/song\/my%20song%2F1">/);
@@ -55,7 +62,7 @@ test('the source line is plain text at the end, only for a non-empty source', ()
   assert.equal(line('akordy.sk'), 'Source: akordy.sk');
   assert.equal(line('  akordy.sk \n'), 'Source: akordy.sk');
   assert.equal(line('<a href="https://x.sk">x</a>'), 'Source: &lt;a href=&quot;https://x.sk&quot;&gt;x&lt;/a&gt;');
-  assert.doesNotMatch(String(songView({ ...song, source: 'https://akordy.sk' }, 16)), /<a /);
+  assert.equal(line('https://akordy.sk'), 'Source: https://akordy.sk');
   assert.equal(line(''), undefined);
   assert.equal(line('   '), undefined);
   assert.equal(line(undefined), undefined);

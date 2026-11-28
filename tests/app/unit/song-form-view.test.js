@@ -5,10 +5,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { songFormView } from '../../../app/src/ui/views/song-form-view.js';
+import { idLine, songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
 const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' };
-const form = (state = {}) => String(songFormView({ heading: 'New song', fields: EMPTY, errors: [], failed: false, ...state }));
+const form = (state = {}) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failed: false, ...state }));
 const ATTACK = '"><img src=x onerror=alert(1)>';
 
 // Rule (Song form): the fields in the order of the spec, with Cancel, the heading and Save.
@@ -97,4 +97,35 @@ test('the key shows an example and the source a hint', () => {
   assert.equal(markup.match(/song-form__hint"/g).length, 1);
   const withError = form({ errors: [{ field: 'source', message: 'Too long: 101 characters, at most 100.' }] });
   assert.match(withError, /id="song-source"[^>]*aria-describedby="song-source-hint song-source-message"/);
+});
+
+// Rule (Edit): the edit form shows its heading and, at the end, the id line; the add
+// form has none.
+test('only the edit form shows the id line', () => {
+  const song = { id: 'sample-amazing-grace', createdAt: '2026-11-28T12:00:00.000Z', updatedAt: '2026-11-28T12:00:00.000Z' };
+  const markup = form({ heading: 'Edit song', song: { ...song, title: 'Amazing Grace' } });
+  assert.match(markup, /<h1 class="form-bar__heading">Edit song<\/h1>/);
+  assert.match(markup, /<p class="song-form__id-line">ID sample-amazing-grace · added 28 Nov 2026<\/p>\s*<\/div>\s*$/);
+  assert.doesNotMatch(form(), /id-line/);
+});
+
+// Rule (Edit, id line): the first six characters of a random id, a sample id whole;
+// day, short month and year in English; "edited" only after an edit. The times are at
+// noon UTC, so the dates are the same in any time zone of the test machine.
+test('the id line shows the short id and the dates', () => {
+  const added = '2026-11-28T12:00:00.000Z';
+  const id = '3f2a91c4-7d1e-4b2a-9c3e-5a6b7c8d9e0f';
+  assert.equal(idLine({ id, createdAt: added, updatedAt: added }), 'ID 3f2a91 · added 28 Nov 2026');
+  assert.equal(idLine({ id, createdAt: added, updatedAt: '2026-12-02T12:00:00.000Z' }), 'ID 3f2a91 · added 28 Nov 2026 · edited 2 Dec 2026');
+  assert.equal(idLine({ id: 'sample-amazing-grace', createdAt: added, updatedAt: added }), 'ID sample-amazing-grace · added 28 Nov 2026');
+  // An id that only looks short or is not a UUID is shown whole.
+  assert.equal(idLine({ id: 'abc', createdAt: added, updatedAt: added }), 'ID abc · added 28 Nov 2026');
+});
+
+// Rule (Security): an id from storage is escaped in the id line.
+test('the id line is escaped', () => {
+  const at = '2026-11-28T12:00:00.000Z';
+  const markup = form({ heading: 'Edit song', song: { id: '<img src=x onerror=alert(1)>', createdAt: at, updatedAt: at } });
+  assert.match(markup, /ID &lt;img src=x onerror=alert\(1\)&gt; · added/);
+  assert.doesNotMatch(markup, /<img/);
 });

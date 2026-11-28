@@ -1,13 +1,17 @@
-// The song form screen (product spec songs.md, "Manage songs (M5)": Add, Song form,
-// Help next to a field, Save fails): the form of a new song at `#/new`. Save cleans
-// the one-line fields, checks every field (domain/song-fields.js) and saves the song;
-// the Song view of the new song then takes the form's place in the history
-// (navigation.replace), so Back and × there lead to where the form was opened from.
+// The song form screen (product spec songs.md, "Manage songs (M5)": Add, Edit, Song
+// form, Help next to a field, Save fails): one screen for the form of a new song at
+// `#/new` and the edit form of a song at `#/song/<id>/edit`. Save cleans the one-line
+// fields, checks every field (domain/song-fields.js) and saves the song:
+// - a new song: its Song view takes the form's place in the history
+//   (navigation.replace), so Back and × there lead to where the form was opened from;
+// - an edited song: back to its Song view when the form was opened from it, so the
+//   form is not left in the history; else its Song view takes the form's place. Saved
+//   only when a field changed after cleaning, so the edited time stays otherwise.
 // Cancel goes back without saving. A failed save keeps everything typed on screen
 // and shows the failure message. The "?" buttons open their help dialogs.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { addSong } from '../../data/song-repository.js';
+import { addSong, getSong, updateSong } from '../../data/song-repository.js';
 import { cleanLine, songFieldErrors } from '../../domain/song-fields.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
@@ -24,12 +28,23 @@ import { FIELD_IDS, songFormView } from '../views/song-form-view.js';
  */
 const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' });
 
-/** @returns {import('../router.js').Screen} */
+/**
+ * The screen of both routes, 'new-song' and 'edit-song'.
+ * @returns {import('../router.js').Screen}
+ */
 export function createSongFormScreen() {
   return {
-    show(root, _data, navigation) {
+    // The song to edit, or none for a new song; null for an unknown id: the router shows the list
+    async load(route) {
+      if (route.screen !== 'edit-song') return { song: null };
+      const song = await getSong(route.id);
+      return song && { song };
+    },
+
+    show(root, { song }, navigation) {
+      const opened = song ? fieldsOf(song) : NEW_SONG;
       /** @type {import('../views/song-form-view.js').SongFormState} */
-      let state = { heading: 'New song', fields: NEW_SONG, errors: [], failed: false };
+      let state = { heading: song ? 'Edit song' : 'New song', song, fields: opened, errors: [], failed: false };
       let saving = false; // a second tap on Save while saving does not add the song twice
       let shown = true;
 
@@ -39,8 +54,13 @@ export function createSongFormScreen() {
       };
 
       // Opened by its address (no screen of the app before it), there may be nothing
-      // to go back to, so Cancel shows the Songs screen in its place.
-      const cancel = navigation.from === null ? navigation.home : navigation.back;
+      // to go back to, so Cancel shows the Songs screen (or the song) in its place.
+      const cancel = navigation.from !== null ? navigation.back
+        : song ? () => navigation.replace(songHash(song.id)) : navigation.home;
+
+      // Shows the saved song. From this song's Song view (the only way to the edit form
+      // but a typed address), going back keeps the history as it was before Edit.
+      const showSaved = (id) => (song && navigation.from === 'song' ? navigation.back() : navigation.replace(songHash(id)));
 
       async function save() {
         if (saving) return;
@@ -58,8 +78,10 @@ export function createSongFormScreen() {
         try {
           // Left during the save (e.g. Cancel): the song is still saved, as Save was
           // tapped; only the screen no longer changes.
-          const song = await addSong(fields);
-          if (shown) navigation.replace(songHash(song.id));
+          const id = !song ? (await addSong(fields)).id
+            : sameFields(fields, opened) ? song.id
+            : (await updateSong(song.id, fields)).id;
+          if (shown) showSaved(id);
         } catch (error) {
           if (!STORAGE_FAILURES.has(error?.name)) throw error;
           if (!shown) return; // left meanwhile: nothing on screen to keep
@@ -87,6 +109,25 @@ export function createSongFormScreen() {
       };
     },
   };
+}
+
+/**
+ * The fields of a stored song as the form shows them: no source is an empty field,
+ * and the text has the `\n` line breaks of a text area, so an unchanged form compares equal.
+ * @param {import('../../domain/songs.js').Song} song
+ * @returns {SongFields}
+ */
+function fieldsOf({ title, artist, key, format, notation, text, source = '' }) {
+  return { title, artist, key, format, notation, text: text.replace(/\r\n?/g, '\n'), source };
+}
+
+/**
+ * Whether the cleaned fields are those the form opened with (nothing to save).
+ * @param {SongFields} fields
+ * @param {SongFields} opened
+ */
+function sameFields(fields, opened) {
+  return Object.keys(opened).every((field) => fields[field] === opened[field]);
 }
 
 /**
