@@ -64,6 +64,12 @@
   line-height: var(--text-small-leading);
 }
 
+/* Delete song: full width at the very end, far from the fields and from Save. */
+.song-form__delete {
+  width: 100%;
+  margin-top: var(--space-6);
+}
+
 /* A hint below a field (Source): always shown, so the layout never moves. */
 .song-form__hint {
   margin: var(--space-1) 0 0;

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { idLine, songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
 const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' };
-const form = (state = {}) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failed: false, ...state }));
+const form = (state = {}) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failure: null, ...state }));
 const ATTACK = '"><img src=x onerror=alert(1)>';
 
 // Rule (Song form): the fields in the order of the spec, with Cancel, the heading and Save.
@@ -74,7 +74,7 @@ test('a field with a problem shows its message', () => {
 
 // Rule (Save fails): the failure message at the top of the form.
 test('a failed save shows the failure message', () => {
-  assert.match(form({ failed: true }), /<p class="failure-message[^"]*" role="alert">Could not save the song\. The device's storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
+  assert.match(form({ failure: 'save' }), /<p class="failure-message[^"]*" role="alert">Could not save the song\. The device's storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
 });
 
 // Rule (Help next to a field): Format and Notation each have a "?" button with its help.
@@ -99,14 +99,32 @@ test('the key shows an example and the source a hint', () => {
   assert.match(withError, /id="song-source"[^>]*aria-describedby="song-source-hint song-source-message"/);
 });
 
-// Rule (Edit): the edit form shows its heading and, at the end, the id line; the add
-// form has none.
-test('only the edit form shows the id line', () => {
+// Rules (Edit, Delete): the edit form shows its heading and, at the end, the id line
+// and then the Delete song button; the add form has neither.
+test('only the edit form shows the id line and Delete song', () => {
   const song = { id: 'sample-amazing-grace', createdAt: '2026-11-28T12:00:00.000Z', updatedAt: '2026-11-28T12:00:00.000Z' };
   const markup = form({ heading: 'Edit song', song: { ...song, title: 'Amazing Grace' } });
   assert.match(markup, /<h1 class="form-bar__heading">Edit song<\/h1>/);
-  assert.match(markup, /<p class="song-form__id-line">ID sample-amazing-grace · added 28 Nov 2026<\/p>\s*<\/div>\s*$/);
-  assert.doesNotMatch(form(), /id-line/);
+  assert.match(markup, /<p class="song-form__id-line">ID sample-amazing-grace · added 28 Nov 2026<\/p>\s*<button class="pill-button pill-button--danger-outline song-form__delete"[^>]*data-action="delete"[^>]*aria-controls="delete-song-dialog">Delete song<\/button>/);
+  assert.doesNotMatch(form(), /id-line|data-action="delete"|delete-song-dialog/);
+});
+
+// Rule (Delete): the question names the stored song, says it cannot be undone and
+// offers Cancel (the safe choice, first) and Delete (danger); the title is escaped.
+test('the delete question names the song and is escaped', () => {
+  const at = '2026-11-28T12:00:00.000Z';
+  const song = { id: 'x', title: '<b>Tom & Jerry</b>', createdAt: at, updatedAt: at };
+  // The question names the stored title, not what is typed in the form.
+  const markup = form({ heading: 'Edit song', song, fields: { ...EMPTY, title: 'typed' } });
+  assert.match(markup, /<dialog class="dialog" id="delete-song-dialog" aria-labelledby="delete-song-dialog-title">\s*<h2 class="dialog__title" id="delete-song-dialog-title">Delete “&lt;b&gt;Tom &amp; Jerry&lt;\/b&gt;”\?<\/h2>/);
+  assert.match(markup, /<div class="dialog__content"><p>This cannot be undone\.<\/p><\/div>/);
+  assert.match(markup, /<button class="pill-button pill-button--plain" type="button" value="cancel" data-dialog-choice autofocus>Cancel<\/button><button class="pill-button pill-button--danger" type="button" value="delete" data-dialog-choice >Delete<\/button>/);
+  assert.doesNotMatch(markup, /<b>/);
+});
+
+// Rule (Save fails): a failed delete shows its own failure message.
+test('a failed delete shows the failure message', () => {
+  assert.match(form({ failure: 'delete' }), /role="alert">Could not delete the song\. The device's storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
 });
 
 // Rule (Edit, id line): the first six characters of a random id, a sample id whole;
@@ -125,7 +143,7 @@ test('the id line shows the short id and the dates', () => {
 // Rule (Security): an id from storage is escaped in the id line.
 test('the id line is escaped', () => {
   const at = '2026-11-28T12:00:00.000Z';
-  const markup = form({ heading: 'Edit song', song: { id: '<img src=x onerror=alert(1)>', createdAt: at, updatedAt: at } });
+  const markup = form({ heading: 'Edit song', song: { id: '<img src=x onerror=alert(1)>', title: 'T', createdAt: at, updatedAt: at } });
   assert.match(markup, /ID &lt;img src=x onerror=alert\(1\)&gt; · added/);
   assert.doesNotMatch(markup, /<img/);
 });
