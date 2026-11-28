@@ -4,6 +4,13 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    <!-- Content Security Policy (product spec songs.md, Security): a second line of defense
+         after escaping in src/ui/html.js — only the app's own files load and only its own
+         scripts run (no inline scripts, no other sites, no plugins). A meta tag because
+         GitHub Pages cannot set headers; it must come before anything it governs.
+         'unsafe-inline' for styles only: the sheets set --sheet-size and --mark-chars in a
+         style attribute. Details: ARCHITECTURE.md, "Security". -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <!-- The browser's own bar matches --color-bg; a meta tag cannot use var(), so keep in sync with styles/tokens.css. -->

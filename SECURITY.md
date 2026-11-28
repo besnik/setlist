@@ -12,6 +12,7 @@ We will acknowledge the report as soon as possible and keep you informed about t
 ## Security principles
 
 - **Your data stays on your device.** Setlist has no backend and does not send your songs anywhere.
+- **What you type is shown as text, never run.** Every value is escaped before it reaches the page, and a Content Security Policy lets only the app's own scripts run (details: [ARCHITECTURE.md](ARCHITECTURE.md#security)).
 - **No secrets in the repository** — no passwords, tokens, API keys, private keys, certificates, `.env` files, connection strings or personal data, in code, config, tests, docs or examples. Use obvious placeholders (e.g. `YOUR_API_KEY`). Files that typically hold secrets are listed in `.gitignore`.
 - **Few dependencies** — every dependency is a deliberate decision, which keeps the attack surface small.
 

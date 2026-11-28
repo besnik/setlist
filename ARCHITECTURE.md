@@ -103,6 +103,17 @@ Spec: [install-offline.md](docs/product-specs/install-offline.md).
 - **Every change to a file under `app/` changes `VERSION`, and every new file goes into the offline list** — without a build there are no content hashes. `npm run check` enforces both: the offline list must match the files under `app/`, and when a file under `app/` differs from the base, `VERSION` must differ too. The base is `origin/main` on a pull request and the parent commit `HEAD^` on deploy (which also catches two pull requests merged with the same version); locally it is `origin/main` (or `CHECK_VERSION_BASE`), and the rule is skipped with a note when that is missing — run `git fetch origin main` first.
 - **Development:** on `localhost` the worker is not registered (and one left from an earlier visit is removed), so a reload always shows edited files. `?sw` in the address turns it on there; the e2e tests of offline and updates (`tests/app/e2e/offline.spec.js`, Chromium only) use it with their own small server that can publish a new version, fail a file or stop. Playwright's WebKit does not cover the iPhone home screen, so installing on Android and iPhone is checked by the CEO by hand on the deployed site.
 
+## Security
+
+Spec: [songs.md — Manage songs (M5), Security](docs/product-specs/songs.md#manage-songs-m5).
+
+- **First line: escaping on output.** Every field of a song is user input and is stored as written; `ui/html.js` escapes every value, and its `render()` is the only way HTML reaches the page (`npm run check` enforces it). There is no input "sanitizer".
+- **Second line: a Content Security Policy** in `app/index.html`, a `<meta http-equiv>` because GitHub Pages cannot set headers. It is the first element after `charset`, before every stylesheet and script:
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
+  Only the app's own files load and only its own scripts run — no inline scripts or event handlers, no `javascript:` addresses, nothing from other sites, no plugins. The service worker, the manifest and the fonts fall back to `default-src 'self'`.
+  `'unsafe-inline'` is for styles only: the sheets set `--sheet-size` and `--mark-chars` in a `style` attribute (numbers made by our code). `frame-ancestors` cannot be set in a meta tag (accepted).
+- **Keep it working:** a new feature that needs something else (a `data:` image, a file from another site, an inline script) changes the policy on purpose, in its own reviewed change, never by loosening it to make an error go away. `tests/app/e2e/csp.spec.js` checks the policy, that every screen, the fonts, the service worker and the manifest cause no violation, and that an injected script does not run. Playwright's `addInitScript` and `evaluate` run outside the policy, so test helpers keep working. A new screen or dialog adds its use to that test (the attack-string sweep T-047 checks the M5 screens).
+
 ## Addresses
 
 | Address | Content |
