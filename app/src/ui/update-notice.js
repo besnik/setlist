@@ -16,7 +16,8 @@ export function showUpdateNotice() {
   log.info('The app was updated in another tab: storage closed, reload needed');
   const bar = document.createElement('div');
   bar.className = 'notice-bar';
-  bar.setAttribute('role', 'status');
+  // An alert, not a status: screen readers announce it at once, and the user has to act.
+  bar.setAttribute('role', 'alert');
   render(bar, html`<p class="notice-bar__text">The app was updated.</p>
 <button class="pill-button pill-button--plain" type="button" data-action="reload">Reload</button>`);
   delegate(bar, 'click', { reload: () => location.reload() });

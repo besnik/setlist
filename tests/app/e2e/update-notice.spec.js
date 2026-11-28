@@ -6,7 +6,7 @@
 
 import { test, expect } from '@playwright/test';
 
-const notice = (page) => page.getByRole('status').filter({ hasText: 'The app was updated.' });
+const notice = (page) => page.getByRole('alert').filter({ hasText: 'The app was updated.' });
 const field = (page, label) => page.getByLabel(label, { exact: true });
 
 // Plays the newer app version: a second tab of the same site opens the database with
@@ -76,7 +76,7 @@ test('an open form keeps its text and Save fails with the message', async ({ pag
   // The notice covers the form bar's top; Save is reached by the keyboard.
   await page.getByRole('button', { name: 'Save' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('alert')).toHaveText("Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.");
+  await expect(page.getByRole('alert').filter({ hasText: 'Could not save' })).toHaveText("Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.");
   await expect(field(page, 'Title')).toHaveValue('Kept');
   await expect(field(page, 'Text')).toHaveValue('G\nevery word typed');
   expect(await page.evaluate(() => location.hash)).toBe('#/new');
