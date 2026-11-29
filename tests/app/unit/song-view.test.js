@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { songView } from '../../../app/src/ui/views/song-view.js';
+import { addToSetlistQuestion, songView } from '../../../app/src/ui/views/song-view.js';
 import { songList } from '../../../app/src/ui/views/songs-view.js';
 
 const song = { id: 'my song/1', title: '<i>Tom & Jerry</i>', artist: '', key: '', text: '  C\nla <la>' };
@@ -67,4 +67,36 @@ test('the source line is plain text at the end, only for a non-empty source', ()
   assert.equal(line('   '), undefined);
   assert.equal(line(undefined), undefined);
   assert.match(String(songView({ ...song, source: 'akordy.sk' }, 16)), /<\/div>\s*<p class="song-source">/);
+});
+
+// Rule (Add to setlist from a song): the button at the end of the song, after the source line.
+test('the Add to setlist button follows the song text and the source line', () => {
+  const markup = String(songView({ ...song, source: 'akordy.sk' }, 16));
+  assert.match(markup, /class="song-source">Source: akordy.sk<\/p>\s*<div class="song-actions">\s*<button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"[^>]*>Add to setlist<\/button>/);
+});
+
+// Rules (Add to setlist from a song; Security): a row per setlist with the name and
+// count, checked when it has the song; a full setlist without the song cannot be
+// checked; names are escaped; Cancel first, then Done.
+test('the Add to setlist question shows a checkbox row per setlist', () => {
+  const setlist = (id, name, songIds) => ({ id, name, songIds, createdAt: '', updatedAt: '' });
+  const markup = String(addToSetlistQuestion([
+    { setlist: setlist('a', '<b>Gig</b>', ['x']), songCount: 1, member: true },
+    { setlist: setlist('b', 'Full', []), songCount: 500, member: false },
+    { setlist: setlist('c', 'Full with it', []), songCount: 500, member: true },
+  ]));
+  assert.match(markup, /<h2 class="dialog__title"[^>]*>Add to setlist<\/h2>/);
+  assert.match(markup, /data-item="a" checked >[\s\S]*?&lt;b&gt;Gig&lt;\/b&gt;[\s\S]*?1 song</);
+  assert.match(markup, /data-item="b"  disabled>[\s\S]*?500 songs · full</);
+  assert.match(markup, /data-item="c" checked >[\s\S]*?500 songs</);
+  assert.doesNotMatch(markup, /Full with it<\/div>\s*<div class="checkbox-row__count">500 songs · full/);
+  assert.match(markup, />Cancel<\/button>[\s\S]*>Done<\/button>/);
+});
+
+// Rule (Add to setlist from a song): with no setlists, the hint and one button, Close.
+test('the Add to setlist question with no setlists has only Close', () => {
+  const markup = String(addToSetlistQuestion([]));
+  assert.match(markup, /No setlists yet. Create one on the Setlists screen./);
+  assert.match(markup, /value="close"[^>]*>Close<\/button>/);
+  assert.doesNotMatch(markup, /type="checkbox"|>Done</);
 });

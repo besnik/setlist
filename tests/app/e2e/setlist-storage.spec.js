@@ -200,18 +200,50 @@ test('a deleted song is gone from every setlist', async ({ page }) => {
   expect(await inStore(page, 'songs', 'get', 'sample-amazing-grace')).toBeUndefined();
 });
 
-// Rule (Saved on the device, Add to setlist): all changes of one save are written or
-// none. A setlist that cannot take the song (500 songs already) makes the whole
-// change fail, and the setlists written before it in the same save stay as they were.
+// Rule (Add to setlist): all changes of one save are written or none. A write that
+// fails in the middle (here the second setlist) leaves the setlists written before
+// it in the same save as they were.
 test('a failed change of several setlists saves none of them', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
-  const full = { id: 'z-full', name: 'Full', songIds: Array.from({ length: 500 }, (_, i) => `gone-${i}`), ...times };
-  const room = { id: 'a-room', name: 'Room', songIds: [], ...times };
-  await inStore(page, 'setlists', 'put', [room, full]);
+  const first = { id: 'a-first', name: 'First', songIds: [], ...times };
+  const second = { id: 'b-second', name: 'Second', songIds: [], ...times };
+  await inStore(page, 'setlists', 'put', [first, second]);
+  // The second write of a setlist fails as with a full storage.
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    let writes = 0;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'setlists' && ++writes === 2) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      return put.apply(this, args);
+    };
+  });
 
-  const result = await call(page, SETLISTS, 'setSongSetlists', 'sample-greensleeves', ['a-room', 'z-full']);
-  expect(result).toEqual({ failed: 'TypeError' });
-  expect(await inStore(page, 'setlists', 'get', 'a-room')).toEqual(room);
-  expect(await inStore(page, 'setlists', 'get', 'z-full')).toEqual(full);
+  const result = await call(page, SETLISTS, 'setSongSetlists', 'sample-greensleeves', ['a-first', 'b-second']);
+  expect(result).toEqual({ failed: 'QuotaExceededError' });
+  expect(await inStore(page, 'setlists', 'get', 'a-first')).toEqual(first);
+  expect(await inStore(page, 'setlists', 'get', 'b-second')).toEqual(second);
+});
+
+// Rule (Add to setlist): a full setlist (500 songs that exist) does not get the song,
+// the other setlists do; a setlist whose membership does not change is not written
+// (its ids of deleted songs stay), and a setlist that changes drops them.
+test('a full setlist does not get the song; only changed setlists are written', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('7 songs')).toBeVisible();
+  const songs = Array.from({ length: 500 }, (_, i) => ({
+    id: `song-${i}`, title: `Song ${i}`, artist: '', key: '', text: '', format: 'plain', notation: 'international', ...times,
+  }));
+  await inStore(page, 'songs', 'put', songs);
+  const full = { id: 'full', name: 'Full', songIds: songs.map((song) => song.id), ...times };
+  const room = { id: 'room', name: 'Room', songIds: ['gone', 'song-1'], ...times };
+  const kept = { id: 'kept', name: 'Kept', songIds: ['gone', 'sample-greensleeves'], ...times };
+  await inStore(page, 'setlists', 'put', [full, room, kept]);
+
+  expect(await call(page, SETLISTS, 'setSongSetlists', 'sample-greensleeves', ['full', 'room', 'kept'])).toBe(true);
+  expect(await inStore(page, 'setlists', 'get', 'full')).toEqual(full);
+  expect(await inStore(page, 'setlists', 'get', 'kept')).toEqual(kept);
+  const changed = await inStore(page, 'setlists', 'get', 'room');
+  expect(changed.songIds).toEqual(['song-1', 'sample-greensleeves']);
+  expect(changed.updatedAt > times.updatedAt).toBe(true);
 });

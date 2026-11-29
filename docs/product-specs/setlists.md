@@ -110,6 +110,8 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 - Rule: Done adds the song at the end of each newly checked setlist and removes it from each unchecked one; the other songs keep their order. Setlists whose checkbox did not change are not changed. Cancel, Escape, Back or a tap outside closes the question without changes.
 - Rule: given the song was deleted in another tab while its Song view is open, when the user taps Done, then no setlist is changed and the Songs screen shows, as for an unknown song.
 - Rule: given there are no setlists, then the question reads "No setlists yet. Create one on the Setlists screen." with one button, Close.
+- Rule: given a setlist already has 500 songs and not this song, then its checkbox cannot be checked (disabled) and its line reads "500 songs · full". Given a setlist became full in another tab while the question is open, then Done does not add the song to it; the other setlists are changed as checked.
+- Rule: given Done fails (see *Save fails*), then the question stays open with its checkboxes as they were and shows the failure message at its top; no setlist is changed. Done with no checkbox changed saves nothing.
 
 ### Deleting a song
 
@@ -355,7 +357,7 @@ Working notes for M6; removed when the milestone closes.
 | `ui/screens/song-screen.js`, `views/song-view.js` | The closing rule; the Add to setlist button and its question. |
 
 - From T-050 (QA): a stored setlist may still hold ids of songs deleted meanwhile (they are dropped on its next change of songs). Counts, positions and the picker's checked songs come from `setlistSongs` (the songs shown), never from `songIds.length`.
-- From T-050 (QA): Add to setlist onto a setlist that already has 500 songs makes `setSongSetlists` throw `TypeError` (nothing is saved). The spec has no rule for it; T-056 adds one (e.g. the setlist's checkbox is disabled when full).
+- From T-050 (QA), resolved in T-056: a full setlist's checkbox is disabled; `setSongSetlists` leaves out a setlist that is full when it is saved (instead of throwing), and a setlist it changes drops the ids of deleted songs.
 - The Songs screen and the picker keep their own query object (the Songs screen's survives while the app is open; the picker's starts empty).
 - `ARCHITECTURE.md` (layers, database version 2, routes, screens) is updated in the task that changes each part.
 - No new dependency and no ADR: the storage follows ADR 0009 (a second store is a data version change it already describes).

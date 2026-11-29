@@ -17,7 +17,7 @@
 
 import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples, remove } from './database.js';
 import { SAMPLE_SETLISTS } from './sample-setlists.js';
-import { sameSongs, validateSetlist, withSongMembership } from '../domain/setlists.js';
+import { sameSongs, setlistIsFull, validateSetlist, withSongMembership } from '../domain/setlists.js';
 
 /** @typedef {import('../domain/setlists.js').Setlist} Setlist */
 
@@ -95,24 +95,29 @@ export async function deleteSetlist(id) {
 /**
  * Puts the song in exactly these setlists (Add to setlist from the Song view): it is
  * added at the end of each setlist that did not have it and taken out of each other
- * one; only those setlists change, all in one transaction. Ids of setlists that no
- * longer exist are left out; damaged setlists stay untouched.
+ * one; only those setlists change, all in one transaction. A setlist that changes
+ * also drops the ids of songs that no longer exist. A setlist that is full
+ * (setlistIsFull, e.g. filled in another tab meanwhile) does not get the song. Ids of
+ * setlists that no longer exist are left out; damaged setlists stay untouched.
  * @param {string} songId
  * @param {string[]} setlistIds
  * @returns {Promise<boolean>} false when the song no longer exists (nothing is changed)
- * @throws {TypeError} when a setlist would get more than SETLIST_LIMITS.songs songs
- *   (nothing is changed); the spec has no rule for it yet (T-056 decides)
  */
 export async function setSongSetlists(songId, setlistIds) {
   const wanted = new Set(setlistIds);
   const saved = await change([SONGS, SETLISTS], async (requests) => {
     if ((await requests.get(SONGS, songId)) === undefined) return false;
+    const songKeys = new Set(await requests.getAllKeys(SONGS));
     const now = new Date().toISOString();
     for (const record of await requests.getAll(SETLISTS)) {
       const setlist = validateSetlist(record);
       if (setlist === null) continue;
-      const songIds = withSongMembership(setlist.songIds, songId, wanted.has(setlist.id));
-      if (!sameSongs(songIds, setlist.songIds)) requests.put(SETLISTS, checked({ ...setlist, songIds, updatedAt: now }));
+      const member = wanted.has(setlist.id);
+      if (member === setlist.songIds.includes(songId)) continue; // its checkbox did not change
+      const kept = setlist.songIds.filter((id) => songKeys.has(id));
+      if (member && setlistIsFull(kept.length)) continue;
+      const songIds = withSongMembership(kept, songId, member);
+      requests.put(SETLISTS, checked({ ...setlist, songIds, updatedAt: now }));
     }
     return true;
   });

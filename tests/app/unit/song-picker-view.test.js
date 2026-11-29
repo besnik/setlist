@@ -32,7 +32,7 @@ test('the heading, the count, the search field and the bottom bar', () => {
 test('the rows are checkbox rows with title, artist and key', () => {
   const songs = [song('x/1', 'Zebra', 'Band', 'Em'), song('a', 'Alpha'), song('m', 'Middle')];
   const markup = view({ songs, shown: songs.slice(0, 2), checked: new Set(['a']) });
-  const rows = [...markup.matchAll(/<label class="checkbox-row">\s*<input class="checkbox-row__box" type="checkbox" data-action="toggle" data-item="([^"]*)"\s*(checked)?>[\s\S]*?song-row__title">([^<]*)<[\s\S]*?song-row__artist">([^<]*)<\/div>\s*<\/div>\s*(?:<span class="key-chip">([^<]*)<\/span>)?\s*<\/label>/g)]
+  const rows = [...markup.matchAll(/<label class="checkbox-row">\s*<input class="checkbox-row__box" type="checkbox" data-action="toggle" data-item="([^"]*)"\s*(checked)?\s*>[\s\S]*?song-row__title">([^<]*)<[\s\S]*?song-row__artist">([^<]*)<\/div>\s*<\/div>\s*(?:<span class="key-chip">([^<]*)<\/span>)?\s*<\/label>/g)]
     .map((m) => [m[1], Boolean(m[2]), m[3], m[4], m[5] ?? '']);
   assert.deepEqual(rows, [
     ['x/1', false, 'Zebra', 'Band', 'Em'],
