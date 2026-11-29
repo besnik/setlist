@@ -1,6 +1,6 @@
 # Setlists
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- Based on the CEO's prototype ("playlists" there) — see docs/design/prototype-reference.md. -->
 
@@ -57,7 +57,7 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key chip when the song has a key, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some."
-- Rule: tapping a song row opens the Song view of that song. Closing the Song view (×, Back, Escape) returns to the setlist with the same scroll position (see the changed rule in [Song view](songs.md#song-view-m3)).
+- Rule: tapping a song row opens the Song view of that song. Closing the Song view (×, Back, Escape) returns to the setlist with the same scroll position (see the rule in [Song view](songs.md#song-view-m3)).
 - Rule: given Setlist → Song view → Edit → Save, then the Song view shows the changes and ×, Back or Escape return to the setlist (the form is not left in the history, as in [Edit](songs.md#manage-songs-m5)).
 - Rule: given Setlist → Song view → Edit → Delete song, then the Songs screen shows, as after every delete. Back from there leads to the setlist, which no longer has the song.
 - Rule: below the heading are two buttons: Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only open a song.
@@ -148,95 +148,84 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ## UX and visual design
 
-Browse screens ([guidelines](../design/guidelines.md#principles)): full attention, before or between gigs; touch targets ≥ `--touch-min` (44 px), the usual type scale. The page and column come from the [app shell](app-shell.md#ux-and-visual-design). New shared components (tab bar, back button, checkbox row, row buttons, name question) are in the [design guidelines](../design/guidelines.md#components-m6).
+Browse screens ([guidelines](../design/guidelines.md#principles)): full attention, before or between gigs; the usual touch targets and type scale. The page and column come from the [app shell](app-shell.md#ux-and-visual-design). The shared components (tab bar, back button, checkbox row, row buttons, bottom action bar) and their values are in the [design guidelines](../design/guidelines.md#components-m6); the screens' values are in `app/styles/` (one file per screen).
 
 ### Tab bar
 
 ```
 ┌────────────────────────────────┐
 │ …list scrolls under the bar…   │
-├────────────────────────────────┤  1 px --color-line
-│     ≡≡              ☰☰         │  icon 24 px
-│    Songs         Setlists      │  label: small 600; active in --color-accent, other --color-muted
-└────────────────────────────────┘  56 px + safe area at the bottom
+├────────────────────────────────┤
+│     ≡≡              ☰☰         │  icon above the label
+│    Songs         Setlists      │  active tab in the accent color, the other muted
+└────────────────────────────────┘  + safe area at the bottom
 ```
 
-- Fixed at the bottom of the window, full window width; the two tabs share the width of the 720 px column (on wide screens they stay in the column, the bar's background spans the window).
-- Background `--color-bg` at 85 % opacity with a 12 px backdrop blur (plain `--color-bg` where blur is not supported), a 1 px `--color-line` top border.
-- Each tab: an icon (inline SVG, 24 px, 2 px stroke: three lines for Songs, a numbered list for Setlists) above its label; the whole half is the target (≥ 44 px high). Active: icon and label in `--color-accent`; other: `--color-muted`. Keyboard focus: the 2 px accent outline.
-- The page gets extra bottom padding (bar height + safe area + `--space-5`), so the last row can scroll above the bar.
+- Fixed at the bottom of the window, full window width; the two tabs share the width of the content column (on wide screens they stay in the column, the bar's background spans the window).
+- Icons: three lines for Songs, a numbered list for Setlists; the whole half is the target.
+- The page gets extra bottom padding, so the last row can scroll above the bar. In landscape on a phone the bar stays and the page scrolls under it — accepted for a browse screen.
 
 ### Setlists screen
-
-Phone, 320 px wide (288 px column):
 
 ```
 ┌────────────────────────────────┐
 │ Setlists                 ┌──┐  │  page header + Add button, as on the Songs screen
 │ 2 setlists               │+ │  │  (name "New setlist")
-│                          └──┘  │  16 px
+│                          └──┘  │
 │ ┌────────────────────────────┐ │
-│ │ Friday gig                 │ │  setlist row: name row 600 ink, 1 line, ellipsis
-│ │ 12 songs                   │ │  count small muted; looks like a song row without chip
-│ └────────────────────────────┘ │  8 px gap
+│ │ Friday gig                 │ │  setlist row: name on one line, ellipsis;
+│ │ 12 songs                   │ │  count muted; looks like a song row without chip
+│ └────────────────────────────┘ │
 │ ┌────────────────────────────┐ │
 │ │ Sample setlist             │ │
 │ │ 4 songs                    │ │
 │ └────────────────────────────┘ │
-│                                │
 ├────────────────────────────────┤
 │    Songs         Setlists      │  tab bar, Setlists active
 └────────────────────────────────┘
 ```
 
-- No search field. Empty: the empty state component with "No setlists yet. Tap + to add one."
-- The Songs screen gets the same tab bar (Songs active); nothing else on it changes.
+- No search field. The Songs screen gets the same tab bar (Songs active); nothing else on it changes.
 
 ### Setlist screen
 
 ```
 ┌────────────────────────────────┐
-│ ┌──┐                           │  back button: round 44 px, surface
+│ ┌──┐                           │  back button
 │ │← │                           │
-│ └──┘                           │  16 px
-│ Friday gig                     │  title 28 px display, wraps
-│ 3 songs                        │  count small muted
-│ ┌────────────┐ ┌──────┐        │  16 px; pills: Add songs (accent), Edit (plain)
+│ └──┘                           │
+│ Friday gig                     │  title, wraps
+│ 3 songs                        │  count muted
+│ ┌────────────┐ ┌──────┐        │  pills: Add songs (accent), Edit (plain)
 │ │+ Add songs │ │ Edit │        │
-│ └────────────┘ └──────┘        │  16 px
+│ └────────────┘ └──────┘        │
 │ ┌────────────────────────────┐ │
 │ │ 1  Amazing Grace      ┌─┐  │ │  song row with the position in front;
 │ │    Traditional        │G│  │ │  the whole row opens the Song view
 │ └───────────────────────└─┘──┘ │
-│ ┌────────────────────────────┐ │
-│ │ 2  Greensleeves      ┌──┐  │ │
-│ │    Traditional       │Em│  │ │
-│ └──────────────────────└──┘──┘ │
 │ …                              │
 └────────────────────────────────┘
 ```
 
 - **No tab bar.** The back button sits at the top left in the flow of the page (it scrolls with it), like the heading.
-- **Song row:** the song row of the Songs screen with the position in front: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text. The whole row opens the Song view.
-- **Empty setlist:** the empty state with "No songs yet. Tap Add songs to choose some."
+- **Song row:** the song row of the Songs screen with the position in front (muted, right-aligned, just `10`, no dot).
 - **No failure message:** the screen makes no changes, so nothing on it can fail (changes fail on *Edit setlist* and in the song picker, which show the message).
 
 ### Edit setlist screen
 
 ```
 ┌────────────────────────────────┐
-│ Edit setlist          ┌──────┐ │  page header row: title 28 px display left,
-│ Friday gig · 3 songs  │ Done │ │  Done (accent pill) right, centered on the header
-│                       └──────┘ │  16 px
+│ Edit setlist          ┌──────┐ │  title left, Done (accent pill) right
+│ Friday gig · 3 songs  │ Done │ │
+│                       └──────┘ │
 │ ┌────────────────────────┬───┐ │
-│ │ 1  Amazing Grace   ┌──┐│   │ │  edit row: ↑ above ↓ (44 × 44 each,
-│ │    Traditional     │↑ ││ × │ │  ↑ faded on the first row),
-│ │                    ├──┤│   │ │  × 44 × 44 at the right;
-│ │                    │↓ ││   │ │  row about 96 px high
+│ │ 1  Amazing Grace   ┌──┐│   │ │  edit row: ↑ above ↓, × at the right
+│ │    Traditional     │↑ ││ × │ │  (↑ faded on the first row)
+│ │                    ├──┤│   │ │
+│ │                    │↓ ││   │ │
 │ │                    └──┘│   │ │
 │ └────────────────────────┴───┘ │
 │ …                              │
-│                                │  24 px
 │ ┌────────┐ ┌─────────────────┐ │  Rename (plain pill),
 │ │ Rename │ │ Delete setlist  │ │  Delete setlist (danger outline)
 │ └────────┘ └─────────────────┘ │
@@ -244,18 +233,17 @@ Phone, 320 px wide (288 px column):
 ```
 
 - **No tab bar, no back button:** Done is the way back, at the top, so it is always one tap away after scrolling up; Back and Escape work too.
-- **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons. Move up and Move down are stacked (44 × 44 each, a `--space-1` gap; the row grows to about 96 px), Remove (×) is to their right. Row buttons: see the [guidelines](../design/guidelines.md#row-buttons); names as tooltips "Move up", "Move down", "Remove from setlist". The title may wrap to two lines (then ellipsis); the artist stays one line. The row itself is not a link (no hover or pressed state).
-- **Empty setlist:** the empty state with "No songs in this setlist."
+- **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons (names as tooltips "Move up", "Move down", "Remove from setlist"). The title may wrap to two lines (then ellipsis); on a 320 px phone that is about 12 characters per line — accepted: the edit screen is for moving, the title only needs to be recognizable. The artist stays one line. The row itself is not a link (no hover or pressed state).
 - **Failure message:** at the top, above the header. After a failed change the page scrolls to the top so the message is seen; the keyboard focus stays on the pressed button.
 
 ### Name question (create, rename)
 
 ```
-├────────────────────────────────┤  bottom sheet below 600 px, card from 600 px
+├────────────────────────────────┤  bottom sheet on a phone, card on wider screens
 │ New setlist                    │  dialog title
 │ Name                           │  text field label
 │ ┌────────────────────────────┐ │
-│ │ Friday gig                 │ │  text field 48 px, focused
+│ │ Friday gig                 │ │  text field, focused
 │ └────────────────────────────┘ │
 │ Enter a name.                  │  error (only after a failed Create)
 │              ┌──────┐ ┌──────┐ │
@@ -270,98 +258,43 @@ Phone, 320 px wide (288 px column):
 
 ```
 ┌────────────────────────────────┐
-│ Choose songs                   │  title 28 px display
-│ Friday gig · 3 selected        │  small muted, 1 line, ellipsis (the name is shortened, the count stays)
+│ Choose songs                   │  title
+│ Friday gig · 3 selected        │  muted, 1 line (the name is shortened, the count stays)
 │ ┌────────────────────────────┐ │
 │ │ Search title, artist, key  │ │  the search field of the Songs screen
 │ └────────────────────────────┘ │
 │ ┌────────────────────────────┐ │
-│ │ ☑  Amazing Grace      ┌─┐  │ │  checkbox row: native checkbox 22 px (accent-color),
-│ │    Traditional        │G│  │ │  --space-3 before the text; otherwise the song row
+│ │ ☑  Amazing Grace      ┌─┐  │ │  checkbox row
+│ │    Traditional        │G│  │ │
 │ └───────────────────────└─┘──┘ │
-│ ┌────────────────────────────┐ │
-│ │ ☐  Cabaret            ┌──┐ │ │
-│ │    Kander, Ebb        │Dm│ │ │
-│ └───────────────────────└──┘─┘ │
 │ …                              │
-├────────────────────────────────┤  bottom bar, fixed: --color-bg, 1 px top line
-│ ┌────────────┐ ┌─────────────┐ │  Cancel (plain) and Done (accent), each half
-│ │   Cancel   │ │    Done     │ │  the width, 44 px, padding --space-2 + safe area
+├────────────────────────────────┤  bottom action bar, fixed
+│ ┌────────────┐ ┌─────────────┐ │  Cancel (plain) and Done (accent), each half the width
+│ │   Cancel   │ │    Done     │ │
 │ └────────────┘ └─────────────┘ │
 └────────────────────────────────┘
 ```
 
 - No tab bar and no back button: Cancel is the way back. The page gets extra bottom padding for the bar, like the tab bar.
-- A checked row has the `--color-tint` background, so checked songs stand out while scrolling.
+- A checked row has a tinted background, so checked songs stand out while scrolling.
 
 ### Add to setlist (Song view)
 
 ```
 │ …last line of the song         │
 │ Source: akordy.sk              │  source line (when the song has one)
-│                                │  24 px
+│                                │
 │ ┌────────────────┐             │  plain pill, left-aligned, name "Add to setlist"
 │ │ Add to setlist │             │
-│ └────────────────┘             │  24 px bottom padding
+│ └────────────────┘             │
 ```
 
-- The question: the dialog component with checkbox rows (the checkbox row component on the dialog's surface, without the row background; name in `row`, count in `small` muted), then Cancel and Done. A long list scrolls inside the dialog.
-
-### Self-check
-
-- **320 px phone, edit screen header:** 288 − Done (≈ 76) − 12 gap = 200 px for "Edit setlist" (28 px display, ≈ 170 px) and the name line (ellipsis).
-- **320 px phone, edit row:** column 288 px; row padding 2 × 16 → 256 px inside; position 24 + 12 → 36; buttons 44 (stacked ↑ ↓) + 4 + 44 (×) + 12 gap → 104; text 256 − 36 − 104 = **116 px** — about 12 characters of the title per line, two lines, with an ellipsis after. Accepted: the edit screen is for moving, the title only needs to be recognizable.
-- **320 px phone, normal row:** 256 − 36 − chip (up to ~52 for a 4-character key) − 12 → **≥ 156 px** for the text, more than the Songs screen row minus 52 px — fine.
-- **320 px, action row:** Add songs (≈ 130 px) + 8 + Edit (≈ 80 px) = 218 px < 288 px. Rename (≈ 100) + 8 + Delete setlist (≈ 150) = 258 px < 288 px.
-- **Picker bottom bar:** two pills of (288 − 8) / 2 = 140 px each.
-- **Tab bar:** two tabs of 160 px on a 320 px phone, 56 px high — above the 44 px minimum. In landscape on a phone (≈ 360 px high) the bar takes 56 px + safe area; about two rows show below the header and the page scrolls under the bar — accepted for a browse screen.
-- **Touch targets:** every button and row ≥ 44 px; checkbox rows ≥ 66 px; the row buttons 44 × 44.
-- **Contrast:** active tab `--color-accent` on `--color-bg`: the accent is already used as text-sized focus color; the label is also 600 weight and has the icon. Muted tab label `--color-muted` on `--color-bg` as the count lines today. The checked row: ink and muted on `--color-tint` keep the contrast of the key chip's background.
-- **Landscape and wide screens:** the same layouts in the 720 px column; the tab bar and the picker bar span the window, their content the column.
-- **Estimates:** the chip and pill widths are estimates; the e2e tests check at 320 px that the page does not scroll sideways on every M6 screen.
-- **Rules still hold:** the page never scrolls sideways (all texts end with an ellipsis or wrap); the heading of a setlist wraps (never shortened); the tab bar is on the two list screens only.
+- The question: the dialog component with checkbox rows (on the dialog's surface, without the row background), then Cancel and Done. A long list scrolls inside the dialog.
+- On every screen the page never scrolls sideways at 320 px (texts end with an ellipsis or wrap; the setlist heading wraps, never shortened) — the e2e tests check it.
 
 ## Notes for Design / Engineering
 
-Working notes for M6; removed when the milestone closes.
-
-**From the M5 architecture check (Engineering lead, 2026-11-29)**
-
-- A second store `setlists` (database version 2, `if (oldVersion < 2)` in the upgrade). The sample setlist is written only in `oldVersion < 1` (a new install), together with the sample songs.
-- The refused-storage fallback `readOrSamples` of `data/song-repository.js` moves into `data/database.js`, so the setlist repository does not copy it.
-- The setlist screens save at once (dialogs, the picker's Done, row buttons), so they need no leave guard.
-- Bottom navigation: a pure component in `ui/components/` that the two list views include, not part of `ui/router.js`.
-- The tech-debt entry *Song view closing* is resolved here: "opened from any screen of the app (`navigation.from` not null) → back; otherwise → Songs screen".
-
-**Where the code goes**
-
-| Module | One job |
-|---|---|
-| `domain/setlists.js` | The `Setlist` type (`id`, `name`, `songIds`, `createdAt`, `updatedAt`), the name rules (`setlistNameErrors`, reusing `cleanLine` from `song-fields.js`), `validateSetlist`, the order of the Setlists screen, the count labels, and pure operations: move up / down, remove, apply a picker selection, toggle a song's membership, and the setlist's songs for a list of known songs (missing ids left out). |
-| `domain/song-search.js` | **The song search, separate from `songs.js` (CEO, 2026-11-29: ready for future filters such as categories or tags).** A query object (`{ text }` today; later e.g. `{ text, tags }`), `matchesSong(song, query)` and `searchSongs(songs, query)`. One rule for every place that searches songs; a new filter is a new field of the query and one more condition, without changes in the callers. `foldText` moves with it. |
-| `data/database.js` | Version 2 with the `setlists` store; `readOrSamples`; a write over both stores in one transaction (deleting a song removes its id from every setlist). |
-| `data/sample-setlists.js` | The sample setlist (fixed id `sample-setlist`, the sample song ids). |
-| `data/setlist-repository.js` | `listSetlists()` → `{ setlists, skipped }`, `getSetlist(id)`, `addSetlist(name)`, `renameSetlist(id, name)`, `setSetlistSongs(id, songIds)`, `deleteSetlist(id)`, `setSongSetlists(songId, setlistIds)` (Add to setlist: only the changed setlists are written, in one transaction). Validates every record read and written. |
-| `data/song-repository.js` | `deleteSong` uses the two-store write. |
-| `ui/routes.js` | `setlists`, `setlist` (`#/setlist/<id>`), `edit-setlist` (`#/setlist/<id>/edit`) and `choose-songs` (`#/setlist/<id>/add`) routes and their hash builders. |
-| `ui/components/tab-bar.js` | The tab bar (active tab as a parameter); tabs are links whose action replaces the address. |
-| `ui/components/search-field.js` | The search field markup, used by the Songs screen and the picker. |
-| `ui/components/back-button.js`, `row-buttons` in `components/` | The round back button; the Move up / Move down / Remove buttons. |
-| `ui/components/checkbox-row.js` | A checkbox row (song or setlist content given by the view). |
-| `ui/components/action-bar.js` | The bottom action bar (the picker's Cancel and Done). |
-| `ui/components/name-dialog.js` | The name question (create, rename): dialog with the Name field and its error. |
-| `ui/dialogs.js` | Extended so a dialog with a form can stay open on an invalid submit (the screen checks the name and shows the error; the dialog closes only when the screen says so). |
-| `ui/screens/setlists-screen.js` + `views/setlists-view.js` + `styles/setlists-screen.css` | Setlists screen and create. |
-| `ui/screens/setlist-screen.js` + `views/setlist-view.js` + `styles/setlist-screen.css` | One setlist: its songs, open a song. |
-| `ui/screens/setlist-edit-screen.js` + `views/setlist-edit-view.js` + `styles/setlist-edit-screen.css` | Edit setlist: move, remove, rename, delete. |
-| `ui/screens/song-picker-screen.js` + `views/song-picker-view.js` + `styles/song-picker-screen.css` | Choose songs. |
-| `ui/screens/song-screen.js`, `views/song-view.js` | The closing rule; the Add to setlist button and its question. |
-
-- From T-050 (QA): a stored setlist may still hold ids of songs deleted meanwhile (they are dropped on its next change of songs). Counts, positions and the picker's checked songs come from `setlistSongs` (the songs shown), never from `songIds.length`.
-- From T-050 (QA), resolved in T-056: a full setlist's checkbox is disabled; `setSongSetlists` leaves out a setlist that is full when it is saved (instead of throwing), and a setlist it changes drops the ids of deleted songs.
-- The Songs screen and the picker keep their own query object (the Songs screen's survives while the app is open; the picker's starts empty).
-- `ARCHITECTURE.md` (layers, database version 2, routes, screens) is updated in the task that changes each part.
-- No new dependency and no ADR: the storage follows ADR 0009 (a second store is a data version change it already describes).
+The modules, data version 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../ARCHITECTURE.md); the storage follows [ADR 0009](../decisions/0009-song-storage.md).
 
 ## Out of scope
 

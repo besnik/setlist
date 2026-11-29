@@ -146,7 +146,7 @@ Tests and the project's check command run on every change. A **review** is the i
 
 **Full QA.** Many screen sizes, edge cases; only tests that found a bug stay in the repository.
 
-**Findings.** The GM fixes trivial findings itself (a line of CSS, a spec wording; no behavior change). Structure findings that are cheap to fix go into the same PR; bigger ones go into [tech-debt.md](../plan/tech-debt.md) and, as a proposal with a recommendation, to the CEO. Approved cleanup tasks from a milestone review go into the next milestone.
+**Findings.** The GM fixes trivial findings itself (a line of CSS, a spec wording; no behavior change). Structure findings that are cheap to fix go into the same PR; bigger ones go into [tech-debt.md](../plan/tech-debt.md) and, as a proposal with a recommendation, to the CEO. Approved cleanup tasks from a milestone review go into the next milestone and are built there — no trigger such as "with the next new rule". A task that is not done moves on at most once; at the next milestone close it is done or the CEO rejects it (`close-milestone` skill).
 
 ### Structure questions
 

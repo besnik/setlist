@@ -439,7 +439,7 @@ test('after an update in another tab a change fails with the message', async ({ 
   await expect(titles(page)).toHaveText(SAMPLE_TITLES);
 });
 
-// UX (Edit setlist screen, Self-check): on a 320 px phone the page never scrolls
+// UX (Edit setlist screen): on a 320 px phone the page never scrolls
 // sideways; the name is shortened on one line and the count stays; Done fits next to
 // the heading; the row buttons are 44 × 44 px; a long title wraps to two lines at most.
 test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {

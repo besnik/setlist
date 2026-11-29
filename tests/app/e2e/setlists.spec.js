@@ -284,7 +284,7 @@ test('without storage a create fails inside the question', async ({ page }) => {
   expect(await rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
 });
 
-// UX (Tab bar, Setlists screen, Self-check): on a 320 px phone the page never scrolls
+// UX (Tab bar, Setlists screen): on a 320 px phone the page never scrolls
 // sideways, a long name ends with an ellipsis, the two tabs share the width at 56 px
 // high, and the last row scrolls above the bar.
 test('the Setlists screen and the tab bar fit a 320 px phone', async ({ page }) => {

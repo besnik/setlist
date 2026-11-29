@@ -266,7 +266,7 @@ test('the update notice shows above an open setlist', async ({ page }) => {
   await expect(songRows(page)).toHaveCount(4);
 });
 
-// UX (Setlist screen, Self-check): on a 320 px phone the page never scrolls sideways,
+// UX (Setlist screen): on a 320 px phone the page never scrolls sideways,
 // a long name wraps (never shortened), the back button and rows are at least 44 px,
 // and a long title ends with an ellipsis next to the position and the key chip.
 test('the Setlist screen fits a 320 px phone', async ({ page }) => {

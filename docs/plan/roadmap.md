@@ -10,7 +10,7 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M3 — Song view](milestones/M3-song-view.md) | Read a song full screen with highlighted chords and adjustable font size | done |
 | [M4 — Song format](milestones/M4-song-format.md) | Decide and build the song format (ChordPro / plain text, B vs. H) | done |
 | [M5 — Manage songs](milestones/M5-manage-songs.md) | Add, edit and delete songs; data saved on the device | done |
-| [M6 — Setlists](milestones/M6-setlists.md) | Build and order setlists; bottom navigation | in-progress |
+| [M6 — Setlists](milestones/M6-setlists.md) | Build and order setlists; bottom navigation | done |
 | [M7 — Play mode](milestones/M7-play-mode.md) | Play a setlist song by song, one tap per action | not started |
 | [M8 — Import and export](milestones/M8-import-export.md) | Share songs and setlists as files; back up and restore all data | not started |
 | M9 — User guide *(after the MVP)* | A simple, minimal (text first) user guide at `/setlist/guide/`, linked from the root of the website | not started |
