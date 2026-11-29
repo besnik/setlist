@@ -57,3 +57,19 @@ test('a help button escapes its title and id', () => {
   assert.doesNotMatch(markup, /<img/);
   assert.match(markup, /aria-label="Help: &quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/);
 });
+
+// A question with a text field (the name question, setlists.md): the field takes the
+// focus, so no button has autofocus; Enter in the field chooses the submit button.
+test('a dialog whose content takes the focus marks its submit button and focuses no button', () => {
+  const markup = String(dialog({
+    id: 'name',
+    title: 'New setlist',
+    focusContent: true,
+    content: html`<input autofocus>`,
+    buttons: [{ label: 'Cancel', value: 'cancel' }, { label: 'Create', value: 'create', variant: 'accent', submit: true }],
+  }));
+  assert.deepEqual(markup.match(/<button[^>]*>[^<]*<\/button>/g), [
+    '<button class="pill-button pill-button--plain" type="button" value="cancel" data-dialog-choice >Cancel</button>',
+    '<button class="pill-button pill-button--accent" type="button" value="create" data-dialog-choice data-dialog-submit >Create</button>',
+  ]);
+});

@@ -1,6 +1,6 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-// (M5)", Add and Delete): page header with the song count and the Add button, the search field,
-// then the list or an empty state.
+// (M5)", Add and Delete; setlists.md, Navigation): page header with the song count and
+// the Add button, the search field, then the list or an empty state, and the tab bar.
 // The list sits in its own element, so typing re-renders only the list and the
 // search field keeps its focus and cursor. The app version is filled in below the
 // list once the service worker has answered. Each row is a link to the song's
@@ -11,6 +11,7 @@ import { NEW_SONG_HASH, songHash } from '../routes.js';
 import { artistName } from '../components/artist-name.js';
 import { keyChip } from '../components/key-chip.js';
 import { searchField } from '../components/search-field.js';
+import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
 
 /**
@@ -31,11 +32,12 @@ export function songsView({ songs, shown, query, version }) {
     ${searchField(query.text)}
     <div id="song-list">${songList(songs, shown)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
+    ${tabBar('songs')}
   `;
 }
 
-// The plus of the Add button: a 20 px line icon in the button's text color.
-const PLUS_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+/** The plus of the Add button (also on the Setlists screen): a 20 px line icon in the button's text color. */
+export const PLUS_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>`;
 
 /**

@@ -18,16 +18,24 @@
 //   the part of the page that holds the dialog again.
 // - Safari does not focus a button when it is clicked, so the screen passes the
 //   opening button; without it the focused element is used.
+// - A question with a form (the name question) passes `check`: a choice other than the
+//   safe one closes the dialog only when check says so, e.g. after the screen saved
+//   the name; otherwise it stays open (the screen shows the error inside it). While
+//   check runs, other choices wait for it and are dropped. Enter in a text field
+//   chooses the button marked as the submit button (components/dialog.js).
 
 /**
  * Opens the dialog as a modal and waits for a choice.
  * @param {HTMLDialogElement} dialog
  * @param {Element | null} [opener] gets the focus back on close; the focused element by default
+ * @param {{ check?: (value: string) => boolean | Promise<boolean> }} [options]
+ *   check: called with the value of a chosen button other than the safe one; the dialog
+ *   closes with that value only when it returns true, else it stays open
  * @returns {Promise<string>} the value of the chosen button; the first button's value
  *   when the dialog was closed with Escape, a tap outside or closeDialogs(). Button
  *   values must not be empty (an empty one reads as the safe choice).
  */
-export function openDialog(dialog, opener = document.activeElement) {
+export function openDialog(dialog, opener = document.activeElement, { check } = {}) {
   // Browsers ignore showModal() on an open modal: a second question would never settle.
   if (dialog.open) return Promise.reject(new Error(`openDialog: the dialog '${dialog.id}' is already open.`));
   const safeChoice = dialog.querySelector('[data-dialog-choice]')?.value ?? '';
@@ -44,16 +52,38 @@ export function openDialog(dialog, opener = document.activeElement) {
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
       resolve(value || safeChoice);
     };
+    let checking = false; // check() runs: other choices are dropped
+    // A choice of the user: the safe one closes at once, any other after check().
+    const choose = async (value) => {
+      if (checking) return;
+      if (!check || (value || safeChoice) === safeChoice) {
+        settle(value);
+        return;
+      }
+      checking = true;
+      try {
+        if (await check(value)) settle(value); // does nothing when closed meanwhile
+      } finally {
+        checking = false;
+      }
+    };
     const onClick = (event) => {
       const choice = event.target.closest?.('[data-dialog-choice]');
-      if (choice && dialog.contains(choice)) settle(choice.value);
-      else if (event.target === dialog && !isInside(dialog, event)) settle(safeChoice);
+      if (choice && dialog.contains(choice)) choose(choice.value);
+      else if (event.target === dialog && !isInside(dialog, event)) choose(safeChoice);
     };
     const onKeyDown = (event) => {
+      if (event.key === 'Enter' && !event.isComposing && event.target instanceof HTMLInputElement) {
+        const submit = dialog.querySelector('[data-dialog-submit]');
+        if (!submit) return;
+        event.preventDefault();
+        choose(submit.value);
+        return;
+      }
       if (event.key !== 'Escape') return;
       event.preventDefault(); // the browser would close the dialog later, by itself
       event.stopPropagation();
-      settle(safeChoice);
+      choose(safeChoice);
     };
     // A close made by the browser itself; its value is empty unless a button gave one.
     // The event of an earlier close can arrive after the dialog was opened again: an
