@@ -1,6 +1,6 @@
 # 0009. Song storage on the device
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-11-28
 - **Decided by:** CEO
 

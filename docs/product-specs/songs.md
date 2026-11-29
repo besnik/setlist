@@ -1,6 +1,6 @@
 # Songs
 
-- **Status:** approved (Manage songs: draft)
+- **Status:** approved
 
 <!-- Based on the CEO's prototype — see docs/design/prototype-reference.md. -->
 
@@ -101,12 +101,12 @@ How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-form
 
 - Rule: a song has a title, an artist, a key, a text, and these header fields:
   - **Format:** `plain` ("chords over lyrics": a line of chords above each line of lyrics) or `chordpro` (chords in square brackets inside the lyrics, e.g. `[G]Amazing [C]grace`).
-  - **Notation:** `international` (`B` is B, `Bb` is B flat), `german`, the Central European notation (`H` is B, `B` is B flat), or `unknown` (from M5: nobody knows; chords are shown as written).
+  - **Notation:** `international` (`B` is B, `Bb` is B flat), `german`, the Central European notation (`H` is B, `B` is B flat), or `unknown` (nobody knows; chords are shown as written).
   - **Source** (optional): the name of the website the song came from, as plain text — the domain with its ending, e.g. `akordy.sk` — and the date of import. There is no link to the original. A song typed in by hand has no source.
 - Rule: the text is kept exactly as written; neither the format nor the notation ever changes it.
 - Rule: lines end with a line break; `\r\n` and `\r` (Windows and old Mac line ends) count as one line break, in both formats.
 - Rule: given a song whose format is missing or unknown, then it is shown as `plain` (nothing is lost: `plain` shows every line as written).
-- Rule: given a song whose notation is missing or not one of the known values, then it counts as `unknown` (changed in M5, CEO 2026-11-28: the app admits it does not know rather than guess `international`; a later notation setting or transposition does not convert such a song).
+- Rule: given a song whose notation is missing or not one of the known values, then it counts as `unknown` (CEO, 2026-11-28: the app admits it does not know rather than guess `international`; a later notation setting or transposition does not convert such a song).
 - Rule: the key is written in the song's notation (`H` in a `german` song); search finds it as written.
 - Rule: the notation does not change what is shown: chords are shown as written. It is stored so that a notation setting and transposition (after the MVP) know what `B` means.
 
@@ -255,7 +255,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 **Good to know**
 
-- Rule: the songs live only on this device and in this browser until backup arrives with import and export (M8) — keep your main songbook elsewhere too. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it in M5.
+- Rule: the songs live only on this device and in this browser until backup arrives with import and export (M8) — keep your main songbook elsewhere too. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
 
 ## UX and visual design
 
@@ -418,7 +418,7 @@ The song form is a **browse screen** (full attention, before or between gigs): t
 │ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 ```
 
-- The page header becomes a row: the heading and the count on the left (as before), the Add button on the right with a `--space-3` gap. The button's name (tooltip with a mouse) is "Add song". It scrolls with the page, like the header.
+- The page header becomes a row: the heading and the count on the left (as before), the Add button on the right. The button's name (tooltip with a mouse) is "Add song". It scrolls with the page, like the header.
 - The empty songbook uses the existing empty state component with the new text.
 
 **Song view: Edit button**
@@ -426,12 +426,12 @@ The song form is a **browse screen** (full attention, before or between gigs): t
 ```
 ┌────────────────────────────────┐
 │ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar: × and Edit left,
-│ │× │ │✎ │          │A−│  │A+│  │  A− and A+ right; all 56 × 56 px
+│ │× │ │✎ │          │A−│  │A+│  │  A− and A+ right; stage buttons
 │ └──┘ └──┘          └──┘  └──┘  │
 ├────────────────────────────────┤
 ```
 
-- Edit is a stage button (56 px) next to the close button, `--space-2` gap: a pencil drawn as an inline SVG, 24 px, 2 px stroke, `currentColor`; name "Edit song". Close and Edit both leave the view, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
+- Edit is a stage button next to the close button: a pencil drawn as an inline SVG; name "Edit song". Close and Edit both leave the view, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
 
 **Song form screen**
 
@@ -439,29 +439,29 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 
 ```
 ┌────────────────────────────────┐
-│ ┌──────┐  Edit song   ┌──────┐ │  form bar, sticky: 61 px
-│ │Cancel│              │ Save │ │  (8 + 44 + 8 px padding + 1 px border)
+│ ┌──────┐  Edit song   ┌──────┐ │  form bar, sticky
+│ │Cancel│              │ Save │ │
 │ └──────┘              └──────┘ │  Cancel: pill; Save: pill, accent
 ├────────────────────────────────┤
 │ ┃ Could not save the song. The │  failure message (only after a failed
-│ ┃ device's storage is full …   │  save): 4 px danger bar on the left
-│                                │  24 px
-│ Title                          │  label: small 600, ink
-│ ┌────────────────────────────┐ │  text field: 48 px high
+│ ┃ device's storage is full …   │  save): danger bar on the left
+│                                │
+│ Title                          │  label above its field
+│ ┌────────────────────────────┐ │  text field
 │ │ Amazing Grace              │ │
 │ └────────────────────────────┘ │
-│ Enter a title.                 │  field message: small, danger (only on error)
-│                                │  16 px between fields
+│ Enter a title.                 │  field message: danger (only on error)
+│                                │
 │ Artist                         │
 │ ┌────────────────────────────┐ │
 │ │ Traditional                │ │
 │ └────────────────────────────┘ │
 │ Key                            │
-│ ┌──────────┐                   │  key field: 120 px wide
+│ ┌──────────┐                   │  key field: short
 │ │ G        │                   │
 │ └──────────┘                   │
 │ Format (?)                     │  label + help button
-│ (•) Chords over lyrics         │  radio choices: one per row, 44 px high
+│ (•) Chords over lyrics         │  radio choices: one per row
 │ ( ) ChordPro                   │
 │ Notation (?)                   │
 │ ( ) International — B, Bb      │
@@ -469,56 +469,43 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 │ ( ) Not sure — chords shown as │  label wraps; the row grows
 │     written                    │
 │ Text                           │
-│ ┌────────────────────────────┐ │  text area: mono 16 px, line height 1.5,
-│ │G         C        G        │ │  no wrapping (scrolls sideways inside),
-│ │Amazing grace, how sweet th…│ │  18 lines high (~456 px), the user may
-│ │…                           │ │  make it taller
+│ ┌────────────────────────────┐ │  text area: mono, no wrapping
+│ │G         C        G        │ │  (scrolls sideways inside), about
+│ │Amazing grace, how sweet th…│ │  18 lines high, the user may make
+│ │…                           │ │  it taller
 │ └────────────────────────────┘ │
 │ Source                         │
 │ ┌────────────────────────────┐ │
 │ │ akordy.sk                  │ │
 │ └────────────────────────────┘ │
-│ Optional, e.g. the name of a   │  hint: small, muted, always shown
+│ Optional, e.g. the name of a   │  hint: muted, always shown
 │ website                        │
-│                                │  24 px
-│ ID 3f2a91 · added 28 Nov 2026  │  id line: small, muted, wraps
+│                                │
+│ ID 3f2a91 · added 28 Nov 2026  │  id line: muted, wraps
 │ · edited 2 Dec 2026            │
-│                                │  32 px
+│                                │  extra space above Delete
 │ ┌────────────────────────────┐ │  Delete song: pill, full width,
 │ │        Delete song         │ │  danger text and border
 │ └────────────────────────────┘ │
-│                                │  24 px bottom padding
+│                                │
 └────────────────────────────────┘
 ```
 
 - **Page:** the same column, gutters and background as every screen; like the Song view, **no top padding** above the bar, which sits at the very top.
-- **Form bar:** sticky (`position: sticky; top: 0`), `--color-bg`, 1 px `--color-line` bottom border, padding `--space-2` 0. Left Cancel (pill), right Save (accent pill), the heading ("New song" / "Edit song", `row` step, ink) centered between them, one line with an ellipsis. The bar stays visible while the page scrolls and while the phone keyboard is open, so Save is always one tap away.
-- **Fields:** label above its field, `--space-1` between them, `--space-4` between fields. Text fields use the text field component; the key field is 120 px wide (20 characters fit when scrolled; a key is short). The key shows an example as a placeholder in `--color-muted` while empty (`e.g. Am`); the source has a hint below it, always shown (`small`, `--color-muted`, `--space-1` below the field): "Optional, e.g. the name of a website". The other fields have neither, as their labels say enough (CEO, 2026-11-28). Nothing appears on focus, so the layout never moves. The field message sits `--space-1` below its field.
-- **Radio choices:** the native radio button with its label, each row at least 44 px high (the whole row is the target), `accent-color: var(--color-accent)`. Vertical, because "International — B, Bb" does not fit half of a 288 px column.
-- **Text area:** the text field component, but `--font-mono` 16 px, line height 1.5, `white-space: pre` (`wrap="off"`), 18 rows, `resize: vertical`, padding `--space-3`. No spell-check, autocorrect or autocapitalize.
-- **Failure message:** at the top of the form, below the bar: `--color-surface` background, 4 px `--color-danger` bar on the left, `--radius-card`, padding `--space-3` `--space-4`, `body` text in ink. The screen scrolls to it when it appears.
-- **Id line:** `small`, `--color-muted`, `--space-5` above it, wraps.
-- **Delete song:** a pill button at full column width, `--color-surface` background, `--color-danger` text and a 1 px `--color-danger` border, `--space-6` above it, so it is far from the fields and from Save.
+- **Form bar:** sticky, with a line below it. Left Cancel (pill), right Save (accent pill), the heading ("New song" / "Edit song") centered between them, one line with an ellipsis. The bar stays visible while the page scrolls and while the phone keyboard is open, so Save is always one tap away.
+- **Fields:** label above its field. The key field is short (a key is short; 20 characters fit when scrolled). The key shows an example as a placeholder while empty (`e.g. Am`); the source has a hint below it, always shown: "Optional, e.g. the name of a website". The other fields have neither, as their labels say enough (CEO, 2026-11-28). Nothing appears on focus, so the layout never moves. The field message sits right below its field.
+- **Radio choices:** the native radio button with its label, the whole row is the target (at least 44 px high). Vertical, because "International — B, Bb" does not fit half of a phone column.
+- **Text area:** the text field component in the mono font, no wrapping (`wrap="off"`), about 18 lines high, the user may make it taller. No spell-check, autocorrect or autocapitalize. No `maxlength` on any field: typing and pasting are never cut off, so no text is lost.
+- **Failure message:** at the top of the form, below the bar. The screen scrolls to it when it appears.
+- **Id line:** small, muted, wraps.
+- **Delete song:** a danger outline pill at full column width, with extra space above it, at the very end of the form, so it is far from the fields and from Save (which is in the bar at the top).
 - **Delete question and Discard question:** the dialog component. Delete: title "Delete “Amazing Grace”?" (the title wraps, never shortened), text "This cannot be undone.", buttons Cancel (pill) and Delete (danger pill). Discard: title "Discard changes?", buttons Keep editing (pill) and Discard (danger pill). The safe choice comes first and gets the focus when the question opens.
-- **Help:** the dialog component with the help title, the text (`body`) and the examples (`--font-mono` 14 px on `--color-bg`, `--radius-chip`, padding `--space-2` `--space-3`, `white-space: pre`, scrolls sideways inside if needed), and one Close button (pill).
+- **Help:** the dialog component with the help title, the text and the examples (mono, on the page background, kept as written and scrolling sideways inside if needed), and one Close button (pill).
 - **The app was updated:** the notice bar at the top of the window, above every screen.
-- **Landscape phone** (640 × 360): the same layout; with the keyboard open little of the form shows. The sticky bar should keep Save and Cancel visible while the keyboard is open — best effort: iPhone Safari moves the visible area with the keyboard, so the CEO checks it on a phone. A dialog is at most 85 % of the screen height in both variants; its content scrolls inside.
-- **Tablet / desktop:** the same layout in the 720 px column; the dialogs are centered cards (see the guidelines).
+- **Landscape phone** (640 × 360): the same layout; with the keyboard open little of the form shows. The sticky bar should keep Save and Cancel visible while the keyboard is open — best effort: iPhone Safari moves the visible area with the keyboard, so the CEO checks it on a phone. A dialog never fills the whole screen; its content scrolls inside.
+- **Tablet / desktop:** the same layout in the wide column; the dialogs are centered cards (see the guidelines).
 
-**Self-check**
-
-| Rule | Check |
-|---|---|
-| Form bar fits a 320 px phone | Cancel ≈ 6 letters × 8.5 px + 32 px ≈ 83 px; Save ≈ 70 px; heading "Edit song" ≈ 80 px; 83 + 70 + 2 × 8 gap = 169 px, 119 px left for the heading ≥ 80 px. A longer heading ends with an ellipsis. |
-| Touch targets ≥ 44 px | Pills 44 px high; radio rows ≥ 44 px; the "?" help button has a 44 × 44 px target around its 24 px circle; Add 44 px; Edit 56 px. |
-| Song view bar fits 320 px | 4 × 56 + 2 × 8 = 240 px ≤ 288 px; 48 px free between Edit and A−. |
-| No sideways scroll of the page | Fields are full column width (the key 120 px); the text area scrolls inside itself; titles in dialogs and the id line wrap. |
-| No zoom on iPhone when a field gets focus | All fields 16 px or larger. |
-| Text is never lost | Typing and pasting are not cut off (no `maxlength`); a failed save keeps the form. |
-| Save and Add readable | Filled accent buttons use `--color-accent-fill` (light `#c2410c`: white text 5.2 : 1; dark `#ff7a4d`: dark text 7.4 : 1), not the lighter accent (3.8 : 1 with white). |
-| Danger color readable | `--color-danger` on `--color-surface`: about 5.2 : 1 light, about 6.2 : 1 dark; on `--color-bg` about 4.7 : 1 light, 6.8 : 1 dark. On-color text on the danger and accent pills: see the guidelines. |
-| Delete far from Save | Save is in the bar at the top, Delete at the very end of the form, below the id line, with 32 px above it. |
-| Portrait and landscape, phone to desktop | Nothing depends on the width except the dialog (bottom sheet below 600 px, centered card from 600 px); both are at most 85 % of the screen height with inner scrolling, so the help fits a 640 × 360 phone. |
+The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/components.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m5).
 
 ## Notes for Design / Engineering
 
@@ -528,37 +515,7 @@ Song view (M3): routing, the screens, the settings repository and the screen loc
 
 Song format (M4): the code (`Song` type in `domain/songs.js`, the readers in `domain/`, the sheets in `ui/components/`) is described in [ARCHITECTURE.md](../../ARCHITECTURE.md).
 
-Manage songs (M5):
-
-- **Storage:** [ADR 0009](../decisions/0009-song-storage.md) — IndexedDB used directly, database `setlist`, version 1, one store `songs` (key `id`). Records have exactly the `Song` shape. The sample songs are written in the upgrade from no database only. The data version is the database version; `versionchange` → close and tell the app; an open refused with `VersionError` (data of a newer version) → tell the app too, and reads and writes fail with `InvalidStateError`. `navigator.storage.persist()` after a successful save when `navigator.storage.persisted()` is false (feature-detect; ignore the answer).
-- **Song fields:** the `Song` type gains `createdAt` and `updatedAt` (ISO date-time strings from `new Date().toISOString()`); new songs get `crypto.randomUUID()` (a secure context: `https` or `localhost`; the dev server's LAN address is not one — note for testing on a phone). The form never sets `importedAt`.
-- **Where the code goes:**
-  - `domain/song-fields.js` (new) — the limits (domain constants), `cleanLine(value)` (trim, tab / line break → space, control characters removed), `songFieldErrors(fields)` (required title, maximum lengths, allowed format and notation → a list of `{ field, message }`), and `validateSong(record)` → `Song | null` (types, lengths, non-empty id, ISO dates; unknown format / notation → the M4 fallbacks). One job: the rules of a song's fields. Pure, unit tests with every rule above. `domain/songs.js` keeps the type, order and search.
-  - `data/database.js` (new) — the only code that touches IndexedDB: open, upgrade (seed), `versionchange`, promise wrappers for requests and transactions, `onOutdated(callback)`. The expected failures (`QuotaExceededError`, `SecurityError`, `InvalidStateError` after close, a refused open) reach callers by their `error.name`, per ADR 0007.
-  - `data/song-repository.js` — `listSongs()` and `getSong(id)` (every record through `validateSong`), `addSong(fields)` → `Song`, `updateSong(id, fields)` → `Song` (a `put`, so a song deleted in another tab is saved again), `deleteSong(id)`. When storage is not allowed, `listSongs` / `getSong` fall back to the sample songs in memory and the writes reject.
-    - The data layer cannot import `ui/log.js`, so the warning about a damaged record is logged by the caller: e.g. the repository also returns how many records it skipped, and the screen logs that number (no content). The task picks the smallest form and records it in ARCHITECTURE.md.
-  - `data/sample-songs.js` — unchanged data; its header comment says they seed the first start.
-  - `ui/routes.js` — routes `{ screen: 'new-song' }` for `#/new` and `{ screen: 'edit-song', id }` for `#/song/<id>/edit`; `newSongHash`, `editSongHash(id)`. Unit tests.
-  - `ui/router.js` — two additions:
-    - **History state** (with T-042): the router writes `{ index, from }` into `history.state` of every entry it shows (`index` counts entries of this app run; `from` is the screen before it), so `navigation.from` is right again after Back and Forward. A new `navigation.replace(hash)` replaces the current entry and keeps its `from`. Add: Save → `replace(songHash(id))` (the Song view's `from` stays `songs`, so × goes back). Edit: Save → `back()` when the form was opened from this song's Song view, else `replace(songHash(id))`. E2e: Songs → Song → Edit → Save → × / Back / Escape → Songs; Songs → + → Save → × / Back → Songs.
-    - **Leave guard** (T-045): the shown screen may answer whether it can be left (asynchronously, after its question). On a `hashchange` away from a guarded screen, the router computes the move from `history.state.index` (an entry without state is a typed address: one step forward), restores the form's entry with `history.go(-delta)` while ignoring the `hashchange` that causes, shows the question, and on Discard repeats the move (`history.go(delta)`, or the typed address) with the guard off. `beforeunload` while the screen says unsaved. Tests: Cancel, Escape, Back, the Android back gesture (`page.goBack()`), a typed address, Keep editing and Discard, with and without changes.
-  - `ui/screens/song-form-screen.js` (new) — one screen for add and edit (`load` returns the song or the empty draft; `null` for an unknown id): reads the fields, unsaved-changes state, Save (errors from `songFieldErrors`, then the repository), Delete, the failure message, the questions. The text area's value is set and compared as the browser normalises it (`\n` line breaks); the view writes the text so that a leading empty line survives the HTML parser (a newline right after `<textarea>`, or the value set by property) — tested with a text that starts and ends with empty lines.
-  - `ui/views/song-form-view.js` (new) — pure: form state → HTML (fields with values, messages, radio choices, help buttons with their content, id line, Delete). The id line (short id and `Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })`) is a small function here, unit-tested with fixed dates.
-  - `ui/components/help-button.js` (new) — the "?" button and its dialog; takes `{ id, title, content }` from outside (`content` is an `html` template); no options for the future.
-  - `ui/components/dialog.js` (new) — the dialog markup (title, content, buttons) used by the help, delete and discard questions.
-  - `ui/dialogs.js` (new) — the side effects of dialogs: open with `showModal()`, close, close on a tap outside (the click target is the `<dialog>` for its padding too, so compare the click position with the dialog's rectangle), return the focus, resolve a question with the chosen button, close on Back (Chrome does it by itself, Safari does not: the router tells the open dialog first). Native `<dialog>` (Escape closes it by itself; the screen's Escape key is not handled while a dialog is open).
-  - `ui/update-notice.js` (new) — shows the notice bar "The app was updated." with Reload; `main.js` wires `onOutdated` from `data/database.js` to it (wiring only).
-  - `ui/views/songs-view.js` — Add button in the header, the "No songs yet" empty state. `ui/views/song-view.js` — Edit button (`EDIT_ICON` in `ui/components/stage-button.js`), and it drops its own repairs of bad data (`songFormat`, the `source` type check): it trusts the `Song` type (tech debt entry removed).
-  - `ui/screens/song-screen.js` — the Edit action; nothing else.
-  - Styles: `styles/song-form-screen.css` (new, the form screen); `styles/components.css` — pill button, round add button, text field, radio choice, help button, dialog, notice bar, failure message; `styles/tokens.css` — `--color-danger`, `--color-on-accent`, `--color-accent-fill`, `--radius-dialog`. `index.html` loads the new stylesheet.
-  - `index.html` — the Content Security Policy as a `<meta http-equiv>` (GitHub Pages cannot set headers): `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`. `'unsafe-inline'` for styles only, because the sheets set `--sheet-size` and `--mark-chars` in a `style` attribute (numbers made by our code); scripts stay strict, which is what stops an attack. `frame-ancestors` cannot be set in a meta tag (accepted). Check that the service worker, the manifest, the fonts and the e2e test helpers (`addInitScript`) still work, that the meta tag comes before the module script, and that the offline e2e server serves the same `index.html`.
-  - Every new file goes into the offline list (`app/sw.js`); every change to `app/` needs a new VERSION.
-- **Fits the architecture:** yes — storage only in `data/`, rules of the fields in `domain/`, one new screen with its pure view, shared dialogs as components plus one side-effect module. The router gains one mechanism (leave guard) that M6 (setlist form) reuses. No new dependency; ADR 0009 for the storage. ARCHITECTURE.md: storage, routes, leave guard, dialogs, CSP, updated with the tasks.
-- **No input "sanitizer":** escaping on output (`ui/html.js`) is the defense; `cleanLine` is a clean-up of one-line fields, not a security filter.
-- **Tests:**
-  - Unit: `song-fields.js` (cleaning, every limit at max and max + 1 (also with an emoji), required title, allowed values, `validateSong` with every wrong type), routes, the id line, the form view (values escaped, messages, radio states).
-  - E2e (Chromium and WebKit): add → reload → still there; edit → reload; delete → reload; the sample songs only on the first start (delete one, reload: it stays deleted); a damaged record in IndexedDB is skipped and the others show; storage refused (a blocked `indexedDB.open`) → sample songs, Save shows the failure message with the text kept; quota error on save → message, text kept; Back / Escape / Cancel with and without changes; the `versionchange` notice (a second page opens the database with a higher version); help opens and closes; no sideways page scroll at 320 px with a long line in the text field.
-  - **Attack strings in every field** (title, artist, key, source, text in both formats, e.g. `<img src=x onerror=alert(1)>`, `"><script>alert(1)</script>`, `</textarea><script>alert(1)</script>`, `javascript:alert(1)`, `[<img src=x onerror=alert(1)>]`, `{c: <b>x</b>}`): saved, then checked in the list, the Song view, the edit form and the delete question — shown as text, no element created from them, no dialog fired (`page.on('dialog')`), no CSP violation in normal use.
+Manage songs (M5): storage, the song repository, the field rules (`domain/song-fields.js`), the routes, the router's history state and leave guard, the dialogs and the Content Security Policy are described in [ARCHITECTURE.md](../../ARCHITECTURE.md); the decision on the storage is [ADR 0009](../decisions/0009-song-storage.md).
 
 ## Out of scope
 
@@ -569,11 +526,5 @@ Manage songs (M5):
 - Song format (M4): detecting the format of a pasted text, import and export, converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions
-
-Manage songs (M5):
-
-- *(none open)* Decided by the CEO on 2026-11-28: the stored notation values stay `international` / `german`, plus a third value `unknown`; the form names them "International — B, Bb", "German — H, B" and "Not sure — chords shown as written"; a new song starts with `german`; a missing or unknown stored notation counts as `unknown` (no longer `international`). Showing chords in the user's preferred notation is an idea in the [inbox](../plan/inbox.md) (after the MVP, with transposition).
-
-Earlier:
 
 - The Slovak words of *Tichá noc* were decided by the CEO on 2026-11-27: both Slovak songs count as folk songs and are used as found. One of the sources checked names Ladislav Hohoš as the author of the words (the others give no author); this is noted in the T-037 PR.
