@@ -151,6 +151,18 @@ test('closing play mode keeps the scroll position of the Songs screen', async ({
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scrolled);
 });
 
+// Rule (Close): a blank search text (spaces only) matches every song, and closing play
+// mode returns the Songs screen as it was, with that text still in the field.
+test('closing play mode keeps a blank search text of the Songs screen', async ({ page }) => {
+  await openSongs(page);
+  await search(page).fill('   ');
+  await playButton(page).click();
+  await expect(title(page)).toHaveText('A od Prešova');
+  await page.keyboard.press('Escape');
+  await expect(songsHeading(page)).toBeVisible();
+  await expect(search(page)).toHaveValue('   ');
+});
+
 // Rule (Close): after a reload of a filtered address, Back and × show the Songs screen
 // with that text as its search text; opened directly, × and Escape show the Songs screen
 // in place of play mode (the app does not leave to the previous website).

@@ -53,9 +53,13 @@ export function createSongsScreen() {
       };
     },
 
-    /** Takes the search text of the played song list; another text starts the list at the top. */
+    /**
+     * Takes the search text of the played song list; another search starts the list at
+     * the top. A text that searches the same (spaces around it, a blank one for no `?q=`)
+     * keeps the field as typed.
+     */
     setSearch(text) {
-      if (text === query.text) return;
+      if (text.trim() === query.text.trim()) return;
       query = { ...query, text };
       scroll = 0;
     },

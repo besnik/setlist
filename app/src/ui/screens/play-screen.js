@@ -51,7 +51,8 @@ import { PLAY_SONG_ID, playView } from '../views/play-view.js';
  *   it does not exist (an unknown setlist)
  * @property {(route: any, songId: string) => string} hash the address of a song of the queue
  * @property {(route: any) => string} home the address of the queue's own screen
- * @property {import('../routes.js').Route['screen']} from the screen of that address
+ * @property {import('../routes.js').Route['screen']} from that screen's route name: when play mode was
+ *   started from it, closing goes back
  * @property {string} endLabel shown at the last song
  */
 
