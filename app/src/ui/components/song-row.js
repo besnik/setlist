@@ -1,7 +1,8 @@
 // Song row (design guidelines, "Song row"; product specs songs.md, "Song list", and
 // setlists.md, Setlist): a song's title, artist and key chip in one row that links to
-// its Song view. Shared by the Songs screen and the Setlist screen, which puts the
-// song's position in front. Pure: the song in, HTML out.
+// its Song view, or to the address the screen gives (the Setlist screen: play mode at
+// the song). Shared by the Songs screen and the Setlist screen, which puts the song's
+// position in front. Pure: the song in, HTML out.
 
 import { html } from '../html.js';
 import { songHash } from '../routes.js';
@@ -11,12 +12,14 @@ import { keyChip } from './key-chip.js';
 /**
  * One list item with the row.
  * @param {import('../../domain/songs.js').Song} song
- * @param {number} [position] the song's place in a setlist (1, 2, 3, …); none in the song list
+ * @param {{ position?: number, href?: string }} [options]
+ *   position: the song's place in a setlist (1, 2, 3, …); none in the song list;
+ *   href: where the row leads; the song's Song view by default
  */
-export function songRow(song, position) {
+export function songRow(song, { position, href = songHash(song.id) } = {}) {
   return html`
     <li>
-      <a class="song-row" href="${songHash(song.id)}">
+      <a class="song-row" href="${href}">
         ${position === undefined ? '' : html`<span class="song-row__position">${position}</span>`}
         <div class="song-row__text">
           <div class="song-row__title">${song.title}</div>

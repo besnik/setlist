@@ -5,8 +5,8 @@
 // the address replaced on a move; close with ×, Escape and Back, also after a direct
 // address; an unknown setlist or song, a damaged record; changes in another tab; the
 // font size and the screen lock across moves; the layout on a 320 px phone.
-// Starting play mode from the Setlist screen is T-060: here a setlist screen opens the
-// play address as a new entry, as its Play pill will.
+// Starting play mode from the Setlist screen (the Play pill, a row) is tested in
+// setlist.spec.js; here the setlist screen opens the play address as a new entry.
 
 import { test, expect } from '@playwright/test';
 
@@ -54,7 +54,7 @@ async function withSetlists(page, setlists) {
 }
 
 // Opens the sample setlist's screen, then play mode at this song as a new history
-// entry (as the Play pill and a row will, T-060).
+// entry (as the Play pill and a row do).
 async function playFromSetlist(page, songId = SAMPLE_IDS[0]) {
   await page.goto(`./#/setlist/${SAMPLE}`);
   await expect(setlistHeading(page)).toBeVisible();

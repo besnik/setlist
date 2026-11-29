@@ -43,14 +43,13 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  // The Setlists screen and a setlist, then one of its songs (the key chips and positions).
+  // The Setlists screen and a setlist (the key chips and positions).
   await page.getByRole('link', { name: 'Setlists' }).click();
   await page.locator('.setlist-row').first().click();
   await expect(page.locator('.song-row__position').first()).toBeVisible();
+  // Play mode of a setlist, started from its first row: the play bar, a move and close.
   await page.locator('.song-row').first().click();
   await expect(page.locator('.song-sheet')).toBeVisible();
-  // Play mode of a setlist: the play bar, a move and close.
-  await page.goto('./#/play/setlist/sample-setlist/sample-amazing-grace');
   await page.getByRole('button', { name: 'Next song' }).click();
   await expect(page.locator('.play-bar__count')).toHaveText('2 / 4');
   await page.getByRole('button', { name: 'Close' }).click();

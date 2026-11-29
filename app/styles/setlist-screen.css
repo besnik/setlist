@@ -15,7 +15,7 @@
   line-height: var(--text-small-leading);
 }
 
-/* Add songs (accent, with the plus) and Edit (plain): links styled as pills, 16 px above the list. */
+/* Play (accent, with the triangle), Add songs (plain, with the plus) and Edit (plain): links styled as pills, 16 px above the list. */
 .setlist-actions {
   display: flex;
   flex-wrap: wrap;

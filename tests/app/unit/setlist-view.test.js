@@ -26,16 +26,16 @@ test('the back button, the heading and the count', () => {
 
 // Rule (Content): the songs in the given order, each with its position, title, artist
 // ("Unknown artist" when empty) and the key chip only when it has a key; each row
-// links to the song's Song view.
-test('the rows show position, title, artist and key, and link to the Song view', () => {
+// links to play mode at that song (M7).
+test('the rows show position, title, artist and key, and link to play mode at the song', () => {
   const songs = [song('x/1', 'Zebra', 'Band', 'Em'), song('a', 'Alpha'), song('m', 'Middle', '', 'C')];
   const markup = String(setlistView({ setlist: setlist('Gig'), songs }));
   const rows = [...markup.matchAll(/<a class="song-row" href="([^"]*)">\s*<span class="song-row__position">(\d+)<\/span>[\s\S]*?song-row__title">([^<]*)<[\s\S]*?song-row__artist">([^<]*)<\/div>\s*<\/div>\s*(?:<span class="key-chip">([^<]*)<\/span>)?/g)]
     .map((m) => [m[1], m[2], m[3], m[4], m[5] ?? '']);
   assert.deepEqual(rows, [
-    ['#/song/x%2F1', '1', 'Zebra', 'Band', 'Em'],
-    ['#/song/a', '2', 'Alpha', 'Unknown artist', ''],
-    ['#/song/m', '3', 'Middle', 'Unknown artist', 'C'],
+    ['#/play/setlist/friday/x%2F1', '1', 'Zebra', 'Band', 'Em'],
+    ['#/play/setlist/friday/a', '2', 'Alpha', 'Unknown artist', ''],
+    ['#/play/setlist/friday/m', '3', 'Middle', 'Unknown artist', 'C'],
   ]);
   assert.match(markup, /<ol class="song-list">/);
 });
@@ -59,10 +59,18 @@ test('the setlist name and the songs are shown as text', () => {
   }
 });
 
-// Rule (Setlist: Add songs and Edit): below the heading, an Add songs link (accent,
-// with the plus) opens the song picker and an Edit link opens the Edit setlist screen,
-// the setlist's id encoded.
-test('the Add songs and Edit links open the song picker and the Edit setlist screen', () => {
+// Rule (Setlist: Add songs and Edit; Start): below the heading, an accent Play link
+// first (the triangle; to play mode at the first song), then plain Add songs (with the
+// plus) and Edit links to the song picker and the Edit setlist screen, ids encoded.
+test('the Play, Add songs and Edit links start play mode, open the song picker and the Edit setlist screen', () => {
+  const markup = String(setlistView({ setlist: { ...setlist('Gig'), id: 'a/b' }, songs: [song('x/1', 'One'), song('b', 'Two')] }));
+  assert.match(markup, /<\/header>\s*<div class="setlist-actions">\s*<a class="pill-button pill-button--accent" href="#\/play\/setlist\/a%2Fb\/x%2F1"><svg [^>]*aria-hidden="true">[\s\S]*?<\/svg>Play<\/a>\s*<a class="pill-button pill-button--plain" href="#\/setlist\/a%2Fb\/add"><svg [^>]*aria-hidden="true">[\s\S]*?<\/svg>Add songs<\/a>\s*<a class="pill-button pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit<\/a>/);
+});
+
+// Rule (Start): an empty setlist has no Play pill; Add songs and Edit stay.
+test('an empty setlist has no Play link', () => {
   const markup = String(setlistView({ setlist: { ...setlist('Gig'), id: 'a/b' }, songs: [] }));
-  assert.match(markup, /<\/header>\s*<div class="setlist-actions">\s*<a class="pill-button pill-button--accent" href="#\/setlist\/a%2Fb\/add"><svg [^>]*aria-hidden="true">[\s\S]*?<\/svg>Add songs<\/a>\s*<a class="pill-button pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit<\/a>/);
+  assert.doesNotMatch(markup, /Play|\/play\//);
+  assert.match(markup, /pill-button--plain" href="#\/setlist\/a%2Fb\/add"/);
+  assert.match(markup, /pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit</);
 });

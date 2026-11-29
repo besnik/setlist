@@ -2,8 +2,9 @@
 // storage, Security, The app was updated in another tab; UX "Setlist screen"): a row
 // of the Setlists screen opens the setlist; the heading, the count and the songs in
 // order with their positions; the back button, Back and Escape (also after a direct
-// address); an unknown setlist; the empty state; a song opened from the setlist and
-// closed back to it, also after Edit → Save and Delete; and the layout on a 320 px phone.
+// address); an unknown setlist; the empty state; the Play pill and a row starting play
+// mode, closed back to the setlist with its scroll position; and the layout on a 320 px
+// phone. (Editing and deleting a song from play mode: T-063.)
 
 import { test, expect } from '@playwright/test';
 
@@ -14,6 +15,7 @@ const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun
 const hash = (page) => page.evaluate(() => location.hash);
 const historyLength = (page) => page.evaluate(() => history.length);
 const backButton = (page) => page.getByRole('button', { name: 'Back to setlists' });
+const playTitle = (page) => page.locator('.song-header h1');
 const setlistsHeading = (page) => page.getByRole('heading', { name: 'Setlists' });
 const songRows = (page) => page.locator('.song-row');
 // Each row as [position, title, artist, key].
@@ -152,14 +154,56 @@ test('an empty setlist shows the empty state, its name as text', async ({ page }
   expect(dialogs).toEqual([]);
 });
 
-// Rule (Content): a tap on a row opens its Song view; ×, Back and Escape return to the
-// setlist with the same scroll position, without adding to the history.
+// Rules (Start; Content): the Play pill is the first pill, accent, and starts play mode
+// at the setlist's first song as a new history entry; Add songs is a plain pill, Edit
+// stays plain. An empty setlist has no Play pill.
+test('the Play pill starts play mode at the first song', async ({ page }) => {
+  await openSample(page);
+  const pills = page.locator('.setlist-actions .pill-button');
+  expect(await pills.evaluateAll((all) => all.map((pill) => [pill.textContent.trim(), pill.classList.contains('pill-button--accent')])))
+    .toEqual([['Play', true], ['Add songs', false], ['Edit', false]]);
+  const length = await historyLength(page);
+
+  await page.getByRole('link', { name: 'Play' }).click();
+  await expect(playTitle(page)).toHaveText('Amazing Grace');
+  expect(await hash(page)).toBe('#/play/setlist/sample-setlist/sample-amazing-grace');
+  expect(await historyLength(page)).toBe(length + 1);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
+});
+
+test('an empty setlist has no Play pill', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('7 songs')).toBeVisible();
+  await page.evaluate(
+    (record) => new Promise((resolve, reject) => {
+      const open = indexedDB.open('setlist');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const transaction = open.result.transaction('setlists', 'readwrite');
+        transaction.objectStore('setlists').put(record);
+        transaction.oncomplete = () => { open.result.close(); resolve(); };
+      };
+    }),
+    { id: 'empty', name: 'Empty', songIds: [], ...times },
+  );
+  await page.goto('./#/setlist/empty');
+
+  await expect(page.getByRole('heading', { name: 'Empty' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Play' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Add songs' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible();
+});
+
+// Rules (Start; Close): a tap on a row starts play mode at that song (not the Song
+// view); ×, Back and Escape return to the setlist with the same scroll position,
+// without adding to the history.
 for (const [name, close] of [
   ['the close button', (page) => page.getByRole('button', { name: 'Close' }).click()],
   ['Back', (page) => page.goBack()],
   ['Escape', (page) => page.keyboard.press('Escape')],
 ]) {
-  test(`closing a song with ${name} returns to the setlist`, async ({ page }) => {
+  test(`closing play mode with ${name} returns to the setlist`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 300 });
     await openSample(page);
     const row = songRows(page).filter({ hasText: 'When the Saints' });
@@ -169,66 +213,18 @@ for (const [name, close] of [
     const length = await historyLength(page);
 
     await row.click();
-    await expect(page.getByRole('heading', { name: 'When the Saints Go Marching In' })).toBeVisible();
-    expect(await hash(page)).toBe('#/song/sample-when-the-saints');
+    await expect(playTitle(page)).toHaveText('When the Saints Go Marching In');
+    expect(await hash(page)).toBe('#/play/setlist/sample-setlist/sample-when-the-saints');
     await close(page);
 
     await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
     expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
     expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
-    expect(await historyLength(page)).toBe(length + 1); // the song's entry, now ahead
+    expect(await historyLength(page)).toBe(length + 1); // play mode's entry, now ahead
     await backButton(page).click();
     await expect(setlistsHeading(page)).toBeVisible();
   });
 }
-
-// Rule (Content): Setlist → Song view → Edit → Save shows the changes in the Song
-// view, and ×, Back and Escape from there return to the setlist (the form is not left
-// in the history), where the row shows the change too.
-for (const [name, close] of [
-  ['the close button', (page) => page.getByRole('button', { name: 'Close' }).click()],
-  ['Back', (page) => page.goBack()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-]) {
-  test(`after Edit and Save, ${name} returns to the setlist`, async ({ page }) => {
-    await openSample(page);
-    await songRows(page).filter({ hasText: 'Greensleeves' }).click();
-    await page.getByRole('link', { name: 'Edit song' }).click();
-    await page.getByLabel('Title', { exact: true }).fill('Greensleeves (slow)');
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(page.getByRole('heading', { name: 'Greensleeves (slow)' })).toBeVisible();
-    expect(await hash(page)).toBe('#/song/sample-greensleeves');
-
-    await close(page);
-    await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
-    expect((await rowTexts(page))[1]).toEqual(['2', 'Greensleeves (slow)', 'Traditional', 'Em']);
-    await page.goBack();
-    await expect(setlistsHeading(page)).toBeVisible();
-  });
-}
-
-// Rule (Content): Setlist → Song view → Edit → Delete song shows the Songs screen; Back
-// from there leads to the setlist, which no longer has the song.
-test('a song deleted from a setlist: the Songs screen, then Back to the setlist', async ({ page }) => {
-  await openSample(page);
-  await songRows(page).filter({ hasText: 'Greensleeves' }).click();
-  await page.getByRole('link', { name: 'Edit song' }).click();
-  await page.getByRole('button', { name: 'Delete song' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  await expect(page.getByText('6 songs')).toBeVisible();
-  expect(await hash(page)).toBe('');
-
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
-  await expect(page.getByText('3 songs')).toBeVisible();
-  expect((await rowTexts(page)).map(([position, title]) => [position, title])).toEqual([
-    ['1', 'Amazing Grace'], ['2', 'House of the Rising Sun'], ['3', 'When the Saints Go Marching In'],
-  ]);
-  await page.goBack();
-  await expect(setlistsHeading(page)).toBeVisible();
-});
 
 // Rule (Saved on the device): without storage the sample setlist shows, and opening
 // it and its songs works.
