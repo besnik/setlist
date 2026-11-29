@@ -17,7 +17,7 @@ test('the Song view shows fallbacks and escapes song data', () => {
   assert.match(markup, /&lt;i&gt;Tom &amp; Jerry&lt;\/i&gt;/);
   // Spaces and lines kept; the chord line in its own span, the lyric line plain.
   assert.match(markup, /<div class="song-sheet" style="--sheet-size: 16px"><span class="chord-line">  C<\/span>\nla &lt;la&gt;<\/div>/);
-  assert.match(markup, /aria-label="Close"[^>]*data-action="close-song"/);
+  assert.match(markup, /aria-label="Close"[^>]*data-action="close-stage"/);
   assert.match(String(songView({ ...song, key: 'Am' }, 16)), /<span class="key-chip">Am<\/span>/);
 });
 
@@ -25,7 +25,7 @@ test('the Song view shows fallbacks and escapes song data', () => {
 // song's edit form, with the id encoded.
 test('the Edit button links to the edit form', () => {
   assert.match(String(songView(song, 16)),
-    /data-action="close-song"[^>]*>.*?<\/button>\s*<a class="stage-button" href="#\/song\/my%20song%2F1\/edit" aria-label="Edit song" title="Edit song"><svg/s);
+    /data-action="close-stage"[^>]*>.*?<\/button>\s*<a class="stage-button" href="#\/song\/my%20song%2F1\/edit" aria-label="Edit song" title="Edit song"><svg/s);
 });
 
 // Rule (Open and close): every row links to the song's own address, with the id encoded.

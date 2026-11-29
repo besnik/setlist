@@ -57,7 +57,7 @@ export function createSongScreen() {
 
       const stops = [
         delegate(root, 'click', {
-          'close-song': close,
+          'close-stage': close,
           'add-to-setlist': addToSetlist,
         }),
         onKeys(document, { Escape: close }),

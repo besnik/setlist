@@ -254,7 +254,7 @@ Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux
 
 ## Components (M7)
 
-Used first by the Song view ([songs.md](../product-specs/songs.md#song-view-screen-m3)), moved here when play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, song sheet and source line below them are the Song view's ([songs.md](../product-specs/songs.md#song-view-screen-m3)), shared by play mode too.
+Used first by the Song view ([songs.md](../product-specs/songs.md#song-view-screen-m3)), moved here when play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, sheet and source line stay specified in [songs.md](../product-specs/songs.md#song-view-screen-m3) and are shared by play mode.
 
 ### Stage top bar
 
