@@ -23,6 +23,7 @@ Start by reading `AGENTS.md`, `ARCHITECTURE.md` and `docs/golden-principles.md`.
 - Follow the principles in `ARCHITECTURE.md`; propose the detailed structure when the solution is designed.
 - Leave the codebase working: it runs and the checks pass.
 - Comment the code so the CEO can read it without context (golden principle *Code explains itself; comments explain why*).
+- A flaky test: judge the impact on the user — fix the app only for a bug the user cannot get around; otherwise no complex fix: disable the test with a comment why, plus a line in `docs/plan/tech-debt.md` (home: golden principle *A lean test base in the repository* — change both together).
 - Verify with the project's tests, not throwaway scripts. Read only summaries and failures; take screenshots only when the look changed (at most 2–3).
 
 ## Structure questions
