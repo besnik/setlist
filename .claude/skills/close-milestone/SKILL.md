@@ -34,6 +34,9 @@ Set everything the milestone finished to its final state. The project's check co
 
 Tasks that are still `approved` or `proposed` move as rows into the next milestone (a section *Cleanup carried over* or its task table). The closed milestone keeps one line saying where they went. A done milestone holds only `done` and `rejected` tasks.
 
+- A task moves on **at most once**. A task that was already carried over and is still not done → 🛑 the CEO decides: build it before this close, or reject it. Never move it again.
+- A cleanup task names no trigger ("with the next new rule", "when X comes"): it is built in the milestone it is in ([Findings](../../../docs/company/operating-model.md#reviews)).
+
 ## 4. Compact the spec
 
 **Remove a value, keep a rule.** Before removing a line, ask what it is:

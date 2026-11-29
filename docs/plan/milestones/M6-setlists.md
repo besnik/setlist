@@ -40,4 +40,4 @@ T-029 (approved, not done: one shared comment-stripping helper in `tools/check.j
 
 ## End-of-milestone architecture check
 
-Engineering lead, 2026-11-29: the structure holds and `ARCHITECTURE.md` matches the code (two small docs fixes made in the close PR). One new cleanup task proposed for M7: T-057, one shared failure message instead of four copies. Its notes for the M7 spec (share the Song view's sheet and font size parts with play mode, the play address, editing the current song, swipe as its own module) are in [M7](M7-play-mode.md#notes-from-the-m6-architecture-check).
+Engineering lead, 2026-11-29: the structure holds and `ARCHITECTURE.md` matches the code (two small docs fixes made in the close PR). One new cleanup task for M7, approved by the CEO (2026-11-29): T-057, one shared failure message instead of four copies. Its notes for the M7 spec (share the Song view's sheet and font size parts with play mode, the play address, editing the current song, swipe as its own module) are in [M7](M7-play-mode.md#notes-from-the-m6-architecture-check).
