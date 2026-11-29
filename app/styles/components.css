@@ -698,3 +698,57 @@
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }
+
+/* Row buttons (components/row-buttons.js; guidelines, "Row buttons"): Move up above
+   Move down, Remove to their right, each round 44 × 44 px with a 4 px gap. */
+.row-buttons {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.row-buttons__moves {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.row-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.row-button--remove {
+  color: var(--color-muted);
+}
+
+@media (hover: hover) {
+  .row-button:hover:not(:disabled) {
+    background: var(--color-line);
+  }
+}
+
+.row-button:active:not(:disabled) {
+  background: var(--color-line);
+}
+
+.row-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.row-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
