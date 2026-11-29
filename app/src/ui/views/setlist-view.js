@@ -9,7 +9,8 @@
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { songRow } from '../components/song-row.js';
-import { editSetlistHash } from '../routes.js';
+import { chooseSongsHash, editSetlistHash } from '../routes.js';
+import { PLUS_ICON } from './songs-view.js';
 import { songCountLabel } from '../../domain/songs.js';
 
 /**
@@ -25,6 +26,7 @@ export function setlistView({ setlist, songs }) {
       <p class="setlist-header__count">${songCountLabel(songs.length)}</p>
     </header>
     <div class="setlist-actions">
+      <a class="pill-button pill-button--accent" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}Add songs</a>
       <a class="pill-button pill-button--plain" href="${editSetlistHash(setlist.id)}">Edit</a>
     </div>
     ${songs.length === 0

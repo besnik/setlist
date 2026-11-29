@@ -2,13 +2,13 @@
 // (M5)", and setlists.md, Navigation): the URL hash names the screen. `#/song/<id>`
 // is the Song view of one song, `#/song/<id>/edit` its edit form, `#/new` the form of
 // a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` the screen of one
-// setlist, `#/setlist/<id>/edit` its Edit setlist screen; any other address is the
-// Songs screen. Song and setlist ids are encoded in
-// the address, so any id stays safe.
+// setlist, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its
+// song picker (Choose songs); any other address is the Songs screen. Song and setlist
+// ids are encoded in the address, so any id stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -21,7 +21,8 @@ export const SETLISTS_HASH = '#/setlists';
 export const NEW_SONG_HASH = '#/new';
 
 const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
-const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit)?$/;
+const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit|\/add)?$/;
+const SETLIST_SCREENS = { '': 'setlist', '/edit': 'edit-setlist', '/add': 'choose-songs' };
 
 /**
  * The screen an address hash shows.
@@ -32,7 +33,7 @@ export function routeOf(hash) {
   if (hash === NEW_SONG_HASH) return { screen: 'new-song' };
   if (hash === SETLISTS_HASH) return { screen: 'setlists' };
   const setlist = SETLIST_HASH.exec(hash);
-  if (setlist !== null) return withId(setlist[2] ? 'edit-setlist' : 'setlist', setlist[1]);
+  if (setlist !== null) return withId(SETLIST_SCREENS[setlist[2] ?? ''], setlist[1]);
   const song = SONG_HASH.exec(hash);
   if (song === null) return { screen: 'songs' };
   return withId(song[2] ? 'edit-song' : 'song', song[1]);
@@ -82,4 +83,13 @@ export function setlistHash(id) {
  */
 export function editSetlistHash(id) {
   return `${setlistHash(id)}/edit`;
+}
+
+/**
+ * The address hash of a setlist's song picker (Choose songs).
+ * @param {string} id
+ * @returns {string}
+ */
+export function chooseSongsHash(id) {
+  return `${setlistHash(id)}/add`;
 }

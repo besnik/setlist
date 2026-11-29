@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.11.29.7';
+const VERSION = '2026.11.29.8';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -44,8 +44,10 @@ const FILES = [
   'src/ui/routes.js',
   'src/ui/router.js',
   'src/ui/tabs.js',
+  'src/ui/components/action-bar.js',
   'src/ui/components/artist-name.js',
   'src/ui/components/back-button.js',
+  'src/ui/components/checkbox-row.js',
   'src/ui/components/chordpro-sheet.js',
   'src/ui/components/dialog.js',
   'src/ui/components/help-button.js',
@@ -61,12 +63,14 @@ const FILES = [
   'src/ui/screens/setlist-screen.js',
   'src/ui/screens/setlists-screen.js',
   'src/ui/screens/song-form-screen.js',
+  'src/ui/screens/song-picker-screen.js',
   'src/ui/screens/song-screen.js',
   'src/ui/screens/songs-screen.js',
   'src/ui/views/setlist-edit-view.js',
   'src/ui/views/setlist-view.js',
   'src/ui/views/setlists-view.js',
   'src/ui/views/song-form-view.js',
+  'src/ui/views/song-picker-view.js',
   'src/ui/views/song-view.js',
   'src/ui/views/songs-view.js',
   'src/ui/update-notice.js',
@@ -78,6 +82,7 @@ const FILES = [
   'styles/setlist-screen.css',
   'styles/setlists-screen.css',
   'styles/song-form-screen.css',
+  'styles/song-picker-screen.css',
   'styles/song-screen.css',
   'styles/songs-screen.css',
   'styles/tokens.css',
