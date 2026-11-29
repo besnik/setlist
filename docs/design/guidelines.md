@@ -172,7 +172,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 
 Specified with their milestone; the look comes from the [prototype reference](prototype-reference.md):
 
-- **Tab bar** (M6): fixed at the bottom, Songs / Setlists, slightly translucent with blur, targets ≥ `--touch-min`.
+- **Tab bar** (M6): see *Components (M6)* below.
 - **Stage top bar and stage button** (M3): specified in [songs.md](../product-specs/songs.md#song-view-screen-m3) — a sticky bar with round 56 px buttons (close, A−, A+). Move them here when a second screen (play mode) uses them.
 - **Play bars** (M7): the stage top bar gains context and edit; a bottom bar with big previous / next buttons (64 px, next in accent) and the position between them. All are stage controls, ≥ `--touch-stage`.
 - **Dialogs and forms** (M5): see *Components (M5)* below.
@@ -224,3 +224,29 @@ Used first by the song form ([songs.md](../product-specs/songs.md#manage-songs-m
 ### Failure message
 
 - A box in the flow of a screen: `--color-surface`, a 4 px `--color-danger` bar on the left, `--radius-card`, padding `--space-3` `--space-4`, `body` text in ink.
+
+## Components (M6)
+
+Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux-and-visual-design)).
+
+### Tab bar
+
+- Fixed at the bottom of the window, on the Songs and Setlists screens only. Background `--color-bg` at 85 % opacity with a 12 px backdrop blur (plain `--color-bg` without blur support), 1 px `--color-line` top border, 56 px high plus the safe area at the bottom.
+- Two tabs sharing the content column's width; each an icon (inline SVG, 24 px, 2 px stroke) above its label (`small` at 600 weight). Active in `--color-accent`, the other in `--color-muted`. The whole tab is the target. Keyboard focus: the 2 px accent outline.
+- Screens with the bar add its height, the safe area and `--space-5` to their bottom padding.
+
+### Back button
+
+- A round button like the add button, 44 × 44 px, on `--color-surface`, an arrow ← drawn as an inline SVG (20 px, 2 px stroke, `--color-ink`). In the flow at the top of a browse screen, above the heading. Name as a tooltip ("Back to setlists").
+
+### Row buttons
+
+- Round, 44 × 44 px, transparent, an inline SVG icon (20 px, 2 px stroke) in `--color-ink` (Remove in `--color-muted`). Pressed and hover: `--color-line` background; disabled: faded, a tap does nothing; keyboard focus: the accent outline. Names as tooltips.
+
+### Checkbox row
+
+- The song row with a native checkbox (22 px, `accent-color: var(--color-accent)`) in front of the text, a `--space-3` gap. The whole row toggles it. Checked: the row background is `--color-tint`. Inside a dialog: no row background, rows separated by 1 px `--color-line`.
+
+### Bottom action bar
+
+- Fixed at the bottom of the window (the song picker): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap.

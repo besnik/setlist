@@ -1,6 +1,6 @@
 # M6 — Setlists
 
-- **Status:** not started — spec and tasks are written when M5 is done
+- **Status:** in-progress — spec and tasks proposed in the spec PR
 
 ## Goal
 
@@ -27,15 +27,20 @@ From the M3 end-of-milestone architecture check, approved by the CEO in chat (20
 |---|---|---|---|---|
 | T-029 | `tools/check.js`: one shared helper that strips comments from source, instead of the same two regexes copied in 7 places (6 JS rules, 1 CSS rule); tests in `tests/tools` stay green. With the next new check rule | — | approved | — |
 
-## Notes from the M5 architecture check
+## Tasks
 
-For the M6 spec (Engineering lead, 2026-11-29); nothing is approved yet.
+Spec: [setlists.md](../../product-specs/setlists.md). The CEO's agreements in chat (2026-11-29): a song at most once per setlist; a setlist has a name only; the Setlists screen lists the last changed first; Add to setlist is a button in the Song view; the song picker has a search, kept separate so it can grow (categories, tags); a song from a setlist closes back to the setlist; the tab bar only on the two list screens; the sample setlist only on a new install. The notes from the M5 architecture check moved to the spec's *Notes for Design / Engineering*.
 
-- Setlists need a second store `setlists` (database version 2, `if (oldVersion < 2)` in the upgrade). "Deleting a song removes it from all setlists" needs one transaction over both stores, or setlists that drop ids of missing songs when read (simpler). The sample setlist is best written only on a new install, not on the upgrade from version 1 (its sample songs may already be deleted). A task for it is `hard` (stored data, upgrade, shared contract).
-- The refused-storage fallback of `data/song-repository.js` (`readOrSamples`) moves into `data/database.js` with that task, so the setlist repository does not copy it.
-- Setlist screens that save at once (rename in a dialog, the picker applies on Done, up / down saves at once) need no leave guard. If one still needs it, the Discard question moves into a shared component in that task.
-- Bottom navigation: a pure component in `ui/components/` that the two list views include, not part of `ui/router.js`.
-- The tech-debt entry *Song view closing* becomes due when songs open from a setlist.
+Order: T-050 and T-051 first (any order), then T-052, T-053, T-054, T-055.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-050 | Setlists saved on the device: database version 2 with the `setlists` store (upgrade from version 1 keeps the songs, adds no sample setlist), the sample setlist on a new install (`data/sample-setlists.js`), `readOrSamples` moved into `data/database.js`, `domain/setlists.js` (type, name rules, validation, order, pure operations), `data/setlist-repository.js`, and `deleteSong` removing the song from all setlists in one transaction. Unit tests of the domain; e2e for the new install, the upgrade from version 1, a damaged setlist, refused storage and a song deleted from a setlist. No visible change | hard — stored data, upgrade and a shared contract | [Saved on the device](../../product-specs/setlists.md#saved-on-the-device), [Sample setlist](../../product-specs/setlists.md#sample-setlist), [Deleting a song](../../product-specs/setlists.md#deleting-a-song) | proposed | — |
+| T-051 | Song search as its own module: `domain/song-search.js` (query object, `matchesSong`, `searchSongs`, `foldText` moved from `domain/songs.js`) and `ui/components/search-field.js`; the Songs screen uses both. Unit tests move with the code. No visible change | hard — shared contract, built to be extended (CEO) | [Notes](../../product-specs/setlists.md#notes-for-design--engineering), [Search](../../product-specs/songs.md#search) | proposed | — |
+| T-052 | Tab bar and Setlists screen: `ui/components/tab-bar.js` on the Songs and Setlists screens (switch replaces the address, each screen keeps its state), route `#/setlists`, `screens/setlists-screen.js` + view + styles, create with the name question (`components/name-dialog.js`, `ui/dialogs.js` extended for a form that stays open on an error). E2e for the navigation, the list order, the counts and create | hard — new screen, shared components and a change of `ui/dialogs.js` | [Navigation](../../product-specs/setlists.md#navigation-m6), [Setlists screen](../../product-specs/setlists.md#setlists-screen), [Create](../../product-specs/setlists.md#create) | proposed | — |
+| T-053 | Setlist screen: route `#/setlist/<id>`, `screens/setlist-screen.js` + view + styles, back button, normal and edit mode (move up / down, remove), rename, delete, open a song and the Song view closing rule (tech debt *Song view closing*), the failure message. E2e for each rule | hard — new screen and a change of the Song view's closing | [Setlist](../../product-specs/setlists.md#setlist), [Save fails](../../product-specs/setlists.md#saved-on-the-device) | proposed | — |
+| T-054 | Song picker: route `#/setlist/<id>/add`, `screens/song-picker-screen.js` + view + styles, checkbox row and bottom action bar components, the search from T-051, Done applying the selection (order rules, limit of 500). E2e for each rule | hard — new screen | [Choose songs](../../product-specs/setlists.md#choose-songs-song-picker) | proposed | — |
+| T-055 | Add to setlist from the Song view: the button at the end of the song and its question with checkbox rows (`setSongSetlists`). E2e for add, remove, no setlists and a failed save | standard — one question on an existing screen, built from the T-050 and T-054 parts | [Add to setlist from a song](../../product-specs/setlists.md#add-to-setlist-from-a-song) | proposed | — |
 
 ## Out of scope
 

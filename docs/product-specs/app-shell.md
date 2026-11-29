@@ -31,9 +31,9 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 - Rule: the app works from a 320 px wide phone up to a desktop window, in portrait and landscape; the page never scrolls horizontally.
 - Rule: on wide screens the content stays in one centered column.
 
-### Navigation *(planned — M6)*
+### Navigation *(M6)*
 
-A bottom tab bar Songs / Setlists arrives with setlists. Before that the app has a single screen.
+The Songs and Setlists screens have a bottom tab bar Songs / Setlists; see [setlists.md](setlists.md#navigation-m6).
 
 ### Install and offline
 
@@ -61,7 +61,7 @@ phone (320–599 px)                     tablet / desktop (≥ 600 px)
 - One centered column with a maximum width; a narrower side gutter on phones, a wider one from 600 px.
 - The page scrolls vertically only: long words wrap or are shortened with an ellipsis, so nothing widens the page.
 - No `viewport-fit=cover`: on phones with a notch in landscape the browser keeps the content inside the safe area by itself.
-- No top app bar: the screen heading is the top of the page. The tab bar comes in M6.
+- No top app bar: the screen heading is the top of the page. The tab bar (M6) is specified in [setlists.md](setlists.md#tab-bar).
 
 The exact values (column width, gutters, paddings, theme colors) live in `app/styles/tokens.css`, `app/styles/base.css` and `app/index.html`.
 
