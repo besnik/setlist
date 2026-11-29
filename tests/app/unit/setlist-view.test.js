@@ -58,3 +58,10 @@ test('the setlist name and the songs are shown as text', () => {
     assert.ok(list.includes(`<div class="song-row__title">${escapeHtml(attack)}</div>`), attack);
   }
 });
+
+// Rule (Setlist: Edit): an Edit link below the heading opens the setlist's Edit
+// setlist screen, its id encoded.
+test('the Edit link opens the Edit setlist screen', () => {
+  const markup = String(setlistView({ setlist: { ...setlist('Gig'), id: 'a/b' }, songs: [] }));
+  assert.match(markup, /<\/header>\s*<div class="setlist-actions">\s*<a class="pill-button pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit<\/a>/);
+});

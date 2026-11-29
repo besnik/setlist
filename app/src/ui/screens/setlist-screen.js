@@ -4,8 +4,9 @@
 // setlist shows the Setlists screen (the router replaces the address with `missing`).
 // The back button and Escape show the Setlists screen: back in the history when the
 // setlist was opened from it, else in place of this address, so the app never leaves
-// to the previous website. The browser's Back needs no code. The screen makes no
-// changes, so it has no failure message and no leave guard.
+// to the previous website. The browser's Back needs no code. Edit (a link) opens the
+// Edit setlist screen as a new history entry. The screen makes no changes, so it has
+// no failure message and no leave guard.
 // It keeps the scroll position of the setlist shown last while the app is open, so
 // closing a song returns to the same place in the list; another setlist starts at the top.
 

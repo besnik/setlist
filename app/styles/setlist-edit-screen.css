@@ -1,0 +1,67 @@
+/* The Edit setlist screen (product spec setlists.md, "Edit setlist" and "Edit setlist
+   screen" in "UX and visual design"): the line below the heading, the edit rows, the
+   Rename and Delete setlist buttons and the failure message. The page header, the row
+   buttons, the empty state and the dialogs are shared components (components.css). */
+
+/* The failure message above the header. */
+.edit-failure {
+  margin-bottom: var(--space-4);
+}
+
+/* The list 16 px below the header. */
+.edit-header {
+  margin-bottom: var(--space-4);
+}
+
+/* "Friday gig · 3 songs" on one line: the name is shortened with an ellipsis, the count stays. */
+.edit-header__line {
+  display: flex;
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+  white-space: pre;
+}
+
+.edit-header__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+.edit-header__count {
+  flex-shrink: 0;
+}
+
+/* Edit row: the song row's look, not a link (no hover or pressed state); the row
+   buttons make it about 100 px high. */
+.song-row--edit {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-1);
+  cursor: default;
+}
+
+.song-row--edit:hover,
+.song-row--edit:active {
+  background: var(--color-surface);
+}
+
+/* The title may wrap to two lines, then it ends with an ellipsis. */
+.song-row--edit .song-row__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* Rename and Delete setlist, 24 px below the list. */
+.edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}

@@ -243,7 +243,7 @@ Phone, 320 px wide (288 px column):
 - **No tab bar, no back button:** Done is the way back, at the top, so it is always one tap away after scrolling up; Back and Escape work too.
 - **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons. Move up and Move down are stacked (44 × 44 each, a `--space-1` gap; the row grows to about 96 px), Remove (×) is to their right. Row buttons: see the [guidelines](../design/guidelines.md#row-buttons); names as tooltips "Move up", "Move down", "Remove from setlist". The title may wrap to two lines (then ellipsis); the artist stays one line. The row itself is not a link (no hover or pressed state).
 - **Empty setlist:** the empty state with "No songs in this setlist."
-- **Failure message:** at the top, above the header.
+- **Failure message:** at the top, above the header. After a failed change the page scrolls to the top so the message is seen; the keyboard focus stays on the pressed button.
 
 ### Name question (create, rename)
 
