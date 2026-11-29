@@ -1,12 +1,13 @@
 // The Setlists screen (product spec setlists.md, Setlists screen and Create): page
 // header with the setlist count and the Add button, then the list of setlists (the
 // last changed first) or an empty state, the name question of a new setlist and the
-// tab bar. Each row shows the name and the number of its songs that exist. A pure
-// view: state in, HTML out.
+// tab bar. Each row shows the name and the number of its songs that exist, and is a
+// link to the setlist's screen. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { tabBar } from '../components/tab-bar.js';
+import { setlistHash } from '../routes.js';
 import { PLUS_ICON } from './songs-view.js';
 import { setlistCountLabel } from '../../domain/setlists.js';
 import { songCountLabel } from '../../domain/songs.js';
@@ -51,9 +52,11 @@ export function setlistList(rows) {
 /** @param {SetlistRow} row */
 function setlistRow({ setlist, songCount }) {
   return html`
-    <li class="setlist-row">
-      <div class="setlist-row__name">${setlist.name}</div>
-      <div class="setlist-row__count">${songCountLabel(songCount)}</div>
+    <li>
+      <a class="setlist-row" href="${setlistHash(setlist.id)}">
+        <div class="setlist-row__name">${setlist.name}</div>
+        <div class="setlist-row__count">${songCountLabel(songCount)}</div>
+      </a>
     </li>
   `;
 }

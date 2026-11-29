@@ -159,6 +159,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 - **Key chip:** `chip` in `--color-chord` on `--color-tint`, padding `--space-1` `--space-2`, `--radius-chip`. It is left out when the song has no key.
 - **States in M1:** only the default state; rows are not interactive.
 - **From M3:** the whole row is a link that opens the Song view (no underline, colors as above).
+- **From M6:** in a setlist the row starts with the song's position: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text.
   - Pointer cursor. Hover (mouse) and pressed: background `--color-line`.
   - Keyboard focus: 2 px `--color-accent` outline, offset 2 px.
 

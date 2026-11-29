@@ -1,6 +1,7 @@
 // The Song view screen (product spec songs.md, "Song view (M3)"): loads one song
-// and shows it; closes with the close button or Escape. Back and the Android back
-// gesture need no code: they change the address and the router shows the list.
+// and shows it; closes with the close button or Escape to the screen it was opened
+// from (the Songs screen or a setlist). Back and the Android back gesture need no
+// code: they change the address and the router shows that screen.
 // A− and A+ change the font size of the song text, the same for every song and
 // remembered on the device (data/settings-repository.js). While the view is shown,
 // the screen stays on (wake-lock.js).
@@ -25,10 +26,10 @@ export function createSongScreen() {
     show(root, { song, fontSize }, navigation) {
       render(root, songView(song, fontSize));
       window.scrollTo(0, 0);
-      // Opened from the Songs screen, closing goes back, so the history does not grow.
-      // Opened directly by its address, there may be no Songs screen before it (or
-      // another website), so closing replaces the address instead.
-      const close = navigation.from === 'songs' ? navigation.back : navigation.home;
+      // Opened from a screen of the app (the Songs screen, a setlist), closing goes back
+      // to it, so the history does not grow. Opened directly by its address, there may
+      // be another website before it, so closing shows the Songs screen in its place.
+      const close = navigation.from !== null ? navigation.back : navigation.home;
       let size = fontSize;
       const resize = (change) => () => {
         size = change(size);

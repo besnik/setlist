@@ -50,9 +50,16 @@ test('setlist names are shown as text', () => {
   for (const attack of Object.values(ATTACK_FIELDS)) {
     const markup = String(setlistsView({ rows: [row(attack, 1)] }));
     const list = /<ul class="setlist-list">([\s\S]*)<\/ul>/.exec(markup)[1];
-    assert.doesNotMatch(list, /<(?!\/?(li|div)\b)/, attack);
+    assert.doesNotMatch(list, /<(?!\/?(li|div|a)\b)/, attack);
     assert.ok(list.includes(`<div class="setlist-row__name">${escapeHtml(attack)}</div>`), attack);
   }
+});
+
+// Rule: tapping a row opens the setlist — each row links to the setlist's address.
+test('each row links to its setlist', () => {
+  const markup = String(setlistsView({ rows: [row('Friday gig', 2), row('a/b c', 0)] }));
+  const links = [...markup.matchAll(/<a class="setlist-row" href="([^"]*)">/g)].map((m) => m[1]);
+  assert.deepEqual(links, ['#/setlist/Friday%20gig', '#/setlist/a%2Fb%20c']);
 });
 
 // Rules (Navigation): both list screens have the tab bar; the shown screen's tab is active.

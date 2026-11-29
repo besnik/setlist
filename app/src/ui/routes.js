@@ -1,11 +1,13 @@
 // The app's addresses (product specs songs.md, "Song view (M3)" and "Manage songs
 // (M5)", and setlists.md, Navigation): the URL hash names the screen. `#/song/<id>`
 // is the Song view of one song, `#/song/<id>/edit` its edit form, `#/new` the form of
-// a new song, `#/setlists` the Setlists screen; any other address is the Songs screen. Song ids are encoded in the address, so any id stays safe.
+// a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` the screen of one
+// setlist; any other address is the Songs screen. Song and setlist ids are encoded in
+// the address, so any id stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -18,6 +20,7 @@ export const SETLISTS_HASH = '#/setlists';
 export const NEW_SONG_HASH = '#/new';
 
 const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
+const SETLIST_HASH = /^#\/setlist\/([^/]+)$/;
 
 /**
  * The screen an address hash shows.
@@ -27,14 +30,20 @@ const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
 export function routeOf(hash) {
   if (hash === NEW_SONG_HASH) return { screen: 'new-song' };
   if (hash === SETLISTS_HASH) return { screen: 'setlists' };
-  const match = SONG_HASH.exec(hash);
-  if (match === null) return { screen: 'songs' };
-  const [, encoded, edit] = match;
+  const setlist = SETLIST_HASH.exec(hash);
+  if (setlist !== null) return withId('setlist', setlist[1]);
+  const song = SONG_HASH.exec(hash);
+  if (song === null) return { screen: 'songs' };
+  return withId(song[2] ? 'edit-song' : 'song', song[1]);
+}
+
+// The route of a screen that names one item by its encoded id.
+function withId(screen, encoded) {
   try {
-    return { screen: edit ? 'edit-song' : 'song', id: decodeURIComponent(encoded) };
+    return { screen, id: decodeURIComponent(encoded) };
   } catch (error) {
     if (!(error instanceof URIError)) throw error;
-    return { screen: 'songs' }; // a broken escape such as '%E0' names no song
+    return { screen: 'songs' }; // a broken escape such as '%E0' names nothing
   }
 }
 
@@ -54,4 +63,13 @@ export function songHash(id) {
  */
 export function editSongHash(id) {
   return `${songHash(id)}/edit`;
+}
+
+/**
+ * The address hash of a setlist's screen.
+ * @param {string} id
+ * @returns {string}
+ */
+export function setlistHash(id) {
+  return `#/setlist/${encodeURIComponent(id)}`;
 }

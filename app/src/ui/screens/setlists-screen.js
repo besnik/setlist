@@ -3,7 +3,9 @@
 // their songs that exist (the last changed first), and creates a new setlist with the
 // name question. The question checks the name and saves before it closes: an invalid
 // name or a failed save keeps it open with the typed name and the message inside it
-// (ui/dialogs.js, `check`). The new setlist then shows at the top of the list.
+// (ui/dialogs.js, `check`). The new setlist then opens as a new history entry, so Back
+// from it shows this screen with the new setlist at the top of the list. A row opens
+// its setlist (a link).
 // The screen keeps its scroll position in memory while the app is open (restored when
 // it shows again); the tab bar switches to the Songs screen (ui/tabs.js). Damaged
 // stored setlists the repository left out are logged as a count, without their content.
@@ -16,6 +18,7 @@ import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { html, render } from '../html.js';
 import { log } from '../log.js';
+import { setlistHash } from '../routes.js';
 import { tabActions } from '../tabs.js';
 import { nameDialogIds, nameFailure, nameMessage } from '../components/name-dialog.js';
 import { NEW_SETLIST_DIALOG_ID, setlistList, setlistsView } from '../views/setlists-view.js';
@@ -61,6 +64,9 @@ export function createSetlistsScreen() {
         window.scrollTo(0, 0);
       };
 
+      /** @type {Setlist | null} */
+      let created = null; // saved by the open question
+
       // Saves the typed name; true closes the question. Each try clears the last message.
       // The list shows the saved setlist at once, also when the question was closed while
       // saving (e.g. by Android's back gesture).
@@ -73,7 +79,7 @@ export function createSetlistsScreen() {
           return false;
         }
         try {
-          const created = await addSetlist(name);
+          created = await addSetlist(name);
           if (shown) showCreated(created);
           return true;
         } catch (failure) {
@@ -83,12 +89,16 @@ export function createSetlistsScreen() {
         }
       };
 
-      // Opens the question empty.
-      const create = (_event, button) => {
+      // Opens the question empty; after Create the new setlist opens. A question closed
+      // another way while saving (e.g. by Android's back gesture) stays on this screen,
+      // which already lists the saved setlist.
+      const create = async (_event, button) => {
         field.value = '';
+        created = null;
         showProblem(null, false);
         const dialog = /** @type {HTMLDialogElement} */ (document.getElementById(NEW_SETLIST_DIALOG_ID));
-        return openDialog(dialog, button, { check: save });
+        const choice = await openDialog(dialog, button, { check: save });
+        if (choice === 'create' && created !== null && shown) navigation.open(setlistHash(created.id));
       };
 
       const stop = delegate(root, 'click', { ...tabActions(navigation), 'new-setlist': create });

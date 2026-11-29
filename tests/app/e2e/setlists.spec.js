@@ -2,7 +2,8 @@
 // Create, Name, Saved on the device): switching tabs replaces the address and each
 // screen keeps its state, the tab bar only on the two list screens, the list order
 // and the counts, the empty state, damaged setlists logged, creating a setlist with
-// the name question (its errors and a failed save), and the layout on a 320 px phone.
+// the name question (it opens the new setlist; its errors and a failed save), and the
+// layout on a 320 px phone. The Setlist screen itself: setlist.spec.js.
 
 import { test, expect } from '@playwright/test';
 
@@ -112,7 +113,10 @@ test('each list screen keeps its search text and scroll position', async ({ page
 });
 
 // Rule (Navigation): the tab bar shows only on the Songs and Setlists screens.
-test('the tab bar is not on the Song view or the song form', async ({ page }) => {
+test('the tab bar is not on a setlist, the Song view or the song form', async ({ page }) => {
+  await page.goto('./#/setlist/sample-setlist');
+  await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
+  await expect(tabBar(page)).toHaveCount(0);
   await page.goto('./#/song/sample-amazing-grace');
   await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
   await expect(tabBar(page)).toHaveCount(0);
@@ -169,8 +173,9 @@ test('a damaged setlist is left out and logged without its content', async ({ pa
 });
 
 // Rules (Create, Name): + opens the question with the empty, focused Name field; Enter
-// or Create saves an empty setlist with the cleaned name, which shows first; no history
-// entry. Cancel, Escape and a tap outside save nothing.
+// or Create saves an empty setlist with the cleaned name and opens it as a new history
+// entry; Back from it shows the Setlists screen with the new setlist first. Cancel,
+// Escape and a tap outside save nothing and add no history entry.
 test('a new setlist is created with the name question', async ({ page }) => {
   await page.goto('./#/setlists');
   await expect(rows(page)).toHaveCount(1);
@@ -182,17 +187,22 @@ test('a new setlist is created with the name question', async ({ page }) => {
   await expect(nameField(page)).toHaveValue('');
   await nameField(page).fill('  Friday\tgig  ');
   await nameField(page).press('Enter');
-  await expect(question(page)).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Friday gig' })).toBeVisible();
+  await expect(page.getByText('No songs yet. Tap Add songs to choose some.')).toBeVisible();
+  expect(await page.evaluate(() => location.hash)).toMatch(/^#\/setlist\/[0-9a-f-]{36}$/);
+  expect(await historyLength(page)).toBe(length + 1);
+  await page.goBack();
   await expect(page.getByText('2 setlists')).toBeVisible();
   expect(await rowTexts(page)).toEqual([['Friday gig', '0 songs'], ['Sample setlist', '4 songs']]);
-  expect(await historyLength(page)).toBe(length);
 
   await page.getByRole('button', { name: 'New setlist' }).click();
   await expect(nameField(page)).toHaveValue(''); // empty again
   await nameField(page).fill('Friday gig'); // the same name is allowed
   await question(page).getByRole('button', { name: 'Create' }).click();
-  await expect(question(page)).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Friday gig' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back to setlists' }).click();
   await expect(page.getByText('3 setlists')).toBeVisible();
+  const settled = await historyLength(page);
 
   for (const close of [
     () => question(page).getByRole('button', { name: 'Cancel' }).click(),
@@ -205,6 +215,8 @@ test('a new setlist is created with the name question', async ({ page }) => {
     await expect(question(page)).toBeHidden();
   }
   await expect(page.getByRole('button', { name: 'New setlist' })).toBeFocused();
+  await expect(page.getByText('3 setlists')).toBeVisible();
+  expect(await historyLength(page)).toBe(settled);
 
   await page.reload();
   expect((await rowTexts(page)).map(([name]) => name).sort()).toEqual(['Friday gig', 'Friday gig', 'Sample setlist']);
@@ -237,7 +249,8 @@ test('an invalid name keeps the question open with its message', async ({ page }
 
   await nameField(page).fill('x'.repeat(100));
   await nameField(page).press('Enter');
-  await expect(question(page)).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'x'.repeat(100) })).toBeVisible(); // the new setlist
+  await page.goBack();
   await expect(page.getByText('2 setlists')).toBeVisible();
 
   await page.getByRole('button', { name: 'New setlist' }).click(); // opens without the old message
