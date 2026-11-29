@@ -1,6 +1,6 @@
 # M6 — Setlists
 
-- **Status:** in-progress — spec and tasks proposed in the spec PR
+- **Status:** in-progress — spec and tasks proposed in [#80](https://github.com/besnik/setlist/pull/80)
 
 ## Goal
 
