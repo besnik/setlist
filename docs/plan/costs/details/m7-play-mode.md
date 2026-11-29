@@ -1,7 +1,7 @@
 # M7 — Play mode
 
 - **Description:** Implementation of the play mode tasks T-058–T-063 and the cleanup tasks T-029 and T-057 (rows for tasks whose PRs used leads).
-- **PRs:** T-058 (this row's PR, filled in below)
+- **PRs:** [#90](https://github.com/besnik/setlist/pull/90) (T-058)
 - **Date:** 2026-11-29
 
 ## Lead runs
