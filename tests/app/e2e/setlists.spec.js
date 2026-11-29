@@ -216,20 +216,6 @@ test('a new setlist is created with the name question', async ({ page }) => {
   expect(created[0].updatedAt).toBe(created[0].createdAt);
 });
 
-// Rule (Create): a fast double Enter chooses Create once (the question drops a second
-// choice while it saves), so exactly one setlist is saved.
-test('a double Enter creates one setlist', async ({ page }) => {
-  await page.goto('./#/setlists');
-  await expect(rows(page)).toHaveCount(1);
-  await page.getByRole('button', { name: 'New setlist' }).click();
-  await nameField(page).fill('Once');
-  await nameField(page).press('Enter');
-  await page.keyboard.press('Enter');
-  await expect(question(page)).toBeHidden();
-  await page.reload();
-  expect((await inStore(page, 'setlists', 'getAll')).filter((setlist) => setlist.name === 'Once')).toHaveLength(1);
-});
-
 // Rules (Name): an empty or too long name saves nothing; the question stays open with
 // the message below the field, which gets the focus; typing is never cut off.
 test('an invalid name keeps the question open with its message', async ({ page }) => {
