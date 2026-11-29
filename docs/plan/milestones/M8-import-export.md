@@ -1,6 +1,6 @@
 # M8 — Import and export
 
-- **Status:** not started — spec and tasks are written when M7 is done
+- **Status:** not started — spec and tasks are written next (M7 is done)
 
 ## Goal
 

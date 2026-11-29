@@ -58,7 +58,7 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some."
 - Rule *(M7)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m7)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
-- Rule: below the heading are the buttons Play *(M7; not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7))*, Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
+- Rule: below the heading are the buttons Play (not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7)), Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
 
 ### Edit setlist
 
@@ -194,12 +194,12 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ └──┘                           │
 │ Friday gig                     │  title, wraps
 │ 3 songs                        │  count muted
-│ ┌────────────┐ ┌──────┐        │  pills (M6); M7 adds Play first (play-mode.md)
-│ │+ Add songs │ │ Edit │        │
-│ └────────────┘ └──────┘        │
+│ ┌────────┐ ┌────────────┐ ┌──────┐  pills: Play first (play-mode.md)
+│ │▶ Play  │ │+ Add songs │ │ Edit │
+│ └────────┘ └────────────┘ └──────┘
 │ ┌────────────────────────────┐ │
 │ │ 1  Amazing Grace      ┌─┐  │ │  song row with the position in front;
-│ │    Traditional        │G│  │ │  the whole row starts play mode (M7)
+│ │    Traditional        │G│  │ │  the whole row starts play mode
 │ └───────────────────────└─┘──┘ │
 │ …                              │
 └────────────────────────────────┘
