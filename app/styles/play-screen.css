@@ -1,0 +1,102 @@
+/* Play mode (product spec play-mode.md, "UX and visual design"; docs/design/guidelines.md,
+   "Components (M7)", Play bar): the stage layout and the play bar. The stage top bar and
+   buttons, the song header, the song sheet and the source line are shared components
+   (components.css). */
+
+/* The play bar's height without the safe area: padding, the 64 px buttons and its top border. */
+#app[data-screen^="play-"] {
+  --play-bar-height: calc(var(--space-2) + 64px + var(--space-2) + 1px);
+  /* A stage screen starts with its sticky top bar at the very top; the last line of the
+     song can scroll above the play bar. */
+  padding-top: 0;
+  padding-bottom: calc(var(--play-bar-height) + env(safe-area-inset-bottom) + var(--space-5));
+}
+
+/* Play bar: fixed at the bottom of the window, opaque (the song scrolls under it unseen);
+   the background spans the window, the row the column. */
+.play-bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.play-bar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-2) var(--gutter);
+}
+
+/* Previous and Next: 64 px high pills; Next is wider and the only colored one. */
+.play-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play-button--next {
+  width: 96px;
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+.play-button:active:not([aria-disabled="true"]) {
+  background: var(--color-line);
+}
+
+.play-button--next:active:not([aria-disabled="true"]) {
+  background: var(--color-accent-fill);
+  filter: brightness(0.85);
+}
+
+.play-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* No song in that direction: faded as a disabled stage button; it keeps the focus. */
+.play-button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The position and the next song's title, centered between the buttons. */
+.play-bar__position {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+}
+
+.play-bar__count {
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A long title is shortened here only; the stage title in the header still wraps. */
+.play-bar__next {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

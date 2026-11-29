@@ -3,10 +3,11 @@
 // form of a new song, anything else the Songs screen; ids are encoded in the address.
 // setlists.md, Navigation: `#/setlists` is the Setlists screen; Setlist: `#/setlist/<id>`
 // is the screen of one setlist; Edit setlist: `#/setlist/<id>/edit` its Edit setlist screen.
+// play-mode.md, The play queue: `#/play/setlist/<id>/<song id>` is play mode of a setlist.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, chooseSongsHash, editSetlistHash, editSongHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, chooseSongsHash, editSetlistHash, editSongHash, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -92,4 +93,20 @@ test('#/setlist/<id>/add is the song picker of that setlist', () => {
     assert.deepEqual(routeOf(hash), { screen: 'choose-songs', id }, id);
   }
   for (const hash of ['#/setlist//add', '#/setlist/add/', '#/setlist/%E0/add']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+});
+
+// Rule (play-mode.md, The play queue): play mode of a setlist has the address
+// #/play/setlist/<setlist id>/<song id>, both ids encoded.
+test('#/play/setlist/<id>/<song id> is play mode of that setlist at that song', () => {
+  assert.equal(playSetlistHash('friday', 'sample-greensleeves'), '#/play/setlist/friday/sample-greensleeves');
+  assert.deepEqual(routeOf('#/play/setlist/friday/sample-greensleeves'), { screen: 'play-setlist', id: 'friday', songId: 'sample-greensleeves' });
+  for (const [id, songId] of [['a b', 'a/b'], ['č#?%&', 'x:y'], ['play', 'edit']]) {
+    const hash = playSetlistHash(id, songId);
+    assert.match(hash, /^#\/play\/setlist\/[^/#?]+\/[^/#?]+$/, id);
+    assert.deepEqual(routeOf(hash), { screen: 'play-setlist', id, songId }, hash);
+  }
+  for (const hash of ['#/play/setlist/x', '#/play/setlist/x/', '#/play/setlist//y', '#/play/setlist/x/y/z',
+    '#/play/setlist/%E0/y', '#/play/setlist/x/%E0', '#/play', '#/Play/setlist/x/y']) {
+    assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+  }
 });

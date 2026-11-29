@@ -3,7 +3,8 @@
 //   load(route)  optional, asynchronous: the data the screen needs, or null when
 //                the address names something that does not exist (an unknown song);
 //                the address then becomes the screen's `missing` hash (the Setlists
-//                screen's for an unknown setlist), or the Songs screen's;
+//                screen's for an unknown setlist; a function of the route when it
+//                depends on it, e.g. play mode's own setlist), or the Songs screen's;
 //   show(root, data, navigation)  renders the screen, registers its actions and
 //                returns hide(), which undoes them when another screen takes over.
 // One screen is shown at a time. When the address changes quickly, data that
@@ -44,6 +45,10 @@ const RETRY_MS = 1000;
  * @property {() => void} home replaces the address with the Songs screen's (no new history entry)
  * @property {(hash: string) => void} replace replaces the address with this hash (no new history
  *   entry); the entry keeps its `from`, e.g. a saved new song's Song view is "from" where the form was
+ * @property {(hash: string) => boolean} update replaces the address with this hash and keeps the
+ *   screen shown (no new history entry, no load): the screen shows the new place itself, e.g. the
+ *   next song in play mode. False, changing nothing, once the address moved on (the screen is being
+ *   left), so a late update never renames another screen's entry
  * @property {(hash: string) => void} open opens this hash as a new history entry, like a link
  *   (e.g. a new setlist after Create); its entry is "from" this screen
  * @property {(guard: LeaveGuard) => void} guard asks before the screen is left while it has unsaved
@@ -65,8 +70,9 @@ const RETRY_MS = 1000;
 /**
  * @typedef {object} Screen
  * @property {(route: Route) => Promise<unknown>} [load]
- * @property {string} [missing] the address hash shown in place of this screen's when load
- *   returns null; the Songs screen's when not given. Its screen must always have data.
+ * @property {string | ((route: Route) => string)} [missing] the address hash shown in place of
+ *   this screen's when load returns null (or its function of the route); the Songs screen's when
+ *   not given. Its screen must have data, or a `missing` that ends at a screen that always has.
  * @property {(root: HTMLElement, data: unknown, navigation: Navigation) => () => void} show returns hide()
  */
 
@@ -147,11 +153,19 @@ export function startRouter(root, screens) {
     const screen = screens[route.screen];
     const data = screen.load ? await screen.load(route) : undefined;
     if (request !== latest) return;
-    if (data === null) return replace(screen.missing ?? ''); // that screen always has data, so this ends
+    if (data === null) {
+      const missing = typeof screen.missing === 'function' ? screen.missing(route) : screen.missing;
+      return replace(missing ?? ''); // ends at a screen that always has data
+    }
     hide();
     guard = null;
     root.dataset.screen = route.screen; // e.g. the stage screen drops the column's top padding
-    hide = screen.show(root, data, { from: state.from, back, home, replace, open, guard: setGuard, leave });
+    const update = (hash) => {
+      if (request !== latest) return false;
+      history.replaceState(history.state, '', hash); // fires no hashchange: the screen stays
+      return true;
+    };
+    hide = screen.show(root, data, { from: state.from, back, home, replace, update, open, guard: setGuard, leave });
     shown = route.screen;
   }
 
