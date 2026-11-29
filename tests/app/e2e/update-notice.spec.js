@@ -10,17 +10,20 @@ const notice = (page) => page.getByRole('alert').filter({ hasText: 'The app was 
 const field = (page, label) => page.getByLabel(label, { exact: true });
 
 // Plays the newer app version: a second tab of the same site opens the database with
-// a higher version, which needs every older connection to close first.
+// a version one above the app's, which needs every older connection to close first.
 async function openNewerVersion(page) {
   const other = await page.context().newPage();
   await other.goto('manifest.webmanifest');
-  const version = await other.evaluate(() => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist', 2);
-    open.onblocked = () => reject(new Error('blocked: an older tab did not let go'));
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => { const { version } = open.result; open.result.close(); resolve(version); };
-  }));
-  expect(version).toBe(2);
+  const versions = await other.evaluate(async () => {
+    const current = (await indexedDB.databases()).find((db) => db.name === 'setlist').version;
+    return new Promise((resolve, reject) => {
+      const open = indexedDB.open('setlist', current + 1);
+      open.onblocked = () => reject(new Error('blocked: an older tab did not let go'));
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => { const { version } = open.result; open.result.close(); resolve({ current, version }); };
+    });
+  });
+  expect(versions.version).toBe(versions.current + 1);
   await other.close();
 }
 

@@ -1,0 +1,141 @@
+// Setlists in the domain (product spec setlists.md): the name rules, the check of a
+// record read from storage, the order of the Setlists screen, the count labels and
+// the operations on a setlist's songs (domain/setlists.js).
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs, setlistCountLabel,
+  setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
+} from '../../../app/src/domain/setlists.js';
+import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
+import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
+
+const record = (changes = {}) => ({
+  id: '3f2a91c4-0000-4000-8000-000000000000', name: 'Friday gig', songIds: ['a', 'b'],
+  createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
+});
+
+// Rule (Name): the name is cleaned like a one-line song field.
+test('cleanSetlistName trims and turns tabs and line breaks into spaces', () => {
+  assert.equal(cleanSetlistName('  Friday\tgig\nnow '), 'Friday gig now');
+  assert.equal(cleanSetlistName('​'), '');
+});
+
+// Rules (Name): required; at most 100 characters, with the field's number in the message.
+test('setlistNameErrors asks for a name and refuses one that is too long', () => {
+  assert.deepEqual(setlistNameErrors('Friday gig'), []);
+  assert.deepEqual(setlistNameErrors(''), ['Enter a name.']);
+  assert.deepEqual(setlistNameErrors('   '), ['Enter a name.']);
+  assert.deepEqual(setlistNameErrors('x'.repeat(100)), []);
+  assert.deepEqual(setlistNameErrors('x'.repeat(130)), ['Too long: 130 characters, at most 100.']);
+  assert.deepEqual(setlistNameErrors('🎸'.repeat(51)), ['Too long: 102 characters, at most 100.']);
+});
+
+// Rule (Choose songs): at most 500 songs, with the number in the message.
+test('setlistSongsError refuses more than 500 songs', () => {
+  assert.equal(SETLIST_LIMITS.songs, 500);
+  assert.equal(setlistSongsError(500), null);
+  assert.equal(setlistSongsError(530), 'Too many songs: 530, at most 500.');
+});
+
+// Rule (Saved on the device): a valid record becomes a Setlist with only its fields, as a copy.
+test('validateSetlist keeps a valid record as a copy with only the type fields', () => {
+  const stored = record({ extra: 'x' });
+  const setlist = validateSetlist(stored);
+  assert.deepEqual(setlist, record());
+  setlist.songIds.push('c');
+  assert.deepEqual(stored.songIds, ['a', 'b']);
+  assert.notEqual(validateSetlist(record({ songIds: [] })), null);
+  assert.notEqual(validateSetlist(record({ name: 'x'.repeat(100) })), null);
+});
+
+// Rule (Saved on the device): a damaged setlist (wrong types, a name too long, more
+// than 500 songs or a song twice, a missing id) is left out.
+test('validateSetlist rejects damaged records', () => {
+  const damaged = [
+    null, 'text', 42, [],
+    record({ id: undefined }), record({ id: '' }), record({ id: 7 }),
+    record({ name: 12 }), record({ name: undefined }), record({ name: '' }), record({ name: 'x'.repeat(101) }),
+    record({ songIds: 'a,b' }), record({ songIds: undefined }), record({ songIds: ['a', 3] }), record({ songIds: ['a', ''] }),
+    record({ songIds: ['a', 'b', 'a'] }), record({ songIds: Array.from({ length: 501 }, (_, i) => `s${i}`) }),
+    record({ createdAt: 'yesterday' }), record({ updatedAt: undefined }),
+  ];
+  for (const value of damaged) assert.equal(validateSetlist(value), null, JSON.stringify(value)?.slice(0, 80));
+  assert.notEqual(validateSetlist(record({ songIds: Array.from({ length: 500 }, (_, i) => `s${i}`) })), null);
+});
+
+// Rule (Sample setlist): the sample setlist is valid and names four sample songs in order.
+test('the sample setlist is valid and names sample songs', () => {
+  const [sample] = SAMPLE_SETLISTS;
+  const now = '2026-11-29T10:00:00.000Z';
+  assert.notEqual(validateSetlist({ ...sample, createdAt: now, updatedAt: now }), null);
+  const titles = setlistSongs({ ...sample, createdAt: now, updatedAt: now }, SAMPLE_SONGS).map((song) => song.title);
+  assert.deepEqual(titles, ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In']);
+  assert.equal(sample.name, 'Sample setlist');
+});
+
+// Rule (Setlists screen): the last changed first; the same moment by name (case and
+// accents ignored), then by id.
+test('sortSetlists puts the last changed first, then by name and id', () => {
+  const at = (updatedAt, name, id) => record({ id, name, updatedAt });
+  const setlists = [
+    at('2026-11-01T10:00:00.000Z', 'Old', 'o'),
+    at('2026-11-05T10:00:00.000Z', 'zebra', 'z'),
+    at('2026-11-05T10:00:00.000Z', 'Čaj', 'c2'),
+    at('2026-11-05T10:00:00.000Z', 'caj', 'c1'),
+    at('2026-11-09T10:00:00.000Z', 'Newest', 'n'),
+  ];
+  assert.deepEqual(sortSetlists(setlists).map((setlist) => setlist.id), ['n', 'c1', 'c2', 'z', 'o']);
+  assert.equal(setlists[0].id, 'o');
+});
+
+// Rule (Setlists screen): "1 setlist", "2 setlists", "0 setlists".
+test('setlistCountLabel uses the singular for one', () => {
+  assert.equal(setlistCountLabel(0), '0 setlists');
+  assert.equal(setlistCountLabel(1), '1 setlist');
+  assert.equal(setlistCountLabel(2), '2 setlists');
+});
+
+// Rule (Saved on the device): a song that does not exist is left out of the list.
+test('setlistSongs gives the songs in the setlist order and leaves out unknown ids', () => {
+  const songs = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }];
+  const titles = setlistSongs(record({ songIds: ['c', 'gone', 'a'] }), /** @type {any} */ (songs)).map((song) => song.title);
+  assert.deepEqual(titles, ['C', 'A']);
+});
+
+// Rules (Order and remove): Move up / down swap with the neighbour, not past the ends;
+// Remove keeps the order of the others. The input is not changed.
+test('moveSong and removeSong change a copy of the list', () => {
+  const ids = ['a', 'b', 'c'];
+  assert.deepEqual(moveSong(ids, 1, -1), ['b', 'a', 'c']);
+  assert.deepEqual(moveSong(ids, 1, 1), ['a', 'c', 'b']);
+  assert.deepEqual(moveSong(ids, 0, -1), ['a', 'b', 'c']);
+  assert.deepEqual(moveSong(ids, 2, 1), ['a', 'b', 'c']);
+  assert.deepEqual(removeSong(ids, 'b'), ['a', 'c']);
+  assert.deepEqual(removeSong(ids, 'x'), ['a', 'b', 'c']);
+  assert.deepEqual(ids, ['a', 'b', 'c']);
+});
+
+// Rule (Choose songs): checked songs keep their order, unchecked ones go, newly
+// checked ones are added at the end in the order they were checked.
+test('applySelection keeps, removes and appends in the order checked', () => {
+  assert.deepEqual(applySelection(['a', 'b', 'c'], ['e', 'c', 'a', 'd']), ['a', 'c', 'e', 'd']);
+  assert.deepEqual(applySelection(['a', 'b'], []), []);
+  assert.deepEqual(applySelection([], ['x', 'y', 'x']), ['x', 'y']);
+});
+
+// Rule (Add to setlist from a song): added at the end, or taken out; the others keep their order.
+test('withSongMembership adds at the end or removes', () => {
+  assert.deepEqual(withSongMembership(['a', 'b'], 'c', true), ['a', 'b', 'c']);
+  assert.deepEqual(withSongMembership(['a', 'b'], 'a', true), ['a', 'b']);
+  assert.deepEqual(withSongMembership(['a', 'b'], 'a', false), ['b']);
+  assert.deepEqual(withSongMembership(['a', 'b'], 'c', false), ['a', 'b']);
+});
+
+// Rules (Rename, Choose songs): nothing changed means nothing to save.
+test('sameSongs compares the songs and their order', () => {
+  assert.equal(sameSongs(['a', 'b'], ['a', 'b']), true);
+  assert.equal(sameSongs(['a', 'b'], ['b', 'a']), false);
+  assert.equal(sameSongs(['a'], ['a', 'b']), false);
+});

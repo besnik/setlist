@@ -77,6 +77,16 @@ const isText = (value, max) => typeof value === 'string' && value.length <= max;
 const isDate = (value, pattern) => typeof value === 'string' && pattern.test(value) && !Number.isNaN(Date.parse(value));
 
 /**
+ * True for an ISO date-time as made by `new Date().toISOString()` (the added and
+ * changed times of songs and setlists).
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export function isDateTime(value) {
+  return isDate(value, ISO_DATE_TIME);
+}
+
+/**
  * Checks a record read from storage and returns it as a `Song`, or null when it is
  * damaged: not an object, a missing id, a field of the wrong type or longer than its
  * maximum, or a date that is not one. A missing or unknown format or notation is not
@@ -96,8 +106,8 @@ export function validateSong(record) {
     isText(text, SONG_FIELD_LIMITS.text) &&
     (source === undefined || isText(source, SONG_FIELD_LIMITS.source)) &&
     (importedAt === undefined || isDate(importedAt, ISO_DATE)) &&
-    isDate(createdAt, ISO_DATE_TIME) &&
-    isDate(updatedAt, ISO_DATE_TIME);
+    isDateTime(createdAt) &&
+    isDateTime(updatedAt);
   if (!valid) return null;
   /** @type {import('./songs.js').Song} */
   const song = { id, title, artist, key, text, format: songFormat(format), notation: songNotation(notation), createdAt, updatedAt };

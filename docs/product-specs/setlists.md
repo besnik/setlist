@@ -126,7 +126,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 - Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m5)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good.
 - Rule: every setlist has an id made at random when it is created (it never changes) and remembers when it was created and when it was last changed.
 - Rule: given the browser does not allow storage at all, then the Setlists screen shows the sample setlist and opening it and its songs works; every change (create, rename, delete, move, remove, choose songs, add to setlist) shows the failure message of that screen (see *Save fails*).
-- Rule: given a stored setlist is damaged (the name or the list of songs has the wrong type, the name is longer than its maximum, the list holds more than 500 songs or a song twice, or the id is missing), then it is left out of the app and stays in storage untouched; a warning is logged, without its content.
+- Rule: given a stored setlist is damaged (the name or the list of songs has the wrong type, the name is empty or longer than its maximum, the list holds more than 500 songs or a song twice, the id is missing, or a time is not one), then it is left out of the app and stays in storage untouched; a warning is logged, without its content.
 - Rule: given a setlist names a song that does not exist (any reason), then the song is left out of the list and of the count, as if it had been removed.
 
 **Save fails**
@@ -353,6 +353,8 @@ Working notes for M6; removed when the milestone closes.
 | `ui/screens/song-picker-screen.js` + `views/song-picker-view.js` + `styles/song-picker-screen.css` | Choose songs. |
 | `ui/screens/song-screen.js`, `views/song-view.js` | The closing rule; the Add to setlist button and its question. |
 
+- From T-050 (QA): a stored setlist may still hold ids of songs deleted meanwhile (they are dropped on its next change of songs). Counts, positions and the picker's checked songs come from `setlistSongs` (the songs shown), never from `songIds.length`.
+- From T-050 (QA): Add to setlist onto a setlist that already has 500 songs makes `setSongSetlists` throw `TypeError` (nothing is saved). The spec has no rule for it; T-056 adds one (e.g. the setlist's checkbox is disabled when full).
 - The Songs screen and the picker keep their own query object (the Songs screen's survives while the app is open; the picker's starts empty).
 - `ARCHITECTURE.md` (layers, database version 2, routes, screens) is updated in the task that changes each part.
 - No new dependency and no ADR: the storage follows ADR 0009 (a second store is a data version change it already describes).
