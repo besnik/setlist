@@ -10,11 +10,12 @@ import { html } from '../html.js';
 import { NEW_SONG_HASH, songHash } from '../routes.js';
 import { artistName } from '../components/artist-name.js';
 import { keyChip } from '../components/key-chip.js';
+import { searchField } from '../components/search-field.js';
 import { songCountLabel } from '../../domain/songs.js';
 
 /**
  * The whole screen.
- * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: string, version: string | null }} state
+ * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null }} state
  *   songs: all songs (for the count); shown: the songs that match the query, in list order;
  *   version: the app version once known, else null
  */
@@ -27,8 +28,7 @@ export function songsView({ songs, shown, query, version }) {
       </div>
       <a class="add-button" href="${NEW_SONG_HASH}" aria-label="Add song" title="Add song">${PLUS_ICON}</a>
     </header>
-    <input class="search-field" type="search" placeholder="Search title, artist, key"
-      aria-label="Search songs" autocomplete="off" value="${query}" data-action="search">
+    ${searchField(query.text)}
     <div id="song-list">${songList(songs, shown)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
   `;

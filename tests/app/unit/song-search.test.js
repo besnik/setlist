@@ -1,0 +1,52 @@
+// The song search (product spec songs.md, "Search"; setlists.md, "Choose songs"):
+// the query object, matchesSong, searchSongs and foldText of domain/song-search.js.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { EMPTY_QUERY, foldText, matchesSong, searchSongs } from '../../../app/src/domain/song-search.js';
+
+const song = (title, artist = '', key = '', id = title) => ({ id, title, artist, key, text: '' });
+const titles = (songs) => songs.map((s) => s.title);
+const query = (text) => ({ text });
+
+test('foldText lowercases and removes accents', () => {
+  assert.equal(foldText('Pieseň Ľudová ČAJ'), 'piesen ludova caj');
+});
+
+// Rule (Search): title, artist or key contains the text, ignoring case, accents and surrounding spaces.
+test('search matches title, artist and key, ignoring case, accents and spaces', () => {
+  const songs = [song('Pieseň o láske', 'Ľudová', 'D'), song('Greensleeves', 'Traditional', 'Em')];
+  assert.deepEqual(titles(searchSongs(songs, query('piesen'))), ['Pieseň o láske']);
+  assert.deepEqual(titles(searchSongs(songs, query('  LUDOV '))), ['Pieseň o láske']);
+  assert.deepEqual(titles(searchSongs(songs, query('em'))), ['Greensleeves']);
+  assert.deepEqual(titles(searchSongs(songs, query('trad'))), ['Greensleeves']);
+  assert.deepEqual(searchSongs(songs, query('xyz')), []);
+});
+
+// Rule (Search): clearing the field shows all songs again.
+test('an empty or blank query returns all songs', () => {
+  const songs = [song('A'), song('B')];
+  assert.deepEqual(searchSongs(songs, EMPTY_QUERY), songs);
+  assert.deepEqual(searchSongs(songs, query('   ')), songs);
+});
+
+test('search keeps the given order and leaves the input alone', () => {
+  const songs = [song('Zima', 'Am'), song('Ábel', 'Am'), song('Cesta', 'G')];
+  const input = [...songs];
+  assert.deepEqual(titles(searchSongs(songs, query('am'))), ['Zima', 'Ábel']);
+  assert.deepEqual(songs, input);
+});
+
+// Notes (setlists.md): one rule for every place that searches songs.
+test('matchesSong follows the same rule as searchSongs', () => {
+  const s = song('Pieseň o láske', 'Ľudová', 'D');
+  assert.equal(matchesSong(s, query('LASKE')), true);
+  assert.equal(matchesSong(s, query(' d ')), true);
+  assert.equal(matchesSong(s, query('xyz')), false);
+  assert.equal(matchesSong(s, EMPTY_QUERY), true);
+});
+
+test('the empty query cannot be changed', () => {
+  assert.ok(Object.isFrozen(EMPTY_QUERY));
+  assert.equal(EMPTY_QUERY.text, '');
+});

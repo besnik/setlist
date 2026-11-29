@@ -254,6 +254,36 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Search field (components/search-field.js): native search input, full column width,
+   above a song list (the Songs screen, the song picker). */
+.search-field {
+  /* Safari styles native search inputs its own way and ignores padding or radius without this. */
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: var(--space-4) 0;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-body-size);
+  line-height: var(--text-body-leading);
+}
+
+.search-field::placeholder {
+  color: var(--color-muted);
+  opacity: 1;
+}
+
+.search-field:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
 /* Text field: the look of the search field. Label above, message below. */
 .field-label {
   display: block;

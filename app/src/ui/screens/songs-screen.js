@@ -5,7 +5,8 @@
 // stored songs the repository left out are logged as a count, without their content.
 
 import { listSongs } from '../../data/song-repository.js';
-import { searchSongs, sortSongs } from '../../domain/songs.js';
+import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
+import { sortSongs } from '../../domain/songs.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
@@ -13,7 +14,8 @@ import { songList, songsView, versionLine } from '../views/songs-view.js';
 
 /** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void }} */
 export function createSongsScreen() {
-  let query = '';
+  /** @type {import('../../domain/song-search.js').SongQuery} */
+  let query = EMPTY_QUERY;
   let scroll = 0;
   let version = null;
 
@@ -30,7 +32,7 @@ export function createSongsScreen() {
       // Typing re-renders only the list, so the search field keeps its focus and cursor.
       const stop = delegate(root, 'input', {
         search: (event, input) => {
-          query = input.value;
+          query = { ...query, text: input.value };
           render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query)));
         },
       });

@@ -1,6 +1,6 @@
 // Songs in the domain (product spec songs.md): the song type and its header fields
-// ("Song format (M4)", ADR 0008), the order of the song list and the search match.
-// Pure logic, no browser APIs.
+// ("Song format (M4)", ADR 0008), the order of the song list and the count label.
+// The search is in song-search.js. Pure logic, no browser APIs.
 
 /**
  * A song. `text` is kept exactly as written; `format` says how to read it and
@@ -82,28 +82,6 @@ export function sortSongs(songs) {
   return [...songs].sort(
     (a, b) => collator.compare(a.title, b.title) || collator.compare(a.artist, b.artist) || collator.compare(a.id, b.id),
   );
-}
-
-/**
- * Lowercases the text and removes accents ('Pieseň' → 'piesen'), for matching.
- * @param {string} text
- * @returns {string}
- */
-export function foldText(text) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
-/**
- * Returns the songs whose title, artist or key contains the query, ignoring letter
- * case, accents and spaces around the query. An empty query returns all songs.
- * @param {Song[]} songs
- * @param {string} query
- * @returns {Song[]}
- */
-export function searchSongs(songs, query) {
-  const needle = foldText(query.trim());
-  if (needle === '') return songs;
-  return songs.filter((song) => [song.title, song.artist, song.key].some((field) => foldText(field).includes(needle)));
 }
 
 /**

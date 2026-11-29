@@ -1,7 +1,7 @@
 # M6 — Setlists
 
 - **Description:** Implementation of the setlists tasks T-050–T-056 (rows for tasks whose PRs used leads).
-- **PRs:** [#81](https://github.com/besnik/setlist/pull/81) (T-050)
+- **PRs:** [#81](https://github.com/besnik/setlist/pull/81) (T-050), [#82](https://github.com/besnik/setlist/pull/82) (T-051)
 - **Date:** 2026-11-29
 
 ## Lead runs
@@ -10,3 +10,5 @@
 |---|---|---|---|---|---|---|
 | T-050 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-050 QA with structure questions | qa-lead | standard | 59,633 | 1:08 | 7 | 0 blocking, 3 other (1 test added, 2 noted for T-052–T-056, 1 accepted) |
+| T-051 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-051 QA with structure questions | qa-lead | standard | 31,515 | 0:54 | 5 | 0 blocking, 3 other (1 JSDoc line added, 2 accepted) |
