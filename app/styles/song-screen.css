@@ -1,40 +1,10 @@
 /* The Song view screen (product spec songs.md, "Song view screen (M3)"): the stage
-   layout and the song header. The stage bar and buttons and the song sheet are
-   shared components (components.css). */
+   layout and the Add to setlist button. The stage top bar and buttons, the song
+   header, the song sheet and the source line are shared components (components.css). */
 
 /* A stage screen starts with its sticky top bar at the very top: no top padding of the column. */
 #app[data-screen="song"] {
   padding-top: 0;
-}
-
-/* Song header: the title wraps (never shortened on stage); artist and key chip below. */
-.song-header {
-  margin-top: var(--space-5);
-}
-
-.song-header__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-1);
-}
-
-.song-header__artist {
-  color: var(--color-muted);
-  font-size: var(--text-small-size);
-  font-weight: var(--text-small-weight);
-  line-height: var(--text-small-leading);
-}
-
-/* Source line: quiet, plain text after the sheet; a long source wraps. */
-.song-source {
-  margin-top: var(--space-5);
-  color: var(--color-muted);
-  font-size: var(--text-small-size);
-  font-weight: var(--text-small-weight);
-  line-height: var(--text-small-leading);
-  overflow-wrap: anywhere;
 }
 
 /* Add to setlist: a plain pill at the end of the song, left-aligned. */

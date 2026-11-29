@@ -174,7 +174,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 Specified with their milestone; the look comes from the [prototype reference](prototype-reference.md):
 
 - **Tab bar** (M6): see *Components (M6)* below.
-- **Stage top bar and stage button** (M3): specified in [songs.md](../product-specs/songs.md#song-view-screen-m3) — a sticky bar with round 56 px buttons (close, A−, A+). Move them here when a second screen (play mode) uses them.
+- **Stage top bar and stage button** (M3, Edit from M5): see *Components (M7)* below.
 - **Play bar** (M7): specified in [play-mode.md](../product-specs/play-mode.md#ux-and-visual-design) — the Song view's stage top bar (no context line: no room on a phone) and a bottom bar with Previous (64 × 64) and Next (96 × 64, accent), the position and the next song's title between them.
 - **Dialogs and forms** (M5): see *Components (M5)* below.
 
@@ -251,3 +251,20 @@ Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux
 ### Bottom action bar
 
 - Fixed at the bottom of the window (the song picker): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap.
+
+## Components (M7)
+
+Used first by the Song view ([songs.md](../product-specs/songs.md#song-view-screen-m3)), moved here when play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, sheet and source line stay specified in [songs.md](../product-specs/songs.md#song-view-screen-m3) and are shared by play mode.
+
+### Stage top bar
+
+- Sticky at the top of a stage screen, full column width (in the 720 px column the bar spans the column only), opaque `--color-bg` background (the text scrolls under it unseen), 1 px `--color-line` below it, padding `--space-2` top and bottom: 73 px high (8 + 56 + 8 + 1).
+- The screen's column has no top padding, so the bar sits at the very top from the start.
+- Left: Close (×) and Edit (✎), `--space-2` apart. Right: A− and A+, `--space-2` apart. Nothing in the middle — the title lives in the song header, so it can wrap. Close and Edit both leave the screen, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
+
+### Stage button
+
+- Round, `--touch-stage` (56 px), `--color-surface`, no border; content in `--color-ink`. Close is a drawn ×, Edit a drawn pencil (inline SVG, 24 px, 2 px stroke); A− / A+ are text in the `row` step with a real minus sign (−).
+- Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Smaller text", "Larger text".
+- Pressed: `--color-line` background. Keyboard focus: the 2 px accent outline, offset 2 px. Disabled (a font size limit): faded to 40 %, a tap does nothing.
+- With an address it is a link that looks the same (Edit opens the edit form).

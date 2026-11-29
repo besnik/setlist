@@ -74,7 +74,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 ## UX and visual design
 
-Play mode is a **stage screen** ([guidelines](../design/guidelines.md#principles)): the song first, few large controls in reach of the thumb. It reuses the Song view's stage top bar, stage buttons, song header and song sheet ([songs.md](songs.md#song-view-screen-m3)) and adds a **play bar** at the bottom.
+Play mode is a **stage screen** ([guidelines](../design/guidelines.md#principles)): the song first, few large controls in reach of the thumb. It reuses the Song view's stage top bar and stage buttons ([guidelines](../design/guidelines.md#components-m7)), song header and song sheet ([songs.md](songs.md#song-view-screen-m3)) and adds a **play bar** at the bottom.
 
 Phone, 320 px wide (288 px column):
 
@@ -143,7 +143,7 @@ Phone, 320 px wide (288 px column):
 
 Working notes for M7 (from the M6 architecture check, [M7](../plan/milestones/M7-play-mode.md#notes-from-the-m6-architecture-check)):
 
-- **Shared stage parts** (T-058, before the play screen): move out of `views/song-view.js` the stage top bar, the song header and the sheet chosen by format, and out of `screens/song-screen.js` applying the font size, its buttons' actions and the screen lock — so the Song view and play mode share them and neither copies the other. The stage top bar and stage button move from songs.md into the design guidelines' components (guidelines, *Later components*).
+- **Shared stage parts** (T-058, done): `components/stage-bar.js` (`stageBar({ editHash, fontSize })`: ×, Edit, A−, A+; the close action is `close-stage`, which each screen registers), `components/stage-song.js` (`stageSong(song, fontSize)`: the song header, the sheet chosen by format, the source line) and `ui/stage.js` (`startStage(root, fontSize)` → `{ fontSize(), stop() }`: the A− / A+ actions, applying the size in place, saving it, and the screen lock). Close, Edit and the keys stay with each screen. Their styles are in `styles/components.css`; the stage top bar and stage button are in the [design guidelines](../design/guidelines.md#components-m7).
 - **Routes** (`ui/routes.js`): `#/play/setlist/<id>/<songId>`, `#/play/songs/<songId>` with an optional `?q=` inside the hash; the position is named by song id, never by index, so a reload and Back keep the place. The filtered queue is rebuilt with `searchSongs` (`domain/song-search.js`) — the one search rule.
 - **Play screen:** `screens/play-screen.js` + `views/play-view.js` (the play bar as a component, e.g. `components/play-bar.js`), styles in `styles/play-screen.css`. Next / Previous use `navigation.replace` (no history entry). Quick taps: the screen moves within its loaded queue and replaces the address; the router's drop of data for an older address must not lose a move.
 - **Closing:** × and Escape go `back()` when `from` is the queue's screen (`setlist` or `songs`), else `replace` with that screen's address. Because moves replace the entry, `from` stays the screen play mode was started from.
