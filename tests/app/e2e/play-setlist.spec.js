@@ -234,9 +234,11 @@ test('an unknown setlist or a song not in it shows the right screen', async ({ p
   expect(await hash(page)).toBe('#/setlists');
 
   for (const songId of ['sample-ticha-noc', 'no-such-song']) {
+    // From the second song on, only the hash changes and the Setlist screen is still
+    // shown from the round before: wait for the address to be replaced first.
     await page.goto(`./${playHash(songId)}`);
+    await expect.poll(() => hash(page)).toBe(`#/setlist/${SAMPLE}`);
     await expect(setlistHeading(page)).toBeVisible();
-    expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
   }
 });
 
