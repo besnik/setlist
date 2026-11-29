@@ -207,6 +207,21 @@ test('Done for a song deleted in another tab changes nothing and shows the Songs
   expect(await inStore(page, 'setlists', 'getAll')).toEqual(before);
 });
 
+// Rule (Saved on the device): a checked setlist deleted in another tab while the
+// question is open does not come back; the other checked setlists are changed.
+test('Done leaves out a setlist deleted in another tab', async ({ page }) => {
+  await openSong(page, 'Greensleeves', [{ id: 'gig', name: 'Friday gig', songIds: [], ...times }]);
+  await addButton(page).click();
+  await boxOf(page, 'Friday gig').check();
+  await boxOf(page, 'Sample setlist').uncheck();
+  await inStore(page, 'setlists', 'delete', 'gig');
+
+  await choose(page, 'Done').click();
+  await expect(question(page)).toBeHidden();
+  expect(await inStore(page, 'setlists', 'get', 'gig')).toBeUndefined();
+  expect((await inStore(page, 'setlists', 'get', SAMPLE)).songIds).toEqual(SAMPLE_IDS.filter((id) => id !== 'sample-greensleeves'));
+});
+
 // Rule (Save fails): a failed Done keeps the question open with its boxes as they
 // were and the message inside it; a later Done saves.
 test('a failed Done keeps the question open with the message', async ({ page }) => {
