@@ -10,13 +10,12 @@
 // failure's name (STORAGE_FAILURES in data/database.js) for the screen to show. A
 // database closed by a newer app version (InvalidStateError) is not refused storage:
 // reads reject then too, rather than show the sample songs in place of the user's.
+// Deleting a song also takes it out of every setlist, in the same transaction.
 
-import { SONGS, get, getAll, put, remove } from './database.js';
+import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples } from './database.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 import { songFieldErrors, validateSong } from '../domain/song-fields.js';
-
-// The failures of a browser that refuses storage or has none (data/database.js).
-const STORAGE_REFUSED = new Set(['StorageUnavailableError', 'SecurityError']);
+import { removeSong, validateSetlist } from '../domain/setlists.js';
 
 /**
  * Returns all songs, in no particular order, and the number of stored records left
@@ -70,12 +69,22 @@ export async function updateSong(id, fields) {
 }
 
 /**
- * Removes the song from the device (nothing happens when there is none).
+ * Removes the song from the device (nothing happens when there is none) and from
+ * every setlist that has it, in one transaction: all of it is saved or nothing. This
+ * is not a change of those setlists, so their changed time stays. A damaged stored
+ * setlist stays untouched (it is not shown anyway).
  * @param {string} id
  * @returns {Promise<void>}
  */
 export async function deleteSong(id) {
-  await remove(SONGS, id);
+  await change([SONGS, SETLISTS], async (requests) => {
+    for (const record of await requests.getAll(SETLISTS)) {
+      const setlist = validateSetlist(record);
+      if (setlist === null || !setlist.songIds.includes(id)) continue;
+      requests.put(SETLISTS, { ...setlist, songIds: removeSong(setlist.songIds, id) });
+    }
+    requests.remove(SONGS, id);
+  });
 }
 
 // Writes the song made of its stored part (id, times) and the fields, after the same
@@ -91,27 +100,6 @@ async function save(stored, { title, artist, key, format, notation, text, source
   await put(SONGS, record);
   askToKeepData();
   return record;
-}
-
-// Asks the browser to keep the app's data under storage pressure (persistent
-// storage). The answer changes nothing visible, so it is not awaited; a failure is
-// unexpected and reaches the app's log of uncaught errors. Missing outside a secure
-// context and in old browsers.
-function askToKeepData() {
-  const storage = globalThis.navigator?.storage;
-  if (!storage?.persisted || !storage.persist) return;
-  storage.persisted().then((persisted) => persisted || storage.persist());
-}
-
-// Reads from storage; when storage is refused or not there, the fallback (the sample
-// songs in memory). Any other failure (also a closed database) is rethrown.
-async function readOrSamples(read, fallback) {
-  try {
-    return await read();
-  } catch (error) {
-    if (!STORAGE_REFUSED.has(error?.name)) throw error;
-    return fallback();
-  }
 }
 
 // The sample songs as on the very first start, made fresh for each read (callers get

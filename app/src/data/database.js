@@ -1,8 +1,10 @@
-// The app's database on the device (ADR 0009; product spec songs.md, "Manage songs
-// (M5)", Saved on the device): IndexedDB `setlist` with one object store `songs`.
-// The only code in the app that touches IndexedDB. It owns the data version (the
-// database version) and its upgrades, writes the sample songs on the very first
-// start, and wraps IndexedDB's events in promises.
+// The app's database on the device (ADR 0009; product specs songs.md, "Manage songs
+// (M5)", and setlists.md, Saved on the device): IndexedDB `setlist` with the object
+// stores `songs` and `setlists`. The only code in the app that touches IndexedDB. It
+// owns the data version (the database version) and its upgrades, writes the sample
+// songs and the sample setlist on the very first start, wraps IndexedDB's events in
+// promises, and gives the repositories the fallback for refused storage
+// (readOrSamples) and the request to keep the data (askToKeepData).
 //
 // Expected failures reach callers by their error.name (ADR 0007), listed in
 // STORAGE_FAILURES: storage refused or not there (StorageUnavailableError, made here
@@ -11,15 +13,18 @@
 // it in another tab, or already holds data of a newer version when this app version
 // opens it (InvalidStateError). Anything else is a bug and is not hidden.
 
+import { SAMPLE_SETLISTS } from './sample-setlists.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 
 const NAME = 'setlist';
 
 // The data version. Raise it when the shape of the stored data changes, and add an
 // upgrade step in upgrade() that converts the old records in the same transaction.
-const VERSION = 1;
+// 1: songs (M5). 2: setlists (M6).
+const VERSION = 2;
 
 export const SONGS = 'songs';
+export const SETLISTS = 'setlists';
 
 /** The error names a caller may expect and handle (see the header). */
 export const STORAGE_FAILURES = Object.freeze(new Set(['StorageUnavailableError', 'SecurityError', 'QuotaExceededError', 'InvalidStateError']));
@@ -95,6 +100,97 @@ export async function remove(store, key) {
   return transactionDone(transaction);
 }
 
+/**
+ * Reads and writes several stores in one transaction: all of the writes are saved,
+ * or none (e.g. deleting a song and taking it out of every setlist). `work` gets the
+ * requests of this transaction and must use only them, without waiting for anything
+ * else, or the transaction ends early (IndexedDB commits a transaction with no
+ * pending requests). A failure of `work` or of a write aborts the transaction and
+ * rejects; otherwise it resolves with the result of `work` once the writes are on
+ * the device.
+ * @template T
+ * @param {string[]} stores
+ * @param {(requests: TransactionRequests) => Promise<T>} work
+ * @returns {Promise<T>}
+ */
+export async function change(stores, work) {
+  const transaction = (await database()).transaction(stores, 'readwrite');
+  /** @type {TransactionRequests} */
+  const requests = {
+    get: (store, key) => requestResult(transaction.objectStore(store).get(key)),
+    getAll: (store) => requestResult(transaction.objectStore(store).getAll()),
+    getAllKeys: (store) => requestResult(transaction.objectStore(store).getAllKeys()),
+    put: (store, record) => { transaction.objectStore(store).put(record); },
+    remove: (store, key) => { transaction.objectStore(store).delete(key); },
+  };
+  const run = async () => {
+    try {
+      return await work(requests);
+    } catch (error) {
+      abort(transaction);
+      throw error;
+    }
+  };
+  // Both settle; the first failure wins (a failed write rejects both).
+  const [result] = await Promise.all([run(), transactionDone(transaction)]);
+  return result;
+}
+
+/**
+ * The requests `work` of change() may make, all in its one transaction. Reads
+ * resolve with their result; writes are queued and are done when the transaction is.
+ * @typedef {object} TransactionRequests
+ * @property {(store: string, key: IDBValidKey) => Promise<unknown>} get
+ * @property {(store: string) => Promise<unknown[]>} getAll
+ * @property {(store: string) => Promise<IDBValidKey[]>} getAllKeys
+ * @property {(store: string, record: object) => void} put
+ * @property {(store: string, key: IDBValidKey) => void} remove
+ */
+
+// Aborts a transaction that is still running; one that already ended (a failed
+// request aborts it by itself) has nothing left to undo.
+function abort(transaction) {
+  try {
+    transaction.abort();
+  } catch (error) {
+    if (error?.name !== 'InvalidStateError') throw error;
+  }
+}
+
+// The failures of a browser that refuses storage or has none (see the header).
+const STORAGE_REFUSED = new Set(['StorageUnavailableError', 'SecurityError']);
+
+/**
+ * Reads from storage; when storage is refused or not there, returns the fallback
+ * instead (the samples in memory), so the app still works for reading. Any other
+ * failure (also a database closed by a newer app version) is rethrown: the samples
+ * never show in place of the user's data.
+ * @template T
+ * @param {() => Promise<T>} read
+ * @param {() => T} fallback
+ * @returns {Promise<T>}
+ */
+export async function readOrSamples(read, fallback) {
+  try {
+    return await read();
+  } catch (error) {
+    if (!STORAGE_REFUSED.has(error?.name)) throw error;
+    return fallback();
+  }
+}
+
+/**
+ * Asks the browser to keep the app's data under storage pressure (persistent
+ * storage); called after a save. The answer changes nothing visible, so it is not
+ * awaited; a failure is unexpected and reaches the app's log of uncaught errors.
+ * Missing outside a secure context and in old browsers.
+ */
+export function askToKeepData() {
+  const storage = globalThis.navigator?.storage;
+  if (!storage?.persisted || !storage.persist) return;
+  storage.persisted().then((persisted) => persisted || storage.persist());
+}
+
 // Opens the database once. A failed open is not kept, so the next call tries again
 // (e.g. after the user allowed storage).
 function database() {
@@ -147,16 +243,23 @@ function open() {
 
 /**
  * Brings the database from `oldVersion` to VERSION, inside the upgrade transaction
- * (all of it is written or nothing). From no database (0): the store and the sample
- * songs — the only time they are written, so a deleted sample song never comes back.
+ * (all of it is written or nothing). Only a new install (no database, 0) gets the
+ * sample songs and the sample setlist — the only time they are written, so a deleted
+ * one never comes back. Data of version 1 (songs only) keep their songs exactly and
+ * get an empty store of setlists: the sample songs may be changed or deleted by then.
  * @param {IDBDatabase} db
  * @param {number} oldVersion
  */
 function upgrade(db, oldVersion) {
+  const isNewInstall = oldVersion < 1;
+  const now = new Date().toISOString();
   if (oldVersion < 1) {
     const songs = db.createObjectStore(SONGS, { keyPath: 'id' });
-    const now = new Date().toISOString();
     for (const song of SAMPLE_SONGS) songs.put({ ...song, createdAt: now, updatedAt: now });
+  }
+  if (oldVersion < 2) {
+    const setlists = db.createObjectStore(SETLISTS, { keyPath: 'id' });
+    if (isNewInstall) for (const setlist of SAMPLE_SETLISTS) setlists.put({ ...setlist, createdAt: now, updatedAt: now });
   }
 }
 
