@@ -73,16 +73,21 @@ export function createSetlistEditScreen() {
         if (failed) window.scrollTo(0, 0); // the message is seen; the focus stays where it is
       };
 
-      // The setlist as saved now: the line below the heading, the list and the delete
-      // question's title; the list keeps the page's scroll position.
+      // The setlist as saved now: the line below the heading, the list and, after a
+      // rename, the delete question's title (only a rename changes it, and the question
+      // is then closed: an open dialog rendered again would never settle); the list
+      // keeps the page's scroll position.
       const showSaved = (/** @type {Setlist} */ saved) => {
+        const renamed = saved.name !== setlist.name;
         setlist = saved;
         songs = setlistSongs(saved, songs);
         const scroll = window.scrollY;
         showFailure(false);
         render(part('edit-header-line'), editHeaderLine(setlist, songs));
         render(part('edit-song-list'), editSongList(songs));
-        render(part('delete-setlist-question'), deleteQuestion(setlist));
+        if (renamed && !(/** @type {HTMLDialogElement} */ (part(DELETE_SETLIST_DIALOG_ID)).open)) {
+          render(part('delete-setlist-question'), deleteQuestion(setlist));
+        }
         window.scrollTo(0, scroll);
       };
 
@@ -125,7 +130,8 @@ export function createSetlistEditScreen() {
         );
       };
 
-      // After a remove the next row's Remove takes the focus, or Done when there is none.
+      // After a remove the next row's Remove takes the focus, or Done when there is none
+      // (also when the song was already gone, so the focus never falls to the page).
       const remove = (_event, button) => {
         const songId = button.dataset.song;
         let index = -1; // the song's place when the change is saved (earlier taps may have moved it)
@@ -134,7 +140,7 @@ export function createSetlistEditScreen() {
             index = ids.indexOf(songId);
             return removeSong(ids, songId);
           },
-          () => (index < 0 ? undefined : songs[index] ? rowButton('remove', songs[index].id) : done()),
+          () => (index >= 0 && songs[index] ? rowButton('remove', songs[index].id) : done()),
         );
       };
 

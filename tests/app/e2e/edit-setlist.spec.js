@@ -236,7 +236,8 @@ test('a change keeps the scroll position', async ({ page }) => {
   await page.goto('./#/setlist/long/edit');
   await expect(rows(page)).toHaveCount(7);
 
-  await page.evaluate(() => window.scrollTo(0, 300));
+  // Rows 4 and 5 in the middle of the window, so a click does not scroll to reach them.
+  await row(page, 4).evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const before = await page.evaluate(() => window.scrollY);
   expect(before).toBeGreaterThan(0);
   await rowButton(page, 4, 'Move up').click();
@@ -361,15 +362,21 @@ for (const [name, change] of [
 // the message at the top (seen, the focus stays); the message stays until the next
 // change; a failed rename keeps the question open with the typed name and the message.
 test('a failed change shows the message until the next change', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 400 });
   await openEdit(page);
   await fillStorage(page);
 
-  await rowButton(page, 0, 'Move down').click();
+  // Safari does not focus a tapped button, so the focus is put on it first.
+  const pressed = rowButton(page, 3, 'Move up');
+  await pressed.scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  await pressed.focus();
+  await pressed.click();
   await expect(failure(page)).toHaveText(FAILURE);
   await expect(failure(page)).toHaveAttribute('role', 'alert');
   await expect(titles(page)).toHaveText(SAMPLE_TITLES);
-  await expect(rowButton(page, 0, 'Move down')).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0); // the message is seen
+  await expect(pressed).toBeFocused();
 
   await rowButton(page, 2, 'Remove from setlist').click();
   await expect(failure(page)).toHaveText(FAILURE);

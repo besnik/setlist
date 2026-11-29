@@ -1,7 +1,8 @@
 // The Setlist screen (product spec setlists.md, Setlist): the back button, the
 // setlist's name as the heading (it wraps, never shortened) with the number of its
-// songs, the Edit button (a link to the Edit setlist screen), then its songs in order —
-// each row with its position, linked to the song's Song view — or an empty state. No tab bar. The rows show only the songs that exist
+// songs, the Edit button (a link to the Edit setlist screen), then its songs in
+// order — each row with its position, linked to the song's Song view — or an empty
+// state. No tab bar. The rows show only the songs that exist
 // (domain/setlists.js, setlistSongs), so positions and the count always agree. A pure
 // view: state in, HTML out.
 
