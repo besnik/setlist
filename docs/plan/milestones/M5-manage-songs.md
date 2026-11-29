@@ -60,7 +60,7 @@ From the M3 end-of-milestone architecture check, approved by the CEO in chat (20
 
 | ID | Task | Spec | Status | PR |
 |---|---|---|---|---|
-| T-030 | One shared "Unknown artist" fallback for the song list and the Song view (a small component in `ui/components/`), before M6 adds setlist rows and M7 the play-mode header. Ride along with the first M5 task that shows the artist (e.g. the song form) (CEO, 2026-11-28) | — | approved | — |
+| T-030 | One shared "Unknown artist" fallback for the song list and the Song view (a small component in `ui/components/`), before M6 adds setlist rows and M7 the play-mode header. Ride along with the first M5 task that shows the artist (e.g. the song form) (CEO, 2026-11-28). Done as `ui/components/artist-name.js` (returns the text; each view keeps its own element); difficulty standard — one small helper, no new mechanism | — | in-progress | [#76](https://github.com/besnik/setlist/pull/76) |
 
 T-029 (approved, not done) moved to [M6](M6-setlists.md#cleanup-carried-over) (CEO, 2026-11-29).
 

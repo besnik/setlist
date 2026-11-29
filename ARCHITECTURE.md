@@ -72,7 +72,7 @@ app/src/ui/
   router.js           follows the address and shows one screen at a time
   screens/            one module per screen: state, actions, side effects
   views/              pure: state → HTML, one per screen
-  components/         pure: small templates shared by views (key chip, stage button, the plain and ChordPro song sheets,
+  components/         pure: small templates shared by views (artist name, key chip, stage button, the plain and ChordPro song sheets,
                       dialog, help button)
 ```
 
