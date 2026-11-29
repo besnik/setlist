@@ -59,9 +59,10 @@ test('the setlist name and the songs are shown as text', () => {
   }
 });
 
-// Rule (Setlist: Edit): an Edit link below the heading opens the setlist's Edit
-// setlist screen, its id encoded.
-test('the Edit link opens the Edit setlist screen', () => {
+// Rule (Setlist: Add songs and Edit): below the heading, an Add songs link (accent,
+// with the plus) opens the song picker and an Edit link opens the Edit setlist screen,
+// the setlist's id encoded.
+test('the Add songs and Edit links open the song picker and the Edit setlist screen', () => {
   const markup = String(setlistView({ setlist: { ...setlist('Gig'), id: 'a/b' }, songs: [] }));
-  assert.match(markup, /<\/header>\s*<div class="setlist-actions">\s*<a class="pill-button pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit<\/a>/);
+  assert.match(markup, /<\/header>\s*<div class="setlist-actions">\s*<a class="pill-button pill-button--accent" href="#\/setlist\/a%2Fb\/add"><svg [^>]*aria-hidden="true">[\s\S]*?<\/svg>Add songs<\/a>\s*<a class="pill-button pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit<\/a>/);
 });

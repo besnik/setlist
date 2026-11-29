@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, editSetlistHash, editSongHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, chooseSongsHash, editSetlistHash, editSongHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -65,7 +65,7 @@ test('#/setlist/<id> is the screen of that setlist', () => {
     assert.match(hash, /^#\/setlist\/[^/#?]+$/, id);
     assert.deepEqual(routeOf(hash), { screen: 'setlist', id }, id);
   }
-  for (const hash of ['#/setlist/', '#/setlist//', '#/setlist/x/', '#/setlist/x/y', '#/setlist/x/edit/', '#/setlist/x/Edit', '#/Setlist/x', '#/setlist/%E0', '#/setlist/%E0/edit']) {
+  for (const hash of ['#/setlist/', '#/setlist//', '#/setlist/x/', '#/setlist/x/y', '#/setlist/x/edit/', '#/setlist/x/Edit', '#/setlist/x/add/', '#/setlist/x/Add', '#/Setlist/x', '#/setlist/%E0', '#/setlist/%E0/edit']) {
     assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
   }
 });
@@ -80,4 +80,16 @@ test('#/setlist/<id>/edit is the Edit setlist screen of that setlist', () => {
     assert.deepEqual(routeOf(hash), { screen: 'edit-setlist', id }, id);
   }
   for (const hash of ['#/setlist//edit', '#/setlist/edit/']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+});
+
+// Rule (setlists.md, Choose songs): the song picker has the address
+// #/setlist/<setlist id>/add, its id encoded.
+test('#/setlist/<id>/add is the song picker of that setlist', () => {
+  assert.deepEqual(routeOf('#/setlist/sample-setlist/add'), { screen: 'choose-songs', id: 'sample-setlist' });
+  for (const id of ['a b', 'a/b', 'č#?%&', 'add', '0f8c5a2e-1b7d-4e3a-9c6f-2d4b8e1a7c90']) {
+    const hash = chooseSongsHash(id);
+    assert.equal(hash, `${setlistHash(id)}/add`, id);
+    assert.deepEqual(routeOf(hash), { screen: 'choose-songs', id }, id);
+  }
+  for (const hash of ['#/setlist//add', '#/setlist/add/', '#/setlist/%E0/add']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
 });

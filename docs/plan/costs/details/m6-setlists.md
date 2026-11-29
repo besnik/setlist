@@ -18,3 +18,5 @@
 | T-053 QA with structure questions | qa-lead | standard | 30,980 | 1:04 | 4 | 0 blocking, 2 other (both accepted) |
 | T-054 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-054 QA with structure questions | qa-lead | standard | 53,368 | 0:55 | 7 | 1 blocking (a test that relied on click focus, which WebKit does not give: fixed), 4 other (3 fixed, 1 noted in the PR) |
+| T-055 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-055 QA with structure questions | qa-lead | standard | 43,813 | 0:44 | 6 | 0 blocking, 4 other (3 fixed: Cancel and Escape ignored while Done saves, the plus icon moved to a component, a comment re-wrapped; 1 accepted: no unit tests of the two small components) |

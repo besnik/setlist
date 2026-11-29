@@ -345,6 +345,7 @@ Working notes for M6; removed when the milestone closes.
 | `ui/components/search-field.js` | The search field markup, used by the Songs screen and the picker. |
 | `ui/components/back-button.js`, `row-buttons` in `components/` | The round back button; the Move up / Move down / Remove buttons. |
 | `ui/components/checkbox-row.js` | A checkbox row (song or setlist content given by the view). |
+| `ui/components/action-bar.js` | The bottom action bar (the picker's Cancel and Done). |
 | `ui/components/name-dialog.js` | The name question (create, rename): dialog with the Name field and its error. |
 | `ui/dialogs.js` | Extended so a dialog with a form can stay open on an invalid submit (the screen checks the name and shows the error; the dialog closes only when the screen says so). |
 | `ui/screens/setlists-screen.js` + `views/setlists-view.js` + `styles/setlists-screen.css` | Setlists screen and create. |

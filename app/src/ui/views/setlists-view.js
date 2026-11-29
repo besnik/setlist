@@ -5,10 +5,10 @@
 // link to the setlist's screen. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
+import { PLUS_ICON } from '../components/plus-icon.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { tabBar } from '../components/tab-bar.js';
 import { setlistHash } from '../routes.js';
-import { PLUS_ICON } from './songs-view.js';
 import { setlistCountLabel } from '../../domain/setlists.js';
 import { songCountLabel } from '../../domain/songs.js';
 
