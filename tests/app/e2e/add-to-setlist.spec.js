@@ -246,7 +246,7 @@ test('a failed Done keeps the question open with the message', async ({ page }) 
   await expect(question(page).getByRole('alert')).toHaveCount(0);
 });
 
-// UX (Self-check): on a 320 px phone the page and the question never scroll sideways;
+// UX (Add to setlist): on a 320 px phone the page and the question never scroll sideways;
 // a long name ends with an ellipsis.
 test('Add to setlist fits a 320 px phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });

@@ -399,7 +399,7 @@ test('after an update in another tab Done fails with the message', async ({ page
   await expect(pickerHeading(page)).toBeVisible();
 });
 
-// UX (Song picker screen, Self-check): on a 320 px phone the page never scrolls
+// UX (Song picker screen): on a 320 px phone the page never scrolls
 // sideways; the name is shortened on one line and the count stays; the two buttons
 // share the bar (140 px each, 44 px high); rows are at least 66 px high with a 22 px
 // checkbox; the last row can be scrolled above the bar.
