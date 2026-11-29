@@ -6,8 +6,9 @@
 //   song not in the queue the Setlist screen (the router replaces the address with
 //   `missing`; the Setlist screen itself goes on to the Setlists screen when the
 //   setlist does not exist).
-// - Previous / Next, the arrow keys: each move reads the setlist and the songs again,
-//   so changes in another tab count from the next move on, and steps from the shown
+// - Previous / Next, the arrow keys, a swipe (ui/swipe.js; not from the bars): each
+//   move reads the setlist and the songs again, so changes in another tab count from
+//   the next move on, and steps from the shown
 //   song's place in the queue as stored now. When that song or the setlist is gone,
 //   the Setlist screen shows (or the Setlists screen). Moves run one after another, so
 //   quick taps are never lost; a move past either end does nothing. A move replaces the
@@ -30,6 +31,7 @@ import { render } from '../html.js';
 import { log } from '../log.js';
 import { editSongHash, playSetlistHash, setlistHash } from '../routes.js';
 import { startStage } from '../stage.js';
+import { onSwipe } from '../swipe.js';
 import { PLAY_SONG_ID, playView } from '../views/play-view.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
@@ -91,6 +93,7 @@ export function createPlayScreen() {
           'next-song': move(1),
         }),
         onKeys(document, { Escape: close, ArrowLeft: move(-1), ArrowRight: move(1) }),
+        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar' }),
         stage.stop,
       ];
       return () => {

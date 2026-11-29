@@ -68,6 +68,9 @@ app/src/ui/
   log.js              the app's log (see "Errors and logging")
   stage.js            what every stage screen (Song view, play mode) does: the A− / A+ actions
                       (the size applied in place and saved) and the screen lock (wake-lock.js)
+  swipe.js            a finger or pen moved sideways and lifted (pointer events): 60 px and more
+                      sideways than up or down, a second finger cancels; the screen gives its
+                      area `touch-action: pan-y pinch-zoom` (play mode: Next and Previous)
   wake-lock.js        keeps the screen on (Screen Wake Lock), started and stopped by a screen;
                       needs a secure context, so on a phone it works on the deployed site,
                       not through the dev server's LAN address; Chrome / Edge, Safari on
