@@ -1,7 +1,7 @@
 # M6 — Setlists
 
 - **Description:** Implementation of the setlists tasks T-050–T-056 (rows for tasks whose PRs used leads).
-- **PRs:** T-050 (this file's first PR)
+- **PRs:** [#81](https://github.com/besnik/setlist/pull/81) (T-050)
 - **Date:** 2026-11-29
 
 ## Lead runs
