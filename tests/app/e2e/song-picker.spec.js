@@ -90,6 +90,7 @@ async function fillStorage(page) {
 // tab bar and no back button; the search field starts empty.
 test('Add songs opens the picker with all songs and the setlist\'s songs checked', async ({ page }) => {
   await page.goto('./');
+  await expect(page.locator('.song-row__title')).toHaveCount(7); // the list is shown before it is read
   const libraryTitles = await page.locator('.song-row__title').allTextContents();
   await page.goto('./#/setlists');
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
