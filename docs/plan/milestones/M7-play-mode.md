@@ -48,7 +48,7 @@ From the M3 end-of-milestone architecture check, approved by the CEO in chat (20
 | ID | Task | Spec | Status | PR |
 |---|---|---|---|---|
 | T-029 | `tools/check.js`: one shared helper that strips comments from source, instead of the same two regexes copied in 7 places (6 JS rules, 1 CSS rule); tests in `tests/tools` stay green | — | done | [#96](https://github.com/besnik/setlist/pull/96) |
-| T-057 | One shared failure message component (e.g. `ui/components/failure-message.js`, its text and `role="alert"`) instead of the same text "Could not save the change. …" copied in four places (`components/name-dialog.js`, `views/setlist-edit-view.js`, `views/song-view.js`, `views/song-picker-view.js`); also update the stale header comment of `components/dialog.js`. Before play mode adds a fifth copy. Standard — a small refactor of pure views, the existing e2e tests cover it | — | approved | — |
+| T-057 | One shared failure message component (e.g. `ui/components/failure-message.js`, its text and `role="alert"`) instead of the same text "Could not save the change. …" copied in four places (`components/name-dialog.js`, `views/setlist-edit-view.js`, `views/song-view.js`, `views/song-picker-view.js`); also update the stale header comment of `components/dialog.js`. Before play mode adds a fifth copy. Standard — a small refactor of pure views, the existing e2e tests cover it | — | done | [#97](https://github.com/besnik/setlist/pull/97) |
 
 ## Notes from the M6 architecture check
 

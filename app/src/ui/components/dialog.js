@@ -1,6 +1,7 @@
 // Dialog (design guidelines, "Components (M5)", Dialog): the markup of a native
 // <dialog> with a title, optional content and its buttons, used by the help, the
-// delete question and the discard question. Pure: ui/dialogs.js opens and closes it.
+// delete questions (song, setlist), the discard question, the name question and the
+// Add to setlist question. Pure: ui/dialogs.js opens and closes it.
 //
 // The first button is the safe choice: it gets the focus on open (unless the content
 // takes it, e.g. a text field), and Escape, a tap outside and Back count as choosing

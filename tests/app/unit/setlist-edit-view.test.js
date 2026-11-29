@@ -39,7 +39,7 @@ test('the empty state, the failure message and the questions', () => {
   assert.match(markup, /<p class="empty-state">No songs in this setlist.<\/p>/);
   assert.match(markup, /data-action="rename"[^>]*>Rename<\/button>/);
   assert.match(markup, /data-action="delete-setlist"[^>]*>Delete setlist<\/button>/);
-  assert.match(markup, /^\s*<div id="edit-failure"><p class="failure-message edit-failure" role="alert">Could not save the change. The device's storage is full or not available.<\/p>/);
+  assert.match(markup, /^\s*<div id="edit-failure"><p class="failure-message edit-failure" role="alert">Could not save the change. The device&#39;s storage is full or not available.<\/p>/);
   assert.match(markup, /Rename setlist/);
   assert.match(markup, /Delete “&lt;img src=x onerror=alert\(1\)&gt;”\?/);
   assert.match(markup, /The songs stay in your library./);

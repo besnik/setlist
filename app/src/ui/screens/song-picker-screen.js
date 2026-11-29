@@ -18,6 +18,7 @@
 // so a Cancel never ends in a save. An unknown setlist shows the Setlists screen.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
+import { SAVE_FAILURE } from '../components/failure-message.js';
 import { getSetlist, setSetlistSongs } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
@@ -26,7 +27,7 @@ import { sortSongs } from '../../domain/songs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { SETLISTS_HASH, setlistHash } from '../routes.js';
-import { SAVE_FAILURE, pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
+import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
 /** @typedef {import('../../domain/songs.js').Song} Song */

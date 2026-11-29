@@ -11,6 +11,7 @@
 import { html } from '../html.js';
 import { artistName } from '../components/artist-name.js';
 import { dialog } from '../components/dialog.js';
+import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { rowButtons } from '../components/row-buttons.js';
 import { songCountLabel } from '../../domain/songs.js';
@@ -76,7 +77,7 @@ export function editSongList(songs) {
  */
 export function editFailure(failed) {
   return failed
-    ? html`<p class="failure-message edit-failure" role="alert">Could not save the change. The device's storage is full or not available.</p>`
+    ? failureMessage(SAVE_FAILURE, 'edit-failure')
     : html``;
 }
 

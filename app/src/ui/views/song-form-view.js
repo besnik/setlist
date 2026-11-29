@@ -12,6 +12,7 @@
 
 import { html } from '../html.js';
 import { dialog } from '../components/dialog.js';
+import { failureMessage } from '../components/failure-message.js';
 import { helpButton } from '../components/help-button.js';
 
 /**
@@ -83,7 +84,7 @@ export function songFormView({ heading, song, fields, errors, failure }) {
       <h1 class="form-bar__heading">${heading}</h1>
       <button class="pill-button pill-button--accent" type="button" data-action="save">Save</button>
     </div>
-    ${failure && html`<p class="failure-message song-form__failure" role="alert">${FAILURES[failure]} The device's storage is full or not available. Your text is still here — copy it somewhere safe.</p>`}
+    ${failure && failureMessage(`${FAILURES[failure]} The device's storage is full or not available. Your text is still here — copy it somewhere safe.`, 'song-form__failure')}
     <div class="song-form">
       ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title') })}
       ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist') })}
