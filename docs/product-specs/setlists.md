@@ -353,6 +353,8 @@ Working notes for M6; removed when the milestone closes.
 | `ui/screens/song-picker-screen.js` + `views/song-picker-view.js` + `styles/song-picker-screen.css` | Choose songs. |
 | `ui/screens/song-screen.js`, `views/song-view.js` | The closing rule; the Add to setlist button and its question. |
 
+- From T-050 (QA): a stored setlist may still hold ids of songs deleted meanwhile (they are dropped on its next change of songs). Counts, positions and the picker's checked songs come from `setlistSongs` (the songs shown), never from `songIds.length`.
+- From T-050 (QA): Add to setlist onto a setlist that already has 500 songs makes `setSongSetlists` throw `TypeError` (nothing is saved). The spec has no rule for it; T-056 adds one (e.g. the setlist's checkbox is disabled when full).
 - The Songs screen and the picker keep their own query object (the Songs screen's survives while the app is open; the picker's starts empty).
 - `ARCHITECTURE.md` (layers, database version 2, routes, screens) is updated in the task that changes each part.
 - No new dependency and no ADR: the storage follows ADR 0009 (a second store is a data version change it already describes).

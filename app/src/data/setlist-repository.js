@@ -100,6 +100,8 @@ export async function deleteSetlist(id) {
  * @param {string} songId
  * @param {string[]} setlistIds
  * @returns {Promise<boolean>} false when the song no longer exists (nothing is changed)
+ * @throws {TypeError} when a setlist would get more than SETLIST_LIMITS.songs songs
+ *   (nothing is changed); the spec has no rule for it yet (T-056 decides)
  */
 export async function setSongSetlists(songId, setlistIds) {
   const wanted = new Set(setlistIds);
