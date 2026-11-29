@@ -19,6 +19,14 @@ Create the setlist "Friday gig", add three songs, change their order, remove one
 - One sample setlist on the very first start.
 - Bottom navigation: Songs / Setlists.
 
+## Cleanup carried over
+
+From the M3 end-of-milestone architecture check, approved by the CEO in chat (2026-11-26); moved here from M5 by the CEO in chat (2026-11-29).
+
+| ID | Task | Spec | Status | PR |
+|---|---|---|---|---|
+| T-029 | `tools/check.js`: one shared helper that strips comments from source, instead of the same two regexes copied in 7 places (6 JS rules, 1 CSS rule); tests in `tests/tools` stay green. With the next new check rule | — | approved | — |
+
 ## Out of scope
 
 Drag-and-drop reordering, sets within a setlist, durations, sharing.
