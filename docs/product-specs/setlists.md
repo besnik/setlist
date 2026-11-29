@@ -15,7 +15,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active.
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
 - Rule: switching tabs does not add to the history: the new screen's address replaces the current one. Back after a switch goes where Back went before the switch (e.g. out of the app), not to the other tab.
-- Rule: each of the two screens keeps its state while the app stays open: given the Songs screen had a search text and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
+- Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
 - Rule: the tab bar is shown only on these two screens — not in a setlist, the song picker, the Song view or the song form.
 - Rule: the app still opens on the Songs screen ([app shell](app-shell.md#start-and-address)); the Setlists screen has the address `#/setlists`.
 
@@ -31,7 +31,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 ### Create
 
 - Rule: the Setlists screen has an Add button (+), name "New setlist". Tapping it opens the question "New setlist" with one text field, Name, empty, and the buttons Cancel and Create. The field has the focus.
-- Rule: given a name is filled in, when the user taps Create (or presses Enter in the field), then an empty setlist with that name is saved and the new setlist opens. Back from it goes to the Setlists screen.
+- Rule: given a name is filled in, when the user taps Create (or presses Enter in the field), then an empty setlist with that name is saved and the new setlist opens as a new history entry. Back from it goes to the Setlists screen. A question (create, rename, delete, add to setlist) never adds a history entry.
 - Rule: Cancel, Escape, Back or a tap outside the question closes it without saving.
 
 **Name** (for create and rename)
@@ -58,6 +58,8 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some."
 - Rule: tapping a song row (when not editing) opens the Song view of that song. Closing the Song view (×, Back, Escape) returns to the setlist with the same scroll position (see the changed rule in [Song view](songs.md#song-view-m3)).
+- Rule: given Setlist → Song view → Edit → Save, then the Song view shows the changes and ×, Back or Escape return to the setlist (the form is not left in the history, as in [Edit](songs.md#manage-songs-m5)).
+- Rule: given Setlist → Song view → Edit → Delete song, then the Songs screen shows, as after every delete. Back from there leads to the setlist, which no longer has the song.
 - Rule: below the heading are two buttons: Add songs (opens the song picker, see *Choose songs*) and Edit (see *Edit*).
 
 **Edit**
@@ -66,7 +68,8 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: Move up swaps the song with the one above it, Move down with the one below; the positions update at once. The first song's Move up and the last song's Move down are disabled (shown faded, a tap does nothing).
 - Rule: Remove takes the song out of the setlist at once, without a question; the song stays in the library. The positions of the songs below it update.
 - Rule: every move and remove is saved at once; there is nothing to save or discard when leaving.
-- Rule: tapping Done, pressing Escape, or leaving the screen ends edit mode. The setlist opens again in its normal mode (edit mode is not remembered).
+- Rule: edit mode keeps the scroll position. After Move up or Move down the same button of the moved song keeps the keyboard focus (when it became disabled at the top or bottom, the focus goes to the other move button of that song); after Remove the focus goes to the next row's Remove, or to Done when there is none.
+- Rule: tapping Done, pressing Escape (with no question open — an open question takes Escape first and closes), or leaving the screen ends edit mode. The setlist opens again in its normal mode (edit mode is not remembered).
 - Rule: in edit mode, below the list, are the buttons Rename and Delete setlist (danger outline).
 - Rule: Rename opens the question "Rename setlist" with the Name field filled with the name, and the buttons Cancel and Save. Save checks the name as in *Name*, saves it and the heading shows the new name. Given the cleaned name is the same as before, then nothing is saved and the time of the last change does not change.
 - Rule: Delete setlist asks: title "Delete “<setlist name>”?", text "The songs stay in your library.", buttons Cancel and Delete. Delete removes the setlist from the device (its songs stay) and shows the Setlists screen; an address of the deleted setlist then shows the Setlists screen too. Cancel (or Escape, or a tap outside) leaves the setlist as it was. There is no trash and no undo.
@@ -83,13 +86,16 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 - Rule: when the user taps Done, the setlist is saved: songs that stay checked keep their order, songs that were unchecked are removed, newly checked songs are added at the end in the order they were checked. Then the setlist shows again. Given nothing changed, then nothing is saved and the time of the last change does not change.
 - Rule: given more than 500 songs are checked, when the user taps Done, then nothing is saved and a message shows at the top: "Too many songs: 530, at most 500." (with the number).
 - Rule: Cancel, Escape, Back and the Android back gesture close the picker without saving and without a question; the setlist shows again as it was.
+- Rule: Done and Cancel go back to the setlist, so the picker does not stay in the history.
 - Rule: given the setlist does not exist (e.g. deleted in another tab), when the picker's address opens, then the Setlists screen shows.
+- Rule: given a checked song was deleted in another tab while the picker is open, when the user taps Done, then that song is left out (see *Saved on the device*).
 
 ### Add to setlist from a song
 
 - Rule: the Song view has an Add to setlist button at the end of the song, below the song text and the source line.
 - Rule: tapping it opens the question "Add to setlist" with a checkbox row for each setlist (sorted as on the Setlists screen; each row shows the name and the number of songs). The setlists that already have the song are checked. Buttons: Cancel and Done.
 - Rule: Done adds the song at the end of each newly checked setlist and removes it from each unchecked one; the other songs keep their order. Setlists whose checkbox did not change are not changed. Cancel, Escape, Back or a tap outside closes the question without changes.
+- Rule: given the song was deleted in another tab while its Song view is open, when the user taps Done, then no setlist is changed and the Songs screen shows, as for an unknown song.
 - Rule: given there are no setlists, then the question reads "No setlists yet. Create one on the Setlists screen." with one button, Close.
 
 ### Deleting a song
@@ -113,6 +119,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 **Save fails**
 
 - Rule: given a change of a setlist fails (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then the screen shows the setlist as it is stored, and a message at the top of the screen: "Could not save the change. The device's storage is full or not available." The message stays until the next change or until the screen is left. In a name question, the question stays open with the typed name and shows the message inside it.
+- Rule: given the setlist was deleted in another tab while its screen is open, when the user makes a change (move, remove, rename, Done in the picker), then nothing is saved (the setlist does not come back) and the Setlists screen shows.
 - Rule: given the song picker's Done fails, then the picker stays open with its checkboxes as they were, and shows the message at the top.
 
 **The app was updated in another tab**
@@ -267,10 +274,11 @@ normal                                   edit mode
 - **320 px phone, normal row:** 256 − 36 − chip (up to ~52 for a 4-character key) − 12 → **≥ 156 px** for the text, more than the Songs screen row minus 52 px — fine.
 - **320 px, action row:** Add songs (≈ 130 px) + 8 + Edit / Done (≈ 80 px) = 218 px < 288 px. Rename (≈ 100) + 8 + Delete setlist (≈ 150) = 258 px < 288 px.
 - **Picker bottom bar:** two pills of (288 − 8) / 2 = 140 px each.
-- **Tab bar:** two tabs of 160 px on a 320 px phone, 56 px high — above the 44 px minimum. In landscape on a phone (≈ 360 px high) the bar takes 56 px + safe area; the list still shows at least three rows.
+- **Tab bar:** two tabs of 160 px on a 320 px phone, 56 px high — above the 44 px minimum. In landscape on a phone (≈ 360 px high) the bar takes 56 px + safe area; about two rows show below the header and the page scrolls under the bar — accepted for a browse screen.
 - **Touch targets:** every button and row ≥ 44 px; checkbox rows ≥ 66 px; the row buttons 44 × 44.
 - **Contrast:** active tab `--color-accent` on `--color-bg`: the accent is already used as text-sized focus color; the label is also 600 weight and has the icon. Muted tab label `--color-muted` on `--color-bg` as the count lines today. The checked row: ink and muted on `--color-tint` keep the contrast of the key chip's background.
 - **Landscape and wide screens:** the same layouts in the 720 px column; the tab bar and the picker bar span the window, their content the column.
+- **Estimates:** the chip and pill widths are estimates; the e2e tests check at 320 px that the page does not scroll sideways on every M6 screen.
 - **Rules still hold:** the page never scrolls sideways (all texts end with an ellipsis or wrap); the heading of a setlist wraps (never shortened); the tab bar is on the two list screens only.
 
 ## Notes for Design / Engineering
