@@ -54,6 +54,7 @@ const FILES = [
   'src/ui/components/key-chip.js',
   'src/ui/components/name-dialog.js',
   'src/ui/components/plain-sheet.js',
+  'src/ui/components/plus-icon.js',
   'src/ui/components/row-buttons.js',
   'src/ui/components/search-field.js',
   'src/ui/components/song-row.js',

@@ -14,7 +14,8 @@
 // Done, Cancel and Escape show the setlist: back in the history when the picker was
 // opened from it, else in place of this address, so the picker never stays in the
 // history. The browser's Back needs no code; nothing is saved then, without a question
-// (the picker has no leave guard). An unknown setlist shows the Setlists screen.
+// (the picker has no leave guard). While a Done is saved, Cancel and Escape do nothing,
+// so a Cancel never ends in a save. An unknown setlist shows the Setlists screen.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { getSetlist, setSetlistSongs } from '../../data/setlist-repository.js';
@@ -105,11 +106,15 @@ export function createSongPickerScreen() {
         else close();
       };
 
+      const cancel = () => {
+        if (!saving) close();
+      };
+
       const stops = [
         delegate(root, 'input', { search }),
         delegate(root, 'change', { toggle }),
-        delegate(root, 'click', { cancel: close, done }),
-        onKeys(document, { Escape: close }),
+        delegate(root, 'click', { cancel, done }),
+        onKeys(document, { Escape: cancel }),
       ];
       return () => {
         shown = false;

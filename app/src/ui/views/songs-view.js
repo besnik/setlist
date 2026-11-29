@@ -10,6 +10,7 @@ import { html } from '../html.js';
 import { NEW_SONG_HASH } from '../routes.js';
 import { searchField } from '../components/search-field.js';
 import { songRow } from '../components/song-row.js';
+import { PLUS_ICON } from '../components/plus-icon.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
 
@@ -35,9 +36,6 @@ export function songsView({ songs, shown, query, version }) {
   `;
 }
 
-/** The plus of the Add button (also on the Setlists screen): a 20 px line icon in the button's text color. */
-export const PLUS_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>`;
 
 /**
  * The version line below the list (product spec install-offline.md, "Updates").

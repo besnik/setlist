@@ -7,10 +7,10 @@
 // view: state in, HTML out.
 
 import { html } from '../html.js';
+import { PLUS_ICON } from '../components/plus-icon.js';
 import { backButton } from '../components/back-button.js';
 import { songRow } from '../components/song-row.js';
 import { chooseSongsHash, editSetlistHash } from '../routes.js';
-import { PLUS_ICON } from './songs-view.js';
 import { songCountLabel } from '../../domain/songs.js';
 
 /**
