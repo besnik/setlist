@@ -175,7 +175,7 @@ Specified with their milestone; the look comes from the [prototype reference](pr
 
 - **Tab bar** (M6): see *Components (M6)* below.
 - **Stage top bar and stage button** (M3): specified in [songs.md](../product-specs/songs.md#song-view-screen-m3) — a sticky bar with round 56 px buttons (close, A−, A+). Move them here when a second screen (play mode) uses them.
-- **Play bars** (M7): the stage top bar gains context and edit; a bottom bar with big previous / next buttons (64 px, next in accent) and the position between them. All are stage controls, ≥ `--touch-stage`.
+- **Play bar** (M7): specified in [play-mode.md](../product-specs/play-mode.md#ux-and-visual-design) — the Song view's stage top bar (no context line: no room on a phone) and a bottom bar with Previous (64 × 64) and Next (96 × 64, accent), the position and the next song's title between them.
 - **Dialogs and forms** (M5): see *Components (M5)* below.
 
 ## Components (M5)

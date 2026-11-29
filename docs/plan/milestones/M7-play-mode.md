@@ -1,6 +1,6 @@
 # M7 — Play mode
 
-- **Status:** not started — spec and tasks are written when M6 is done
+- **Status:** in-progress — spec and tasks proposed in the spec PR [#89](https://github.com/besnik/setlist/pull/89)
 
 ## Goal
 
@@ -17,6 +17,29 @@ Start "Friday gig" on the tablet, play through all songs with the big next butto
 - Position (`3 / 12`) and the next song's title; Escape and a close button end play mode.
 - Font size controls from M3; edit the current song.
 - **One tap on stage** applies to every control.
+
+## Spec
+
+[play-mode.md](../../product-specs/play-mode.md); the Play buttons and the changed row tap on the Setlist screen in [setlists.md](../../product-specs/setlists.md#setlist) and [songs.md](../../product-specs/songs.md#song-list). No ADR, no new dependency, no data change.
+
+## Key decisions
+
+The CEO's agreements in chat (2026-11-29) are spec rules now: a Play button on the Setlist and Songs screens, a setlist row starts play mode (a Songs row still opens the Song view), Next and Previous replace the history entry, nothing wraps at the end, a swipe needs 60 px and more sideways than up or down, a deleted current song moves on to the next one. No prototype (the Song view already exists; only the bottom bar is new).
+
+## Tasks
+
+Build in this order: T-058 → T-059 → T-060, T-061 and T-062 (any order, all after T-059) → T-063 (after T-062: its Delete rule covers the song list queue). T-029 and T-057 do not depend on play mode: any time in M7.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-058 | Shared stage parts: move the stage top bar, the song header with the sheet chosen by format (`views/song-view.js`) and applying the font size, its buttons and the screen lock (`screens/song-screen.js`) into shared modules both the Song view and play mode use; the stage top bar and stage button move from songs.md into the design guidelines' components. No visible change; the Song view's unit and e2e tests stay green | hard — refactoring and a shared contract | [Play mode — UX](../../product-specs/play-mode.md#ux-and-visual-design) | proposed | — |
+| T-059 | The play screen for a setlist, opened by its address: the route `#/play/setlist/<id>/<songId>` (`ui/routes.js`), `screens/play-screen.js`, `views/play-view.js`, `components/play-bar.js`, `styles/play-screen.css`; Previous / Next (replace, quick taps, focus), the arrow keys, position and next title, close rules, unknown setlist or song, changes in another tab, font size and screen lock; the play bar added to the design guidelines' components; the play screen in the CSP test. E2e for each rule | hard — new screen and a routing change | [Queue](../../product-specs/play-mode.md#the-play-queue), [Content](../../product-specs/play-mode.md#content), [Previous and next](../../product-specs/play-mode.md#previous-and-next), [Close](../../product-specs/play-mode.md#close), [Font size](../../product-specs/play-mode.md#font-size-and-screen-lock) | proposed | — |
+| T-060 | Start play mode from a setlist: the Play pill (Add songs becomes plain) and the row tap starting play mode on the Setlist screen (`screens/setlist-screen.js`, `views/setlist-view.js`, `styles/setlist-screen.css`); closing returns with the scroll position. E2e for the pill, an empty setlist and the row tap | standard — two changes on an existing screen | [Start](../../product-specs/play-mode.md#start-m7), [Setlist](../../product-specs/setlists.md#setlist) | proposed | — |
+| T-061 | Swipe: `ui/swipe.js` (pointer events, touch and pen, 60 px and more sideways than up or down, a second finger cancels, not from the bars), used by the play screen; vertical scrolling unchanged. Unit tests of the swipe decision; e2e with touch emulation | hard — new module | [Swipe](../../product-specs/play-mode.md#swipe) | proposed | — |
+| T-062 | Play the song list: the Play button on the Songs screen (`screens/songs-screen.js`, `views/songs-view.js`, `styles/songs-screen.css`), the routes `#/play/songs/<songId>` with an optional `?q=`, the queue rebuilt with `searchSongs`, closing back to the Songs screen with its search text and scroll (also after a reload). E2e for all songs, a filtered list, a reload and a song not matching | hard — second queue, routing change | [Start](../../product-specs/play-mode.md#start-m7), [Queue](../../product-specs/play-mode.md#the-play-queue), [Close](../../product-specs/play-mode.md#close) | proposed | — |
+| T-063 | Edit the current song from play mode: Save and Cancel back to the same song (`screens/song-form-screen.js` closing rule adds `play`), an edited song no longer matching the search, Delete moving on to the next song (or the one before, or closing at the only one). E2e for each rule | hard — changes the song form's closing contract | [Edit the current song](../../product-specs/play-mode.md#edit-the-current-song), [Close](../../product-specs/play-mode.md#close) | proposed | — |
+
+T-059, T-061, T-062 and T-063 are larger tasks: each gets the one QA run with the structure questions ([Reviews](../../company/operating-model.md#reviews)).
 
 ## Cleanup carried over
 

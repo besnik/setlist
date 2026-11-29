@@ -19,6 +19,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 - Rule: given the first start of the app, when the Songs screen opens, then it shows the sample songs (see *Sample songs*).
 - Rule: tapping a row opens the song in the *Song view* (M3).
 - Rule: the Songs screen has an Add button (+) that opens the song form (see *Manage songs*, M5).
+- Rule *(M7)*: the Songs screen has a Play button that plays the list as shown (all songs or the search's matches) in play mode; not shown while the list is empty (see [play-mode.md](play-mode.md#start-m7)).
 
 ### Search
 
@@ -57,7 +58,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard. All of them return to the Songs screen.
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
-- Rule *(M6)*: given the Song view was opened from a setlist, then ×, Back, the Android back gesture and Escape return to that setlist, with its scroll position. In general: opened from any screen of the app, closing goes back to it; opened directly by its address, × and Escape show the Songs screen.
+- Rule *(M6)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (From M7 a setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
 - Rule *(M6)*: the Song view has an Add to setlist button at the end of the song (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
 
 **Content**
@@ -313,7 +314,7 @@ No match:
 ```
 
 - **Order, top to bottom:** page header, search field, then the list or the empty state.
-- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song".
+- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song". From M7 it also has a Play button ([play-mode.md](play-mode.md#ux-and-visual-design)).
 - **Search field:** a native search input with the placeholder "Search title, artist, key". It is not focused on start, because the phone keyboard would cover the list.
 - **Song row:** title, artist and key chip as specified in the guidelines; the whole row opens the Song view.
   - Title and artist stay on one line and end with an ellipsis.
