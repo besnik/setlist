@@ -199,3 +199,19 @@ test('a deleted song is gone from every setlist', async ({ page }) => {
   expect(await call(page, SETLISTS, 'getSetlist', 'sample-setlist')).toEqual({ ...sampleBefore, songIds: SAMPLE_IDS.slice(1) });
   expect(await inStore(page, 'songs', 'get', 'sample-amazing-grace')).toBeUndefined();
 });
+
+// Rule (Saved on the device, Add to setlist): all changes of one save are written or
+// none. A setlist that cannot take the song (500 songs already) makes the whole
+// change fail, and the setlists written before it in the same save stay as they were.
+test('a failed change of several setlists saves none of them', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('7 songs')).toBeVisible();
+  const full = { id: 'z-full', name: 'Full', songIds: Array.from({ length: 500 }, (_, i) => `gone-${i}`), ...times };
+  const room = { id: 'a-room', name: 'Room', songIds: [], ...times };
+  await inStore(page, 'setlists', 'put', [room, full]);
+
+  const result = await call(page, SETLISTS, 'setSongSetlists', 'sample-greensleeves', ['a-room', 'z-full']);
+  expect(result).toEqual({ failed: 'TypeError' });
+  expect(await inStore(page, 'setlists', 'get', 'a-room')).toEqual(room);
+  expect(await inStore(page, 'setlists', 'get', 'z-full')).toEqual(full);
+});
