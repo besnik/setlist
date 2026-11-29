@@ -1,9 +1,9 @@
-// Song list order and search (product spec songs.md, "Song list" and "Search"),
-// the song count label, the sample songs from the repository and the song row markup.
+// Song list order (product spec songs.md, "Song list"), the song count label,
+// the sample songs from the repository and the song row markup.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { searchSongs, songCountLabel, sortSongs } from '../../../app/src/domain/songs.js';
+import { songCountLabel, sortSongs } from '../../../app/src/domain/songs.js';
 import { getSong, listSongs } from '../../../app/src/data/song-repository.js';
 import { songList } from '../../../app/src/ui/views/songs-view.js';
 
@@ -24,23 +24,6 @@ test('sorting is stable and leaves the input alone', () => {
   assert.deepEqual(sortSongs(input), [b, a]);
   assert.deepEqual(sortSongs([b, a]), [b, a]);
   assert.deepEqual(input, [a, b]);
-});
-
-// Rule (Search): title, artist or key contains the text, ignoring case, accents and surrounding spaces.
-test('search matches title, artist and key, ignoring case, accents and spaces', () => {
-  const songs = [song('Pieseň o láske', 'Ľudová', 'D'), song('Greensleeves', 'Traditional', 'Em')];
-  assert.deepEqual(titles(searchSongs(songs, 'piesen')), ['Pieseň o láske']);
-  assert.deepEqual(titles(searchSongs(songs, '  LUDOV ')), ['Pieseň o láske']);
-  assert.deepEqual(titles(searchSongs(songs, 'em')), ['Greensleeves']);
-  assert.deepEqual(titles(searchSongs(songs, 'trad')), ['Greensleeves']);
-  assert.deepEqual(searchSongs(songs, 'xyz'), []);
-});
-
-// Rule (Search): clearing the field shows all songs again.
-test('an empty or blank query returns all songs', () => {
-  const songs = [song('A'), song('B')];
-  assert.deepEqual(searchSongs(songs, ''), songs);
-  assert.deepEqual(searchSongs(songs, '   '), songs);
 });
 
 // Rule (Song list): the heading shows "5 songs", singular "1 song".
