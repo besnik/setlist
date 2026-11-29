@@ -1,6 +1,6 @@
 # M7 — Play mode
 
-- **Status:** not started — spec and tasks are written when M6 is done
+- **Status:** in-progress — spec and tasks proposed in the spec PR
 
 ## Goal
 
@@ -17,6 +17,26 @@ Start "Friday gig" on the tablet, play through all songs with the big next butto
 - Position (`3 / 12`) and the next song's title; Escape and a close button end play mode.
 - Font size controls from M3; edit the current song.
 - **One tap on stage** applies to every control.
+
+## Spec
+
+[play-mode.md](../../product-specs/play-mode.md); the Play buttons and the changed row tap on the Setlist screen in [setlists.md](../../product-specs/setlists.md#setlist) and [songs.md](../../product-specs/songs.md#song-list). No ADR, no new dependency, no data change.
+
+## Key decisions
+
+The CEO's agreements in chat (2026-11-29) are spec rules now: a Play button on the Setlist and Songs screens, a setlist row starts play mode (a Songs row still opens the Song view), Next and Previous replace the history entry, nothing wraps at the end, a swipe needs 60 px and more sideways than up or down, a deleted current song moves on to the next one. No prototype (the Song view already exists; only the bottom bar is new).
+
+## Tasks
+
+Build in this order; T-029 and T-057 may go any time before T-062 (T-057 before play mode adds another failure message — play mode itself has none).
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-058 | Shared stage parts: move the stage top bar, the song header with the sheet chosen by format (`views/song-view.js`) and applying the font size, its buttons and the screen lock (`screens/song-screen.js`) into shared modules both the Song view and play mode use; the stage top bar and stage button move into the design guidelines' components. No visible change; the Song view's unit and e2e tests stay green | hard — refactoring and a shared contract | [Play mode — UX](../../product-specs/play-mode.md#ux-and-visual-design) | proposed | — |
+| T-059 | Play mode for a setlist: the routes `#/play/setlist/<id>/<songId>` (`ui/routes.js`), `screens/play-screen.js`, `views/play-view.js`, `components/play-bar.js`, `styles/play-screen.css`; Previous / Next (replace, quick taps), the arrow keys, position and next title, close rules, unknown setlist or song, font size and screen lock; the Play pill and the row tap on the Setlist screen; the play screen in the CSP test. E2e for each rule | hard — new screen and a routing change | [Start](../../product-specs/play-mode.md#start-m7), [Queue](../../product-specs/play-mode.md#the-play-queue), [Content](../../product-specs/play-mode.md#content), [Previous and next](../../product-specs/play-mode.md#previous-and-next), [Close](../../product-specs/play-mode.md#close), [Font size](../../product-specs/play-mode.md#font-size-and-screen-lock) | proposed | — |
+| T-060 | Swipe: `ui/swipe.js` (pointer events, touch and pen, 60 px and more sideways than up or down), used by the play screen; vertical scrolling unchanged. Unit tests of the swipe decision; e2e with touch emulation | hard — new module | [Swipe](../../product-specs/play-mode.md#swipe) | proposed | — |
+| T-061 | Play the song list: the Play button on the Songs screen, the routes `#/play/songs/<songId>` with an optional `?q=`, the queue rebuilt with `searchSongs`, closing back to the Songs screen with its search text and scroll. E2e for all songs, a filtered list, a reload and a song not matching | hard — second queue, routing change | [Start](../../product-specs/play-mode.md#start-m7), [Queue](../../product-specs/play-mode.md#the-play-queue) | proposed | — |
+| T-062 | Edit the current song from play mode: Save and Cancel back to the same song (`song-form-screen.js` closing rule adds `play`), an edited song no longer matching the search, Delete moving on to the next song (or the one before, or closing at the only one). E2e for each rule | hard — changes the song form's closing contract | [Edit the current song](../../product-specs/play-mode.md#edit-the-current-song) | proposed | — |
 
 ## Cleanup carried over
 

@@ -6,7 +6,7 @@
 
 ## Purpose
 
-A setlist is the songs of one gig or rehearsal, in the order they are played. The musician builds it before the gig, puts the songs in the right order and opens them one by one while playing (playing a whole setlist song by song comes with play mode, M7). Scope and the CEO's agreements: [M6](../plan/milestones/M6-setlists.md).
+A setlist is the songs of one gig or rehearsal, in the order they are played. The musician builds it before the gig, puts the songs in the right order and plays them song by song in play mode (M7, [play-mode.md](play-mode.md)). Scope and the CEO's agreements: [M6](../plan/milestones/M6-setlists.md).
 
 ## Behavior
 
@@ -57,10 +57,8 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key chip when the song has a key, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some."
-- Rule: tapping a song row opens the Song view of that song. Closing the Song view (×, Back, Escape) returns to the setlist with the same scroll position (see the rule in [Song view](songs.md#song-view-m3)).
-- Rule: given Setlist → Song view → Edit → Save, then the Song view shows the changes and ×, Back or Escape return to the setlist (the form is not left in the history, as in [Edit](songs.md#manage-songs-m5)).
-- Rule: given Setlist → Song view → Edit → Delete song, then the Songs screen shows, as after every delete. Back from there leads to the setlist, which no longer has the song.
-- Rule: below the heading are two buttons: Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only open a song.
+- Rule *(M7)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m7)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
+- Rule: below the heading are the buttons Play *(M7; not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7))*, Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
 
 ### Edit setlist
 
@@ -196,12 +194,12 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ └──┘                           │
 │ Friday gig                     │  title, wraps
 │ 3 songs                        │  count muted
-│ ┌────────────┐ ┌──────┐        │  pills: Add songs (accent), Edit (plain)
+│ ┌────────────┐ ┌──────┐        │  pills (M6); M7 adds Play first (play-mode.md)
 │ │+ Add songs │ │ Edit │        │
 │ └────────────┘ └──────┘        │
 │ ┌────────────────────────────┐ │
 │ │ 1  Amazing Grace      ┌─┐  │ │  song row with the position in front;
-│ │    Traditional        │G│  │ │  the whole row opens the Song view
+│ │    Traditional        │G│  │ │  the whole row starts play mode (M7)
 │ └───────────────────────└─┘──┘ │
 │ …                              │
 └────────────────────────────────┘
@@ -303,7 +301,6 @@ The modules, data version 2, routes and the save-at-once screens are described i
 - The same song twice in one setlist (CEO, 2026-11-29).
 - Search or sorting choices on the Setlists screen.
 - Copying a setlist, sharing it (import and export come in M8).
-- Playing a setlist song by song, previous / next (M7).
 
 ## Open questions
 

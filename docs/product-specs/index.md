@@ -16,5 +16,6 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [install-offline.md](install-offline.md) | Install as an app, offline use, updates | approved |
 | [songs.md](songs.md) | Song list, search, song view, song format, managing songs | approved |
 | [setlists.md](setlists.md) | Navigation, setlists, choosing songs, sample setlist | approved |
+| [play-mode.md](play-mode.md) | Playing a setlist or the song list song by song | draft |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).
