@@ -4,13 +4,15 @@
 // fields, checks every field (domain/song-fields.js) and saves the song:
 // - a new song: its Song view takes the form's place in the history
 //   (navigation.replace), so Back and × there lead to where the form was opened from;
-// - an edited song: back to its Song view when the form was opened from it, so the
-//   form is not left in the history; else its Song view takes the form's place. Saved
-//   only when a field changed after cleaning, so the edited time stays otherwise.
+// - an edited song: back to its Song view or play mode when the form was opened from
+//   it, so the form is not left in the history; else its Song view takes the form's
+//   place. Saved only when a field changed after cleaning, so the edited time stays otherwise.
 // Cancel goes back without saving. Delete song (edit form) asks first; Delete then
-// removes the song and shows the Songs screen: from the song's Song view by going back
-// to its entry, which becomes the Songs screen as the song is unknown (so Back then
-// leads to where the Song view was opened from, e.g. a setlist); else in the form's place.
+// removes the song: from the song's Song view by going back to its entry, which becomes
+// the Songs screen as the song is unknown (so Back then leads to where the Song view was
+// opened from, e.g. a setlist); from play mode by going back to its entry, where play
+// mode moves on to the song next to the deleted one (screens/play-screen.js); else the
+// Songs screen takes the form's place.
 // A failed save or delete keeps everything typed on screen and shows the failure
 // message. The "?" buttons open their help dialogs.
 // Unsaved changes: the form has them while a field differs from what it showed when
@@ -34,6 +36,13 @@ import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, FIELD_IDS, songFormView } from '..
  * @type {Readonly<SongFields>}
  */
 const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' });
+
+/**
+ * The screens an edit form goes back to after Save and Delete (the screens with an
+ * Edit button for the shown song).
+ * @type {ReadonlySet<import('../routes.js').Route['screen'] | null>}
+ */
+const BACK_TO = new Set(['song', 'play-setlist', 'play-songs']);
 
 /**
  * The screen of both routes, 'new-song' and 'edit-song'.
@@ -74,9 +83,11 @@ export function createSongFormScreen() {
         ask: async () => (await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DISCARD_DIALOG_ID)))) === 'discard',
       });
 
-      // Shows the saved song. From this song's Song view (the only way to the edit form
-      // but a typed address), going back keeps the history as it was before Edit.
-      const showSaved = (id) => (song && navigation.from === 'song' ? navigation.back() : navigation.replace(songHash(id)));
+      // Opened from this song's Song view or play mode (the only ways to the edit form
+      // but a typed address): going back keeps the history as it was before Edit.
+      const goesBack = song !== null && BACK_TO.has(navigation.from);
+      // Shows the saved song.
+      const showSaved = (id) => (goesBack ? navigation.back() : navigation.replace(songHash(id)));
 
       async function save() {
         if (saving) return;
@@ -106,11 +117,12 @@ export function createSongFormScreen() {
         }
       }
 
-      // Asks first; Delete removes the song and shows the Songs screen. Opened from the
-      // song's Song view, the form goes back to its entry, which then loads nothing and
-      // becomes the Songs screen (router.js), so Back leads to where the Song view was
-      // opened from (e.g. a setlist). Otherwise the Songs screen takes the form's place,
-      // and Back reaches the song's other entries, which show the Songs screen too.
+      // Asks first; Delete removes the song. Opened from the song's Song view, the form
+      // goes back to its entry, which then loads nothing and becomes the Songs screen
+      // (router.js), so Back leads to where the Song view was opened from (e.g. a
+      // setlist). Opened from play mode, going back to its entry shows the next song (or
+      // the one before, or the queue's own screen). Otherwise the Songs screen takes the
+      // form's place, and Back reaches the song's other entries, which show the Songs screen too.
       async function remove(_event, button) {
         if (saving) return;
         const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DELETE_DIALOG_ID)), button);
@@ -118,7 +130,7 @@ export function createSongFormScreen() {
         saving = true;
         try {
           await deleteSong(song.id);
-          if (shown) (navigation.from === 'song' ? navigation.back() : navigation.home());
+          if (shown) (goesBack ? navigation.back() : navigation.home());
         } catch (error) {
           if (!STORAGE_FAILURES.has(error?.name)) throw error;
           if (shown) showFailure('delete');
