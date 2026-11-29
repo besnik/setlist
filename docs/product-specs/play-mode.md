@@ -104,7 +104,7 @@ Phone, 320 px wide (288 px column):
 
 - **Play bar:** fixed at the bottom of the window, opaque `--color-bg` background with a 1 px `--color-line` top border (the sheet scrolls under it unseen), padding `--space-2` `--gutter` plus the bottom safe area (`env(safe-area-inset-bottom)`); in the 720 px column it spans the column, the background the full window width. One row: Previous on the left, the position block in the middle, Next on the right, `--space-2` apart.
 - **Previous:** 64 × 64 px, `--radius-pill`, `--color-surface`, a drawn left chevron in ink; name "Previous song".
-- **Next:** 96 × 64 px, `--radius-pill`, `--color-accent` with a drawn right chevron in the accent's text color; name "Next song". It is the wider and the only colored button: the one tapped most, by the right thumb.
+- **Next:** 96 × 64 px, `--radius-pill`, `--color-accent-fill` with a drawn right chevron in `--color-on-accent` (as every accent button); name "Next song". It is the wider and the only colored button: the one tapped most, by the right thumb.
 - Both have pressed, keyboard focus and disabled (faded, as the stage button) states.
 - **Position block:** centered, takes the remaining width (`min-width: 0`). Line 1: the position `3 / 12` in the `row` step (17 px, 600, ink, tabular figures). Line 2: "Next: <title>" or "End of setlist" / "End of list" in `small`, `--color-muted`, one line with an ellipsis (a long title is shortened here only; the stage title in the header still wraps).
 - **Stage top bar:** exactly the Song view's (×, Edit, A−, A+). No setlist name in it: on a 320 px phone the four 56 px buttons leave no room, and the position block already says where you are (the prototype's "context" in the top bar is left out).
@@ -137,7 +137,7 @@ Phone, 320 px wide (288 px column):
 - Swipe: 60 px is less than a third of the narrowest column (288 px), so a swipe fits on every screen; vertical scrolling stays the default for any other move.
 - Setlist screen pills at 320 px: Play (~92 px) + Add songs (~128 px) + Edit (~68 px) + gaps 16 px ≈ 304 px > 288 px, so Edit wraps onto a second line on the smallest phone; from 360 px they fit in one row.
 - Songs header at 320 px: two 44 px buttons + 8 px leave 192 px for "Songs" and the count — enough.
-- Light and dark: only existing tokens (`--color-accent` and its text color, surface, ink, muted, line, bg), whose contrast is checked in the guidelines.
+- Light and dark: only existing tokens (`--color-accent-fill` and `--color-on-accent`, surface, ink, muted, line, bg), whose contrast is checked in the guidelines.
 
 ## Notes for Design / Engineering
 

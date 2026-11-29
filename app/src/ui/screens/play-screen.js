@@ -69,7 +69,9 @@ export function createPlayScreen() {
           return;
         }
         const target = at + step;
-        if (target < 0 || target >= fresh.length) return; // no song in that direction
+        // No song in that direction. A tap on a faded button still reads the queue: a song
+        // added meanwhile in another tab is moved to, as the queue is stored now.
+        if (target < 0 || target >= fresh.length) return;
         if (!navigation.update(playSetlistHash(id, fresh[target].id))) return;
         queue = fresh;
         index = target;
@@ -116,8 +118,9 @@ function place(queue, index) {
   return { index, total: queue.length, nextTitle: next ? next.title : null, endLabel: END_LABEL };
 }
 
-// Shows the song at `index` in place, scrolled to the top: the song part, the Edit link, the position block and the two buttons. The bars stay, so a
-// focused button keeps its focus.
+// Shows the song at `index` in place, scrolled to the top: the song part, the Edit
+// link, the position block and the two buttons. The bars stay, so a focused button
+// keeps its focus.
 function showPlace(root, queue, index, fontSize) {
   const song = queue[index];
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_SONG_ID}`)), stageSong(song, fontSize));
