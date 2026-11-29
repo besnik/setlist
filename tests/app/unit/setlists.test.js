@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs, setlistCountLabel,
-  setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
+  setlistIsFull, setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
 } from '../../../app/src/domain/setlists.js';
 import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
@@ -138,4 +138,10 @@ test('sameSongs compares the songs and their order', () => {
   assert.equal(sameSongs(['a', 'b'], ['a', 'b']), true);
   assert.equal(sameSongs(['a', 'b'], ['b', 'a']), false);
   assert.equal(sameSongs(['a'], ['a', 'b']), false);
+});
+
+// Rule (Add to setlist): a setlist with 500 songs takes no more.
+test('a setlist is full at 500 songs', () => {
+  assert.equal(setlistIsFull(499), false);
+  assert.equal(setlistIsFull(500), true);
 });

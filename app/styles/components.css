@@ -786,6 +786,66 @@
   cursor: pointer;
 }
 
+/* Checkbox rows in a dialog (the Add to setlist question): on the dialog's surface,
+   without the row background, also when checked, separated by a line; a name in row
+   text and a count in small muted text, each on one line with an ellipsis. A disabled
+   row (a full setlist) is dimmed. */
+.dialog-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dialog-list > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.dialog-list .checkbox-row,
+.dialog-list .checkbox-row:has(.checkbox-row__box:checked) {
+  padding-inline: 0;
+  background: transparent;
+}
+
+.checkbox-row:has(.checkbox-row__box:disabled) {
+  cursor: default;
+}
+
+.checkbox-row:has(.checkbox-row__box:disabled) > * {
+  opacity: 0.5;
+}
+
+.checkbox-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkbox-row__name,
+.checkbox-row__count {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  /* The base style's break-word would let a long word count as shrinkable width. */
+  overflow-wrap: normal;
+}
+
+.checkbox-row__name {
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.checkbox-row__count {
+  margin-top: 2px;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+.add-to-setlist__failure {
+  margin-bottom: var(--space-3);
+}
+
 /* Bottom action bar (components/action-bar.js; the song picker): fixed at the bottom
    of the window; the background spans the window, the two buttons share the column.
    The screen makes room for it below its content (base padding + bar). */

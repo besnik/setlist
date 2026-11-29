@@ -246,7 +246,7 @@ Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux
 
 ### Checkbox row
 
-- The song row with a native checkbox (22 px, `accent-color: var(--color-accent)`) in front of the text, a `--space-3` gap. The whole row toggles it. Checked: the row background is `--color-tint`. Inside a dialog: no row background, rows separated by 1 px `--color-line`.
+- The song row with a native checkbox (22 px, `accent-color: var(--color-accent)`) in front of the text, a `--space-3` gap. The whole row toggles it. Checked: the row background is `--color-tint`. Inside a dialog: no row background (also when checked), no side padding, rows separated by 1 px `--color-line`; a name in `row` and a count in `small` muted, each on one line with an ellipsis. Disabled (a full setlist): the box and text faded to 50 %, a tap does nothing.
 
 ### Bottom action bar
 

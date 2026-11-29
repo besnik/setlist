@@ -1,7 +1,7 @@
 # M6 — Setlists
 
 - **Description:** Implementation of the setlists tasks T-050–T-056 (rows for tasks whose PRs used leads).
-- **PRs:** [#81](https://github.com/besnik/setlist/pull/81) (T-050), [#82](https://github.com/besnik/setlist/pull/82) (T-051), [#83](https://github.com/besnik/setlist/pull/83) (T-052), [#84](https://github.com/besnik/setlist/pull/84) (T-053), [#85](https://github.com/besnik/setlist/pull/85) (T-054)
+- **PRs:** [#81](https://github.com/besnik/setlist/pull/81) (T-050), [#82](https://github.com/besnik/setlist/pull/82) (T-051), [#83](https://github.com/besnik/setlist/pull/83) (T-052), [#84](https://github.com/besnik/setlist/pull/84) (T-053), [#85](https://github.com/besnik/setlist/pull/85) (T-054), [#86](https://github.com/besnik/setlist/pull/86) (T-055), [#87](https://github.com/besnik/setlist/pull/87) (T-056)
 - **Date:** 2026-11-29
 
 ## Lead runs
@@ -20,3 +20,5 @@
 | T-054 QA with structure questions | qa-lead | standard | 53,368 | 0:55 | 7 | 1 blocking (a test that relied on click focus, which WebKit does not give: fixed), 4 other (3 fixed, 1 noted in the PR) |
 | T-055 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-055 QA with structure questions | qa-lead | standard | 43,813 | 0:44 | 6 | 0 blocking, 4 other (3 fixed: Cancel and Escape ignored while Done saves, the plus icon moved to a component, a comment re-wrapped; 1 accepted: no unit tests of the two small components) |
+| T-056 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-056 light QA (stored data) | qa-lead | standard | 30,612 | 0:24 | 5 | 0 blocking, 3 other (1 test added: a setlist deleted while the question is open; 1 accepted: a setlist filled in another tab is skipped without a hint, as the spec says; 1 no change: duplicate ids are rejected by validateSetlist) |

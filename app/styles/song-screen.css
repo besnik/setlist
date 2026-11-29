@@ -36,3 +36,9 @@
   line-height: var(--text-small-leading);
   overflow-wrap: anywhere;
 }
+
+/* Add to setlist: a plain pill at the end of the song, left-aligned. */
+.song-actions {
+  margin-top: var(--space-5);
+  padding-bottom: var(--space-5);
+}

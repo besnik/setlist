@@ -54,6 +54,16 @@ export function setlistSongsError(count) {
 }
 
 /**
+ * True when a setlist with this many songs takes no more (Add to setlist: the
+ * setlist's checkbox is disabled when it does not have the song yet).
+ * @param {number} songCount the songs of the setlist that exist
+ * @returns {boolean}
+ */
+export function setlistIsFull(songCount) {
+  return songCount >= SETLIST_LIMITS.songs;
+}
+
+/**
  * Checks a record read from storage and returns it as a `Setlist`, or null when it
  * is damaged: not an object, a missing id, a name that is not text, empty or longer
  * than its maximum, a list of songs that is not a list of ids, holds more than the
