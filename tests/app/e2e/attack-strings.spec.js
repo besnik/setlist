@@ -25,7 +25,8 @@ const SHOWN = {
 
 /**
  * Watches the page from its first moment for what an attack that ran would leave:
- * a browser dialog, a CSP violation, a page error. Returns a check that none happened.
+ * a browser dialog, a CSP violation, a page error. Returns a check that none happened
+ * and that no element exists now; call it on every screen, since elements vanish with it.
  */
 async function watch(page) {
   await page.addInitScript(() => {
@@ -47,26 +48,29 @@ async function watch(page) {
 }
 
 // The Song view shows every field as typed (the key only while it is not empty).
-async function expectSongView(page, format) {
+async function expectSongView(page, format, check) {
   await expect(page.locator('.song-header h1')).toHaveText(ATTACK_FIELDS.title);
   await expect(page.locator('.song-header__artist')).toHaveText(ATTACK_FIELDS.artist);
   await expect(page.locator('.song-header .key-chip')).toHaveText(ATTACK_FIELDS.key);
   await expect(page.locator('.song-source')).toHaveText(`Source: ${ATTACK_FIELDS.source}`);
   const sheet = page.locator(format === 'chordpro' ? '.chordpro-sheet' : '.song-sheet');
   for (const shown of SHOWN[format]) await expect(sheet).toContainText(shown);
+  await check();
 }
 
 // The edit form holds every field exactly as saved; the delete question names the
 // title as typed; Cancel keeps the form.
-async function expectEditForm(page, text) {
+async function expectEditForm(page, text, check) {
   await page.getByRole('link', { name: 'Edit song' }).click();
   await expect(page.getByRole('heading', { name: 'Edit song' })).toBeVisible();
   for (const [label, name] of [['Title', 'title'], ['Artist', 'artist'], ['Key', 'key'], ['Source', 'source']]) {
     await expect(field(page, label)).toHaveValue(ATTACK_FIELDS[name]);
   }
   await expect(field(page, 'Text')).toHaveValue(text);
+  await check();
   await page.getByRole('button', { name: 'Delete song' }).click();
   await expect(deleteQuestion(page)).toBeVisible();
+  await check();
   await deleteQuestion(page).getByRole('button', { name: 'Cancel' }).click();
   await expect(deleteQuestion(page)).toBeHidden();
 }
@@ -85,18 +89,19 @@ for (const format of ['plain', 'chordpro']) {
     await field(page, 'Text').fill(ATTACK_TEXTS[format]);
     await field(page, 'Source').fill(ATTACK_FIELDS.source);
     await save(page).click();
-    await expectSongView(page, format);
+    await expectSongView(page, format, check);
 
     await page.reload();
-    await expectSongView(page, format);
+    await expectSongView(page, format, check);
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(songsHeading(page)).toBeVisible();
     await expect(row(page).locator('.song-row__title')).toHaveText(ATTACK_FIELDS.title);
     await expect(row(page).locator('.song-row__artist')).toHaveText(ATTACK_FIELDS.artist);
     await expect(row(page).locator('.key-chip')).toHaveText(ATTACK_FIELDS.key);
+    await check();
 
     await row(page).click();
-    await expectEditForm(page, ATTACK_TEXTS[format]);
+    await expectEditForm(page, ATTACK_TEXTS[format], check);
     await expect(idLine(page)).toHaveText(/^ID [0-9a-f]{6} · added \d{1,2} \w{3,4} \d{4}$/);
     await check();
   });
@@ -126,8 +131,8 @@ test('a stored song with an attack string in its id shows as text and can be del
   await expect(row(page).locator('.song-row__title')).toHaveText(ATTACK_FIELDS.title);
 
   await row(page).click();
-  await expectSongView(page, 'chordpro');
-  await expectEditForm(page, ATTACK_TEXTS.chordpro);
+  await expectSongView(page, 'chordpro', check);
+  await expectEditForm(page, ATTACK_TEXTS.chordpro, check);
   await expect(idLine(page)).toHaveText(/^ID "><img src=x onerror=alert\(14\)> · added .+ · edited .+$/);
 
   await page.getByRole('button', { name: 'Delete song' }).click();
