@@ -88,6 +88,8 @@ test('each list screen keeps its search text and scroll position', async ({ page
   const many = Array.from({ length: 12 }, (_, index) => ({ id: `set-${index}`, name: `Set ${index}`, songIds: [], ...times(`2026-11-${10 + index}T09:00:00.000Z`) }));
   await withSetlists(page, many);
   await page.reload();
+  // The Songs screen sets its scroll position when it shows: scroll only after that.
+  await expect(page.getByText('7 songs')).toBeVisible();
 
   await page.evaluate(() => window.scrollTo(0, 150));
   await tab(page, 'Setlists').click();
