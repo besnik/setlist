@@ -9,6 +9,7 @@
 
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
+import { SAVE_FAILURE, failureMessage } from './failure-message.js';
 
 /**
  * The ids of the dialog's parts, for the screen that opens it and fills its messages.
@@ -56,6 +57,6 @@ export function nameMessage(message) {
  */
 export function nameFailure(failed) {
   return failed
-    ? html`<p class="failure-message name-dialog__failure" role="alert">Could not save the change. The device's storage is full or not available.</p>`
+    ? failureMessage(SAVE_FAILURE, 'name-dialog__failure')
     : html``;
 }

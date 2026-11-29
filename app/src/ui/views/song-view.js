@@ -13,6 +13,7 @@ import { setlistIsFull } from '../../domain/setlists.js';
 import { songCountLabel } from '../../domain/songs.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
+import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
 import { editSongHash } from '../routes.js';
@@ -98,6 +99,6 @@ function setlistChoice({ setlist, songCount, member }) {
  */
 export function addToSetlistFailure(failed) {
   return failed
-    ? html`<p class="failure-message add-to-setlist__failure" role="alert">Could not save the change. The device's storage is full or not available.</p>`
+    ? failureMessage(SAVE_FAILURE, 'add-to-setlist__failure')
     : html``;
 }

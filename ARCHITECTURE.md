@@ -82,7 +82,7 @@ app/src/ui/
   views/              pure: state → HTML, one per screen
   components/         pure: small templates shared by views (artist name, key chip, song row, stage button, stage top bar,
                       the stage song (header, sheet chosen by format, source line), the plain and ChordPro song sheets, dialog, help button, search field, tab bar, name question, back button,
-                      row buttons, checkbox row, bottom action bar, plus icon)
+                      row buttons, checkbox row, bottom action bar, plus icon, failure message)
 ```
 
 - **Routing** uses the URL hash: `#/song/<id>` (id encoded) is the Song view, `#/song/<id>/edit` its edit form, `#/new` the form of a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` (id encoded) the Setlist screen, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its song picker, anything else the Songs screen (the Songs tab links to `#/`). One screen object may serve two routes (the song form: `new-song` and `edit-song`; its `load` tells them apart). Links, Back, reload and the Android back gesture need no extra code, except the leave guard below.

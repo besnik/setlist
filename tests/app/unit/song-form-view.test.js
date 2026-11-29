@@ -74,7 +74,7 @@ test('a field with a problem shows its message', () => {
 
 // Rule (Save fails): the failure message at the top of the form.
 test('a failed save shows the failure message', () => {
-  assert.match(form({ failure: 'save' }), /<p class="failure-message[^"]*" role="alert">Could not save the song\. The device's storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
+  assert.match(form({ failure: 'save' }), /<p class="failure-message[^"]*" role="alert">Could not save the song\. The device&#39;s storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
 });
 
 // Rule (Help next to a field): Format and Notation each have a "?" button with its help.
@@ -124,7 +124,7 @@ test('the delete question names the song and is escaped', () => {
 
 // Rule (Save fails): a failed delete shows its own failure message.
 test('a failed delete shows the failure message', () => {
-  assert.match(form({ failure: 'delete' }), /role="alert">Could not delete the song\. The device's storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
+  assert.match(form({ failure: 'delete' }), /role="alert">Could not delete the song\. The device&#39;s storage is full or not available\. Your text is still here — copy it somewhere safe\.<\/p>/);
 });
 
 // Rule (Edit, id line): the first six characters of a random id, a sample id whole;

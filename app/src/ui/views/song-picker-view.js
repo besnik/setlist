@@ -11,6 +11,7 @@ import { html } from '../html.js';
 import { actionBar } from '../components/action-bar.js';
 import { artistName } from '../components/artist-name.js';
 import { checkboxRow } from '../components/checkbox-row.js';
+import { failureMessage } from '../components/failure-message.js';
 import { keyChip } from '../components/key-chip.js';
 import { searchField } from '../components/search-field.js';
 
@@ -85,8 +86,6 @@ export function pickerSongList(songs, shown, checked) {
  * @param {string | null} message
  */
 export function pickerFailure(message) {
-  return message ? html`<p class="failure-message picker-failure" role="alert">${message}</p>` : html``;
+  return message ? failureMessage(message, 'picker-failure') : html``;
 }
 
-/** The message of a Done that could not be saved. */
-export const SAVE_FAILURE = "Could not save the change. The device's storage is full or not available.";
