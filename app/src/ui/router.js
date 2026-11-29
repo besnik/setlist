@@ -2,6 +2,8 @@
 // (routes.js) and shows the screen it names. A screen is a small object:
 //   load(route)  optional, asynchronous: the data the screen needs, or null when
 //                the address names something that does not exist (an unknown song);
+//                the address then becomes the screen's `missing` hash (the Setlists
+//                screen's for an unknown setlist), or the Songs screen's;
 //   show(root, data, navigation)  renders the screen, registers its actions and
 //                returns hide(), which undoes them when another screen takes over.
 // One screen is shown at a time. When the address changes quickly, data that
@@ -22,7 +24,7 @@
 // with the guard off, Keep editing stays. An open dialog is closed first (Safari does
 // not close it on Back by itself); Back while the guard's own question is open counts
 // as Keep editing. The screen leaves by its own buttons through `navigation.leave`,
-// which asks the same way; back(), home() and replace() leave without asking (e.g.
+// which asks the same way; back(), home(), replace() and open() leave without asking (e.g.
 // after a save). Reloading or closing the tab with unsaved changes gets the browser's
 // own question (beforeunload).
 
@@ -42,8 +44,10 @@ const RETRY_MS = 1000;
  * @property {() => void} home replaces the address with the Songs screen's (no new history entry)
  * @property {(hash: string) => void} replace replaces the address with this hash (no new history
  *   entry); the entry keeps its `from`, e.g. a saved new song's Song view is "from" where the form was
+ * @property {(hash: string) => void} open opens this hash as a new history entry, like a link
+ *   (e.g. a new setlist after Create); its entry is "from" this screen
  * @property {(guard: LeaveGuard) => void} guard asks before the screen is left while it has unsaved
- *   changes; back(), home() and replace() turn it off (the screen chose to leave)
+ *   changes; back(), home(), replace() and open() turn it off (the screen chose to leave)
  * @property {(go: () => void) => Promise<void>} leave the screen's own way out (Cancel, Escape): asks
  *   the guard first when there are unsaved changes, then runs `go` (e.g. back) unless the answer was to stay
  */
@@ -61,6 +65,8 @@ const RETRY_MS = 1000;
 /**
  * @typedef {object} Screen
  * @property {(route: Route) => Promise<unknown>} [load]
+ * @property {string} [missing] the address hash shown in place of this screen's when load
+ *   returns null; the Songs screen's when not given. Its screen must always have data.
  * @property {(root: HTMLElement, data: unknown, navigation: Navigation) => () => void} show returns hide()
  */
 
@@ -96,6 +102,10 @@ export function startRouter(root, screens) {
     showAddress(); // replaceState fires no hashchange
   };
   const home = () => replace('');
+  const open = (hash) => {
+    guard = null;
+    location.hash = hash; // the hashchange then shows the new entry's screen
+  };
   const setGuard = (screenGuard) => {
     guard = screenGuard;
   };
@@ -137,11 +147,11 @@ export function startRouter(root, screens) {
     const screen = screens[route.screen];
     const data = screen.load ? await screen.load(route) : undefined;
     if (request !== latest) return;
-    if (data === null) return home(); // the Songs screen always has data, so this ends
+    if (data === null) return replace(screen.missing ?? ''); // that screen always has data, so this ends
     hide();
     guard = null;
     root.dataset.screen = route.screen; // e.g. the stage screen drops the column's top padding
-    hide = screen.show(root, data, { from: state.from, back, home, replace, guard: setGuard, leave });
+    hide = screen.show(root, data, { from: state.from, back, home, replace, open, guard: setGuard, leave });
     shown = route.screen;
   }
 

@@ -1,0 +1,16 @@
+/* The Setlist screen (product spec setlists.md, "Setlist" and "Setlist screen" in
+   "UX and visual design"): the heading with the song count. The back button, the song
+   rows with their positions and the empty state are shared components (components.css). */
+
+/* The heading 16 px below the back button; a long name wraps, it is never shortened. */
+.setlist-header {
+  margin: var(--space-4) 0;
+}
+
+.setlist-header__count {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}

@@ -216,7 +216,7 @@ Phone, 320 px wide (288 px column):
 - **No tab bar.** The back button sits at the top left in the flow of the page (it scrolls with it), like the heading.
 - **Song row:** the song row of the Songs screen with the position in front: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text. The whole row opens the Song view.
 - **Empty setlist:** the empty state with "No songs yet. Tap Add songs to choose some."
-- **Failure message:** the failure message component at the top, above the back button.
+- **No failure message:** the screen makes no changes, so nothing on it can fail (changes fail on *Edit setlist* and in the song picker, which show the message).
 
 ### Edit setlist screen
 

@@ -43,6 +43,12 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  // The Setlists screen and a setlist, then one of its songs (the key chips and positions).
+  await page.getByRole('link', { name: 'Setlists' }).click();
+  await page.locator('.setlist-row').first().click();
+  await expect(page.locator('.song-row__position').first()).toBeVisible();
+  await page.locator('.song-row').first().click();
+  await expect(page.locator('.song-sheet')).toBeVisible();
   // A ChordPro song sets its sizes in a style attribute.
   await page.goto('./#/song/sample-a-od-presova');
   await expect(page.locator('.chordpro-sheet')).toBeVisible();

@@ -17,11 +17,34 @@
   list-style: none;
 }
 
-/* A row looks like a song row without the key chip: the name, then the song count. */
+/* A row looks like a song row without the key chip: the name, then the song count.
+   The whole row is a link to the setlist, with the states of a song row. */
 .setlist-row {
+  display: block;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-card);
   background: var(--color-surface);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  /* The pressed color below replaces the browser's tap flash on phones. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Hover only with a mouse: on a touch screen it would stick after a tap. */
+@media (hover: hover) {
+  .setlist-row:hover {
+    background: var(--color-line);
+  }
+}
+
+.setlist-row:active {
+  background: var(--color-line);
+}
+
+.setlist-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .setlist-row__name,

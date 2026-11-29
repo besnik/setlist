@@ -8,8 +8,9 @@
 //   form is not left in the history; else its Song view takes the form's place. Saved
 //   only when a field changed after cleaning, so the edited time stays otherwise.
 // Cancel goes back without saving. Delete song (edit form) asks first; Delete then
-// removes the song and shows the Songs screen in the form's place: the song's other
-// history entries (its Song view) show the Songs screen too, as the song is unknown.
+// removes the song and shows the Songs screen: from the song's Song view by going back
+// to its entry, which becomes the Songs screen as the song is unknown (so Back then
+// leads to where the Song view was opened from, e.g. a setlist); else in the form's place.
 // A failed save or delete keeps everything typed on screen and shows the failure
 // message. The "?" buttons open their help dialogs.
 // Unsaved changes: the form has them while a field differs from what it showed when
@@ -105,8 +106,11 @@ export function createSongFormScreen() {
         }
       }
 
-      // Asks first; Delete removes the song. The Songs screen takes the form's place,
-      // and Back then reaches the song's Song view, which shows the Songs screen too.
+      // Asks first; Delete removes the song and shows the Songs screen. Opened from the
+      // song's Song view, the form goes back to its entry, which then loads nothing and
+      // becomes the Songs screen (router.js), so Back leads to where the Song view was
+      // opened from (e.g. a setlist). Otherwise the Songs screen takes the form's place,
+      // and Back reaches the song's other entries, which show the Songs screen too.
       async function remove(_event, button) {
         if (saving) return;
         const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DELETE_DIALOG_ID)), button);
@@ -114,7 +118,7 @@ export function createSongFormScreen() {
         saving = true;
         try {
           await deleteSong(song.id);
-          if (shown) navigation.home();
+          if (shown) (navigation.from === 'song' ? navigation.back() : navigation.home());
         } catch (error) {
           if (!STORAGE_FAILURES.has(error?.name)) throw error;
           if (shown) showFailure('delete');

@@ -7,10 +7,9 @@
 // Song view (router.js). A pure view: state in, HTML out.
 
 import { html } from '../html.js';
-import { NEW_SONG_HASH, songHash } from '../routes.js';
-import { artistName } from '../components/artist-name.js';
-import { keyChip } from '../components/key-chip.js';
+import { NEW_SONG_HASH } from '../routes.js';
 import { searchField } from '../components/search-field.js';
+import { songRow } from '../components/song-row.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
 
@@ -57,20 +56,5 @@ export function versionLine(version) {
 export function songList(songs, shown) {
   if (songs.length === 0) return html`<p class="empty-state">No songs yet. Tap + to add one.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
-  return html`<ul class="song-list">${shown.map(songRow)}</ul>`;
-}
-
-/** @param {import('../../domain/songs.js').Song} song */
-function songRow(song) {
-  return html`
-    <li>
-      <a class="song-row" href="${songHash(song.id)}">
-        <div class="song-row__text">
-          <div class="song-row__title">${song.title}</div>
-          <div class="song-row__artist">${artistName(song.artist)}</div>
-        </div>
-        ${keyChip(song.key)}
-      </a>
-    </li>
-  `;
+  return html`<ul class="song-list">${shown.map((song) => songRow(song))}</ul>`;
 }
