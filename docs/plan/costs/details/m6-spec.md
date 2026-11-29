@@ -1,6 +1,6 @@
 # M6 spec — Setlists
 
-- **Description:** The setlists spec (navigation, Setlists screen, create, setlist with edit mode, song picker, add to setlist from a song, deleting a song, sample setlist, storage), its design and the M6 components in the guidelines, the search kept as its own module (CEO), tasks T-050–T-055.
+- **Description:** The setlists spec (navigation, Setlists screen, create, setlist, Edit setlist screen, song picker, add to setlist from a song, deleting a song, sample setlist, storage), its design and the M6 components in the guidelines, the search kept as its own module (CEO), tasks T-050–T-056.
 - **PR:** [#80](https://github.com/besnik/setlist/pull/80)
 - **Date:** 2026-11-29
 

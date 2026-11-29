@@ -44,12 +44,12 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 
 ### Setlist
 
-The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order, and the way to change them.
+The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order, ready to be opened one by one. Changes are made on its own screen, *Edit setlist* (CEO, 2026-11-29: a separate screen, like the edit form of a song).
 
 **Open and close**
 
 - Rule: given an address of a setlist that does not exist (e.g. deleted), then the Setlists screen shows and the address becomes `#/setlists`.
-- Rule: the screen has a back button (←, name "Back to setlists") at the top. The back button, the browser's Back, the Android back gesture and Escape (when not editing, see *Edit*) show the Setlists screen. Given the setlist was opened directly by its address (no Setlists screen before it), the back button and Escape show the Setlists screen too (the app does not leave to the previous website).
+- Rule: the screen has a back button (←, name "Back to setlists") at the top. The back button, the browser's Back, the Android back gesture and Escape show the Setlists screen. Given the setlist was opened directly by its address (no Setlists screen before it), the back button and Escape show the Setlists screen too (the app does not leave to the previous website).
 
 **Content**
 
@@ -57,22 +57,35 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key chip when the song has a key, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some."
-- Rule: tapping a song row (when not editing) opens the Song view of that song. Closing the Song view (×, Back, Escape) returns to the setlist with the same scroll position (see the changed rule in [Song view](songs.md#song-view-m3)).
+- Rule: tapping a song row opens the Song view of that song. Closing the Song view (×, Back, Escape) returns to the setlist with the same scroll position (see the changed rule in [Song view](songs.md#song-view-m3)).
 - Rule: given Setlist → Song view → Edit → Save, then the Song view shows the changes and ×, Back or Escape return to the setlist (the form is not left in the history, as in [Edit](songs.md#manage-songs-m5)).
 - Rule: given Setlist → Song view → Edit → Delete song, then the Songs screen shows, as after every delete. Back from there leads to the setlist, which no longer has the song.
-- Rule: below the heading are two buttons: Add songs (opens the song picker, see *Choose songs*) and Edit (see *Edit*).
+- Rule: below the heading are two buttons: Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only open a song.
 
-**Edit**
+### Edit setlist
 
-- Rule: tapping Edit turns the setlist into edit mode: the button becomes Done, and every row shows the buttons Move up (↑), Move down (↓) and Remove (×) instead of the key chip. Tapping a row does not open the song while editing.
+A screen of its own, address `#/setlist/<setlist id>/edit`, opened by Edit: the order of the songs, removing songs, the name, and deleting the setlist.
+
+**Open and close**
+
+- Rule: the heading reads "Edit setlist"; below it the setlist's name and the number of its songs, e.g. "Friday gig · 3 songs" (one line, the name is shortened with an ellipsis, the count stays).
+- Rule: the screen has a Done button at the top. Done, the browser's Back, the Android back gesture and Escape (with no question open — an open question takes Escape first and closes) show the setlist again with the changes; the edit screen does not stay in the history. Given the edit screen was opened directly by its address, Done and Escape show the setlist too.
+- Rule: every change is saved at once; there is nothing to save or discard when leaving, so leaving never asks a question.
+- Rule: given an address of a setlist that does not exist, then the Setlists screen shows, as for the setlist itself.
+
+**Order and remove**
+
+- Rule: the songs are listed in the setlist's order, each row with its position, the title and the artist (no key chip), and the buttons Move up (↑), Move down (↓) and Remove (×). Tapping the row itself does nothing (songs are opened from the setlist, not from here).
 - Rule: Move up swaps the song with the one above it, Move down with the one below; the positions update at once. The first song's Move up and the last song's Move down are disabled (shown faded, a tap does nothing).
 - Rule: Remove takes the song out of the setlist at once, without a question; the song stays in the library. The positions of the songs below it update.
-- Rule: every move and remove is saved at once; there is nothing to save or discard when leaving.
-- Rule: edit mode keeps the scroll position. After Move up or Move down the same button of the moved song keeps the keyboard focus (when it became disabled at the top or bottom, the focus goes to the other move button of that song); after Remove the focus goes to the next row's Remove, or to Done when there is none.
-- Rule: tapping Done, pressing Escape (with no question open — an open question takes Escape first and closes), or leaving the screen ends edit mode. The setlist opens again in its normal mode (edit mode is not remembered).
-- Rule: in edit mode, below the list, are the buttons Rename and Delete setlist (danger outline).
-- Rule: Rename opens the question "Rename setlist" with the Name field filled with the name, and the buttons Cancel and Save. Save checks the name as in *Name*, saves it and the heading shows the new name. Given the cleaned name is the same as before, then nothing is saved and the time of the last change does not change.
-- Rule: Delete setlist asks: title "Delete “<setlist name>”?", text "The songs stay in your library.", buttons Cancel and Delete. Delete removes the setlist from the device (its songs stay) and shows the Setlists screen; an address of the deleted setlist then shows the Setlists screen too. Cancel (or Escape, or a tap outside) leaves the setlist as it was. There is no trash and no undo.
+- Rule: the screen keeps its scroll position after each change. After Move up or Move down the same button of the moved song keeps the keyboard focus (when it became disabled at the top or bottom, the focus goes to the other move button of that song); after Remove the focus goes to the next row's Remove, or to Done when there is none.
+- Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs in this setlist." Rename and Delete setlist still show.
+
+**Rename and delete**
+
+- Rule: below the list are the buttons Rename and Delete setlist (danger outline).
+- Rule: Rename opens the question "Rename setlist" with the Name field filled with the name, and the buttons Cancel and Save. Save checks the name as in *Name*, saves it and the line below the heading shows the new name. Given the cleaned name is the same as before, then nothing is saved and the time of the last change does not change.
+- Rule: Delete setlist asks: title "Delete “<setlist name>”?", text "The songs stay in your library.", buttons Cancel and Delete. Delete removes the setlist from the device (its songs stay) and shows the Setlists screen; an address of the deleted setlist (e.g. reached by Back) then shows the Setlists screen too. Cancel (or Escape, or a tap outside) leaves the setlist as it was. There is no trash and no undo.
 
 ### Choose songs (song picker)
 
@@ -119,7 +132,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 **Save fails**
 
 - Rule: given a change of a setlist fails (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then the screen shows the setlist as it is stored, and a message at the top of the screen: "Could not save the change. The device's storage is full or not available." The message stays until the next change or until the screen is left. In a name question, the question stays open with the typed name and shows the message inside it.
-- Rule: given the setlist was deleted in another tab while its screen is open, when the user makes a change (move, remove, rename, Done in the picker), then nothing is saved (the setlist does not come back) and the Setlists screen shows.
+- Rule: given the setlist was deleted in another tab while its screen is open, when the user makes a change (move, remove, rename on Edit setlist, Done in the picker), then nothing is saved (the setlist does not come back) and the Setlists screen shows.
 - Rule: given the song picker's Done fails, then the picker stays open with its checkboxes as they were, and shows the message at the top.
 
 **The app was updated in another tab**
@@ -179,35 +192,58 @@ Phone, 320 px wide (288 px column):
 ### Setlist screen
 
 ```
-normal                                   edit mode
-┌────────────────────────────────┐       ┌────────────────────────────────┐
-│ ┌──┐                           │       │ ┌──┐                           │  back button: round 44 px, surface
-│ │← │                           │       │ │← │                           │
-│ └──┘                           │       │ └──┘                           │  16 px
-│ Friday gig                     │       │ Friday gig                     │  title 28 px display, wraps
-│ 3 songs                        │       │ 3 songs                        │  count small muted
-│ ┌────────────┐ ┌──────┐        │       │ ┌────────────┐ ┌──────┐        │  16 px; pills: Add songs (accent),
-│ │+ Add songs │ │ Edit │        │       │ │+ Add songs │ │ Done │        │  Edit / Done (plain)
-│ └────────────┘ └──────┘        │       │ └────────────┘ └──────┘        │  16 px
-│ ┌────────────────────────────┐ │       │ ┌────────────────────────┬───┐ │
-│ │ 1  Amazing Grace      ┌─┐  │ │       │ │ 1  Amazing Grace   ┌──┐│   │ │  edit row: ↑ above ↓ (44 × 44 each,
-│ │    Traditional        │G│  │ │       │ │    Traditional     │↑ ││ × │ │  ↑ faded on the first row),
-│ │                       └─┘  │ │       │ │                    ├──┤│   │ │  × 44 × 44 at the right;
-│ └────────────────────────────┘ │       │ │                    │↓ ││   │ │  row about 96 px high
-│ ┌────────────────────────────┐ │       │ │                    └──┘│   │ │
-│ │ 2  Greensleeves      ┌──┐  │ │       │ └────────────────────────┴───┘ │
-│ │    Traditional       │Em│  │ │       │ …                              │
-│ └──────────────────────└──┘──┘ │       │ ┌────────┐ ┌─────────────────┐ │  below the list, 24 px:
-│ …                              │       │ │ Rename │ │ Delete setlist  │ │  Rename (plain pill),
-│                                │       │ └────────┘ └─────────────────┘ │  Delete setlist (danger outline)
-└────────────────────────────────┘       └────────────────────────────────┘
+┌────────────────────────────────┐
+│ ┌──┐                           │  back button: round 44 px, surface
+│ │← │                           │
+│ └──┘                           │  16 px
+│ Friday gig                     │  title 28 px display, wraps
+│ 3 songs                        │  count small muted
+│ ┌────────────┐ ┌──────┐        │  16 px; pills: Add songs (accent), Edit (plain)
+│ │+ Add songs │ │ Edit │        │
+│ └────────────┘ └──────┘        │  16 px
+│ ┌────────────────────────────┐ │
+│ │ 1  Amazing Grace      ┌─┐  │ │  song row with the position in front;
+│ │    Traditional        │G│  │ │  the whole row opens the Song view
+│ └───────────────────────└─┘──┘ │
+│ ┌────────────────────────────┐ │
+│ │ 2  Greensleeves      ┌──┐  │ │
+│ │    Traditional       │Em│  │ │
+│ └──────────────────────└──┘──┘ │
+│ …                              │
+└────────────────────────────────┘
 ```
 
 - **No tab bar.** The back button sits at the top left in the flow of the page (it scrolls with it), like the heading.
-- **Song row (normal):** the song row of the Songs screen with the position in front: a 24 px wide column, right-aligned, `row` step in `--color-muted` (`10.` is not used, just `10`), `--space-3` before the text. The whole row opens the Song view.
-- **Song row (edit):** the same row; the key chip is replaced by the row buttons. Move up and Move down are stacked (44 × 44 each, a `--space-1` gap; the row grows to about 96 px), Remove (×) is to their right. Row buttons: round, transparent, the icon (inline SVG, 20 px, 2 px stroke) in `--color-ink`, Remove in `--color-muted`; pressed `--color-line` background; disabled faded. Names as tooltips: "Move up", "Move down", "Remove from setlist". The title may wrap to two lines in edit mode (then ellipsis); the artist stays one line.
+- **Song row:** the song row of the Songs screen with the position in front: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text. The whole row opens the Song view.
 - **Empty setlist:** the empty state with "No songs yet. Tap Add songs to choose some."
 - **Failure message:** the failure message component at the top, above the back button.
+
+### Edit setlist screen
+
+```
+┌────────────────────────────────┐
+│ Edit setlist          ┌──────┐ │  page header row: title 28 px display left,
+│ Friday gig · 3 songs  │ Done │ │  Done (accent pill) right, centered on the header
+│                       └──────┘ │  16 px
+│ ┌────────────────────────┬───┐ │
+│ │ 1  Amazing Grace   ┌──┐│   │ │  edit row: ↑ above ↓ (44 × 44 each,
+│ │    Traditional     │↑ ││ × │ │  ↑ faded on the first row),
+│ │                    ├──┤│   │ │  × 44 × 44 at the right;
+│ │                    │↓ ││   │ │  row about 96 px high
+│ │                    └──┘│   │ │
+│ └────────────────────────┴───┘ │
+│ …                              │
+│                                │  24 px
+│ ┌────────┐ ┌─────────────────┐ │  Rename (plain pill),
+│ │ Rename │ │ Delete setlist  │ │  Delete setlist (danger outline)
+│ └────────┘ └─────────────────┘ │
+└────────────────────────────────┘
+```
+
+- **No tab bar, no back button:** Done is the way back, at the top, so it is always one tap away after scrolling up; Back and Escape work too.
+- **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons. Move up and Move down are stacked (44 × 44 each, a `--space-1` gap; the row grows to about 96 px), Remove (×) is to their right. Row buttons: see the [guidelines](../design/guidelines.md#row-buttons); names as tooltips "Move up", "Move down", "Remove from setlist". The title may wrap to two lines (then ellipsis); the artist stays one line. The row itself is not a link (no hover or pressed state).
+- **Empty setlist:** the empty state with "No songs in this setlist."
+- **Failure message:** at the top, above the header.
 
 ### Name question (create, rename)
 
@@ -270,9 +306,10 @@ normal                                   edit mode
 
 ### Self-check
 
-- **320 px phone, edit row:** column 288 px; row padding 2 × 16 → 256 px inside; position 24 + 12 → 36; buttons 44 (stacked ↑ ↓) + 4 + 44 (×) + 12 gap → 104; text 256 − 36 − 104 = **116 px** — about 12 characters of the title per line, two lines in edit mode, with an ellipsis after. Accepted: edit mode is for moving, the title only needs to be recognizable.
+- **320 px phone, edit screen header:** 288 − Done (≈ 76) − 12 gap = 200 px for "Edit setlist" (28 px display, ≈ 170 px) and the name line (ellipsis).
+- **320 px phone, edit row:** column 288 px; row padding 2 × 16 → 256 px inside; position 24 + 12 → 36; buttons 44 (stacked ↑ ↓) + 4 + 44 (×) + 12 gap → 104; text 256 − 36 − 104 = **116 px** — about 12 characters of the title per line, two lines, with an ellipsis after. Accepted: the edit screen is for moving, the title only needs to be recognizable.
 - **320 px phone, normal row:** 256 − 36 − chip (up to ~52 for a 4-character key) − 12 → **≥ 156 px** for the text, more than the Songs screen row minus 52 px — fine.
-- **320 px, action row:** Add songs (≈ 130 px) + 8 + Edit / Done (≈ 80 px) = 218 px < 288 px. Rename (≈ 100) + 8 + Delete setlist (≈ 150) = 258 px < 288 px.
+- **320 px, action row:** Add songs (≈ 130 px) + 8 + Edit (≈ 80 px) = 218 px < 288 px. Rename (≈ 100) + 8 + Delete setlist (≈ 150) = 258 px < 288 px.
 - **Picker bottom bar:** two pills of (288 − 8) / 2 = 140 px each.
 - **Tab bar:** two tabs of 160 px on a 320 px phone, 56 px high — above the 44 px minimum. In landscape on a phone (≈ 360 px high) the bar takes 56 px + safe area; about two rows show below the header and the page scrolls under the bar — accepted for a browse screen.
 - **Touch targets:** every button and row ≥ 44 px; checkbox rows ≥ 66 px; the row buttons 44 × 44.
@@ -289,7 +326,7 @@ Working notes for M6; removed when the milestone closes.
 
 - A second store `setlists` (database version 2, `if (oldVersion < 2)` in the upgrade). The sample setlist is written only in `oldVersion < 1` (a new install), together with the sample songs.
 - The refused-storage fallback `readOrSamples` of `data/song-repository.js` moves into `data/database.js`, so the setlist repository does not copy it.
-- The setlist screens save at once (dialogs, Done, row buttons), so they need no leave guard.
+- The setlist screens save at once (dialogs, the picker's Done, row buttons), so they need no leave guard.
 - Bottom navigation: a pure component in `ui/components/` that the two list views include, not part of `ui/router.js`.
 - The tech-debt entry *Song view closing* is resolved here: "opened from any screen of the app (`navigation.from` not null) → back; otherwise → Songs screen".
 
@@ -303,7 +340,7 @@ Working notes for M6; removed when the milestone closes.
 | `data/sample-setlists.js` | The sample setlist (fixed id `sample-setlist`, the sample song ids). |
 | `data/setlist-repository.js` | `listSetlists()` → `{ setlists, skipped }`, `getSetlist(id)`, `addSetlist(name)`, `renameSetlist(id, name)`, `setSetlistSongs(id, songIds)`, `deleteSetlist(id)`, `setSongSetlists(songId, setlistIds)` (Add to setlist: only the changed setlists are written, in one transaction). Validates every record read and written. |
 | `data/song-repository.js` | `deleteSong` uses the two-store write. |
-| `ui/routes.js` | `setlists`, `setlist` (`#/setlist/<id>`) and `choose-songs` (`#/setlist/<id>/add`) routes and their hash builders. |
+| `ui/routes.js` | `setlists`, `setlist` (`#/setlist/<id>`), `edit-setlist` (`#/setlist/<id>/edit`) and `choose-songs` (`#/setlist/<id>/add`) routes and their hash builders. |
 | `ui/components/tab-bar.js` | The tab bar (active tab as a parameter); tabs are links whose action replaces the address. |
 | `ui/components/search-field.js` | The search field markup, used by the Songs screen and the picker. |
 | `ui/components/back-button.js`, `row-buttons` in `components/` | The round back button; the Move up / Move down / Remove buttons. |
@@ -311,7 +348,8 @@ Working notes for M6; removed when the milestone closes.
 | `ui/components/name-dialog.js` | The name question (create, rename): dialog with the Name field and its error. |
 | `ui/dialogs.js` | Extended so a dialog with a form can stay open on an invalid submit (the screen checks the name and shows the error; the dialog closes only when the screen says so). |
 | `ui/screens/setlists-screen.js` + `views/setlists-view.js` + `styles/setlists-screen.css` | Setlists screen and create. |
-| `ui/screens/setlist-screen.js` + `views/setlist-view.js` + `styles/setlist-screen.css` | One setlist: normal and edit mode, rename, delete, open a song. |
+| `ui/screens/setlist-screen.js` + `views/setlist-view.js` + `styles/setlist-screen.css` | One setlist: its songs, open a song. |
+| `ui/screens/setlist-edit-screen.js` + `views/setlist-edit-view.js` + `styles/setlist-edit-screen.css` | Edit setlist: move, remove, rename, delete. |
 | `ui/screens/song-picker-screen.js` + `views/song-picker-view.js` + `styles/song-picker-screen.css` | Choose songs. |
 | `ui/screens/song-screen.js`, `views/song-view.js` | The closing rule; the Add to setlist button and its question. |
 
@@ -330,4 +368,4 @@ Working notes for M6; removed when the milestone closes.
 
 ## Open questions
 
-1. **Edit mode for the setlist.** The move and remove buttons do not fit next to the title, artist and key on a 320 px phone, and on stage a mis-tap must not reorder the setlist. Recommendation: an Edit / Done mode as designed above (rows open songs normally; move, remove, rename and delete only in edit mode).
+None.
