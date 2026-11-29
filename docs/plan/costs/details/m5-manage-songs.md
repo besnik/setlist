@@ -1,6 +1,6 @@
 # M5 — Manage songs
 
-- **Description:** Implementation of the manage songs tasks T-039–T-047 (rows for tasks whose PRs used leads).
+- **Description:** Implementation of the manage songs tasks T-039–T-049 and the M5 close (rows for tasks whose PRs used leads).
 - **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), [#71](https://github.com/besnik/setlist/pull/71) (T-046), [#73](https://github.com/besnik/setlist/pull/73) (T-047), [#74](https://github.com/besnik/setlist/pull/74) (T-048), M5 close
 - **Date:** 2026-11-28
 
@@ -25,7 +25,8 @@
 | T-048 fix and test | GM | n/a | n/a | n/a | n/a | not measured |
 | T-048 light QA | qa-lead | standard | 23,200 | 0:25 | 3 | 0 blocking, 3 other (accepted; WebKit checked in CI) |
 | M5 close: architecture check | engineering-lead | strong | 71,446 | 1:55 | 13 | 0 new cleanup tasks; 3 docs fixes, 1 tech-debt entry, 5 notes for the M6 spec, leave-guard estimate |
-| **Total** | | | **350,327** | **7:57** | **50** | |
+| M5 close: light QA of the compaction | qa-lead | standard | 54,922 | 0:34 | 8 | 0 blocking, 2 other (accepted) |
+| **Total** | | | **405,249** | **8:31** | **58** | |
 
 ## What drove cost
 
