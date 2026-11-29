@@ -23,3 +23,4 @@
 | T-056 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-056 light QA (stored data) | qa-lead | standard | 30,612 | 0:24 | 5 | 0 blocking, 3 other (1 test added: a setlist deleted while the question is open; 1 accepted: a setlist filled in another tab is skipped without a hint, as the spec says; 1 no change: duplicate ids are rejected by validateSetlist) |
 | M6 close: architecture check | engineering-lead | strong | 54,448 | 1:11 | 10 | structure holds; 2 docs fixes made, 1 cleanup task proposed (T-057), notes for the M7 spec |
+| M6 close: light QA of the compaction | qa-lead | standard | 35,500 | 0:27 | 8 | READY, 0 blocking, 2 other (1 link checked: fine; 1 accepted: the Edit setlist header budget is covered by the 320 px e2e test) |
