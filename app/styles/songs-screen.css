@@ -1,6 +1,7 @@
 /* The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-   (M5)"): the version line. The page header, the Add button, the search field, the
-   song rows, the empty state and the tab bar are shared components (components.css). */
+   (M5)"; play-mode.md, Start): the version line, the Play button and the header's
+   buttons. The page header, the Add button, the search field, the song rows, the
+   empty state and the tab bar are shared components (components.css). */
 
 /* Version line: the app version in small muted text below the song list (install-offline.md). */
 .version-line {
@@ -10,4 +11,40 @@
   font-weight: var(--text-small-weight);
   line-height: var(--text-small-leading);
   text-align: center;
+}
+
+/* The Play and Add buttons at the end of the page header, --space-2 apart. */
+.page-header__buttons {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* The Play button's own element (rendered again as the user types) adds no box. */
+.page-header__buttons > span {
+  display: contents;
+}
+
+/* Play button (play-mode.md, UX "Songs screen"): round, 44 × 44 px, on the surface, a
+   drawn triangle in ink; the Add button stays the only accent one. */
+.songs-play-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.songs-play-button:active {
+  background: var(--color-line);
+}
+
+.songs-play-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
