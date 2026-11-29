@@ -14,3 +14,5 @@
 | T-059 QA with structure questions | qa-lead | standard | 46,510 | 0:37 | 5 | 0 blocking, 6 other (doc fixes applied: ARCHITECTURE.md styles list and a comma, the spec's Next color, a comment on a tap at a faded button; accepted: Safari's replaceState limit is caught and logged, the safe area without viewport-fit as the tab bar) |
 | T-061 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-061 QA with structure questions | qa-lead | standard | 28,707 | 0:30 | 2 | 0 blocking, 4 other (fixed: a pen during a pinch no longer clears the fingers, a long comment line wrapped, Safari's edge Back gesture noted in tech-debt.md; accepted: a swipe lifted over a button is still a swipe) |
+| T-062 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-062 QA with structure questions | qa-lead | standard | 38,117 | 1:45 | 7 | 1 blocking, 4 other (fixed: a blank search text kept in the field after closing, with a new e2e test; a typedef comment; accepted: Forward to an older play entry sets its search text, the search text is set in the queue's load also for a dropped request; already covered: a blank text adds no `?q=`) |

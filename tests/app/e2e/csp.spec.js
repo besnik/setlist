@@ -43,6 +43,11 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  // Play mode of the filtered song list: the Play button and close.
+  await page.getByRole('link', { name: 'Play songs' }).click();
+  await expect(page.locator('.play-bar__count')).toHaveText('1 / 1');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   // The Setlists screen and a setlist (the key chips and positions).
   await page.getByRole('link', { name: 'Setlists' }).click();
   await page.locator('.setlist-row').first().click();
