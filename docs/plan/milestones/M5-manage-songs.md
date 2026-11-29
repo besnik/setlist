@@ -54,4 +54,4 @@ T-029 (approved, not done) moved to [M6](M6-setlists.md#cleanup-carried-over) (C
 
 ## End-of-milestone architecture check
 
-REVIEW_PLACEHOLDER
+Engineering lead, 2026-11-29: the structure holds and `ARCHITECTURE.md` matches the code (three small docs fixes made in the close PR). No new cleanup tasks; notes for the M6 spec are in [M6](M6-setlists.md#notes-from-the-m5-architecture-check). CEO question on a simpler leave guard: estimate recorded in [tech-debt.md](../tech-debt.md) (leave guard); the lead recommends keeping today's guard and designing the M6 screens so they need none.
