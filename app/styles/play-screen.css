@@ -10,6 +10,9 @@
      song can scroll above the play bar. */
   padding-top: 0;
   padding-bottom: calc(var(--play-bar-height) + env(safe-area-inset-bottom) + var(--space-5));
+  /* A sideways finger move is a swipe (ui/swipe.js), not the browser's: it would end the
+     swipe with pointercancel. Scrolling up and down and pinch zoom stay the browser's. */
+  touch-action: pan-y pinch-zoom;
 }
 
 /* Play bar: fixed at the bottom of the window, opaque (the song scrolls under it unseen);
