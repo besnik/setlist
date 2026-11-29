@@ -1,7 +1,7 @@
 # M5 — Manage songs
 
 - **Description:** Implementation of the manage songs tasks T-039–T-047 (rows for tasks whose PRs used leads).
-- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), [#71](https://github.com/besnik/setlist/pull/71) (T-046)
+- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), [#71](https://github.com/besnik/setlist/pull/71) (T-046), [#74](https://github.com/besnik/setlist/pull/74) (T-048)
 - **Date:** 2026-11-28
 
 ## Lead runs
@@ -20,7 +20,9 @@
 | T-045 QA with structure questions | qa-lead | standard | 40,572 | 1:20 | 5 | 0 blocking, 3 other (1 fixed with a test, 1 fixed after CI: late or dropped history moves, 1 left to CI: WebKit) |
 | T-046 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-046 light QA | qa-lead | standard | 30,936 | 0:26 | 3 | 0 blocking, 4 other (2 fixed: alert role, tech-debt note; 2 accepted) |
-| **Total** | | | **229,770** | **5:09** | **28** | |
+| T-048 fix and test | GM | n/a | n/a | n/a | n/a | not measured |
+| T-048 light QA | qa-lead | standard | 23,200 | 0:25 | 3 | 0 blocking, 3 other (accepted; WebKit checked in CI) |
+| **Total** | | | **252,970** | **5:34** | **31** | |
 
 ## What drove cost
 
@@ -30,3 +32,4 @@
 - T-040: a small change in a risky area (security), so one light QA run; the GM implemented it.
 - T-045: a larger task (a new cross-cutting mechanism in the router), so one QA run with the structure questions; the GM implemented it.
 - T-046: a small change in a risky area (offline and updates, stored data), so one light QA run; the GM implemented it.
+- T-048: a small fix of the shared dialogs (a flaky CI test), so one light QA run; the GM found the cause and fixed it.
