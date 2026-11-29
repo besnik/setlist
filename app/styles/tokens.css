@@ -53,6 +53,7 @@
   --radius-pill: 999px;
   --touch-min: 44px;
   --touch-stage: 56px;
+  --tab-bar-height: 56px; /* the tab bar of the list screens, without the safe area */
   --content-max: 720px;
   --gutter: var(--space-4);
 }

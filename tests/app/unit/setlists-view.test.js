@@ -1,0 +1,66 @@
+// Setlists screen and tab bar (product spec setlists.md, Navigation, Setlists screen,
+// Create and Security): the pure markup — the count lines, the rows in the given
+// order, the empty state, the name question, the tab bar with the active tab, and
+// every setlist name shown as text.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { escapeHtml } from '../../../app/src/ui/html.js';
+import { setlistsView } from '../../../app/src/ui/views/setlists-view.js';
+import { songsView } from '../../../app/src/ui/views/songs-view.js';
+import { tabBar } from '../../../app/src/ui/components/tab-bar.js';
+import { ATTACK_FIELDS } from '../attack-strings.js';
+
+const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
+const row = (name, songCount) => ({ setlist: { id: name, name, songIds: [], ...times }, songCount });
+
+// Rules: the heading shows the number of setlists; each row its name and song count.
+test('the heading counts the setlists and each row counts its songs', () => {
+  const markup = String(setlistsView({ rows: [row('Friday gig', 12), row('Rehearsal', 1), row('Empty', 0)] }));
+  assert.match(markup, /<h1>Setlists<\/h1>\s*<p class="page-header__count">3 setlists<\/p>/);
+  const rows = [...markup.matchAll(/setlist-row__name">([^<]*)<\/div>\s*<div class="setlist-row__count">([^<]*)</g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(rows, [['Friday gig', '12 songs'], ['Rehearsal', '1 song'], ['Empty', '0 songs']]);
+  assert.match(String(setlistsView({ rows: [row('One', 2)] })), /page-header__count">1 setlist</);
+});
+
+// Rule: given there are no setlists, the empty state shows instead of the list.
+test('no setlists show the empty state', () => {
+  const markup = String(setlistsView({ rows: [] }));
+  assert.match(markup, /page-header__count">0 setlists</);
+  assert.match(markup, /<p class="empty-state">No setlists yet. Tap \+ to add one.<\/p>/);
+  assert.doesNotMatch(markup, /class="setlist-list"/);
+});
+
+// Rule (Create): the Add button "New setlist" opens the name question, Cancel first, Create the submit button.
+test('the Add button names the name question, which has the Name field and Cancel and Create', () => {
+  const markup = String(setlistsView({ rows: [] }));
+  assert.match(markup, /<button class="add-button" type="button" data-action="new-setlist" aria-label="New setlist" title="New setlist"\s+aria-haspopup="dialog" aria-controls="new-setlist-dialog">/);
+  assert.match(markup, /<dialog class="dialog" id="new-setlist-dialog" aria-labelledby="new-setlist-dialog-title">/);
+  assert.match(markup, /<h2 class="dialog__title" id="new-setlist-dialog-title">New setlist<\/h2>/);
+  assert.match(markup, /<label class="field-label" for="new-setlist-dialog-name">Name<\/label>/);
+  // Never corrected or capitalized by the keyboard; no maxlength (typing is never cut off).
+  const field = /<input [^>]*id="new-setlist-dialog-name"[^>]*>/.exec(markup)[0];
+  for (const attribute of ['autocapitalize="off"', 'autocorrect="off"', 'spellcheck="false"', 'autofocus']) assert.ok(field.includes(attribute), attribute);
+  assert.doesNotMatch(field, /maxlength/);
+  assert.match(markup, /value="cancel" data-dialog-choice >Cancel<\/button><button class="pill-button pill-button--accent" type="button" value="create" data-dialog-choice data-dialog-submit >Create</);
+});
+
+// Rule (Security): the setlist name is user input and shows as plain text.
+test('setlist names are shown as text', () => {
+  for (const attack of Object.values(ATTACK_FIELDS)) {
+    const markup = String(setlistsView({ rows: [row(attack, 1)] }));
+    const list = /<ul class="setlist-list">([\s\S]*)<\/ul>/.exec(markup)[1];
+    assert.doesNotMatch(list, /<(?!\/?(li|div)\b)/, attack);
+    assert.ok(list.includes(`<div class="setlist-row__name">${escapeHtml(attack)}</div>`), attack);
+  }
+});
+
+// Rules (Navigation): both list screens have the tab bar; the shown screen's tab is active.
+test('the tab bar links both screens and marks the active tab', () => {
+  const tabs = (markup) => [...markup.matchAll(/<a class="tab-bar__tab" href="([^"]*)" data-action="switch-tab"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
+  assert.deepEqual(tabs(String(tabBar('songs'))), [['#/', true], ['#/setlists', false]]);
+  assert.deepEqual(tabs(String(tabBar('setlists'))), [['#/', false], ['#/setlists', true]]);
+  assert.match(String(tabBar('songs')), /<nav class="tab-bar" aria-label="Main">[\s\S]*>Songs<\/span>[\s\S]*>Setlists<\/span>/);
+  assert.deepEqual(tabs(String(songsView({ songs: [], shown: [], query: { text: '' }, version: null }))), [['#/', true], ['#/setlists', false]]);
+  assert.deepEqual(tabs(String(setlistsView({ rows: [] }))), [['#/', false], ['#/setlists', true]]);
+});

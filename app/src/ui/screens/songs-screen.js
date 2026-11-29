@@ -1,5 +1,6 @@
-// The Songs screen (product spec songs.md, "Song list" and "Search"): loads the
-// songs, shows the list and filters it as the user types. It keeps its state in
+// The Songs screen (product spec songs.md, "Song list" and "Search"; setlists.md,
+// Navigation): loads the songs, shows the list and filters it as the user types; the
+// tab bar switches to the Setlists screen (ui/tabs.js). It keeps its state in
 // memory while the app is open — the search text, the scroll position (restored
 // when the screen shows again) and the app version shown below the list. Damaged
 // stored songs the repository left out are logged as a count, without their content.
@@ -10,6 +11,7 @@ import { sortSongs } from '../../domain/songs.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
+import { tabActions } from '../tabs.js';
 import { songList, songsView, versionLine } from '../views/songs-view.js';
 
 /** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void }} */
@@ -26,19 +28,22 @@ export function createSongsScreen() {
       return sortSongs(songs);
     },
 
-    show(root, songs) {
+    show(root, songs, navigation) {
       render(root, songsView({ songs, shown: searchSongs(songs, query), query, version }));
       window.scrollTo(0, scroll);
       // Typing re-renders only the list, so the search field keeps its focus and cursor.
-      const stop = delegate(root, 'input', {
-        search: (event, input) => {
-          query = { ...query, text: input.value };
-          render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query)));
-        },
-      });
+      const stops = [
+        delegate(root, 'input', {
+          search: (event, input) => {
+            query = { ...query, text: input.value };
+            render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query)));
+          },
+        }),
+        delegate(root, 'click', tabActions(navigation)),
+      ];
       return () => {
         scroll = window.scrollY;
-        stop();
+        stops.forEach((stop) => stop());
       };
     },
 

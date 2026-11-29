@@ -9,6 +9,7 @@ import { appVersion, registerServiceWorker } from './data/app-version.js';
 import { onOutdated } from './data/database.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
+import { createSetlistsScreen } from './ui/screens/setlists-screen.js';
 import { createSongFormScreen } from './ui/screens/song-form-screen.js';
 import { createSongScreen } from './ui/screens/song-screen.js';
 import { createSongsScreen } from './ui/screens/songs-screen.js';
@@ -25,6 +26,7 @@ await startRouter(document.getElementById('app'), {
   song: createSongScreen(),
   'new-song': songFormScreen,
   'edit-song': songFormScreen,
+  setlists: createSetlistsScreen(),
 });
 
 // After the first screen, so neither delays it. A failure here never breaks the app:

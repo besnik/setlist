@@ -1,10 +1,11 @@
 // Router (product spec songs.md, "Song view (M3)", Routing; "Manage songs (M5)", Add,
 // Edit): `#/song/<id>` is the Song view, `#/song/<id>/edit` its edit form, `#/new` the
 // form of a new song, anything else the Songs screen; ids are encoded in the address.
+// setlists.md, Navigation: `#/setlists` is the Setlists screen.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW_SONG_HASH, editSongHash, routeOf, songHash } from '../../../app/src/ui/routes.js';
+import { NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, editSongHash, routeOf, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -44,4 +45,13 @@ test('#/song/<id>/edit is the edit form of that song', () => {
   for (const hash of ['#/song/x/edit/', '#/song/x/Edit', '#/song//edit', '#/song/x/edit/y', '#/song/%E0/edit']) {
     assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
   }
+});
+
+// Rule (setlists.md, Navigation): the Setlists screen has the address #/setlists; the
+// Songs tab links to #/, which shows the Songs screen like the start address.
+test('#/setlists is the Setlists screen', () => {
+  assert.equal(SETLISTS_HASH, '#/setlists');
+  assert.deepEqual(routeOf('#/setlists'), { screen: 'setlists' });
+  assert.deepEqual(routeOf(SONGS_HASH), { screen: 'songs' });
+  for (const hash of ['#/setlists/', '#/setlist', '#setlists', '#/Setlists']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
 });

@@ -1,27 +1,6 @@
 /* The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-   (M5)"): page header with the Add button, song rows, empty state, version line.
-   The Add button and the search field are shared components (components.css). */
-
-/* Page header: the screen heading with the count line below it; the Add button on
-   the right, centered on the header's height. */
-.page-header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.page-header__text {
-  flex: 1;
-  min-width: 0;
-}
-
-.page-header__count {
-  margin: var(--space-1) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small-size);
-  font-weight: var(--text-small-weight);
-  line-height: var(--text-small-leading);
-}
+   (M5)"): song rows and the version line. The page header, the Add button, the
+   search field, the empty state and the tab bar are shared components (components.css). */
 
 /* Song list: rows separated by a gap; each row is a link to the Song view. */
 .song-list {
@@ -90,16 +69,6 @@
   font-size: var(--text-small-size);
   font-weight: var(--text-small-weight);
   line-height: var(--text-small-leading);
-}
-
-/* Empty state: replaces the list while a search has no match. */
-.empty-state {
-  margin: 0;
-  padding: var(--space-6) var(--space-4);
-  border: 2px dashed var(--color-line);
-  border-radius: var(--radius-card);
-  color: var(--color-muted);
-  text-align: center;
 }
 
 /* Version line: the app version in small muted text below the song list (install-offline.md). */

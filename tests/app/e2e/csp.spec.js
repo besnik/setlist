@@ -105,7 +105,7 @@ test('an injected script does not run', async ({ page }) => {
     const box = document.createElement('div');
     box.innerHTML = '<img src="x" onerror="window.ran = \'handler\'">'
       + '<a id="attack-link" href="javascript:window.ran=\'link\'">x</a>';
-    document.body.append(box);
+    document.body.prepend(box); // at the top: the tab bar covers the bottom of the window
     const inline = document.createElement('script');
     inline.textContent = "window.ran = 'inline'";
     document.body.append(inline);
