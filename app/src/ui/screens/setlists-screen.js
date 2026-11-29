@@ -53,9 +53,17 @@ export function createSetlistsScreen() {
         render(/** @type {HTMLElement} */ (document.getElementById(ids.failure)), nameFailure(failed));
       };
 
+      // Shows a saved setlist at the top of the list.
+      const showCreated = (/** @type {Setlist} */ setlist) => {
+        list = [...list, setlist];
+        render(/** @type {HTMLElement} */ (root.querySelector('.page-header__count')), html`${setlistCountLabel(list.length)}`);
+        render(/** @type {HTMLElement} */ (root.querySelector('#setlist-list')), setlistList(rows()));
+        window.scrollTo(0, 0);
+      };
+
       // Saves the typed name; true closes the question. Each try clears the last message.
-      /** @type {Setlist | null} */
-      let created = null;
+      // The list shows the saved setlist at once, also when the question was closed while
+      // saving (e.g. by Android's back gesture).
       const save = async () => {
         const name = cleanSetlistName(field.value);
         const [error = null] = setlistNameErrors(name);
@@ -65,7 +73,8 @@ export function createSetlistsScreen() {
           return false;
         }
         try {
-          created = await addSetlist(name);
+          const created = await addSetlist(name);
+          if (shown) showCreated(created);
           return true;
         } catch (failure) {
           if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
@@ -74,19 +83,12 @@ export function createSetlistsScreen() {
         }
       };
 
-      // Opens the question empty; a saved setlist shows at the top of the list. (Saved
-      // also when the question was closed while saving, e.g. by Android's back gesture.)
-      const create = async (_event, button) => {
+      // Opens the question empty.
+      const create = (_event, button) => {
         field.value = '';
         showProblem(null, false);
-        created = null;
         const dialog = /** @type {HTMLDialogElement} */ (document.getElementById(NEW_SETLIST_DIALOG_ID));
-        await openDialog(dialog, button, { check: save });
-        if (!shown || created === null) return;
-        list = [...list, created];
-        render(/** @type {HTMLElement} */ (root.querySelector('.page-header__count')), html`${setlistCountLabel(list.length)}`);
-        render(/** @type {HTMLElement} */ (root.querySelector('#setlist-list')), setlistList(rows()));
-        window.scrollTo(0, 0);
+        return openDialog(dialog, button, { check: save });
       };
 
       const stop = delegate(root, 'click', { ...tabActions(navigation), 'new-setlist': create });
