@@ -1,6 +1,6 @@
 # M7 — Play mode
 
-- **Status:** in-progress — spec and tasks proposed in the spec PR
+- **Status:** in-progress — spec and tasks proposed in the spec PR [#89](https://github.com/besnik/setlist/pull/89)
 
 ## Goal
 
