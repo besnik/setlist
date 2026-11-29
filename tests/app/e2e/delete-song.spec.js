@@ -55,17 +55,19 @@ test('a deleted song is gone, also after a reload and by Back', async ({ page })
 
   // Back: the Song view's entry of the deleted song shows the Songs screen.
   await page.goBack();
+  await expect.poll(() => hash(page)).toBe('');
   await expect(page.getByText('6 songs')).toBeVisible();
-  expect(await hash(page)).toBe('');
 
   await page.reload();
   await expect(page.getByText('6 songs')).toBeVisible();
   await expect(page.getByRole('link', { name: /Amazing Grace/ })).toHaveCount(0);
 
+  // The Songs screen is already shown before each address, so wait for the address
+  // to change back: the app reads the song from the database first.
   for (const address of [`#/song/${GRACE}`, `#/song/${GRACE}/edit`]) {
     await page.goto(`./${address}`);
     await expect(songsHeading(page)).toBeVisible();
-    expect(await hash(page)).toBe('');
+    await expect.poll(() => hash(page)).toBe('');
   }
 });
 

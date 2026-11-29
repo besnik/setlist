@@ -48,6 +48,7 @@ Spec: [songs.md — Manage songs](../../product-specs/songs.md#manage-songs-m5),
 | T-046 | **The app was updated in another tab:** `ui/update-notice.js` (notice bar with Reload), wired in `main.js` to `onOutdated`; e2e: a second page opens the database with a higher version → the first shows the notice, an open form keeps its text, Save fails with the message | standard — small module on the T-039 event; offline and updates area, so light QA | [The app was updated in another tab](../../product-specs/songs.md#manage-songs-m5) | done | [#71](https://github.com/besnik/setlist/pull/71) |
 | T-047 | **Attack strings sweep** (the only cross-screen sweep; per-task attack checks stay short): one e2e spec that saves known attack strings into every field (title, artist, key, source, text in `plain` and `chordpro`) and checks the list, the Song view, the edit form, the delete question and the id line: shown as text, no element created, no browser dialog, no CSP violation; a unit test of `validateSong` with the same strings read from storage | standard — tests only, over finished screens | [Security](../../product-specs/songs.md#manage-songs-m5) | in-progress | [#73](https://github.com/besnik/setlist/pull/73) |
 | T-048 | **Dialogs settle at once** (CEO in chat, 2026-11-29; a flaky `unsaved-changes` e2e test in CI on #70, #71 and #73): every close made by `ui/dialogs.js` (button, tap outside, Escape, `closeDialogs`) settles the question through one function in the same moment; the late `close` event settles only a close the browser makes by itself. No timers. E2e: with the `close` event delayed, Escape, Back and Cancel right after Keep editing ask again; ARCHITECTURE.md (dialogs) | standard — one module, no new mechanism; light QA (shared dialogs, router contract) | [Unsaved changes](../../product-specs/songs.md#manage-songs-m5) | done | [#74](https://github.com/besnik/setlist/pull/74) |
+| T-049 | **Delete-song test waits for the address** (CEO in chat, 2026-11-29; the `delete-song` e2e test failed in webkit CI on #76): after Back and a typed address of a deleted song, the test waits until the address is the Songs screen's instead of reading it once — the Songs screen was already shown, and the app reads the database before it changes the address. Test only; the app is right | standard — one test, no app change | [Delete](../../product-specs/songs.md#manage-songs-m5) | in-progress | [#78](https://github.com/besnik/setlist/pull/78) |
 
 ## For the M5 close review
 
@@ -59,8 +60,9 @@ From the M3 end-of-milestone architecture check, approved by the CEO in chat (20
 
 | ID | Task | Spec | Status | PR |
 |---|---|---|---|---|
-| T-029 | `tools/check.js`: one shared helper that strips comments from source, instead of the same two regexes copied in 7 places (6 JS rules, 1 CSS rule); tests in `tests/tools` stay green. With the next new check rule | — | approved | — |
 | T-030 | One shared "Unknown artist" fallback for the song list and the Song view (a small component in `ui/components/`), before M6 adds setlist rows and M7 the play-mode header. Ride along with the first M5 task that shows the artist (e.g. the song form) (CEO, 2026-11-28). Done as `ui/components/artist-name.js` (returns the text; each view keeps its own element); difficulty standard — one small helper, no new mechanism | — | in-progress | [#76](https://github.com/besnik/setlist/pull/76) |
+
+T-029 (approved, not done) moved to [M6](M6-setlists.md#cleanup-carried-over) (CEO, 2026-11-29).
 
 ## Out of scope
 
