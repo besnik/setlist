@@ -49,6 +49,12 @@ test('using every screen causes no violation', async ({ page }) => {
   await expect(page.locator('.song-row__position').first()).toBeVisible();
   await page.locator('.song-row').first().click();
   await expect(page.locator('.song-sheet')).toBeVisible();
+  // Play mode of a setlist: the play bar, a move and close.
+  await page.goto('./#/play/setlist/sample-setlist/sample-amazing-grace');
+  await page.getByRole('button', { name: 'Next song' }).click();
+  await expect(page.locator('.play-bar__count')).toHaveText('2 / 4');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
   // A ChordPro song sets its sizes in a style attribute.
   await page.goto('./#/song/sample-a-od-presova');
   await expect(page.locator('.chordpro-sheet')).toBeVisible();

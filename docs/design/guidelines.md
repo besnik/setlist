@@ -175,7 +175,7 @@ Specified with their milestone; the look comes from the [prototype reference](pr
 
 - **Tab bar** (M6): see *Components (M6)* below.
 - **Stage top bar and stage button** (M3, Edit from M5): see *Components (M7)* below.
-- **Play bar** (M7): specified in [play-mode.md](../product-specs/play-mode.md#ux-and-visual-design) — the Song view's stage top bar (no context line: no room on a phone) and a bottom bar with Previous (64 × 64) and Next (96 × 64, accent), the position and the next song's title between them.
+- **Play bar** (M7): see *Components (M7)* below.
 - **Dialogs and forms** (M5): see *Components (M5)* below.
 
 ## Components (M5)
@@ -268,3 +268,14 @@ Used first by the Song view ([songs.md](../product-specs/songs.md#song-view-scre
 - Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Smaller text", "Larger text".
 - Pressed: `--color-line` background. Keyboard focus: the 2 px accent outline, offset 2 px. Disabled (a font size limit): faded to 40 %, a tap does nothing.
 - With an address it is a link that looks the same (Edit opens the edit form).
+
+### Play bar
+
+Used by play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-design)), below the stage top bar and the song.
+
+- Fixed at the bottom of the window, opaque `--color-bg` background (the song scrolls under it unseen), 1 px `--color-line` above it, padding `--space-2` `--gutter` plus the bottom safe area: 81 px high (1 + 8 + 64 + 8) without it. In the 720 px column the row spans the column, the background the full window width. The screen's bottom padding grows by the bar's height, so the last line can scroll above it.
+- One row, `--space-2` apart: Previous, the position block, Next.
+- **Previous:** 64 × 64 px, `--radius-pill`, `--color-surface`, a drawn left chevron in ink (inline SVG, 28 px, 2.5 px stroke); name "Previous song".
+- **Next:** 96 × 64 px, `--radius-pill`, `--color-accent-fill` with a drawn right chevron in `--color-on-accent`; name "Next song". The wider and the only colored button, on the right thumb's side.
+- States: pressed — Previous `--color-line`, Next 85 % brightness; keyboard focus — the 2 px accent outline, offset 2 px; disabled (no song in that direction) — faded to 40 %, a tap does nothing, and the button keeps the keyboard focus (`aria-disabled`, not `disabled`).
+- **Position block:** centered, takes the remaining width. Line 1: the position (`3 / 12`) in the `row` step, ink, tabular figures. Line 2: "Next: <title>" or the end label ("End of setlist", "End of list") in `small`, `--color-muted`, one line with an ellipsis.

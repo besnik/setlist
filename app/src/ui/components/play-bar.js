@@ -1,0 +1,53 @@
+// Play bar (product spec play-mode.md, "UX and visual design"; docs/design/guidelines.md,
+// "Components (M7)", Play bar): the bar at the bottom of play mode. Previous on the
+// left, the position and the next song's title in the middle, Next (the accent one) on
+// the right. A button with no song in its direction is disabled by `aria-disabled`, not
+// `disabled`: it keeps the keyboard focus, so the arrow keys and Escape keep working.
+// The screen registers the actions (`previous-song`, `next-song`) and, on a move,
+// updates the buttons and renders the position block in place (playPosition).
+
+import { html } from '../html.js';
+
+/**
+ * Where play mode is in its queue.
+ * @typedef {object} PlayPlace
+ * @property {number} index the current song's place, 0 for the first
+ * @property {number} total the songs in the queue
+ * @property {string | null} nextTitle the next song's title; null at the last song
+ * @property {string} endLabel shown at the last song, e.g. 'End of setlist'
+ */
+
+/** @param {PlayPlace} place */
+export function playBar(place) {
+  return html`
+    <nav class="play-bar" aria-label="Play">
+      <div class="play-bar__row">
+        <button class="play-button" type="button" data-action="previous-song" aria-label="Previous song"
+          title="Previous song" aria-disabled="${String(place.index === 0)}">${PREVIOUS_ICON}</button>
+        <div class="play-bar__position" id="${PLAY_POSITION_ID}">${playPosition(place)}</div>
+        <button class="play-button play-button--next" type="button" data-action="next-song" aria-label="Next song"
+          title="Next song" aria-disabled="${String(place.index === place.total - 1)}">${NEXT_ICON}</button>
+      </div>
+    </nav>
+  `;
+}
+
+/** The id of the position block, which the screen renders again on a move. */
+export const PLAY_POSITION_ID = 'play-position';
+
+/**
+ * The position block: `3 / 12`, then "Next: <title>" or the end label.
+ * @param {PlayPlace} place
+ */
+export function playPosition({ index, total, nextTitle, endLabel }) {
+  return html`
+    <div class="play-bar__count">${index + 1} / ${total}</div>
+    <div class="play-bar__next">${nextTitle === null ? endLabel : `Next: ${nextTitle}`}</div>
+  `;
+}
+
+const PREVIOUS_ICON = html`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>`;
+
+const NEXT_ICON = html`<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
