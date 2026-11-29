@@ -29,7 +29,7 @@
 //   screen remembers the place it showed last (its address, the queue's song ids and
 //   the index), so that entry still works when the song left the queue meanwhile:
 //   - an edited song no longer matching the search stays in the song list's queue, at
-//     its title-order place, until the user moves on (also each move steps from it);
+//     its title-order place, until the user moves on; Previous and Next step from its place;
 //   - a deleted song (Delete in the form goes back too) gives way to the song after it
 //     in the remembered queue, else the one before it, else the queue's own screen; the
 //     address is replaced, so Back still leaves play mode.
@@ -75,7 +75,7 @@ import { PLAY_SONG_ID, playView } from '../views/play-view.js';
 export function createPlaySetlistScreen() {
   return createPlayScreen({
     load: ({ id }) => setlistQueue(id),
-    pick: (_route, songs) => songs,
+    pick: (_route, songs) => songs, // a song not in the setlist is never kept
     hash: ({ id }, songId) => playSetlistHash(id, songId),
     home: ({ id }) => setlistHash(id),
     from: 'setlist',
@@ -116,7 +116,8 @@ function createPlayScreen(kind) {
    * @type {{ hash: string, ids: string[], index: number } | null}
    */
   let last = null;
-  // The remembered place when it is the one at this route's address.
+  // The remembered place when it is the one at this route's address. Not cleared when
+  // play mode is left (the Edit form leaves it): it counts only for that same address.
   const lastAt = (route) => (last?.hash === kind.hash(route, route.songId) ? last : null);
 
   return {

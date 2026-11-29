@@ -196,3 +196,15 @@ test('Delete of the only song ends play mode', async ({ page }) => {
   expect(await hash(page)).toBe('#/setlist/one');
   await expect(page.getByText('0 songs')).toBeVisible();
 });
+
+// Rule (Edit the current song): in the song list, the deleted only song ends play mode
+// at the Songs screen, with the search text.
+test('Delete of the only matching song shows the Songs screen', async ({ page }) => {
+  await play(page, '', '#/play/songs/sample-ticha-noc?q=gruber');
+  await expectShown(page, ['Tichá noc', '1 / 1', 'End of list']);
+  await edit(page);
+  await deleteSong(page);
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('gruber');
+  await expect.poll(() => hash(page)).toBe('#/');
+});
