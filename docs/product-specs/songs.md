@@ -58,7 +58,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard. All of them return to the Songs screen.
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
-- Rule *(M6)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (From M7 a setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
+- Rule *(M6)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
 - Rule *(M6)*: the Song view has an Add to setlist button at the end of the song (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
 
 **Content**
@@ -314,7 +314,7 @@ No match:
 ```
 
 - **Order, top to bottom:** page header, search field, then the list or the empty state.
-- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song". From M7 it also has a Play button ([play-mode.md](play-mode.md#ux-and-visual-design)).
+- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song". It also has a Play button ([play-mode.md](play-mode.md#ux-and-visual-design)).
 - **Search field:** a native search input with the placeholder "Search title, artist, key". It is not focused on start, because the phone keyboard would cover the list.
 - **Song row:** title, artist and key chip as specified in the guidelines; the whole row opens the Song view.
   - Title and artist stay on one line and end with an ellipsis.
@@ -525,7 +525,7 @@ Manage songs (M5): storage, the song repository, the field rules (`domain/song-f
 - Manage songs (M5): detecting the format of a pasted text, import and export of files, backup (M8); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; transposition; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
 - Filters, tags, sorting options, favorites.
-- In the Song view: previous / next song (play mode, M7), transposition (after the MVP), a display of the current font size.
+- In the Song view: previous / next song (that is play mode), transposition (after the MVP), a display of the current font size.
 - Song format (M4): detecting the format of a pasted text, import and export, converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions

@@ -1,6 +1,6 @@
 # M8 — Import and export
 
-- **Status:** not started — spec and tasks are written when M7 is done
+- **Status:** not started — spec and tasks are written next (M7 is done)
 
 ## Goal
 
@@ -27,3 +27,14 @@ Automatic or cloud backup, sync between devices, import from song websites (afte
 - **Songs vs. setlists:** one file format for everything, or separate ones? Does an exported setlist carry its songs (so it works on another device), and what if the songs already exist there?
 - **Picking songs to export:** search and checkboxes may be enough; a filter by tags needs tags first (an idea in the [inbox](../inbox.md)).
 - **File format:** our own JSON for songs and setlists, ChordPro (`.cho`) for one song so other apps can read it, or both.
+
+## Notes from the M7 architecture check
+
+For the M8 spec (Engineering lead, 2026-11-29):
+
+- The file reader and writer, and the format detection, go in `domain/` (pure, unit-tested, reusable by a later `importer/`).
+- Import through `validateSong` / `validateSetlist`; a whole import or restore is written in one `database.change` over both stores.
+- Decide in the spec: id clashes (keep the ids or give new ones — setlists then map to the new song ids), the sample songs and `importedAt`, whether a restore replaces or merges, whether the font size is in the backup, a limit on the file size.
+- Choosing songs to export: the song picker is tied to a setlist today (`applySelection`, `setSetlistSongs`); make it return the chosen ids instead of copying it (a `hard` task: a refactoring of a shared screen).
+- Sharing a file on iPhone needs the Web Share API (`navigator.share` with files); a download link (`<a download>` with a `blob:` address) is weaker in Safari. Check both against the CSP and add them to `csp.spec.js` and `attack-strings.spec.js`.
+- Expected: no new dependency; the database stays version 2 unless the stored shape changes.

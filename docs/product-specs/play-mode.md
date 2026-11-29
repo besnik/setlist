@@ -1,6 +1,6 @@
 # Play mode
 
-- **Status:** draft
+- **Status:** approved
 
 ## Purpose
 
@@ -12,7 +12,7 @@ Play a whole setlist (or the song list) on stage from start to end: one song ful
 
 - Rule: the Setlist screen has a Play button. Tapping it starts play mode at the setlist's first song.
 - Rule: given the setlist has no songs, then the Setlist screen shows no Play button.
-- Rule: tapping a song row on the Setlist screen starts play mode at that song (CEO, 2026-11-29). This replaces the M6 rule that a row opens the Song view.
+- Rule: tapping a song row on the Setlist screen starts play mode at that song (CEO, 2026-11-29).
 - Rule: the Songs screen has a Play button. Tapping it starts play mode at the first song of the list as it is shown: all songs, or only the songs matching the search text, in the list's order.
 - Rule: given the shown list is empty (no songs at all, or a search with no match), then the Songs screen shows no Play button.
 - Rule: tapping a song row on the Songs screen still opens the Song view (the list is mostly for browsing; CEO, 2026-11-29).
@@ -93,22 +93,21 @@ Phone, 320 px wide (288 px column):
 │    Am      C        D          │
 │ There is a house in New        │
 │ Orleans                        │
-│ …                              │  bottom padding: play bar height + 24 px
-├────────────────────────────────┤  1 px --color-line
-│ ┌──────┐    3 / 12   ┌────────┐│  play bar, fixed at the bottom:
-│ │  ‹   │  Next: Hall…│   ›    ││  8 + 64 + 8 px + the bottom safe area
+│ …                              │
+├────────────────────────────────┤
+│ ┌──────┐    3 / 12   ┌────────┐│  play bar, fixed at the bottom
+│ │  ‹   │  Next: Hall…│   ›    ││
 │ └──────┘             └────────┘│
 └────────────────────────────────┘
-   Previous 64 × 64     Next 96 × 64 (accent)
+   Previous             Next (accent)
 ```
 
-- **Play bar:** fixed at the bottom of the window, opaque `--color-bg` background with a 1 px `--color-line` top border (the sheet scrolls under it unseen), padding `--space-2` `--gutter` plus the bottom safe area (`env(safe-area-inset-bottom)`); in the 720 px column it spans the column, the background the full window width. One row: Previous on the left, the position block in the middle, Next on the right, `--space-2` apart.
-- **Previous:** 64 × 64 px, `--radius-pill`, `--color-surface`, a drawn left chevron in ink; name "Previous song".
-- **Next:** 96 × 64 px, `--radius-pill`, `--color-accent-fill` with a drawn right chevron in `--color-on-accent` (as every accent button); name "Next song". It is the wider and the only colored button: the one tapped most, by the right thumb.
-- Both have pressed, keyboard focus and disabled (faded, as the stage button) states.
-- **Position block:** centered, takes the remaining width (`min-width: 0`). Line 1: the position `3 / 12` in the `row` step (17 px, 600, ink, tabular figures). Line 2: "Next: <title>" or "End of setlist" / "End of list" in `small`, `--color-muted`, one line with an ellipsis (a long title is shortened here only; the stage title in the header still wraps).
-- **Stage top bar:** exactly the Song view's (×, Edit, A−, A+). No setlist name in it: on a 320 px phone the four 56 px buttons leave no room, and the position block already says where you are (the prototype's "context" in the top bar is left out).
-- **Song sheet:** the Song view's; its bottom padding grows by the play bar's height, so the last line can scroll above the bar.
+Sizes, colors and states of the play bar, the stage top bar and the stage button are in the [design guidelines](../design/guidelines.md#components-m7); the code holds the exact values.
+
+- **Play bar:** fixed at the bottom; Previous on the left, the position block in the middle, Next on the right. Next is the wider and the only colored button: the one tapped most, by the right thumb.
+- **Position block:** the position, then "Next: <title>" or the end label on one line with an ellipsis (a long title is shortened here only; the stage title in the header still wraps).
+- **Stage top bar:** exactly the Song view's (×, Edit, A−, A+). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
+- **Song sheet:** the Song view's; the last line can scroll above the play bar.
 - **Changing the song:** the new song replaces the old one at once, scrolled to the top; no animation.
 - **Setlist screen:** a Play pill comes first in the row of pills under the heading: accent, a drawn ▶ and the text "Play". Add songs becomes a plain pill (one accent pill per row), Edit stays plain. No Play pill when the setlist is empty.
 
@@ -120,40 +119,17 @@ Phone, 320 px wide (288 px column):
 │ └────────┘ └────────────┘ └──────┘   when the column is too narrow
 ```
 
-- **Songs screen:** a round 44 px Play button (`--color-surface`, a drawn ▶ in ink; name "Play songs") left of the round Add button in the page header, `--space-2` apart; the Add button stays the only accent one. No Play button while the shown list is empty.
+- **Songs screen:** a round, plain Play button (a drawn ▶; name "Play songs") left of the round Add button in the page header; the Add button stays the only accent one. No Play button while the shown list is empty.
 
 ```
 │ Songs              ┌──┐ ┌──┐   │  Play (plain) and Add (accent),
-│ 7 songs            │▶ │ │+ │   │  round 44 px, centered on the header
+│ 7 songs            │▶ │ │+ │   │  round, centered on the header
 │                    └──┘ └──┘   │
 ```
 
-**Self-check** (every rule against the numbers):
-
-- Stage touch sizes: × / Edit / A− / A+ 56 px, Previous and Next 64 px high (≥ 56 px, as the guidelines ask); Next 96 px wide on the thumb side.
-- Phone portrait 320 × 568: top bar 73 px + play bar 81 px leave 414 px; minus the song header (about 100 px) about 13 lines of song at 16 px (line height 24 px) on the first screen.
-- Phone landscape 568 × 320 (the smallest): 320 − 73 − 81 = 166 px, about 6 lines at 16 px once the header has scrolled away (2–3 lines on the first screen), 3 at 32 px. Cramped; the user scrolls. A later option (not in M7): hide the bars in a short landscape window.
-- 320 px row of the play bar: 64 + 8 + 112 + 8 + 96 = 288 px; the position block gets 112 px, about 15 characters of "Next: …" at 14 px before the ellipsis. "End of setlist" fits.
-- Swipe: 60 px is less than a third of the narrowest column (288 px), so a swipe fits on every screen; vertical scrolling stays the default for any other move.
-- Setlist screen pills at 320 px: Play (~92 px) + Add songs (~128 px) + Edit (~68 px) + gaps 16 px ≈ 304 px > 288 px, so Edit wraps onto a second line on the smallest phone; from 360 px they fit in one row.
-- Songs header at 320 px: two 44 px buttons + 8 px leave 192 px for "Songs" and the count — enough.
-- Light and dark: only existing tokens (`--color-accent-fill` and `--color-on-accent`, surface, ink, muted, line, bg), whose contrast is checked in the guidelines.
-
 ## Notes for Design / Engineering
 
-Working notes for M7 (from the M6 architecture check, [M7](../plan/milestones/M7-play-mode.md#notes-from-the-m6-architecture-check)):
-
-- **Shared stage parts** (T-058, done): `components/stage-bar.js` (`stageBar({ editHash, fontSize })`: ×, Edit, A−, A+; the close action is `close-stage`, which each screen registers), `components/stage-song.js` (`stageSong(song, fontSize)`: the song header, the sheet chosen by format, the source line) and `ui/stage.js` (`startStage(root, fontSize)` → `{ fontSize(), stop() }`: the A− / A+ actions, applying the size in place, saving it, and the screen lock). Close, Edit and the keys stay with each screen. Their styles are in `styles/components.css`; the stage top bar and stage button are in the [design guidelines](../design/guidelines.md#components-m7).
-- **Routes** (`ui/routes.js`): `#/play/setlist/<id>/<songId>`, `#/play/songs/<songId>` with an optional `?q=` inside the hash; the position is named by song id, never by index, so a reload and Back keep the place. The filtered queue is rebuilt with `searchSongs` (`domain/song-search.js`) — the one search rule. Built (T-062): one play screen for both queues (`createPlaySetlistScreen`, `createPlaySongsScreen` in `screens/play-screen.js`); a blank search text adds no `?q=`. Loading a song list address hands its search text to the Songs screen (`setSearch`), so closing shows it also after a reload or a direct address.
-- **Play screen:** `screens/play-screen.js` + `views/play-view.js` (the play bar as a component, e.g. `components/play-bar.js`), styles in `styles/play-screen.css`. Next / Previous use `navigation.replace` (no history entry). Quick taps: the screen moves within its loaded queue and replaces the address; the router's drop of data for an older address must not lose a move.
-- **Closing:** × and Escape go `back()` when `from` is the queue's screen (`setlist` or `songs`), else `replace` with that screen's address. Because moves replace the entry, `from` stays the screen play mode was started from.
-- **Keys** through `onKeys`: `ArrowLeft`, `ArrowRight`, `Escape`, ignoring presses with modifiers.
-- **Swipe** (T-061): a small module `ui/swipe.js` (pointer events, touch and pen only; `touch-action: pan-y` on the sheet, so the browser keeps vertical scrolling). Started and stopped by the play screen.
-- **Edit and delete** (T-063, built): the song form goes `back()` after Save and Delete when `from` is `song`, `play-setlist` or `play-songs`. The play screen remembers the place it showed last (address, the queue's song ids, the index). Going back to that address after a Delete, its `missing` gives the song after the deleted one in the remembered queue, else the one before, else the queue's own screen; the router replaces the address, so Back still leaves play mode.
-- **The edited song no longer matching the search** (T-063, built): at the remembered address the song stays in the song list's queue at its title-order place (the queue's `pick` with a kept song); each move steps from it, and the queue at the new place leaves it out. A reload forgets the place.
-- **Wake lock:** reuse `ui/wake-lock.js`; keep it across song changes (do not release and request again on each move if avoidable).
-- **CSP test:** add the play screen to `tests/app/e2e/csp.spec.js`.
-- No new dependency, no ADR, no data change (database stays version 2).
+The play screen, its queues and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
 
 ## Out of scope
 
