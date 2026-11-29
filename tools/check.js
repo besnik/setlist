@@ -62,12 +62,25 @@ export function headerProblem(path, source) {
 }
 
 /**
+ * Removes comments from source before a rule looks at it, so commented-out code
+ * neither counts nor hides problems: block comments, and in JavaScript also lines
+ * that start with //.
+ * @param {string} source
+ * @param {'js' | 'css'} [language]
+ * @returns {string}
+ */
+export function stripComments(source, language = 'js') {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '');
+  return language === 'js' ? code.replace(/^\s*\/\/.*$/gm, '') : code;
+}
+
+/**
  * Lists the module specifiers a JavaScript file imports (static, re-exports and dynamic).
  * @param {string} source
  * @returns {string[]}
  */
 export function importsOf(source) {
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const code = stripComments(source);
   const pattern = /\b(?:import|export)\s[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
   return [...code.matchAll(pattern)].map((match) => match[1] ?? match[2] ?? match[3]);
 }
@@ -153,7 +166,7 @@ export function assetReferencesOf(path, source) {
       if (match) references.push(match[1] ?? match[2] ?? match[3]);
     }
   }
-  css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  css = stripComments(css, 'css');
   for (const match of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s]*))\s*\)|@import\s+(?:"([^"]*)"|'([^']*)')/gi)) {
     references.push(match.slice(1).find((value) => value !== undefined));
   }
@@ -196,7 +209,7 @@ export function assetProblems(path, source, exists) {
  */
 export function rawHtmlProblems(path, source) {
   if (!path.startsWith('app/') || !path.endsWith('.js') || path === RENDERER) return [];
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const code = stripComments(source);
   const pattern = /\.(?:inner|outer)HTML\s*\+?=(?!=)|\b(?:insertAdjacentHTML|createContextualFragment|setHTMLUnsafe|parseHTMLUnsafe)\b|\bdocument\.write(?:ln)?\b/g;
   return [...new Set(code.match(pattern) ?? [])].map((found) =>
     `${path}: writes HTML directly ('${found.trim()}'). Build it with the html\`…\` template and insert it with render() from ${RENDERER}, which escape values (see ARCHITECTURE.md, "Layers of the app").`);
@@ -223,7 +236,7 @@ export function pureViewProblems(path, source) {
       problems.push(`${path}: imports '${specifier}'. ${hint}`);
     }
   }
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/import\([^)]*\)/g, '');
+  const code = stripComments(source).replace(/import\([^)]*\)/g, '');
   for (const name of new Set(code.match(BROWSER_GLOBALS) ?? [])) {
     problems.push(`${path}: uses '${name}'. ${hint}`);
   }
@@ -242,7 +255,7 @@ const MAIN_FORBIDDEN = /\blet\b|\bfunction\b|\baddEventListener\b|\bdelegate\(|\
  */
 export function mainProblems(path, source) {
   if (path !== MAIN) return [];
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const code = stripComments(source);
   return [...new Set(code.match(MAIN_FORBIDDEN) ?? [])].map((found) =>
     `${MAIN}: uses '${found.replace('(', '')}'. main.js only wires the layers together: create the screens, start the router and the service worker. Put state, actions, rendering and work with the address into a screen (app/src/ui/screens/) or the router (see ARCHITECTURE.md, "Screens and routing").`);
 }
@@ -263,7 +276,7 @@ const LOG = 'app/src/ui/log.js';
  */
 export function errorHandlingProblems(path, source) {
   if (!path.endsWith('.js') || !/^(app|tools)\//.test(path)) return [];
-  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const code = stripComments(source);
   const problems = SWALLOWED.filter(([pattern]) => pattern.test(code)).map(([, what]) =>
     `${path}: ${what} hides every error. Catch only the expected case (by error name, type or code) and rethrow or log the rest (golden principle 20; ARCHITECTURE.md, "Errors and logging").`);
   if (path.startsWith('app/') && path !== LOG && /\bconsole\./.test(code)) {
@@ -283,7 +296,7 @@ export function isDocumentation(path) {
  * @returns {string[] | null} paths relative to app/, or null when there is no list
  */
 export function offlineFilesOf(source) {
-  const list = /\bconst\s+FILES\s*=\s*\[([\s\S]*?)\]/.exec(source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, ''));
+  const list = /\bconst\s+FILES\s*=\s*\[([\s\S]*?)\]/.exec(stripComments(source));
   return list ? [...list[1].matchAll(/['"]([^'"]+)['"]/g)].map((match) => match[1]) : null;
 }
 

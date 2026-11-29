@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assetProblems, assetReferencesOf, errorHandlingProblems, headerProblem, importProblems, importsOf, offlineFilesOf, offlineListProblems,
-  mainProblems, pureViewProblems, rawHtmlProblems, versionOf, versionProblems,
+  mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
   adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows,
 } from '../../tools/check.js';
 
@@ -22,6 +22,12 @@ test('header comment is required', () => {
 });
 
 // Static imports, re-exports and dynamic imports are found; commented-out ones are not.
+// Helper: the rules look at source without its comments.
+test('comments are stripped', () => {
+  assert.equal(stripComments('a(); /* b\n c */ d();\n  // e();\nf(); // g'), 'a();  d();\n\nf(); // g');
+  assert.equal(stripComments('a { /* b */ color: red; }\n// c', 'css'), 'a {  color: red; }\n// c');
+});
+
 test('imports are found', () => {
   const source = `import { a } from './a.js';\nimport './b.js';\nexport { c } from "./c.js";\nconst d = import('./d.js');\n// import x from './x.js';`;
   assert.deepEqual(importsOf(source), ['./a.js', './b.js', './c.js', './d.js']);
