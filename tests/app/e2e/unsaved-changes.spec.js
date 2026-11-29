@@ -79,6 +79,34 @@ for (const [name, leave] of WAYS_OUT) {
   });
 }
 
+// ui/dialogs.js, "One way to settle": the browser fires a dialog's `close` event as a
+// separate task, on a slow machine well after the dialog is gone. Delayed here on
+// purpose: leaving again right after Keep editing still asks (the answer did not wait
+// for the event), and the late event of the first close does not settle the second
+// question.
+for (const [name, leave] of WAYS_OUT.filter(([name]) => name !== 'a typed address')) {
+  test(`with a late close event, ${name} right after Keep editing asks again`, async ({ page }) => {
+    await page.addInitScript(() => {
+      window.addEventListener('close', (event) => {
+        if (!event.isTrusted) return; // the delayed copy below
+        event.stopImmediatePropagation();
+        setTimeout(() => event.target.dispatchEvent(new Event('close')), 500);
+      }, true);
+    });
+    await openNewForm(page);
+    await field(page, 'Title').fill('Draft');
+
+    await leave(page);
+    await question(page).getByRole('button', { name: 'Keep editing' }).click();
+    await leave(page);
+    await expect(question(page)).toBeVisible();
+    await page.waitForTimeout(600); // the first close's event arrives while the question is open
+    await expect(question(page)).toBeVisible();
+    await question(page).getByRole('button', { name: 'Discard' }).click();
+    await expect(songsHeading(page)).toBeVisible();
+  });
+}
+
 // The edit form: its changes are compared with the song it opened with; Discard via
 // Back reaches the Song view, which shows the song as it was.
 test('the edit form asks only after a change and Discard keeps the song', async ({ page }) => {
