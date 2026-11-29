@@ -10,3 +10,5 @@
 |---|---|---|---|---|---|---|
 | T-058 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-058 QA with structure questions | qa-lead | standard | 41,664 | 0:33 | 5 | 0 blocking, 3 other (all fixed: a guidelines sentence reworded, the close action renamed to the neutral `close-stage`, the task status set to done with the PR) |
+| T-059 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-059 QA with structure questions | qa-lead | standard | 46,510 | 0:37 | 5 | 0 blocking, 6 other (doc fixes applied: ARCHITECTURE.md styles list and a comma, the spec's Next color, a comment on a tap at a faded button; accepted: Safari's replaceState limit is caught and logged, the safe area without viewport-fit as the tab bar) |
