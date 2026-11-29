@@ -4,8 +4,13 @@
 // (the first button). Focus returns to the element that had it before, usually the
 // button that opened the dialog.
 //
-// - Escape: the native <dialog> closes by itself; the key press is kept from the
-//   screen's own Escape (ui/events.js onKeys on document), so it only closes the dialog.
+// - One way to settle: every close made here (a button, a tap outside, Escape,
+//   closeDialogs) closes the dialog and settles its question in the same moment. The
+//   browser fires the `close` event later, as a separate task; a question settled only
+//   by it would still look open to a key press or a Back that comes first. The event
+//   settles only a close the browser makes by itself (e.g. Android's back gesture).
+// - Escape: handled here (the browser's own close is prevented), and the key press is
+//   kept from the screen's own Escape (ui/events.js onKeys on document).
 // - A tap outside: a click on the backdrop and on the dialog's own padding both have
 //   the <dialog> as their target, so the click position is compared with its rectangle.
 // - A dialog removed from the page while open fires no close event, so its question
@@ -27,28 +32,41 @@ export function openDialog(dialog, opener = document.activeElement) {
   if (dialog.open) return Promise.reject(new Error(`openDialog: the dialog '${dialog.id}' is already open.`));
   const safeChoice = dialog.querySelector('[data-dialog-choice]')?.value ?? '';
 
-  const onClick = (event) => {
-    const choice = event.target.closest?.('[data-dialog-choice]');
-    if (choice && dialog.contains(choice)) dialog.close(choice.value);
-    else if (event.target === dialog && !isInside(dialog, event)) dialog.close(safeChoice);
-  };
-  const onKeyDown = (event) => {
-    if (event.key === 'Escape') event.stopPropagation();
-  };
-
   return new Promise((resolve) => {
-    const onClose = () => {
+    // Closes the dialog (when still open) and settles the question; once only.
+    const settle = (value) => {
+      if (settlers.get(dialog) !== settle) return;
+      settlers.delete(dialog);
       dialog.removeEventListener('click', onClick);
       dialog.removeEventListener('keydown', onKeyDown);
       dialog.removeEventListener('close', onClose);
+      if (dialog.open) dialog.close(value);
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
-      // Escape closes the native dialog without a value.
-      resolve(dialog.returnValue || safeChoice);
+      resolve(value || safeChoice);
     };
+    const onClick = (event) => {
+      const choice = event.target.closest?.('[data-dialog-choice]');
+      if (choice && dialog.contains(choice)) settle(choice.value);
+      else if (event.target === dialog && !isInside(dialog, event)) settle(safeChoice);
+    };
+    const onKeyDown = (event) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault(); // the browser would close the dialog later, by itself
+      event.stopPropagation();
+      settle(safeChoice);
+    };
+    // A close made by the browser itself; its value is empty unless a button gave one.
+    // The event of an earlier close can arrive after the dialog was opened again: an
+    // open dialog was not closed by it.
+    const onClose = () => {
+      if (!dialog.open) settle(dialog.returnValue);
+    };
+
     // Opened first: when that throws (e.g. not in the page), the promise
     // rejects and no listeners are left behind.
     dialog.showModal();
     dialog.returnValue = '';
+    settlers.set(dialog, settle);
     dialog.addEventListener('click', onClick);
     dialog.addEventListener('keydown', onKeyDown);
     dialog.addEventListener('close', onClose);
@@ -62,9 +80,16 @@ export function openDialog(dialog, opener = document.activeElement) {
  */
 export function closeDialogs(root) {
   for (const dialog of root.querySelectorAll('dialog[open]')) {
-    dialog.close(dialog.querySelector('[data-dialog-choice]')?.value ?? '');
+    const safeChoice = dialog.querySelector('[data-dialog-choice]')?.value ?? '';
+    const settle = settlers.get(dialog);
+    if (settle) settle(safeChoice);
+    else dialog.close(safeChoice);
   }
 }
+
+// The way to settle each open dialog's question (see the header).
+/** @type {WeakMap<HTMLDialogElement, (value: string) => void>} */
+const settlers = new WeakMap();
 
 /** Whether a click lies within the dialog's box (its padding included). */
 function isInside(dialog, { clientX, clientY }) {
