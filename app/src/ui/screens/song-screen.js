@@ -2,9 +2,8 @@
 // and shows it; closes with the close button or Escape to the screen it was opened
 // from (the Songs screen or a setlist). Back and the Android back gesture need no
 // code: they change the address and the router shows that screen.
-// A− and A+ change the font size of the song text, the same for every song and
-// remembered on the device (data/settings-repository.js). While the view is shown,
-// the screen stays on (wake-lock.js).
+// A− and A+ (the font size) and keeping the screen on are shared with play mode
+// (ui/stage.js).
 // Add to setlist (product spec setlists.md, Add to setlist from a song) reads the
 // setlists when it is tapped, so the question shows them as stored now, and fills the
 // question in its place in the page. Done puts the song in exactly the checked
@@ -13,8 +12,7 @@
 // song deleted meanwhile changes nothing and shows the Songs screen. Damaged stored
 // setlists left out are logged as a count, as on the Setlists screen.
 
-import { canGrowFontSize, canShrinkFontSize, largerFontSize, smallerFontSize } from '../../domain/font-size.js';
-import { getFontSize, setFontSize } from '../../data/settings-repository.js';
+import { getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { listSetlists, setSongSetlists } from '../../data/setlist-repository.js';
 import { getSong, listSongs } from '../../data/song-repository.js';
@@ -23,10 +21,10 @@ import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
+import { startStage } from '../stage.js';
 import {
   ADD_TO_SETLIST_DIALOG_ID, ADD_TO_SETLIST_FAILURE_ID, addToSetlistFailure, addToSetlistQuestion, songView,
 } from '../views/song-view.js';
-import { keepScreenOn } from '../wake-lock.js';
 
 /** @returns {import('../router.js').Screen} */
 export function createSongScreen() {
@@ -44,12 +42,6 @@ export function createSongScreen() {
       // to it, so the history does not grow. Opened directly by its address, there may
       // be another website before it, so closing shows the Songs screen in its place.
       const close = navigation.from !== null ? navigation.back : navigation.home;
-      let size = fontSize;
-      const resize = (change) => () => {
-        size = change(size);
-        applyFontSize(root, size);
-        setFontSize(size);
-      };
       let shown = true;
       let asking = false; // the question is being read or is open; another tap does nothing
       const addToSetlist = async (_event, button) => {
@@ -66,12 +58,10 @@ export function createSongScreen() {
       const stops = [
         delegate(root, 'click', {
           'close-song': close,
-          'smaller-text': resize(smallerFontSize),
-          'larger-text': resize(largerFontSize),
           'add-to-setlist': addToSetlist,
         }),
         onKeys(document, { Escape: close }),
-        keepScreenOn(),
+        startStage(root, fontSize).stop,
       ];
       return () => {
         shown = false;
@@ -80,14 +70,6 @@ export function createSongScreen() {
       };
     },
   };
-}
-
-// Updates the shown view in place instead of rendering it again, so the pressed
-// button keeps its keyboard focus and the text its scroll position.
-function applyFontSize(root, size) {
-  root.querySelector('.song-sheet').style.setProperty('--sheet-size', `${size}px`);
-  root.querySelector('[data-action="smaller-text"]').disabled = !canShrinkFontSize(size);
-  root.querySelector('[data-action="larger-text"]').disabled = !canGrowFontSize(size);
 }
 
 // Opens the Add to setlist question with the setlists as stored now and saves the

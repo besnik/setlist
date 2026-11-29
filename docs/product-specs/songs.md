@@ -352,8 +352,7 @@ A stage screen ([guidelines](../design/guidelines.md#principles)): content first
 ```
 
 - **Page:** the same column, gutters and background as every screen ([app shell](app-shell.md#ux-and-visual-design)), but the bar sits at the very top of the screen from the start. The Songs screen is replaced, not covered.
-- **Stage top bar:** sticky at the top, full column width, opaque background (the text scrolls under it unseen), a thin line below it. Left: the close button. Right: A− and A+. Nothing in the middle — the title lives in the song header, so it can wrap.
-- **Stage button:** round, big (the stage touch size, `--touch-stage`), on the surface color, no border. Close is a drawn ×; A− / A+ use a real minus sign (−). Each has a name shown as a tooltip with a mouse — "Close", "Smaller text", "Larger text". Pressed, keyboard focus and disabled (faded) states.
+- **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m7) (also used by play mode). Left: the close button (and Edit from M5). Right: A− and A+.
 - **Song header:** the title wraps (never shortened); below it the artist (small, muted) and the key chip. The header scrolls with the text.
 - **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color. An empty line keeps its height (a gap between verses).
 - **Landscape phone and tablet / desktop:** the same layout; in the 720 px column the bar spans the column only.
@@ -435,7 +434,7 @@ The song form is a **browse screen** (full attention, before or between gigs): t
 ├────────────────────────────────┤
 ```
 
-- Edit is a stage button next to the close button: a pencil drawn as an inline SVG; name "Edit song". Close and Edit both leave the view, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
+- Edit is a stage button next to the close button: a pencil drawn as an inline SVG; name "Edit song" ([stage top bar](../design/guidelines.md#stage-top-bar)).
 
 **Song form screen**
 
