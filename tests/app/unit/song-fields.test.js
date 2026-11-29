@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SONG_FIELD_LIMITS, cleanLine, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
+import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
 
 const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', ...changes });
 const record = (changes = {}) => ({
@@ -95,10 +96,16 @@ test('validateSong gives an unknown format and notation their fallbacks', () => 
   assert.deepEqual(validateSong(record({ format: 'chordpro', notation: 'unknown' })), record({ format: 'chordpro', notation: 'unknown' }));
 });
 
-// Rule (Security): field values are kept as written, attack strings included — no sanitizer.
-test('validateSong keeps markup in the fields as written', () => {
-  const attack = '<img src=x onerror=alert(1)>';
-  assert.deepEqual(validateSong(record({ title: attack, text: `[${attack}]` })), record({ title: attack, text: `[${attack}]` }));
+// Rule (Security): a record read from storage keeps its values as written, the attack
+// strings of the sweep (e2e/attack-strings.spec.js) in every field and the id included —
+// no sanitizer. structuredClone copies the record as IndexedDB does.
+test('validateSong keeps attack strings in every field as written', () => {
+  for (const [format, text] of Object.entries(ATTACK_TEXTS)) {
+    for (const id of [record().id, ATTACK_ID]) {
+      const stored = record({ id, ...ATTACK_FIELDS, text, format });
+      assert.deepEqual(validateSong(structuredClone(stored)), stored, `${format}, id ${id}`);
+    }
+  }
 });
 
 // Rule (Sample songs): every sample song, with the times of the first start, is a valid song.
