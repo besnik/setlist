@@ -14,7 +14,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active.
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
-- Rule: switching tabs does not add to the history: the new screen's address replaces the current one. Back after a switch goes where Back went before the switch (e.g. out of the app), not to the other tab.
+- Rule: switching tabs does not add to the history: the new screen's address replaces the current one. Back after a switch goes where Back went before the switch (e.g. out of the app), not to the other tab (CEO, 2026-11-29).
 - Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
 - Rule: the tab bar is shown only on these two screens — not in a setlist, the song picker, the Song view or the song form.
 - Rule: the app still opens on the Songs screen ([app shell](app-shell.md#start-and-address)); the Setlists screen has the address `#/setlists`.
@@ -331,4 +331,3 @@ Working notes for M6; removed when the milestone closes.
 ## Open questions
 
 1. **Edit mode for the setlist.** The move and remove buttons do not fit next to the title, artist and key on a 320 px phone, and on stage a mis-tap must not reorder the setlist. Recommendation: an Edit / Done mode as designed above (rows open songs normally; move, remove, rename and delete only in edit mode).
-2. **Tab switch and Back.** Recommendation: switching tabs replaces the address (Back does not walk through tab switches, it leaves the app from either tab, as in most phone apps with tabs). The other way would be a new history entry per switch.
