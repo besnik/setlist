@@ -1,7 +1,7 @@
 # M7 — Play mode
 
-- **Description:** Implementation of the play mode tasks T-058–T-063 and the cleanup tasks T-029 and T-057 (rows for tasks whose PRs used leads).
-- **PRs:** [#90](https://github.com/besnik/setlist/pull/90) (T-058), [#93](https://github.com/besnik/setlist/pull/93) (T-061), [#95](https://github.com/besnik/setlist/pull/95) (T-063)
+- **Description:** Implementation of the play mode tasks T-058–T-063, the cleanup tasks T-029 and T-057, and the M7 close (rows for tasks whose PRs used leads).
+- **PRs:** [#90](https://github.com/besnik/setlist/pull/90) (T-058), [#93](https://github.com/besnik/setlist/pull/93) (T-061), [#95](https://github.com/besnik/setlist/pull/95) (T-063), M7 close
 - **Date:** 2026-11-29
 
 ## Lead runs
@@ -18,3 +18,4 @@
 | T-062 QA with structure questions | qa-lead | standard | 38,117 | 1:45 | 7 | 1 blocking, 4 other (fixed: a blank search text kept in the field after closing, with a new e2e test; a typedef comment; accepted: Forward to an older play entry sets its search text, the search text is set in the queue's load also for a dropped request; already covered: a blank text adds no `?q=`) |
 | T-063 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-063 QA with structure questions | qa-lead | standard | 36,015 | 0:50 | 3 | 0 blocking, 5 other (fixed: header comment wording, comments on the kept memory and the setlist `pick`, an e2e test for deleting the only matching song of the song list; noted in tech-debt.md: a duplicate Setlist entry after deleting a setlist's only song and a stale remembered place on Forward; accepted: Forward after a delete reaches the deleted song's form, which shows the Songs screen, as from the Song view) |
+| M7 close: end-of-milestone architecture check | engineering-lead | strong | 67,587 | 1:30 | 15 | structure holds; 4 stale lines of ARCHITECTURE.md (fixed in the close PR), 0 tech debt, 0 cleanup tasks; notes for the M8 spec |

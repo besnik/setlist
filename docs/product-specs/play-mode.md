@@ -129,19 +129,7 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 
 ## Notes for Design / Engineering
 
-Working notes for M7 (from the M6 architecture check, [M7](../plan/milestones/M7-play-mode.md#notes-from-the-m6-architecture-check)):
-
-- **Shared stage parts** (T-058, done): `components/stage-bar.js` (`stageBar({ editHash, fontSize })`: ×, Edit, A−, A+; the close action is `close-stage`, which each screen registers), `components/stage-song.js` (`stageSong(song, fontSize)`: the song header, the sheet chosen by format, the source line) and `ui/stage.js` (`startStage(root, fontSize)` → `{ fontSize(), stop() }`: the A− / A+ actions, applying the size in place, saving it, and the screen lock). Close, Edit and the keys stay with each screen. Their styles are in `styles/components.css`; the stage top bar and stage button are in the [design guidelines](../design/guidelines.md#components-m7).
-- **Routes** (`ui/routes.js`): `#/play/setlist/<id>/<songId>`, `#/play/songs/<songId>` with an optional `?q=` inside the hash; the position is named by song id, never by index, so a reload and Back keep the place. The filtered queue is rebuilt with `searchSongs` (`domain/song-search.js`) — the one search rule. Built (T-062): one play screen for both queues (`createPlaySetlistScreen`, `createPlaySongsScreen` in `screens/play-screen.js`); a blank search text adds no `?q=`. Loading a song list address hands its search text to the Songs screen (`setSearch`), so closing shows it also after a reload or a direct address.
-- **Play screen:** `screens/play-screen.js` + `views/play-view.js` (the play bar as a component, e.g. `components/play-bar.js`), styles in `styles/play-screen.css`. Next / Previous use `navigation.replace` (no history entry). Quick taps: the screen moves within its loaded queue and replaces the address; the router's drop of data for an older address must not lose a move.
-- **Closing:** × and Escape go `back()` when `from` is the queue's screen (`setlist` or `songs`), else `replace` with that screen's address. Because moves replace the entry, `from` stays the screen play mode was started from.
-- **Keys** through `onKeys`: `ArrowLeft`, `ArrowRight`, `Escape`, ignoring presses with modifiers.
-- **Swipe** (T-061): a small module `ui/swipe.js` (pointer events, touch and pen only; `touch-action: pan-y` on the sheet, so the browser keeps vertical scrolling). Started and stopped by the play screen.
-- **Edit and delete** (T-063, built): the song form goes `back()` after Save and Delete when `from` is `song`, `play-setlist` or `play-songs`. The play screen remembers the place it showed last (address, the queue's song ids, the index). Going back to that address after a Delete, its `missing` gives the song after the deleted one in the remembered queue, else the one before, else the queue's own screen; the router replaces the address, so Back still leaves play mode.
-- **The edited song no longer matching the search** (T-063, built): at the remembered address the song stays in the song list's queue at its title-order place (the queue's `pick` with a kept song); each move steps from it, and the queue at the new place leaves it out. A reload forgets the place.
-- **Wake lock:** reuse `ui/wake-lock.js`; keep it across song changes (do not release and request again on each move if avoidable).
-- **CSP test:** add the play screen to `tests/app/e2e/csp.spec.js`.
-- No new dependency, no ADR, no data change (database stays version 2).
+The play screen, its queues and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
 
 ## Out of scope
 
