@@ -6,6 +6,7 @@
 
 import { html } from '../html.js';
 import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
+import { artistName } from '../components/artist-name.js';
 import { chordproSheet } from '../components/chordpro-sheet.js';
 import { keyChip } from '../components/key-chip.js';
 import { plainSheet } from '../components/plain-sheet.js';
@@ -26,7 +27,7 @@ export function songView(song, fontSize) {
     <header class="song-header">
       <h1>${song.title}</h1>
       <div class="song-header__meta">
-        <span class="song-header__artist">${song.artist || 'Unknown artist'}</span>
+        <span class="song-header__artist">${artistName(song.artist)}</span>
         ${keyChip(song.key)}
       </div>
     </header>

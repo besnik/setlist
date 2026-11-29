@@ -8,6 +8,7 @@
 
 import { html } from '../html.js';
 import { NEW_SONG_HASH, songHash } from '../routes.js';
+import { artistName } from '../components/artist-name.js';
 import { keyChip } from '../components/key-chip.js';
 import { songCountLabel } from '../../domain/songs.js';
 
@@ -64,7 +65,7 @@ function songRow(song) {
       <a class="song-row" href="${songHash(song.id)}">
         <div class="song-row__text">
           <div class="song-row__title">${song.title}</div>
-          <div class="song-row__artist">${song.artist || 'Unknown artist'}</div>
+          <div class="song-row__artist">${artistName(song.artist)}</div>
         </div>
         ${keyChip(song.key)}
       </a>
