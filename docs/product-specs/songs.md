@@ -57,6 +57,8 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard. All of them return to the Songs screen.
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
+- Rule *(M6)*: given the Song view was opened from a setlist, then ×, Back, the Android back gesture and Escape return to that setlist, with its scroll position. In general: opened from any screen of the app, closing goes back to it; opened directly by its address, × and Escape show the Songs screen.
+- Rule *(M6)*: the Song view has an Add to setlist button at the end of the song (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
 
 **Content**
 
@@ -224,6 +226,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 - Rule: the bottom of the edit form has a Delete song button in the danger color. Tapping it asks: title "Delete “<song title>”?", text "This cannot be undone.", buttons Cancel and Delete.
 - Rule: Delete removes the song from the device and shows the Songs screen. Cancel (or Escape, or a tap outside the question) closes the question and leaves the form as it was.
+- Rule *(M6)*: a deleted song is removed from all setlists too (see [setlists.md](setlists.md#deleting-a-song)).
 - Rule: after a delete, the song is gone everywhere: an address of it (Song view or edit form, e.g. by Back) shows the Songs screen. There is no trash and no undo.
 - Rule: given there are no songs at all, then the Songs screen shows "0 songs" and, instead of the list, the empty state "No songs yet. Tap + to add one." (also while a search text is typed).
 
