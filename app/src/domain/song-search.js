@@ -35,7 +35,8 @@ function songMatcher(query) {
 }
 
 /**
- * Whether the song matches the query.
+ * Whether the song matches the query. For a list of songs use `searchSongs`, which
+ * prepares the query once.
  * @param {import('./songs.js').Song} song
  * @param {SongQuery} query
  * @returns {boolean}
