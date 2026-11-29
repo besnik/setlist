@@ -33,17 +33,21 @@ export function swipeDirection(dx, dy) {
  * @returns {() => void} stops listening
  */
 export function onSwipe(root, { left, right, ignore }) {
-  const down = new Set(); // ids of the touch and pen pointers on the screen
+  const down = new Map(); // the touch and pen pointers on the screen: id → pointer type
   /** @type {{ id: number, x: number, y: number } | null} */
   let start = null; // the swipe being made; null when there is none
 
   const listeners = {
     pointerdown(event) {
       if (event.pointerType !== 'touch' && event.pointerType !== 'pen') return;
-      // The primary pointer is the first one with no other on the screen: a lift that
-      // never reached `root` (its element was rendered away) is not counted any more.
-      if (event.isPrimary) down.clear();
-      down.add(event.pointerId);
+      // The primary pointer is the first one of its type with no other of that type on
+      // the screen: a lift that never reached `root` (its element was rendered away) is
+      // not counted any more. A pen is primary even while a finger is down, so it clears
+      // only pens (and a finger only fingers).
+      if (event.isPrimary) {
+        for (const [id, type] of down) if (type === event.pointerType) down.delete(id);
+      }
+      down.set(event.pointerId, event.pointerType);
       const ignored = ignore && event.target?.closest?.(ignore);
       // Only a lone first finger starts a swipe; another one cancels it.
       start = down.size === 1 && !ignored ? { id: event.pointerId, x: event.clientX, y: event.clientY } : null;

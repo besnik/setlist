@@ -12,3 +12,5 @@
 | T-058 QA with structure questions | qa-lead | standard | 41,664 | 0:33 | 5 | 0 blocking, 3 other (all fixed: a guidelines sentence reworded, the close action renamed to the neutral `close-stage`, the task status set to done with the PR) |
 | T-059 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-059 QA with structure questions | qa-lead | standard | 46,510 | 0:37 | 5 | 0 blocking, 6 other (doc fixes applied: ARCHITECTURE.md styles list and a comma, the spec's Next color, a comment on a tap at a faded button; accepted: Safari's replaceState limit is caught and logged, the safe area without viewport-fit as the tab bar) |
+| T-061 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-061 QA with structure questions | qa-lead | standard | 28,707 | 0:30 | 2 | 0 blocking, 4 other (fixed: a pen during a pinch no longer clears the fingers, a long comment line wrapped, Safari's edge Back gesture noted in tech-debt.md; accepted: a swipe lifted over a button is still a swipe) |

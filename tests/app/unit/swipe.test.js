@@ -35,18 +35,19 @@ function screen({ ignored = false } = {}) {
   const target = { closest: (selector) => (ignored && selector === '.bar' ? {} : null) };
   const calls = [];
   const stop = onSwipe(root, { left: () => calls.push('left'), right: () => calls.push('right'), ignore: '.bar' });
-  let primary = null;
+  const primary = {}; // pointer type → the id of its primary pointer, as browsers keep one per type
   const send = (type, pointerId, x, y, pointerType) => {
-    if (type === 'pointerdown' && primary === null) primary = pointerId;
-    listeners[type]?.({ type, pointerId, pointerType, isPrimary: pointerId === primary, clientX: x, clientY: y, target });
-    if (type !== 'pointerdown' && pointerId === primary) primary = null;
+    if (type === 'pointerdown' && primary[pointerType] === undefined) primary[pointerType] = pointerId;
+    const isPrimary = primary[pointerType] === pointerId;
+    listeners[type]?.({ type, pointerId, pointerType, isPrimary, clientX: x, clientY: y, target });
+    if (type !== 'pointerdown' && isPrimary) delete primary[pointerType];
   };
   const finger = (pointerId = 1, pointerType = 'touch') => ({
     down: (x, y) => send('pointerdown', pointerId, x, y, pointerType),
     up: (x, y) => send('pointerup', pointerId, x, y, pointerType),
     cancel: (x, y) => send('pointercancel', pointerId, x, y, pointerType),
     // lifted, but the pointerup went to an element rendered away and never reached root
-    lost: () => { if (pointerId === primary) primary = null; },
+    lost: () => { if (primary[pointerType] === pointerId) delete primary[pointerType]; },
   });
   return { calls, finger, listeners, stop };
 }
@@ -110,6 +111,15 @@ test('a lift that never arrived does not block the next swipe', () => {
   finger(2).down(200, 300); // primary: no other finger is on the screen
   finger(2).up(100, 300);
   assert.deepEqual(calls, ['left']);
+});
+
+test('a pen touching during a pinch does not swipe', () => {
+  const { calls, finger } = screen();
+  finger(1).down(200, 300);
+  finger(2).down(250, 400); // a pinch: cancelled
+  finger(3, 'pen').down(200, 300); // primary of its own type while the fingers are down
+  finger(3, 'pen').up(100, 300);
+  assert.deepEqual(calls, []);
 });
 
 test('a move from an ignored part is no swipe', () => {
