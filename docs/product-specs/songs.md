@@ -314,7 +314,7 @@ No match:
 ```
 
 - **Order, top to bottom:** page header, search field, then the list or the empty state.
-- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song".
+- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song". From M7 it also has a Play button ([play-mode.md](play-mode.md#ux-and-visual-design)).
 - **Search field:** a native search input with the placeholder "Search title, artist, key". It is not focused on start, because the phone keyboard would cover the list.
 - **Song row:** title, artist and key chip as specified in the guidelines; the whole row opens the Song view.
   - Title and artist stay on one line and end with an ellipsis.

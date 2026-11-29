@@ -25,6 +25,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: each place in play mode has its own address: `#/play/setlist/<setlist id>/<song id>` for a setlist, `#/play/songs/<song id>` for the song list, and `#/play/songs/<song id>?q=<search text>` for a filtered song list (ids and text encoded). Given that address is opened or reloaded, then play mode shows the same song at the same place of the same queue.
 - Rule: given a setlist address whose setlist does not exist, then the Setlists screen shows (address `#/setlists`). Given a song that is not in the queue (deleted, removed from the setlist, or not matching the search), then the queue's own screen shows: the Setlist screen for a setlist, the Songs screen for the song list. (When the current song is deleted from play mode, see *Edit the current song*.)
 - Rule: a song of a setlist that cannot be shown (a damaged record) is left out of the queue, as on the Setlist screen.
+- Rule: given the setlist or a song is changed or deleted in another tab while play mode is open, then the shown song stays until the next move; each move uses the queue as it is saved then. Given the song to move to no longer exists, then the queue's own screen shows.
 
 ### Content
 
@@ -36,7 +37,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 ### Previous and next
 
 - Rule: the Next button shows the next song of the queue, the Previous button the one before, each with one tap. The new song opens at the top.
-- Rule: given the first song, then Previous is disabled (shown faded, a tap does nothing). Given the last song, then Next is disabled. Nothing wraps around and play mode never closes by itself.
+- Rule: given the first song, then Previous is disabled (shown faded, a tap does nothing). Given the last song, then Next is disabled. A button that becomes disabled while it has the keyboard focus keeps it (so the arrow keys and Escape keep working). Nothing wraps around and play mode never closes by itself.
 - Rule: given a queue of one song, then both are disabled and the position reads `1 / 1`.
 - Rule: quick taps are never lost: three quick taps on Next move three songs further (and stop at the last song).
 - Rule: given a keyboard, the Right arrow key acts as Next and the Left arrow key as Previous. A key pressed together with Alt, Ctrl, Meta or Shift does nothing in play mode (Alt + Left is the browser's Back).
@@ -45,13 +46,15 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 ### Swipe
 
 - Rule: on a touch screen, a swipe to the left (the finger moves from right to left) acts as Next, a swipe to the right as Previous.
-- Rule: a move counts as a swipe only when the finger moves at least 60 px sideways and more sideways than up or down (CEO, 2026-11-29). Any other move scrolls the song text as usual and never changes the song.
+- Rule: a move counts as a swipe only when the finger moves at least 60 px sideways and more sideways than up or down (CEO, 2026-11-29), measured from where the finger touched to where it was lifted. Any other move scrolls the song text as usual and never changes the song.
+- Rule: a second finger on the screen (e.g. a pinch) cancels the swipe. A move that starts on the top bar or the play bar is not a swipe.
 - Rule: given the first or last song, a swipe in the direction with no song does nothing.
 - Rule: swiping is an extra way, never the only one: everything a swipe does, the buttons do too (design principle *Nothing hidden that matters*).
 
 ### Close
 
 - Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key end play mode and return to the screen it was started from — the Setlist screen or the Songs screen — with that screen's scroll position (and, for the Songs screen, its search text).
+- Rule: given a filtered song list address (`?q=`) opened directly or reloaded, when play mode ends, then the Songs screen shows with that text as its search text.
 - Rule: given play mode was opened directly by its address (no screen of the app before it), when the user taps × or presses Escape, then the queue's own screen shows (the Setlist screen or the Songs screen); the app does not leave to the previous website.
 
 ### Font size and screen lock
@@ -128,8 +131,8 @@ Phone, 320 px wide (288 px column):
 **Self-check** (every rule against the numbers):
 
 - Stage touch sizes: × / Edit / A− / A+ 56 px, Previous and Next 64 px high (≥ 56 px, as the guidelines ask); Next 96 px wide on the thumb side.
-- Phone portrait 320 × 568: top bar 73 px + play bar 81 px leave 414 px for the song, about 17 lines at 16 px (line height 24 px).
-- Phone landscape 568 × 320 (the smallest): 320 − 73 − 81 = 166 px, about 6 lines at 16 px, 3 at 32 px. Small but usable; the user scrolls. A later option (not in M7): hide the bars in a short landscape window.
+- Phone portrait 320 × 568: top bar 73 px + play bar 81 px leave 414 px; minus the song header (about 100 px) about 13 lines of song at 16 px (line height 24 px) on the first screen.
+- Phone landscape 568 × 320 (the smallest): 320 − 73 − 81 = 166 px, about 6 lines at 16 px once the header has scrolled away (2–3 lines on the first screen), 3 at 32 px. Cramped; the user scrolls. A later option (not in M7): hide the bars in a short landscape window.
 - 320 px row of the play bar: 64 + 8 + 112 + 8 + 96 = 288 px; the position block gets 112 px, about 15 characters of "Next: …" at 14 px before the ellipsis. "End of setlist" fits.
 - Swipe: 60 px is less than a third of the narrowest column (288 px), so a swipe fits on every screen; vertical scrolling stays the default for any other move.
 - Setlist screen pills at 320 px: Play (~92 px) + Add songs (~128 px) + Edit (~68 px) + gaps 16 px ≈ 304 px > 288 px, so Edit wraps onto a second line on the smallest phone; from 360 px they fit in one row.
@@ -145,7 +148,7 @@ Working notes for M7 (from the M6 architecture check, [M7](../plan/milestones/M7
 - **Play screen:** `screens/play-screen.js` + `views/play-view.js` (the play bar as a component, e.g. `components/play-bar.js`), styles in `styles/play-screen.css`. Next / Previous use `navigation.replace` (no history entry). Quick taps: the screen moves within its loaded queue and replaces the address; the router's drop of data for an older address must not lose a move.
 - **Closing:** × and Escape go `back()` when `from` is the queue's screen (`setlist` or `songs`), else `replace` with that screen's address. Because moves replace the entry, `from` stays the screen play mode was started from.
 - **Keys** through `onKeys`: `ArrowLeft`, `ArrowRight`, `Escape`, ignoring presses with modifiers.
-- **Swipe:** a small module `ui/swipe.js` (pointer events, touch and pen only; `touch-action: pan-y` on the sheet, so the browser keeps vertical scrolling). Started and stopped by the play screen.
+- **Swipe** (T-061): a small module `ui/swipe.js` (pointer events, touch and pen only; `touch-action: pan-y` on the sheet, so the browser keeps vertical scrolling). Started and stopped by the play screen.
 - **Edit and delete:** `song-form-screen.js` goes `back()` after Save only when `from` is `song` — add `play`. Delete from play mode: the form needs to land on the next song's play address (the deleted song's entry would load "not in queue"); e.g. the form replaces its entry with the address computed before the delete, or goes `back()` and the play screen, which remembers its queue in memory, picks the neighbour. Engineering picks; the rules above are the contract.
 - **The edited song no longer matching the search:** the play screen keeps the current song in its queue in memory, inserted at its title-order place.
 - **Wake lock:** reuse `ui/wake-lock.js`; keep it across song changes (do not release and request again on each move if avoidable).
