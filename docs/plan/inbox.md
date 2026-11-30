@@ -3,7 +3,6 @@
 Raw ideas go here — one line each, no filtering. The GM or Product lead turns them into tasks.
 
 - Skill `implement-task` — approved task → branch → build → the check command and tests → QA review → PR (with the first code).
-- Skill `fix-bug` — reproduce → failing test → fix → passing test → update spec if needed (with the first code).
 - Skill `cleanup` — a step-by-step procedure for the milestone-end [architecture review](../company/operating-model.md#reviews): find deviations from golden principles, spaghetti code and tech debt, open small cleanup PRs. Write it after the first milestone-end review shows what it needs.
 - Quality grades per area — later.
 - Bluetooth page-turner pedals in play mode (they send PageUp / PageDown or arrow keys); test with a real pedal.
@@ -26,3 +25,4 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Flaky e2e test `tests/app/e2e/setlists.spec.js` "each list screen keeps its search text and scroll position": failed once in a full run (2 workers) during T-055, passed in every rerun; find the race (probably a read before the list is shown).
 - Play mode in a short landscape window (a phone on its side): hide the top bar and the play bar there, so more lines of the song fit (today about 2–3 lines show on the first screen).
 - Project check: every link to a heading in `docs/` (`file.md#anchor`) points to a heading that exists — a dead link to removed milestone notes slipped through the M7 close.
+- Project check of task tables (approved by the CEO as a separate `standard` improvement task): Kind in `improvements.md` is `fix` or `change`, a `done` row has a PR link, `T-NNN` IDs are unique across milestones and improvements.

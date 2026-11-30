@@ -32,22 +32,32 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 1. Follow the [golden principles](docs/golden-principles.md) — above all: **functionality first** (spec before solution) and **simplicity first** (add complexity only when needed).
 2. Follow the architecture principles in [ARCHITECTURE.md](ARCHITECTURE.md).
 3. **The CEO decides** anything hard to reverse, costly, user-facing or public — see [decision rights](docs/company/operating-model.md#decision-rights). When in doubt, ask.
-4. **Plan first when it matters:** for unclear or larger work, write a short plan in chat and wait for the CEO's OK. A clear, specific instruction from the CEO can be carried out right away.
-5. Never push to `main`. **One open topic = one branch = one PR**, opened only when ready for the CEO's review. Branches, commits and PRs: [git workflow](docs/company/git-workflow.md).
+4. **Route every request first.** In the first reply, name its path in one line (e.g. *Cesta: improvement (fix) — skill `fix-bug`*) and go on; the CEO may redirect. Details: [which path](docs/plan/README.md#which-path).
+
+   | Request | Path | Record |
+   |---|---|---|
+   | Question or discussion | answer | none |
+   | The app breaks its spec (bug) | `fix-bug` | `improvements.md`, Kind `fix` |
+   | Small independent change of behavior | `new-feature`, small mode | `improvements.md`, Kind `change` |
+   | Fits the goal of an open or the next milestone, or is bigger | `new-feature` | task in that milestone |
+   | Change of how we work | `update-harness` | the PR |
+   | Idea for later | — | `inbox.md` |
+5. **Plan first when it matters:** for unclear or larger work, write a short plan in chat and wait for the CEO's OK. A clear, specific instruction from the CEO can be carried out right away — still on its path: a task row and the spec updated in the same PR.
+6. Never push to `main`. **One open topic = one branch = one PR**, opened only when ready for the CEO's review. Branches, commits and PRs: [git workflow](docs/company/git-workflow.md).
    - **Branch before the first edit:** before changing any file in the repository, switch to the topic's branch (the open PR's branch, or a new `<type>/<short-description>` branch from `origin/main`) — also when the environment starts you on another branch.
    - **Commit every change, even a small one** (a typo, one line), as `<type>: <summary>` — never leave uncommitted work at the end of a turn.
    - A `PreToolUse` hook ([.claude/hooks/git-guard.py](.claude/hooks/git-guard.py)) blocks edits and commits on a wrong branch, wrong branch names and commit messages, and pushes to `main`. When it blocks, fix the cause — never work around it.
-6. Work only on **approved** tasks ([docs/plan/](docs/plan/)). An explicit instruction from the CEO in chat counts as approval — record the task row in the same PR.
-7. **Mind the budget.** Do the work yourself unless delegating pays off ([when to delegate](docs/company/operating-model.md#budget)). Warn the CEO about the cost before expensive steps. Record what each lead used in [docs/plan/costs/](docs/plan/costs/).
+7. Work only on **approved** tasks ([docs/plan/](docs/plan/)). An explicit instruction from the CEO in chat counts as approval — record the task row in the same PR.
+8. **Mind the budget.** Do the work yourself unless delegating pays off ([when to delegate](docs/company/operating-model.md#budget)). Warn the CEO about the cost before expensive steps. Record what each lead used in [docs/plan/costs/](docs/plan/costs/).
    - **Reviews by kind of change** ([table](docs/company/operating-model.md#reviews)): small task — no lead, you answer the structure questions in the PR; small task in a **risky area** (security and escaping, stored data, offline and updates, dev server, CI, deployment) — light QA; larger task (new screen, layer or mechanism, or more than ~5 code files) — one QA run that also answers the structure questions; spec PR — light QA; milestone close — light QA of the compaction; harness-only or plan-only PR — none.
    - **Hard implementation** (larger feature, many files, refactoring) in a standard-tier session: hand it to the Engineering lead (strong tier, [.claude/models.md](.claude/models.md)) after telling the CEO why and the cost.
    - **Watch a PR only when the CEO asks.**
    - **One session = one unit of work** (one task PR, spec PR, milestone close or discussion). When the unit's PR is open, end with the report. A side question that the unit does not need goes as one line into [docs/plan/inbox.md](docs/plan/inbox.md) and into a new session; if the CEO starts a second topic, propose a new session first ([details](docs/company/operating-model.md#budget)).
    - **Mark each new task `hard` or `standard`** with a reason ([task difficulty](docs/company/operating-model.md#task-difficulty)): `hard` = new component or module, shared contract, refactoring, security-sensitive code, or an open design choice. When in doubt, `hard`.
-8. **No private links and no generated boilerplate.** Never put into commits, PRs, issues, comments or files links to AI sessions, chats or other private tools (e.g. `claude.ai/code/session_…`), or tool attribution or promotion ("Generated with/by …", `Co-Authored-By: <AI>` trailers, session trailers, emoji badges). Write only content about the change itself.
+9. **No private links and no generated boilerplate.** Never put into commits, PRs, issues, comments or files links to AI sessions, chats or other private tools (e.g. `claude.ai/code/session_…`), or tool attribution or promotion ("Generated with/by …", `Co-Authored-By: <AI>` trailers, session trailers, emoji badges). Write only content about the change itself.
    Text the environment appends on its own (e.g. a "Generated by Claude Code" footer in PR descriptions) is out of our control: ignore it — do not remove, retry or report it. The CEO deletes it by hand if wanted.
-9. **No secrets in the repository** — use obvious placeholders. Details: [SECURITY.md](SECURITY.md).
-10. **Feedback becomes rules.** When the CEO corrects something or an agent struggles, capture the lesson in the repo (docs, golden principles, or a check) so it never has to be said twice — use the `update-harness` skill.
+10. **No secrets in the repository** — use obvious placeholders. Details: [SECURITY.md](SECURITY.md).
+11. **Feedback becomes rules.** When the CEO corrects something or an agent struggles, capture the lesson in the repo (docs, golden principles, or a check) so it never has to be said twice — use the `update-harness` skill.
 
 ## Where to find things
 
@@ -72,6 +82,7 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 Repeatable workflows live in [.claude/skills/](.claude/skills/):
 
 - `new-feature` — take a feature from idea to approved tasks (mode, analysis, optional prototype, spec, UX and visual design, technical impact, tasks).
+- `fix-bug` — fix a bug in merged code (triage bug vs. change of behavior, failing test, fix, a row in improvements.md).
 - `open-pr` — commit, push and open a pull request.
 - `new-adr` — record a decision.
 - `update-harness` — change rules or workflow and keep all harness docs consistent.
