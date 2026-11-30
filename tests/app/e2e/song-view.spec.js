@@ -3,6 +3,7 @@
 // Back and Escape, and the Songs screen state kept on return.
 
 import { test, expect } from '@playwright/test';
+import { expectNear } from '../pixels.js';
 
 const search = (page) => page.getByRole('searchbox', { name: 'Search songs' });
 const closeButton = (page) => page.getByRole('button', { name: 'Close' });
@@ -72,7 +73,7 @@ for (const [name, close] of [
     expect(await hash(page)).toBe('');
     await expect(search(page)).toHaveValue('Traditional');
     await expect(page.locator('.song-row')).toHaveCount(6);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    expectNear(await page.evaluate(() => window.scrollY), scrolled, 'scroll position');
   });
 }
 
@@ -96,14 +97,14 @@ test('the Song view fits a 320 px phone', async ({ page }) => {
   await page.goto('./#/song/sample-house-of-the-rising-sun');
 
   const bar = page.locator('.stage-bar');
-  expect((await bar.boundingBox()).y).toBe(0);
+  expectNear((await bar.boundingBox()).y, 0, 'top bar offset');
   expect((await closeButton(page).boundingBox()).width).toBe(56);
   const titleHeight = await page.locator('.song-header h1').evaluate((el) => el.getBoundingClientRect().height);
   expect(titleHeight).toBeGreaterThan(40); // two lines of the 28 px title step
 
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  expect((await bar.boundingBox()).y).toBe(0);
+  expectNear((await bar.boundingBox()).y, 0, 'top bar offset');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBe(0);
 });

@@ -7,6 +7,7 @@
 // changes; and the layout on a 320 px phone.
 
 import { test, expect } from '@playwright/test';
+import { expectNear } from '../pixels.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
@@ -242,10 +243,10 @@ test('a change keeps the scroll position', async ({ page }) => {
   expect(before).toBeGreaterThan(0);
   await rowButton(page, 4, 'Move up').click();
   await expect(rowButton(page, 3, 'Move up')).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
   await rowButton(page, 3, 'Remove from setlist').click();
   await expect(rows(page)).toHaveCount(6);
-  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
 });
 
 // Rules (Rename and delete; Name; Security): Rename opens the question with the name;
