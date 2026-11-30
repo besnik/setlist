@@ -1,9 +1,10 @@
 // The words of the import messages (product spec import-export.md, "Checking the
-// file", "Result"): every file error code and the lines of the result.
+// file", "Conflicts", "Result"): every file error code, the conflict question and the
+// lines of the result.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fileErrorText, importResultMessage } from '../../../app/src/ui/components/import-message.js';
+import { CONFLICT_LINES, conflictQuestion, fileErrorText, importResultMessage } from '../../../app/src/ui/components/import-message.js';
 
 const none = { songs: 0, setlists: 0 };
 const result = (parts) => ({ added: none, replaced: none, already: none, skipped: none, damaged: none, ...parts });
@@ -50,4 +51,47 @@ test('nothing added or replaced: "Nothing to import" with the same lines', () =>
     lines: ['Already on this device: 3 songs.', 'Left out: 1 damaged setlist.'],
   });
   assert.equal(importResultMessage(result({ replaced: { songs: 0, setlists: 1 } })).title, 'Import done');
+});
+
+// Rule (Conflicts): the question's title, summary line and list.
+const summary = (songs, setlists = { new: 0, already: 0, differ: 0 }) => ({ songs, setlists });
+const songConflict = (title, artist = 'Artist') => ({ type: 'song', title, artist });
+
+test('the conflict question about songs', () => {
+  const question = conflictQuestion({
+    conflicts: [songConflict('Tichá noc', 'Franz X. Gruber'), songConflict('Hymn', '')],
+    summary: summary({ new: 12, already: 3, differ: 2 }),
+  });
+  assert.deepEqual(question, {
+    title: 'Some songs differ from yours',
+    summary: 'In the file: 12 new songs, 3 songs you already have, 2 songs that differ.',
+    label: 'These differ from your versions:',
+    lines: ['Tichá noc — Franz X. Gruber', 'Hymn — Unknown artist'],
+    more: null,
+  });
+});
+
+test('the conflict question with a setlist among the conflicts', () => {
+  const question = conflictQuestion({
+    conflicts: [songConflict('Song'), { type: 'setlist', name: 'Friday gig' }],
+    summary: summary({ new: 0, already: 1, differ: 1 }, { new: 1, already: 0, differ: 1 }),
+  });
+  assert.equal(question.title, 'Some items differ from yours');
+  assert.equal(question.summary, 'In the file: 1 new setlist, 1 song you already have, 1 song and 1 setlist that differ.');
+  assert.deepEqual(question.lines, ['Song — Artist', 'Friday gig (setlist)']);
+});
+
+test('the conflict question with one conflict says "differs"', () => {
+  const question = conflictQuestion({ conflicts: [songConflict('Song')], summary: summary({ new: 0, already: 0, differ: 1 }) });
+  assert.equal(question.summary, 'In the file: 1 song that differs.');
+});
+
+test('the conflict list shows at most 20 lines, then how many more', () => {
+  const conflicts = Array.from({ length: CONFLICT_LINES + 5 }, (_, index) => songConflict(`Song ${index + 1}`));
+  const question = conflictQuestion({ conflicts, summary: summary({ new: 0, already: 0, differ: 25 }) });
+  assert.equal(CONFLICT_LINES, 20);
+  assert.equal(question.lines.length, 20);
+  assert.equal(question.lines[19], 'Song 20 — Artist');
+  assert.equal(question.more, 'and 5 more');
+  assert.equal(conflictQuestion({ conflicts: conflicts.slice(0, 20), summary: summary({ new: 0, already: 0, differ: 20 }) }).more, null);
 });

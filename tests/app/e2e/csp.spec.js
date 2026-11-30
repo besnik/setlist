@@ -62,6 +62,14 @@ test('using every screen causes no violation', async ({ page }) => {
   const file = { app: 'setlist', fileVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [] };
   await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
+  // The same song with other words: the conflict question (stacked buttons), Keep both.
+  const again = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  file.songs[0].text = 'other words';
+  await (await again).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.getByRole('dialog', { name: 'Some songs differ from yours' }).getByRole('button', { name: 'Keep both' }).click();
+  await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
   // A setlist (the key chips and positions).
   await page.locator('.setlist-row').first().click();
   await expect(page.locator('.song-row__position').first()).toBeVisible();
