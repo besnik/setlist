@@ -274,11 +274,13 @@ test.describe('on a touch device', () => {
     expect(await openDialogs(page)).toBe(0);
   });
 
-  // Rule: a share menu the browser refuses: the file is downloaded instead.
-  test('a refused share menu downloads the file', async ({ page }) => {
-    await stubShare(page, 'NotAllowedError');
-    await page.goto('./');
-    const { name } = await downloadBackup(page);
-    expect(name).toBe(`setlist-backup-${await today(page)}.json`);
-  });
+  // Rule: a share menu the browser refuses (or that fails otherwise): the file is downloaded instead.
+  for (const failure of ['NotAllowedError', 'InvalidStateError']) {
+    test(`a share menu failing with ${failure} downloads the file`, async ({ page }) => {
+      await stubShare(page, failure);
+      await page.goto('./');
+      const { name } = await downloadBackup(page);
+      expect(name).toBe(`setlist-backup-${await today(page)}.json`);
+    });
+  }
 });

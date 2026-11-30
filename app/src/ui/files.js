@@ -9,6 +9,8 @@
 // Safari opens the share menu only right after a tap; the caller should do little
 // work between the tap and sendFile (a refused share menu falls back to the download).
 
+import { log } from './log.js';
+
 /** The media type of a Setlist file. */
 const JSON_TYPE = 'application/json';
 
@@ -31,8 +33,9 @@ export async function sendFile(name, text) {
       return 'shared';
     } catch (error) {
       if (error?.name === 'AbortError') return 'closed';
-      if (error?.name !== 'NotAllowedError') throw error;
-      // Refused (e.g. too long after the tap): downloaded instead.
+      // Refused (NotAllowedError, e.g. too long after the tap): downloaded instead. Any
+      // other failure is logged and downloaded too, so the file is never lost.
+      if (error?.name !== 'NotAllowedError') log.warn(`The share menu failed (${error?.name}); the file is downloaded instead.`);
     }
   }
   download(file);
