@@ -12,7 +12,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
 - Rule: the Songs screen and the Setlists screen have a More button (⋯, name "More") in the page header, to the right of the Add button (+).
 - Rule: tapping More opens a menu with three items, in this order: **Import file…**, **Export songs…**, **Back up all**. The menu is the same on both screens. (A Settings item joins it when the app has its first setting; CEO, 2026-11-30.)
-- Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape, Back or the Android back gesture close it without doing anything; the screen stays as it was (the address does not change, nothing is added to the history).
+- Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button.
 
 ### The Setlist file
@@ -85,12 +85,12 @@ For other apps that read ChordPro or plain text. One song at a time; these files
 
 ### Import
 
-**Choosing the file**
+#### Choosing the file
 
 - Rule: Import file… opens the device's file chooser. Given the user chooses a file, then the app reads and checks it (see *Checking the file*); given the user closes the chooser without a file, nothing happens.
 - Rule: nothing is saved before the file has been checked and, when there are conflicts, the user has chosen what to do. A whole import is saved at once: all of it, or nothing.
 
-**Checking the file**
+#### Checking the file
 
 - Rule: given one of these, then nothing is saved and a message shows, with one button, Close:
 
@@ -98,7 +98,7 @@ For other apps that read ChordPro or plain text. One song at a time; these files
   |---|---|
   | The file is larger than 20 MB (checked before it is read) | "The file is too big: 25 MB, at most 20 MB." (with the file's size, rounded up) |
   | The file cannot be read | "Could not read the file." |
-  | The file is not JSON, or not a Setlist file (the marker of [ADR 0010](../decisions/0010-setlist-file.md) is missing) | "This is not a Setlist file." |
+  | The file is not JSON, or not a Setlist file: the marker of [ADR 0010](../decisions/0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
   | The file was made by a newer version of the file format | "This file was made by a newer version of Setlist. Update the app, then import it again." |
   | More than 5000 songs or 1000 setlists | "The file holds too many songs: 6200, at most 5000." (or "too many setlists: …, at most 1000.") |
   | No song and no setlist in it can be read | "The file has no songs or setlists." |
@@ -106,9 +106,9 @@ For other apps that read ChordPro or plain text. One song at a time; these files
 - Rule: every song and setlist in the file is checked exactly as a record read from storage ([songs.md — Saved on the device](songs.md#manage-songs-m5), [setlists.md — Saved on the device](setlists.md#saved-on-the-device)): the same types, maximum lengths and allowed values. In addition, the one-line fields (title, artist, key, source, setlist name) are cleaned as the song form cleans them ([Song form](songs.md#manage-songs-m5)), and a song whose title is empty after cleaning is damaged. The text is kept exactly as in the file.
 - Rule: a damaged song or setlist is left out of the import (the rest is imported) and counted in the result. A song or setlist whose id is in the file twice: the first one counts, the next ones are damaged.
 - Rule: fields the app does not know are ignored. A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m4) (`plain`, `unknown`).
-- Rule: a setlist in the file may name only songs that are in the file or already on the device; other ids are left out of it.
+- Rule: a setlist is checked on the ids as they are in the file (so 501 ids, or an id twice, make it damaged); only then are ids left out that name neither a song of the file nor a song on the device. Damaged songs of the file count as not in the file.
 
-**Is it the same song?**
+#### Is it the same song?
 
 - Rule: two songs have the **same content** when their title, artist, key, format, notation and text are the same. Spaces at the start and the end of the text and the kind of line breaks (`\r\n`, `\r`, `\n`) are ignored; letter case and accents count. The source, the dates and the id do not count.
 - Rule: two songs have the **same name** when their titles and their artists are the same, ignoring letter case and accents as the search does ([Search](songs.md#search)): *Tichá noc* is the same name as *ticha noc*.
@@ -123,6 +123,9 @@ For other apps that read ChordPro or plain text. One song at a time; these files
   | E | nothing of the above | a new song | added, with its id and times from the file |
 
 - Rule: given several songs on the device have the same name as a song of the file (case D), then the one edited last is "yours" for the choice below.
+- Rule: the songs of the file are also matched with each other, in the order of the file: a song with the same content as an earlier song of the file counts as that song (case A for the result, "already" — it is not added twice); two songs of the file with the same name and other content are both imported, each by the cases above (two versions in one file are no conflict).
+- Rule: a song on the device is replaced at most once in one import: given a second song of the file would replace the same song (Replace mine), then that second song is kept as both (see *Keep both*).
+- Rule: given a song is stored on the device but damaged (left out of the app, [songs.md](songs.md#manage-songs-m5)) and a song of the file has its id, then the stored record is never changed: the song of the file is added with a new random id, as in case E (the setlists of the file then point to it). The same for a damaged stored setlist.
 - Rule: setlists follow the same idea, where the content of a setlist is its name and its songs in order (after the songs of the file are matched, see *Setlists of the file*), and its name compares as a song's title:
   - the same id and the same content — skipped;
   - the same id, other content — **conflict**;
@@ -130,7 +133,7 @@ For other apps that read ChordPro or plain text. One song at a time; these files
   - another id, the same name, other songs — added, with " (2)" after its name (see *Keep both*; no question, CEO 2026-11-30);
   - otherwise — added.
 
-**Conflicts**
+#### Conflicts
 
 - Rule: given the file has no conflicts, then it is imported right away and the result shows.
 - Rule: given the file has conflicts (cases B and D, setlists with the same id and other content), then one question shows before anything is saved:
@@ -141,45 +144,47 @@ For other apps that read ChordPro or plain text. One song at a time; these files
 - Rule: the choice applies to all conflicts of this import (songs and setlists); a choice per song is not offered (CEO, 2026-11-30).
 - Rule: Cancel, Escape, Back, the Android back gesture and a tap outside close the question; nothing is saved.
 
-**Keep both** (the recommended choice)
+#### Keep both (the recommended choice)
 
 - Rule: the song from the file is added as a new song. Its title gets " (2)" at the end, or " (3)", " (4)" … — the first number that no song on the device or in this import has with the same name. Given the title would then be longer than 200 characters, it is shortened so the number fits.
 - Rule: in case B (the same id), the added song gets a new random id; the setlists of the file then point to the added song. In case D it keeps its id from the file.
 - Rule: a setlist in conflict is added with a new random id and " (2)" (or the next free number) after its name, shortened to 100 characters the same way.
 
-**Replace mine**
+#### Replace mine
 
 - Rule: your song gets the title, artist, key, format, notation, text, source and date of import from the file. It keeps its id and the time it was added; the time of its last edit is now. It stays in all your setlists.
 - Rule: your setlist gets the name and the songs from the file; it keeps its id and the time it was created; the time of its last change is now.
 
-**Skip**
+#### Skip
 
 - Rule: the songs and setlists in conflict are not changed and nothing is added for them.
 
-**Setlists of the file**
+- Rule: importing the same file again after Keep both finds the same conflicts again and adds one more copy ("(3)"); this is accepted — Skip is the choice for a file imported before.
+
+#### Setlists of the file
 
 - Rule: a setlist of the file always points to the songs it had in the file, wherever they ended up: to the song on the device when the song was skipped (cases A, C), when it was replaced, or when the conflict was skipped (cases B, D); to the added song otherwise.
 - Rule: given a song is in a setlist twice after this (two songs of the file became one song of the device), then only its first place stays.
 
-**Result**
+#### Result
 
 - Rule: after the import is saved, a message shows with one button, Close. Its title is "Import done" and it has one line for each number that is not zero:
   - "Added: 12 songs, 1 setlist."
   - "Replaced: 2 songs." (Replace mine)
   - "Already on this device: 3 songs, 1 setlist." (skipped as the same, cases A and C)
   - "Skipped: 2 songs that differ, yours were kept." (Skip)
-  - "Left out: 1 damaged song." (damaged records of the file)
+  - "Left out: 1 damaged song, 1 damaged setlist." (damaged records of the file)
   
-  Singular and plural as elsewhere ("1 song", "2 songs", "1 setlist"). Given nothing was added or replaced, then the title is "Nothing to import" and the same lines follow.
+  A setlist added with a number after its name without a question counts in "Added". Singular and plural as elsewhere ("1 song", "2 songs", "1 setlist"). Given nothing was added or replaced, then the title is "Nothing to import" and the same lines follow.
 - Rule: after Close the screen the import was started from shows the new state (the song list or the setlists, with the new counts).
 - Rule: imported songs and setlists are ordinary songs and setlists: they can be edited and deleted. Their times come from the file (an added song keeps the time it was added and last edited on the other device), so they take their place in the order of the Setlists screen by those times.
 
-**Saving fails**
+#### Saving fails
 
 - Rule: given saving the import fails (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then nothing is saved and a message shows: "Could not import. The device's storage is full or not available. Nothing was changed." with one button, Close.
 - Rule: given songs or setlists were changed in another tab after the question showed, then the import is matched again against the stored data when it is saved, with the choice already made (no new question).
 
-**Security**
+#### Security
 
 - Rule: a file is data from outside, like a song typed by the user: every field of an imported song or setlist is shown as plain text everywhere — also in the conflict question and the result. Markup such as `<script>` or `<img src=x onerror=…>` shows as written and nothing in it runs.
 - Rule: the file is read only as JSON; nothing in it is ever run, and nothing in it is used as an address or a file name on the device.
@@ -243,7 +248,7 @@ The song picker screen of [setlists.md](setlists.md#song-picker-screen) with oth
 
 All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
-- **Conflict question:** title, the summary line (`body`), the label "These differ from your versions:" (`small` 600), then the list (`body`, one line each with an ellipsis, no bullets, `--space-1` apart). The four buttons stack, full width, `--space-2` apart, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice and gets the focus. The content scrolls inside the dialog when it is long; the buttons scroll with it.
+- **Conflict question:** title, the summary line (`body`), the label "These differ from your versions:" (`small` 600), then the list (`body`, one line each with an ellipsis, no bullets, `--space-1` apart). The four buttons stack, full width, `--space-2` apart, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice and gets the focus, but the dialog opens scrolled to its top (the focus does not scroll it), so the summary is seen first. The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
 - **Export as (T-075):** the title, then two choice rows (each the whole width, at least 56 px high, the choice in `row`, its explanation in `small` muted below it; pressed `--color-line`), then Cancel.
 - **Messages** (result, file errors, read and save failures): title, one or more lines of `body`, one Close button (plain).
 
@@ -260,9 +265,9 @@ Working notes for building M8 (from the M7 architecture check and this spec).
 
 - **Where the code goes:**
   - `domain/library-file.js` — the Setlist file: write (songs and setlists → JSON text with the marker and version), read and check (JSON text → songs, setlists, numbers of damaged records, or an error code), file names. Uses `validateSong`, `validateSetlist`, `cleanLine`. Pure, unit-tested; a later `importer/` may reuse it.
-  - `domain/import-plan.js` — matching a checked file against the device's songs and setlists: cases A–E, setlist matching and mapping, the numbered names, and the records to write for each choice. Pure; new ids come from a function passed in.
+  - `domain/import-plan.js` — matching a checked file against the device's songs and setlists (and its songs with each other): cases A–E, damaged stored ids (the plan needs the stored keys, `getAllKeys`), setlist matching and mapping, the numbered names, and the records to write for each choice. Pure; new ids come from a function passed in.
   - `domain/song-text-file.js` *(T-075)* — a song as `.cho` or `.txt` text.
-  - `data/library-repository.js` — reads all songs and setlists for an export (validated, as the repositories do), and saves an import in one `database.change` over both stores. The question cannot stay open inside a transaction (IndexedDB commits it), so: read → plan → ask → in one transaction read again, plan again with the choice, write. A stored record with an id from the file that is damaged is never overwritten (as `updateSong`): the file's song is added with a new id.
+  - `data/library-repository.js` — reads all songs and setlists for an export (validated, as the repositories do), and saves an import in one `database.change` over both stores. The question cannot stay open inside a transaction (IndexedDB commits it), so: read → plan → ask → in one transaction read again, plan again with the choice, write.
   - `ui/files.js` — browser file APIs, no storage: send a file out (the share menu with `navigator.canShare({ files })` on a touch device, `(pointer: coarse)`; else a download link `<a download>` with a `blob:` address, revoked afterwards), and choose and read a file (a hidden `<input type="file" accept=".json,application/json">`; the size checked from `File.size` before reading).
   - `components/menu.js` (pure: the items) and `ui/menu.js` (open beside a button, keys, closing, Back), like `dialogs.js`. The Songs and Setlists screens use them; the menu's actions live in one module both screens register (like `ui/tabs.js`), e.g. `ui/library-actions.js` (import, back up, open the export screen).
   - The song picker independent of setlists (T-072): today `song-picker-screen.js` loads a setlist and saves through `applySelection` / `setSetlistSongs`. It becomes one screen that takes what to show and what Done does (choose songs for a setlist, or export), and returns the chosen ids. A refactoring of a shared screen; no visible change for setlists.

@@ -292,4 +292,8 @@ Used first by the Songs and Setlists screens ([import-export.md](../product-spec
 
 - A card opened by a button and placed below it (4 px gap, right edges aligned), floating above the page without a backdrop: `--color-surface`, 1 px `--color-line` border, `--radius-card`, padding `--space-1` 0, 240 px wide (at most the column's width).
 - Items: full width, 48 px high, padding 0 `--space-4`, `body` in ink, one line. Pressed and hover: `--color-line`; keyboard focus: the 2 px accent outline, inset.
-- Opens with the focus on the first item; arrows, Home and End move, Enter and Space choose; Escape, Back and a tap outside close it, and the focus returns to the button.
+- Opens with the focus on the first item; arrows, Home and End move, Enter and Space choose; Escape, the Android back gesture and a tap outside close it, and the focus returns to the button.
+
+### Dialog with stacked buttons
+
+- For a question with more than two answers (the import conflict question): the buttons stack, full width, `--space-2` apart, the recommended one (accent) first and the safe one last. The safe one gets the focus without scrolling; the dialog opens scrolled to its top.
