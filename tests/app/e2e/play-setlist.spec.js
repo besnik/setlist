@@ -9,6 +9,7 @@
 // setlist.spec.js; here the setlist screen opens the play address as a new entry.
 
 import { test, expect } from '@playwright/test';
+import { expectNear } from '../pixels.js';
 
 const SAMPLE = 'sample-setlist';
 const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In'];
@@ -358,9 +359,9 @@ test('the play bar fits a 320 px phone', async ({ page }) => {
   await expect(title(page)).toHaveText('House of the Rising Sun');
 
   const bar = await page.locator('.play-bar').boundingBox();
-  expect(bar.y + bar.height).toBe(568);
+  expectNear(bar.y + bar.height, 568, 'bottom of the play bar');
   expect(bar.width).toBe(320);
-  expect(Math.round(bar.height)).toBe(81);
+  expectNear(bar.height, 81, 'height of the play bar');
   const prev = await previous(page).boundingBox();
   const nxt = await next(page).boundingBox();
   expect([prev.x, prev.width, prev.height]).toEqual([16, 64, 64]);

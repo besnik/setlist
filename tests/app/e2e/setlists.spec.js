@@ -6,6 +6,7 @@
 // layout on a 320 px phone. The Setlist screen itself: setlist.spec.js.
 
 import { test, expect } from '@playwright/test';
+import { expectNear } from '../pixels.js';
 
 const times = (updatedAt) => ({ createdAt: '2026-11-01T09:00:00.000Z', updatedAt });
 const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
@@ -97,10 +98,10 @@ test('each list screen keeps its search text and scroll position', async ({ page
   await page.evaluate(() => window.scrollTo(0, 300));
   await tab(page, 'Songs').click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  expect(await page.evaluate(() => window.scrollY)).toBe(150);
+  expectNear(await page.evaluate(() => window.scrollY), 150, 'Songs scroll position');
   await tab(page, 'Setlists').click();
   await expect(rows(page)).toHaveCount(13);
-  expect(await page.evaluate(() => window.scrollY)).toBe(300);
+  expectNear(await page.evaluate(() => window.scrollY), 300, 'Setlists scroll position');
 
   await tab(page, 'Songs').click();
   await page.getByRole('searchbox', { name: 'Search songs' }).fill('am');

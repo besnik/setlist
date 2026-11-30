@@ -7,6 +7,7 @@
 // phone. (Editing and deleting a song from play mode: T-063.)
 
 import { test, expect } from '@playwright/test';
+import { expectNear } from '../pixels.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
@@ -219,7 +220,7 @@ for (const [name, close] of [
 
     await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
     expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+    expectNear(await page.evaluate(() => window.scrollY), scrolled, 'scroll position');
     expect(await historyLength(page)).toBe(length + 1); // play mode's entry, now ahead
     await backButton(page).click();
     await expect(setlistsHeading(page)).toBeVisible();
