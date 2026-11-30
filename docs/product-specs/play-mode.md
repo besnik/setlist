@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Play a whole setlist (or the song list) on stage from start to end: one song full screen, the next one a single tap, swipe or key away, always knowing where you are and what comes next. It replaces the back-and-forth between a list and the Song view during a gig.
+Play a whole setlist on stage from start to end: one song full screen, the next one a single tap, swipe or key away, always knowing where you are and what comes next. It replaces the back-and-forth between a list and the Song view during a gig.
 
 ## Behavior
 
@@ -13,25 +13,23 @@ Play a whole setlist (or the song list) on stage from start to end: one song ful
 - Rule: the Setlist screen has a Play button. Tapping it starts play mode at the setlist's first song.
 - Rule: given the setlist has no songs, then the Setlist screen shows no Play button.
 - Rule: tapping a song row on the Setlist screen starts play mode at that song (CEO, 2026-11-29).
-- Rule: the Songs screen has a Play button. Tapping it starts play mode at the first song of the list as it is shown: all songs, or only the songs matching the search text, in the list's order.
-- Rule: given the shown list is empty (no songs at all, or a search with no match), then the Songs screen shows no Play button.
-- Rule: tapping a song row on the Songs screen still opens the Song view (the list is mostly for browsing; CEO, 2026-11-29).
+- Rule: only a setlist is played. The Songs screen has no Play button, and tapping a song row there opens the Song view: the list is for finding and managing songs, and its order (by title) means nothing on stage (CEO, 2026-11-30, T-064).
 - Rule: play mode opens at the top of the song.
 
 ### The play queue
 
-The songs played, in order, are the **queue**: the setlist's songs in the setlist's order, or the songs of the Songs screen that match the search text, sorted as the Songs screen sorts them.
+The songs played, in order, are the **queue**: the setlist's songs in the setlist's order.
 
-- Rule: each place in play mode has its own address: `#/play/setlist/<setlist id>/<song id>` for a setlist, `#/play/songs/<song id>` for the song list, and `#/play/songs/<song id>?q=<search text>` for a filtered song list (ids and text encoded). Given that address is opened or reloaded, then play mode shows the same song at the same place of the same queue.
-- Rule: given a setlist address whose setlist does not exist, then the Setlists screen shows (address `#/setlists`). Given a song that is not in the queue (deleted, removed from the setlist, or not matching the search), then the queue's own screen shows: the Setlist screen for a setlist, the Songs screen for the song list. (When the current song is deleted from play mode, see *Edit the current song*.)
+- Rule: each place in play mode has its own address: `#/play/setlist/<setlist id>/<song id>` (ids encoded). Given that address is opened or reloaded, then play mode shows the same song at the same place of the same queue.
+- Rule: given a setlist address whose setlist does not exist, then the Setlists screen shows (address `#/setlists`). Given a song that is not in the queue (deleted or removed from the setlist), then the Setlist screen shows. (When the current song is deleted from play mode, see *Edit the current song*.)
 - Rule: a song of a setlist that cannot be shown (a damaged record) is left out of the queue, as on the Setlist screen.
-- Rule: given the setlist or a song is changed or deleted in another tab while play mode is open, then the shown song stays until the next move; each move uses the queue as it is saved then. Given the song to move to no longer exists, then the queue's own screen shows.
+- Rule: given the setlist or a song is changed or deleted in another tab while play mode is open, then the shown song stays until the next move; each move uses the queue as it is saved then. Given the song to move to no longer exists, then the Setlist screen shows.
 
 ### Content
 
 - Rule: play mode shows the current song as the Song view does: the title, the artist, the key chip and the song text by its format (see [Song view](songs.md#song-view-m3) and [Song format](songs.md#song-format-m4)), with the source line when the song has one.
 - Rule: play mode shows the position in the queue, e.g. `3 / 12`, and the title of the next song, e.g. "Next: Hallelujah".
-- Rule: given the current song is the last one, then instead of the next title it shows "End of setlist" (setlist) or "End of list" (song list).
+- Rule: given the current song is the last one, then instead of the next title it shows "End of setlist".
 - Rule: play mode has no Add to setlist button and no tab bar.
 
 ### Previous and next
@@ -53,9 +51,8 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 ### Close
 
-- Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key end play mode and return to the screen it was started from — the Setlist screen or the Songs screen — with that screen's scroll position (and, for the Songs screen, its search text).
-- Rule: given a filtered song list address (`?q=`) opened directly or reloaded, when play mode ends, then the Songs screen shows with that text as its search text.
-- Rule: given play mode was opened directly by its address (no screen of the app before it), when the user taps × or presses Escape, then the queue's own screen shows (the Setlist screen or the Songs screen); the app does not leave to the previous website.
+- Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key end play mode and return to the Setlist screen it was started from, with that screen's scroll position.
+- Rule: given play mode was opened directly by its address (no screen of the app before it), when the user taps × or presses Escape, then the Setlist screen shows; the app does not leave to the previous website.
 
 ### Font size and screen lock
 
@@ -68,8 +65,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: play mode has an Edit button. It opens the song form of the current song, as from the Song view (see [Edit](songs.md#manage-songs-m5)).
 - Rule: given play mode → Edit → Save (with or without changes), then play mode shows the same song at the same place, with the changes; the form is not left in the history, so ×, Back or Escape then end play mode as usual.
 - Rule: given play mode → Edit → Cancel (or Back, Escape, after the discard question when there are changes), then play mode shows the same song again.
-- Rule: given the song list is played with a search text, and the edit makes the song no longer match it, then play mode still shows the edited song; Previous and Next continue from its place in the title order among the matching songs. (Its address keeps working until the user moves on; after a reload, the rule for a song not in the queue applies.)
-- Rule: given play mode → Edit → Delete song, then play mode shows the song that came after the deleted one, and the position counts without it (`3 / 12` becomes `3 / 11`). Given the deleted song was the last one, then the song before it shows. Given it was the only song, then play mode ends and the queue's own screen shows (the Setlist screen, now empty, or the Songs screen).
+- Rule: given play mode → Edit → Delete song, then play mode shows the song that came after the deleted one, and the position counts without it (`3 / 12` becomes `3 / 11`). Given the deleted song was the last one, then the song before it shows. Given it was the only song, then play mode ends and the Setlist screen shows, now empty.
 - Rule: after the delete, Back from play mode leads to where play mode was started from, as usual.
 
 ## UX and visual design
@@ -119,17 +115,9 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 │ └────────┘ └────────────┘ └──────┘   when the column is too narrow
 ```
 
-- **Songs screen:** a round, plain Play button (a drawn ▶; name "Play songs") left of the round Add button in the page header; the Add button stays the only accent one. No Play button while the shown list is empty.
-
-```
-│ Songs              ┌──┐ ┌──┐   │  Play (plain) and Add (accent),
-│ 7 songs            │▶ │ │+ │   │  round, centered on the header
-│                    └──┘ └──┘   │
-```
-
 ## Notes for Design / Engineering
 
-The play screen, its queues and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
+The play screen, its queue and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
 
 ## Out of scope
 
@@ -139,6 +127,7 @@ The play screen, its queues and remembered place, the routes, the stage parts an
 - Hiding the bars (a "fullscreen" toggle) and the browser's own fullscreen API.
 - Remembering where a setlist was left after play mode is closed (the address keeps the place while the entry exists).
 - A swipe with a mouse.
+- Playing the song list or a search's matches (built in M7, removed by the CEO on 2026-11-30, T-064): only a setlist has an order worth playing.
 
 ## Open questions
 

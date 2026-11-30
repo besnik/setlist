@@ -19,7 +19,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 - Rule: given the first start of the app, when the Songs screen opens, then it shows the sample songs (see *Sample songs*).
 - Rule: tapping a row opens the song in the *Song view* (M3).
 - Rule: the Songs screen has an Add button (+) that opens the song form (see *Manage songs*, M5).
-- Rule *(M7)*: the Songs screen has a Play button that plays the list as shown (all songs or the search's matches) in play mode; not shown while the list is empty (see [play-mode.md](play-mode.md#start-m7)).
+- Rule: the Songs screen has no Play button; only a setlist is played (see [play-mode.md](play-mode.md#start-m7); CEO, 2026-11-30).
 
 ### Search
 
@@ -314,7 +314,7 @@ No match:
 ```
 
 - **Order, top to bottom:** page header, search field, then the list or the empty state.
-- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song". It also has a Play button ([play-mode.md](play-mode.md#ux-and-visual-design)).
+- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song".
 - **Search field:** a native search input with the placeholder "Search title, artist, key". It is not focused on start, because the phone keyboard would cover the list.
 - **Song row:** title, artist and key chip as specified in the guidelines; the whole row opens the Song view.
   - Title and artist stay on one line and end with an ellipsis.
