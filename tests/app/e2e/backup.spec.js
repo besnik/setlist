@@ -159,7 +159,7 @@ test('the More button and the menu are placed as designed on a 320 px phone', as
   const item = await backUpAll(page).boundingBox();
   expectNear(item.height, 48, 'item height');
 
-  await page.mouse.wheel(0, 200);
+  await page.evaluate(() => window.scrollBy(0, 200)); // no mouse wheel in mobile WebKit (CI)
   await expect.poll(async () => (await page.locator('#more-menu').boundingBox()).y).toBeLessThan(card.y - 100);
 });
 
