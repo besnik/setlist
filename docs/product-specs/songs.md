@@ -24,7 +24,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 ### Search
 
 - Rule: a search field sits above the list. When the user types, the list is filtered immediately, without a submit button.
-- Rule: a song matches when its title, artist or key contains the typed text, ignoring letter case and accents (`piesen` finds `Pieseň`). Leading and trailing spaces are ignored.
+- Rule: a song matches when its title or artist contains the typed text, ignoring letter case and accents (`piesen` finds `Pieseň`). Leading and trailing spaces are ignored. The key is not searched (CEO, 2026-11-30): it is one or two letters, so `G` would find every song with a `g` in its title; a filter by key may come later, as its own control.
 - Rule: given a search with no match, then the list area shows "No songs found." Clearing the field shows all songs again.
 - Rule: the search text is kept while the app stays open; it is not remembered after a restart.
 
@@ -110,7 +110,7 @@ How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-form
 - Rule: lines end with a line break; `\r\n` and `\r` (Windows and old Mac line ends) count as one line break, in both formats.
 - Rule: given a song whose format is missing or unknown, then it is shown as `plain` (nothing is lost: `plain` shows every line as written).
 - Rule: given a song whose notation is missing or not one of the known values, then it counts as `unknown` (CEO, 2026-11-28: the app admits it does not know rather than guess `international`; a later notation setting or transposition does not convert such a song).
-- Rule: the key is written in the song's notation (`H` in a `german` song); search finds it as written.
+- Rule: the key is written in the song's notation (`H` in a `german` song).
 - Rule: the notation does not change what is shown: chords are shown as written. It is stored so that a notation setting and transposition (after the MVP) know what `B` means.
 
 **`plain` format**
@@ -276,7 +276,7 @@ Phone, 320 px wide (288 px column):
 │ 4 songs                        │  count 14 px muted, 4 px below
 │                                │  16 px
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist, key  │ │  search field, 48 px high
+│ │ Search title, artist       │ │  search field, 48 px high
 │ └────────────────────────────┘ │
 │                                │  16 px
 │ ┌────────────────────────────┐ │
@@ -315,7 +315,7 @@ No match:
 
 - **Order, top to bottom:** page header, search field, then the list or the empty state.
 - **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song".
-- **Search field:** a native search input with the placeholder "Search title, artist, key". It is not focused on start, because the phone keyboard would cover the list.
+- **Search field:** a native search input with the placeholder "Search title, artist". It is not focused on start, because the phone keyboard would cover the list.
 - **Song row:** title, artist and key chip as specified in the guidelines; the whole row opens the Song view.
   - Title and artist stay on one line and end with an ellipsis.
   - The chip never shrinks. When a song has no key, the row has no chip and the text takes the full width.
@@ -413,7 +413,7 @@ The song form is a **browse screen** (full attention, before or between gigs): t
 │ 7 songs                  │+ │  │  Add button right (round 44 px, accent),
 │                          └──┘  │  centered on the header's height
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist, key  │ │
+│ │ Search title, artist       │ │
 │ └────────────────────────────┘ │
 │ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │  no songs at all: the empty state reads
 │   No songs yet. Tap + to add   │  "No songs yet. Tap + to add one."

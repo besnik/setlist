@@ -107,7 +107,7 @@ test('each list screen keeps its search text and scroll position', async ({ page
   await tab(page, 'Setlists').click();
   await tab(page, 'Songs').click();
   await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('am');
-  await expect(page.locator('.song-row')).toHaveCount(2);
+  await expect(page.locator('.song-row')).toHaveCount(1);
 
   await page.reload();
   await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('');

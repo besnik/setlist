@@ -23,15 +23,16 @@ export function foldText(text) {
 
 /**
  * Turns a query into a test of one song, so the query is prepared once per search.
- * A song matches when its title, artist or key contains the text, ignoring letter
+ * A song matches when its title or artist contains the text, ignoring letter
  * case, accents and spaces around the text; an empty text matches every song.
+ * The key is not searched: a key is one or two letters, so it matches by accident.
  * @param {SongQuery} query
  * @returns {(song: import('./songs.js').Song) => boolean}
  */
 function songMatcher(query) {
   const needle = foldText(query.text.trim());
   if (needle === '') return () => true;
-  return (song) => [song.title, song.artist, song.key].some((field) => foldText(field).includes(needle));
+  return (song) => [song.title, song.artist].some((field) => foldText(field).includes(needle));
 }
 
 /**

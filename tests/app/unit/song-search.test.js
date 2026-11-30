@@ -13,14 +13,21 @@ test('foldText lowercases and removes accents', () => {
   assert.equal(foldText('Pieseň Ľudová ČAJ'), 'piesen ludova caj');
 });
 
-// Rule (Search): title, artist or key contains the text, ignoring case, accents and surrounding spaces.
-test('search matches title, artist and key, ignoring case, accents and spaces', () => {
+// Rule (Search): title or artist contains the text, ignoring case, accents and surrounding spaces.
+test('search matches title and artist, ignoring case, accents and spaces', () => {
   const songs = [song('Pieseň o láske', 'Ľudová', 'D'), song('Greensleeves', 'Traditional', 'Em')];
   assert.deepEqual(titles(searchSongs(songs, query('piesen'))), ['Pieseň o láske']);
   assert.deepEqual(titles(searchSongs(songs, query('  LUDOV '))), ['Pieseň o láske']);
-  assert.deepEqual(titles(searchSongs(songs, query('em'))), ['Greensleeves']);
   assert.deepEqual(titles(searchSongs(songs, query('trad'))), ['Greensleeves']);
   assert.deepEqual(searchSongs(songs, query('xyz')), []);
+});
+
+// Rule (Search): the key is not searched (`G` must not find every song with a g in its title).
+test('search does not look into the key', () => {
+  const songs = [song('Greensleeves', 'Traditional', 'Em'), song('Rising Sun', 'Traditional', 'Am')];
+  assert.deepEqual(searchSongs(songs, query('Em')), []);
+  assert.deepEqual(titles(searchSongs(songs, query('am'))), []);
+  assert.equal(matchesSong(songs[0], query('em')), false);
 });
 
 // Rule (Search): clearing the field shows all songs again.

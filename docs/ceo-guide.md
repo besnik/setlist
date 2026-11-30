@@ -27,7 +27,7 @@ You can write in Slovak; these are example openers.
 | Want to try ideas first | "Use the `new-feature` skill: chcem …, najprv prototyp." — the GM writes a kickoff prompt into the chat |
 | Prototype is done | Upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
 | Continue unfinished work | "Pokračuj tam, kde sme skončili." — the agent checks open PRs and in-progress tasks |
-| Small change found while using the app (UX, behavior) | "Use the `new-feature` skill: chcem …" — the GM plans it in small mode and records it in `improvements.md`; a bigger change goes into a milestone |
+| Small change outside milestones (UX, behavior, polish) | "Use the `new-feature` skill **as an improvement**: chcem …" — add *as an improvement* (or *ako improvement, mimo milestone*) to any request: the GM plans it in small mode, records the task in `improvements.md` and does it in one PR. If it is too big, the GM says so and proposes a milestone instead |
 | Bug in the app | "Našiel som chybu: … (čo som robil, čo som čakal, čo sa stalo)" |
 | Technical decision needed | "Priprav ADR na …" (skill `new-adr`) |
 | Idea for later | "Zapíš do inboxu: …" |

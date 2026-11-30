@@ -32,7 +32,7 @@ test('search filters the list as you type', async ({ page }) => {
   await page.goto('./');
 
   await search(page).pressSequentially('am');
-  expect(await rowTitles(page)).toEqual(['Amazing Grace', 'House of the Rising Sun']);
+  expect(await rowTitles(page)).toEqual(['Amazing Grace']);
   await expect(search(page)).toBeFocused();
   await expect(page.getByText('7 songs')).toBeVisible();
 
