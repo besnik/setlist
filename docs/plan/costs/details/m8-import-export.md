@@ -23,3 +23,4 @@
 | T-076 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-076 QA with structure questions | qa-lead | standard | 35,727 | 3:34 | 8 | 0 blocking, 3 other (done: the T-076 row, a comment on the `isConnected` check, two header comments wrapped); `library-actions.js` to split when it nears ~250 lines |
 | M8 close: end-of-milestone architecture check | engineering-lead | strong | 66,700 | 1:40 | 17 | structure holds; 5 stale or missing lines of ARCHITECTURE.md (fixed in the close PR), 0 tech debt, 0 cleanup tasks; notes for T-078 and the M9 spec |
+| M8 close: light QA of the compaction | qa-lead | standard | 47,938 | 0:42 | 10 | 0 blocking, 2 other (both accepted, no change needed) |
