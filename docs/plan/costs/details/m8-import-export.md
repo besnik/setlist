@@ -1,7 +1,7 @@
 # M8 — Import and export
 
-- **Description:** Tasks of M8 (rows for tasks whose PRs used leads). So far T-064, a change asked before the M8 spec, T-070 and T-071.
-- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070), [#113](https://github.com/besnik/setlist/pull/113) (T-071)
+- **Description:** Tasks of M8 (rows for tasks whose PRs used leads). So far T-064, a change asked before the M8 spec, T-070, T-071 and T-073.
+- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070), [#113](https://github.com/besnik/setlist/pull/113) (T-071), [#116](https://github.com/besnik/setlist/pull/116) (T-073)
 - **Date:** 2026-11-30
 
 ## Lead runs
@@ -14,3 +14,5 @@
 | T-070 light QA | qa-lead | standard | 41,938 | 0:45 | 12 | 0 blocking, 2 other (accepted: a non-text argument of `readLibraryFile` is outside its contract; Windows device names such as `CON` are not in the spec); 1 test added |
 | T-071 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-071 light QA | qa-lead | standard | 53,920 | 1:29 | 11 | 0 blocking, 3 other (accepted: an A and a D song of the file for one device song with Replace mine, a number skipped past an old name being replaced, an unused `id` on case C); 3 tests added |
+| T-073 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-073 QA with structure questions | qa-lead | standard | 54,336 | 0:46 | 7 | 0 blocking, 4 other (tech debt: no fallback when the chooser fires no `cancel`; accepted: a failed reload after the result stays uncaught as before, no e2e of a change in another tab before saving — T-079 covers matching again, the full-storage e2e fails a write in `work`, not at commit) |

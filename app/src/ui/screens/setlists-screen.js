@@ -8,7 +8,8 @@
 // its setlist (a link).
 // The screen keeps its scroll position in memory while the app is open (restored when
 // it shows again); the tab bar switches to the Songs screen (ui/tabs.js), the More
-// menu backs up the songbook (ui/library-actions.js). Damaged
+// menu imports a file and backs up the songbook (ui/library-actions.js; after an
+// import the screen loads again). Damaged
 // stored setlists the repository left out are logged as a count, without their content.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -103,7 +104,7 @@ export function createSetlistsScreen() {
         if (choice === 'create' && created !== null && shown) navigation.open(setlistHash(created.id));
       };
 
-      const stop = delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(), 'new-setlist': create });
+      const stop = delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(navigation), 'new-setlist': create });
       return () => {
         shown = false;
         scroll = window.scrollY;

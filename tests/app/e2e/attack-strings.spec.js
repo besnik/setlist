@@ -1,7 +1,8 @@
 // Attack strings sweep (product spec songs.md, "Manage songs (M5)", Security): known
 // attack strings saved into every field — title, artist, key, source and the text in
 // `plain` and `chordpro` — show as typed on every screen that shows them: the Songs
-// screen, the Song view, the edit form, the delete question and the id line. Nothing
+// screen, the Song view, the edit form, the delete question and the id line; imported
+// from a Setlist file (import-export.md, Security), also in a setlist's name. Nothing
 // in them creates an element, opens a browser dialog or breaks the Content Security
 // Policy. The only cross-screen sweep: the tasks' own attack checks stay short.
 
@@ -141,4 +142,38 @@ test('a stored song with an attack string in its id shows as text and can be del
   await expect(page.getByText('7 songs')).toBeVisible();
   await expect(row(page)).toHaveCount(0);
   await check();
+});
+
+// Rule (import-export.md, Security): a Setlist file full of attack strings — in every
+// field, the id, a setlist's name, an unknown field and a `__proto__` key — imports as
+// plain data: the result message holds only numbers, every field shows as text, and
+// nothing in the file changes the page's objects.
+test('a Setlist file with attack strings imports as text', async ({ page }) => {
+  const check = await watch(page);
+  await page.goto('./#/setlists');
+  await expect(page.getByText('1 setlist', { exact: true })).toBeVisible();
+  const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z' };
+  const song = { id: ATTACK_ID, ...ATTACK_FIELDS, text: ATTACK_TEXTS.chordpro, format: 'chordpro', notation: 'german', ...times };
+  // Written as text, so the `__proto__` key is in the file as JSON.parse reads it.
+  const text = `{"app": "setlist", "fileVersion": 1, "__proto__": {"polluted": "file"}, "songs": [${JSON.stringify({ ...song, [ATTACK_FIELDS.title]: ATTACK_FIELDS.artist }).slice(0, -1)}, "__proto__": {"polluted": "song"}}],
+    "setlists": [${JSON.stringify({ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [ATTACK_ID], ...times })}]}`;
+  const choosing = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await (await choosing).setFiles({ name: ATTACK_FIELDS.title, mimeType: 'application/json', buffer: Buffer.from(text) });
+  const result = page.getByRole('dialog', { name: 'Import done' });
+  await expect(result.locator('p')).toHaveText(['Added: 1 song, 1 setlist.']);
+  await check();
+  await result.getByRole('button', { name: 'Close' }).click();
+  expect(await page.evaluate(() => ({}).polluted)).toBeUndefined();
+
+  const setlistRow = page.locator('.setlist-row', { hasText: ATTACK_FIELDS.title });
+  await expect(setlistRow).toBeVisible();
+  await check();
+  await setlistRow.click();
+  await expect(page.getByRole('heading', { name: ATTACK_FIELDS.title })).toBeVisible();
+  await expect(row(page).locator('.song-row__title')).toHaveText(ATTACK_FIELDS.title);
+  await check();
+  await row(page).click();
+  await expectSongView(page, 'chordpro', check);
 });

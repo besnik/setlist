@@ -54,6 +54,14 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Back up all' }).click();
   await downloading;
+  // Import file…: a chosen file is read and saved, and the result message shows.
+  const choosing = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  const times = { createdAt: '2026-11-01T08:00:00.000Z', updatedAt: '2026-11-01T08:00:00.000Z' };
+  const file = { app: 'setlist', fileVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [] };
+  await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
   // A setlist (the key chips and positions).
   await page.locator('.setlist-row').first().click();
   await expect(page.locator('.song-row__position').first()).toBeVisible();

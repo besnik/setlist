@@ -1,6 +1,12 @@
-// Files of the device (product spec import-export.md, "Sending the file out";
-// ARCHITECTURE.md, "Import and export"): the browser's file APIs and nothing else —
-// no storage, no rules of the file. Sends an exported file out: on a phone or a tablet
+// Files of the device (product spec import-export.md, "Sending the file out" and
+// "Choosing the file"; ARCHITECTURE.md, "Import and export"): the browser's file APIs
+// and nothing else — no storage, no rules of the file.
+//
+// Choosing a file to import: the device's file chooser (a hidden file input, only
+// Setlist files offered), and reading the chosen file as text. Nothing in it is run or
+// used as an address; its name is not used either.
+//
+// Sending an exported file out: on a phone or a tablet
 // (a touch screen is the main input, `pointer: coarse`) whose browser can share files,
 // through the system's share menu; otherwise, or when the browser refuses the share
 // menu, as a download (a link with a `blob:` address, which the policy in index.html
@@ -17,6 +23,50 @@ const JSON_TYPE = 'application/json';
 // How long the address of a downloaded file stays valid: some browsers start the
 // download only after the click has returned.
 const REVOKE_AFTER_MS = 60_000;
+
+// The failures of reading a chosen file that the user can meet (ADR 0007): the file
+// was changed, moved or deleted after it was chosen, or the device refused to read it.
+const READ_FAILURES = new Set(['NotReadableError', 'NotFoundError', 'SecurityError']);
+
+/**
+ * Opens the device's file chooser for one Setlist file and waits for the choice.
+ * Must be called right after a tap (browsers open the chooser only then).
+ * @returns {Promise<File | null>} the chosen file, or null when the chooser was closed
+ *   without one
+ */
+export function chooseFile() {
+  return new Promise((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = `.json,${JSON_TYPE}`;
+    input.hidden = true;
+    // The input stays in the page until the choice is made: Safari opens the chooser
+    // only for an input in the page.
+    const settle = (/** @type {File | null} */ file) => {
+      input.remove();
+      resolve(file);
+    };
+    input.addEventListener('change', () => settle(input.files?.[0] ?? null), { once: true });
+    input.addEventListener('cancel', () => settle(null), { once: true });
+    document.body.append(input);
+    input.click();
+  });
+}
+
+/**
+ * Reads a chosen file as text (UTF-8).
+ * @param {File} file
+ * @returns {Promise<string | null>} null when the file cannot be read
+ */
+export async function readFileText(file) {
+  try {
+    return await file.text();
+  } catch (error) {
+    if (!READ_FAILURES.has(error?.name)) throw error;
+    log.warn(`A chosen file could not be read (${error.name}).`);
+    return null;
+  }
+}
 
 /**
  * Sends a file out: shares it or downloads it.

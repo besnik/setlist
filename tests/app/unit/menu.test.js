@@ -24,7 +24,7 @@ test('a menu escapes its texts', () => {
   assert.doesNotMatch(markup, /<img/);
 });
 
-test('the More button opens the More menu, which holds Back up all', () => {
+test('the More button opens the More menu, which starts with Import file…', () => {
   const button = String(moreButton());
   assert.match(button, /data-action="open-more"/);
   assert.match(button, /aria-label="More"/);
@@ -32,7 +32,8 @@ test('the More button opens the More menu, which holds Back up all', () => {
   assert.match(button, new RegExp(`aria-controls="${MORE_MENU_ID}"`));
   const parts = String(moreMenu());
   assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
-  assert.match(parts, /value="backup" data-menu-item autofocus>Back up all</);
+  assert.match(parts, /value="import-file" data-menu-item autofocus>Import file…</);
+  assert.match(parts, /value="backup" data-menu-item >Back up all</);
 });
 
 test('the arrows move to the next and the previous item, from the ends round to the other end', () => {

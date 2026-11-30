@@ -15,11 +15,14 @@ export const MORE_MENU_ID = 'more-menu';
 export const LIBRARY_MESSAGE_ID = 'library-message';
 
 /**
- * The items of the More menu, in their order. Import file… and Export songs… join
- * them with their tasks (M8, T-073 and T-075), so no item does nothing.
+ * The items of the More menu, in their order. Export songs… joins them with its task
+ * (M8, T-075), so no item does nothing.
  * @type {readonly MenuItem[]}
  */
-export const MORE_MENU_ITEMS = Object.freeze([{ label: 'Back up all', value: 'backup' }]);
+export const MORE_MENU_ITEMS = Object.freeze([
+  { label: 'Import file…', value: 'import-file' },
+  { label: 'Back up all', value: 'backup' },
+]);
 
 // Three dots: 20 px in the text color of the button, hidden from screen readers (the button has the name).
 const MORE_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

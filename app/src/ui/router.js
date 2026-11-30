@@ -43,8 +43,10 @@ const RETRY_MS = 1000;
  * @property {Route['screen'] | null} from the screen shown before this one; null on start
  * @property {() => void} back goes back in the history, like the browser's Back
  * @property {() => void} home replaces the address with the Songs screen's (no new history entry)
- * @property {(hash: string) => void} replace replaces the address with this hash (no new history
- *   entry); the entry keeps its `from`, e.g. a saved new song's Song view is "from" where the form was
+ * @property {(hash: string) => Promise<void>} replace replaces the address with this hash (no new history
+ *   entry); the entry keeps its `from`, e.g. a saved new song's Song view is "from" where the form was.
+ *   The same hash shows the screen again with fresh data (e.g. after an import). Resolves once the
+ *   screen is shown (or its data were dropped for a newer address)
  * @property {(hash: string) => boolean} update replaces the address with this hash and keeps the
  *   screen shown (no new history entry, no load): the screen shows the new place itself, e.g. the
  *   next song in play mode. False, changing nothing, once the address moved on (the screen is being
@@ -105,7 +107,7 @@ export function startRouter(root, screens) {
     guard = null;
     // The current entry's state (index and from) stays with the new address.
     history.replaceState(history.state, '', hash || location.pathname + location.search);
-    showAddress(); // replaceState fires no hashchange
+    return showAddress(); // replaceState fires no hashchange
   };
   const home = () => replace('');
   const open = (hash) => {
