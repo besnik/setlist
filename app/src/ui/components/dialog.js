@@ -13,11 +13,10 @@
 // with more than two answers): the buttons stack in the given order, the recommended
 // one first and the safe one last; the last button is the safe choice (marked, so
 // ui/dialogs.js finds it). The whole dialog scrolls, the buttons with its content.
-// Its title has autofocus (it is at the top, so opening scrolls nothing);
-// ui/dialogs.js then moves the focus to the safe button without scrolling. An
-// autofocus on the safe button would scroll the dialog to its end (WebKit does so
-// after opening, so resetting the scroll does not help); browsers do not all honor
-// an autofocus on the <dialog> itself.
+// Its title gets the focus (autofocus; it is at the top, so the dialog opens at its
+// top): a focus on the safe button would scroll the dialog to its end — WebKit does
+// so even after opening and with preventScroll — and browsers do not all honor an
+// autofocus on the <dialog> itself.
 
 import { html } from '../html.js';
 

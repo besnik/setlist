@@ -297,4 +297,4 @@ Used by the Songs and Setlists screens, the Setlist screen and the Song view ([i
 
 ### Dialog with stacked buttons
 
-- For a question with more than two answers (the import conflict question): the buttons stack, full width, `--space-2` apart, the recommended one (accent) first and the safe one last. The safe one gets the focus without scrolling; the dialog opens scrolled to its top.
+- For a question with more than two answers (the import conflict question): the buttons stack, full width, `--space-2` apart, the recommended one (accent) first and the safe one last. The title gets the focus (not the safe button: Safari scrolls the dialog to a focused last button), so the dialog opens scrolled to its top; the safe one is still what Escape, a tap outside and Back choose.

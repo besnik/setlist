@@ -63,7 +63,7 @@ async function start(page, address = './') {
 }
 
 // Rules (Conflicts): the question shows before anything is saved — its title, the
-// summary line, the list, the four stacked buttons; Cancel has the focus and the
+// summary line, the list, the four stacked buttons; the title has the focus and the
 // dialog opens scrolled to its top. Keep both (case B): the song of the file is added
 // with " (2)" and a new id, and the file's setlist points to the added song.
 test('the question about a song with the same id, and Keep both', async ({ page }) => {
@@ -83,7 +83,7 @@ test('the question about a song with the same id, and Keep both', async ({ page 
   await expect(question.getByText('These differ from your versions:')).toBeVisible();
   await expect(question.locator('li')).toHaveText([`${SAINTS_TITLE} — Traditional`]);
   await expect(question.getByRole('button')).toHaveText(['Keep both', 'Replace mine', 'Skip', 'Cancel']);
-  await expect.poll(() => focusedName(page)).toBe('Cancel');
+  await expect.poll(() => focusedName(page)).toBe('Some songs differ from yours');
   expect(await question.evaluate((element) => element.scrollTop)).toBe(0);
   expect(await stored(page), 'nothing is saved before the choice').toEqual(before);
 
@@ -232,8 +232,8 @@ test('a long list on a small screen', async ({ page }) => {
   await expect(question.locator('li')).toHaveCount(21);
   await expect(question.locator('li').last()).toHaveText('and 5 more');
   expect(await question.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
-  await expect.poll(() => focusedName(page)).toBe('Cancel');
-  await page.waitForTimeout(200); // WebKit scrolled to a focused button only after opening
+  await expect.poll(() => focusedName(page)).toBe('Some songs differ from yours');
+  await page.waitForTimeout(200); // WebKit scrolled to a focused last button only after opening
   expect(await question.evaluate((element) => element.scrollTop)).toBe(0);
   await expect(question.getByRole('heading')).toBeInViewport();
   const box = await question.boundingBox();

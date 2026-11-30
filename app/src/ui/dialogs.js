@@ -24,9 +24,6 @@
 //   the name; otherwise it stays open (the screen shows the error inside it). While
 //   check runs, other choices wait for it and are dropped. Enter in a text field
 //   chooses the button marked as the submit button (components/dialog.js).
-// - A dialog with stacked buttons scrolls as a whole and opens at its top: its title
-//   gets the focus on open (components/dialog.js), then its safe button (the last
-//   one) gets it without scrolling, so the content shows first.
 
 /**
  * Opens the dialog as a modal and waits for a choice.
@@ -99,7 +96,6 @@ export function openDialog(dialog, opener = document.activeElement, { check } = 
     // Opened first: when that throws (e.g. not in the page), the promise
     // rejects and no listeners are left behind.
     dialog.showModal();
-    dialog.querySelector('[data-dialog-safe]')?.focus({ preventScroll: true });
     dialog.returnValue = '';
     settlers.set(dialog, settle);
     dialog.addEventListener('click', onClick);

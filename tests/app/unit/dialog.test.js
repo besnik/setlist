@@ -75,8 +75,8 @@ test('a dialog whose content takes the focus marks its submit button and focuses
 });
 
 // Guidelines, "Dialog with stacked buttons": the buttons in the given order, the last
-// one the safe choice (marked); the title has autofocus, so opening does not scroll
-// to the last button (ui/dialogs.js then focuses it without scrolling).
+// one the safe choice (marked); the title has the focus, so opening does not scroll
+// to the last button.
 test('a dialog with stacked buttons marks its last button as the safe choice', () => {
   const markup = String(dialog({
     id: 'conflicts',
