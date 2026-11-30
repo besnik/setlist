@@ -69,10 +69,12 @@ test('the source line is plain text at the end, only for a non-empty source', ()
   assert.match(String(songView({ ...song, source: 'akordy.sk' }, 16)), /<\/div>\s*<p class="song-source">/);
 });
 
-// Rule (Add to setlist from a song): the button at the end of the song, after the source line.
-test('the Add to setlist button follows the song text and the source line', () => {
+// Rule (Add to setlist from a song): the button in the song header, below the artist
+// and the key, before the song text; a plain pill with the plus.
+test('the Add to setlist button is in the song header, before the song text', () => {
   const markup = String(songView({ ...song, source: 'akordy.sk' }, 16));
-  assert.match(markup, /class="song-source">Source: akordy.sk<\/p>\s*<div class="song-actions">\s*<button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"[^>]*>Add to setlist<\/button>/);
+  assert.match(markup, /<div class="song-header__meta">[^]*?<\/div>\s*<div class="song-actions">\s*<button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"[^>]*><svg[^]*?<\/svg>Add to setlist<\/button>\s*<\/div>\s*<\/header>/);
+  assert.ok(markup.indexOf('song-actions') < markup.indexOf('song-sheet'));
 });
 
 // Rules (Add to setlist from a song; Security): a row per setlist with the name and

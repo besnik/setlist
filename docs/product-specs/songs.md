@@ -59,7 +59,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
 - Rule *(M6)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
-- Rule *(M6)*: the Song view has an Add to setlist button at the end of the song (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
+- Rule *(M6)*: the Song view has an Add to setlist button in the song header, below the artist and the key (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
 
 **Content**
 
