@@ -12,8 +12,12 @@
 // A dialog with stacked buttons (guidelines, "Dialog with stacked buttons"; a question
 // with more than two answers): the buttons stack in the given order, the recommended
 // one first and the safe one last; the last button is the safe choice (marked, so
-// ui/dialogs.js finds it) and gets the focus. The whole dialog scrolls, the buttons
-// with its content.
+// ui/dialogs.js finds it). The whole dialog scrolls, the buttons with its content.
+// Its title has autofocus (it is at the top, so opening scrolls nothing);
+// ui/dialogs.js then moves the focus to the safe button without scrolling. An
+// autofocus on the safe button would scroll the dialog to its end (WebKit does so
+// after opening, so resetting the scroll does not help); browsers do not all honor
+// an autofocus on the <dialog> itself.
 
 import { html } from '../html.js';
 
@@ -35,9 +39,12 @@ import { html } from '../html.js';
 export function dialog({ id, title, content, buttons, focusContent = false, stacked = false }) {
   const titleId = `${id}-title`;
   const safeIndex = stacked ? buttons.length - 1 : 0;
-  const markup = buttons.map((button, index) => dialogButton(button, index === safeIndex && !focusContent, stacked && index === safeIndex));
+  const markup = buttons.map((button, index) => dialogButton(button, index === safeIndex && !focusContent && !stacked, stacked && index === safeIndex));
+  const heading = stacked
+    ? html`<h2 class="dialog__title" id="${titleId}" tabindex="-1" autofocus>${title}</h2>`
+    : html`<h2 class="dialog__title" id="${titleId}">${title}</h2>`;
   return html`<dialog class="${stacked ? 'dialog dialog--stacked' : 'dialog'}" id="${id}" aria-labelledby="${titleId}">
-  <h2 class="dialog__title" id="${titleId}">${title}</h2>
+  ${heading}
   ${content && html`<div class="dialog__content">${content}</div>`}
   <div class="dialog__buttons">${markup}</div>
 </dialog>`;

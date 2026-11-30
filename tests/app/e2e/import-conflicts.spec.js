@@ -232,6 +232,8 @@ test('a long list on a small screen', async ({ page }) => {
   await expect(question.locator('li')).toHaveCount(21);
   await expect(question.locator('li').last()).toHaveText('and 5 more');
   expect(await question.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(true);
+  await expect.poll(() => focusedName(page)).toBe('Cancel');
+  await page.waitForTimeout(200); // WebKit scrolled to a focused button only after opening
   expect(await question.evaluate((element) => element.scrollTop)).toBe(0);
   await expect(question.getByRole('heading')).toBeInViewport();
   const box = await question.boundingBox();
