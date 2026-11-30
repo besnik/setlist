@@ -5,6 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { IMPORT_CHOICES, numberedName, planImport } from '../../../app/src/domain/import-plan.js';
+import { validateSong } from '../../../app/src/domain/song-fields.js';
+import { validateSetlist } from '../../../app/src/domain/setlists.js';
 
 const FILE_TIME = '2026-11-20T10:00:00.000Z';
 const DEVICE_TIME = '2026-11-25T10:00:00.000Z';
@@ -276,5 +278,57 @@ test('the conflicts, the summary and the damaged count do not depend on the choi
     assert.deepEqual(each.conflicts, [{ type: 'song', title: 'Song b', artist: 'Band' }, { type: 'setlist', name: 'Gig l1' }]);
     assert.deepEqual(each.result.already, counts(2, 0));
     assert.deepEqual(each.result.damaged, counts(2, 1));
+  }
+});
+
+// Keep both, case D with a damaged stored song of that id: the copy gets a new id (a damaged
+// stored record is never written over) and the setlists of the file point to the copy.
+test('Keep both in case D gives the copy a new id when a damaged stored song has the file id', () => {
+  const file = { songs: [song('bad', { title: 'Song mine', text: 'other' })], setlists: [setlist('l1', ['bad'])] };
+  const device = { songs: [deviceSong('mine', { text: 'mine' })], damagedSongIds: ['bad'] };
+  const result = plan(file, device, 'keep-both');
+  assert.deepEqual(result.writes.songs.map((s) => [s.id, s.title]), [['new-1', 'Song mine (2)']]);
+  assert.deepEqual(result.writes.setlists[0].songIds, ['new-1']);
+});
+
+// Keep both: a setlist in conflict gets the first free number after its name, shortened to 100.
+test('Keep both numbers a setlist in conflict past taken names and shortens it to 100 characters', () => {
+  const name = 'g'.repeat(100);
+  const device = { songs: [deviceSong('s1')], setlists: [deviceSetlist('l1', [], { name }), deviceSetlist('x', [], { name: `${'g'.repeat(96)} (2)` })] };
+  const result = plan({ songs: [song('s1')], setlists: [setlist('l1', ['s1'], { name })] }, device, 'keep-both');
+  assert.deepEqual(result.writes.setlists.map((l) => [l.id, l.name]), [['new-1', `${'g'.repeat(96)} (3)`]]);
+});
+
+// Records written are valid like stored ones, and no write touches a device id it should not
+// (Replace: only its target; Keep both and Skip: no device song or setlist) or a damaged stored id.
+test('the written records are valid and use no damaged or untouched device id', () => {
+  const title = 't'.repeat(200);
+  const file = {
+    songs: [
+      song('b', { title, text: 'edited' }), song('d', { title: 'Song mine', text: 'other' }),
+      song('bad', { title: 'Fresh' }), song('e', { title: 'Song e' }),
+    ],
+    setlists: [setlist('l1', ['b', 'd', 'bad', 'e']), setlist('badlist', ['e'], { name: 'x'.repeat(100) }), setlist('l3', [])],
+  };
+  const device = {
+    songs: [deviceSong('b', { title }), deviceSong('mine', { text: 'mine' }), deviceSong('untouched', { title: 'Other' })],
+    setlists: [deviceSetlist('l1', ['untouched']), deviceSetlist('l3', ['untouched'], { name: 'Gig l3' })],
+    damagedSongIds: ['bad'], damagedSetlistIds: ['badlist'],
+  };
+  for (const choice of IMPORT_CHOICES) {
+    const { writes } = plan(file, device, choice);
+    for (const record of writes.songs) {
+      assert.deepEqual(validateSong(record), record, choice);
+      assert.ok(!['bad', 'untouched'].includes(record.id), `${choice}: song id ${record.id}`);
+    }
+    for (const record of writes.setlists) {
+      assert.deepEqual(validateSetlist(record), record, choice);
+      assert.ok(record.id !== 'badlist', `${choice}: setlist id`);
+    }
+    const ids = [...writes.songs, ...writes.setlists].map((r) => r.id);
+    assert.equal(new Set(writes.songs.map((r) => r.id)).size, writes.songs.length, choice);
+    if (choice !== 'replace') assert.ok(!writes.songs.some((r) => device.songs.some((d) => d.id === r.id)), choice);
+    if (choice === 'skip') assert.ok(!writes.setlists.some((r) => r.id === 'l1' || r.id === 'l3'), choice);
+    assert.ok(ids.length > 0);
   }
 });
