@@ -305,13 +305,16 @@ test('the font size stays across moves and is shared with the Song view', async 
   await expect.poll(sheetSize).toBe('20px');
   await next(page).click();
   await expect(title(page)).toHaveText('Greensleeves');
-  expect(await sheetSize()).toBe('20px');
+  await expect.poll(sheetSize).toBe('20px');
   await page.getByRole('button', { name: 'Smaller text' }).click();
   await expect.poll(sheetSize).toBe('18px');
 
+  // The play screen has the same heading: wait until the Song view has replaced it, and
+  // poll, as the sheet read can catch the element being replaced (empty size).
   await page.goto('./#/song/sample-greensleeves');
+  await expect(count(page)).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
-  expect(await sheetSize()).toBe('18px');
+  await expect.poll(sheetSize).toBe('18px');
 });
 
 // Rule (Font size and screen lock): the screen stays on while play mode is shown,
