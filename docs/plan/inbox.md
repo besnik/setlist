@@ -26,3 +26,4 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Import: a choice per song in the conflict question (today one choice for all conflicts of an import; M8, CEO 2026-11-30).
 - Export and import of `.cho` and `.txt` song files for other apps: a song as ChordPro (`{title}`, `{artist}`, `{key}` lines, then the text) or plain text (the spec draft T-077, rejected for the MVP, CEO 2026-11-30).
 - A reminder to back up (e.g. "Last backup: 40 days ago" in the More menu); M8 has no reminder.
+- Flaky e2e test `tests/app/e2e/edit-setlist.spec.js` "a change keeps the scroll position": failed once in CI (chromium, PR #110, no UI change) at the last check — `scrollY` 376 instead of 377 after Remove from setlist; the shorter page probably clamps the scroll near its end (or a fractional row height rounds). Make the list long enough that removing a row never reaches the end, or allow 1 px; a `fix` task in improvements.md.
