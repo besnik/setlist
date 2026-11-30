@@ -1,6 +1,6 @@
 // Add to setlist from a song (product spec setlists.md: Add to setlist from a song;
-// Saved on the device — Save fails; UX "Add to setlist (Song view)"): the button at
-// the end of the song; the question with a checkbox row per setlist (order, counts,
+// Saved on the device — Save fails; UX "Add to setlist (Song view)"): the button in
+// the song header, before the song text; the question with a checkbox row per setlist (order, counts,
 // the setlists with the song checked); Done adding at the end and removing, changing
 // only the setlists whose box changed; Cancel and Escape; no setlists; a full
 // setlist; a song deleted in another tab; a failed Done; and a 320 px phone.
@@ -61,8 +61,8 @@ async function fillStorage(page) {
   });
 }
 
-// Rules (Add to setlist from a song; UX): the button comes after the song text and
-// the source line; the question lists every setlist as on the Setlists screen (the
+// Rules (Add to setlist from a song; UX): the button is in the song header, below
+// the artist and the key, and before the song text and the source line; the question lists every setlist as on the Setlists screen (the
 // last changed first) with its name and number of songs, the setlists with the song
 // checked; Cancel and Done.
 test('Add to setlist opens the question with the setlists', async ({ page }) => {
@@ -73,7 +73,7 @@ test('Add to setlist opens the question with the setlists', async ({ page }) => 
   await inStore(page, 'songs', 'put', [{ ...song, source: 'akordy.sk' }]);
   await openSong(page, 'Greensleeves', [gig]);
   const order = await page.evaluate(() => {
-    const parts = ['.song-sheet', '.song-source', '.song-actions'].map((selector) => document.querySelector(selector));
+    const parts = ['.song-header__meta', '.song-actions', '.song-sheet', '.song-source'].map((selector) => document.querySelector(selector));
     return parts.every((part, i) => i === 0 || (parts[i - 1].compareDocumentPosition(part) & Node.DOCUMENT_POSITION_FOLLOWING));
   });
   expect(order).toBe(true);

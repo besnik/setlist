@@ -7,8 +7,12 @@
   padding-top: 0;
 }
 
-/* Add to setlist: a plain pill at the end of the song, left-aligned. */
+/* Add to setlist: a plain pill with the plus in the song header, 12 px below the
+   artist and the key, left-aligned; it scrolls away with the header. */
 .song-actions {
-  margin-top: var(--space-5);
-  padding-bottom: var(--space-5);
+  margin-top: var(--space-3);
+}
+
+.song-actions .pill-button {
+  gap: var(--space-2);
 }

@@ -2,15 +2,16 @@
 // with the stage top bar (components/stage-bar.js: close and Edit; A− and A+ for the
 // font size) above the song (components/stage-song.js: the header, the sheet chosen
 // by the song's format at the user's font size, the source line, all shared with play
-// mode). At the end, the Add to setlist button and the place of its question
-// (product spec setlists.md, Add to setlist from a song), which the screen fills
-// when the button is tapped. A pure view: state in,
+// mode). In the song header, below the artist and the key, the Add to setlist button;
+// at the end, the place of its question (product spec setlists.md, Add to setlist
+// from a song), which the screen fills when the button is tapped. A pure view: state in,
 // HTML out. It trusts the `Song` and `Setlist` types: the repositories checked them
 // when reading.
 
 import { html } from '../html.js';
 import { setlistIsFull } from '../../domain/setlists.js';
 import { songCountLabel } from '../../domain/songs.js';
+import { PLUS_ICON } from '../components/plus-icon.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
 import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
@@ -25,11 +26,12 @@ import { editSongHash } from '../routes.js';
 export function songView(song, fontSize) {
   return html`
     ${stageBar({ editHash: editSongHash(song.id), fontSize })}
-    ${stageSong(song, fontSize)}
-    <div class="song-actions">
-      <button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"
-        aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">Add to setlist</button>
-    </div>
+    ${stageSong(song, fontSize, html`
+      <div class="song-actions">
+        <button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"
+          aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Add to setlist</button>
+      </div>
+    `)}
     <div id="add-to-setlist-question"></div>
   `;
 }

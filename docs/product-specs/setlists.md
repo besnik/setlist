@@ -103,7 +103,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ### Add to setlist from a song
 
-- Rule: the Song view has an Add to setlist button at the end of the song, below the song text and the source line.
+- Rule: the Song view has an Add to setlist button in the song header, below the artist and the key and above the song text, so it is in sight when the song opens; it scrolls away with the header (not in the stage top bar: a fifth stage button does not fit a 320 px phone; CEO, 2026-11-30).
 - Rule: tapping it opens the question "Add to setlist" with a checkbox row for each setlist (sorted as on the Setlists screen; each row shows the name and the number of songs). The setlists that already have the song are checked. Buttons: Cancel and Done.
 - Rule: Done adds the song at the end of each newly checked setlist and removes it from each unchecked one; the other songs keep their order. Setlists whose checkbox did not change are not changed. Cancel, Escape, Back or a tap outside closes the question without changes.
 - Rule: given the song was deleted in another tab while its Song view is open, when the user taps Done, then no setlist is changed and the Songs screen shows, as for an unknown song.
@@ -279,12 +279,15 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 ### Add to setlist (Song view)
 
 ```
-│ …last line of the song         │
-│ Source: akordy.sk              │  source line (when the song has one)
-│                                │
-│ ┌────────────────┐             │  plain pill, left-aligned, name "Add to setlist"
-│ │ Add to setlist │             │
-│ └────────────────┘             │
+│ House of the Rising Sun        │  song header: title, artist and key chip
+│ Traditional  ┌──┐              │
+│              │Am│              │
+│              └──┘              │
+│ ┌──────────────────┐           │  12 px below; plain pill with the plus,
+│ │ + Add to setlist │           │  left-aligned, name "Add to setlist"
+│ └──────────────────┘           │
+│                                │  24 px
+│    Am      C        D          │  the song text
 ```
 
 - The question: the dialog component with checkbox rows (on the dialog's surface, without the row background), then Cancel and Done. A long list scrolls inside the dialog.
