@@ -79,6 +79,10 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 - Rule: Export setlist in the More menu of the Setlist screen writes a file with the setlist and its songs, in the setlist's order (named as in *File names*), and sends it out. An empty setlist is exported too (with no songs).
 - Rule: a song of the setlist that no longer exists is not in the file, and its id is left out of the setlist in the file.
 
+### Export a song or a setlist: reading fails
+
+- Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Export all* shows: "Could not read your songs. The device's storage is not available."
+
 ### Import
 
 #### Choosing the file
