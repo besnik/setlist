@@ -26,5 +26,6 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Play mode in a short landscape window (a phone on its side): hide the top bar and the play bar there, so more lines of the song fit (today about 2–3 lines show on the first screen).
 - Project check: every link to a heading in `docs/` (`file.md#anchor`) points to a heading that exists — a dead link to removed milestone notes slipped through the M7 close.
 - Import: a choice per song in the conflict question (today one choice for all conflicts of an import; M8, CEO 2026-11-30).
-- Import of `.cho` and `.txt` song files from other apps (M8 only exports them).
+- Export and import of `.cho` and `.txt` song files for other apps: a song as ChordPro (`{title}`, `{artist}`, `{key}` lines, then the text) or plain text (the spec draft T-075, rejected for the MVP, CEO 2026-11-30).
+- *Export songs…* in the More menu: a song picker to export chosen songs in one file (T-072 picker refactoring and T-073, rejected for the MVP, CEO 2026-11-30; chosen songs travel in a setlist today).
 - A reminder to back up (e.g. "Last backup: 40 days ago" in the More menu); M8 has no reminder.

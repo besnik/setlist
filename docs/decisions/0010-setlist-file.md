@@ -6,7 +6,7 @@
 
 ## Context
 
-M8 moves songs and setlists in and out of the app as files: a backup of everything, chosen songs, one song, a setlist ([import-export.md](../product-specs/import-export.md)). A file written today must still be readable by every later version of the app — a backup may sit untouched for years — so its shape is a lasting contract, like the stored data ([ADR 0009](0009-song-storage.md)).
+M8 moves songs and setlists in and out of the app as files: a backup of everything, one song, a setlist ([import-export.md](../product-specs/import-export.md)). A file written today must still be readable by every later version of the app — a backup may sit untouched for years — so its shape is a lasting contract, like the stored data ([ADR 0009](0009-song-storage.md)).
 
 Forces:
 
@@ -23,7 +23,7 @@ Forces:
 
 ## Decision
 
-Option 1. ChordPro / plain text is offered only as an extra **export** of one song for other apps (T-075); the app does not read it back in M8.
+Option 1. Exporting one song as ChordPro or plain text for other apps may come later as an extra export (inbox); the app does not read such files back.
 
 The file is UTF-8 JSON, extension `.json`:
 
