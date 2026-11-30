@@ -1,4 +1,4 @@
-/* Shared components (docs/design/guidelines.md, "Components" (M1, M5, M6, M7); the song
+/* Shared components (docs/design/guidelines.md, "Components" (M1, M5, M6, M7, M8); the song
    header, sheet and source line in songs.md, "Song view screen (M3)" and "Song sheet by
    format and source line (M4)"): parts used by more than one screen. Styles of a single screen live in its own file (songs-screen.css, …). */
 
@@ -905,4 +905,94 @@
 .action-bar__buttons .pill-button {
   flex: 1;
   min-width: 0;
+}
+
+/* ---- Components (M8) (docs/design/guidelines.md, "Components (M8)") ---- */
+
+/* The buttons of a page header (Add, More), --space-2 apart, More right-most. */
+.page-header__actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-2);
+}
+
+/* More button (components/menu.js): round, 44 × 44 px, surface; three dots (20 px, ink). States as the plain pill. */
+.more-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.more-button:active {
+  background: var(--color-line);
+}
+
+.more-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Menu (components/menu.js, ui/menu.js): a card below its button, right edges aligned
+   (ui/menu.js sets top and right), floating above the page without a backdrop; placed
+   in the page, so it scrolls with it. 240 px wide, at most the column's width. */
+.menu {
+  position: absolute;
+  inset: auto;
+  width: 240px;
+  max-width: calc(100vw - 2 * var(--gutter));
+  margin: 0;
+  padding: var(--space-1) 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.menu::backdrop {
+  background: transparent;
+}
+
+.menu__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.menu__item:hover,
+.menu__item:active {
+  background: var(--color-line);
+}
+
+.menu__item:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
 }

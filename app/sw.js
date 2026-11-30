@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.11.30.5';
+const VERSION = '2026.11.30.6';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -25,6 +25,7 @@ const FILES = [
   'src/main.js',
   'src/data/app-version.js',
   'src/data/database.js',
+  'src/data/library-repository.js',
   'src/data/sample-setlists.js',
   'src/data/sample-songs.js',
   'src/data/setlist-repository.js',
@@ -43,8 +44,11 @@ const FILES = [
   'src/domain/songs.js',
   'src/ui/dialogs.js',
   'src/ui/events.js',
+  'src/ui/files.js',
   'src/ui/html.js',
+  'src/ui/library-actions.js',
   'src/ui/log.js',
+  'src/ui/menu.js',
   'src/ui/routes.js',
   'src/ui/router.js',
   'src/ui/stage.js',
@@ -57,6 +61,7 @@ const FILES = [
   'src/ui/components/dialog.js',
   'src/ui/components/help-button.js',
   'src/ui/components/key-chip.js',
+  'src/ui/components/menu.js',
   'src/ui/components/failure-message.js',
   'src/ui/components/name-dialog.js',
   'src/ui/components/plain-sheet.js',
