@@ -23,13 +23,10 @@ import { sortSetlists } from '../domain/setlists.js';
 import { sortSongs } from '../domain/songs.js';
 import { sendFile } from './files.js';
 import { importFile } from './import-flow.js';
-import { showMessage } from './library-message.js';
+import { READ_FAILURE, showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
 import { EXPORT_SONGS_HASH } from './routes.js';
-
-/** The message when the songs cannot be read for an export. */
-export const READ_FAILURE = "Could not read your songs. The device's storage is not available.";
 
 /**
  * The delegated click action of the More button, for the screen's `delegate(root, 'click', …)`.
