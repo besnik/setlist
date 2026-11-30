@@ -105,6 +105,8 @@ test('each list screen keeps its search text and scroll position', async ({ page
   await tab(page, 'Songs').click();
   await page.getByRole('searchbox', { name: 'Search songs' }).fill('am');
   await tab(page, 'Setlists').click();
+  // Wait for the Setlists screen: until it shows, the Songs tab is still the active one and does nothing.
+  await expect(rows(page)).toHaveCount(13);
   await tab(page, 'Songs').click();
   await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('am');
   await expect(page.locator('.song-row')).toHaveCount(1);
