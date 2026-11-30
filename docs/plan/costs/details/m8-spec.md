@@ -1,7 +1,7 @@
 # M8 spec — Import and export
 
 - **Description:** The import and export spec (the More menu, the Setlist file, sending a file out, back up all, export of chosen songs, one song, a setlist and a song as text, import with the matching cases A–E, conflicts, result), ADR 0010, the M8 components, tasks T-068–T-075 and T-077, improvement T-076.
-- **PR:** (this PR)
+- **PR:** [#108](https://github.com/besnik/setlist/pull/108)
 - **Date:** 2026-11-30
 
 ## Lead runs

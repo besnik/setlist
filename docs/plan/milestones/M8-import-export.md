@@ -1,6 +1,6 @@
 # M8 — Import and export
 
-- **Status:** in-progress — spec and tasks proposed in the spec PR
+- **Status:** in-progress — spec and tasks proposed in the spec PR [#108](https://github.com/besnik/setlist/pull/108)
 
 ## Goal
 
@@ -30,7 +30,7 @@ Automatic or cloud backup, a backup reminder, sync between devices, import from 
 
 ## Tasks
 
-Proposed with the spec PR; merging it approves them. Order: backup and restore first (CEO, 2026-11-30).
+Proposed with the spec PR [#108](https://github.com/besnik/setlist/pull/108); merging it approves them. Order: backup and restore first (CEO, 2026-11-30).
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
