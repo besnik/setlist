@@ -6,6 +6,7 @@ What we are doing now and next. *What the app does* lives in [product specs](../
 |---|---|
 | [roadmap.md](roadmap.md) | Overview of milestones and their status |
 | [milestones/](milestones/) | One file per milestone: goal, scope and its **task table** |
+| [improvements.md](improvements.md) | Task table for small changes that belong to no milestone; never closed |
 | [inbox.md](inbox.md) | Raw ideas, not yet turned into tasks |
 | [tech-debt.md](tech-debt.md) | Known shortcuts and issues to clean up later |
 | [costs/](costs/) | Tokens and time spent by leads, per feature and step |
@@ -13,7 +14,7 @@ What we are doing now and next. *What the app does* lives in [product specs](../
 
 ## Tasks
 
-A task is one row in a milestone's task table:
+A task is one row in a milestone's task table, or in [improvements.md](improvements.md):
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
@@ -46,5 +47,5 @@ proposed ──► approved ──► in-progress ──► done
 ## Milestones
 
 - IDs `M0`, `M1`, … — file name `MN-short-name.md`.
-- Every task belongs to exactly one milestone.
+- Every task belongs to exactly one milestone, or to [improvements.md](improvements.md): a small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior). A bigger change goes into a milestone's scope.
 - A milestone becomes `done` only through the `close-milestone` skill: its [architecture review](../company/operating-model.md#reviews) of the whole codebase, final statuses, open tasks moved into the next milestone, and its planning notes compacted. A done milestone holds only `done` and `rejected` tasks; the project's check command enforces it, and that the statuses in the roadmap, the ADR index and the spec index match their files.
