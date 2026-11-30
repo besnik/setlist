@@ -4,14 +4,12 @@
 // a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` the screen of one
 // setlist, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its
 // song picker (Choose songs), `#/play/setlist/<id>/<song id>` play mode of a setlist at
-// that song and `#/play/songs/<song id>` play mode of the song list, with `?q=<search
-// text>` for a filtered list (product spec play-mode.md, The play queue); any other
-// address is the Songs screen. Ids and the search text are encoded in the address, so
-// any id or text stays safe.
+// that song (product spec play-mode.md, The play queue); any other address is the
+// Songs screen. Song and setlist ids are encoded in the address, so any id stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'play-songs', songId: string, text: string }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -27,7 +25,6 @@ const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
 const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit|\/add)?$/;
 const SETLIST_SCREENS = { '': 'setlist', '/edit': 'edit-setlist', '/add': 'choose-songs' };
 const PLAY_SETLIST_HASH = /^#\/play\/setlist\/([^/]+)\/([^/]+)$/;
-const PLAY_SONGS_HASH = /^#\/play\/songs\/([^/?]+)(?:\?q=([^/?&]*))?$/;
 
 /**
  * The screen an address hash shows.
@@ -39,8 +36,6 @@ export function routeOf(hash) {
   if (hash === SETLISTS_HASH) return { screen: 'setlists' };
   const play = PLAY_SETLIST_HASH.exec(hash);
   if (play !== null) return playSetlistRoute(play[1], play[2]);
-  const playSongs = PLAY_SONGS_HASH.exec(hash);
-  if (playSongs !== null) return playSongsRoute(playSongs[1], playSongs[2] ?? '');
   const setlist = SETLIST_HASH.exec(hash);
   if (setlist !== null) return withId(SETLIST_SCREENS[setlist[2] ?? ''], setlist[1]);
   const song = SONG_HASH.exec(hash);
@@ -64,14 +59,6 @@ function playSetlistRoute(encodedId, encodedSongId) {
   const song = withId('play-setlist', encodedSongId);
   if (!('id' in setlist) || !('id' in song)) return { screen: 'songs' };
   return { screen: 'play-setlist', id: setlist.id, songId: song.id };
-}
-
-// The route of play mode of the song list, from the encoded song id and search text.
-function playSongsRoute(encodedSongId, encodedText) {
-  const song = withId('play-songs', encodedSongId);
-  const text = withId('play-songs', encodedText);
-  if (!('id' in song) || !('id' in text)) return { screen: 'songs' };
-  return { screen: 'play-songs', songId: song.id, text: text.id };
 }
 
 /**
@@ -127,17 +114,4 @@ export function chooseSongsHash(id) {
  */
 export function playSetlistHash(id, songId) {
   return `#/play/setlist/${encodeURIComponent(id)}/${encodeURIComponent(songId)}`;
-}
-
-/**
- * The address hash of play mode of the song list at one of its songs: all songs, or
- * with `?q=` only the songs matching the search text (an empty or blank text adds none:
- * it matches every song).
- * @param {string} songId
- * @param {string} text the search text as typed
- * @returns {string}
- */
-export function playSongsHash(songId, text) {
-  const hash = `#/play/songs/${encodeURIComponent(songId)}`;
-  return text.trim() === '' ? hash : `${hash}?q=${encodeURIComponent(text)}`;
 }

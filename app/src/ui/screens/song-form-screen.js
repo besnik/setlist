@@ -42,7 +42,7 @@ const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain'
  * Edit button for the shown song).
  * @type {ReadonlySet<import('../routes.js').Route['screen'] | null>}
  */
-const BACK_TO = new Set(['song', 'play-setlist', 'play-songs']);
+const BACK_TO = new Set(['song', 'play-setlist']);
 
 /**
  * The screen of both routes, 'new-song' and 'edit-song'.
@@ -121,7 +121,7 @@ export function createSongFormScreen() {
       // goes back to its entry, which then loads nothing and becomes the Songs screen
       // (router.js), so Back leads to where the Song view was opened from (e.g. a
       // setlist). Opened from play mode, going back to its entry shows the next song (or
-      // the one before, or the queue's own screen). Otherwise the Songs screen takes the
+      // the one before, or the Setlist screen). Otherwise the Songs screen takes the
       // form's place, and Back reaches the song's other entries, which show the Songs screen too.
       async function remove(_event, button) {
         if (saving) return;
