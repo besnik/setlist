@@ -250,7 +250,7 @@ Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux
 
 ### Bottom action bar
 
-- Fixed at the bottom of the window (the song picker): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap.
+- Fixed at the bottom of the window (the song picker, Export songs): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap. A button may be disabled (the pill's disabled state: faded to 40 %), e.g. Export with no song checked.
 
 ## Components (M7)
 

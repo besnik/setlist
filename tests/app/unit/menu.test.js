@@ -33,7 +33,9 @@ test('the More button opens the More menu, which starts with Import file…', ()
   const parts = String(moreMenu());
   assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
   assert.match(parts, /value="import-file" data-menu-item autofocus>Import file…</);
-  assert.match(parts, /value="backup" data-menu-item >Back up all</);
+  assert.deepEqual([...parts.matchAll(/value="([^"]*)" data-menu-item[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]), [
+    ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['backup', 'Back up all'],
+  ]);
 });
 
 test('the arrows move to the next and the previous item, from the ends round to the other end', () => {

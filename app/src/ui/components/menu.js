@@ -15,12 +15,12 @@ export const MORE_MENU_ID = 'more-menu';
 export const LIBRARY_MESSAGE_ID = 'library-message';
 
 /**
- * The items of the More menu, in their order. Export songs… joins them with its task
- * (M8, T-075), so no item does nothing.
+ * The items of the More menu, in their order.
  * @type {readonly MenuItem[]}
  */
 export const MORE_MENU_ITEMS = Object.freeze([
   { label: 'Import file…', value: 'import-file' },
+  { label: 'Export songs…', value: 'export-songs' },
   { label: 'Back up all', value: 'backup' },
 ]);
 

@@ -1,0 +1,89 @@
+// Export songs (product spec import-export.md, "Export songs" and "Export songs
+// screen"): the failure message after an Export that could not read the songs, the
+// heading "Export songs", the number of checked songs below it, the search field, then
+// the whole library as checkbox rows — title, artist and key chip, none checked when
+// it opens — or an empty state, and the bottom action bar with Cancel and Export
+// (disabled while no song is checked). No tab bar, no back button. The count, the
+// list and the message sit in their own elements, so the screen renders only them
+// again and the search field keeps its focus.
+// It looks like the setlist's song picker but shares no code with it (CEO,
+// 2026-11-30): the two screens may change apart. A pure view: state in, HTML out.
+
+import { html } from '../html.js';
+import { actionBar } from '../components/action-bar.js';
+import { artistName } from '../components/artist-name.js';
+import { checkboxRow } from '../components/checkbox-row.js';
+import { failureMessage } from '../components/failure-message.js';
+import { keyChip } from '../components/key-chip.js';
+import { searchField } from '../components/search-field.js';
+
+/** @typedef {import('../../domain/songs.js').Song} Song */
+
+/**
+ * @typedef {object} ExportSongsState
+ * @property {Song[]} songs all songs, in list order
+ * @property {Song[]} shown the songs that match the search, in list order
+ * @property {Set<string>} checked the ids of the checked songs
+ */
+
+/**
+ * The whole screen; the search field starts empty.
+ * @param {ExportSongsState} state
+ */
+export function exportSongsView({ songs, shown, checked }) {
+  return html`
+    <div id="export-failure"></div>
+    <header class="export-header">
+      <h1>Export songs</h1>
+      <p class="export-header__count" id="export-count">${exportCount(checked.size)}</p>
+    </header>
+    ${searchField('')}
+    <div id="export-song-list">${exportSongList(songs, shown, checked)}</div>
+    ${actionBar([
+      { label: 'Cancel', action: 'cancel', variant: 'plain' },
+      { label: 'Export', action: 'export', variant: 'accent', disabled: checked.size === 0 },
+    ])}
+  `;
+}
+
+/**
+ * The line below the heading: the number of checked songs, e.g. "3 selected".
+ * @param {number} count
+ */
+export function exportCount(count) {
+  return `${count} selected`;
+}
+
+/**
+ * The checkbox rows of the shown songs, or the empty state: "No songs yet." for an
+ * empty library (also while a search text is typed), "No songs found." when no song
+ * matches the search.
+ * @param {Song[]} songs all songs
+ * @param {Song[]} shown the songs that match the search
+ * @param {Set<string>} checked the ids of the checked songs
+ */
+export function exportSongList(songs, shown, checked) {
+  if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
+  if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
+  return html`<ul class="song-list">${shown.map((song) => checkboxRow({
+    action: 'toggle',
+    item: song.id,
+    checked: checked.has(song.id),
+    content: html`
+      <div class="song-row__text">
+        <div class="song-row__title">${song.title}</div>
+        <div class="song-row__artist">${artistName(song.artist)}</div>
+      </div>
+      ${keyChip(song.key)}
+    `,
+  }))}</ul>`;
+}
+
+/**
+ * The message at the top after an Export that wrote nothing (the songs could not be
+ * read); nothing when `message` is null.
+ * @param {string | null} message
+ */
+export function exportFailure(message) {
+  return message ? failureMessage(message, 'export-failure') : html``;
+}
