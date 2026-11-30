@@ -24,7 +24,7 @@ Roles and decision rights: [docs/company/operating-model.md](docs/company/operat
 Sessions have no memory of earlier chats. Before new work, find out where we left off:
 
 1. Open pull requests: `gh api repos/besnik/setlist/pulls --jq '.[] | "#\(.number) \(.head.ref): \(.title)"'`
-2. Tasks with status `in-progress` in [docs/plan/milestones/](docs/plan/milestones/).
+2. Tasks with status `in-progress` in [docs/plan/milestones/](docs/plan/milestones/) and [docs/plan/improvements.md](docs/plan/improvements.md).
 3. If the CEO's request belongs to an open topic, continue on that PR's branch.
 
 ## Rules that always apply
@@ -54,7 +54,7 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 | Need | Go to |
 |---|---|
 | What the app does (source of truth) | [docs/product-specs/](docs/product-specs/) |
-| What we are doing now | [docs/plan/](docs/plan/) — roadmap, milestones, tasks |
+| What we are doing now | [docs/plan/](docs/plan/) — roadmap, milestones, tasks; small changes outside milestones in [improvements.md](docs/plan/improvements.md) |
 | Known shortcuts and debt | [docs/plan/tech-debt.md](docs/plan/tech-debt.md) |
 | What each feature cost (tokens, time) | [docs/plan/costs/](docs/plan/costs/) |
 | Architecture principles | [ARCHITECTURE.md](ARCHITECTURE.md) |

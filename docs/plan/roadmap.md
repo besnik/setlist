@@ -16,3 +16,5 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | M9 — User guide *(after the MVP)* | A simple, minimal (text first) user guide at `/setlist/guide/`, linked from the root of the website | not started |
 
 Statuses: `not started` · `in-progress` · `done`.
+
+Small changes between and alongside milestones: [improvements.md](improvements.md).

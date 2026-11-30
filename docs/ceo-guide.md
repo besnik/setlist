@@ -9,6 +9,7 @@ Kept up to date by the GM whenever the way we work changes.
 |---|---|
 | Overall progress | [docs/plan/roadmap.md](plan/roadmap.md) |
 | Current tasks | [docs/plan/milestones/](plan/milestones/) |
+| Small changes outside milestones | [docs/plan/improvements.md](plan/improvements.md) |
 | What the app does | [docs/product-specs/](product-specs/) |
 | Why something was decided | [docs/decisions/](decisions/) |
 | Known shortcuts | [docs/plan/tech-debt.md](plan/tech-debt.md) |
@@ -26,6 +27,7 @@ You can write in Slovak; these are example openers.
 | Want to try ideas first | "Use the `new-feature` skill: chcem …, najprv prototyp." — the GM writes a kickoff prompt into the chat |
 | Prototype is done | Upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
 | Continue unfinished work | "Pokračuj tam, kde sme skončili." — the agent checks open PRs and in-progress tasks |
+| Small change outside milestones (UX, behavior, polish) | "Use the `new-feature` skill **as an improvement**: chcem …" — add *as an improvement* (or *ako improvement, mimo milestone*) to any request: the GM plans it in small mode, records the task in `improvements.md` and does it in one PR. If it is too big, the GM says so and proposes a milestone instead |
 | Bug in the app | "Našiel som chybu: … (čo som robil, čo som čakal, čo sa stalo)" |
 | Technical decision needed | "Priprav ADR na …" (skill `new-adr`) |
 | Idea for later | "Zapíš do inboxu: …" |
@@ -111,7 +113,7 @@ Either way you get a **short design summary in chat** — no need to read markdo
 
 - **Specs** — what a feature does (`docs/product-specs/`).
 - **Technical decisions** — tech stack, architecture, libraries, larger refactorings (ADRs in `docs/decisions/`).
-- **Tasks** — which work starts (task tables in `docs/plan/milestones/`). Your instruction in chat counts as approval.
+- **Tasks** — which work starts (task tables in `docs/plan/milestones/` and `docs/plan/improvements.md`). Your instruction in chat counts as approval.
 - **Anything public** — releases, marketing texts.
 - **Merging** pull requests.
 
