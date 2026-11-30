@@ -47,5 +47,5 @@ proposed ──► approved ──► in-progress ──► done
 ## Milestones
 
 - IDs `M0`, `M1`, … — file name `MN-short-name.md`.
-- Every task belongs to exactly one milestone, or to [improvements.md](improvements.md): a small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior). A bigger change goes into a milestone's scope.
+- Every task belongs to exactly one milestone, or to [improvements.md](improvements.md): a small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior). Every bug found in merged code goes there (`fix-bug` skill), whichever milestone is open. A bigger change goes into a milestone's scope.
 - A milestone becomes `done` only through the `close-milestone` skill: its [architecture review](../company/operating-model.md#reviews) of the whole codebase, final statuses, open tasks moved into the next milestone, and its planning notes compacted. A done milestone holds only `done` and `rejected` tasks; the project's check command enforces it, and that the statuses in the roadmap, the ADR index and the spec index match their files.

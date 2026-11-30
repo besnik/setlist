@@ -104,7 +104,7 @@ Record the result in the spec's "Notes for Design / Engineering" section. These 
 
 ## 7. Break it into tasks
 
-Add rows `T-NNN` with status `proposed` to the milestone's task table, each linked to a spec section. A small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior) goes into [improvements.md](../../../docs/plan/improvements.md) instead — never into an unrelated milestone. When the CEO asks for it *as an improvement* (*ako improvement*), use small mode and improvements.md; if it is too big for that, say so and propose a milestone. A task that adds code names the files or modules from the technical impact. Small, independently mergeable tasks.
+Add rows `T-NNN` with status `proposed` to the milestone's task table, each linked to a spec section. A small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior) goes into [improvements.md](../../../docs/plan/improvements.md) instead — never into an unrelated milestone. When the CEO asks for it *as an improvement* (*ako improvement*), use small mode and improvements.md; if it is too big for that, say so and propose a milestone. A **bug** (the app breaks its spec) is not a feature: use the `fix-bug` skill. A task that adds code names the files or modules from the technical impact. Small, independently mergeable tasks.
 
 Mark each task in the *Difficulty* column `hard` or `standard`, with a few words why — by the list in [task difficulty](../../../docs/company/operating-model.md#task-difficulty) (new component or module, shared contract, refactoring, security-sensitive code, open design choice → `hard`; when in doubt, `hard`). The mark picks the model for the session that builds the task.
 

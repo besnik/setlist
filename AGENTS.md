@@ -72,6 +72,7 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 Repeatable workflows live in [.claude/skills/](.claude/skills/):
 
 - `new-feature` — take a feature from idea to approved tasks (mode, analysis, optional prototype, spec, UX and visual design, technical impact, tasks).
+- `fix-bug` — fix a bug in merged code (triage bug vs. change of behavior, failing test, fix, a row in improvements.md).
 - `open-pr` — commit, push and open a pull request.
 - `new-adr` — record a decision.
 - `update-harness` — change rules or workflow and keep all harness docs consistent.

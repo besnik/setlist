@@ -28,7 +28,7 @@ You can write in Slovak; these are example openers.
 | Prototype is done | Upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
 | Continue unfinished work | "Pokračuj tam, kde sme skončili." — the agent checks open PRs and in-progress tasks |
 | Small change outside milestones (UX, behavior, polish) | "Use the `new-feature` skill **as an improvement**: chcem …" — add *as an improvement* (or *ako improvement, mimo milestone*) to any request: the GM plans it in small mode, records the task in `improvements.md` and does it in one PR. If it is too big, the GM says so and proposes a milestone instead |
-| Bug in the app | "Našiel som chybu: … (čo som robil, čo som čakal, čo sa stalo)" |
+| Bug in the app | "Našiel som chybu: … (čo som robil, čo som čakal, čo sa stalo)" — skill `fix-bug`: if the app breaks its spec, your report is the approval and the GM fixes it right away (failing test first) and records it in `improvements.md`; it stops and asks only if the spec must change, the fix is hard, or there are several ways to fix it. If the app does what the spec says and you want it different, it is a change: the GM says so and plans it with `new-feature` as an improvement |
 | Technical decision needed | "Priprav ADR na …" (skill `new-adr`) |
 | Idea for later | "Zapíš do inboxu: …" |
 | Milestone finished (all its PRs merged) | "Uzavri M<číslo>." (skill `close-milestone`) |
@@ -47,12 +47,13 @@ Skills are step-by-step procedures the GM follows. You can name one in chat to m
 | `new-adr` | Recording or proposing an important decision |
 | `update-harness` | Changing rules, principles or workflow |
 | `close-milestone` | Closing a milestone: architecture review, statuses, open tasks moved on, planning notes compacted |
+| `fix-bug` | A bug in the app: triage, failing test, fix, a row in `improvements.md` |
 | `open-pr` | Opening a pull request (the GM uses it on its own) |
 | `preview-pr` | Trying a pull request on your computer before merging it (in a local session) |
 
 Built-in Claude Code commands you can also ask for: `/code-review` (find bugs in changes), `/security-review`, `/simplify`.
 
-Planned skills (when there is code): `implement-task`, `fix-bug`, `cleanup` — see `docs/plan/inbox.md`.
+Planned skills (when there is code): `implement-task`, `cleanup` — see `docs/plan/inbox.md`.
 
 ## Reviews and model tiers
 
