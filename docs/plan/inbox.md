@@ -23,3 +23,6 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Print a song (e.g. a *Print* action in the song view): the song on paper with its chords and lyrics. Probably a better print layout (print stylesheet) is enough, and hiding the UI elements (buttons, navigation) in print — the design is already clean. Still to analyze: what is printed (chords or not, font size, page breaks), and whether it needs a spec.
 - A message on screen when the app hits an unexpected error (today it is only logged to the console, ADR 0007) — e.g. "Something went wrong, reload the app"; needs a spec. Optionally a way to copy the log for a bug report (nothing is sent anywhere).
 - Play mode in a short landscape window (a phone on its side): hide the top bar and the play bar there, so more lines of the song fit (today about 2–3 lines show on the first screen).
+- Import: a choice per song in the conflict question (today one choice for all conflicts of an import; M8, CEO 2026-11-30).
+- Export and import of `.cho` and `.txt` song files for other apps: a song as ChordPro (`{title}`, `{artist}`, `{key}` lines, then the text) or plain text (the spec draft T-077, rejected for the MVP, CEO 2026-11-30).
+- A reminder to back up (e.g. "Last backup: 40 days ago" in the More menu); M8 has no reminder.

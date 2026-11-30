@@ -27,3 +27,4 @@ Important decisions are recorded here as short **ADRs** (Architecture Decision R
 | [0007](0007-error-handling-and-logging.md) | Error handling and logging | accepted |
 | [0008](0008-song-format.md) | Song format | accepted |
 | [0009](0009-song-storage.md) | Song storage on the device (IndexedDB) | accepted |
+| [0010](0010-setlist-file.md) | The Setlist file (import and export format) | accepted |
