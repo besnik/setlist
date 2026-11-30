@@ -44,7 +44,7 @@ Related: T-064 (the Play button removed from the Songs screen, an improvement do
 
 ## End-of-milestone architecture check
 
-REVIEW_PLACEHOLDER
+Engineering lead, 2026-11-30: the structure holds; no new tech debt and no cleanup task (small duplications of 2–5 lines left until a third use). Stale and missing lines of `ARCHITECTURE.md` (the import plan in the domain list, `previewImport`, sending a file out, the expected file and share errors, the CSP) fixed in the close PR; test techniques moved to `docs/testing.md`. For the next work: T-078 should reuse the chord recognizer of `domain/chords.js` (the ChordPro reader takes any `[…]`), and the M9 spec decides whether the website root becomes a signpost page.
 
 ## Out of scope
 

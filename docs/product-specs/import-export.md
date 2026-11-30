@@ -282,19 +282,7 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 ## Notes for Design / Engineering
 
-Working notes for building M8 (from the M7 architecture check and this spec).
-
-- **Where the code goes:**
-  - `domain/library-file.js` — the Setlist file: write (songs and setlists → JSON text with the marker and version), read and check (JSON text → songs, setlists, numbers of damaged records, or an error code). The check of each record is in `domain/library-file-records.js` (uses `validateSong`, `validateSetlist`, `cleanLine`), the file names in `domain/export-file-names.js`. Pure, unit-tested; a later `importer/` may reuse them. How the layers of import and export fit together: [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export).
-  - `domain/import-plan.js` — matching a checked file against the device's songs and setlists (and its songs with each other): cases A–E, damaged stored ids (the plan needs the stored keys, `getAllKeys`), setlist matching and mapping, the numbered names, and the records to write for each choice. Pure; new ids come from a function passed in.
-  - `data/library-repository.js` — reads all songs and setlists for an export (validated, as the repositories do), and saves an import in one `database.change` over both stores. The question cannot stay open inside a transaction (IndexedDB commits it), so: read → plan → ask → in one transaction read again, plan again with the choice, write.
-  - `ui/files.js` — browser file APIs, no storage: send a file out (the share menu with `navigator.canShare({ files })` on a touch device, `(pointer: coarse)`; else a download link `<a download>` with a `blob:` address, revoked afterwards), and choose and read a file (a hidden `<input type="file" accept=".json,application/json">`; the size checked from `File.size` before reading).
-  - `ui/screens/export-songs-screen.js` and `ui/views/export-songs-view.js` — the Export songs screen, its own screen next to `song-picker-screen.js` (no shared screen code; the shared components and `domain/song-search.js` are reused), a new route `#/export` in `routes.js`.
-  - `components/menu.js` (pure: the items) and `ui/menu.js` (open beside a button, keys, closing, Back), like `dialogs.js`. The Songs and Setlists screens use them; the menu's actions live in one module both screens register (like `ui/tabs.js`), e.g. `ui/library-actions.js` (import, open the export screen, export all). The Setlist screen and the Song view reuse the same component and `ui/menu.js` with their own items (`components/menu.js` takes the items per screen) and their own actions (export this setlist, this song), which reuse the steps of the flows (read, write the file, send it out).
-- **Sharing:** Safari allows `navigator.share` only right after a tap; reading the songs from IndexedDB first may use up that window. Read the data when the menu opens or before the tap where possible; when `share` rejects with `NotAllowedError`, fall back to the download. `AbortError` is the user closing the share menu (nothing to show).
-- **CSP:** the download link (`blob:`), `navigator.share` and reading a chosen file need no change of the policy; check it in `tests/app/e2e/csp.spec.js` (menu, export screen, questions), and add an import of a file full of attack strings to `tests/app/e2e/attack-strings.spec.js`.
-- **No ADR beyond [ADR 0010](../decisions/0010-setlist-file.md), no new dependency, the database stays version 2.** New files go into the service worker's offline list.
-- **Tests:** Playwright catches a download (`page.waitForEvent('download')`) and sets a file in the chooser (`setInputFiles`); the share menu is checked with a stub of `navigator.share` in an init script.
+The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/testing.md](../testing.md).
 
 ## Out of scope
 

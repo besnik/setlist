@@ -20,3 +20,7 @@ A test must not fail because a browser rounds a number differently. Pick the che
 ## Browsers of the e2e tests
 
 - Locally the tests run in Chromium only; CI runs them in WebKit too, emulating an iPhone (`playwright.config.js`): a touch device with a coarse pointer and no mouse wheel. So a test scrolls the page with `page.evaluate(() => window.scrollBy(…))`, never with `page.mouse.wheel`, and does not rely on anything else a phone lacks.
+
+## Files, downloads and the share menu
+
+E2e tests of import and export catch a download with `page.waitForEvent('download')`, choose a file with `setInputFiles` on the file chooser, and stub `navigator.share` in an `addInitScript` (WebKit in CI emulates an iPhone that cannot share files).
