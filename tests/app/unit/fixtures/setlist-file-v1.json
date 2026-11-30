@@ -1,0 +1,40 @@
+{
+  "app": "setlist",
+  "fileVersion": 1,
+  "exportedAt": "2026-11-30T18:04:00.000Z",
+  "songs": [
+    {
+      "id": "3f2a91c4-0000-4000-8000-000000000001",
+      "title": "Tichá noc",
+      "artist": "Franz X. Gruber",
+      "key": "G",
+      "format": "chordpro",
+      "notation": "german",
+      "text": "{start_of_verse}\n[G]Tichá noc, [D]svätá [G]noc\n{end_of_verse}",
+      "source": "akordy.sk",
+      "importedAt": "2026-11-01",
+      "createdAt": "2026-11-28T09:30:00.000Z",
+      "updatedAt": "2026-11-29T10:00:00.000Z"
+    },
+    {
+      "id": "3f2a91c4-0000-4000-8000-000000000002",
+      "title": "Amazing Grace",
+      "artist": "",
+      "key": "",
+      "format": "plain",
+      "notation": "international",
+      "text": "G        C       G\nAmazing grace, how sweet the sound",
+      "createdAt": "2026-11-28T09:31:00.000Z",
+      "updatedAt": "2026-11-28T09:31:00.000Z"
+    }
+  ],
+  "setlists": [
+    {
+      "id": "7c1d0e2b-0000-4000-8000-000000000001",
+      "name": "Friday gig",
+      "songIds": ["3f2a91c4-0000-4000-8000-000000000002", "3f2a91c4-0000-4000-8000-000000000001"],
+      "createdAt": "2026-11-29T12:00:00.000Z",
+      "updatedAt": "2026-11-29T12:30:00.000Z"
+    }
+  ]
+}

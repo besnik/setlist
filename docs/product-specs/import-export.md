@@ -84,7 +84,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 
   | When | Message |
   |---|---|
-  | The file is larger than 20 MB (checked before it is read) | "The file is too big: 25 MB, at most 20 MB." (with the file's size, rounded up) |
+  | The file is larger than 20 MB (a megabyte is 1024 × 1024 bytes; checked before it is read) | "The file is too big: 25 MB, at most 20 MB." (with the file's size, rounded up) |
   | The file cannot be read | "Could not read the file." |
   | The file is not JSON, or not a Setlist file: the marker of [ADR 0010](../decisions/0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
   | The file was made by a newer version of the file format | "This file was made by a newer version of Setlist. Update the app, then import it again." |
@@ -92,7 +92,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
   | No song and no setlist in it can be read | "The file has no songs or setlists." |
 
 - Rule: every song and setlist in the file is checked exactly as a record read from storage ([songs.md — Saved on the device](songs.md#manage-songs-m5), [setlists.md — Saved on the device](setlists.md#saved-on-the-device)): the same types, maximum lengths and allowed values. In addition, the one-line fields (title, artist, key, source, setlist name) are cleaned as the song form cleans them ([Song form](songs.md#manage-songs-m5)), and a song whose title is empty after cleaning is damaged. The text is kept exactly as in the file.
-- Rule: a damaged song or setlist is left out of the import (the rest is imported) and counted in the result. A song or setlist whose id is in the file twice: the first one counts, the next ones are damaged.
+- Rule: a damaged song or setlist is left out of the import (the rest is imported) and counted in the result. A song or setlist whose id is in the file twice: the first one counts, the next ones are damaged (a damaged record does not count as the first: given the first record with an id is damaged, the next good one with that id is imported).
 - Rule: fields the app does not know are ignored. A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m4) (`plain`, `unknown`).
 - Rule: a setlist is checked on the ids as they are in the file (so 501 ids, or an id twice, make it damaged); only then are ids left out that name neither a song of the file nor a song on the device. Damaged songs of the file count as not in the file.
 
@@ -251,7 +251,7 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 Working notes for building M8 (from the M7 architecture check and this spec).
 
 - **Where the code goes:**
-  - `domain/library-file.js` — the Setlist file: write (songs and setlists → JSON text with the marker and version), read and check (JSON text → songs, setlists, numbers of damaged records, or an error code), file names. Uses `validateSong`, `validateSetlist`, `cleanLine`. Pure, unit-tested; a later `importer/` may reuse it.
+  - `domain/library-file.js` — the Setlist file: write (songs and setlists → JSON text with the marker and version), read and check (JSON text → songs, setlists, numbers of damaged records, or an error code). The check of each record is in `domain/library-file-records.js` (uses `validateSong`, `validateSetlist`, `cleanLine`), the file names in `domain/export-file-names.js`. Pure, unit-tested; a later `importer/` may reuse them. How the layers of import and export fit together: [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export).
   - `domain/import-plan.js` — matching a checked file against the device's songs and setlists (and its songs with each other): cases A–E, damaged stored ids (the plan needs the stored keys, `getAllKeys`), setlist matching and mapping, the numbered names, and the records to write for each choice. Pure; new ids come from a function passed in.
   - `data/library-repository.js` — reads all songs and setlists for an export (validated, as the repositories do), and saves an import in one `database.change` over both stores. The question cannot stay open inside a transaction (IndexedDB commits it), so: read → plan → ask → in one transaction read again, plan again with the choice, write.
   - `ui/files.js` — browser file APIs, no storage: send a file out (the share menu with `navigator.canShare({ files })` on a touch device, `(pointer: coarse)`; else a download link `<a download>` with a `blob:` address, revoked afterwards), and choose and read a file (a hidden `<input type="file" accept=".json,application/json">`; the size checked from `File.size` before reading).
