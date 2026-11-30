@@ -1,62 +1,147 @@
 // The flows of import and export (product spec import-export.md; ARCHITECTURE.md,
-// "Import and export"): what the More menu of the Songs and Setlists screens does,
-// step by step. Like ui/tabs.js, both screens register the same actions. The flows
-// only connect the steps — the data (data/library-repository.js), the file
-// (domain/library-file.js, domain/export-file-names.js) and the device (ui/files.js);
-// they hold no rules of the file. Their messages show in a dialog rendered into the
-// place next to the menu (ui/library-message.js).
+// "Import and export"): what the items of the More menus do, step by step. Each
+// screen with a More button registers the actions for its items: the Songs and
+// Setlists screens the same ones (like ui/tabs.js), the Setlist screen and the Song
+// view their own. The flows only connect the steps — the data
+// (data/library-repository.js), the file (domain/library-file.js,
+// domain/export-file-names.js) and the device (ui/files.js); they hold no rules of
+// the file. Their messages show in a dialog rendered into the place next to the menu
+// (ui/library-message.js).
 //
 // Import file…: the flow is in ui/import-flow.js.
 //
 // Export songs…: opens the Export songs screen (ui/screens/export-songs-screen.js),
 // which chooses the songs and sends the file out.
 //
-// Back up all: reads every song and setlist (damaged ones are left out), writes the
-// file — also when it is empty — and sends it out. Storage that cannot be read writes
-// nothing and shows a message.
+// Export all, Export setlist, Export song: read the stored data when the item is
+// chosen (damaged records are left out), write the file — Export all also when it is
+// empty — and send it out. Storage that cannot be read writes nothing and shows a
+// message. A setlist or a song deleted in another tab meanwhile writes nothing; the
+// screen then goes where it goes for an unknown one (the Setlists or the Songs screen).
 
 import { STORAGE_FAILURES } from '../data/database.js';
 import { readLibrary } from '../data/library-repository.js';
 import { writeLibraryFile } from '../domain/library-file.js';
-import { backupFileName } from '../domain/export-file-names.js';
-import { sortSetlists } from '../domain/setlists.js';
+import { backupFileName, setlistFileName, songFileName } from '../domain/export-file-names.js';
+import { setlistExport, sortSetlists } from '../domain/setlists.js';
 import { sortSongs } from '../domain/songs.js';
 import { sendFile } from './files.js';
 import { importFile } from './import-flow.js';
 import { READ_FAILURE, showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
-import { EXPORT_SONGS_HASH } from './routes.js';
+import { EXPORT_SONGS_HASH, SETLISTS_HASH } from './routes.js';
+
+/** @typedef {(button: HTMLElement) => Promise<unknown> | void} ItemAction what a menu item does; `button` is the More button */
 
 /**
- * The delegated click action of the More button, for the screen's `delegate(root, 'click', …)`.
+ * The delegated click action of the More button of the Songs and Setlists screens,
+ * for the screen's `delegate(root, 'click', …)`.
  * @param {import('./router.js').Navigation} navigation the screen's; an import shows
  *   the screen again through it
  * @returns {Record<string, import('./events.js').Action>}
  */
 export function moreMenuActions(navigation) {
+  return moreButtonAction({
+    'import-file': (button) => importFile(button, navigation),
+    'export-songs': () => navigation.open(EXPORT_SONGS_HASH),
+    'export-all': exportAll,
+  });
+}
+
+/**
+ * The delegated click action of the More button of the Setlist screen.
+ * @param {string} setlistId the shown setlist's
+ * @param {import('./router.js').Navigation} navigation the screen's
+ * @returns {Record<string, import('./events.js').Action>}
+ */
+export function setlistMenuActions(setlistId, navigation) {
+  return moreButtonAction({
+    'export-setlist': async (button) => {
+      if ((await exportSetlist(setlistId, button)) === 'gone') navigation.replace(SETLISTS_HASH);
+    },
+  });
+}
+
+/**
+ * The delegated click action of the More button of the Song view.
+ * @param {string} songId the shown song's
+ * @param {import('./router.js').Navigation} navigation the screen's
+ * @returns {Record<string, import('./events.js').Action>}
+ */
+export function songMenuActions(songId, navigation) {
+  return moreButtonAction({
+    'export-song': async (button) => {
+      if ((await exportSong(songId, button)) === 'gone') navigation.home();
+    },
+  });
+}
+
+/**
+ * Opens the screen's More menu (components/menu.js, MORE_MENU_ID) and starts the
+ * chosen item.
+ * @param {Record<string, ItemAction>} items by the items' values
+ * @returns {Record<string, import('./events.js').Action>}
+ */
+function moreButtonAction(items) {
   return {
     'open-more': async (_event, button) => {
       const menu = /** @type {HTMLDialogElement} */ (document.getElementById(MORE_MENU_ID));
       const choice = await openMenu(menu, /** @type {HTMLElement} */ (button));
-      if (choice === 'import-file') await importFile(button, navigation);
-      else if (choice === 'export-songs') navigation.open(EXPORT_SONGS_HASH);
-      else if (choice === 'backup') await backUpAll(button);
+      if (choice !== null && Object.hasOwn(items, choice)) await items[choice](/** @type {HTMLElement} */ (button));
     },
   };
 }
 
-/** Back up all: every song and setlist into one file, sent out. */
-async function backUpAll(button) {
-  let library;
-  try {
-    library = await readLibrary();
-  } catch (failure) {
-    if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
-    await showMessage('Back up all', [READ_FAILURE], button);
-    return;
-  }
+/** Export all: every song and setlist into one file, sent out. */
+async function exportAll(button) {
+  const library = await readForExport('Export all', button);
+  if (!library) return;
   const now = new Date();
   const text = writeLibraryFile({ songs: sortSongs(library.songs), setlists: sortSetlists(library.setlists) }, now.toISOString());
   await sendFile(backupFileName(now), text);
+}
+
+/**
+ * Export setlist: the setlist and its songs into one file, sent out.
+ * @returns {Promise<'gone' | void>} gone: the setlist was deleted meanwhile (nothing
+ *   was written) and the screen still shows
+ */
+async function exportSetlist(setlistId, button) {
+  const library = await readForExport('Export setlist', button);
+  if (!library) return;
+  const setlist = library.setlists.find(({ id }) => id === setlistId);
+  if (!setlist) return button.isConnected ? 'gone' : undefined;
+  const text = writeLibraryFile(setlistExport(setlist, library.songs), new Date().toISOString());
+  await sendFile(setlistFileName(setlist.name), text);
+}
+
+/**
+ * Export song: the song into one file, sent out.
+ * @returns {Promise<'gone' | void>} gone: the song was deleted meanwhile (nothing was
+ *   written) and the screen still shows
+ */
+async function exportSong(songId, button) {
+  const library = await readForExport('Export song', button);
+  if (!library) return;
+  const song = library.songs.find(({ id }) => id === songId);
+  if (!song) return button.isConnected ? 'gone' : undefined;
+  const text = writeLibraryFile({ songs: [song], setlists: [] }, new Date().toISOString());
+  await sendFile(songFileName(song.title), text);
+}
+
+/**
+ * Reads the songbook for an export; when the storage cannot be read, shows the read
+ * failure (titled by the item) and resolves null.
+ * @param {string} title the item's name
+ * @param {HTMLElement} button gets the focus back after the message
+ */
+async function readForExport(title, button) {
+  try {
+    return await readLibrary();
+  } catch (failure) {
+    if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
+    await showMessage(title, [READ_FAILURE], button);
+    return null;
+  }
 }

@@ -6,15 +6,18 @@
 // The back button and Escape show the Setlists screen: back in the history when the
 // setlist was opened from it, else in place of this address, so the app never leaves
 // to the previous website. The browser's Back needs no code. Add songs and Edit (links)
-// open the song picker and the Edit setlist screen as new history entries. The screen
-// makes no changes, so it has no failure message and no leave guard.
+// open the song picker and the Edit setlist screen as new history entries. The More
+// button's menu (Export setlist) is in ui/library-actions.js. The screen makes no
+// changes, so it has no failure message and no leave guard.
 // It keeps the scroll position of the setlist shown last while the app is open, so
 // closing play mode returns to the same place in the list; another setlist starts at the top.
 
 import { listSongs } from '../../data/song-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { setlistSongs } from '../../domain/setlists.js';
+import { closeDialogs } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
+import { setlistMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
 import { SETLISTS_HASH } from '../routes.js';
 import { setlistView } from '../views/setlist-view.js';
@@ -41,11 +44,12 @@ export function createSetlistScreen() {
 
       const close = navigation.from === 'setlists' ? navigation.back : () => navigation.replace(SETLISTS_HASH);
       const stops = [
-        delegate(root, 'click', { back: close }),
+        delegate(root, 'click', { back: close, ...setlistMenuActions(data.setlist.id, navigation) }),
         onKeys(document, { Escape: close }),
       ];
       return () => {
         last = { id: data.setlist.id, scroll: window.scrollY };
+        closeDialogs(root);
         stops.forEach((stop) => stop());
       };
     },

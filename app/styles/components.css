@@ -71,9 +71,21 @@
   outline-offset: 2px;
 }
 
-/* Song header: the title wraps (never shortened on stage); artist and key chip below. */
+/* Song header: the title wraps (never shortened on stage); artist and key chip below.
+   The Song view's More button at the right, top-aligned with the title, --space-3 from it. */
 .song-header {
   margin-top: var(--space-5);
+}
+
+.song-header__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.song-header__text {
+  flex: 1;
+  min-width: 0;
 }
 
 .song-header__meta {

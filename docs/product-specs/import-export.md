@@ -83,6 +83,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 ### Export a song or a setlist: reading fails
 
 - Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Export all* shows: "Could not read your songs. The device's storage is not available."
+- Rule: given the song or the setlist was deleted in another tab meanwhile, then nothing is written and the screen goes where an unknown song or setlist goes: the Songs screen (song) or the Setlists screen (setlist), as with Add to setlist ([setlists.md](setlists.md#add-to-setlist-from-a-song)).
 
 ### Import
 

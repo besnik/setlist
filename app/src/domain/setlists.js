@@ -1,9 +1,10 @@
 // Setlists in the domain (product spec setlists.md): the setlist type, the rules of
 // its name, the check of a record read from storage, the order of the Setlists
 // screen, the count labels, and the pure operations on a setlist's songs (move,
-// remove, apply the picker's selection, a song's membership). Pure logic, no
-// browser APIs. A setlist holds only song ids; its songs are looked up in the
-// library when shown, and an id with no song is left out (setlistSongs).
+// remove, apply the picker's selection, a song's membership, what an export of the
+// setlist holds). Pure logic, no browser APIs. A setlist holds only song ids; its
+// songs are looked up in the library when shown, and an id with no song is left out
+// (setlistSongs).
 
 import { cleanLine, isDateTime } from './song-fields.js';
 
@@ -122,6 +123,19 @@ export function setlistCountLabel(count) {
 export function setlistSongs(setlist, songs) {
   const byId = new Map(songs.map((song) => [song.id, song]));
   return setlist.songIds.flatMap((id) => (byId.has(id) ? [byId.get(id)] : []));
+}
+
+/**
+ * What Export setlist writes into the file: the setlist's songs that exist, in its
+ * order, and the setlist with only their ids (a song that no longer exists is left
+ * out of both). The setlist keeps its times: an export changes nothing.
+ * @param {Setlist} setlist
+ * @param {import('./songs.js').Song[]} songs the known songs
+ * @returns {{ songs: import('./songs.js').Song[], setlists: Setlist[] }}
+ */
+export function setlistExport(setlist, songs) {
+  const found = setlistSongs(setlist, songs);
+  return { songs: found, setlists: [{ ...setlist, songIds: found.map((song) => song.id) }] };
 }
 
 /**

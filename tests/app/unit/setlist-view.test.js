@@ -74,3 +74,11 @@ test('an empty setlist has no Play link', () => {
   assert.match(markup, /pill-button--plain" href="#\/setlist\/a%2Fb\/add"/);
   assert.match(markup, /pill-button--plain" href="#\/setlist\/a%2Fb\/edit">Edit</);
 });
+
+// Rules (import-export.md, The More menu): the More button at the right of the name
+// and the count, in the header; its menu holds only Export setlist.
+test('the More button is at the right of the heading and its menu exports the setlist', () => {
+  const markup = String(setlistView({ setlist: setlist('Gig'), songs: [] }));
+  assert.match(markup, /<header class="setlist-header">\s*<div class="setlist-header__text">[^]*?<\/p>\s*<\/div>\s*<button class="more-button"[^>]*aria-controls="more-menu"[^]*?<\/button>\s*<\/header>/);
+  assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-setlist']);
+});

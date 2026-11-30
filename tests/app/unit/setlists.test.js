@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs, setlistCountLabel,
-  setlistIsFull, setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
+  setlistExport, setlistIsFull, setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
 } from '../../../app/src/domain/setlists.js';
 import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
@@ -144,4 +144,17 @@ test('sameSongs compares the songs and their order', () => {
 test('a setlist is full at 500 songs', () => {
   assert.equal(setlistIsFull(499), false);
   assert.equal(setlistIsFull(500), true);
+});
+
+// Rules (import-export.md, Export a setlist): the setlist's songs in its order; a song
+// that no longer exists is left out of the songs and of the setlist's ids; the setlist
+// keeps its times; an empty setlist is exported with no songs.
+test('setlistExport holds the setlist and its songs that exist, in its order', () => {
+  const song = (id) => ({ id, title: id });
+  const setlist = record({ songIds: ['c', 'gone', 'a'] });
+  const content = setlistExport(setlist, [song('a'), song('b'), song('c')]);
+  assert.deepEqual(content.songs.map(({ id }) => id), ['c', 'a']);
+  assert.deepEqual(content.setlists, [{ ...setlist, songIds: ['c', 'a'] }]);
+  assert.deepEqual(setlist.songIds, ['c', 'gone', 'a']);
+  assert.deepEqual(setlistExport(record({ songIds: [] }), [song('a')]), { songs: [], setlists: [record({ songIds: [] })] });
 });

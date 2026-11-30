@@ -26,7 +26,7 @@ Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and mos
 
 ## Good to know
 
-- **Your songs live only on this device**, in this browser. Back them up: **⋯ → Back up all** on the Songs or Setlists screen saves all songs and setlists to one file — keep a recent copy somewhere else.
+- **Your songs live only on this device**, in this browser. Back them up: **⋯ → Export all** on the Songs or Setlists screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
 
 ## Contributing

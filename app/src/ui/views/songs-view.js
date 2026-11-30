@@ -12,7 +12,7 @@ import { NEW_SONG_HASH } from '../routes.js';
 import { searchField } from '../components/search-field.js';
 import { songRow } from '../components/song-row.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
-import { moreButton, moreMenu } from '../components/menu.js';
+import { LIBRARY_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
 
@@ -34,7 +34,7 @@ export function songsView({ songs, shown, query, version }) {
         ${moreButton()}
       </div>
     </header>
-    ${moreMenu()}
+    ${moreMenu(LIBRARY_MENU_ITEMS)}
     ${searchField(query.text)}
     <div id="song-list">${songList(songs, shown)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
