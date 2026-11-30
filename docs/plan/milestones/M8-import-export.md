@@ -18,6 +18,14 @@ Export one song and send it to a friend, who imports it. Export a backup on the 
 - **Detecting the format** (`plain` / `chordpro`) of an imported or pasted text; the user can change it.
 - Files validated before use.
 
+## Changes before the spec
+
+Asked by the CEO in chat (2026-11-30) after trying M7.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-064 | Remove the Play button from the Songs screen: only a setlist is played (the song list has no order worth playing). Gone: the button, the `#/play/songs` addresses (an old one shows the Songs screen), the song list queue in the play screen, its e2e and unit tests; specs, guidelines and ARCHITECTURE.md updated | standard — removes code, the setlist play mode unchanged | [Start](../../product-specs/play-mode.md#start-m7), [Song list](../../product-specs/songs.md#song-list) | done | [#99](https://github.com/besnik/setlist/pull/99) |
+
 ## Out of scope
 
 Automatic or cloud backup, sync between devices, import from song websites (after the MVP, see the [inbox](../inbox.md)).

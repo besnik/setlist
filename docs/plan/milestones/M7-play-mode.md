@@ -12,11 +12,11 @@ Start "Friday gig" on the tablet, play through all songs with the big next butto
 
 ## Scope
 
-Play a setlist from the start or from a chosen song, or the (filtered) song list in order; Previous / Next by buttons in thumb reach, a swipe or the arrow keys; position and the next song's title; close by ×, Back or Escape; font size and screen lock as in the Song view; edit or delete the current song. Spec: [play-mode.md](../../product-specs/play-mode.md), with the Play buttons in [setlists.md](../../product-specs/setlists.md#setlist) and [songs.md](../../product-specs/songs.md#song-list); components: [design guidelines — Components (M7)](../../design/guidelines.md#components-m7). No ADR, no new dependency, no data change.
+Play a setlist from the start or from a chosen song, or the (filtered) song list in order (removed after M7 by T-064, CEO 2026-11-30); Previous / Next by buttons in thumb reach, a swipe or the arrow keys; position and the next song's title; close by ×, Back or Escape; font size and screen lock as in the Song view; edit or delete the current song. Spec: [play-mode.md](../../product-specs/play-mode.md), with the Play buttons in [setlists.md](../../product-specs/setlists.md#setlist) and [songs.md](../../product-specs/songs.md#song-list); components: [design guidelines — Components (M7)](../../design/guidelines.md#components-m7). No ADR, no new dependency, no data change.
 
 ## Key decisions
 
-The CEO's agreements in chat (2026-11-29) are spec rules now: a Play button on the Setlist and Songs screens, a setlist row starts play mode (a Songs row still opens the Song view), Next and Previous replace the history entry, nothing wraps at the end, a swipe needs 60 px and more sideways than up or down, a deleted current song moves on to the next one. No prototype (the Song view already exists; only the bottom bar is new).
+The CEO's agreements in chat (2026-11-29) are spec rules now: a Play button on the Setlist and Songs screens (the Songs one removed later, T-064 in [M8](M8-import-export.md)), a setlist row starts play mode (a Songs row still opens the Song view), Next and Previous replace the history entry, nothing wraps at the end, a swipe needs 60 px and more sideways than up or down, a deleted current song moves on to the next one. No prototype (the Song view already exists; only the bottom bar is new).
 
 ## Tasks
 
