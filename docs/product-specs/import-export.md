@@ -111,10 +111,10 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
   | E | nothing of the above | a new song | added, with its id and times from the file |
 
 - Rule: given several songs on the device have the same name as a song of the file (case D), then the one edited last is "yours" for the choice below.
-- Rule: the songs of the file are also matched with each other, in the order of the file: a song with the same content as an earlier song of the file counts as that song (case A for the result, "already" — it is not added twice); two songs of the file with the same name and other content are both imported, each by the cases above (two versions in one file are no conflict).
+- Rule: the songs of the file are also matched with each other, in the order of the file: a song with the same content as an earlier song of the file counts as that song (checked before the cases above; case A for the result, "already" — it is not added twice); two songs of the file with the same name and other content are both imported, each by the cases above (two versions in one file are no conflict).
 - Rule: a song on the device is replaced at most once in one import: given a second song of the file would replace the same song (Replace mine), then that second song is kept as both (see *Keep both*).
-- Rule: given a song is stored on the device but damaged (left out of the app, [songs.md](songs.md#manage-songs-m5)) and a song of the file has its id, then the stored record is never changed: the song of the file is added with a new random id, as in case E (the setlists of the file then point to it). The same for a damaged stored setlist.
-- Rule: setlists follow the same idea, where the content of a setlist is its name and its songs in order (after the songs of the file are matched, see *Setlists of the file*), and its name compares as a song's title:
+- Rule: given a song is stored on the device but damaged (left out of the app, [songs.md](songs.md#manage-songs-m5)) and a song of the file has its id, then the stored record is never changed: the song of the file is added with a new random id, as in case E (the setlists of the file then point to it). It is still matched by its content and name (cases C and D); only its id is new. The same for a damaged stored setlist.
+- Rule: setlists follow the same idea, where the content of a setlist is its name and its songs in order (after the songs of the file are matched, see *Setlists of the file*, as if their conflicts were skipped — so which setlists differ does not depend on the choice), and its name compares as a song's title:
   - the same id and the same content — skipped;
   - the same id, other content — **conflict**;
   - another id, the same name and the same songs — skipped;
