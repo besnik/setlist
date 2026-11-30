@@ -250,7 +250,7 @@ test('malformed and hostile texts are refused without throwing', () => {
 // Rule (The Setlist file): every stored field is in the file, so a song with a source
 // and a date of import, and a setlist with songs of the file, come back unchanged.
 test('a song with a source and a date of import round-trips unchanged', () => {
-  const songs = [song({ source: 'akordy.sk', importedAt: '2026-11-01T10:00:00.000Z', text: '  [Am]la\r\n\tla  \n' }), song({ id: 's2', title: 'Ž' })];
+  const songs = [song({ source: 'akordy.sk', importedAt: '2026-11-01', text: '  [Am]la\r\n\tla  \n' }), song({ id: 's2', title: 'Ž' })];
   const setlists = [setlist({ songIds: ['s2', 's1'] }), setlist({ id: 'l2', name: 'Empty', songIds: [] })];
   const result = readLibraryFile(writeLibraryFile({ songs, setlists }, TIME));
   assert.equal(result.ok, true);
