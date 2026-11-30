@@ -10,6 +10,9 @@ import { LIBRARY_MESSAGE_ID } from './components/menu.js';
 
 const DIALOG_ID = 'library-message-dialog';
 
+/** The message when the songs cannot be read for an export (Export all, Export songs). */
+export const READ_FAILURE = "Could not read your songs. The device's storage is not available.";
+
 /**
  * Shows a dialog in the place next to the menu and waits for a choice. Resolves
  * null when the screen with the menu is gone meanwhile (nothing shows then).

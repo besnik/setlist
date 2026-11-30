@@ -4,10 +4,11 @@
 // setlists.md, Navigation: `#/setlists` is the Setlists screen; Setlist: `#/setlist/<id>`
 // is the screen of one setlist; Edit setlist: `#/setlist/<id>/edit` its Edit setlist screen.
 // play-mode.md, The play queue: `#/play/setlist/<id>/<song id>` is play mode of a setlist.
+// import-export.md, Export songs: `#/export` is the Export songs screen.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, chooseSongsHash, editSetlistHash, editSongHash, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SONGS_HASH, chooseSongsHash, editSetlistHash, editSongHash, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -116,4 +117,11 @@ test('#/play/setlist/<id>/<song id> is play mode of that setlist at that song', 
     '#/play/setlist/%E0/y', '#/play/setlist/x/%E0', '#/play', '#/Play/setlist/x/y']) {
     assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
   }
+});
+
+// Rule (import-export.md, Export songs): the Export songs screen has the address #/export.
+test('#/export is the Export songs screen', () => {
+  assert.equal(EXPORT_SONGS_HASH, '#/export');
+  assert.deepEqual(routeOf('#/export'), { screen: 'export-songs' });
+  for (const hash of ['#/export/', '#export', '#/Export']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
 });

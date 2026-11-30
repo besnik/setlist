@@ -69,6 +69,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 - Rule: Export writes one file with the checked songs, in the order of the Songs screen, and no setlists; then sends it out. After the file is downloaded or shared, the screen closes and the screen it was opened from shows again (Songs or Setlists). Given the share menu was closed without a choice, the screen stays open with its songs checked.
 - Rule: Cancel, Escape, Back and the Android back gesture close the screen without a question. It does not stay in the history.
 - Rule: given a checked song was deleted in another tab, then it is left out of the file.
+- Rule: given the songs cannot be read when Export is tapped (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Export all* shows at the top of the screen: "Could not read your songs. The device's storage is not available." The screen stays open with its songs checked.
 
 ### Export a song
 

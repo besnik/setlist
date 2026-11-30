@@ -54,6 +54,14 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Back up all' }).click();
   await downloading;
+  // Export songs…: its screen, one song checked, the file downloaded, the Setlists screen again.
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Export songs…' }).click();
+  await page.locator('.checkbox-row').first().click();
+  const exporting = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await exporting;
+  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
   // Import file…: a chosen file is read and saved, and the result message shows.
   const choosing = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();

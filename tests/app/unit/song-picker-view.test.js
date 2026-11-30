@@ -22,7 +22,7 @@ test('the heading, the count, the search field and the bottom bar', () => {
   const markup = view({ songs, shown: songs, checked: new Set(['a', 'gone']) });
   assert.match(markup, /<h1>Choose songs<\/h1>\s*<p class="picker-header__line" id="picker-header-line"><span class="picker-header__name">Friday gig<\/span><span class="picker-header__count"> · 2 selected<\/span><\/p>/);
   assert.match(markup, /<input class="search-field" type="search"[^>]* value="" data-action="search">/);
-  assert.match(markup, /<div class="action-bar">\s*<div class="action-bar__buttons">\s*<button class="pill-button pill-button--plain" type="button" data-action="cancel">Cancel<\/button><button class="pill-button pill-button--accent" type="button" data-action="done">Done<\/button>/);
+  assert.match(markup, /<div class="action-bar">\s*<div class="action-bar__buttons">\s*<button class="pill-button pill-button--plain" type="button" data-action="cancel" >Cancel<\/button><button class="pill-button pill-button--accent" type="button" data-action="done" >Done<\/button>/);
   assert.doesNotMatch(markup, /tab-bar|back-button/);
 });
 

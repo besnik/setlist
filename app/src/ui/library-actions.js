@@ -8,6 +8,9 @@
 //
 // Import file…: the flow is in ui/import-flow.js.
 //
+// Export songs…: opens the Export songs screen (ui/screens/export-songs-screen.js),
+// which chooses the songs and sends the file out.
+//
 // Back up all: reads every song and setlist (damaged ones are left out), writes the
 // file — also when it is empty — and sends it out. Storage that cannot be read writes
 // nothing and shows a message.
@@ -20,12 +23,10 @@ import { sortSetlists } from '../domain/setlists.js';
 import { sortSongs } from '../domain/songs.js';
 import { sendFile } from './files.js';
 import { importFile } from './import-flow.js';
-import { showMessage } from './library-message.js';
+import { READ_FAILURE, showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
-
-/** The message when the songs cannot be read for an export. */
-export const READ_FAILURE = "Could not read your songs. The device's storage is not available.";
+import { EXPORT_SONGS_HASH } from './routes.js';
 
 /**
  * The delegated click action of the More button, for the screen's `delegate(root, 'click', …)`.
@@ -39,6 +40,7 @@ export function moreMenuActions(navigation) {
       const menu = /** @type {HTMLDialogElement} */ (document.getElementById(MORE_MENU_ID));
       const choice = await openMenu(menu, /** @type {HTMLElement} */ (button));
       if (choice === 'import-file') await importFile(button, navigation);
+      else if (choice === 'export-songs') navigation.open(EXPORT_SONGS_HASH);
       else if (choice === 'backup') await backUpAll(button);
     },
   };
