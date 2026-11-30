@@ -1,6 +1,6 @@
 # M8 — Import and export
 
-- **Status:** not started — spec and tasks are written next (M7 is done)
+- **Status:** in-progress — spec and tasks proposed in the spec PR
 
 ## Goal
 
@@ -12,21 +12,36 @@ Export one song and send it to a friend, who imports it. Export a backup on the 
 
 ## Scope
 
-- Analyzed as a whole once setlists exist (CEO decision).
-- **Export:** one song (to share it with other musicians), several chosen songs (pick them from the list, helped by the search), a setlist, and everything as a backup.
-- **Import:** one file; the app sees whether it holds one song or more and imports them. What happens to existing songs (duplicates, the same song in another version) is specified with the feature.
-- **Detecting the format** (`plain` / `chordpro`) of an imported or pasted text; the user can change it.
-- Files validated before use.
+Spec: [import-export.md](../../product-specs/import-export.md); file format: [ADR 0010](../../decisions/0010-setlist-file.md).
+
+- **The More menu (⋯)** on the Songs and Setlists screens: Import file…, Export songs…, Back up all (a Settings item joins it later).
+- **One file format** for everything: our own JSON (a setlist carries its songs); preferences are not in it.
+- **Export:** everything (backup), chosen songs (the song picker), one song (Song view), a setlist (Edit setlist); on a phone through the system share menu, elsewhere as a download. One song also as a text file (`.cho` / `.txt`) for other apps.
+- **Import:** one file, merged with the device's data. Duplicates are found by id and by content (cases A–E); conflicts get one question for the whole import (Keep both / Replace mine / Skip / Cancel); a result message at the end.
+- Files checked before use, with limits on size and numbers.
+
+## Key decisions
+
+The CEO's agreements in chat (2026-11-30), all spec rules now: backup and restore first; one JSON format, a setlist carries its songs; no preferences in the file; the import merges (no "delete everything and restore"); the matching cases A–E with "same content" as the natural key and one choice for all conflicts, Keep both with " (2)" as the recommended choice; the question comes before anything is saved, the result after; the More menu (variant A of three: menu, settings screen, third tab); iPhone is tested later by the CEO; detecting the format of a pasted text is an improvement (T-076), not part of M8. No prototype: the only uncertainty (sharing on iPhone) is tested on a device later.
 
 ## Out of scope
 
-Automatic or cloud backup, sync between devices, import from song websites (after the MVP, see the [inbox](../inbox.md)).
+Automatic or cloud backup, a backup reminder, sync between devices, import from song websites, import of `.cho` / `.txt` files, a choice per song in the conflict question (see the [inbox](../inbox.md)).
 
-## Open questions (for the spec)
+## Tasks
 
-- **Songs vs. setlists:** one file format for everything, or separate ones? Does an exported setlist carry its songs (so it works on another device), and what if the songs already exist there?
-- **Picking songs to export:** search and checkboxes may be enough; a filter by tags needs tags first (an idea in the [inbox](../inbox.md)).
-- **File format:** our own JSON for songs and setlists, ChordPro (`.cho`) for one song so other apps can read it, or both.
+Proposed with the spec PR; merging it approves them. Order: backup and restore first (CEO, 2026-11-30).
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-068 | The Setlist file in `domain/library-file.js`: write (marker, `fileVersion` 1, songs, setlists), read and check (size and number limits, JSON, marker, version, every record through `validateSong` / `validateSetlist` plus the cleaning of one-line fields, ids twice, unknown fields dropped, damaged counts, error codes), file names. Unit tests, also a fixed version 1 file, malformed JSON and attack strings | hard — new module and a lasting file contract (ADR 0010) | [The Setlist file](../../product-specs/import-export.md#the-setlist-file), [Checking the file](../../product-specs/import-export.md#import) | proposed | — |
+| T-069 | The import plan in `domain/import-plan.js`: match a checked file against the device's songs and setlists (cases A–E, the same content and the same name, setlist matching and mapping, duplicates in a setlist), the numbered names " (2)", and the records to write for Keep both, Replace mine and Skip, plus the numbers for the question and the result. Pure, new ids from a function passed in; unit tests for every case | hard — new module, the core rules of the import | [Is it the same song?](../../product-specs/import-export.md#import), [Conflicts](../../product-specs/import-export.md#import) | proposed | — |
+| T-070 | The More menu and Back up all: `components/menu.js` and `ui/menu.js` (open, keys, close, Back), the More button on the Songs and Setlists screens, `ui/files.js` (share menu on a touch device, else a download), `data/library-repository.js` (read all), the menu actions module; README's "Your songs live only on this device" line points to the backup. E2e: the menu (taps, keys, Back), the downloaded file, the share stub, the CSP test | hard — new component and modules, the first file output | [The More menu](../../product-specs/import-export.md#the-more-menu), [Sending the file out](../../product-specs/import-export.md#sending-the-file-out), [Back up all](../../product-specs/import-export.md#back-up-all) | proposed | — |
+| T-071 | Import file: the file chooser and reading (`ui/files.js`), the checks and their messages, the conflict question, saving in one transaction over both stores with matching again (`data/library-repository.js`), the result message, the save failure. E2e for each case (A–E, setlists, the three choices, Cancel), each message, an attack-strings file, storage refused | hard — stored data and security-sensitive input | [Import](../../product-specs/import-export.md#import) | proposed | — |
+| T-072 | The song picker independent of setlists: one screen that takes what to show and what Done does, and returns the chosen ids; *Choose songs* of a setlist works exactly as before (its e2e stay green) | hard — refactoring of a shared screen | [Choose songs](../../product-specs/setlists.md#choose-songs-song-picker) | proposed | — |
+| T-073 | Export songs: the picker for an export at `#/export` (texts, Export disabled with none checked, closing after the file is sent, staying open when the share menu was closed), opened from the menu. E2e, the CSP test | standard — uses the picker of T-072 and the file output of T-070 | [Export songs](../../product-specs/import-export.md#export-songs) | proposed | — |
+| T-074 | Export one song (the Export pill in the Song view header) and a setlist (the Export pill on Edit setlist, songs in the setlist's order, missing songs left out); file names. E2e | standard — two buttons using the parts of T-068 and T-070 | [Export a song](../../product-specs/import-export.md#export-a-song), [Export a setlist](../../product-specs/import-export.md#export-a-setlist) | proposed | — |
+| T-075 | Export a song as text: `domain/song-text-file.js` (`.cho` with header directives, `.txt` with header lines, text unchanged), the "Export as" question in the Song view. Unit tests of the text, e2e of the question | standard — a small pure writer and one question | [Export as text](../../product-specs/import-export.md#export-as-text-t-075), [Export a song](../../product-specs/import-export.md#export-a-song) | proposed | — |
 
 ## Notes from the M7 architecture check
 

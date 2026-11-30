@@ -279,3 +279,17 @@ Used by play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-de
 - **Next:** 96 × 64 px, `--radius-pill`, `--color-accent-fill` with a drawn right chevron in `--color-on-accent`; name "Next song". The wider and the only colored button, on the right thumb's side.
 - States: pressed — Previous `--color-line`, Next 85 % brightness; keyboard focus — the 2 px accent outline, offset 2 px; disabled (no song in that direction) — faded to 40 %, a tap does nothing, and the button keeps the keyboard focus (`aria-disabled`, not `disabled`).
 - **Position block:** centered, takes the remaining width. Line 1: the position (`3 / 12`) in the `row` step, ink, tabular figures. Line 2: "Next: <title>" or the end label ("End of setlist") in `small`, `--color-muted`, one line with an ellipsis.
+
+## Components (M8)
+
+Used first by the Songs and Setlists screens ([import-export.md](../product-specs/import-export.md#ux-and-visual-design)).
+
+### More button
+
+- Round, 44 × 44 px, `--color-surface`, three dots drawn as an inline SVG (20 px, `--color-ink`); name "More" as a tooltip. In the page header, right-most, the Add button `--space-2` to its left. States as the plain pill.
+
+### Menu
+
+- A card opened by a button and placed below it (4 px gap, right edges aligned), floating above the page without a backdrop: `--color-surface`, 1 px `--color-line` border, `--radius-card`, padding `--space-1` 0, 240 px wide (at most the column's width).
+- Items: full width, 48 px high, padding 0 `--space-4`, `body` in ink, one line. Pressed and hover: `--color-line`; keyboard focus: the 2 px accent outline, inset.
+- Opens with the focus on the first item; arrows, Home and End move, Enter and Space choose; Escape, Back and a tap outside close it, and the focus returns to the button.

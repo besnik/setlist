@@ -98,7 +98,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: given the browser does not support it, then the Song view works as usual and shows no message.
 ### Song format *(M4)*
 
-How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*); detecting the format of a pasted text and import / export come with M8.
+How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*); detecting the format of a pasted text is an improvement task (T-076, [improvements.md](../plan/improvements.md)); import and export of songs: [import-export.md](import-export.md).
 
 **Song header**
 
@@ -192,7 +192,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: the format (two values) and the notation (three values) are radio choices; only those values can be chosen and saved. Given a song with the notation `unknown` (e.g. imported), then the edit form has "Not sure" selected.
 - Rule: the text field uses the monospaced font and does not wrap lines (a long line scrolls sideways inside the field), so a line of chords stays above its lyrics while typing. The page itself never scrolls sideways.
 - Rule: the form does not correct, capitalize or spell-check what is typed in the text, key and source (`Ami` stays `Ami`).
-- Rule: a source typed by hand does not set the date of import (that comes with import, M8); editing a song keeps its date of import unchanged.
+- Rule: a source typed by hand does not set the date of import (an importer from song websites sets it, after the MVP; a song imported from a Setlist file keeps the date of the file, see [import-export.md](import-export.md#import)); editing a song keeps its date of import unchanged.
 - Rule: two songs may have the same title and artist (versions of one song, a song from a friend); nothing warns about it.
 
 **Help next to a field**
@@ -259,7 +259,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 **Good to know**
 
-- Rule: the songs live only on this device and in this browser until backup arrives with import and export (M8) — keep your main songbook elsewhere too. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
+- Rule: the songs live only on this device and in this browser; *Back up all* ([import-export.md](import-export.md#back-up-all), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
 
 ## UX and visual design
 
@@ -522,11 +522,11 @@ Manage songs (M5): storage, the song repository, the field rules (`domain/song-f
 
 ## Out of scope
 
-- Manage songs (M5): detecting the format of a pasted text, import and export of files, backup (M8); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; transposition; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
+- Manage songs (M5): detecting the format of a pasted text (T-076); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; transposition; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
 - Filters, tags, sorting options, favorites.
 - In the Song view: previous / next song (that is play mode), transposition (after the MVP), a display of the current font size.
-- Song format (M4): detecting the format of a pasted text, import and export, converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
+- Song format (M4): detecting the format of a pasted text (T-076); converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions
 
