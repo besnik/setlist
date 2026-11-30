@@ -1,6 +1,7 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-// (M5)", Add and Delete; setlists.md, Navigation): page header with the song count and
-// the Add button, the search field, then the list or an empty state, and the tab bar.
+// (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu):
+// page header with the song count, the Add button and the More button (its menu
+// next to the header), the search field, then the list or an empty state, and the tab bar.
 // The list sits in its own element, so typing re-renders only the list and the
 // search field keeps its focus and cursor. The app version is filled in below the
 // list once the service worker has answered. Each row is a link to the song's
@@ -11,6 +12,7 @@ import { NEW_SONG_HASH } from '../routes.js';
 import { searchField } from '../components/search-field.js';
 import { songRow } from '../components/song-row.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
+import { moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
 
@@ -27,8 +29,12 @@ export function songsView({ songs, shown, query, version }) {
         <h1>Songs</h1>
         <p class="page-header__count">${songCountLabel(songs.length)}</p>
       </div>
-      <a class="add-button" href="${NEW_SONG_HASH}" aria-label="Add song" title="Add song">${PLUS_ICON}</a>
+      <div class="page-header__actions">
+        <a class="add-button" href="${NEW_SONG_HASH}" aria-label="Add song" title="Add song">${PLUS_ICON}</a>
+        ${moreButton()}
+      </div>
     </header>
+    ${moreMenu()}
     ${searchField(query.text)}
     <div id="song-list">${songList(songs, shown)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
