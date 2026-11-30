@@ -25,6 +25,7 @@ Asked by the CEO in chat (2026-11-30) after trying M7.
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | T-064 | Remove the Play button from the Songs screen: only a setlist is played (the song list has no order worth playing). Gone: the button, the `#/play/songs` addresses (an old one shows the Songs screen), the song list queue in the play screen, its e2e and unit tests; specs, guidelines and ARCHITECTURE.md updated | standard — removes code, the setlist play mode unchanged | [Start](../../product-specs/play-mode.md#start-m7), [Song list](../../product-specs/songs.md#song-list) | done | [#99](https://github.com/besnik/setlist/pull/99) |
+| T-065 | Search no longer looks into the key: only the title and the artist (a one-letter search such as `G` found every song with a `g` in its title; a filter by key may come later as its own control). Placeholder is "Search title, artist"; specs, prototype reference, tests and the service worker version updated | standard — removes one condition in a shared function, UI text unchanged otherwise | [Search](../../product-specs/songs.md#search), [Choose songs](../../product-specs/setlists.md#choose-songs) | done | PR_LINK |
 
 ## Out of scope
 

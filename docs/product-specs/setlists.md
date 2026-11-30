@@ -259,7 +259,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ Choose songs                   │  title
 │ Friday gig · 3 selected        │  muted, 1 line (the name is shortened, the count stays)
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist, key  │ │  the search field of the Songs screen
+│ │ Search title, artist       │ │  the search field of the Songs screen
 │ └────────────────────────────┘ │
 │ ┌────────────────────────────┐ │
 │ │ ☑  Amazing Grace      ┌─┐  │ │  checkbox row
