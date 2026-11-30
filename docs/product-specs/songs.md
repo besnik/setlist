@@ -60,6 +60,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
 - Rule *(M6)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
 - Rule *(M6)*: the Song view has an Add to setlist button in the song header, below the artist and the key (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
+- Rule *(M8)*: the Song view has a More button (⋯) at the right of the song header with *Export song* ([import-export.md](import-export.md#the-more-menu)).
 
 **Content**
 
@@ -259,7 +260,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 **Good to know**
 
-- Rule: the songs live only on this device and in this browser; *Back up all* ([import-export.md](import-export.md#back-up-all), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
+- Rule: the songs live only on this device and in this browser; *Export all* in the More menu of the Songs and Setlists screens ([import-export.md](import-export.md#export-all), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
 
 ## UX and visual design
 
