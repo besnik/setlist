@@ -3,7 +3,7 @@
 // files HTML and CSS load, HTML written into the page only by the renderer, the
 // offline file list of the service worker, a new version for every app change, and
 // statuses that agree across milestones, the roadmap, the ADRs and the specs, and
-// consistent task tables.
+// consistent task tables and links to existing headings.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,6 +11,7 @@ import {
   assetProblems, assetReferencesOf, errorHandlingProblems, headerProblem, importProblems, importsOf, offlineFilesOf, offlineListProblems,
   mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
   adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows, taskTableProblems,
+  headingAnchors, headingLinkProblems,
 } from '../../tools/check.js';
 
 const all = () => true;
@@ -231,4 +232,24 @@ test('task tables are consistent', () => {
   assert.match(problems[1], /status 'finished'/);
   assert.match(problems[2], /Kind 'bug'/);
   assert.match(problems[3], /T-011 is done, but has no PR link/);
+});
+
+// Rule 15: heading anchors are made the way GitHub makes them.
+test('heading anchors follow GitHub', () => {
+  const md = '# Title\n\n## Manage songs *(M5)*\n\n### `npm run check`\n\n## Manage songs (M5)\n\n## Čo je [nové](x.md)?\n\n```\n# not a heading\n```\n';
+  assert.deepEqual([...headingAnchors(md)], ['title', 'manage-songs-m5', 'npm-run-check', 'manage-songs-m5-1', 'čo-je-nové']);
+});
+
+// Rule 15: a link to a heading needs the file and the heading to exist.
+test('links to headings point to existing headings', () => {
+  const anchors = { 'docs/b.md': new Set(['intro', 'part-two']) };
+  const anchorsOf = (path) => anchors[path] ?? null;
+  const ok = 'See [b](b.md#intro), [here](#own), [web](https://x.org/a#b), `[code](b.md#nope)` and [file](b.md).\n\n## Own\n';
+  assert.deepEqual(headingLinkProblems('docs/a.md', ok, anchorsOf), []);
+  const bad = '[gone](b.md#removed) and [missing](c.md#intro) and [self](#nothing)\n';
+  const problems = headingLinkProblems('docs/a.md', bad, anchorsOf);
+  assert.equal(problems.length, 3);
+  assert.match(problems[0], /b\.md#removed points to a heading that does not exist in docs\/b\.md/);
+  assert.match(problems[1], /docs\/c\.md, which does not exist/);
+  assert.match(problems[2], /#nothing/);
 });
