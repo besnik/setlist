@@ -267,7 +267,7 @@ Working notes for building M8 (from the M7 architecture check and this spec).
 - A choice per song in the conflict question (later, if needed — [inbox](../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
 - Importing `.cho` or `.txt` files, or text from other apps (an importer from song websites is in the inbox).
-- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: an improvement task, T-076 ([improvements.md](../plan/improvements.md)).
+- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: an improvement task, T-078 ([improvements.md](../plan/improvements.md)).
 - Automatic or cloud backup, a reminder to back up, sync between devices.
 - Preferences (font size) in the backup.
 - Exporting from play mode.

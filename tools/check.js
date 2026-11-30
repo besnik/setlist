@@ -35,6 +35,9 @@
 // 14. Task tables (milestones and improvements.md): every status is a lifecycle status,
 //     a done task has a PR link, Kind in improvements.md is fix or change, and each
 //     task ID appears only once across all files.
+// 15. Every link to a heading in a markdown file (`file.md#anchor`, or `#anchor` within
+//     the same file) points to a heading that exists, so a heading that is renamed or
+//     removed does not leave a dead link behind.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -474,6 +477,78 @@ function taskTableCheck() {
   return taskTableProblems(Object.fromEntries(paths.map((path) => [path, readFileSync(join(ROOT, path), 'utf8')])));
 }
 
+/** Removes fenced code blocks, so their lines are not read as headings or links. */
+const withoutCodeBlocks = (markdown) => markdown.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '');
+
+/**
+ * The anchors of the headings of a markdown file, made the way GitHub makes them:
+ * lowercase, formatting and punctuation removed, spaces as hyphens, and `-1`, `-2` added
+ * to a heading that repeats an earlier one.
+ * @param {string} markdown
+ * @returns {Set<string>}
+ */
+export function headingAnchors(markdown) {
+  const anchors = new Set();
+  const counts = new Map();
+  for (const match of withoutCodeBlocks(markdown).matchAll(/^ {0,3}#{1,6}[ \t]+(.+?)[ \t]*#*[ \t]*$/gm)) {
+    const base = match[1]
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}_\s-]/gu, '')
+      .trim()
+      .replace(/\s/g, '-');
+    const seen = counts.get(base) ?? 0;
+    counts.set(base, seen + 1);
+    anchors.add(seen === 0 ? base : `${base}-${seen}`);
+  }
+  return anchors;
+}
+
+/**
+ * Checks the links to headings in one markdown file.
+ * @param {string} path repository-relative path of the file
+ * @param {string} markdown its content
+ * @param {(targetPath: string) => Set<string> | null} anchorsOf anchors of a markdown file by repository path, or null when it does not exist
+ * @returns {string[]} problem messages
+ */
+export function headingLinkProblems(path, markdown, anchorsOf) {
+  const problems = [];
+  const text = withoutCodeBlocks(markdown).replace(/`[^`\n]*`/g, '');
+  for (const match of text.matchAll(/\]\(([^)\s#:]*)#([^)\s]+)\)/g)) {
+    const [, file, rawAnchor] = match;
+    if (file && !file.endsWith('.md')) continue;
+    const target = file ? posix.join(posix.dirname(path), file) : path;
+    let anchor = rawAnchor;
+    try { anchor = decodeURIComponent(rawAnchor); } catch (error) { anchor = rawAnchor; }
+    const anchors = target === path ? headingAnchors(markdown) : anchorsOf(target);
+    if (anchors === null) problems.push(`${path}: the link ${file}#${rawAnchor} points to ${target}, which does not exist. Fix the path.`);
+    else if (!anchors.has(anchor.toLowerCase())) problems.push(`${path}: the link ${file}#${rawAnchor} points to a heading that does not exist in ${target}. Fix the link to the current heading, or link the file without an anchor.`);
+  }
+  return problems;
+}
+
+/** All markdown files of the repository (not node_modules or .git), as repository-relative paths. */
+function markdownFiles(dir = ROOT) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) return ['.git', 'node_modules', 'test-results', 'playwright-report'].includes(entry.name) ? [] : markdownFiles(full);
+    return entry.name.endsWith('.md') ? [relative(ROOT, full).split('\\').join('/')] : [];
+  });
+}
+
+/** Rule 15 over all markdown files of the repository. */
+function headingLinkCheck() {
+  const files = markdownFiles();
+  const contents = new Map(files.map((path) => [path, readFileSync(join(ROOT, path), 'utf8')]));
+  const cache = new Map();
+  const anchorsOf = (path) => {
+    if (!contents.has(path)) return null;
+    if (!cache.has(path)) cache.set(path, headingAnchors(contents.get(path)));
+    return cache.get(path);
+  };
+  return files.flatMap((path) => headingLinkProblems(path, contents.get(path), anchorsOf));
+}
+
 /** Rule 13 over the repository's plan, ADR and spec files. */
 function statusCheck() {
   const read = (path) => (statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ? readFileSync(join(ROOT, path), 'utf8') : null);
@@ -552,6 +627,7 @@ function main() {
   problems.push(...offlineListProblems(offlineFilesOf(readFileSync(join(ROOT, WORKER), 'utf8')), appFiles()));
   problems.push(...statusCheck());
   problems.push(...taskTableCheck());
+  problems.push(...headingLinkCheck());
   const version = versionCheck();
   problems.push(...(version.problems ?? []));
   if (version.note) console.log(version.note);
