@@ -96,28 +96,29 @@ test('the More button is placed at the right of the heading on a 320 px phone', 
 
 // Rules: Export setlist writes the setlist and its songs in the setlist's order, a
 // song that no longer exists left out of both; the file is named after the setlist
-// (made safe); the export changes nothing.
+// (made safe); the export changes nothing. (No space in the name: WebKit names such a
+// download with '_' in place of a space; the names are unit-tested in export-file-names.)
 test('Export setlist downloads the setlist with its songs in its order', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   await inStore(page, 'songs', 'put', [{ id: 'mine', title: 'Mine', artist: 'Me', key: 'Am', text: 'la', ...times }]);
   await inStore(page, 'setlists', 'put', [
-    { id: 'gig', name: 'Friday: gig/2', songIds: ['sample-greensleeves', 'gone', 'mine'], ...times },
+    { id: 'gig', name: 'Friday:gig/2', songIds: ['sample-greensleeves', 'gone', 'mine'], ...times },
   ]);
   const stored = { songs: await inStore(page, 'songs', 'getAll'), setlists: await inStore(page, 'setlists', 'getAll') };
   await page.goto('./#/setlist/gig');
   await expect(page.getByText('2 songs')).toBeVisible();
 
   const { name, file } = await download(page, 'Export setlist');
-  expect(name).toBe('Friday- gig-2.json');
+  expect(name).toBe('Friday-gig-2.json');
   expect(file).toMatchObject({ app: 'setlist', fileVersion: 1 });
   expect(file.songs.map((song) => song.id)).toEqual(['sample-greensleeves', 'mine']);
   expect(file.songs[1]).toMatchObject({ id: 'mine', title: 'Mine', artist: 'Me', key: 'Am', text: 'la', ...times });
-  expect(file.setlists).toEqual([{ id: 'gig', name: 'Friday: gig/2', songIds: ['sample-greensleeves', 'mine'], ...times }]);
+  expect(file.setlists).toEqual([{ id: 'gig', name: 'Friday:gig/2', songIds: ['sample-greensleeves', 'mine'], ...times }]);
 
   expect(await inStore(page, 'songs', 'getAll')).toEqual(stored.songs);
   expect(await inStore(page, 'setlists', 'getAll')).toEqual(stored.setlists);
-  await expect(page.getByRole('heading', { name: 'Friday: gig/2' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Friday:gig/2' })).toBeVisible();
   await expect(moreButton(page)).toBeFocused();
   expect(await openDialogs(page)).toBe(0);
 });
