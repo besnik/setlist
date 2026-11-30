@@ -87,7 +87,9 @@ export function stripComments(source, language = 'js') {
  */
 export function importsOf(source) {
   const code = stripComments(source);
-  const pattern = /\b(?:import|export)\s[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]|\bimport\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
+  // A side-effect import (import './x.js') starts a statement: a line or follows a ';',
+  // so a word "import" at the end of a string ('Nothing to import') is not one.
+  const pattern = /\b(?:import|export)\s[^'"`;]*?\bfrom\s*['"]([^'"]+)['"]|(?:^|;)[ \t]*import\s*['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/gm;
   return [...code.matchAll(pattern)].map((match) => match[1] ?? match[2] ?? match[3]);
 }
 

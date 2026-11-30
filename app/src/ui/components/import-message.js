@@ -1,9 +1,11 @@
-// Import messages (product spec import-export.md, "Checking the file", "Result",
-// "Saving fails"): the words of the messages an import shows, from the codes and
-// numbers of the domain (domain/library-file.js, domain/import-plan.js), which never
-// word anything themselves. Every message has a title and one or more lines; the flow
-// (ui/library-actions.js) shows it in a dialog with one button, Close. No field of the
-// file is in them, only numbers. Pure: codes and numbers in, texts out.
+// Import messages (product spec import-export.md, "Checking the file", "Conflicts",
+// "Result", "Saving fails"): the words of the messages and of the conflict question an
+// import shows, from the codes and numbers of the domain (domain/library-file.js,
+// domain/import-plan.js), which never word anything themselves. Every message has a
+// title and one or more lines; the flow (ui/import-flow.js) shows it in a dialog with
+// one button, Close. The messages hold only numbers; the conflict question also holds
+// the names of the songs and setlists that differ, as plain text (they are escaped
+// where the flow renders them). Pure: codes and numbers in, texts out.
 
 import { FILE_LIMITS } from '../../domain/library-file.js';
 
@@ -68,4 +70,55 @@ export function importResultMessage({ added, replaced, already, skipped, damaged
   if (total(damaged) > 0) lines.push(`Left out: ${countsText(damaged, 'damaged')}.`);
   const title = total(added) + total(replaced) > 0 ? 'Import done' : 'Nothing to import';
   return { title, lines };
+}
+
+/** The most lines of the conflict list; the rest is counted ("and 5 more"). */
+export const CONFLICT_LINES = 20;
+
+/**
+ * @typedef {object} ConflictQuestion
+ * @property {string} title
+ * @property {string} summary the summary line of the file
+ * @property {string} label the label of the list
+ * @property {string[]} lines one per conflict, at most CONFLICT_LINES
+ * @property {string | null} more "and 5 more", or null when every conflict has a line
+ */
+
+/**
+ * The texts of the conflict question, from the plan of the import.
+ * @param {Pick<import('../../domain/import-plan.js').ImportPlan, 'conflicts' | 'summary'>} plan
+ * @returns {ConflictQuestion}
+ */
+export function conflictQuestion({ conflicts, summary }) {
+  const anySetlist = conflicts.some((conflict) => conflict.type === 'setlist');
+  const line = (conflict) => (conflict.type === 'song'
+    ? `${conflict.title} — ${conflict.artist || 'Unknown artist'}`
+    : `${conflict.name} (setlist)`);
+  const rest = conflicts.length - CONFLICT_LINES;
+  return {
+    title: anySetlist ? 'Some items differ from yours' : 'Some songs differ from yours',
+    summary: summaryLine(summary),
+    label: 'These differ from your versions:',
+    lines: conflicts.slice(0, CONFLICT_LINES).map(line),
+    more: rest > 0 ? `and ${rest} more` : null,
+  };
+}
+
+/**
+ * "In the file: 12 new songs, 3 songs you already have, 2 songs that differ." Each
+ * part names its songs and setlists ("2 songs and 1 setlist that differ"); a part
+ * whose numbers are zero is left out.
+ * @param {import('../../domain/import-plan.js').ImportPlan['summary']} summary
+ */
+function summaryLine({ songs, setlists }) {
+  const both = (songCount, setlistCount, adjective) => [
+    songCount > 0 && count(songCount, 'song', adjective), setlistCount > 0 && count(setlistCount, 'setlist', adjective),
+  ].filter(Boolean).join(' and ');
+  const differ = songs.differ + setlists.differ;
+  const parts = [
+    both(songs.new, setlists.new, 'new'),
+    songs.already + setlists.already > 0 && `${both(songs.already, setlists.already)} you already have`,
+    differ > 0 && `${both(songs.differ, setlists.differ)} that ${differ === 1 ? 'differs' : 'differ'}`,
+  ].filter(Boolean);
+  return `In the file: ${parts.join(', ')}.`;
 }
