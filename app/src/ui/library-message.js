@@ -1,4 +1,4 @@
-// The messages and questions of the More menu's items (ui/library-actions.js,
+// The messages and questions of the More menus' items (ui/library-actions.js,
 // ui/import-flow.js): a dialog rendered into the place next to the menu
 // (components/menu.js, LIBRARY_MESSAGE_ID) and opened there. One at a time: each
 // replaces the one before, which is closed by then.
@@ -10,7 +10,7 @@ import { LIBRARY_MESSAGE_ID } from './components/menu.js';
 
 const DIALOG_ID = 'library-message-dialog';
 
-/** The message when the songs cannot be read for an export (Export all, Export songs). */
+/** The message when the songs cannot be read for an export (every export). */
 export const READ_FAILURE = "Could not read your songs. The device's storage is not available.";
 
 /**

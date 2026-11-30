@@ -2,9 +2,18 @@
    "UX and visual design"): the heading with the song count. The back button, the song
    rows with their positions and the empty state are shared components (components.css). */
 
-/* The heading 16 px below the back button; a long name wraps, it is never shortened. */
+/* The heading 16 px below the back button; a long name wraps beside the More button
+   (top-aligned with the name's first line, --space-3 from it), it is never shortened. */
 .setlist-header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
   margin: var(--space-4) 0;
+}
+
+.setlist-header__text {
+  flex: 1;
+  min-width: 0;
 }
 
 .setlist-header__count {

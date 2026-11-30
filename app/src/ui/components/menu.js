@@ -2,9 +2,11 @@
 // guidelines, "Components (M8)", More button and Menu): a menu is a <dialog> that
 // ui/menu.js opens beside its button, with one button per item (role menuitem; its
 // value is what the menu resolves with). The More menu is opened by the round More
-// button (⋯) in the page header of the Songs and Setlists screens and is the same on
-// both; next to it is an empty place for the messages of its items
-// (ui/library-actions.js renders a dialog there). Pure: the items in, HTML out.
+// button (⋯) at the right of a screen's heading; each screen gives its own items: the
+// songbook's on the Songs and Setlists screens (the same on both), the setlist's on
+// the Setlist screen, the song's in the Song view. Next to it is an empty place for
+// the messages of its items (ui/library-message.js renders a dialog there). One More
+// menu per screen. Pure: the items in, HTML out.
 
 import { html } from '../html.js';
 
@@ -15,14 +17,20 @@ export const MORE_MENU_ID = 'more-menu';
 export const LIBRARY_MESSAGE_ID = 'library-message';
 
 /**
- * The items of the More menu, in their order.
+ * The items of the More menu of the Songs and Setlists screens, in their order.
  * @type {readonly MenuItem[]}
  */
-export const MORE_MENU_ITEMS = Object.freeze([
+export const LIBRARY_MENU_ITEMS = Object.freeze([
   { label: 'Import file…', value: 'import-file' },
   { label: 'Export songs…', value: 'export-songs' },
-  { label: 'Back up all', value: 'backup' },
+  { label: 'Export all', value: 'export-all' },
 ]);
+
+/** The items of the More menu of the Setlist screen. @type {readonly MenuItem[]} */
+export const SETLIST_MENU_ITEMS = Object.freeze([{ label: 'Export setlist', value: 'export-setlist' }]);
+
+/** The items of the More menu of the Song view. @type {readonly MenuItem[]} */
+export const SONG_MENU_ITEMS = Object.freeze([{ label: 'Export song', value: 'export-song' }]);
 
 // Three dots: 20 px in the text color of the button, hidden from screen readers (the button has the name).
 const MORE_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -44,14 +52,18 @@ function menuItem({ label, value }, focused) {
   return html`<button class="menu__item" type="button" role="menuitem" value="${value}" data-menu-item ${focused && 'autofocus'}>${label}</button>`;
 }
 
-/** The More button, for a page header; it opens the More menu (moreMenu). */
+/** The More button, at the right of a screen's heading; it opens the More menu (moreMenu). */
 export function moreButton() {
   return html`<button class="more-button" type="button" data-action="open-more" aria-label="More" title="More"
     aria-haspopup="menu" aria-expanded="false" aria-controls="${MORE_MENU_ID}">${MORE_ICON}</button>`;
 }
 
-/** The More menu and the place for its messages, anywhere in the screen (they float above it). */
-export function moreMenu() {
-  return html`${menu({ id: MORE_MENU_ID, label: 'More', items: MORE_MENU_ITEMS })}
+/**
+ * The More menu with the screen's items and the place for its messages, anywhere in
+ * the screen (they float above it).
+ * @param {readonly MenuItem[]} items
+ */
+export function moreMenu(items) {
+  return html`${menu({ id: MORE_MENU_ID, label: 'More', items })}
 <div id="${LIBRARY_MESSAGE_ID}"></div>`;
 }

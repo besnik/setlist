@@ -1,7 +1,7 @@
 # M8 — Import and export
 
-- **Description:** Tasks of M8 (rows for tasks whose PRs used leads). So far T-064, a change asked before the M8 spec, T-070, T-071, T-073, T-079 and T-075.
-- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070), [#113](https://github.com/besnik/setlist/pull/113) (T-071), [#116](https://github.com/besnik/setlist/pull/116) (T-073), [#117](https://github.com/besnik/setlist/pull/117) (T-079), [#118](https://github.com/besnik/setlist/pull/118) (T-075)
+- **Description:** Tasks of M8 (rows for tasks whose PRs used leads). So far T-064, a change asked before the M8 spec, T-070, T-071, T-073, T-079, T-075 and T-076.
+- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070), [#113](https://github.com/besnik/setlist/pull/113) (T-071), [#116](https://github.com/besnik/setlist/pull/116) (T-073), [#117](https://github.com/besnik/setlist/pull/117) (T-079), [#118](https://github.com/besnik/setlist/pull/118) (T-075), [#119](https://github.com/besnik/setlist/pull/119) (T-076)
 - **Date:** 2026-11-30
 
 ## Lead runs
@@ -20,3 +20,5 @@
 | T-079 QA with structure questions | qa-lead | standard | 37,402 | 0:40 | 7 | 0 blocking, 4 other (done: one dialog template for both looks, an e2e at 320 px; accepted: a file without conflicts still runs the save transaction, T-075 and T-076 to reuse `ui/library-message.js`) |
 | T-075 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-075 QA with structure questions | qa-lead | standard | 44,590 | 1:46 | 8 | 0 blocking, 3 other (done: a comment wrapped, `READ_FAILURE` moved to `ui/library-message.js`; accepted: no e2e of a close while the songs are read — timing, not a spec rule) |
+| T-076 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
+| T-076 QA with structure questions | qa-lead | standard | 35,727 | 3:34 | 8 | 0 blocking, 3 other (done: the T-076 row, a comment on the `isConnected` check, two header comments wrapped); `library-actions.js` to split when it nears ~250 lines |

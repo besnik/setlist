@@ -4,7 +4,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { menu, moreButton, moreMenu, MORE_MENU_ID } from '../../../app/src/ui/components/menu.js';
+import {
+  LIBRARY_MENU_ITEMS, MORE_MENU_ID, SETLIST_MENU_ITEMS, SONG_MENU_ITEMS, menu, moreButton, moreMenu,
+} from '../../../app/src/ui/components/menu.js';
 import { focusTarget } from '../../../app/src/ui/menu.js';
 
 const ATTACK = '"><img src=x onerror=alert(1)>';
@@ -24,18 +26,25 @@ test('a menu escapes its texts', () => {
   assert.doesNotMatch(markup, /<img/);
 });
 
-test('the More button opens the More menu, which starts with Import file…', () => {
+const itemsOf = (markup) => [...markup.matchAll(/value="([^"]*)" data-menu-item[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);
+
+test('the More button opens the More menu, which starts with Import file… on the list screens', () => {
   const button = String(moreButton());
   assert.match(button, /data-action="open-more"/);
   assert.match(button, /aria-label="More"/);
   assert.match(button, /aria-haspopup="menu" aria-expanded="false"/);
   assert.match(button, new RegExp(`aria-controls="${MORE_MENU_ID}"`));
-  const parts = String(moreMenu());
+  const parts = String(moreMenu(LIBRARY_MENU_ITEMS));
   assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
   assert.match(parts, /value="import-file" data-menu-item autofocus>Import file…</);
-  assert.deepEqual([...parts.matchAll(/value="([^"]*)" data-menu-item[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]), [
-    ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['backup', 'Back up all'],
+  assert.deepEqual(itemsOf(parts), [
+    ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['export-all', 'Export all'],
   ]);
+});
+
+test('the More menu of the Setlist screen and of the Song view has one export each', () => {
+  assert.deepEqual(itemsOf(String(moreMenu(SETLIST_MENU_ITEMS))), [['export-setlist', 'Export setlist']]);
+  assert.deepEqual(itemsOf(String(moreMenu(SONG_MENU_ITEMS))), [['export-song', 'Export song']]);
 });
 
 test('the arrows move to the next and the previous item, from the ends round to the other end', () => {

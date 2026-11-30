@@ -11,6 +11,7 @@
 // `check`); a failed save keeps it open with its boxes and the message inside it. A
 // song deleted meanwhile changes nothing and shows the Songs screen. Damaged stored
 // setlists left out are logged as a count, as on the Setlists screen.
+// The More button's menu (Export song) is in ui/library-actions.js.
 
 import { getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -19,6 +20,7 @@ import { getSong, listSongs } from '../../data/song-repository.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
+import { songMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
 import { startStage } from '../stage.js';
@@ -59,6 +61,7 @@ export function createSongScreen() {
         delegate(root, 'click', {
           'close-stage': close,
           'add-to-setlist': addToSetlist,
+          ...songMenuActions(song.id, navigation),
         }),
         onKeys(document, { Escape: close }),
         startStage(root, fontSize).stop,

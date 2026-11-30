@@ -1,5 +1,5 @@
-// The More menu and Back up all (product spec import-export.md: The More menu, Sending
-// the file out, Back up all; design guidelines, "Components (M8)"): the menu on the
+// The More menu and Export all (product spec import-export.md: The More menu, Sending
+// the file out, Export all; design guidelines, "Components (M8)"): the menu on the
 // Songs and Setlists screens (taps, keys, Escape, a tap outside, Back, the browser's
 // own close), its place below the button, the backup file (its name, its content,
 // damaged records left out, an empty songbook, nothing changed), the share menu on a
@@ -13,7 +13,7 @@ import { inStore } from '../stored.js';
 
 const moreButton = (page) => page.getByRole('button', { name: 'More' });
 const menu = (page) => page.getByRole('menu', { name: 'More' });
-const backUpAll = (page) => page.getByRole('menuitem', { name: 'Back up all' });
+const exportAll = (page) => page.getByRole('menuitem', { name: 'Export all' });
 const importItem = (page) => page.getByRole('menuitem', { name: 'Import file…' });
 const exportItem = (page) => page.getByRole('menuitem', { name: 'Export songs…' });
 const focusedName = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
@@ -24,7 +24,7 @@ const historyLength = (page) => page.evaluate(() => history.length);
 async function downloadBackup(page) {
   const downloading = page.waitForEvent('download');
   await moreButton(page).click();
-  await backUpAll(page).click();
+  await exportAll(page).click();
   const download = await downloading;
   return { name: download.suggestedFilename(), file: JSON.parse(await readFile(await download.path(), 'utf8')) };
 }
@@ -56,7 +56,7 @@ for (const [screen, address, heading] of [['Songs', './', 'Songs'], ['Setlists',
     await moreButton(page).click();
     await expect(menu(page)).toBeVisible();
     await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Back up all']);
+    await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Export all']);
     await expect(importItem(page)).toBeFocused();
 
     await page.keyboard.press('Escape');
@@ -85,7 +85,7 @@ test('the menu works with the keys', async ({ page }) => {
   await moreButton(page).focus();
   await page.keyboard.press('Enter');
   await expect(importItem(page)).toBeFocused();
-  for (const [key, item] of [['ArrowDown', exportItem], ['ArrowDown', backUpAll], ['ArrowDown', importItem], ['ArrowUp', backUpAll], ['Home', importItem], ['End', backUpAll]]) {
+  for (const [key, item] of [['ArrowDown', exportItem], ['ArrowDown', exportAll], ['ArrowDown', importItem], ['ArrowUp', exportAll], ['Home', importItem], ['End', exportAll]]) {
     await page.keyboard.press(key);
     await expect(item(page), key).toBeFocused();
   }
@@ -139,16 +139,16 @@ test('the More button and the menu are placed as designed on a 320 px phone', as
   expectNear(card.width, 240, 'menu width');
   expectNear(card.y, more.y + more.height + 4, 'menu top');
   expectNear(card.x + card.width, more.x + more.width, 'menu right edge');
-  for (const item of [importItem, exportItem, backUpAll]) expectNear((await item(page).boundingBox()).height, 48, 'item height');
+  for (const item of [importItem, exportItem, exportAll]) expectNear((await item(page).boundingBox()).height, 48, 'item height');
 
   await page.evaluate(() => window.scrollBy(0, 200)); // no mouse wheel in mobile WebKit (CI)
   await expect.poll(async () => (await page.locator('#more-menu').boundingBox()).y).toBeLessThan(card.y - 100);
 });
 
-// Rules: Back up all downloads one file named setlist-backup-<date>.json with all good
+// Rules: Export all downloads one file named setlist-backup-<date>.json with all good
 // songs and setlists (damaged records left out) in the Setlist file format; the
 // export changes nothing.
-test('Back up all downloads every song and setlist', async ({ page }) => {
+test('Export all downloads every song and setlist', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   const times = { createdAt: '2026-10-01T08:00:00.000Z', updatedAt: '2026-10-02T08:00:00.000Z' };
@@ -202,8 +202,8 @@ test('storage that cannot be read shows a message and writes nothing', async ({ 
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible(); // the sample songs, in memory
   await moreButton(page).click();
-  await backUpAll(page).click();
-  const message = page.getByRole('dialog', { name: 'Back up all' });
+  await exportAll(page).click();
+  const message = page.getByRole('dialog', { name: 'Export all' });
   await expect(message).toContainText("Could not read your songs. The device's storage is not available.");
   await message.getByRole('button', { name: 'Close' }).click();
   await expect(message).toBeHidden();
@@ -225,13 +225,13 @@ test.describe('on a touch device', () => {
   }, outcome);
 
   // Rule: on a touch device that can share files, the share menu opens with the file; nothing is downloaded.
-  test('Back up all opens the share menu with the file', async ({ page }) => {
+  test('Export all opens the share menu with the file', async ({ page }) => {
     await stubShare(page, 'share');
     let downloads = 0;
     page.on('download', () => { downloads += 1; });
     await page.goto('./');
     await moreButton(page).click();
-    await backUpAll(page).click();
+    await exportAll(page).click();
     await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
     const [shared] = await page.evaluate(() => window.shared);
     expect(shared.name).toBe(`setlist-backup-${await today(page)}.json`);
@@ -249,7 +249,7 @@ test.describe('on a touch device', () => {
     page.on('download', () => { downloads += 1; });
     await page.goto('./');
     await moreButton(page).click();
-    await backUpAll(page).click();
+    await exportAll(page).click();
     await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
     await page.waitForTimeout(300); // a download or a message would come now
     expect(downloads).toBe(0);

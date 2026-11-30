@@ -1,8 +1,10 @@
 // The song on a stage screen (product spec songs.md, "Song view (M3)" and "Song
-// format (M4)"; play-mode.md, Content): the song header (title, artist, key chip,
-// and the screen's own actions below them, e.g. Add to setlist in the Song view), the sheet chosen by the song's format at the user's font size, and the quiet
-// source line. Shared by the Song view and play mode. It trusts the `Song` type:
-// the repository checked it when reading.
+// format (M4)"; play-mode.md, Content): the song header (title, artist, key chip;
+// the screen's More button at the right of them and its own actions below them, e.g.
+// the More button and Add to setlist in the Song view), the sheet chosen by the
+// song's format at the user's font size, and the quiet source line. Shared by the
+// Song view and play mode. It trusts the `Song` type: the repository checked it when
+// reading.
 
 import { html } from '../html.js';
 import { artistName } from './artist-name.js';
@@ -13,16 +15,22 @@ import { plainSheet } from './plain-sheet.js';
 /**
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
- * @param {ReturnType<typeof html> | string} [actions] shown at the end of the header
- *   (none in play mode)
+ * @param {{ more?: ReturnType<typeof html> | string, actions?: ReturnType<typeof html> | string }} [extras]
+ *   more: the More button, at the right of the title; actions: shown at the end of the
+ *   header (neither in play mode)
  */
-export function stageSong(song, fontSize, actions = '') {
+export function stageSong(song, fontSize, { more = '', actions = '' } = {}) {
   return html`
     <header class="song-header">
-      <h1>${song.title}</h1>
-      <div class="song-header__meta">
-        <span class="song-header__artist">${artistName(song.artist)}</span>
-        ${keyChip(song.key)}
+      <div class="song-header__top">
+        <div class="song-header__text">
+          <h1>${song.title}</h1>
+          <div class="song-header__meta">
+            <span class="song-header__artist">${artistName(song.artist)}</span>
+            ${keyChip(song.key)}
+          </div>
+        </div>
+        ${more}
       </div>
       ${actions}
     </header>

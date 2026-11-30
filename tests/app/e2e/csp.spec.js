@@ -43,7 +43,7 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  // The Setlists screen and its More menu: Back up all downloads the file (a blob: link;
+  // The Setlists screen and its More menu: Export all downloads the file (a blob: link;
   // the share menu is turned off, as WebKit in CI emulates an iPhone).
   await page.getByRole('link', { name: 'Setlists' }).click();
   await page.evaluate(() => {
@@ -52,7 +52,7 @@ test('using every screen causes no violation', async ({ page }) => {
   });
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Back up all' }).click();
+  await page.getByRole('menuitem', { name: 'Export all' }).click();
   await downloading;
   // Export songs…: its screen, one song checked, the file downloaded, the Setlists screen again.
   await page.getByRole('button', { name: 'More' }).click();
@@ -78,9 +78,13 @@ test('using every screen causes no violation', async ({ page }) => {
   await (await again).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.getByRole('dialog', { name: 'Some songs differ from yours' }).getByRole('button', { name: 'Keep both' }).click();
   await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
-  // A setlist (the key chips and positions).
+  // A setlist (the key chips and positions), and Export setlist from its More menu.
   await page.locator('.setlist-row').first().click();
   await expect(page.locator('.song-row__position').first()).toBeVisible();
+  const setlistFile = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Export setlist' }).click();
+  await setlistFile;
   // Play mode of a setlist, started from its first row: the play bar, a move and close.
   await page.locator('.song-row').first().click();
   await expect(page.locator('.song-sheet')).toBeVisible();
@@ -91,6 +95,11 @@ test('using every screen causes no violation', async ({ page }) => {
   // A ChordPro song sets its sizes in a style attribute.
   await page.goto('./#/song/sample-a-od-presova');
   await expect(page.locator('.chordpro-sheet')).toBeVisible();
+  // Export song from the Song view's More menu.
+  const songFile = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Export song' }).click();
+  await songFile;
   // The song form: a help dialog, a problem in a field, then a saved song.
   await page.goto('./#/new');
   await page.getByRole('button', { name: 'Help: Format' }).click();
