@@ -2,8 +2,9 @@
 // format (M4)"; play-mode.md, Content): the song header (title, artist, key chip;
 // the screen's More button at the right of them and its own actions below them, e.g.
 // the More button and Add to setlist in the Song view), the sheet chosen by the
-// song's format at the user's font size, and the quiet source line. Shared by the Song view and play mode. It trusts the `Song` type:
-// the repository checked it when reading.
+// song's format at the user's font size, and the quiet source line. Shared by the
+// Song view and play mode. It trusts the `Song` type: the repository checked it when
+// reading.
 
 import { html } from '../html.js';
 import { artistName } from './artist-name.js';

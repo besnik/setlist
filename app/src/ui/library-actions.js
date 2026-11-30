@@ -111,6 +111,7 @@ async function exportSetlist(setlistId, button) {
   const library = await readForExport('Export setlist', button);
   if (!library) return;
   const setlist = library.setlists.find(({ id }) => id === setlistId);
+  // Deleted meanwhile: 'gone' only while the screen still shows (its More button is in the page).
   if (!setlist) return button.isConnected ? 'gone' : undefined;
   const text = writeLibraryFile(setlistExport(setlist, library.songs), new Date().toISOString());
   await sendFile(setlistFileName(setlist.name), text);
@@ -125,6 +126,7 @@ async function exportSong(songId, button) {
   const library = await readForExport('Export song', button);
   if (!library) return;
   const song = library.songs.find(({ id }) => id === songId);
+  // Deleted meanwhile: 'gone' only while the screen still shows (its More button is in the page).
   if (!song) return button.isConnected ? 'gone' : undefined;
   const text = writeLibraryFile({ songs: [song], setlists: [] }, new Date().toISOString());
   await sendFile(songFileName(song.title), text);
