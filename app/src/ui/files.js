@@ -1,0 +1,62 @@
+// Files of the device (product spec import-export.md, "Sending the file out";
+// ARCHITECTURE.md, "Import and export"): the browser's file APIs and nothing else —
+// no storage, no rules of the file. Sends an exported file out: on a phone or a tablet
+// (a touch screen is the main input, `pointer: coarse`) whose browser can share files,
+// through the system's share menu; otherwise, or when the browser refuses the share
+// menu, as a download (a link with a `blob:` address, which the policy in index.html
+// allows: a download is no request of the page).
+//
+// Safari opens the share menu only right after a tap; the caller should do little
+// work between the tap and sendFile (a refused share menu falls back to the download).
+
+import { log } from './log.js';
+
+/** The media type of a Setlist file. */
+const JSON_TYPE = 'application/json';
+
+// How long the address of a downloaded file stays valid: some browsers start the
+// download only after the click has returned.
+const REVOKE_AFTER_MS = 60_000;
+
+/**
+ * Sends a file out: shares it or downloads it.
+ * @param {string} name the file's name, e.g. 'setlist-backup-2026-11-30.json'
+ * @param {string} text its content
+ * @returns {Promise<'shared' | 'downloaded' | 'closed'>} closed: the share menu was
+ *   closed without a choice (nothing else happens)
+ */
+export async function sendFile(name, text) {
+  const file = new File([text], name, { type: JSON_TYPE });
+  if (canShare(file)) {
+    try {
+      await navigator.share({ files: [file] });
+      return 'shared';
+    } catch (error) {
+      if (error?.name === 'AbortError') return 'closed';
+      // Refused (NotAllowedError, e.g. too long after the tap): downloaded instead. Any
+      // other failure is logged and downloaded too, so the file is never lost.
+      if (error?.name !== 'NotAllowedError') log.warn(`The share menu failed (${error?.name}); the file is downloaded instead.`);
+    }
+  }
+  download(file);
+  return 'downloaded';
+}
+
+/** Whether to use the share menu: a touch device whose browser can share this file. */
+function canShare(file) {
+  if (!window.matchMedia('(pointer: coarse)').matches) return false;
+  return typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] });
+}
+
+/** Downloads the file as the browser downloads files (usually into Downloads). */
+function download(file) {
+  const address = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = address;
+  link.download = file.name;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(address), REVOKE_AFTER_MS);
+}

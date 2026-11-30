@@ -16,3 +16,7 @@ A test must not fail because a browser rounds a number differently. Pick the che
 - A test that waits for a position to settle uses `expect.poll`, not a fixed delay.
 - Do not widen the tolerance to hide a real change of layout: a difference of a whole row or more is a bug, not rounding.
 - A new pixel check picks its row in the table above while it is written.
+
+## Browsers of the e2e tests
+
+- Locally the tests run in Chromium only; CI runs them in WebKit too, emulating an iPhone (`playwright.config.js`): a touch device with a coarse pointer and no mouse wheel. So a test scrolls the page with `page.evaluate(() => window.scrollBy(…))`, never with `page.mouse.wheel`, and does not rely on anything else a phone lacks.

@@ -1,11 +1,13 @@
-// The Setlists screen (product spec setlists.md, Setlists screen and Create): page
-// header with the setlist count and the Add button, then the list of setlists (the
+// The Setlists screen (product spec setlists.md, Setlists screen and Create;
+// import-export.md, The More menu): page header with the setlist count, the Add
+// button and the More button (its menu next to the header), then the list of setlists (the
 // last changed first) or an empty state, the name question of a new setlist and the
 // tab bar. Each row shows the name and the number of its songs that exist, and is a
 // link to the setlist's screen. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
+import { moreButton, moreMenu } from '../components/menu.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { tabBar } from '../components/tab-bar.js';
 import { setlistHash } from '../routes.js';
@@ -31,9 +33,13 @@ export function setlistsView({ rows }) {
         <h1>Setlists</h1>
         <p class="page-header__count">${setlistCountLabel(rows.length)}</p>
       </div>
-      <button class="add-button" type="button" data-action="new-setlist" aria-label="New setlist" title="New setlist"
-        aria-haspopup="dialog" aria-controls="${NEW_SETLIST_DIALOG_ID}">${PLUS_ICON}</button>
+      <div class="page-header__actions">
+        <button class="add-button" type="button" data-action="new-setlist" aria-label="New setlist" title="New setlist"
+          aria-haspopup="dialog" aria-controls="${NEW_SETLIST_DIALOG_ID}">${PLUS_ICON}</button>
+        ${moreButton()}
+      </div>
     </header>
+    ${moreMenu()}
     <div id="setlist-list">${setlistList(rows)}</div>
     ${nameDialog({ id: NEW_SETLIST_DIALOG_ID, title: 'New setlist', confirm: { label: 'Create', value: 'create' } })}
     ${tabBar('setlists')}

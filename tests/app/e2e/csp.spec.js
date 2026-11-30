@@ -43,8 +43,18 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  // The Setlists screen and a setlist (the key chips and positions).
+  // The Setlists screen and its More menu: Back up all downloads the file (a blob: link;
+  // the share menu is turned off, as WebKit in CI emulates an iPhone).
   await page.getByRole('link', { name: 'Setlists' }).click();
+  await page.evaluate(() => {
+    delete Navigator.prototype.share;
+    delete Navigator.prototype.canShare;
+  });
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Back up all' }).click();
+  await downloading;
+  // A setlist (the key chips and positions).
   await page.locator('.setlist-row').first().click();
   await expect(page.locator('.song-row__position').first()).toBeVisible();
   // Play mode of a setlist, started from its first row: the play bar, a move and close.

@@ -1,6 +1,7 @@
 // The Songs screen (product spec songs.md, "Song list" and "Search"; setlists.md,
 // Navigation): loads the songs, shows the list and filters it as the user types; the
-// tab bar switches to the Setlists screen (ui/tabs.js). It keeps its state in
+// tab bar switches to the Setlists screen (ui/tabs.js), the More menu backs up the
+// songbook (ui/library-actions.js). It keeps its state in
 // memory while the app is open — the search text, the scroll position (restored
 // when the screen shows again) and the app version shown below the list. Damaged
 // stored songs the repository left out are logged as a count, without their content.
@@ -8,8 +9,10 @@
 import { listSongs } from '../../data/song-repository.js';
 import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
 import { sortSongs } from '../../domain/songs.js';
+import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';
+import { moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { tabActions } from '../tabs.js';
 import { songList, songsView, versionLine } from '../views/songs-view.js';
@@ -39,10 +42,11 @@ export function createSongsScreen() {
             render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query)));
           },
         }),
-        delegate(root, 'click', tabActions(navigation)),
+        delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions() }),
       ];
       return () => {
         scroll = window.scrollY;
+        closeDialogs(root);
         stops.forEach((stop) => stop());
       };
     },
