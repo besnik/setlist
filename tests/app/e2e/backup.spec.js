@@ -9,33 +9,15 @@
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
+import { inStore } from '../stored.js';
 
 const moreButton = (page) => page.getByRole('button', { name: 'More' });
 const menu = (page) => page.getByRole('menu', { name: 'More' });
 const backUpAll = (page) => page.getByRole('menuitem', { name: 'Back up all' });
+const importItem = (page) => page.getByRole('menuitem', { name: 'Import file…' });
 const focusedName = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 const openDialogs = (page) => page.locator('dialog[open]').count();
 const historyLength = (page) => page.evaluate(() => history.length);
-
-// Runs one request on a store of the app's database from the page: 'getAll', 'clear'
-// or 'put' (a list of records).
-function inStore(page, store, operation, argument) {
-  return page.evaluate(
-    ([name, op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction(name, 'readwrite');
-        const objects = transaction.objectStore(name);
-        const request = op === 'put' ? arg.map((record) => objects.put(record)).at(-1) : objects[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [store, operation, argument],
-  );
-}
 
 /** Backs up all and returns the downloaded file's name and parsed content. */
 async function downloadBackup(page) {
@@ -73,8 +55,8 @@ for (const [screen, address, heading] of [['Songs', './', 'Songs'], ['Setlists',
     await moreButton(page).click();
     await expect(menu(page)).toBeVisible();
     await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu(page).getByRole('menuitem')).toHaveText(['Back up all']);
-    await expect(backUpAll(page)).toBeFocused();
+    await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Back up all']);
+    await expect(importItem(page)).toBeFocused();
 
     await page.keyboard.press('Escape');
     await expect(menu(page)).toBeHidden();
@@ -101,10 +83,10 @@ test('the menu works with the keys', async ({ page }) => {
   await page.goto('./');
   await moreButton(page).focus();
   await page.keyboard.press('Enter');
-  await expect(backUpAll(page)).toBeFocused();
-  for (const key of ['ArrowDown', 'ArrowUp', 'End', 'Home']) {
+  await expect(importItem(page)).toBeFocused();
+  for (const [key, item] of [['ArrowDown', backUpAll], ['ArrowDown', importItem], ['ArrowUp', backUpAll], ['Home', importItem], ['End', backUpAll]]) {
     await page.keyboard.press(key);
-    await expect(backUpAll(page), key).toBeFocused();
+    await expect(item(page), key).toBeFocused();
   }
   const downloading = page.waitForEvent('download');
   await page.keyboard.press('Space');
@@ -156,8 +138,7 @@ test('the More button and the menu are placed as designed on a 320 px phone', as
   expectNear(card.width, 240, 'menu width');
   expectNear(card.y, more.y + more.height + 4, 'menu top');
   expectNear(card.x + card.width, more.x + more.width, 'menu right edge');
-  const item = await backUpAll(page).boundingBox();
-  expectNear(item.height, 48, 'item height');
+  for (const item of [importItem, backUpAll]) expectNear((await item(page).boundingBox()).height, 48, 'item height');
 
   await page.evaluate(() => window.scrollBy(0, 200)); // no mouse wheel in mobile WebKit (CI)
   await expect.poll(async () => (await page.locator('#more-menu').boundingBox()).y).toBeLessThan(card.y - 100);

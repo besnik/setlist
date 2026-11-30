@@ -176,7 +176,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
   - "Left out: 1 damaged song, 1 damaged setlist." (damaged records of the file)
   
   A setlist added with a number after its name without a question counts in "Added". Singular and plural as elsewhere ("1 song", "2 songs", "1 setlist"). Given nothing was added or replaced, then the title is "Nothing to import" and the same lines follow.
-- Rule: after Close the screen the import was started from shows the new state (the song list or the setlists, with the new counts).
+- Rule: after Close the screen the import was started from shows the new state (the song list or the setlists, with the new counts), with the keyboard focus on its More button.
 - Rule: imported songs and setlists are ordinary songs and setlists: they can be edited and deleted. Their times come from the file (an added song keeps the time it was added and last edited on the other device), so they take their place in the order of the Setlists screen by those times.
 
 #### Saving fails
@@ -275,7 +275,7 @@ Song view:
 All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 - **Conflict question:** title, the summary line (`body`), the label "These differ from your versions:" (`small` 600), then the list (`body`, one line each with an ellipsis, no bullets, `--space-1` apart). The four buttons stack, full width, `--space-2` apart, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice and gets the focus, but the dialog opens scrolled to its top (the focus does not scroll it), so the summary is seen first. The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
-- **Messages** (result, file errors, read and save failures): title, one or more lines of `body`, one Close button (plain).
+- **Messages** (result, file errors, read and save failures): title, one or more lines of `body`, one Close button (plain). The title of a file that cannot be imported and of a failed save is "Import file" (the item's name); the result has its own ("Import done", "Nothing to import"); a read failure of an export has the export's name.
 
 ### Self-check
 
