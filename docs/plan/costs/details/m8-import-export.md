@@ -1,7 +1,7 @@
 # M8 — Import and export
 
 - **Description:** Tasks of M8 (rows for tasks whose PRs used leads). So far T-064, a change asked before the M8 spec, and T-070.
-- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064)
+- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070)
 - **Date:** 2026-11-30
 
 ## Lead runs
