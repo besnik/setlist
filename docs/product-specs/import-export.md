@@ -1,6 +1,6 @@
 # Import and export
 
-- **Status:** draft
+- **Status:** approved
 
 ## Purpose
 
@@ -194,7 +194,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 
 ## UX and visual design
 
-The list screens and the Setlist screen are browse screens, the Song view a stage screen ([guidelines](../design/guidelines.md#principles)). New components: the More button and the menu ([design guidelines — Components (M8)](../design/guidelines.md#components-m8)).
+The list screens and the Setlist screen are browse screens, the Song view a stage screen ([guidelines](../design/guidelines.md#principles)). Sizes, colors and states of the More button, the menu and the dialog with stacked buttons are in the [design guidelines — Components (M8)](../design/guidelines.md#components-m8); the code holds the exact values.
 
 ### Page header with More
 
@@ -203,13 +203,13 @@ Songs screen (the Setlists screen the same):
 ```
 ┌────────────────────────────────┐
 │ Songs              ┌──┐ ┌──┐   │  page header: title and count left;
-│ 12 songs           │+ │ │⋯ │   │  + (accent, round) and ⋯ (plain, round), 8 px apart
+│ 12 songs           │+ │ │⋯ │   │  + (accent, round) and ⋯ (plain, round)
 │                    └──┘ └──┘   │
 │ ┌────────────────────────────┐ │
 │ │ Search title, artist       │ │
 ```
 
-- **More button:** round, 44 × 44 px, `--color-surface` background, three dots drawn as an inline SVG (20 px, `--color-ink`), name "More" as a tooltip. Right-most in the header; the Add button moves left of it with a `--space-2` gap. On a 320 px phone the title keeps 288 − 44 − 8 − 44 − 8 = 184 px: "Songs" and "Setlists" fit.
+- **More button:** right-most in the header; the Add button moves left of it. On a 320 px phone "Songs" and "Setlists" fit beside both buttons.
 
 ### Menu
 
@@ -217,19 +217,18 @@ Songs screen (the Setlists screen the same):
 │ Songs              ┌──┐ ┌──┐   │
 │ 12 songs           │+ │ │⋯ │   │
 │        ┌─────────────────────┐ │  menu card below the button, its right edge
-│        │ Import file…        │ │  on the button's right edge, 4 px below it
-│        │ Export songs…       │ │  items 48 px high
+│        │ Import file…        │ │  on the button's right edge, just below it
+│        │ Export songs…       │ │
 │        │ Export all          │ │
 │        └─────────────────────┘ │
 ```
 
-- A card on `--color-surface`, 1 px `--color-line` border, `--radius-card`, padding `--space-1` 0; 240 px wide, never wider than the column. It floats above the page (does not move the list) and scrolls away with the page header if the page scrolls.
-- Items: the whole width, 48 px high, padding 0 `--space-4`, text in `body`, ink, one line. Pressed and hover: `--color-line` background; keyboard focus: the 2 px accent outline inset.
+- A card never wider than the column. It floats above the page (does not move the list) and scrolls away with the page header if the page scrolls. Every item text fits on one line.
 - No backdrop: the page stays visible; a tap outside closes the menu and does nothing else.
 
 ### Export songs screen
 
-The look of the song picker screen of [setlists.md](setlists.md#song-picker-screen), built from the same shared components (search field, checkbox row, bottom action bar), with other texts: heading "Export songs", the line below it "3 selected" (no setlist name), the bottom bar Cancel (plain) and Export (accent; faded to 40 % while disabled). Styles in its own file.
+The look of the song picker screen of [setlists.md](setlists.md#song-picker-screen), built from the same shared components (search field, checkbox row, bottom action bar), with other texts: heading "Export songs", the line below it "3 selected" (no setlist name), the bottom bar Cancel (plain) and Export (accent; faded while disabled). Styles in its own file.
 
 ### More on the Setlist screen and the Song view
 
@@ -268,7 +267,7 @@ Song view:
 │ └──────────────────┘           │
 ```
 
-- **Setlist screen:** the name and the count on the left, the More button right; `--space-3` between them. The pills row below is unchanged.
+- **Setlist screen:** the name and the count on the left, the More button right. The name wraps beside the button, never shortened. The pills row below is unchanged.
 - **Song view:** the More button at the right of the song header, beside the title, artist and key; it scrolls with the header (not in the sticky stage top bar, which stays as it is). *Add to setlist* stays alone below the header.
 - **Edit setlist:** unchanged — Rename and Delete setlist, no Export.
 
@@ -276,32 +275,14 @@ Song view:
 
 All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
-- **Conflict question:** title, the summary line (`body`), the label "These differ from your versions:" (`small` 600), then the list (`body`, one line each with an ellipsis, no bullets, `--space-1` apart). The four buttons stack, full width, `--space-2` apart, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice (Escape, a tap outside and Back choose it). The title gets the focus and the dialog opens scrolled to its top, so the summary is seen and heard first; Tab leads to the buttons. (Not the focus on Cancel: Safari scrolls a dialog to its focused last button.) The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
-- **Messages** (result, file errors, read and save failures): title, one or more lines of `body`, one Close button (plain). The title of a file that cannot be imported and of a failed save is "Import file" (the item's name); the result has its own ("Import done", "Nothing to import"); a read failure of an export has the export's name.
+- **Conflict question:** title, the summary line, the label "These differ from your versions:", then the list (one line each with an ellipsis, no bullets). The four buttons stack, full width, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice (Escape, a tap outside and Back choose it). The title gets the focus and the dialog opens scrolled to its top, so the summary is seen and heard first; Tab leads to the buttons. (Not the focus on Cancel: Safari scrolls a dialog to its focused last button.) The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
+- **Messages** (result, file errors, read and save failures): title, one or more lines of text, one Close button (plain). The title of a file that cannot be imported and of a failed save is "Import file" (the item's name); the result has its own ("Import done", "Nothing to import"); a read failure of an export has the export's name.
 
-### Self-check
-
-- Page header: at 320 px the title has 184 px next to the two buttons; both titles fit. Landscape and wide screens have more room.
-- Setlist screen and Song view: at 320 px the name or title has 288 − 12 − 44 = 232 px beside the More button and wraps there (never shortened); the count, the artist and the key keep the full width below a one-line title, or 232 px beside a wrapped one.
-- Menu: 240 px wide fits the 288 px column at 320 px; every item text (the longest, "Export setlist", about 120 px) fits on one line; the three items of the list screens (144 px plus padding) fit a 320 px landscape phone's height (about 375 px − header).
-- Conflict question: at most 20 lines of names plus 4 stacked buttons (4 × 44 + 3 × 8 = 200 px) exceed a phone in landscape — the dialog's content scrolls inside it (85 % of the height), so every button can be reached.
 - The page never scrolls sideways (file names and song names in dialogs end with an ellipsis or wrap).
 
 ## Notes for Design / Engineering
 
-Working notes for building M8 (from the M7 architecture check and this spec).
-
-- **Where the code goes:**
-  - `domain/library-file.js` — the Setlist file: write (songs and setlists → JSON text with the marker and version), read and check (JSON text → songs, setlists, numbers of damaged records, or an error code). The check of each record is in `domain/library-file-records.js` (uses `validateSong`, `validateSetlist`, `cleanLine`), the file names in `domain/export-file-names.js`. Pure, unit-tested; a later `importer/` may reuse them. How the layers of import and export fit together: [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export).
-  - `domain/import-plan.js` — matching a checked file against the device's songs and setlists (and its songs with each other): cases A–E, damaged stored ids (the plan needs the stored keys, `getAllKeys`), setlist matching and mapping, the numbered names, and the records to write for each choice. Pure; new ids come from a function passed in.
-  - `data/library-repository.js` — reads all songs and setlists for an export (validated, as the repositories do), and saves an import in one `database.change` over both stores. The question cannot stay open inside a transaction (IndexedDB commits it), so: read → plan → ask → in one transaction read again, plan again with the choice, write.
-  - `ui/files.js` — browser file APIs, no storage: send a file out (the share menu with `navigator.canShare({ files })` on a touch device, `(pointer: coarse)`; else a download link `<a download>` with a `blob:` address, revoked afterwards), and choose and read a file (a hidden `<input type="file" accept=".json,application/json">`; the size checked from `File.size` before reading).
-  - `ui/screens/export-songs-screen.js` and `ui/views/export-songs-view.js` — the Export songs screen, its own screen next to `song-picker-screen.js` (no shared screen code; the shared components and `domain/song-search.js` are reused), a new route `#/export` in `routes.js`.
-  - `components/menu.js` (pure: the items) and `ui/menu.js` (open beside a button, keys, closing, Back), like `dialogs.js`. The Songs and Setlists screens use them; the menu's actions live in one module both screens register (like `ui/tabs.js`), e.g. `ui/library-actions.js` (import, open the export screen, export all). The Setlist screen and the Song view reuse the same component and `ui/menu.js` with their own items (`components/menu.js` takes the items per screen) and their own actions (export this setlist, this song), which reuse the steps of the flows (read, write the file, send it out).
-- **Sharing:** Safari allows `navigator.share` only right after a tap; reading the songs from IndexedDB first may use up that window. Read the data when the menu opens or before the tap where possible; when `share` rejects with `NotAllowedError`, fall back to the download. `AbortError` is the user closing the share menu (nothing to show).
-- **CSP:** the download link (`blob:`), `navigator.share` and reading a chosen file need no change of the policy; check it in `tests/app/e2e/csp.spec.js` (menu, export screen, questions), and add an import of a file full of attack strings to `tests/app/e2e/attack-strings.spec.js`.
-- **No ADR beyond [ADR 0010](../decisions/0010-setlist-file.md), no new dependency, the database stays version 2.** New files go into the service worker's offline list.
-- **Tests:** Playwright catches a download (`page.waitForEvent('download')`) and sets a file in the chooser (`setInputFiles`); the share menu is checked with a stub of `navigator.share` in an init script.
+The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/testing.md](../testing.md).
 
 ## Out of scope
 

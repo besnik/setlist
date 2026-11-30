@@ -42,7 +42,7 @@ Built in M7: T-029 from the M3 architecture check (CEO, 2026-11-26; its last mov
 
 ## End-of-milestone architecture check
 
-Engineering lead, 2026-11-29: the structure holds; no new tech debt and no new cleanup task. Stale lines of `ARCHITECTURE.md` (the domain's `songs.js` and `font-size.js`, the play routes, the play bar, the song form's closing from play mode) fixed in the close PR. Notes for the M8 spec (where the file reader goes, one transaction for an import, the questions to decide, sharing a file on iPhone, a song picker independent of setlists) are in [M8](M8-import-export.md#notes-from-the-m7-architecture-check).
+Engineering lead, 2026-11-29: the structure holds; no new tech debt and no new cleanup task. Stale lines of `ARCHITECTURE.md` (the domain's `songs.js` and `font-size.js`, the play routes, the play bar, the song form's closing from play mode) fixed in the close PR. Its notes for the M8 spec (where the file reader goes, one transaction for an import, the questions to decide, sharing a file on iPhone, a song picker independent of setlists) were settled in [M8](M8-import-export.md) and now live in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and the [spec](../../product-specs/import-export.md).
 
 ## Out of scope
 
