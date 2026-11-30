@@ -8,7 +8,7 @@ The CEO likes the layout and the design: minimal, clean, very readable on stage.
 
 | Prototype behavior | Milestone |
 |---|---|
-| Song list sorted by title, search by title, artist and key | M1 |
+| Song list sorted by title, search by title and artist (the key was dropped from the search in M8, CEO decision) | M1 |
 | Light and dark theme following the system | M1 |
 | Installable, works offline | M2 *(not in the prototype)* |
 | Full-screen song view, chord lines detected and highlighted, font size A−/A+ remembered | M3 |

@@ -6,6 +6,6 @@ import { html } from '../html.js';
 
 /** @param {string} text the search text to show, e.g. the screen's kept query text */
 export function searchField(text) {
-  return html`<input class="search-field" type="search" placeholder="Search title, artist, key"
+  return html`<input class="search-field" type="search" placeholder="Search title, artist"
     aria-label="Search songs" autocomplete="off" value="${text}" data-action="search">`;
 }
