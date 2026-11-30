@@ -206,6 +206,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 ```
 
 - **No tab bar.** The back button sits at the top left in the flow of the page (it scrolls with it), like the heading.
+- **More button (M8):** the More button (⋯) at the right of the name, with *Export setlist* ([import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)).
 - **Song row:** the song row of the Songs screen with the position in front (muted, right-aligned, just `10`, no dot).
 - **No failure message:** the screen makes no changes, so nothing on it can fail (changes fail on *Edit setlist* and in the song picker, which show the message).
 
@@ -303,7 +304,7 @@ The modules, data version 2, routes and the save-at-once screens are described i
 - A date, venue or notes of a setlist (only the name; CEO, 2026-11-29).
 - The same song twice in one setlist (CEO, 2026-11-29).
 - Search or sorting choices on the Setlists screen.
-- Copying a setlist. Sharing a setlist as a file: [import-export.md](import-export.md#export-a-setlist).
+- Copying a setlist. Sharing a setlist as a file: *Export setlist* in the Setlist screen's More menu ([import-export.md](import-export.md#export-a-setlist)).
 
 ## Open questions
 

@@ -10,10 +10,18 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
 ### The More menu
 
-- Rule: the Songs screen and the Setlists screen have a More button (⋯, name "More") in the page header, to the right of the Add button (+).
-- Rule: tapping More opens a menu with three items, in this order: **Import file…**, **Export songs…**, **Back up all**. The menu is the same on both screens. (A Settings item joins it when the app has its first setting; CEO, 2026-11-30.)
+- Rule: a More button (⋯, name "More") sits at the right of a screen's heading. Tapping it opens a menu with the actions for what the screen shows: the whole songbook on the list screens, this setlist, this song (one pattern everywhere; CEO, 2026-11-30):
+
+  | Screen | Where the More button is | Items, in this order |
+  |---|---|---|
+  | Songs, Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Export all** |
+  | Setlist | to the right of the setlist's name | **Export setlist** |
+  | Song view | to the right of the song's title (song header) | **Export song** |
+
+  The menu of the Songs and Setlists screens is the same on both. (A Settings item joins it when the app has its first setting; CEO, 2026-11-30.) Play mode and the Edit setlist screen have no More button.
+- Rule: every export is named *Export …*. An item that ends with "…" asks for something first (the file to import, the songs to export); the other items send the file out at once.
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
-- Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button.
+- Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
 
 ### The Setlist file
 
@@ -31,10 +39,10 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 
   | Export | File name |
   |---|---|
-  | Back up all | `setlist-backup-<date>.json`, e.g. `setlist-backup-2026-11-30.json` |
+  | Export all | `setlist-backup-<date>.json`, e.g. `setlist-backup-2026-11-30.json` |
   | Export songs… | `setlist-songs-<date>.json` |
-  | One song | `<title>.json`, e.g. `Tichá noc.json` |
-  | A setlist | `<setlist name>.json`, e.g. `Friday gig.json` |
+  | Export song | `<title>.json`, e.g. `Tichá noc.json` |
+  | Export setlist | `<setlist name>.json`, e.g. `Friday gig.json` |
 
 - Rule: the date is today's date on the device, `YYYY-MM-DD`.
 - Rule: in a title or a setlist name used as a file name, the characters `\ / : * ? " < > |` and invisible control characters become `-`; spaces and dots at the start and the end are removed; letters with accents stay; a name longer than 80 characters is shortened to 80. Given nothing is left, then the name is `song` or `setlist`.
@@ -47,9 +55,9 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 - Rule: given the share menu cannot be opened (the browser refuses it), then the file is downloaded instead.
 - Rule: iPhone (Safari and the app on the home screen) is not tested before the release; the CEO tests it later on a real device (CEO, 2026-11-30).
 
-### Back up all
+### Export all
 
-- Rule: Back up all writes one file with all songs and all setlists of the device (named as in *File names*) and sends it out (see *Sending the file out*). Damaged records that the app leaves out ([songs.md](songs.md#manage-songs-m5), [setlists.md](setlists.md#saved-on-the-device)) are not in the file.
+- Rule: Export all is the backup of the songbook. It writes one file with all songs and all setlists of the device (named as in *File names*) and sends it out (see *Sending the file out*). Damaged records that the app leaves out ([songs.md](songs.md#manage-songs-m5), [setlists.md](setlists.md#saved-on-the-device)) are not in the file.
 - Rule: given the device has no songs and no setlists, then the file is still written (an empty backup).
 - Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and a message shows: "Could not read your songs. The device's storage is not available."
 
@@ -64,12 +72,16 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 
 ### Export a song
 
-- Rule: the Song view has an Export button in the song header, next to Add to setlist. Tapping it writes a file with the song (named as in *File names*) and sends it out. Play mode has no Export button.
+- Rule: Export song in the More menu of the Song view writes a file with the song (named as in *File names*) and sends it out. Play mode has no More button, so no export.
 
 ### Export a setlist
 
-- Rule: the Edit setlist screen has an Export button below the list, between Rename and Delete setlist. Tapping it writes a file with the setlist and its songs, in the setlist's order (named as in *File names*), and sends it out. An empty setlist is exported too (with no songs).
+- Rule: Export setlist in the More menu of the Setlist screen writes a file with the setlist and its songs, in the setlist's order (named as in *File names*), and sends it out. An empty setlist is exported too (with no songs).
 - Rule: a song of the setlist that no longer exists is not in the file, and its id is left out of the setlist in the file.
+
+### Export a song or a setlist: reading fails
+
+- Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Export all* shows: "Could not read your songs. The device's storage is not available."
 
 ### Import
 
@@ -180,7 +192,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 
 ## UX and visual design
 
-Browse screens ([guidelines](../design/guidelines.md#principles)). New components: the More button and the menu ([design guidelines — Components (M8)](../design/guidelines.md#components-m8)).
+The list screens and the Setlist screen are browse screens, the Song view a stage screen ([guidelines](../design/guidelines.md#principles)). New components: the More button and the menu ([design guidelines — Components (M8)](../design/guidelines.md#components-m8)).
 
 ### Page header with More
 
@@ -205,7 +217,7 @@ Songs screen (the Setlists screen the same):
 │        ┌─────────────────────┐ │  menu card below the button, its right edge
 │        │ Import file…        │ │  on the button's right edge, 4 px below it
 │        │ Export songs…       │ │  items 48 px high
-│        │ Back up all         │ │
+│        │ Export all          │ │
 │        └─────────────────────┘ │
 ```
 
@@ -217,20 +229,46 @@ Songs screen (the Setlists screen the same):
 
 The look of the song picker screen of [setlists.md](setlists.md#song-picker-screen), built from the same shared components (search field, checkbox row, bottom action bar), with other texts: heading "Export songs", the line below it "3 selected" (no setlist name), the bottom bar Cancel (plain) and Export (accent; faded to 40 % while disabled). Styles in its own file.
 
-### Song view and Edit setlist
+### More on the Setlist screen and the Song view
+
+The same More button and menu as on the list screens, at the right of the heading, top-aligned with its first line; the heading wraps in the width left beside it.
+
+Setlist screen (a long name wraps beside the button):
 
 ```
-│ Tichá noc                      │  song header
-│ Franz X. Gruber  ┌──┐          │
-│                  │G │          │
+┌────────────────────────────────┐
+│ ┌──┐                           │  back button
+│ │← │                           │
+│ └──┘                     ┌──┐  │
+│ Friday gig at the        │⋯ │  │  name (wraps) and count left; ⋯ right,
+│ Old Town Hall            └──┘  │  top-aligned with the name's first line
+│ 3 songs    ┌─────────────────┐ │  menu card below ⋯, right edges aligned
+│ ┌────────┐ │ Export setlist  │ │
+│ │▶ Play  │ └─────────────────┘ │
+│ └────────┘                     │  the pills row as before (Play, Add songs, Edit)
+```
+
+Song view:
+
+```
+┌────────────────────────────────┐
+│ ┌──┐┌────┐         ┌──┐  ┌──┐  │  stage top bar, unchanged
+│ │× ││Edit│         │A−│  │A+│  │
+│ └──┘└────┘         └──┘  └──┘  │
+├────────────────────────────────┤
+│ Tichá noc                ┌──┐  │  song header: title, artist and key left;
+│ Franz X. Gruber  ┌──┐    │⋯ │  │  ⋯ right, top-aligned with the title
+│                  │C │    └──┘  │
 │                  └──┘          │
-│ ┌──────────────────┐ ┌────────┐│  Add to setlist and Export: plain pills,
-│ │ + Add to setlist │ │ Export ││  8 px apart, left-aligned; they wrap to
-│ └──────────────────┘ └────────┘│  two lines when they do not fit
+│              ┌───────────────┐ │  menu card below ⋯, right edges aligned
+│ ┌────────────│ Export song   │ │  (covers Add to setlist while open)
+│ │ + Add to se└───────────────┘ │
+│ └──────────────────┘           │
 ```
 
-- Export is a plain pill (text only, no icon). At 320 px both pills fit on one line (about 175 + 8 + 90 px of 288 px); with a larger system text they wrap, which is accepted.
-- Edit setlist: the row below the list becomes Rename (plain), Export (plain), Delete setlist (danger outline), 8 px apart, wrapping when they do not fit (at 320 px Delete setlist goes to the second line).
+- **Setlist screen:** the name and the count on the left, the More button right; `--space-3` between them. The pills row below is unchanged.
+- **Song view:** the More button at the right of the song header, beside the title, artist and key; it scrolls with the header (not in the sticky stage top bar, which stays as it is). *Add to setlist* stays alone below the header.
+- **Edit setlist:** unchanged — Rename and Delete setlist, no Export.
 
 ### Questions and messages
 
@@ -242,9 +280,10 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 ### Self-check
 
 - Page header: at 320 px the title has 184 px next to the two buttons; both titles fit. Landscape and wide screens have more room.
-- Menu: 240 px wide fits the 288 px column at 320 px; its three items (144 px plus padding) fit a 320 px landscape phone's height (about 375 px − header).
+- Setlist screen and Song view: at 320 px the name or title has 288 − 12 − 44 = 232 px beside the More button and wraps there (never shortened); the count, the artist and the key keep the full width below a one-line title, or 232 px beside a wrapped one.
+- Menu: 240 px wide fits the 288 px column at 320 px; every item text (the longest, "Export setlist", about 120 px) fits on one line; the three items of the list screens (144 px plus padding) fit a 320 px landscape phone's height (about 375 px − header).
 - Conflict question: at most 20 lines of names plus 4 stacked buttons (4 × 44 + 3 × 8 = 200 px) exceed a phone in landscape — the dialog's content scrolls inside it (85 % of the height), so every button can be reached.
-- Song view pills: fit at 320 px; wrap otherwise. The page never scrolls sideways (file names and song names in dialogs end with an ellipsis or wrap).
+- The page never scrolls sideways (file names and song names in dialogs end with an ellipsis or wrap).
 
 ## Notes for Design / Engineering
 
@@ -256,7 +295,7 @@ Working notes for building M8 (from the M7 architecture check and this spec).
   - `data/library-repository.js` — reads all songs and setlists for an export (validated, as the repositories do), and saves an import in one `database.change` over both stores. The question cannot stay open inside a transaction (IndexedDB commits it), so: read → plan → ask → in one transaction read again, plan again with the choice, write.
   - `ui/files.js` — browser file APIs, no storage: send a file out (the share menu with `navigator.canShare({ files })` on a touch device, `(pointer: coarse)`; else a download link `<a download>` with a `blob:` address, revoked afterwards), and choose and read a file (a hidden `<input type="file" accept=".json,application/json">`; the size checked from `File.size` before reading).
   - `ui/screens/export-songs-screen.js` and `ui/views/export-songs-view.js` — the Export songs screen, its own screen next to `song-picker-screen.js` (no shared screen code; the shared components and `domain/song-search.js` are reused), a new route `#/export` in `routes.js`.
-  - `components/menu.js` (pure: the items) and `ui/menu.js` (open beside a button, keys, closing, Back), like `dialogs.js`. The Songs and Setlists screens use them; the menu's actions live in one module both screens register (like `ui/tabs.js`), e.g. `ui/library-actions.js` (import, open the export screen, back up).
+  - `components/menu.js` (pure: the items) and `ui/menu.js` (open beside a button, keys, closing, Back), like `dialogs.js`. The Songs and Setlists screens use them; the menu's actions live in one module both screens register (like `ui/tabs.js`), e.g. `ui/library-actions.js` (import, open the export screen, export all). The Setlist screen and the Song view reuse the same component and `ui/menu.js` with their own items (`components/menu.js` takes the items per screen) and their own actions (export this setlist, this song), which reuse the steps of the flows (read, write the file, send it out).
 - **Sharing:** Safari allows `navigator.share` only right after a tap; reading the songs from IndexedDB first may use up that window. Read the data when the menu opens or before the tap where possible; when `share` rejects with `NotAllowedError`, fall back to the download. `AbortError` is the user closing the share menu (nothing to show).
 - **CSP:** the download link (`blob:`), `navigator.share` and reading a chosen file need no change of the policy; check it in `tests/app/e2e/csp.spec.js` (menu, export screen, questions), and add an import of a file full of attack strings to `tests/app/e2e/attack-strings.spec.js`.
 - **No ADR beyond [ADR 0010](../decisions/0010-setlist-file.md), no new dependency, the database stays version 2.** New files go into the service worker's offline list.
