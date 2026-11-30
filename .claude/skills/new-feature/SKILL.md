@@ -12,7 +12,7 @@ Scale every step to the size of the feature.
 
 ## 0. Choose the mode
 
-The GM proposes a mode in step 1 and the CEO confirms it. The GM switches to big mode (and says so) if the feature turns out bigger than expected.
+The request is already routed here ([which path](../../../docs/plan/README.md#which-path)): a change of behavior, not a bug. The GM proposes a mode in step 1 and the CEO confirms it. The GM switches to big mode (and says so) if the feature turns out bigger than expected.
 
 | | 🟢 Small | 🔵 Big |
 |---|---|---|
@@ -104,7 +104,7 @@ Record the result in the spec's "Notes for Design / Engineering" section. These 
 
 ## 7. Break it into tasks
 
-Add rows `T-NNN` with status `proposed` to the milestone's task table, each linked to a spec section. A small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior) goes into [improvements.md](../../../docs/plan/improvements.md) instead — never into an unrelated milestone. When the CEO asks for it *as an improvement* (*ako improvement*), use small mode and improvements.md; if it is too big for that, say so and propose a milestone. A **bug** (the app breaks its spec) is not a feature: use the `fix-bug` skill. A task that adds code names the files or modules from the technical impact. Small, independently mergeable tasks.
+Add rows `T-NNN` with status `proposed` to the milestone's task table, each linked to a spec section ([which path](../../../docs/plan/README.md#which-path) decides milestone or improvement). A small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior) goes into [improvements.md](../../../docs/plan/improvements.md) instead — never into an unrelated milestone. When the CEO asks for it *as an improvement* (*ako improvement*), use small mode and improvements.md; if it is too big for that, say so and propose a milestone. A **bug** (the app breaks its spec) is not a feature: use the `fix-bug` skill. A task that adds code names the files or modules from the technical impact. Small, independently mergeable tasks.
 
 Mark each task in the *Difficulty* column `hard` or `standard`, with a few words why — by the list in [task difficulty](../../../docs/company/operating-model.md#task-difficulty) (new component or module, shared contract, refactoring, security-sensitive code, open design choice → `hard`; when in doubt, `hard`). The mark picks the model for the session that builds the task.
 

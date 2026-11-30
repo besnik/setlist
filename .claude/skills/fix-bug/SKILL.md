@@ -15,7 +15,7 @@ You need three things: what the CEO did, what they expected, what happened (plus
 
 ## 2. Triage
 
-Read the spec section of the area (`docs/product-specs/`) and decide:
+Read the spec section of the area (`docs/product-specs/`) and decide (general routing: [which path](../../../docs/plan/README.md#which-path)):
 
 | The app… | It is | Next |
 |---|---|---|

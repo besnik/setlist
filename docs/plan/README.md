@@ -12,6 +12,15 @@ What we are doing now and next. *What the app does* lives in [product specs](../
 | [costs/](costs/) | Tokens and time spent by leads, per feature and step |
 | `plans/` | Execution plans for bigger tasks — created when the first one is needed |
 
+## Which path
+
+Every request from the CEO is routed before any work starts (table in `AGENTS.md`). The GM names the path in one line in its first reply and goes on; the CEO may redirect. Only the skill's own stops (🛑) wait for the CEO.
+
+- **Bug or change?** A bug: the app does not do what its spec says, or is plainly broken → `fix-bug`. A change: the spec is silent or the CEO wants it different → `new-feature`. A bug in the code of an open PR is fixed in that PR.
+- **Improvement or milestone?** The test is the **goal** of a milestone, not whether one is in progress: a change that serves the goal of the open or the next milestone becomes a task there; a small, independent change goes into [improvements.md](improvements.md), also while a milestone is open. Too big for improvements (a new screen, several tasks, a new data structure, an open design question) → a milestone (the next one, or a new one); the GM proposes, the CEO decides.
+- **Not app behavior:** a harness or docs change is recorded by its PR (`update-harness`); a refactoring or other technical debt goes into [tech-debt.md](tech-debt.md) and becomes a cleanup task at a milestone close; an idea for later goes into [inbox.md](inbox.md).
+- **Always tracked:** whatever the path, code that changes app behavior has a task row (`T-NNN`) and its spec is updated in the same PR — also for a clear instruction carried out right away.
+
 ## Tasks
 
 A task is one row in a milestone's task table, or in [improvements.md](improvements.md):
