@@ -32,6 +32,9 @@
 //     rejected tasks and links no ADR that is still proposed; every ADR is in the ADR
 //     index; the status in the roadmap, the ADR index and the spec index matches the
 //     status line of the file each row links to.
+// 14. Task tables (milestones and improvements.md): every status is a lifecycle status,
+//     a done task has a PR link, Kind in improvements.md is fix or change, and each
+//     task ID appears only once across all files.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -438,6 +441,39 @@ export function adrIndexProblems(indexPath, markdown, adrPaths) {
   return adrPaths.filter((adr) => !listed.has(adr)).map((adr) => `${indexPath}: ${adr} is missing from the index. Add a row with its number, title and status.`);
 }
 
+const TASK_STATUSES = ['proposed', 'approved', 'in-progress', 'done', 'rejected'];
+
+/**
+ * Checks the task tables of the plan (milestones and improvements): the status is one
+ * of the lifecycle statuses, a done task has a PR link (or says "(manual)" for work
+ * done without a PR), a task of improvements.md has Kind `fix` or `change`, and a
+ * task ID is used only once across all files.
+ * @param {Record<string, string>} files repository-relative path → content of each plan file with tasks
+ * @returns {string[]} problem messages
+ */
+export function taskTableProblems(files) {
+  const problems = [];
+  const firstSeen = new Map();
+  for (const [path, markdown] of Object.entries(files)) {
+    for (const row of tableRows(markdown)) {
+      if (!/^T-\d+$/.test(row.ID ?? '') || row.Status === undefined) continue;
+      const status = firstWord(row.Status);
+      if (firstSeen.has(row.ID)) problems.push(`${path}: task ${row.ID} is already used in ${firstSeen.get(row.ID)}. Give it a new ID (the next free T-NNN).`);
+      else firstSeen.set(row.ID, path);
+      if (!TASK_STATUSES.includes(status)) problems.push(`${path}: task ${row.ID} has status '${row.Status}'. Use one of: ${TASK_STATUSES.join(', ')} (task lifecycle in docs/plan/README.md).`);
+      if (status === 'done' && !/\]\(/.test(row.PR ?? '') && !/\(manual\)/.test(row.PR ?? '')) problems.push(`${path}: task ${row.ID} is done, but has no PR link. Add the link of the pull request that merged it.`);
+      if (row.Kind !== undefined && !['fix', 'change'].includes(row.Kind)) problems.push(`${path}: task ${row.ID} has Kind '${row.Kind}'. Use 'fix' or 'change' (docs/plan/improvements.md).`);
+    }
+  }
+  return problems;
+}
+
+/** Rule 14 over the repository's milestone and improvements files. */
+function taskTableCheck() {
+  const paths = ['docs/plan/improvements.md', ...readdirSync(join(ROOT, 'docs/plan/milestones')).filter((name) => name.endsWith('.md')).sort().map((name) => `docs/plan/milestones/${name}`)];
+  return taskTableProblems(Object.fromEntries(paths.map((path) => [path, readFileSync(join(ROOT, path), 'utf8')])));
+}
+
 /** Rule 13 over the repository's plan, ADR and spec files. */
 function statusCheck() {
   const read = (path) => (statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ? readFileSync(join(ROOT, path), 'utf8') : null);
@@ -515,6 +551,7 @@ function main() {
   });
   problems.push(...offlineListProblems(offlineFilesOf(readFileSync(join(ROOT, WORKER), 'utf8')), appFiles()));
   problems.push(...statusCheck());
+  problems.push(...taskTableCheck());
   const version = versionCheck();
   problems.push(...(version.problems ?? []));
   if (version.note) console.log(version.note);

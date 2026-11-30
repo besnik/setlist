@@ -2,14 +2,15 @@
 // that the check enforces — header comments, part isolation, app layers and the
 // files HTML and CSS load, HTML written into the page only by the renderer, the
 // offline file list of the service worker, a new version for every app change, and
-// statuses that agree across milestones, the roadmap, the ADRs and the specs.
+// statuses that agree across milestones, the roadmap, the ADRs and the specs, and
+// consistent task tables.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assetProblems, assetReferencesOf, errorHandlingProblems, headerProblem, importProblems, importsOf, offlineFilesOf, offlineListProblems,
   mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
-  adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows,
+  adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows, taskTableProblems,
 } from '../../tools/check.js';
 
 const all = () => true;
@@ -215,4 +216,19 @@ test('every ADR is in the index', () => {
   const index = '| # | Title | Status |\n|---|---|---|\n| [0001](0001-a.md) | A | accepted |\n';
   assert.deepEqual(adrIndexProblems('docs/decisions/README.md', index, ['docs/decisions/0001-a.md']), []);
   assert.match(adrIndexProblems('docs/decisions/README.md', index, ['docs/decisions/0001-a.md', 'docs/decisions/0002-b.md'])[0], /0002-b\.md is missing/);
+});
+
+// Rule 14: task tables hold lifecycle statuses, PR links of done tasks, a valid Kind and unique IDs.
+test('task tables are consistent', () => {
+  const milestone = '| ID | Task | Status | PR |\n|---|---|---|---|\n| T-001 | A | done | [#1](https://x/1) |\n| T-002 | B | approved | — |\n| T-003 | C | done | — (manual) |\n';
+  const improvements = '| ID | Kind | Task | Status | PR |\n|---|---|---|---|---|\n| T-010 | fix | D | done | [#2](https://x/2) |\n';
+  assert.deepEqual(taskTableProblems({ 'm.md': milestone, 'i.md': improvements }), []);
+
+  const bad = '| ID | Kind | Task | Status | PR |\n|---|---|---|---|---|\n| T-001 | bug | D | finished | — |\n| T-011 | change | E | done | — |\n';
+  const problems = taskTableProblems({ 'm.md': milestone, 'i.md': bad });
+  assert.equal(problems.length, 4);
+  assert.match(problems[0], /T-001 is already used in m\.md/);
+  assert.match(problems[1], /status 'finished'/);
+  assert.match(problems[2], /Kind 'bug'/);
+  assert.match(problems[3], /T-011 is done, but has no PR link/);
 });
