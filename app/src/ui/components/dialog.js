@@ -36,13 +36,7 @@ export function dialog({ id, title, content, buttons, focusContent = false, stac
   const titleId = `${id}-title`;
   const safeIndex = stacked ? buttons.length - 1 : 0;
   const markup = buttons.map((button, index) => dialogButton(button, index === safeIndex && !focusContent, stacked && index === safeIndex));
-  return stacked
-    ? html`<dialog class="dialog dialog--stacked" id="${id}" aria-labelledby="${titleId}">
-  <h2 class="dialog__title" id="${titleId}">${title}</h2>
-  ${content && html`<div class="dialog__content">${content}</div>`}
-  <div class="dialog__buttons">${markup}</div>
-</dialog>`
-    : html`<dialog class="dialog" id="${id}" aria-labelledby="${titleId}">
+  return html`<dialog class="${stacked ? 'dialog dialog--stacked' : 'dialog'}" id="${id}" aria-labelledby="${titleId}">
   <h2 class="dialog__title" id="${titleId}">${title}</h2>
   ${content && html`<div class="dialog__content">${content}</div>`}
   <div class="dialog__buttons">${markup}</div>

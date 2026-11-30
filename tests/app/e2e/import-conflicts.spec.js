@@ -243,6 +243,25 @@ test('a long list on a small screen', async ({ page }) => {
   expect(await songsTitled(page, `${SAINTS_TITLE} (26)`)).toHaveLength(1);
 });
 
+// Design: on a 320 px phone a long name ends with an ellipsis, the page never scrolls
+// sideways, and every button can be reached.
+test('the question on a 320 px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const saints = await start(page);
+  const long = { ...saints, id: 'long', title: `${SAINTS_TITLE} ${'and again '.repeat(15)}`.trim() };
+  await inStore(page, 'songs', 'put', [long]);
+  await importFile(page, setlistFile({ songs: [{ ...long, text: 'x' }, { ...saints, text: 'Other words' }] }));
+  const question = songsQuestion(page);
+  await expect(question.locator('li')).toHaveCount(2);
+  const line = question.locator('li').first();
+  expect(await line.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  const box = await question.boundingBox();
+  expect(box.width).toBeLessThanOrEqual(320);
+  await question.getByRole('button', { name: 'Skip' }).click();
+  await expectResult(page, 'Nothing to import', ['Skipped: 2 songs that differ, yours were kept.']);
+});
+
 // Rule (Saving fails): changes made in another tab while the question is open are
 // matched again with the choice made, without a new question — here your song was
 // deleted, so the song of the file is added as new.
