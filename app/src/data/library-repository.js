@@ -8,9 +8,13 @@
 // a backup never holds the samples in place of the user's songs, and an import is
 // never matched against them.
 //
-// An import is saved in one transaction over both stores (all of it or nothing): it
-// reads the stored data again, plans the import with the user's choice
-// (domain/import-plan.js) and writes the plan's records. A stored record that is
+// An import is planned twice. First, before the conflict question, against the
+// stored data as they are (previewImport): the question shows its conflicts. The
+// question cannot stay open inside a transaction (IndexedDB commits it), so the
+// import is then saved in one transaction over both stores (all of it or nothing):
+// it reads the stored data again, plans the import with the user's choice
+// (domain/import-plan.js) and writes the plan's records — changes made in another
+// tab while the question was open are matched with the choice already made. A stored record that is
 // damaged is never written over: the plan gives a file's record with its id a new id,
 // and the save checks that no write lands on it.
 
@@ -33,6 +37,22 @@ export async function readLibrary() {
 }
 
 /**
+ * Plans an import of a checked file against the device's data as they are, without
+ * saving anything: its conflicts and summary are what the conflict question shows
+ * (the same for every choice). Rejects with the failure's name when storage is
+ * refused or closed.
+ * @param {import('../domain/library-file.js').LibraryFile} file
+ * @returns {Promise<import('../domain/import-plan.js').ImportPlan>}
+ */
+export async function previewImport(file) {
+  // A transaction of change() with reads only: the four reads see one state of the data.
+  return change([SONGS, SETLISTS], async (requests) => {
+    const device = await readDevice(requests);
+    return planImport({ file, device, choice: 'skip', now: new Date().toISOString(), newId: () => crypto.randomUUID() });
+  });
+}
+
+/**
  * Saves an import of a checked file: in one transaction, reads the device's data,
  * plans the import with `choice` and writes its records. Changes made in another tab
  * since the file was checked are taken into account. Rejects with the failure's name
@@ -44,19 +64,32 @@ export async function readLibrary() {
 export async function saveImport(file, choice) {
   const now = new Date().toISOString();
   const plan = await change([SONGS, SETLISTS], async (requests) => {
-    const [songRecords, setlistRecords, songKeys, setlistKeys] = await Promise.all([
-      requests.getAll(SONGS), requests.getAll(SETLISTS), requests.getAllKeys(SONGS), requests.getAllKeys(SETLISTS),
-    ]);
-    const songs = songRecords.map(validateSong).filter((song) => song !== null);
-    const setlists = setlistRecords.map(validateSetlist).filter((setlist) => setlist !== null);
-    const device = { songs, setlists, songKeys: songKeys.map(String), setlistKeys: setlistKeys.map(String) };
+    const device = await readDevice(requests);
     const planned = planImport({ file, device, choice, now, newId: () => crypto.randomUUID() });
-    writeChecked(requests, SONGS, planned.writes.songs, validateSong, damagedIds(device.songKeys, songs));
-    writeChecked(requests, SETLISTS, planned.writes.setlists, validateSetlist, damagedIds(device.setlistKeys, setlists));
+    writeChecked(requests, SONGS, planned.writes.songs, validateSong, damagedIds(device.songKeys, device.songs));
+    writeChecked(requests, SETLISTS, planned.writes.setlists, validateSetlist, damagedIds(device.setlistKeys, device.setlists));
     return planned;
   });
   if (plan.writes.songs.length + plan.writes.setlists.length > 0) askToKeepData();
   return plan;
+}
+
+/**
+ * Reads the device's data for an import plan, in the transaction of `requests`: the
+ * good songs and setlists, and the ids of every stored record.
+ * @param {import('./database.js').TransactionRequests} requests
+ * @returns {Promise<import('../domain/import-plan.js').DeviceLibrary>}
+ */
+async function readDevice(requests) {
+  const [songRecords, setlistRecords, songKeys, setlistKeys] = await Promise.all([
+    requests.getAll(SONGS), requests.getAll(SETLISTS), requests.getAllKeys(SONGS), requests.getAllKeys(SETLISTS),
+  ]);
+  return {
+    songs: songRecords.map(validateSong).filter((song) => song !== null),
+    setlists: setlistRecords.map(validateSetlist).filter((setlist) => setlist !== null),
+    songKeys: songKeys.map(String),
+    setlistKeys: setlistKeys.map(String),
+  };
 }
 
 /**

@@ -35,6 +35,12 @@ test('imports are found', () => {
   assert.deepEqual(importsOf(source), ['./a.js', './b.js', './c.js', './d.js']);
 });
 
+// A string that ends with the word "import" is no side-effect import, also when quotes follow.
+test('the word import at the end of a string is not an import', () => {
+  const source = `const title = done ? 'Import done' : 'Nothing to import';\nconst kind = 'song';\nimport './e.js'; import './f.js';`;
+  assert.deepEqual(importsOf(source), ['./e.js', './f.js']);
+});
+
 // Layers: main.js → ui → data → domain; imports point only to the right.
 test('layer imports follow main → ui → data → domain', () => {
   assert.deepEqual(importProblems('app/src/ui/songs.js', `import { x } from '../domain/song.js';`, all), []);

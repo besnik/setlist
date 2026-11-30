@@ -1,9 +1,9 @@
-// Import file… without the conflict question (product spec import-export.md: Choosing
-// the file, Checking the file, Is it the same song?, Setlists of the file, Result,
-// Saving fails): the file chooser (a file, or closed without one), every check
-// message, the cases A, C and E, conflicts skipped (the question comes with T-079),
-// the file's setlists and their songs, damaged records of the file and of the device,
-// the result and the screen shown again, and storage that is refused or full.
+// Import file… (product spec import-export.md: Choosing the file, Checking the file,
+// Is it the same song?, Setlists of the file, Result, Saving fails): the file chooser
+// (a file, or closed without one), every check message, the cases A, C and E,
+// conflicts skipped, the file's setlists and their songs, damaged records of the file
+// and of the device, the result and the screen shown again, and storage that is
+// refused or full. The conflict question and its choices: import-conflicts.spec.js.
 
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
@@ -119,7 +119,7 @@ test('a file that cannot be read shows a message', async ({ page }) => {
 });
 
 // Rules: cases A (same id and content), C (another id, same content) and E (new);
-// a conflict (case B) is skipped and counted; damaged records of the file are left
+// a conflict (case B) is skipped (Skip in the question) and counted; damaged records of the file are left
 // out and counted; the result shows, and after Close the Songs screen shows the new
 // songs. An added song keeps its id and times from the file.
 test('new songs are added, the same songs skipped, damaged ones left out', async ({ page }) => {
@@ -140,6 +140,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
       { ...added, id: 'friend-1', title: 'Twice' }, // damaged: its id came earlier
     ],
   }));
+  await message(page, 'Some songs differ from yours').getByRole('button', { name: 'Skip' }).click();
   await expectMessage(page, 'Import done', [
     'Added: 1 song.',
     'Already on this device: 3 songs.',
@@ -158,7 +159,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
 
 // Rules: the setlists of the file — added, already there (the same name and songs; the
 // same id and content: the device's own backup below), the same name with other songs added with " (2)", a
-// conflict skipped; each points to its songs wherever they ended up (an added song,
+// conflict skipped (Skip in the question); each points to its songs wherever they ended up (an added song,
 // the device's song for a song skipped as the same or as a conflict), songs that
 // exist nowhere left out, a song twice keeps its first place. Started on the Setlists
 // screen, which shows the new setlists after Close.
@@ -184,6 +185,7 @@ test('the setlists of the file point to their songs', async ({ page }) => {
       setlist({ id: 'broken', name: '' }), // damaged
     ],
   }));
+  await message(page, 'Some items differ from yours').getByRole('button', { name: 'Skip' }).click();
   await expectMessage(page, 'Import done', [
     'Added: 1 song, 2 setlists.',
     'Already on this device: 1 song, 1 setlist.',

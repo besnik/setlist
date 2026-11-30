@@ -73,3 +73,21 @@ test('a dialog whose content takes the focus marks its submit button and focuses
     '<button class="pill-button pill-button--accent" type="button" value="create" data-dialog-choice data-dialog-submit >Create</button>',
   ]);
 });
+
+// Guidelines, "Dialog with stacked buttons": the buttons in the given order, the last
+// one the safe choice (marked); the title has the focus, so opening does not scroll
+// to the last button.
+test('a dialog with stacked buttons marks its last button as the safe choice', () => {
+  const markup = String(dialog({
+    id: 'conflicts',
+    title: 'Some songs differ from yours',
+    stacked: true,
+    buttons: [{ label: 'Keep both', value: 'keep-both', variant: 'accent' }, { label: 'Skip', value: 'skip' }, { label: 'Cancel', value: 'cancel' }],
+  }));
+  assert.match(markup, /^<dialog class="dialog dialog--stacked" id="conflicts" aria-labelledby="conflicts-title">\n  <h2 class="dialog__title" id="conflicts-title" tabindex="-1" autofocus>/);
+  assert.deepEqual(markup.match(/<button[^>]*>[^<]*<\/button>/g), [
+    '<button class="pill-button pill-button--accent" type="button" value="keep-both" data-dialog-choice >Keep both</button>',
+    '<button class="pill-button pill-button--plain" type="button" value="skip" data-dialog-choice >Skip</button>',
+    '<button class="pill-button pill-button--plain" type="button" value="cancel" data-dialog-choice data-dialog-safe >Cancel</button>',
+  ]);
+});

@@ -1,7 +1,8 @@
 // Side effects of dialogs (design guidelines, "Components (M5)", Dialog): opens a
 // dialog built by ui/components/dialog.js as a modal and resolves with the value of
 // the chosen button. Escape and a tap outside the dialog count as the safe choice
-// (the first button). Focus returns to the element that had it before, usually the
+// (the first button, or the one marked safe in a dialog with stacked buttons, where
+// it is last). Focus returns to the element that had it before, usually the
 // button that opened the dialog.
 //
 // - One way to settle: every close made here (a button, a tap outside, Escape,
@@ -31,14 +32,14 @@
  * @param {{ check?: (value: string) => boolean | Promise<boolean> }} [options]
  *   check: called with the value of a chosen button other than the safe one; the dialog
  *   closes with that value only when it returns true, else it stays open
- * @returns {Promise<string>} the value of the chosen button; the first button's value
+ * @returns {Promise<string>} the value of the chosen button; the safe choice's value
  *   when the dialog was closed with Escape, a tap outside or closeDialogs(). Button
  *   values must not be empty (an empty one reads as the safe choice).
  */
 export function openDialog(dialog, opener = document.activeElement, { check } = {}) {
   // Browsers ignore showModal() on an open modal: a second question would never settle.
   if (dialog.open) return Promise.reject(new Error(`openDialog: the dialog '${dialog.id}' is already open.`));
-  const safeChoice = dialog.querySelector('[data-dialog-choice]')?.value ?? '';
+  const safeChoice = safeChoiceOf(dialog);
 
   return new Promise((resolve) => {
     // Closes the dialog (when still open) and settles the question; once only.
@@ -110,7 +111,7 @@ export function openDialog(dialog, opener = document.activeElement, { check } = 
  */
 export function closeDialogs(root) {
   for (const dialog of root.querySelectorAll('dialog[open]')) {
-    const safeChoice = dialog.querySelector('[data-dialog-choice]')?.value ?? '';
+    const safeChoice = safeChoiceOf(dialog);
     const settle = settlers.get(dialog);
     if (settle) settle(safeChoice);
     else dialog.close(safeChoice);
@@ -120,6 +121,12 @@ export function closeDialogs(root) {
 // The way to settle each open dialog's question (see the header).
 /** @type {WeakMap<HTMLDialogElement, (value: string) => void>} */
 const settlers = new WeakMap();
+
+/** The value of the safe choice: the button marked safe, else the first one. */
+function safeChoiceOf(dialog) {
+  const safe = dialog.querySelector('[data-dialog-safe]') ?? dialog.querySelector('[data-dialog-choice]');
+  return safe?.value ?? '';
+}
 
 /** Whether a click lies within the dialog's box (its padding included). */
 function isInside(dialog, { clientX, clientY }) {

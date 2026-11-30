@@ -138,7 +138,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 - Rule: given the file has no conflicts, then it is imported right away and the result shows.
 - Rule: given the file has conflicts (cases B and D, setlists with the same id and other content), then one question shows before anything is saved:
   - title: "Some songs differ from yours" (or "Some items differ from yours" when a setlist is among them),
-  - a summary line of the file, e.g. "In the file: 12 new songs, 3 you already have, 2 that differ.",
+  - a summary line of the file, e.g. "In the file: 12 new songs, 3 songs you already have, 2 songs that differ." — three parts (new, already on the device, in conflict), each naming its songs and setlists ("2 songs and 1 setlist that differ", "1 song that differs"); a part whose numbers are zero is left out,
   - the list "These differ from your versions:" with one line per conflict: a song as "<title> — <artist>" ("Unknown artist" when empty), a setlist as "<name> (setlist)". At most 20 lines; then "and 5 more".
   - four buttons: **Keep both** (accent), **Replace mine**, **Skip** and **Cancel**.
 - Rule: the choice applies to all conflicts of this import (songs and setlists); a choice per song is not offered (CEO, 2026-11-30).
@@ -182,7 +182,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
 #### Saving fails
 
 - Rule: given saving the import fails (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then nothing is saved and a message shows: "Could not import. The device's storage is full or not available. Nothing was changed." with one button, Close.
-- Rule: given songs or setlists were changed in another tab after the question showed, then the import is matched again against the stored data when it is saved, with the choice already made (no new question).
+- Rule: given songs or setlists were changed in another tab after the question showed, then the import is matched again against the stored data when it is saved, with the choice already made (no new question). Given the file had no conflicts when it was checked and a conflict appears only when it is saved, then that conflict is skipped (your version is kept, the result counts it under "Skipped").
 
 #### Security
 
@@ -274,7 +274,7 @@ Song view:
 
 All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
-- **Conflict question:** title, the summary line (`body`), the label "These differ from your versions:" (`small` 600), then the list (`body`, one line each with an ellipsis, no bullets, `--space-1` apart). The four buttons stack, full width, `--space-2` apart, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice and gets the focus, but the dialog opens scrolled to its top (the focus does not scroll it), so the summary is seen first. The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
+- **Conflict question:** title, the summary line (`body`), the label "These differ from your versions:" (`small` 600), then the list (`body`, one line each with an ellipsis, no bullets, `--space-1` apart). The four buttons stack, full width, `--space-2` apart, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice (Escape, a tap outside and Back choose it). The title gets the focus and the dialog opens scrolled to its top, so the summary is seen and heard first; Tab leads to the buttons. (Not the focus on Cancel: Safari scrolls a dialog to its focused last button.) The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
 - **Messages** (result, file errors, read and save failures): title, one or more lines of `body`, one Close button (plain). The title of a file that cannot be imported and of a failed save is "Import file" (the item's name); the result has its own ("Import done", "Nothing to import"); a read failure of an export has the export's name.
 
 ### Self-check

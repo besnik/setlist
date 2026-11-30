@@ -147,7 +147,8 @@ test('a stored song with an attack string in its id shows as text and can be del
 // Rule (import-export.md, Security): a Setlist file full of attack strings — in every
 // field, the id, a setlist's name, an unknown field and a `__proto__` key — imports as
 // plain data: the result message holds only numbers, every field shows as text, and
-// nothing in the file changes the page's objects.
+// nothing in the file changes the page's objects. The same file with other content
+// again: the conflict question shows the names as text.
 test('a Setlist file with attack strings imports as text', async ({ page }) => {
   const check = await watch(page);
   await page.goto('./#/setlists');
@@ -176,4 +177,18 @@ test('a Setlist file with attack strings imports as text', async ({ page }) => {
   await check();
   await row(page).click();
   await expectSongView(page, 'chordpro', check);
+
+  await page.goto('./#/setlists');
+  const changed = JSON.stringify({
+    app: 'setlist', fileVersion: 1, songs: [{ ...song, text: 'other' }], setlists: [{ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [], ...times }],
+  });
+  const choosingAgain = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await (await choosingAgain).setFiles({ name: ATTACK_FIELDS.title, mimeType: 'application/json', buffer: Buffer.from(changed) });
+  const question = page.getByRole('dialog', { name: 'Some items differ from yours' });
+  await expect(question.locator('li')).toHaveText([`${ATTACK_FIELDS.title} — ${ATTACK_FIELDS.artist}`, `${ATTACK_FIELDS.title} (setlist)`]);
+  await check();
+  await question.getByRole('button', { name: 'Cancel' }).click();
+  expect(await page.evaluate(() => ({}).polluted)).toBeUndefined();
 });

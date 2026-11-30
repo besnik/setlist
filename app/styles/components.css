@@ -476,6 +476,47 @@
   margin-top: var(--space-5);
 }
 
+/* Dialog with stacked buttons (guidelines, "Dialog with stacked buttons"): the whole
+   dialog scrolls, the buttons with its content; the buttons full width, in one column. */
+.dialog--stacked {
+  overflow-y: auto;
+}
+
+.dialog--stacked .dialog__content {
+  flex-shrink: 0;
+  overflow-y: visible;
+}
+
+.dialog--stacked .dialog__buttons {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+
+/* The import conflict question: a label and one line per song or setlist that
+   differs, each ending with an ellipsis; no bullets. */
+.conflict-list__label {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+}
+
+.conflict-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.conflict-list > li {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.conflict-list > li + li {
+  margin-top: var(--space-1);
+}
+
 /* An example in a help text: mono 14 px on the page background, scrolls sideways inside. */
 .help-example {
   margin: var(--space-2) 0;
