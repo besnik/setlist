@@ -18,7 +18,7 @@ The CEO likes the layout and the design: minimal, clean, very readable on stage.
 | Setlists ("playlists" in the prototype): create, rename, delete, add songs (checkbox picker), reorder with up/down, remove; deleting a song removes it from all setlists | M6 |
 | Bottom navigation: Songs / Setlists | M6 |
 | Play mode: previous / next with big buttons, swipe, keyboard arrows; position `3 / 12` and "next: …"; Escape closes; edit the current song from play mode | M7 |
-| Playing from the song list plays the (filtered) list in order | M7 |
+| Playing from the song list plays the (filtered) list in order | M7 (removed by T-064: only a setlist is played) |
 
 ## Look
 
