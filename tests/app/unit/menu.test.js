@@ -1,0 +1,53 @@
+// Menu (design guidelines, "Components (M8)"; product spec import-export.md, The More
+// menu): the pure markup of a menu and of the More button, and where the keys move
+// the focus (ui/menu.js).
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { menu, moreButton, moreMenu, MORE_MENU_ID } from '../../../app/src/ui/components/menu.js';
+import { focusTarget } from '../../../app/src/ui/menu.js';
+
+const ATTACK = '"><img src=x onerror=alert(1)>';
+
+test('a menu is a named dialog with one menu item per item, the first focused', () => {
+  const markup = String(menu({ id: 'm', label: 'More', items: [{ label: 'One', value: 'one' }, { label: 'Two', value: 'two' }] }));
+  assert.match(markup, /^<dialog class="menu" id="m" aria-label="More">/);
+  assert.match(markup, /<div class="menu__items" role="menu" aria-label="More">/);
+  assert.deepEqual(markup.match(/<button[^>]*>[^<]*<\/button>/g), [
+    '<button class="menu__item" type="button" role="menuitem" value="one" data-menu-item autofocus>One</button>',
+    '<button class="menu__item" type="button" role="menuitem" value="two" data-menu-item >Two</button>',
+  ]);
+});
+
+test('a menu escapes its texts', () => {
+  const markup = String(menu({ id: 'm', label: ATTACK, items: [{ label: ATTACK, value: ATTACK }] }));
+  assert.doesNotMatch(markup, /<img/);
+});
+
+test('the More button opens the More menu, which holds Back up all', () => {
+  const button = String(moreButton());
+  assert.match(button, /data-action="open-more"/);
+  assert.match(button, /aria-label="More"/);
+  assert.match(button, /aria-haspopup="menu" aria-expanded="false"/);
+  assert.match(button, new RegExp(`aria-controls="${MORE_MENU_ID}"`));
+  const parts = String(moreMenu());
+  assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
+  assert.match(parts, /value="backup" data-menu-item autofocus>Back up all</);
+});
+
+test('the arrows move to the next and the previous item, from the ends round to the other end', () => {
+  assert.equal(focusTarget('ArrowDown', 0, 3), 1);
+  assert.equal(focusTarget('ArrowDown', 2, 3), 0);
+  assert.equal(focusTarget('ArrowUp', 1, 3), 0);
+  assert.equal(focusTarget('ArrowUp', 0, 3), 2);
+  assert.equal(focusTarget('ArrowDown', -1, 3), 0);
+  assert.equal(focusTarget('ArrowUp', -1, 3), 2);
+});
+
+test('Home and End move to the first and the last item; other keys move nothing', () => {
+  assert.equal(focusTarget('Home', 2, 3), 0);
+  assert.equal(focusTarget('End', 0, 3), 2);
+  assert.equal(focusTarget('Enter', 0, 3), null);
+  assert.equal(focusTarget('a', 0, 3), null);
+  assert.equal(focusTarget('ArrowDown', -1, 0), null);
+});
