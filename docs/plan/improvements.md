@@ -14,7 +14,6 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
-| T-078 | change | Detect the format of a text pasted into the empty Text field of the song form: given the format was not chosen by hand in this form, a pasted text with at least one chord name in square brackets, recognized as in Chords over lyrics (e.g. `[G]`, `[Am7]`, not `[Verse 1]`; reuse the chord recognizer of `domain/chords.js`), selects ChordPro, any other text Chords over lyrics; the user can change it, and a format chosen by hand is never changed by a paste. songs.md gets the rule in the same PR | standard — one pure function in `domain/` and a paste handler in the song form | [Song format](../product/specs/songs.md#song-format-m4) | M7 | proposed | — |
 
 ## Closed
 
