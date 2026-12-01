@@ -1,4 +1,4 @@
-# 0006. Screens, views and components in the UI layer
+# P-0006. Screens, views and components in the UI layer
 
 - **Status:** accepted
 - **Date:** 2026-11-26
@@ -12,7 +12,7 @@ With the Song view (T-024) the app got its second screen and a router. The first
 ## Options considered
 
 1. **Keep everything in `main.js`** — no new files; but one file grows with every screen and mixes state, side effects and wiring (spaghetti).
-2. **A UI framework** — ready-made structure; but a runtime dependency and a build step, against ADR 0004.
+2. **A UI framework** — ready-made structure; but a runtime dependency and a build step, against ADR P-0004.
 3. **Our own small split: screens, views, components and a router** — a few short files with clear jobs and one tiny contract (`load` / `show` → `hide`); no dependency. Justified now: two screens exist and four more are planned.
 
 ## Decision

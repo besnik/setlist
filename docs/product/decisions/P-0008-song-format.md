@@ -1,4 +1,4 @@
-# 0008. Song format
+# P-0008. Song format
 
 - **Status:** accepted
 - **Date:** 2026-11-27

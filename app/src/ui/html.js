@@ -1,4 +1,4 @@
-// Safe rendering (ADR 0004): views build their HTML with the `html` tagged template,
+// Safe rendering (ADR P-0004): views build their HTML with the `html` tagged template,
 // which escapes every interpolated value, so song data and user input can never turn
 // into markup or script. `render` is the only place where the app writes HTML into
 // the page (the project check enforces this).

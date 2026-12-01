@@ -196,14 +196,14 @@ test('table rows are read by header', () => {
 
 // Rule 13: a done milestone holds only done or rejected tasks and no proposed ADR.
 test('done milestone has no open tasks and no proposed ADR', () => {
-  const adr = (path) => (path === 'docs/product/decisions/0008-x.md' ? 'proposed' : 'accepted');
+  const adr = (path) => (path === 'docs/product/decisions/P-0008-x.md' ? 'proposed' : 'accepted');
   const table = '| ID | Task | Status | PR |\n|---|---|---|---|\n| T-001 | A | done | #1 |\n| T-002 | B | rejected | — |\n';
   assert.deepEqual(milestoneProblems('docs/plan/milestones/M1.md', `- **Status:** done\n\n${table}`, adr), []);
-  const open = `- **Status:** done\n\n${table}| T-003 | C | approved | — |\n\nSee [ADR](../../product/decisions/0008-x.md).`;
+  const open = `- **Status:** done\n\n${table}| T-003 | C | approved | — |\n\nSee [ADR](../../product/decisions/P-0008-x.md).`;
   const problems = milestoneProblems('docs/plan/milestones/M1.md', open, adr);
   assert.equal(problems.length, 2);
   assert.match(problems[0], /T-003 is 'approved'/);
-  assert.match(problems[1], /0008-x\.md, which is still 'proposed'/);
+  assert.match(problems[1], /P-0008-x\.md, which is still 'proposed'/);
   // A milestone in progress may hold open tasks and proposed ADRs.
   assert.deepEqual(milestoneProblems('docs/plan/milestones/M1.md', open.replace('done', 'in-progress'), adr), []);
 });
@@ -213,27 +213,29 @@ test('index status matches the linked file', () => {
   const index = '| Milestone | Status |\n|---|---|\n| [M1](milestones/M1.md) | done |\n| M9 *(later)* | not started |\n';
   assert.deepEqual(indexStatusProblems('docs/plan/roadmap.md', index, () => 'done'), []);
   assert.match(indexStatusProblems('docs/plan/roadmap.md', index, () => 'in-progress')[0], /says 'done', but the file says 'in-progress'/);
-  const adrs = '| # | Title | Status |\n|---|---|---|\n| [0001](0001-a.md) | A | accepted (part superseded by 0002) |\n';
+  const adrs = '| # | Title | Status |\n|---|---|---|\n| [H-0001](H-0001-a.md) | A | accepted (part superseded by 0002) |\n';
   assert.deepEqual(indexStatusProblems('docs/harness/decisions/harness-decisions.md', adrs, () => 'accepted', { wordOnly: true }), []);
   assert.equal(indexStatusProblems('docs/harness/decisions/harness-decisions.md', adrs, () => 'proposed', { wordOnly: true }).length, 1);
 });
 
 // Rule 13: every ADR file is in the ADR index.
 test('every ADR is in the index', () => {
-  const index = '| # | Title | Status |\n|---|---|---|\n| [0001](0001-a.md) | A | accepted |\n';
-  assert.deepEqual(adrIndexProblems('docs/harness/decisions/harness-decisions.md', index, ['docs/harness/decisions/0001-a.md']), []);
-  assert.match(adrIndexProblems('docs/harness/decisions/harness-decisions.md', index, ['docs/harness/decisions/0001-a.md', 'docs/harness/decisions/0002-b.md'])[0], /0002-b\.md is missing/);
+  const index = '| # | Title | Status |\n|---|---|---|\n| [H-0001](H-0001-a.md) | A | accepted |\n';
+  assert.deepEqual(adrIndexProblems('docs/harness/decisions/harness-decisions.md', index, ['docs/harness/decisions/H-0001-a.md']), []);
+  assert.match(adrIndexProblems('docs/harness/decisions/harness-decisions.md', index, ['docs/harness/decisions/H-0001-a.md', 'docs/harness/decisions/H-0002-b.md'])[0], /H-0002-b\.md is missing/);
 });
 
-// Rule 13: the Area of an ADR equals its folder, numbers are unique, ADRs live only in the two folders.
+// Rule 13: file name prefix and Area of an ADR equal its folder, numbers are unique per prefix, ADRs live only in the two folders.
 test('ADR files match their folder, numbers and location', () => {
   const adr = (path, area) => ({ path, markdown: `# x\n\n- **Status:** accepted\n- **Area:** ${area}\n` });
-  const good = [adr('docs/harness/decisions/0001-a.md', 'harness'), adr('docs/product/decisions/0004-b.md', 'product')];
+  const good = [adr('docs/harness/decisions/H-0001-a.md', 'harness'), adr('docs/product/decisions/P-0001-b.md', 'product')];
   assert.deepEqual(adrFileProblems(good, ['docs/plan/roadmap.md']), []);
-  assert.match(adrFileProblems([adr('docs/product/decisions/0004-b.md', 'harness')], [])[0], /Area is 'harness', but the folder docs\/product\/decisions\/ holds 'product'/);
-  assert.match(adrFileProblems([{ path: 'docs/product/decisions/0004-b.md', markdown: '# x\n' }], [])[0], /Area is 'missing'/);
-  assert.match(adrFileProblems([...good, adr('docs/product/decisions/0001-c.md', 'product')], [])[0], /number 0001 is already used by docs\/harness\/decisions\/0001-a\.md/);
-  assert.match(adrFileProblems(good, ['docs/decisions/0011-d.md'])[0], /outside docs\/harness\/decisions and docs\/product\/decisions/);
+  assert.match(adrFileProblems([adr('docs/product/decisions/P-0004-b.md', 'harness')], [])[0], /Area is 'harness', but the folder docs\/product\/decisions\/ holds 'product'/);
+  assert.match(adrFileProblems([{ path: 'docs/product/decisions/P-0004-b.md', markdown: '# x\n' }], [])[0], /Area is 'missing'/);
+  assert.match(adrFileProblems([adr('docs/product/decisions/H-0004-b.md', 'product')], [])[0], /must start with P-NNNN-/);
+  assert.match(adrFileProblems([adr('docs/product/decisions/0004-b.md', 'product')], [])[0], /must start with P-NNNN-/);
+  assert.match(adrFileProblems([...good, adr('docs/product/decisions/P-0001-c.md', 'product')], [])[0], /number P-0001 is already used by docs\/product\/decisions\/P-0001-b\.md/);
+  assert.match(adrFileProblems(good, ['docs/decisions/P-0011-d.md'])[0], /outside docs\/harness\/decisions and docs\/product\/decisions/);
 });
 
 // Rule 14: task tables hold lifecycle statuses, PR links of done tasks, a valid Kind and unique IDs.

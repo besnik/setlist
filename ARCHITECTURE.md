@@ -1,7 +1,7 @@
 # Architecture
 
 Setlist is an offline-first Progressive Web App. All data lives on the user's device; there is no backend.
-Decisions behind this page: [ADR 0004](docs/product/decisions/0004-tech-stack-and-architecture.md) (stack and architecture), [ADR 0005](docs/product/decisions/0005-dev-tooling-tests-and-deployment.md) (tooling, tests, deployment), [ADR 0006](docs/product/decisions/0006-screens-views-and-components.md) (screens, views and components).
+Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stack-and-architecture.md) (stack and architecture), [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) (tooling, tests, deployment), [ADR P-0006](docs/product/decisions/P-0006-screens-views-and-components.md) (screens, views and components).
 
 ## Technical constraints
 
@@ -47,7 +47,7 @@ main.js  →  ui  →  data  →  domain
 - Tests may import anything; `tools/` import nothing from `app/`.
 - **domain** — data types (JSDoc), validation (`song-fields.js`: the field limits, `cleanLine`, `songFieldErrors`, `validateSong`), the readers of the song formats (`chords.js` for `plain`, `chordpro.js` for `chordpro`: text in, blocks out, no HTML), setlists (`setlists.js`: the `Setlist` type, name rules, `validateSetlist`, the order of the Setlists screen, pure operations on a setlist's songs), songs (`songs.js`: the `Song` type, `sortSongs`, the count label), the font size (`font-size.js`: its steps and limits), the Setlist file, the import plan and the export file names (see "Import and export"), the song search (`song-search.js`: the query object `SongQuery` — `{ text }` today, a later filter such as tags is one more field — `matchesSong`, `searchSongs` and `foldText`; one rule for every place that searches songs, so callers keep a query object and never match fields themselves). Fully unit-testable in Node.
 - **data** — repositories. Validate everything read from storage (golden principle *Validate at the boundary*). Functions are asynchronous (return promises).
-  - `database.js` — the app's database on the device ([ADR 0009](docs/product/decisions/0009-song-storage.md)): IndexedDB `setlist`, stores `songs` and `setlists` (key `id` in both), the only code that touches IndexedDB. It owns the **data version** (the database version: 1 songs, 2 setlists): a change of the stored shape raises it and converts the old records in `onupgradeneeded`, in one transaction. The upgrade from no database (a new install) writes the sample songs and the sample setlist — the only time they are written, so a deleted one never comes back; the upgrade from 1 only adds the empty `setlists` store. Promise wrappers `getAll`, `get`, `put`, `remove` (a write resolves when its transaction completes) and `change(stores, work)`: reads and writes over several stores in one transaction, all saved or none (`work` may await only that transaction's requests, or IndexedDB commits it early). It also holds what both repositories share: `readOrSamples(read, fallback)` (the samples in memory when storage is refused) and `askToKeepData()` (persistent storage, after a save). On `versionchange` (a newer app version in another tab) it closes the database and calls the `onOutdated` callbacks; an open that fails with `VersionError` (the data already belong to a newer app version) does the same, once per app run. `main.js` wires `onOutdated` to `ui/update-notice.js`, the notice bar with Reload above every screen. Expected failures reach callers by `error.name`, listed in `STORAGE_FAILURES`: `StorageUnavailableError` (made here when the database cannot be opened), `SecurityError`, `QuotaExceededError`, `InvalidStateError` (closed after `versionchange`, or data of a newer version).
+  - `database.js` — the app's database on the device ([ADR P-0009](docs/product/decisions/P-0009-song-storage.md)): IndexedDB `setlist`, stores `songs` and `setlists` (key `id` in both), the only code that touches IndexedDB. It owns the **data version** (the database version: 1 songs, 2 setlists): a change of the stored shape raises it and converts the old records in `onupgradeneeded`, in one transaction. The upgrade from no database (a new install) writes the sample songs and the sample setlist — the only time they are written, so a deleted one never comes back; the upgrade from 1 only adds the empty `setlists` store. Promise wrappers `getAll`, `get`, `put`, `remove` (a write resolves when its transaction completes) and `change(stores, work)`: reads and writes over several stores in one transaction, all saved or none (`work` may await only that transaction's requests, or IndexedDB commits it early). It also holds what both repositories share: `readOrSamples(read, fallback)` (the samples in memory when storage is refused) and `askToKeepData()` (persistent storage, after a save). On `versionchange` (a newer app version in another tab) it closes the database and calls the `onOutdated` callbacks; an open that fails with `VersionError` (the data already belong to a newer app version) does the same, once per app run. `main.js` wires `onOutdated` to `ui/update-notice.js`, the notice bar with Reload above every screen. Expected failures reach callers by `error.name`, listed in `STORAGE_FAILURES`: `StorageUnavailableError` (made here when the database cannot be opened), `SecurityError`, `QuotaExceededError`, `InvalidStateError` (closed after `versionchange`, or data of a newer version).
   - `song-repository.js` — songs: `listSongs()` → `{ songs, skipped }`, `getSong(id)`, `addSong(fields)` (id `crypto.randomUUID()`, which needs a secure context: on a phone, adding a song works on the deployed site, not through the dev server's LAN address), `updateSong(id, fields)` (a `put`, so a song deleted in another tab is saved again; keeps `createdAt` and `importedAt`), `deleteSong(id)`. Every record read goes through `validateSong` (`domain/song-fields.js`), so views trust the `Song` type; a damaged record is left out and stays stored. The data layer has no log, so `listSongs` returns how many it `skipped` and the Songs screen logs that number (no content). Every write is checked with `songFieldErrors` and `validateSong` first. When storage is refused (`StorageUnavailableError`, `SecurityError`), reads fall back to the sample songs in memory and writes reject with the failure's name; a database closed after `versionchange` or of a newer version makes reads reject too (not the sample songs in place of the user's). An update never overwrites a damaged stored record. After a save it asks for persistent storage (`navigator.storage.persist()`, not awaited). `deleteSong` also takes the song out of every setlist in the same transaction (not a change of those setlists: their changed time stays).
   - `setlist-repository.js` — setlists, built the same way: `listSetlists()` → `{ setlists, skipped }`, `getSetlist(id)`, `addSetlist(name)`, `renameSetlist(id, name)`, `setSetlistSongs(id, songIds)`, `deleteSetlist(id)`, `setSongSetlists(songId, setlistIds)`. Every record read and written goes through `validateSetlist` (`domain/setlists.js`). A change reads and writes the setlist in one transaction: a setlist deleted meanwhile resolves with `null` and is not saved again, a change that changes nothing is not written, and ids of songs that no longer exist are left out. A setlist stores only song ids; the views look the songs up (`setlistSongs`), so a missing song is simply left out; counts, positions and the picker's checked songs come from the songs shown, never from the stored `songIds`. Without storage, reads show the sample setlist (`sample-setlists.js`).
   - `library-repository.js` — the songbook as a whole, for import and export: `readLibrary()` → `{ songs, setlists }`, every good record (validated as above, damaged ones left out); `previewImport(file)` → the `ImportPlan` against the stored data as they are, nothing saved (for the conflict question); `saveImport(file, choice)` → the saved `ImportPlan`: in one `change` over both stores it reads the stored records and keys, plans the import (`domain/import-plan.js`) and writes the plan's records, each checked by `validateSong` / `validateSetlist` and never over a damaged stored record (either is a bug: it throws and the whole import is aborted). It never falls back to the sample songs: refused, full or closed storage rejects with the failure's name, so a backup never holds the samples in place of the user's songs and an import is never matched against them.
@@ -59,7 +59,7 @@ main.js  →  ui  →  data  →  domain
 
 ## Screens and routing
 
-Decision: [ADR 0006](docs/product/decisions/0006-screens-views-and-components.md).
+Decision: [ADR P-0006](docs/product/decisions/P-0006-screens-views-and-components.md).
 
 ```
 app/src/ui/
@@ -114,7 +114,7 @@ app/src/ui/
 
 ## Import and export
 
-Spec: [import-export.md](docs/product/specs/import-export.md); file format: [ADR 0010](docs/product/decisions/0010-setlist-file.md).
+Spec: [import-export.md](docs/product/specs/import-export.md); file format: [ADR P-0010](docs/product/decisions/P-0010-setlist-file.md).
 
 Import and export are long flows (read, check, match, ask, save), so each step lives in its own layer and module, and only the outer ones touch the browser:
 
@@ -127,7 +127,7 @@ ui/import-flow.js          the import flow, step by step; its dialogs through ui
   ├─ ui/components/import-message.js   pure: the words of the file errors, the conflict question and the result
   ├─ data/library-repository.js   storage only: read all songs and setlists, plan an import (preview), save it in one transaction
   └─ domain/               pure, unit-tested, no browser APIs:
-       library-file.js           the file contract (ADR 0010): write; read and check the envelope
+       library-file.js           the file contract (ADR P-0010): write; read and check the envelope
        library-file-records.js   the check of each song and setlist inside a file
        export-file-names.js      the names of exported files
        import-plan.js            matching a checked file with the device's data, the records to write
@@ -142,7 +142,7 @@ ui/import-flow.js          the import flow, step by step; its dialogs through ui
 
 ## Errors and logging
 
-Decision: [ADR 0007](docs/product/decisions/0007-error-handling-and-logging.md). Rules: golden principle 20, *Errors are handled or seen, never swallowed*.
+Decision: [ADR P-0007](docs/product/decisions/P-0007-error-handling-and-logging.md). Rules: golden principle 20, *Errors are handled or seen, never swallowed*.
 
 - **Catch only the expected case**, named by `error.name`, type or code: the browser refused the screen lock (`NotAllowedError`), the share menu refused or closed (`NotAllowedError`, `AbortError`), a chosen file that cannot be read (`NotReadableError`, `NotFoundError`, `SecurityError`), storage is not allowed or full (`SecurityError`, `QuotaExceededError`), a broken escape in an address (`URIError`). Anything else is rethrown or logged.
 - **`ui/log.js`** is the only code in `app/` that writes to the console: `log.error`, `log.warn`, `log.info`, each prefixed with `[setlist]`. *error* — a bug or a failure that breaks the app; *warn* — a feature does not work, the app does; *info* — one line at start-up with the version. No song texts or other user data in the log.
@@ -183,7 +183,7 @@ Spec: [songs.md — Manage songs (M5), Security](docs/product/specs/songs.md#man
 
 **Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages. The dev server serves the same paths.
 
-Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR 0005](docs/product/decisions/0005-dev-tooling-tests-and-deployment.md) for what that means.
+Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) for what that means.
 
 ## Parts and tests
 

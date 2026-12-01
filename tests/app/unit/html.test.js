@@ -1,4 +1,4 @@
-// Safe rendering (ADR 0004, task T-016): the html tagged template escapes every value,
+// Safe rendering (ADR P-0004, task T-016): the html tagged template escapes every value,
 // keeps nested templates and lists, blocks javascript: URLs and refuses places where
 // a value could become markup or script.
 

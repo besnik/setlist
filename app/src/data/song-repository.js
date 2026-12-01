@@ -1,5 +1,5 @@
 // Song repository: the only way the app reads and writes songs (ARCHITECTURE.md, data
-// layer; ADR 0009). Songs live in the database on the device (data/database.js), one
+// layer; ADR P-0009). Songs live in the database on the device (data/database.js), one
 // record per song in the shape of the `Song` type. Every record read is checked once
 // (validateSong), so the views can trust the type; a damaged record is left out and
 // stays in storage untouched — the callers learn how many were skipped and log it

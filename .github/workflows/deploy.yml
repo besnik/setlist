@@ -1,4 +1,4 @@
-# Publishes main to GitHub Pages (ADR 0005): runs the check and all tests again,
+# Publishes main to GitHub Pages (ADR P-0005): runs the check and all tests again,
 # assembles the site (site/ → /setlist/, app/ → /setlist/app/) and deploys it.
 name: Deploy
 

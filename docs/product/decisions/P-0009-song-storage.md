@@ -1,4 +1,4 @@
-# 0009. Song storage on the device
+# P-0009. Song storage on the device
 
 - **Status:** accepted
 - **Date:** 2026-11-28
@@ -7,7 +7,7 @@
 
 ## Context
 
-From M5 on, the musician's own songs are saved on the device: add, edit, delete, and everything is still there after closing the app ([M5 scope](../../plan/milestones/M5-manage-songs.md), spec [songs.md — Manage songs](../specs/songs.md#manage-songs-m5)). There is no backend ([ADR 0004](0004-tech-stack-and-architecture.md)) and no runtime dependency.
+From M5 on, the musician's own songs are saved on the device: add, edit, delete, and everything is still there after closing the app ([M5 scope](../../plan/milestones/M5-manage-songs.md), spec [songs.md — Manage songs](../specs/songs.md#manage-songs-m5)). There is no backend ([ADR P-0004](P-0004-tech-stack-and-architecture.md)) and no runtime dependency.
 
 Forces:
 

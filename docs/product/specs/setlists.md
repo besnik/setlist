@@ -296,7 +296,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 
 ## Notes for Design / Engineering
 
-The modules, data version 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the storage follows [ADR 0009](../decisions/0009-song-storage.md).
+The modules, data version 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the storage follows [ADR P-0009](../decisions/P-0009-song-storage.md).
 
 ## Out of scope
 

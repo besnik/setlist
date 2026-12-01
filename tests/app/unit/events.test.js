@@ -1,4 +1,4 @@
-// Delegated events (ADR 0004, task T-016): one listener per event type on a root
+// Delegated events (ADR P-0004, task T-016): one listener per event type on a root
 // element calls the action named by the nearest data-action element. A tiny stand-in
 // for the DOM keeps this a fast unit test.
 

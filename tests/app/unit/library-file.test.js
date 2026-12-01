@@ -1,5 +1,5 @@
 // The Setlist file (product spec import-export.md, "The Setlist file" and "Checking
-// the file"; ADR 0010): writing the file, reading and checking it, the records inside
+// the file"; ADR P-0010): writing the file, reading and checking it, the records inside
 // (domain/library-file.js, domain/library-file-records.js).
 
 import { test } from 'node:test';
@@ -29,7 +29,7 @@ const errorOf = (text) => {
   return result.ok ? null : result.error;
 };
 
-// ADR 0010: every later version of the app reads version 1 files. This file is fixed;
+// ADR P-0010: every later version of the app reads version 1 files. This file is fixed;
 // never change it — add a new file for a new version.
 test('a fixed version 1 file is read with all its fields', () => {
   const text = readFileSync(new URL('./fixtures/setlist-file-v1.json', import.meta.url), 'utf8');
@@ -52,7 +52,7 @@ test('a fixed version 1 file is read with all its fields', () => {
   }]);
 });
 
-// ADR 0010: the shape of the file — marker, version, time of the export, the lists;
+// ADR P-0010: the shape of the file — marker, version, time of the export, the lists;
 // source and importedAt only when the song has them; only the known fields.
 test('writeLibraryFile writes the marker, the version and the records with their fields', () => {
   const withSource = song({ id: 's2', source: 'akordy.sk', importedAt: '2026-11-01' });

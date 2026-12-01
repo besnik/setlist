@@ -1,5 +1,5 @@
 // Songs in the domain (product spec songs.md): the song type and its header fields
-// ("Song format (M4)", ADR 0008), the order of the song list and the count label.
+// ("Song format (M4)", ADR P-0008), the order of the song list and the count label.
 // The search is in song-search.js. Pure logic, no browser APIs.
 
 /**
@@ -27,7 +27,7 @@
 
 /**
  * `international`: B is B, Bb is B flat. `german` (Central European): H is B, B is B flat.
- * `unknown`: nobody knows; chords are shown as written (ADR 0008, amended in M5).
+ * `unknown`: nobody knows; chords are shown as written (ADR P-0008, amended in M5).
  * @typedef {'international' | 'german' | 'unknown'} Notation
  */
 

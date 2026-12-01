@@ -1,4 +1,4 @@
-# 0005. Development tooling, tests, CI and deployment
+# P-0005. Development tooling, tests, CI and deployment
 
 - **Status:** accepted
 - **Date:** 2026-11-24
@@ -7,7 +7,7 @@
 
 ## Context
 
-The app itself needs no build ([ADR 0004](0004-tech-stack-and-architecture.md)), but agents and the CEO need repeatable commands to run the app, test it and check the rules (golden principles *A lean test base in the repository* and *Machines check, humans steer*). The CEO works on Windows and tests on an Android phone and an iPhone; a PWA needs HTTPS, so testing on a phone needs a public deployment.
+The app itself needs no build ([ADR P-0004](P-0004-tech-stack-and-architecture.md)), but agents and the CEO need repeatable commands to run the app, test it and check the rules (golden principles *A lean test base in the repository* and *Machines check, humans steer*). The CEO works on Windows and tests on an Android phone and an iPhone; a PWA needs HTTPS, so testing on a phone needs a public deployment.
 
 ## Options considered
 

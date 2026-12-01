@@ -24,7 +24,7 @@ const JSON_TYPE = 'application/json';
 // download only after the click has returned.
 const REVOKE_AFTER_MS = 60_000;
 
-// The failures of reading a chosen file that the user can meet (ADR 0007): the file
+// The failures of reading a chosen file that the user can meet (ADR P-0007): the file
 // was changed, moved or deleted after it was chosen, or the device refused to read it.
 const READ_FAILURES = new Set(['NotReadableError', 'NotFoundError', 'SecurityError']);
 

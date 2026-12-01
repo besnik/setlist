@@ -1,4 +1,4 @@
-// The app's log (ARCHITECTURE.md, "Errors and logging"; ADR 0007): the only place
+// The app's log (ARCHITECTURE.md, "Errors and logging"; ADR P-0007): the only place
 // that writes to the browser console, so every message has the same prefix and
 // can be found among the browser's own. There is no server: the log stays on the
 // device (developer tools), nothing is sent anywhere.

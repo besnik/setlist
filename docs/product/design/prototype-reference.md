@@ -1,6 +1,6 @@
 # Prototype reference
 
-The MVP is based on a throwaway prototype the CEO built outside the harness (one HTML file, Slovak UI). The prototype file is not kept in the repository, so this page records what we take from it. It is a **reference for behavior and look only** — the app is written from scratch ([ADR 0003](../../harness/decisions/0003-throwaway-prototypes.md)).
+The MVP is based on a throwaway prototype the CEO built outside the harness (one HTML file, Slovak UI). The prototype file is not kept in the repository, so this page records what we take from it. It is a **reference for behavior and look only** — the app is written from scratch ([ADR H-0003](../../harness/decisions/H-0003-throwaway-prototypes.md)).
 
 The CEO likes the layout and the design: minimal, clean, very readable on stage. Treat them as the starting point, not as something to redo. Colors are **provisional** until the CEO decides the brand.
 

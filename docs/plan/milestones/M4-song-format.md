@@ -1,6 +1,6 @@
 # M4 — Song format
 
-- **Status:** done — spec, ADR 0008 and tasks approved ([#47](https://github.com/besnik/setlist/pull/47), CEO 2026-11-27); T-033–T-037 done
+- **Status:** done — spec, ADR P-0008 and tasks approved ([#47](https://github.com/besnik/setlist/pull/47), CEO 2026-11-27); T-033–T-037 done
 
 ## Goal
 
@@ -12,11 +12,11 @@ A song displays well on a narrow phone too (chords stay above the right syllable
 
 ## Scope
 
-Two stored formats (`plain`, `chordpro`) with `format`, `notation` and an optional `source` in the song header; a ChordPro reader and sheet; a quiet source line in the Song view; Slovak sample songs. Spec: [songs.md — Song format](../../product/specs/songs.md#song-format-m4). Decisions: [ADR 0007](../../product/decisions/0007-error-handling-and-logging.md) (error handling), [ADR 0008](../../product/decisions/0008-song-format.md) (song format).
+Two stored formats (`plain`, `chordpro`) with `format`, `notation` and an optional `source` in the song header; a ChordPro reader and sheet; a quiet source line in the Song view; Slovak sample songs. Spec: [songs.md — Song format](../../product/specs/songs.md#song-format-m4). Decisions: [ADR P-0007](../../product/decisions/P-0007-error-handling-and-logging.md) (error handling), [ADR P-0008](../../product/decisions/P-0008-song-format.md) (song format).
 
 ## Key decisions
 
-Not recorded in ADR 0008 or the spec:
+Not recorded in ADR P-0008 or the spec:
 
 - No prototype: the ChordPro layout (chord above its syllable) is a well-known pattern (CEO, 2026-11-27).
 - Section marks in a small grey left margin — variant A of a visual preview (CEO, 2026-11-27).
@@ -28,7 +28,7 @@ Approved by the CEO in chat (2026-11-26), done before the M4 work starts.
 
 | ID | Task | Spec | Status | PR |
 |---|---|---|---|---|
-| T-031 | Error handling and logging: golden principle, ADR 0007 and the app's log `ui/log.js`; uncaught errors logged once, every `catch` narrowed to its expected case, and check rules against swallowed errors and console use outside the log. Unit and e2e tests | [ADR 0007](../../product/decisions/0007-error-handling-and-logging.md) | done | [#44](https://github.com/besnik/setlist/pull/44) |
+| T-031 | Error handling and logging: golden principle, ADR P-0007 and the app's log `ui/log.js`; uncaught errors logged once, every `catch` narrowed to its expected case, and check rules against swallowed errors and console use outside the log. Unit and e2e tests | [ADR P-0007](../../product/decisions/P-0007-error-handling-and-logging.md) | done | [#44](https://github.com/besnik/setlist/pull/44) |
 
 ## Tasks
 

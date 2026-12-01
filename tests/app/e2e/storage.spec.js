@@ -1,5 +1,5 @@
 // Songs saved on the device (product spec songs.md, "Manage songs (M5)", Saved on the
-// device; ADR 0009): the sample songs are written only on the very first start, a
+// device; ADR P-0009): the sample songs are written only on the very first start, a
 // write through the song repository survives a reload, a damaged record is left out
 // and logged without its content, and without storage the sample songs show and a
 // write fails with its name. The screens to add, edit and delete come with later

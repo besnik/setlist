@@ -1,10 +1,10 @@
-# 0002. Repository knowledge base and lightweight planning
+# H-0002. Repository knowledge base and lightweight planning
 
 - **Status:** accepted
 - **Date:** 2026-11-22
 - **Decided by:** CEO
 - **Area:** harness
-- **Supersedes:** the planning part of [0001](0001-agentic-operating-model.md) (stories)
+- **Supersedes:** the planning part of [H-0001](H-0001-agentic-operating-model.md) (stories)
 
 ## Context
 

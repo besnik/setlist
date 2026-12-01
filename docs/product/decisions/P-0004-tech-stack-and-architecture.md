@@ -1,4 +1,4 @@
-# 0004. Tech stack and architecture of the app
+# P-0004. Tech stack and architecture of the app
 
 - **Status:** accepted
 - **Date:** 2026-11-24
@@ -49,5 +49,5 @@ The MVP (milestones M1–M8, see the [roadmap](../../plan/roadmap.md)) starts fr
 
 - The app runs by opening its folder through any static server; what is in `app/` is exactly what users get.
 - No framework means we write a few helpers ourselves (`html`, router, store). They must stay small and tested.
-- The layer rule and the isolation of parts are checked mechanically by the project's check command (see [ADR 0005](0005-dev-tooling-tests-and-deployment.md)).
+- The layer rule and the isolation of parts are checked mechanically by the project's check command (see [ADR P-0005](P-0005-dev-tooling-tests-and-deployment.md)).
 - The song format (M4) and the storage (M5) get their own ADRs; this ADR only keeps them possible.

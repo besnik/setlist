@@ -1,6 +1,6 @@
 # M5 — Manage songs
 
-- **Status:** done — spec, ADR 0009 and tasks approved ([#57](https://github.com/besnik/setlist/pull/57), CEO 2026-11-28); T-039–T-049 and T-030 done
+- **Status:** done — spec, ADR P-0009 and tasks approved ([#57](https://github.com/besnik/setlist/pull/57), CEO 2026-11-28); T-039–T-049 and T-030 done
 
 ## Goal
 
@@ -12,11 +12,11 @@ Paste a song from the web into a new song, close the app, open it again: the son
 
 ## Scope
 
-Songs saved on the device (IndexedDB, sample songs only on the first start); one song form for add and edit with help next to Format and Notation; delete with a question; a question before leaving unsaved changes; a notice when a newer app version takes over the storage in another tab; every field treated as possible attack input (escaping on output, field checks on save and read, a Content Security Policy). Spec: [songs.md — Manage songs](../../product/specs/songs.md#manage-songs-m5), UX: [Manage songs (M5)](../../product/specs/songs.md#manage-songs-m5-1), components: [design guidelines — Components (M5)](../../product/design/guidelines.md#components-m5). Decisions: [ADR 0009](../../product/decisions/0009-song-storage.md) (storage), [ADR 0008](../../product/decisions/0008-song-format.md) amendment (notation `unknown`).
+Songs saved on the device (IndexedDB, sample songs only on the first start); one song form for add and edit with help next to Format and Notation; delete with a question; a question before leaving unsaved changes; a notice when a newer app version takes over the storage in another tab; every field treated as possible attack input (escaping on output, field checks on save and read, a Content Security Policy). Spec: [songs.md — Manage songs](../../product/specs/songs.md#manage-songs-m5), UX: [Manage songs (M5)](../../product/specs/songs.md#manage-songs-m5-1), components: [design guidelines — Components (M5)](../../product/design/guidelines.md#components-m5). Decisions: [ADR P-0009](../../product/decisions/P-0009-song-storage.md) (storage), [ADR P-0008](../../product/decisions/P-0008-song-format.md) amendment (notation `unknown`).
 
 ## Key decisions
 
-Not recorded in ADR 0009 or the spec:
+Not recorded in ADR P-0009 or the spec:
 
 - The "?" help is one small component that takes its content from outside, so other screens can reuse it; no options "for the future" (CEO, 2026-11-28).
 - The iPhone note (Safari and the home-screen app keep separate data) lives in the README, later in the user guide (M9); sync between devices would remove the problem (CEO, 2026-11-28).
@@ -30,7 +30,7 @@ Approved by the CEO with the spec PR [#57](https://github.com/besnik/setlist/pul
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-039 | Songs saved on the device: `data/database.js` (IndexedDB, seed on the first start, `onOutdated`), `data/song-repository.js` and the field rules in `domain/song-fields.js`; `createdAt` / `updatedAt` and the notation `unknown`; damaged records skipped and logged without content. Unit tests of the field rules; e2e for the seed, a write that survives a reload, a damaged record and refused storage. No visible change | hard — new module and storage contract (stored data, ADR 0009) | [Saved on the device](../../product/specs/songs.md#manage-songs-m5) | done | [#64](https://github.com/besnik/setlist/pull/64) |
+| T-039 | Songs saved on the device: `data/database.js` (IndexedDB, seed on the first start, `onOutdated`), `data/song-repository.js` and the field rules in `domain/song-fields.js`; `createdAt` / `updatedAt` and the notation `unknown`; damaged records skipped and logged without content. Unit tests of the field rules; e2e for the seed, a write that survives a reload, a damaged record and refused storage. No visible change | hard — new module and storage contract (stored data, ADR P-0009) | [Saved on the device](../../product/specs/songs.md#manage-songs-m5) | done | [#64](https://github.com/besnik/setlist/pull/64) |
 | T-040 | Content Security Policy in `index.html`. E2e: no violation on any screen, the service worker, manifest and fonts still load, an injected inline script does not run | hard — security-sensitive | [Security](../../product/specs/songs.md#manage-songs-m5) | done | [#65](https://github.com/besnik/setlist/pull/65) |
 | T-041 | Dialog and help components (`ui/components/dialog.js`, `help-button.js`, `ui/dialogs.js`) and the M5 components and tokens in the styles. Unit tests of the markup (content escaped) | hard — new shared components and a side-effect module | [Components (M5)](../../product/design/guidelines.md#components-m5) | done | [#66](https://github.com/besnik/setlist/pull/66) |
 | T-042 | Add a song: route `#/new`, the Add button, the song form screen and view, history state `{ index, from }` and `navigation.replace()` in the router. Unit tests of the view and routes; e2e for add → reload, the field errors, a quota error that keeps the text, the help, 320 px and attack strings | hard — new screen; router change; renders user input | [Add](../../product/specs/songs.md#manage-songs-m5), [Song form](../../product/specs/songs.md#manage-songs-m5) | done | [#67](https://github.com/besnik/setlist/pull/67) |

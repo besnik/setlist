@@ -1,5 +1,5 @@
 // Tests of the dev server (tools/serve.js): it serves app/ at the production path
-// /setlist/app/ and site/ at /setlist/ with correct content types (ADR 0005),
+// /setlist/app/ and site/ at /setlist/ with correct content types (ADR P-0005),
 // never serves files outside them, and survives malformed requests.
 
 import { test, before, after } from 'node:test';

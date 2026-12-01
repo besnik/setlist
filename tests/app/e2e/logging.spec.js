@@ -1,4 +1,4 @@
-// Errors and logging (ARCHITECTURE.md, "Errors and logging"; ADR 0007): the app
+// Errors and logging (ARCHITECTURE.md, "Errors and logging"; ADR P-0007): the app
 // writes to the console with the [setlist] prefix — one info line at start-up,
 // errors nothing else caught, and a warning when a feature fails unexpectedly.
 

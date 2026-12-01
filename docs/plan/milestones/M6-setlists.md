@@ -12,7 +12,7 @@ Create the setlist "Friday gig", add three songs, change their order, remove one
 
 ## Scope
 
-Bottom navigation (Songs / Setlists); the Setlists screen with create; the Setlist screen (songs in order, opened one by one); the Edit setlist screen (move up / down, remove, rename, delete — saved at once); the song picker with search; Add to setlist from the Song view; deleting a song removes it from all setlists; one sample setlist on a new install; setlists saved on the device (database version 2). Spec: [setlists.md](../../product/specs/setlists.md), components: [design guidelines — Components (M6)](../../product/design/guidelines.md#components-m6). Storage follows [ADR 0009](../../product/decisions/0009-song-storage.md) (no new ADR).
+Bottom navigation (Songs / Setlists); the Setlists screen with create; the Setlist screen (songs in order, opened one by one); the Edit setlist screen (move up / down, remove, rename, delete — saved at once); the song picker with search; Add to setlist from the Song view; deleting a song removes it from all setlists; one sample setlist on a new install; setlists saved on the device (database version 2). Spec: [setlists.md](../../product/specs/setlists.md), components: [design guidelines — Components (M6)](../../product/design/guidelines.md#components-m6). Storage follows [ADR P-0009](../../product/decisions/P-0009-song-storage.md) (no new ADR).
 
 ## Key decisions
 

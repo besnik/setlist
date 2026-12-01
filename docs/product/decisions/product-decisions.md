@@ -11,7 +11,7 @@ Ask: **does it change how we work, or how the app is built and what it does?**
 - A decision that touches both areas → **two ADRs**, one in each folder, linking each other.
 - Unclear → ask the CEO.
 
-ADR numbers are shared across both folders (one sequence); the `Area` field in the ADR must match its folder.
+Each folder has its own numbering and prefix: `P-NNNN` here (product ADRs). Numbers are never reused. The prefix of the file name and the `Area` field must match the folder.
 
 ## When to write one
 
@@ -20,10 +20,10 @@ ADR numbers are shared across both folders (one sequence); the `Area` field in t
 
 ## How
 
-1. Copy [adr-template.md](../../adr-template.md) to `NNNN-short-title.md` in this folder (next free number across **both** decision folders) and set `Area: product`.
+1. Copy [adr-template.md](../../adr-template.md) to `P-NNNN-short-title.md` in this folder (next free number: the highest `P-` number in this folder + 1) and set `Area: product`.
 2. Fill it in with status `proposed` and open it in a pull request.
 3. When the CEO decides, set the status to `accepted` or `rejected`.
-4. ADRs are never deleted. If a decision changes, write a new ADR and mark the old one `superseded by NNNN`.
+4. ADRs are never deleted. If a decision changes, write a new ADR and mark the old one `superseded by P-NNNN`.
 5. Add a row to the index below.
 
 Decisions of the other area: [harness-decisions.md](../../harness/decisions/harness-decisions.md).
@@ -32,10 +32,10 @@ Decisions of the other area: [harness-decisions.md](../../harness/decisions/harn
 
 | # | Title | Status |
 |---|---|---|
-| [0004](../../product/decisions/0004-tech-stack-and-architecture.md) | Tech stack and architecture of the app | accepted |
-| [0005](../../product/decisions/0005-dev-tooling-tests-and-deployment.md) | Development tooling, tests, CI and deployment | accepted |
-| [0006](../../product/decisions/0006-screens-views-and-components.md) | Screens, views and components in the UI layer | accepted |
-| [0007](../../product/decisions/0007-error-handling-and-logging.md) | Error handling and logging | accepted |
-| [0008](../../product/decisions/0008-song-format.md) | Song format | accepted |
-| [0009](../../product/decisions/0009-song-storage.md) | Song storage on the device (IndexedDB) | accepted |
-| [0010](../../product/decisions/0010-setlist-file.md) | The Setlist file (import and export format) | accepted |
+| [P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) | Tech stack and architecture of the app | accepted |
+| [P-0005](../../product/decisions/P-0005-dev-tooling-tests-and-deployment.md) | Development tooling, tests, CI and deployment | accepted |
+| [P-0006](../../product/decisions/P-0006-screens-views-and-components.md) | Screens, views and components in the UI layer | accepted |
+| [P-0007](../../product/decisions/P-0007-error-handling-and-logging.md) | Error handling and logging | accepted |
+| [P-0008](../../product/decisions/P-0008-song-format.md) | Song format | accepted |
+| [P-0009](../../product/decisions/P-0009-song-storage.md) | Song storage on the device (IndexedDB) | accepted |
+| [P-0010](../../product/decisions/P-0010-setlist-file.md) | The Setlist file (import and export format) | accepted |
