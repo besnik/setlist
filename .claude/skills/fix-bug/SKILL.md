@@ -42,7 +42,7 @@ A bug an agent found on its own (not reported by the CEO) goes to the CEO as a p
 ## 4. Branch and row
 
 - Branch `fix/<short-description>` from `origin/main` ([git workflow](../../../docs/company/git-workflow.md)).
-- Add the row to `improvements.md`: next free `T-NNN`, *Kind* `fix`, *Difficulty* with a reason, *Spec* = the section the app breaks, *After* = the last `done` milestone, status `in-progress`.
+- Add the row to the *Open* table of `improvements.md`: next free `T-NNN`, *Kind* `fix`, *Difficulty* with a reason, *Spec* = the section the app breaks, *After* = the last `done` milestone, status `in-progress`.
 
 ## 5. Reproduce with a failing test
 
