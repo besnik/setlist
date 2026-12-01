@@ -9,6 +9,7 @@ import { appVersion, registerServiceWorker } from './data/app-version.js';
 import { onOutdated } from './data/database.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
+import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
 import { createExportSongsScreen } from './ui/screens/export-songs-screen.js';
 import { createPlayScreen } from './ui/screens/play-screen.js';
 import { createSetlistEditScreen } from './ui/screens/setlist-edit-screen.js';
@@ -37,6 +38,7 @@ await startRouter(document.getElementById('app'), {
   'choose-songs': createSongPickerScreen(),
   'play-setlist': createPlayScreen(),
   'export-songs': createExportSongsScreen(),
+  'export-setlists': createExportSetlistsScreen(),
 });
 
 // After the first screen, so neither delays it. A failure here never breaks the app:

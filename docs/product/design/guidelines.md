@@ -286,7 +286,7 @@ Used by the Songs and Setlists screens, the Setlist screen and the Song view ([i
 
 ### More button
 
-- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*; an item ends with "…" only when it asks for something first.
+- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); an item ends with "…" only when it asks for something first.
 - Round, 44 × 44 px, `--color-surface`, three dots drawn as an inline SVG (20 px, `--color-ink`); name "More" as a tooltip. On the list screens right-most in the page header, the Add button `--space-2` to its left; elsewhere `--space-3` from the heading, which wraps beside it. States as the plain pill.
 
 ### Menu

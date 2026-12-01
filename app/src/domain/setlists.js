@@ -139,6 +139,20 @@ export function setlistExport(setlist, songs) {
 }
 
 /**
+ * What Export setlists… writes into the file: the chosen setlists, each with only the
+ * ids of its songs that exist (as setlistExport), and their songs, each song once, in
+ * the order of `songs`. The setlists keep their order and their times.
+ * @param {Setlist[]} setlists the chosen setlists, in the order of the file
+ * @param {import('./songs.js').Song[]} songs the known songs, in the order of the file
+ * @returns {{ songs: import('./songs.js').Song[], setlists: Setlist[] }}
+ */
+export function setlistsExport(setlists, songs) {
+  const exported = setlists.map((setlist) => setlistExport(setlist, songs).setlists[0]);
+  const used = new Set(exported.flatMap((setlist) => setlist.songIds));
+  return { songs: songs.filter((song) => used.has(song.id)), setlists: exported };
+}
+
+/**
  * Moves the song at `index` one place up (-1) or down (+1). A move past either end
  * changes nothing. Returns a new list.
  * @param {string[]} songIds

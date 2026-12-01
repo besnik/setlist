@@ -7,7 +7,7 @@
 
 import { html } from '../html.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
-import { LIBRARY_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
+import { SETLISTS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { tabBar } from '../components/tab-bar.js';
 import { setlistHash } from '../routes.js';
@@ -39,7 +39,7 @@ export function setlistsView({ rows }) {
         ${moreButton()}
       </div>
     </header>
-    ${moreMenu(LIBRARY_MENU_ITEMS)}
+    ${moreMenu(SETLISTS_MENU_ITEMS)}
     <div id="setlist-list">${setlistList(rows)}</div>
     ${nameDialog({ id: NEW_SETLIST_DIALOG_ID, title: 'New setlist', confirm: { label: 'Create', value: 'create' } })}
     ${tabBar('setlists')}

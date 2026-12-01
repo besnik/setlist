@@ -27,10 +27,10 @@ const today = (page) => page.evaluate(() => {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 });
 
-// Opens Export songs from the More menu of the list screen at `address`.
-async function openExport(page, address = './') {
-  await page.goto(address);
-  await expect(page.locator(address === './' ? '.song-row' : '.setlist-row').first()).toBeVisible();
+// Opens Export songs from the More menu of the Songs screen.
+async function openExport(page) {
+  await page.goto('./');
+  await expect(page.locator('.song-row').first()).toBeVisible();
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Export songs…' }).click();
   await expect(heading(page)).toBeVisible();
@@ -87,9 +87,9 @@ test('Export songs… opens the screen with all songs unchecked', async ({ page 
 // Rules (Export songs; File names): the search filters the rows and a checked song
 // filtered out stays checked; Export downloads setlist-songs-<date>.json with the
 // checked songs in the order of the Songs screen (not the order they were checked)
-// and no setlists, then the screen it was opened from shows again; nothing changes.
+// and no setlists, then the Songs screen shows again; nothing changes.
 test('Export downloads the checked songs and closes the screen', async ({ page }) => {
-  await openExport(page, './#/setlists');
+  await openExport(page);
   const storedBefore = await inStore(page, 'songs', 'getAll');
   const index = await entryIndex(page);
   await rowOf(page, 'Tichá noc').click();
@@ -108,7 +108,7 @@ test('Export downloads the checked songs and closes the screen', async ({ page }
   expect(file.songs.map((song) => song.title)).toEqual(['Amazing Grace', 'Tichá noc']);
   expect(file.songs[0]).toEqual(storedBefore.find((song) => song.id === 'sample-amazing-grace'));
 
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
   expect(await entryIndex(page)).toBe(index - 1);
   expect(await inStore(page, 'songs', 'getAll')).toEqual(storedBefore);
 });
@@ -132,14 +132,14 @@ test('a song deleted meanwhile is left out', async ({ page }) => {
 });
 
 // Rules (Export songs): Cancel, Escape and Back close the screen without a question and
-// show the screen it was opened from; it does not stay in the history. Opened by its
-// address, Cancel shows the Songs screen.
+// show the Songs screen; it does not stay in the history. Opened by its address,
+// Cancel shows the Songs screen too.
 test('Cancel, Escape and Back close the screen', async ({ page }) => {
-  await openExport(page, './#/setlists');
+  await openExport(page);
   const index = await entryIndex(page);
   await rowOf(page, 'Tichá noc').click();
   await cancel(page).click();
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
   expect(await entryIndex(page)).toBe(index - 1);
 
   await openExport(page);

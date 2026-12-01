@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs, setlistCountLabel,
-  setlistExport, setlistIsFull, setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
+  setlistExport, setlistIsFull, setlistsExport, setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
 } from '../../../app/src/domain/setlists.js';
 import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
@@ -157,4 +157,20 @@ test('setlistExport holds the setlist and its songs that exist, in its order', (
   assert.deepEqual(content.setlists, [{ ...setlist, songIds: ['c', 'a'] }]);
   assert.deepEqual(setlist.songIds, ['c', 'gone', 'a']);
   assert.deepEqual(setlistExport(record({ songIds: [] }), [song('a')]), { songs: [], setlists: [record({ songIds: [] })] });
+});
+
+// Rules (import-export.md, Export setlists): the chosen setlists in their order, each
+// without the ids of songs that no longer exist; their songs once each, in the order
+// of the given songs; an empty setlist is in the file; no setlists, no songs.
+test('setlistsExport holds the setlists and their songs once, in the order of the songs', () => {
+  const song = (id) => ({ id, title: id });
+  const songs = [song('a'), song('b'), song('c'), song('d')];
+  const first = record({ id: 'one', songIds: ['c', 'gone', 'a'] });
+  const second = record({ id: 'two', songIds: ['a', 'b'] });
+  const empty = record({ id: 'three', songIds: [] });
+  const content = setlistsExport([second, first, empty], songs);
+  assert.deepEqual(content.songs.map(({ id }) => id), ['a', 'b', 'c']);
+  assert.deepEqual(content.setlists, [second, { ...first, songIds: ['c', 'a'] }, empty]);
+  assert.deepEqual(first.songIds, ['c', 'gone', 'a']);
+  assert.deepEqual(setlistsExport([], songs), { songs: [], setlists: [] });
 });
