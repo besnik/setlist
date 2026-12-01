@@ -1,12 +1,13 @@
-# 0009. Song storage on the device
+# P-0009. Song storage on the device
 
 - **Status:** accepted
 - **Date:** 2026-11-28
 - **Decided by:** CEO
+- **Area:** product
 
 ## Context
 
-From M5 on, the musician's own songs are saved on the device: add, edit, delete, and everything is still there after closing the app ([M5 scope](../plan/milestones/M5-manage-songs.md), spec [songs.md — Manage songs](../product-specs/songs.md#manage-songs-m5)). There is no backend ([ADR 0004](0004-tech-stack-and-architecture.md)) and no runtime dependency.
+From M5 on, the musician's own songs are saved on the device: add, edit, delete, and everything is still there after closing the app ([M5 scope](../../plan/milestones/M5-manage-songs.md), spec [songs.md — Manage songs](../specs/songs.md#manage-songs-m5)). There is no backend ([ADR P-0004](P-0004-tech-stack-and-architecture.md)) and no runtime dependency.
 
 Forces:
 
@@ -15,13 +16,13 @@ Forces:
 - The data must be ready for import and later sync (M8 and after): random ids, `createdAt` / `updatedAt`, a version number so a later change of the song's shape can upgrade old records.
 - A new app version can change the shape of the data while an old tab is still open (e.g. after a reload that bypassed the service worker).
 - The browser may clear site data under storage pressure unless the site has persistent storage.
-- Supported browsers: current Chrome, Edge and Safari on iPhone ([ARCHITECTURE.md](../../ARCHITECTURE.md)).
+- Supported browsers: current Chrome, Edge and Safari on iPhone ([ARCHITECTURE.md](../../../ARCHITECTURE.md)).
 
 ## Options considered
 
 1. **`localStorage`** (already used for the font size) — simple, synchronous. But about 5 MB per origin, strings only, blocks the page on every write, and has no version or upgrade mechanism. Not enough for a songbook.
 2. **IndexedDB, used directly** — the browser's database: asynchronous, structured records, far more space (a share of the free disk), transactions (a write either succeeds or fails as a whole), a database version with an upgrade step (`onupgradeneeded`), and a `versionchange` event that tells an old tab to let go. Supported in every target browser, also in a home-screen app on iPhone. Its API is verbose (events, not promises) — one small module of our own wraps it.
-3. **IndexedDB through a library** (e.g. `idb`, Dexie) — nicer API, but a runtime dependency ([ARCHITECTURE.md](../../ARCHITECTURE.md): none) for what a small module does.
+3. **IndexedDB through a library** (e.g. `idb`, Dexie) — nicer API, but a runtime dependency ([ARCHITECTURE.md](../../../ARCHITECTURE.md): none) for what a small module does.
 4. **Origin Private File System (OPFS)** — files on the device; good for big binary data, but no transactions or versioning built in, and we would design a file format first. More work for no gain at this size.
 
 ## Decision
@@ -43,4 +44,4 @@ Forces:
 - A data upgrade has one place to live; the versioning needs no field on each record.
 - Our own wrapper (promises over IndexedDB requests) must be tested in real browsers: e2e in Chromium and WebKit; no fake IndexedDB in Node (no new dependency).
 - `localStorage` stays for small preferences only (font size).
-- Data stays per origin and per browser: on iPhone, Safari and the home-screen app keep separate data ([install-offline.md](../product-specs/install-offline.md#good-to-know-affects-m5-and-m8)); a backup comes with M8.
+- Data stays per origin and per browser: on iPhone, Safari and the home-screen app keep separate data ([install-offline.md](../specs/install-offline.md#good-to-know-affects-m5-and-m8)); a backup comes with M8.

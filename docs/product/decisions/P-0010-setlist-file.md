@@ -1,19 +1,20 @@
-# 0010. The Setlist file
+# P-0010. The Setlist file
 
 - **Status:** accepted
 - **Date:** 2026-11-30
 - **Decided by:** CEO (in chat, 2026-11-30)
+- **Area:** product
 
 ## Context
 
-M8 moves songs and setlists in and out of the app as files: a backup of everything, chosen songs, one song, a setlist ([import-export.md](../product-specs/import-export.md)). A file written today must still be readable by every later version of the app — a backup may sit untouched for years — so its shape is a lasting contract, like the stored data ([ADR 0009](0009-song-storage.md)).
+M8 moves songs and setlists in and out of the app as files: a backup of everything, chosen songs, one song, a setlist ([import-export.md](../specs/import-export.md)). A file written today must still be readable by every later version of the app — a backup may sit untouched for years — so its shape is a lasting contract, like the stored data ([ADR P-0009](P-0009-song-storage.md)).
 
 Forces:
 
 - One import for every kind of file: the user should not need to know what made the file.
 - A setlist shared with another device must bring its songs.
 - Other apps read ChordPro (`.cho`), but ChordPro has no setlists, no notation and no ids, so it cannot carry a backup.
-- No runtime dependency ([ARCHITECTURE.md](../../ARCHITECTURE.md)); the reader lives in the pure `domain` layer.
+- No runtime dependency ([ARCHITECTURE.md](../../../ARCHITECTURE.md)); the reader lives in the pure `domain` layer.
 
 ## Options considered
 

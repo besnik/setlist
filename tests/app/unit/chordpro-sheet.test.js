@@ -62,7 +62,7 @@ test('empty lines are kept, also with a mark', () => {
   assert.match(sheet('{sov}\n\nla'), /<div class="chordpro-empty"><span class="chordpro-mark"><span class="chordpro-mark__text">1\.<\/span><\/span><\/div>/);
 });
 
-// Safe rendering (ADR 0004): chords, lyrics, comments and marks are escaped.
+// Safe rendering (ADR P-0004): chords, lyrics, comments and marks are escaped.
 test('song text is escaped', () => {
   const markup = sheet('{sov: <b>}\n[<i>]<img src=x onerror=alert(1)>\n{c: <script>}');
   assert.doesNotMatch(markup, /<(b|i|img|script)[ >]/);

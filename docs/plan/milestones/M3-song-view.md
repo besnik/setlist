@@ -1,7 +1,7 @@
 # M3 — Song view
 
 - **Status:** done
-- **Spec:** [songs.md — Song view](../../product-specs/songs.md#song-view-m3), [UX](../../product-specs/songs.md#song-view-screen-m3)
+- **Spec:** [songs.md — Song view](../../product/specs/songs.md#song-view-m3), [UX](../../product/specs/songs.md#song-view-screen-m3)
 
 ## Goal
 
@@ -23,10 +23,10 @@ Open *House of the Rising Sun* on the tablet, make the text bigger with A+, clos
 
 | ID | Task | Spec | Status | PR |
 |---|---|---|---|---|
-| T-024 | Song view: the first router (URL hash), rows as links, and the Song view screen with the stage top bar; closed with ×, Back and Escape, keeping the Songs screen's search text and scroll. E2e tests | [Open and close, Content](../../product-specs/songs.md#song-view-m3), [UX](../../product-specs/songs.md#song-view-screen-m3) | done | [#37](https://github.com/besnik/setlist/pull/37) |
-| T-025 | Chord lines: `isChordLine` with unit tests for every example and counter-example of the rules; chord lines bold in the chord color, checked e2e | [Chord lines](../../product-specs/songs.md#song-view-m3) | done | [#40](https://github.com/besnik/setlist/pull/40) |
-| T-026 | Font size: A− / A+ (12–32 px), remembered in a settings repository in `localStorage`, the app's first storage, safe when storage is unavailable. E2e tests of the limits and of the size kept across songs and a reload | [Font size](../../product-specs/songs.md#song-view-m3) | done | [#41](https://github.com/besnik/setlist/pull/41) |
-| T-027 | Screen stays on with Screen Wake Lock while the Song view is shown, requested again when the page becomes visible. E2e with a fake wake lock; the CEO checks a real phone | [Screen stays on](../../product-specs/songs.md#song-view-m3) | done | [#42](https://github.com/besnik/setlist/pull/42) |
+| T-024 | Song view: the first router (URL hash), rows as links, and the Song view screen with the stage top bar; closed with ×, Back and Escape, keeping the Songs screen's search text and scroll. E2e tests | [Open and close, Content](../../product/specs/songs.md#song-view-m3), [UX](../../product/specs/songs.md#song-view-screen-m3) | done | [#37](https://github.com/besnik/setlist/pull/37) |
+| T-025 | Chord lines: `isChordLine` with unit tests for every example and counter-example of the rules; chord lines bold in the chord color, checked e2e | [Chord lines](../../product/specs/songs.md#song-view-m3) | done | [#40](https://github.com/besnik/setlist/pull/40) |
+| T-026 | Font size: A− / A+ (12–32 px), remembered in a settings repository in `localStorage`, the app's first storage, safe when storage is unavailable. E2e tests of the limits and of the size kept across songs and a reload | [Font size](../../product/specs/songs.md#song-view-m3) | done | [#41](https://github.com/besnik/setlist/pull/41) |
+| T-027 | Screen stays on with Screen Wake Lock while the Song view is shown, requested again when the page becomes visible. E2e with a fake wake lock; the CEO checks a real phone | [Screen stays on](../../product/specs/songs.md#song-view-m3) | done | [#42](https://github.com/besnik/setlist/pull/42) |
 
 ## End-of-milestone architecture check
 

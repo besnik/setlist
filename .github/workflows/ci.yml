@@ -1,4 +1,4 @@
-# Runs the project check and all tests on every pull request (ADR 0005).
+# Runs the project check and all tests on every pull request (ADR P-0005).
 # A pull request that changes only markdown files runs only the check: it
 # needs no dependencies, and skipping steps (not paths-ignore) keeps the job,
 # so a required check never waits. The deploy workflow calls it too, before

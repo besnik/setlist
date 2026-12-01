@@ -15,7 +15,7 @@ You need three things: what the CEO did, what they expected, what happened (plus
 
 ## 2. Triage
 
-Read the spec section of the area (`docs/product-specs/`) and decide (general routing: [which path](../../../docs/plan/README.md#which-path)):
+Read the spec section of the area (`docs/product/specs/`) and decide (general routing: [which path](../../../docs/plan/README.md#which-path)):
 
 | The app… | It is | Next |
 |---|---|---|
@@ -34,14 +34,14 @@ The CEO reporting a bug **is** the approval: record the row and go on without st
 🛑 Stop and propose first (in one message: cause, fix, difficulty) when:
 
 - the fix needs a spec change (then it is a change of behavior — step 2),
-- the fix is `hard` ([task difficulty](../../../docs/company/operating-model.md#task-difficulty)), e.g. a shared contract or stored data must change,
+- the fix is `hard` ([task difficulty](../../../docs/harness/operating-model.md#task-difficulty)), e.g. a shared contract or stored data must change,
 - there are several reasonable ways to fix it.
 
 A bug an agent found on its own (not reported by the CEO) goes to the CEO as a proposal: one line in the report, or a row with status `proposed`.
 
 ## 4. Branch and row
 
-- Branch `fix/<short-description>` from `origin/main` ([git workflow](../../../docs/company/git-workflow.md)).
+- Branch `fix/<short-description>` from `origin/main` ([git workflow](../../../docs/harness/git-workflow.md)).
 - Add the row to the *Open* table of `improvements.md`: next free `T-NNN`, *Kind* `fix`, *Difficulty* with a reason, *Spec* = the section the app breaks, *After* = the last `done` milestone, status `in-progress`.
 
 ## 5. Reproduce with a failing test
@@ -59,6 +59,6 @@ If it cannot be reproduced: 🛑 tell the CEO what was tried and ask for more de
 
 ## 7. Review and PR
 
-- Review by the [kind of change](../../../docs/company/operating-model.md#reviews): a bug in a risky area (stored data, offline and updates, escaping …) gets light QA.
+- Review by the [kind of change](../../../docs/harness/operating-model.md#reviews): a bug in a risky area (stored data, offline and updates, escaping …) gets light QA.
 - Fill in the row's *Task* text as the record other agents will read: **what was wrong, why, and how it is fixed** — one or two sentences, e.g. *"Saving a song with an empty title lost its text: the form validated after clearing the fields. Validation now runs first; regression test added."*
 - Set the row to `done`, commit as `fix: <summary>` and open the PR with the `open-pr` skill.

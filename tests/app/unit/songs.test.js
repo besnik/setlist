@@ -57,7 +57,7 @@ test('without storage the repository returns the seven sample songs', async () =
 });
 
 // Rule (Song list): the artist reads "Unknown artist" when empty; without a key the row has no chip.
-// Song data is escaped (ADR 0004).
+// Song data is escaped (ADR P-0004).
 test('a row without artist or key shows "Unknown artist" and no chip; song data is escaped', () => {
   const songs = [song('<b>Tom & Jerry</b>')];
   const markup = String(songList(songs, songs));

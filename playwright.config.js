@@ -1,6 +1,6 @@
 // Playwright configuration for the app's end-to-end tests (tests/app/e2e).
 // Starts the dev server on its own port; Chromium runs everywhere, WebKit only in
-// CI because the agent environment has no WebKit (ADR 0005).
+// CI because the agent environment has no WebKit (ADR P-0005).
 
 import { defineConfig, devices } from '@playwright/test';
 

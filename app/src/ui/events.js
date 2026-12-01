@@ -1,4 +1,4 @@
-// Delegated events (ADR 0004): instead of a listener on every element, one listener
+// Delegated events (ADR P-0004): instead of a listener on every element, one listener
 // per event type sits on a root element. Elements name what they do with a
 // data-action attribute (<button data-action="open-song">), and the listener calls
 // the matching action. Re-rendering the content therefore never loses listeners.

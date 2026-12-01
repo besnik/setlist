@@ -1,5 +1,5 @@
 // The Setlist file (product spec import-export.md, "The Setlist file" and "Checking
-// the file"; ADR 0010): the one file format of every export and of the import. Writes
+// the file"; ADR P-0010): the one file format of every export and of the import. Writes
 // songs and setlists into the file's JSON text, and reads a file's text back into
 // checked songs and setlists or one error. This is a lasting contract: every later
 // version of the app reads version 1 files. The records inside are checked in

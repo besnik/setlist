@@ -1,4 +1,4 @@
-/* Shared components (docs/design/guidelines.md, "Components" (M1, M5, M6, M7, M8); the song
+/* Shared components (docs/product/design/guidelines.md, "Components" (M1, M5, M6, M7, M8); the song
    header, sheet and source line in songs.md, "Song view screen (M3)" and "Song sheet by
    format and source line (M4)"): parts used by more than one screen. Styles of a single screen live in its own file (songs-screen.css, …). */
 
@@ -214,7 +214,7 @@
   font-weight: 700;
 }
 
-/* ---- Components (M5): forms and dialogs (docs/design/guidelines.md, "Components (M5)") ---- */
+/* ---- Components (M5): forms and dialogs (docs/product/design/guidelines.md, "Components (M5)") ---- */
 
 /* Pill button: 44 px high, one line. Variants: plain (Cancel, Close), accent (Save),
    danger (Delete, Discard in a question), danger outline (Delete song). */
@@ -689,7 +689,7 @@
   line-height: var(--text-small-leading);
 }
 
-/* ---- Components (M6) (docs/design/guidelines.md, "Components (M6)") ---- */
+/* ---- Components (M6) (docs/product/design/guidelines.md, "Components (M6)") ---- */
 
 /* Tab bar (components/tab-bar.js): fixed at the bottom of the window on the Songs and
    Setlists screens; the background spans the window, the two tabs share the column.
@@ -962,7 +962,7 @@
   min-width: 0;
 }
 
-/* ---- Components (M8) (docs/design/guidelines.md, "Components (M8)") ---- */
+/* ---- Components (M8) (docs/product/design/guidelines.md, "Components (M8)") ---- */
 
 /* The buttons of a page header (Add, More), --space-2 apart, More right-most. */
 .page-header__actions {

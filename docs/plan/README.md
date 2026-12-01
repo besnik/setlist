@@ -1,6 +1,6 @@
 # Planning
 
-What we are doing now and next. *What the app does* lives in [product specs](../product-specs/); this folder tracks the work.
+What we are doing now and next. *What the app does* lives in [product specs](../product/specs/); this folder tracks the work.
 
 | File / folder | Purpose |
 |---|---|
@@ -29,7 +29,7 @@ A task is one row in a milestone's task table, or in [improvements.md](improveme
 |---|---|---|---|---|---|
 | T-042 | Reorder songs in a setlist | standard — extends the setlist view | `setlists.md#reorder` *(example)* | approved | — |
 
-- **Difficulty** is `hard` or `standard` with a few words why ([task difficulty](../company/operating-model.md#task-difficulty)); it picks the model for the session that builds the task. Tables written before this column was added have none.
+- **Difficulty** is `hard` or `standard` with a few words why ([task difficulty](../harness/operating-model.md#task-difficulty)); it picks the model for the session that builds the task. Tables written before this column was added have none.
 
 - IDs are global and sequential: `T-001`, `T-002`, … Use them in branch names, commits and PRs.
 - Acceptance criteria come from the linked spec section (plus anything written in the task row or plan).
@@ -57,4 +57,4 @@ proposed ──► approved ──► in-progress ──► done
 
 - IDs `M0`, `M1`, … — file name `MN-short-name.md`.
 - Every task belongs to exactly one milestone, or to [improvements.md](improvements.md): a small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior). Every bug found in merged code goes there (`fix-bug` skill), whichever milestone is open. A bigger change goes into a milestone's scope.
-- A milestone becomes `done` only through the `close-milestone` skill: its [architecture review](../company/operating-model.md#reviews) of the whole codebase, final statuses, open tasks moved into the next milestone, and its planning notes compacted. A done milestone holds only `done` and `rejected` tasks; the project's check command enforces it, and that the statuses in the roadmap, the ADR index and the spec index match their files.
+- A milestone becomes `done` only through the `close-milestone` skill: its [architecture review](../harness/operating-model.md#reviews) of the whole codebase, final statuses, open tasks moved into the next milestone, and its planning notes compacted. A done milestone holds only `done` and `rejected` tasks; the project's check command enforces it, and that the statuses in the roadmap, the ADR index and the spec index match their files.

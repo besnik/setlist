@@ -1,8 +1,9 @@
-# 0001. Agentic operating model and repository harness
+# H-0001. Agentic operating model and repository harness
 
-- **Status:** accepted — planning part superseded by [0002](0002-knowledge-base-and-planning.md)
+- **Status:** accepted — planning part superseded by [H-0002](H-0002-knowledge-base-and-planning.md)
 - **Date:** 2026-11-22
 - **Decided by:** CEO
+- **Area:** harness
 
 ## Context
 
@@ -24,7 +25,7 @@ Adopt option 2:
 - **Workflow:** branch per change, small pull requests, CEO squash-merges. `main` is protected (PR required, no force push, no deletion); branches are auto-deleted after merge.
 - **Conventions:** [Conventional Commits](https://www.conventionalcommits.org) for commits, PR titles and branch prefixes.
 - **Planning:** markdown files in `docs/plan/` (roadmap, milestones, stories, inbox) instead of GitHub Issues for now — agents can read and edit them freely and changes go through PR review. GitHub Issues may be added later for community feedback.
-- **Decisions:** recorded as ADRs in `docs/decisions/`.
+- **Decisions:** recorded as ADRs in `docs/harness/decisions/`.
 
 ## Consequences
 

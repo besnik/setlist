@@ -1,4 +1,4 @@
-// The app's database on the device (ADR 0009; product specs songs.md, "Manage songs
+// The app's database on the device (ADR P-0009; product specs songs.md, "Manage songs
 // (M5)", and setlists.md, Saved on the device): IndexedDB `setlist` with the object
 // stores `songs` and `setlists`. The only code in the app that touches IndexedDB. It
 // owns the data version (the database version) and its upgrades, writes the sample
@@ -6,7 +6,7 @@
 // promises, and gives the repositories the fallback for refused storage
 // (readOrSamples) and the request to keep the data (askToKeepData).
 //
-// Expected failures reach callers by their error.name (ADR 0007), listed in
+// Expected failures reach callers by their error.name (ADR P-0007), listed in
 // STORAGE_FAILURES: storage refused or not there (StorageUnavailableError, made here
 // when the database cannot be opened; SecurityError), storage full
 // (QuotaExceededError), and the database closed because a newer app version opened

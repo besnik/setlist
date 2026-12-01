@@ -7,7 +7,7 @@ description: Close a milestone after its last task is merged — architecture re
 
 Goal: after a milestone, the repository says what is **true now** — not how we got there. Specs keep the rules the app follows; working notes written to build the milestone are removed once the code, the tests and `ARCHITECTURE.md` hold them. Git history and the merged PRs keep everything that is removed.
 
-One session, one PR: `docs: close MN` (branch `docs/close-mN`). Review: the architecture review in step 1 and a light QA check of the compaction in step 7 ([Reviews](../../../docs/company/operating-model.md#reviews)).
+One session, one PR: `docs: close MN` (branch `docs/close-mN`). Review: the architecture review in step 1 and a light QA check of the compaction in step 7 ([Reviews](../../../docs/harness/operating-model.md#reviews)).
 
 🛑 = stop and wait for the CEO.
 
@@ -17,7 +17,7 @@ Every task of the milestone is `done` or `rejected`, or the CEO agrees to carry 
 
 ## 1. Architecture review
 
-The Engineering lead (strong tier) answers the [structure questions](../../../docs/company/operating-model.md#structure-questions) over the whole codebase. Short brief: the milestone's files and a look ahead to the next milestone. Its findings: cheap fixes into this PR, the rest into `tech-debt.md` and as proposed cleanup tasks for the next milestone. Record the run in `docs/plan/costs/`.
+The Engineering lead (strong tier) answers the [structure questions](../../../docs/harness/operating-model.md#structure-questions) over the whole codebase. Short brief: the milestone's files and a look ahead to the next milestone. Its findings: cheap fixes into this PR, the rest into `tech-debt.md` and as proposed cleanup tasks for the next milestone. Record the run in `docs/plan/costs/`.
 
 **Backfill mode** (milestones closed before this skill): skip this step — their reviews were done.
 
@@ -35,7 +35,7 @@ Set everything the milestone finished to its final state. The project's check co
 Tasks that are still `approved` or `proposed` move as rows into the next milestone (a section *Cleanup carried over* or its task table). The closed milestone keeps one line saying where they went. A done milestone holds only `done` and `rejected` tasks.
 
 - A task moves on **at most once**. A task that was already carried over and is still not done → 🛑 the CEO decides: build it before this close, or reject it. Never move it again.
-- A cleanup task names no trigger ("with the next new rule", "when X comes"): it is built in the milestone it is in ([Findings](../../../docs/company/operating-model.md#reviews)).
+- A cleanup task names no trigger ("with the next new rule", "when X comes"): it is built in the milestone it is in ([Findings](../../../docs/harness/operating-model.md#reviews)).
 
 ## 4. Compact the spec
 

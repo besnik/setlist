@@ -1,8 +1,9 @@
-# 0007. Error handling and logging
+# P-0007. Error handling and logging
 
 - **Status:** accepted
 - **Date:** 2026-11-26
 - **Decided by:** CEO
+- **Area:** product
 
 ## Context
 
@@ -11,7 +12,7 @@ The code had no rules for errors and logging. Several places used an empty `catc
 ## Options considered
 
 1. **Leave it as it is.** It costs nothing, but bugs disappear silently, and every new `catch` repeats the problem.
-2. **A logging library, or sending errors to a service.** Logs would be collected centrally. But that is a runtime dependency (against ADR 0004), it needs a network connection (against offline first), and it sends data about users, which would need a privacy decision.
+2. **A logging library, or sending errors to a service.** Logs would be collected centrally. But that is a runtime dependency (against ADR P-0004), it needs a network connection (against offline first), and it sends data about users, which would need a privacy decision.
 3. **Rules, a small log module of our own, and a check.** Narrow every `catch` to its expected case. Log through one module with levels and a prefix. Add one handler for uncaught errors. `npm run check` rejects swallowed errors. There is no dependency.
 
 ## Decision

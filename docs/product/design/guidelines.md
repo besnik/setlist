@@ -85,7 +85,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 | `chip` | mono | 13 px | 700 | 1 | Key chip |
 
 - Inputs are 16 px or larger, otherwise iPhone Safari zooms in on focus.
-- Stage screens: the song sheet uses `--font-mono` at the size the user chooses (`--sheet-size`, 12–32 px in steps of 2, default 16 px), line height 1.5; lyric lines 400 in `--color-ink`, chord lines 700 in `--color-chord` (from M3; layout in [songs.md](../product-specs/songs.md#song-view-screen-m3)).
+- Stage screens: the song sheet uses `--font-mono` at the size the user chooses (`--sheet-size`, 12–32 px in steps of 2, default 16 px), line height 1.5; lyric lines 400 in `--color-ink`, chord lines 700 in `--color-chord` (from M3; layout in [songs.md](../specs/songs.md#song-view-screen-m3)).
 
 ### Spacing, shape, sizes
 
@@ -180,7 +180,7 @@ Specified with their milestone; the look comes from the [prototype reference](pr
 
 ## Components (M5)
 
-Used first by the song form ([songs.md](../product-specs/songs.md#manage-songs-m5-1)); shared, so later forms (setlists, M6) reuse them.
+Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m5-1)); shared, so later forms (setlists, M6) reuse them.
 
 ### Pill button
 
@@ -228,7 +228,7 @@ Used first by the song form ([songs.md](../product-specs/songs.md#manage-songs-m
 
 ## Components (M6)
 
-Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux-and-visual-design)).
+Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-visual-design)).
 
 ### Tab bar
 
@@ -254,7 +254,7 @@ Used first by the setlist screens ([setlists.md](../product-specs/setlists.md#ux
 
 ## Components (M7)
 
-Used first by the Song view ([songs.md](../product-specs/songs.md#song-view-screen-m3)), moved here when play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, sheet and source line stay specified in [songs.md](../product-specs/songs.md#song-view-screen-m3) and are shared by play mode.
+Used first by the Song view ([songs.md](../specs/songs.md#song-view-screen-m3)), moved here when play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, sheet and source line stay specified in [songs.md](../specs/songs.md#song-view-screen-m3) and are shared by play mode.
 
 ### Stage top bar
 
@@ -271,7 +271,7 @@ Used first by the Song view ([songs.md](../product-specs/songs.md#song-view-scre
 
 ### Play bar
 
-Used by play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-design)), below the stage top bar and the song.
+Used by play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)), below the stage top bar and the song.
 
 - Fixed at the bottom of the window, opaque `--color-bg` background (the song scrolls under it unseen), 1 px `--color-line` above it, padding `--space-2` `--gutter` plus the bottom safe area: 81 px high (1 + 8 + 64 + 8) without it. In the 720 px column the row spans the column, the background the full window width. The screen's bottom padding grows by the bar's height, so the last line can scroll above it.
 - One row, `--space-2` apart: Previous, the position block, Next.
@@ -282,7 +282,7 @@ Used by play mode ([play-mode.md](../product-specs/play-mode.md#ux-and-visual-de
 
 ## Components (M8)
 
-Used by the Songs and Setlists screens, the Setlist screen and the Song view ([import-export.md](../product-specs/import-export.md#ux-and-visual-design)).
+Used by the Songs and Setlists screens, the Setlist screen and the Song view ([import-export.md](../specs/import-export.md#ux-and-visual-design)).
 
 ### More button
 

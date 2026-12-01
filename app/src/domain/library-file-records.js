@@ -1,5 +1,5 @@
 // The check of the songs and setlists inside a Setlist file (product spec
-// import-export.md, "Checking the file"; ADR 0010). Each record is checked exactly as
+// import-export.md, "Checking the file"; ADR P-0010). Each record is checked exactly as
 // a record read from storage (validateSong, validateSetlist), after its one-line
 // fields are cleaned as the song form cleans them; a record that fails, or whose id
 // came earlier in the file, is damaged and counted. Pure logic, no browser APIs.

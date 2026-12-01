@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: enforce the git workflow (docs/company/git-workflow.md).
+"""PreToolUse hook: enforce the git workflow (docs/harness/git-workflow.md).
 
 Blocks, with a reason the agent can act on:
 - file edits inside the repository while not on a `<type>/<short-description>` branch,
@@ -26,7 +26,7 @@ FORBIDDEN = [
     (re.compile(r"(?i)claude\.ai/(code|chat)"), "a link to an AI session"),
     (re.compile(r"(?i)generated (with|by) "), "a 'Generated with/by' line"),
 ]
-WORKFLOW = "docs/company/git-workflow.md"
+WORKFLOW = "docs/harness/git-workflow.md"
 
 
 def block(reason):

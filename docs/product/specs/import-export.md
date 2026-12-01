@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Move songs and setlists in and out of the app as files: back up the whole songbook and restore it (on the same or another device), and share a song, chosen songs or a setlist with another musician. The data live only on the device ([songs.md — Saved on the device](songs.md#manage-songs-m5)); clearing the browser's data, or Safari removing the data of a website not used for a while, would erase everything — a backup file is the protection. Scope and the CEO's agreements: [M8](../plan/milestones/M8-import-export.md). File format: [ADR 0010](../decisions/0010-setlist-file.md).
+Move songs and setlists in and out of the app as files: back up the whole songbook and restore it (on the same or another device), and share a song, chosen songs or a setlist with another musician. The data live only on the device ([songs.md — Saved on the device](songs.md#manage-songs-m5)); clearing the browser's data, or Safari removing the data of a website not used for a while, would erase everything — a backup file is the protection. Scope and the CEO's agreements: [M8](../../plan/milestones/M8-import-export.md). File format: [ADR P-0010](../decisions/P-0010-setlist-file.md).
 
 ## Behavior
 
@@ -25,7 +25,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
 ### The Setlist file
 
-What every export writes and the import reads. Details of the format: [ADR 0010](../decisions/0010-setlist-file.md).
+What every export writes and the import reads. Details of the format: [ADR P-0010](../decisions/P-0010-setlist-file.md).
 
 - Rule: there is one file format for everything — one song, chosen songs, a setlist and a backup: a JSON file with the extension `.json`. It holds a list of songs and a list of setlists (either may be empty), so the import does not need to know what kind of export made it.
 - Rule: each song is in the file with all of its stored fields: id, title, artist, key, format, notation, text, source and date of import (when it has them), and the times it was added and last edited. Each setlist with its id, name, its songs' ids in order, and the times it was created and last changed.
@@ -100,7 +100,7 @@ What every export writes and the import reads. Details of the format: [ADR 0010]
   |---|---|
   | The file is larger than 20 MB (a megabyte is 1024 × 1024 bytes; checked before it is read) | "The file is too big: 25 MB, at most 20 MB." (with the file's size, rounded up) |
   | The file cannot be read | "Could not read the file." |
-  | The file is not JSON, or not a Setlist file: the marker of [ADR 0010](../decisions/0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
+  | The file is not JSON, or not a Setlist file: the marker of [ADR P-0010](../decisions/P-0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
   | The file was made by a newer version of the file format | "This file was made by a newer version of Setlist. Update the app, then import it again." |
   | More than 5000 songs or 1000 setlists | "The file holds too many songs: 6200, at most 5000." (or "too many setlists: …, at most 1000.") |
   | No song and no setlist in it can be read | "The file has no songs or setlists." |
@@ -282,18 +282,18 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 ## Notes for Design / Engineering
 
-The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/testing.md](../testing.md).
+The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
 ## Out of scope
 
-- A choice per song in the conflict question (later, if needed — [inbox](../plan/inbox.md)).
+- A choice per song in the conflict question (later, if needed — [inbox](../../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
 - Importing `.cho` or `.txt` files, or text from other apps (an importer from song websites is in the inbox).
-- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: an improvement task, T-078 ([improvements.md](../plan/improvements.md)).
+- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: an improvement task, T-078 ([improvements.md](../../plan/improvements.md)).
 - Automatic or cloud backup, a reminder to back up, sync between devices.
 - Preferences (font size) in the backup.
 - Exporting from play mode.
-- Several chosen setlists in one file other than the backup, and exporting one song as a ChordPro or text file for other apps — later if needed ([inbox](../plan/inbox.md); CEO, 2026-11-30).
+- Several chosen setlists in one file other than the backup, and exporting one song as a ChordPro or text file for other apps — later if needed ([inbox](../../plan/inbox.md); CEO, 2026-11-30).
 
 ## Open questions
 

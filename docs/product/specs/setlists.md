@@ -2,11 +2,11 @@
 
 - **Status:** approved
 
-<!-- Based on the CEO's prototype ("playlists" there) — see docs/design/prototype-reference.md. -->
+<!-- Based on the CEO's prototype ("playlists" there) — see docs/product/design/prototype-reference.md. -->
 
 ## Purpose
 
-A setlist is the songs of one gig or rehearsal, in the order they are played. The musician builds it before the gig, puts the songs in the right order and plays them song by song in play mode (M7, [play-mode.md](play-mode.md)). Scope and the CEO's agreements: [M6](../plan/milestones/M6-setlists.md).
+A setlist is the songs of one gig or rehearsal, in the order they are played. The musician builds it before the gig, puts the songs in the right order and plays them song by song in play mode (M7, [play-mode.md](play-mode.md)). Scope and the CEO's agreements: [M6](../../plan/milestones/M6-setlists.md).
 
 ## Behavior
 
@@ -296,7 +296,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 
 ## Notes for Design / Engineering
 
-The modules, data version 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../ARCHITECTURE.md); the storage follows [ADR 0009](../decisions/0009-song-storage.md).
+The modules, data version 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the storage follows [ADR P-0009](../decisions/P-0009-song-storage.md).
 
 ## Out of scope
 

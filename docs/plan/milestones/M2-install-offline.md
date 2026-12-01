@@ -1,7 +1,7 @@
 # M2 — Install and offline
 
 - **Status:** done
-- **Spec:** [install-offline.md](../../product-specs/install-offline.md)
+- **Spec:** [install-offline.md](../../product/specs/install-offline.md)
 
 ## Goal
 
@@ -19,8 +19,8 @@ Web app manifest with the permanent `id`, `scope` and `start_url` and a provisio
 
 | ID | Task | Spec | Status | PR |
 |---|---|---|---|---|
-| T-021 | Install: provisional app icon, web app manifest with the permanent identity values and the iPhone tags. E2e test that the manifest is valid and its icons load | [install-offline.md](../../product-specs/install-offline.md), [UX](../../product-specs/install-offline.md#ux-and-visual-design) | done | [#31](https://github.com/besnik/setlist/pull/31) |
-| T-022 | Offline and updates: the service worker (complete offline file list, cache-first, a cache per version, update from the next start) and the version line below the song list; not registered on the dev server. E2e tests (Chromium): works offline, a new version is used after a restart, a failed update keeps the old version | [install-offline.md](../../product-specs/install-offline.md) | done | [#32](https://github.com/besnik/setlist/pull/32) |
+| T-021 | Install: provisional app icon, web app manifest with the permanent identity values and the iPhone tags. E2e test that the manifest is valid and its icons load | [install-offline.md](../../product/specs/install-offline.md), [UX](../../product/specs/install-offline.md#ux-and-visual-design) | done | [#31](https://github.com/besnik/setlist/pull/31) |
+| T-022 | Offline and updates: the service worker (complete offline file list, cache-first, a cache per version, update from the next start) and the version line below the song list; not registered on the dev server. E2e tests (Chromium): works offline, a new version is used after a restart, a failed update keeps the old version | [install-offline.md](../../product/specs/install-offline.md) | done | [#32](https://github.com/besnik/setlist/pull/32) |
 | T-023 | Check rules: the offline file list matches the app's files, and a change under `app/` changes the version (against `origin/main` on a PR, `HEAD^` on deploy). Tests of both rules | [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates) | done | [#35](https://github.com/besnik/setlist/pull/35) |
 
 ## CEO actions

@@ -1,8 +1,9 @@
-# 0003. Throwaway prototypes outside the harness
+# H-0003. Throwaway prototypes outside the harness
 
 - **Status:** accepted
 - **Date:** 2026-11-23
 - **Decided by:** CEO
+- **Area:** harness
 
 ## Context
 

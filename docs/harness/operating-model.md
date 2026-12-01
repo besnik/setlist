@@ -61,7 +61,7 @@ Defined in [.claude/agents/](../../.claude/agents/). Each lead:
 
 **Rule of thumb:** if a decision is hard to reverse, costs money, affects users or is visible to the public — escalate to the CEO.
 
-Every CEO decision of lasting importance is recorded as an ADR in [docs/decisions/](../decisions/).
+Every CEO decision of lasting importance is recorded as an ADR in [harness decisions](decisions/harness-decisions.md) (how we work) or [product decisions](../product/decisions/product-decisions.md) (the app); the `new-adr` skill tells which.
 
 ## From idea to product
 

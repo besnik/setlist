@@ -1,4 +1,4 @@
-// Stage top bar (docs/design/guidelines.md, "Components (M7)", Stage top bar): the
+// Stage top bar (docs/product/design/guidelines.md, "Components (M7)", Stage top bar): the
 // sticky bar of a stage screen (the Song view, play mode). Left: Close and Edit;
 // right: A− and A+, each disabled at its font size limit. The screen registers the
 // close action (`close-stage`) and the font size actions (ui/stage.js).

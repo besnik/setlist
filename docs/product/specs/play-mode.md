@@ -117,11 +117,11 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 
 ## Notes for Design / Engineering
 
-The play screen, its queue and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
+The play screen, its queue and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
 
 ## Out of scope
 
-- Bluetooth page-turner pedals (PageUp / PageDown keys; in the [inbox](../plan/inbox.md)), auto-scroll, metronome, timers, song durations.
+- Bluetooth page-turner pedals (PageUp / PageDown keys; in the [inbox](../../plan/inbox.md)), auto-scroll, metronome, timers, song durations.
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
 - Hiding the bars (a "fullscreen" toggle) and the browser's own fullscreen API.

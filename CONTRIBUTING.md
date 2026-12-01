@@ -1,6 +1,6 @@
 # Contributing to Setlist
 
-<!-- Public mirror of docs/company/git-workflow.md (the agents' source). Keep both in sync. -->
+<!-- Public mirror of docs/harness/git-workflow.md (the agents' source). Keep both in sync. -->
 
 Thanks for your interest! Setlist is in early development, but ideas and feedback are always welcome.
 
@@ -47,10 +47,10 @@ Why: the type tells at a glance whether a change affects users, and enables auto
 
 ## Planning and decisions
 
-- What the app does is described in [docs/product-specs/](docs/product-specs/).
+- What the app does is described in [docs/product/specs/](docs/product/specs/).
 - Work is planned in [docs/plan/](docs/plan/) (roadmap, milestones, tasks).
-- Code structure: [ARCHITECTURE.md](ARCHITECTURE.md); coding rules: [docs/golden-principles.md](docs/golden-principles.md).
-- Important decisions are recorded in [docs/decisions/](docs/decisions/).
+- Code structure: [ARCHITECTURE.md](ARCHITECTURE.md); coding rules: [docs/harness/golden-principles.md](docs/harness/golden-principles.md).
+- Important decisions are recorded in [docs/product/decisions/](docs/product/decisions/product-decisions.md).
 - Never commit secrets (passwords, tokens, keys, certificates, `.env` files) — see [SECURITY.md](SECURITY.md).
 
 ## License

@@ -1,6 +1,6 @@
 # Fonts
 
-Self-hosted fonts of the app (see [design guidelines](../../../docs/design/guidelines.md#fonts)). All are under the SIL Open Font License 1.1; each family's license is in its `OFL-*.txt` file.
+Self-hosted fonts of the app (see [design guidelines](../../../docs/product/design/guidelines.md#fonts)). All are under the SIL Open Font License 1.1; each family's license is in its `OFL-*.txt` file.
 
 | File | Family | Weight | Source |
 |---|---|---|---|
