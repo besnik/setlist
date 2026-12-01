@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-24
 - **Decided by:** CEO (in chat while defining the MVP; confirmed by merging the MVP plan PR)
+- **Area:** product
 
 ## Context
 
@@ -35,7 +36,7 @@ The app itself needs no build ([ADR 0004](0004-tech-stack-and-architecture.md)),
 ## Decision
 
 1. **Node.js is a development tool only.** `package.json` at the repository root holds the commands and development dependencies; the app never depends on it.
-2. **Commands** (documented in [ARCHITECTURE.md](../../ARCHITECTURE.md)): `npm start` (dev server), `npm test` (all tests), `npm run test:unit`, `npm run test:e2e`, `npm run check` (project rules).
+2. **Commands** (documented in [ARCHITECTURE.md](../../../ARCHITECTURE.md)): `npm start` (dev server), `npm test` (all tests), `npm run test:unit`, `npm run test:e2e`, `npm run check` (project rules).
 3. **The only development dependency is `@playwright/test`**, pinned to an exact version that matches the browsers available in the agent environment (today `1.63.0`). Unit tests use `node --test`. The dev server and the check are our own scripts in `tools/`.
    - E2E tests run in Chromium everywhere; WebKit runs in CI (the agent environment has only Chromium).
    - The dev server serves the app under the same path as production (`/setlist/app/`) with correct content types, so path and scope bugs show up locally. The app uses relative URLs only.

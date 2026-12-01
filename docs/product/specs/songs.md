@@ -2,7 +2,7 @@
 
 - **Status:** approved
 
-<!-- Based on the CEO's prototype — see docs/design/prototype-reference.md. -->
+<!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. -->
 
 ## Purpose
 
@@ -99,7 +99,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: given the browser does not support it, then the Song view works as usual and shows no message.
 ### Song format *(M4)*
 
-How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*); detecting the format of a pasted text is an improvement task (T-078, [improvements.md](../plan/improvements.md)); import and export of songs: [import-export.md](import-export.md).
+How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*); detecting the format of a pasted text is an improvement task (T-078, [improvements.md](../../plan/improvements.md)); import and export of songs: [import-export.md](import-export.md).
 
 **Song header**
 
@@ -154,7 +154,7 @@ How a song is stored and shown. Decision: [ADR 0008](../decisions/0008-song-form
 
 ### Manage songs *(M5)*
 
-The musician's own songbook: type in or paste a song, save it, edit it, delete it — and after closing the app everything is still there. Decision on the storage: [ADR 0009](../decisions/0009-song-storage.md). Scope and the CEO's agreements: [M5](../plan/milestones/M5-manage-songs.md).
+The musician's own songbook: type in or paste a song, save it, edit it, delete it — and after closing the app everything is still there. Decision on the storage: [ADR 0009](../decisions/0009-song-storage.md). Scope and the CEO's agreements: [M5](../../plan/milestones/M5-manage-songs.md).
 
 **Saved on the device**
 
@@ -513,13 +513,13 @@ The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/st
 
 ## Notes for Design / Engineering
 
-Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../ARCHITECTURE.md).
+Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-Song view (M3): routing, the screens, the settings repository and the screen lock are described in [ARCHITECTURE.md](../../ARCHITECTURE.md).
+Song view (M3): routing, the screens, the settings repository and the screen lock are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-Song format (M4): the code (`Song` type in `domain/songs.js`, the readers in `domain/`, the sheets in `ui/components/`) is described in [ARCHITECTURE.md](../../ARCHITECTURE.md).
+Song format (M4): the code (`Song` type in `domain/songs.js`, the readers in `domain/`, the sheets in `ui/components/`) is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-Manage songs (M5): storage, the song repository, the field rules (`domain/song-fields.js`), the routes, the router's history state and leave guard, the dialogs and the Content Security Policy are described in [ARCHITECTURE.md](../../ARCHITECTURE.md); the decision on the storage is [ADR 0009](../decisions/0009-song-storage.md).
+Manage songs (M5): storage, the song repository, the field rules (`domain/song-fields.js`), the routes, the router's history state and leave guard, the dialogs and the Content Security Policy are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the decision on the storage is [ADR 0009](../decisions/0009-song-storage.md).
 
 ## Out of scope
 

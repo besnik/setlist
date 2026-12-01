@@ -3,6 +3,7 @@
 - **Status:** proposed | accepted | rejected | superseded by NNNN
 - **Date:** YYYY-MM-DD
 - **Decided by:** CEO
+- **Area:** harness | product (harness = how we work; product = how the app is built and what it does; must match the folder of the ADR)
 
 ## Context
 

@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Move songs and setlists in and out of the app as files: back up the whole songbook and restore it (on the same or another device), and share a song, chosen songs or a setlist with another musician. The data live only on the device ([songs.md — Saved on the device](songs.md#manage-songs-m5)); clearing the browser's data, or Safari removing the data of a website not used for a while, would erase everything — a backup file is the protection. Scope and the CEO's agreements: [M8](../plan/milestones/M8-import-export.md). File format: [ADR 0010](../decisions/0010-setlist-file.md).
+Move songs and setlists in and out of the app as files: back up the whole songbook and restore it (on the same or another device), and share a song, chosen songs or a setlist with another musician. The data live only on the device ([songs.md — Saved on the device](songs.md#manage-songs-m5)); clearing the browser's data, or Safari removing the data of a website not used for a while, would erase everything — a backup file is the protection. Scope and the CEO's agreements: [M8](../../plan/milestones/M8-import-export.md). File format: [ADR 0010](../decisions/0010-setlist-file.md).
 
 ## Behavior
 
@@ -282,18 +282,18 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 ## Notes for Design / Engineering
 
-The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/testing.md](../testing.md).
+The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
 ## Out of scope
 
-- A choice per song in the conflict question (later, if needed — [inbox](../plan/inbox.md)).
+- A choice per song in the conflict question (later, if needed — [inbox](../../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
 - Importing `.cho` or `.txt` files, or text from other apps (an importer from song websites is in the inbox).
-- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: an improvement task, T-078 ([improvements.md](../plan/improvements.md)).
+- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: an improvement task, T-078 ([improvements.md](../../plan/improvements.md)).
 - Automatic or cloud backup, a reminder to back up, sync between devices.
 - Preferences (font size) in the backup.
 - Exporting from play mode.
-- Several chosen setlists in one file other than the backup, and exporting one song as a ChordPro or text file for other apps — later if needed ([inbox](../plan/inbox.md); CEO, 2026-11-30).
+- Several chosen setlists in one file other than the backup, and exporting one song as a ChordPro or text file for other apps — later if needed ([inbox](../../plan/inbox.md); CEO, 2026-11-30).
 
 ## Open questions
 

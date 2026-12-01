@@ -7,15 +7,15 @@ Kept up to date by the GM whenever the way we work changes.
 
 | What | Where |
 |---|---|
-| Overall progress | [docs/plan/roadmap.md](plan/roadmap.md) |
-| Current tasks | [docs/plan/milestones/](plan/milestones/) |
-| Small changes outside milestones | [docs/plan/improvements.md](plan/improvements.md) — open tasks on top, the archive of closed ones below |
-| What the app does | [docs/product-specs/](product-specs/) |
-| Why something was decided | [docs/decisions/](decisions/) |
-| Known shortcuts | [docs/plan/tech-debt.md](plan/tech-debt.md) |
-| What each feature cost (tokens, time per step) | [docs/plan/costs/](plan/costs/) |
-| Ideas for later | [docs/plan/inbox.md](plan/inbox.md) |
-| All rules for agents | [AGENTS.md](../AGENTS.md) |
+| Overall progress | [docs/plan/roadmap.md](../plan/roadmap.md) |
+| Current tasks | [docs/plan/milestones/](../plan/milestones/) |
+| Small changes outside milestones | [docs/plan/improvements.md](../plan/improvements.md) — open tasks on top, the archive of closed ones below |
+| What the app does | [docs/product/specs/](../product/specs/) |
+| Why something was decided | [harness decisions](decisions/harness-decisions.md) (how we work), [product decisions](../product/decisions/product-decisions.md) (the app) |
+| Known shortcuts | [docs/plan/tech-debt.md](../plan/tech-debt.md) |
+| What each feature cost (tokens, time per step) | [docs/plan/costs/](../plan/costs/) |
+| Ideas for later | [docs/plan/inbox.md](../plan/inbox.md) |
+| All rules for agents | [AGENTS.md](../../AGENTS.md) |
 
 ## Starting work — what to write in chat
 
@@ -35,7 +35,7 @@ You can write in Slovak; these are example openers.
 | Try a pull request before merging | In a **local** session in the `setlist` folder: "Ukáž mi PR <číslo>." (skill `preview-pr`) |
 | Change to how we work, or feedback that should become a rule | "Uprav harness: …" (skill `update-harness`) |
 
-You do not have to name a skill or a path: the GM routes every request (bug, improvement or milestone — [which path](plan/README.md#which-path)), says the path in one line in its first reply and goes on; redirect it if you want another. A clear, specific instruction is done right away, still with a task row and the spec updated. For anything unclear or bigger, the GM first sends a short plan and waits for your OK.
+You do not have to name a skill or a path: the GM routes every request (bug, improvement or milestone — [which path](../plan/README.md#which-path)), says the path in one line in its first reply and goes on; redirect it if you want another. A clear, specific instruction is done right away, still with a task row and the spec updated. For anything unclear or bigger, the GM first sends a short plan and waits for your OK.
 
 ## Skills
 
@@ -57,7 +57,7 @@ Planned skills (when there is code): `implement-task`, `cleanup` — see `docs/p
 
 ## Reviews and model tiers
 
-Tests and the check command run on every change. An independent review by a lead runs only where it pays off ([details](company/operating-model.md#reviews)):
+Tests and the check command run on every change. An independent review by a lead runs only where it pays off ([details](operating-model.md#reviews)):
 
 - **Spec PR:** light QA of the spec.
 - **Small task:** no lead; the GM answers the structure questions in the PR. If it touches a risky area (security, stored data, offline, dev server, CI, deployment): light QA.
@@ -67,7 +67,7 @@ Tests and the check command run on every change. An independent review by a lead
 
 Each PR says under *How it was verified* which review it got.
 
-**Model tiers:** leads run on a fixed tier, set in [.claude/models.md](../.claude/models.md) — the only file that names models. When you start a session, pick the model by the work: **strong** for a new feature, spec or milestone end, and for a task marked `hard`; **standard** for a task marked `standard` ("začni T-0NN"), PR comments and harness edits. Each task gets its mark when the spec is written — `hard` for a new component or module, a change of a shared contract, a refactoring, security-sensitive code or an open design choice — and the GM's next-step recommendation follows it. If a task in a standard session turns out hard anyway (a larger feature, many files, a refactoring), the GM hands the implementation to the Engineering lead on the strong tier — and tells you why and what it costs first.
+**Model tiers:** leads run on a fixed tier, set in [.claude/models.md](../../.claude/models.md) — the only file that names models. When you start a session, pick the model by the work: **strong** for a new feature, spec or milestone end, and for a task marked `hard`; **standard** for a task marked `standard` ("začni T-0NN"), PR comments and harness edits. Each task gets its mark when the spec is written — `hard` for a new component or module, a change of a shared contract, a refactoring, security-sensitive code or an open design choice — and the GM's next-step recommendation follows it. If a task in a standard session turns out hard anyway (a larger feature, many files, a refactoring), the GM hands the implementation to the Engineering lead on the strong tier — and tells you why and what it costs first.
 
 ## Running the app on your computer
 
@@ -112,8 +112,8 @@ Either way you get a **short design summary in chat** — no need to read markdo
 
 ## Where you decide 🛑
 
-- **Specs** — what a feature does (`docs/product-specs/`).
-- **Technical decisions** — tech stack, architecture, libraries, larger refactorings (ADRs in `docs/decisions/`).
+- **Specs** — what a feature does (`docs/product/specs/`).
+- **Technical decisions** — tech stack, architecture, libraries, larger refactorings (ADRs in `docs/product/decisions/`; ADRs about how we work in `docs/harness/decisions/`).
 - **Tasks** — which work starts (task tables in `docs/plan/milestones/` and `docs/plan/improvements.md`). Your instruction in chat counts as approval.
 - **Anything public** — releases, marketing texts.
 - **Merging** pull requests.

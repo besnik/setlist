@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-22
 - **Decided by:** CEO
+- **Area:** harness
 - **Supersedes:** the planning part of [0001](0001-agentic-operating-model.md) (stories)
 
 ## Context
@@ -19,9 +20,9 @@ User stories in separate files would scatter the description of what the app doe
 ## Decision
 
 - **`AGENTS.md` is a short router** (~100 lines) pointing into `docs/`. `CLAUDE.md` only imports it, so other agent tools work too.
-- **Product specs** in `docs/product-specs/` replace user stories.
+- **Product specs** in `docs/product/specs/` replace user stories.
 - **Tasks** (`T-NNN`) are rows in milestone files; **execution plans** in `docs/plan/plans/` only for bigger tasks.
-- **Golden principles** in `docs/golden-principles.md`; **tech debt** tracked in `docs/plan/tech-debt.md`.
+- **Golden principles** in `docs/harness/golden-principles.md`; **tech debt** tracked in `docs/plan/tech-debt.md`.
 - **Skills** in `.claude/skills/` for repeatable workflows (start with `new-feature`, `open-pr`, `new-adr`).
 - **Functionality first:** every feature starts with a spec; the technical solution is derived from it.
 - **Feedback becomes rules:** corrections are captured in the repo; recurring ones become mechanical checks.

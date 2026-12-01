@@ -77,7 +77,7 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ## Notes for Design / Engineering
 
-The service worker, the version and the check rules are described in [ARCHITECTURE.md](../../ARCHITECTURE.md#offline-and-updates).
+The service worker, the version and the check rules are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates).
 
 ## Out of scope
 

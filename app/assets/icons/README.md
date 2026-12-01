@@ -1,6 +1,6 @@
 # Icons
 
-Provisional app icon until the CEO chooses the logo and brand colors (product spec [install-offline.md](../../../docs/product-specs/install-offline.md#app-icon-and-install)): a white "S" in Bricolage Grotesque 700 on `--color-accent` (`#e8501f`), centered, well inside the central 80 % circle.
+Provisional app icon until the CEO chooses the logo and brand colors (product spec [install-offline.md](../../../docs/product/specs/install-offline.md#app-icon-and-install)): a white "S" in Bricolage Grotesque 700 on `--color-accent` (`#e8501f`), centered, well inside the central 80 % circle.
 
 | File | Size | Shape | Used by |
 |---|---|---|---|

@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-27
 - **Decided by:** CEO
+- **Area:** product
 
 ## Context
 
@@ -45,4 +46,4 @@ For the chord notation:
 - Two renderers instead of one; shared parts (the chord pattern, the sheet styling, the font size) are reused.
 - `plain` songs still lose chord alignment when a line wraps on a narrow phone; users who need wrapping use `chordpro`. A converter from `plain` to `chordpro` may come with import / export.
 - Export to ChordPro later writes the header fields as directives (`{title: …}`, `{artist: …}`, `{key: …}`).
-- The song model grows by `format`, `notation` and two optional source fields (spec [songs.md](../product-specs/songs.md#song-format-m4)).
+- The song model grows by `format`, `notation` and two optional source fields (spec [songs.md](../specs/songs.md#song-format-m4)).

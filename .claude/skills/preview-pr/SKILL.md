@@ -33,4 +33,4 @@ The CEO wants to try a PR before merging it. This is **not development work**: c
 
 ## First time on a new computer
 
-Skills load only in a session started inside the repository folder. If the CEO has no clone yet, the CEO starts a local session in the parent folder (e.g. `Documents`) with the opener from [docs/ceo-guide.md](../../../docs/ceo-guide.md#previewing-a-pull-request-on-your-computer), which clones the repository first.
+Skills load only in a session started inside the repository folder. If the CEO has no clone yet, the CEO starts a local session in the parent folder (e.g. `Documents`) with the opener from [docs/harness/ceo-guide.md](../../../docs/harness/ceo-guide.md#previewing-a-pull-request-on-your-computer), which clones the repository first.

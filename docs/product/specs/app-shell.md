@@ -2,7 +2,7 @@
 
 - **Status:** approved
 
-<!-- Based on the CEO's prototype — see docs/design/prototype-reference.md. -->
+<!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. -->
 
 ## Purpose
 

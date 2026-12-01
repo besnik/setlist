@@ -1,4 +1,4 @@
-// Play bar (product spec play-mode.md, "UX and visual design"; docs/design/guidelines.md,
+// Play bar (product spec play-mode.md, "UX and visual design"; docs/product/design/guidelines.md,
 // "Components (M7)", Play bar): the bar at the bottom of play mode. Previous on the
 // left, the position and the next song's title in the middle, Next (the accent one) on
 // the right. A button with no song in its direction is disabled by `aria-disabled`, not

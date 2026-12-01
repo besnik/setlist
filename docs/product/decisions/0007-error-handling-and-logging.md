@@ -3,6 +3,7 @@
 - **Status:** accepted
 - **Date:** 2026-11-26
 - **Decided by:** CEO
+- **Area:** product
 
 ## Context
 

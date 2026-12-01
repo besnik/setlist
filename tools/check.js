@@ -29,9 +29,11 @@
 //    error, no empty catch block and no .catch() with an empty handler.
 // 12. In app/, only app/src/ui/log.js writes to the console.
 // 13. Plan statuses agree (close-milestone skill): a done milestone has only done or
-//     rejected tasks and links no ADR that is still proposed; every ADR is in the ADR
-//     index; the status in the roadmap, the ADR index and the spec index matches the
-//     status line of the file each row links to.
+//     rejected tasks and links no ADR that is still proposed; every ADR is in the index
+//     of its own folder; the status in the roadmap, the ADR indexes and the spec index
+//     matches the status line of the file each row links to. ADRs live only in
+//     docs/harness/decisions/ (Area: harness) and docs/product/decisions/ (Area: product);
+//     the Area field of an ADR equals its folder, and ADR numbers are unique across both.
 // 14. Task tables (milestones and improvements.md): every status is a lifecycle status,
 //     a done task has a PR link, Kind in improvements.md is fix or change, and each
 //     task ID appears only once across all files.
@@ -446,6 +448,35 @@ export function adrIndexProblems(indexPath, markdown, adrPaths) {
   return adrPaths.filter((adr) => !listed.has(adr)).map((adr) => `${indexPath}: ${adr} is missing from the index. Add a row with its number, title and status.`);
 }
 
+/** The two ADR folders and the Area each one holds (numbers are shared across them). */
+export const ADR_FOLDERS = { 'docs/harness/decisions': 'harness', 'docs/product/decisions': 'product' };
+
+/**
+ * Checks the ADR files: the Area field equals the folder, ADR numbers are unique across
+ * both folders, and no ADR (a file named NNNN-….md) lies outside the two folders.
+ * @param {{ path: string, markdown: string | null }[]} adrs ADR files in the two folders (without the template)
+ * @param {string[]} otherPaths paths of all other markdown files of the repository
+ * @returns {string[]} problem messages
+ */
+export function adrFileProblems(adrs, otherPaths) {
+  const problems = [];
+  const seen = new Map();
+  for (const { path, markdown } of adrs) {
+    const folder = posix.dirname(path);
+    const area = /^- \*\*Area:\*\*\s*(\w+)/m.exec(markdown ?? '')?.[1] ?? null;
+    if (area !== ADR_FOLDERS[folder]) problems.push(`${path}: the Area is '${area ?? 'missing'}', but the folder ${folder}/ holds '${ADR_FOLDERS[folder]}' ADRs. Set "- **Area:** ${ADR_FOLDERS[folder]}" or move the file (new-adr skill, step "Pick the area").`);
+    const number = posix.basename(path).slice(0, 4);
+    if (seen.has(number)) problems.push(`${path}: the number ${number} is already used by ${seen.get(number)}. Numbers are shared across both ADR folders; take the next free one.`);
+    else seen.set(number, path);
+  }
+  for (const path of otherPaths) {
+    if (/^\d{4}-.+\.md$/.test(posix.basename(path)) && !Object.keys(ADR_FOLDERS).includes(posix.dirname(path))) {
+      problems.push(`${path}: a file named like an ADR (NNNN-….md) lies outside ${Object.keys(ADR_FOLDERS).join(' and ')}. Move it there or rename it.`);
+    }
+  }
+  return problems;
+}
+
 const TASK_STATUSES = ['proposed', 'approved', 'in-progress', 'done', 'rejected'];
 
 /**
@@ -556,15 +587,18 @@ function statusCheck() {
   const read = (path) => (statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ? readFileSync(join(ROOT, path), 'utf8') : null);
   const statusFile = (path) => { const markdown = read(path); return markdown === null ? null : statusOf(markdown); };
   const list = (dir) => readdirSync(join(ROOT, dir)).filter((name) => name.endsWith('.md')).map((name) => `${dir}/${name}`);
-  const adrs = list('docs/decisions').filter((path) => /\/\d{4}-/.test(path) && !path.endsWith('/0000-template.md'));
+  const adrIndexes = { 'docs/harness/decisions': 'harness-decisions.md', 'docs/product/decisions': 'product-decisions.md' };
+  const adrsOf = (dir) => list(dir).filter((path) => /\/\d{4}-/.test(path));
+  const adrPaths = Object.keys(adrIndexes).flatMap(adrsOf);
   const indexes = [
     ['docs/plan/roadmap.md', {}],
-    ['docs/decisions/README.md', { wordOnly: true }],
-    ['docs/product-specs/index.md', {}],
+    ...Object.entries(adrIndexes).map(([dir, index]) => [`${dir}/${index}`, { wordOnly: true }]),
+    ['docs/product/specs/index.md', {}],
   ];
   return [
     ...list('docs/plan/milestones').flatMap((path) => milestoneProblems(path, read(path), statusFile)),
-    ...adrIndexProblems('docs/decisions/README.md', read('docs/decisions/README.md'), adrs),
+    ...Object.entries(adrIndexes).flatMap(([dir, index]) => adrIndexProblems(`${dir}/${index}`, read(`${dir}/${index}`), adrsOf(dir))),
+    ...adrFileProblems(adrPaths.map((path) => ({ path, markdown: read(path) })), markdownFiles().filter((path) => !adrPaths.includes(path))),
     ...indexes.flatMap(([path, options]) => indexStatusProblems(path, read(path), statusFile, options)),
   ];
 }

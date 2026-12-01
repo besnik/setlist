@@ -3,10 +3,11 @@
 - **Status:** accepted
 - **Date:** 2026-11-24
 - **Decided by:** CEO (in chat while defining the MVP; confirmed by merging the MVP plan PR)
+- **Area:** product
 
 ## Context
 
-The MVP (milestones M1–M8, see the [roadmap](../plan/roadmap.md)) starts from scratch. A throwaway prototype (a single HTML file, see [prototype reference](../design/prototype-reference.md)) showed the behavior and look we want. The foundations chosen now will stay with us for a long time:
+The MVP (milestones M1–M8, see the [roadmap](../../plan/roadmap.md)) starts from scratch. A throwaway prototype (a single HTML file, see [prototype reference](../design/prototype-reference.md)) showed the behavior and look we want. The foundations chosen now will stay with us for a long time:
 
 - The app is an offline-first, installable PWA with no backend; all data stays on the device.
 - Targets: Chrome and Edge on Windows, Chrome on Android, Safari on iPhone (current versions).
@@ -36,7 +37,7 @@ The MVP (milestones M1–M8, see the [roadmap](../plan/roadmap.md)) starts from 
 ## Decision
 
 1. **Platform only:** HTML, CSS and JavaScript with native ES modules. No framework, no build step, **no runtime dependencies and no CDN** in the app.
-2. **Parts:** the repository holds isolated parts, each in its own top-level folder, with its own row in the *Parts and tests* table of [ARCHITECTURE.md](../../ARCHITECTURE.md). M1 creates `app/` and `site/` (the root of the website: a redirect to the app, later a signpost); `guide/` (user guide, after the MVP) and others are created when needed. Parts never import each other's code — the only exception: another part may import the app's pure `domain` modules (e.g. an importer reusing the song parser).
+2. **Parts:** the repository holds isolated parts, each in its own top-level folder, with its own row in the *Parts and tests* table of [ARCHITECTURE.md](../../../ARCHITECTURE.md). M1 creates `app/` and `site/` (the root of the website: a redirect to the app, later a signpost); `guide/` (user guide, after the MVP) and others are created when needed. Parts never import each other's code — the only exception: another part may import the app's pure `domain` modules (e.g. an importer reusing the song parser).
 3. **Layers inside the app:** `domain` (pure logic: no DOM, no storage, no browser APIs) ← `data` (storage and seed data; the only code that touches storage) ← `ui` (views, components, router) ← `main.js` (wires everything together). Imports only point to the left, and a layer may use any layer further left (e.g. `ui` may use `domain`). A service layer is added only when real cross-cutting logic appears.
 4. **Rendering:** views are functions that turn state into HTML through our own auto-escaping `html` tagged template; one delegated event listener per event type maps `data-action` attributes to actions.
 5. **Data access is asynchronous from the start** (repository functions return promises), so the storage chosen in M5 (likely IndexedDB, own ADR) does not change the interfaces.

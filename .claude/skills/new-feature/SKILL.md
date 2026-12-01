@@ -21,9 +21,9 @@ The request is already routed here ([which path](../../../docs/plan/README.md#wh
 | CEO approval | **One stop in chat**: spec + design summary + task together | **Merging the spec PR** approves the spec and tasks (the CEO may also say OK in chat) |
 | Pull requests | One, opened when the work and QA are done | One for the spec, then one per task |
 
-"One topic = one PR" ([git workflow](../../../docs/company/git-workflow.md)): in small mode the topic is the whole feature; in big mode the spec is one topic and each task is another.
+"One topic = one PR" ([git workflow](../../../docs/harness/git-workflow.md)): in small mode the topic is the whole feature; in big mode the spec is one topic and each task is another.
 
-**Who does the work** does not depend on the mode — follow the delegation rule in the [operating model](../../../docs/company/operating-model.md#budget). After every lead run, record its usage in `docs/plan/costs/` (how: its README).
+**Who does the work** does not depend on the mode — follow the delegation rule in the [operating model](../../../docs/harness/operating-model.md#budget). After every lead run, record its usage in `docs/plan/costs/` (how: its README).
 
 ## 1. Clarify the intent (chat, in Slovak)
 
@@ -37,7 +37,7 @@ Skip what the CEO's request already answers. Propose the mode (step 0).
 
 ## 2. Check existing specs
 
-Read `docs/product-specs/index.md` and related specs. Look for overlap or conflicts and raise them.
+Read `docs/product/specs/index.md` and related specs. Look for overlap or conflicts and raise them.
 
 ## 3. Prototype (optional)
 
@@ -77,7 +77,7 @@ When the CEO uploads the intake package to the chat:
 
 ## 4. Write the spec
 
-Create or update the spec of the functional area in `docs/product-specs/` (template: `_template.md`; one file per area, the feature is a section), status `draft`:
+Create or update the spec of the functional area in `docs/product/specs/` (template: `_template.md`; one file per area, the feature is a section), status `draft`:
 - concrete, testable rules (given / when / then for behavior, plain rules for static content),
 - out of scope,
 - open questions for the CEO, each with a recommendation.
@@ -106,7 +106,7 @@ Record the result in the spec's "Notes for Design / Engineering" section. These 
 
 Add rows `T-NNN` with status `proposed` to the milestone's task table, each linked to a spec section ([which path](../../../docs/plan/README.md#which-path) decides milestone or improvement). A small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior) goes into [improvements.md](../../../docs/plan/improvements.md) instead — never into an unrelated milestone. When the CEO asks for it *as an improvement* (*ako improvement*), use small mode and improvements.md; if it is too big for that, say so and propose a milestone. A **bug** (the app breaks its spec) is not a feature: use the `fix-bug` skill. A task that adds code names the files or modules from the technical impact. Small, independently mergeable tasks.
 
-Mark each task in the *Difficulty* column `hard` or `standard`, with a few words why — by the list in [task difficulty](../../../docs/company/operating-model.md#task-difficulty) (new component or module, shared contract, refactoring, security-sensitive code, open design choice → `hard`; when in doubt, `hard`). The mark picks the model for the session that builds the task.
+Mark each task in the *Difficulty* column `hard` or `standard`, with a few words why — by the list in [task difficulty](../../../docs/harness/operating-model.md#task-difficulty) (new component or module, shared contract, refactoring, security-sensitive code, open design choice → `hard`; when in doubt, `hard`). The mark picks the model for the session that builds the task.
 
 🛑 **The CEO approves** — in small mode, spec, design and task in one chat message; in big mode, by merging the spec PR. The GM then records the approval: spec status `approved`, task status `approved`.
 

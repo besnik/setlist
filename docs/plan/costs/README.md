@@ -42,7 +42,7 @@ What a whole session cost (the main session and its leads together), at list pri
 | 2026-11-26 | M3: T-026 | [#41](https://github.com/besnik/setlist/pull/41) | 1 architecture check | strong | 2.89 | |
 | 2026-11-26 | M3: T-027, M3 close, T-031 | [#42](https://github.com/besnik/setlist/pull/42), [#43](https://github.com/besnik/setlist/pull/43), [#44](https://github.com/besnik/setlist/pull/44) | 2 architecture checks, 2 QA | strong | 8.20 | three topics in one session |
 
-**Cost review 2026-11-27:** the main session is most of the cost — every tool call re-reads the whole context (in the $8.20 session, cache reads alone were $3.68). Changes made: [Reviews](../../company/operating-model.md#reviews) run by the kind of change, leads on fixed model tiers ([.claude/models.md](../../../.claude/models.md)) with fewer tools, short sessions, no PR watching unless asked (T-032).
+**Cost review 2026-11-27:** the main session is most of the cost — every tool call re-reads the whole context (in the $8.20 session, cache reads alone were $3.68). Changes made: [Reviews](../../harness/operating-model.md#reviews) run by the kind of change, leads on fixed model tiers ([.claude/models.md](../../../.claude/models.md)) with fewer tools, short sessions, no PR watching unless asked (T-032).
 
 \* Marks a feature prepared mainly by the GM (light feature): its lead numbers cover only the delegated parts, usually QA.
 
@@ -54,5 +54,5 @@ What a whole session cost (the main session and its leads together), at list pri
   - CEO stops = how many times the work waited for the CEO.
   - QA findings are taken from the QA lead's report.
 - **What drove cost:** one or two sentences in the feature file, so they can be turned into harness improvements.
-- **At a cost review:** add the sessions since the last review to *Session costs* — for a task session, put its difficulty mark (`hard` / `standard`) into *Note* — then check whether the marks were right ([task difficulty](../../company/operating-model.md#task-difficulty)) and propose harness changes.
+- **At a cost review:** add the sessions since the last review to *Session costs* — for a task session, put its difficulty mark (`hard` / `standard`) into *Note* — then check whether the marks were right ([task difficulty](../../harness/operating-model.md#task-difficulty)) and propose harness changes.
 - Never write numbers that were not measured.

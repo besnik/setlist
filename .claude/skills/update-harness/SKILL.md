@@ -16,11 +16,11 @@ The harness stays **technology-neutral** (golden principles): no specific langua
 | Kind of rule | Home |
 |---|---|
 | Must be known in every session | `AGENTS.md` — only the essentials, keep it under ~100 lines |
-| How code, design or process should be done | `docs/golden-principles.md` |
-| Roles, decision rights, workflow | `docs/company/operating-model.md` |
+| How code, design or process should be done | `docs/harness/golden-principles.md` |
+| Roles, decision rights, workflow | `docs/harness/operating-model.md` |
 | Specific to one lead | `.claude/agents/<lead>.md` |
 | A repeatable step-by-step procedure | a skill in `.claude/skills/` |
-| Branch, commit, PR conventions | `docs/company/git-workflow.md` (public mirror: `CONTRIBUTING.md`), `.github/pull_request_template.md` |
+| Branch, commit, PR conventions | `docs/harness/git-workflow.md` (public mirror: `CONTRIBUTING.md`), `.github/pull_request_template.md` |
 | Can be checked by a machine | a check (test, the project's check command, CI) — preferred over prose |
 
 Prefer one home plus short references over copying the rule.
@@ -41,11 +41,11 @@ grep -rn -i "<keyword>" AGENTS.md CONTRIBUTING.md ARCHITECTURE.md docs .claude .
 
 ## 3. Update the CEO guide
 
-If the change affects how the CEO works with the company (new skill, new decision point, new step), update `docs/ceo-guide.md`.
+If the change affects how the CEO works with the company (new skill, new decision point, new step), update `docs/harness/ceo-guide.md`.
 
 ## 4. Record significant decisions
 
-If the change alters the operating model in a lasting way, record it with the `new-adr` skill (or amend an ADR that is not merged yet).
+If the change alters the operating model in a lasting way, record it with the `new-adr` skill as a harness ADR (`Area: harness`, `docs/harness/decisions/`), or amend an ADR that is not merged yet.
 
 ## 5. Check and ship
 
