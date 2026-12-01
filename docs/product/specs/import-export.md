@@ -301,7 +301,7 @@ Song view:
 ```
 
 - **Setlist screen:** the name and the count on the left, the More button right. The name wraps beside the button, never shortened. The pills row below is unchanged.
-- **Song view:** the More button at the right of the song header, beside the title, artist and key; it scrolls with the header (not in the sticky stage top bar, which stays as it is). *Add to setlist* stays alone below the header.
+- **Song view:** the More button at the right of the song header, beside the title, artist and key; it scrolls with the header (not in the sticky stage top bar, which stays as it is). *Add to setlist* stays alone below the header. Why not at the top (CEO, 2026-12-01, T-082 rejected): the stage top bar holds only the controls of the screen — × and Edit one tap away, A− and A+ always visible while the text scrolls, the same bar as in play mode; ⋯ acts on the song, so it sits with the song's title. Swapping it with A− / A+ would hide them when scrolled, a fifth stage button does not fit a 320 px phone, and moving Edit into the menu would make it two taps.
 - **Edit setlist:** unchanged — Rename and Delete setlist, no Export.
 
 ### Questions and messages
