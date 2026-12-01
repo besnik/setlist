@@ -12,7 +12,8 @@ const song = (id, title, artist = '', key = '') => ({ id, title, artist, key });
 
 // Rules (Open and close, Order and remove; UX): the heading, the name and count on one
 // line, the back button and the Rename button, no Done; each row with its position, title, artist, no key chip and no link, and
-// the row buttons naming their song, the first Move up and the last Move down disabled.
+// the row buttons naming their song (Remove first, at the start of the row, then the
+// moves), the first Move up and the last Move down disabled.
 test('the header and the rows with their buttons', () => {
   const songs = [song('a"1', 'Amazing Grace', 'Traditional', 'G'), song('b', 'Greensleeves', '', 'Em')];
   const markup = String(setlistEditView({ setlist: setlist('Friday gig', ['a"1', 'b']), songs, failed: false }));
@@ -25,8 +26,8 @@ test('the header and the rows with their buttons', () => {
   const buttons = [...markup.matchAll(/data-action="(move-up|move-down|remove)" data-song="([^"]*)"[^>]*?( disabled)?>/g)]
     .map((m) => [m[1], m[2], Boolean(m[3])]);
   assert.deepEqual(buttons, [
-    ['move-up', 'a&quot;1', true], ['move-down', 'a&quot;1', false], ['remove', 'a&quot;1', false],
-    ['move-up', 'b', false], ['move-down', 'b', true], ['remove', 'b', false],
+    ['remove', 'a&quot;1', false], ['move-up', 'a&quot;1', true], ['move-down', 'a&quot;1', false],
+    ['remove', 'b', false], ['move-up', 'b', false], ['move-down', 'b', true],
   ]);
   assert.deepEqual([...markup.matchAll(/song-row__position">(\d+)</g)].map((m) => m[1]), ['1', '2']);
   assert.match(markup, /song-row__artist">Unknown artist</);

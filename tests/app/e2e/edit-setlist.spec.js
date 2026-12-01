@@ -472,6 +472,12 @@ test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {
     const box = await button.boundingBox();
     expect([box.width, box.height]).toEqual([44, 44]);
   }
+  // Remove at the left of the text, the moves at its right (far from each other)
+  const textBox = await row(page, 0).locator('.song-row__text').boundingBox();
+  const removeBox = await rowButton(page, 0, 'Remove from setlist').boundingBox();
+  const downBox = await rowButton(page, 0, 'Move down').boundingBox();
+  expect(removeBox.x + removeBox.width).toBeLessThanOrEqual(textBox.x);
+  expect(downBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width);
   const title = page.locator('.song-row__title', { hasText: 'When the Saints' });
   const lines = await title.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
   expect(Math.round(lines)).toBeLessThanOrEqual(2);

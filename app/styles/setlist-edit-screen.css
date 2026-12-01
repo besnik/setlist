@@ -45,11 +45,11 @@
   flex-shrink: 0;
 }
 
-/* Edit row: the song row's look, not a link (no hover or pressed state); the row
-   buttons make it about 100 px high. */
+/* Edit row: the song row's look, not a link (no hover or pressed state); Remove at the
+   left edge and the moves at the right edge, 4 px from the row's sides, so the two are
+   as far apart as the row allows; the moves make it about 100 px high. */
 .song-row--edit {
-  padding-top: var(--space-1);
-  padding-bottom: var(--space-1);
+  padding: var(--space-1);
   cursor: default;
 }
 

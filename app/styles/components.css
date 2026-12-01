@@ -788,23 +788,19 @@ a.empty-state--action {
   outline-offset: 2px;
 }
 
-/* Row buttons (components/row-buttons.js; guidelines, "Row buttons"): Move up above
-   Move down, Remove to their right, each round 44 × 44 px with a 4 px gap. */
-.row-buttons {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.row-buttons__moves {
+/* Row buttons (components/row-buttons.js; guidelines, "Row buttons"): Remove at the
+   start of the row, Move up above Move down at its end, each round 44 × 44 px; the
+   moves 4 px apart. */
+.move-buttons {
   display: flex;
   flex-direction: column;
+  flex-shrink: 0;
   gap: var(--space-1);
 }
 
 .row-button {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
   width: var(--touch-min);
