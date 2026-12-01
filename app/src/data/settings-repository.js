@@ -70,12 +70,13 @@ function currentResumes() {
 }
 
 function saveResumes(resumes) {
-  if (!globalThis.localStorage) { // none in very old browsers
-    resumesInMemory = resumes;
-    return;
-  }
   try {
-    globalThis.localStorage.setItem(RESUME_KEY, JSON.stringify(resumes));
+    const storage = globalThis.localStorage; // blocked site data: this read itself throws
+    if (!storage) { // none in very old browsers
+      resumesInMemory = resumes;
+      return;
+    }
+    storage.setItem(RESUME_KEY, JSON.stringify(resumes));
     resumesInMemory = null; // storage took it: it is the one truth again
   } catch (error) {
     rethrowUnlessRefused(error);

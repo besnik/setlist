@@ -83,6 +83,24 @@ test('without storage the place is kept in memory', async () => {
   assert.equal((await other.getResume('a'))?.songId, 's1');
 });
 
+// Rule: a browser that blocks site data throws when `localStorage` itself is read; the
+// place is still kept in memory.
+test('a blocked localStorage is kept in memory', async () => {
+  delete globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', {
+    get() { throw new DOMException('blocked', 'SecurityError'); },
+    configurable: true,
+  });
+  try {
+    const repository = await freshRepository();
+    assert.equal(await repository.getResume('a'), null);
+    await repository.setResume('a', 's1');
+    assert.equal((await repository.getResume('a'))?.songId, 's1');
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
 // Golden principle 20: only refused storage is expected; any other error is a bug.
 test('an unexpected storage error is not hidden', async () => {
   globalThis.localStorage = { getItem: () => { throw new TypeError('bug'); }, setItem: () => { throw new TypeError('bug'); } };
