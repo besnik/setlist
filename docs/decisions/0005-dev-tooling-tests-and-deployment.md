@@ -40,7 +40,7 @@ The app itself needs no build ([ADR 0004](0004-tech-stack-and-architecture.md)),
    - E2E tests run in Chromium everywhere; WebKit runs in CI (the agent environment has only Chromium).
    - The dev server serves the app under the same path as production (`/setlist/app/`) with correct content types, so path and scope bugs show up locally. The app uses relative URLs only.
 4. **The check command** starts with: layer and part import rules, a header comment in every source file. Later checks are added when a rule matters (e.g. the offline file list in M2).
-5. **CI:** a GitHub Actions workflow runs the check and all tests on every pull request; the deploy job runs them again before publishing.
+5. **CI:** a GitHub Actions workflow runs the check and all tests on every pull request; the deploy job runs them again before publishing. Amended (CEO, 2026-12-01): a pull request that changes only markdown files runs only the check — the job skips installing dependencies and browsers and the tests in its steps (not by ignoring paths, so the check still runs and a required check never waits); the deploy always runs everything.
 6. **Deployment:** GitHub Actions publishes `main` to GitHub Pages. The workflow assembles the site from the parts:
    - `https://besnik.github.io/setlist/app/` ← `app/` — the app (PWA). The path is permanent: an installed PWA is bound to it.
    - `https://besnik.github.io/setlist/` ← `site/` — a redirect to the app today; later a signpost page.
