@@ -1,7 +1,7 @@
 // Edit setlist screen (product spec setlists.md: Edit setlist; Saved on the device —
 // Save fails, The app was updated in another tab, Security; UX "Edit setlist screen"):
 // Edit on the Setlist screen opens it; the header, the rows with their buttons and the
-// empty state; Done, Back and Escape (also after a direct address); an unknown
+// empty state; the back button, Back and Escape (also after a direct address); an unknown
 // setlist; move up / down and remove saved at once with their focus and scroll rules;
 // rename with the name question; delete; a setlist deleted in another tab; failed
 // changes; and the layout on a 320 px phone.
@@ -18,7 +18,8 @@ const hash = (page) => page.evaluate(() => location.hash);
 const historyLength = (page) => page.evaluate(() => history.length);
 const editHeading = (page) => page.getByRole('heading', { name: 'Edit setlist' });
 const setlistsHeading = (page) => page.getByRole('heading', { name: 'Setlists' });
-const done = (page) => page.getByRole('button', { name: 'Done' });
+const back = (page) => page.getByRole('button', { name: 'Back to setlist', exact: true });
+const renameButton = (page) => page.getByRole('button', { name: 'Rename setlist', exact: true });
 const rows = (page) => page.locator('.song-row');
 const row = (page, index) => rows(page).nth(index);
 const rowButton = (page, index, name) => row(page, index).getByRole('button', { name, exact: true });
@@ -81,9 +82,9 @@ async function fillStorage(page) {
 
 // Rules (Setlist: Edit; Edit setlist: Open and close, Order and remove; UX): Edit opens
 // the screen as a new history entry at its address; the heading, the name and count on
-// one line, Done; the songs in order with position, title and artist (no key chip, not
-// links) and the row buttons, the first Move up and the last Move down disabled; Rename
-// and Delete setlist; no tab bar and no back button.
+// one line, the back button, no Done; the songs in order with position, title and artist
+// (no key chip, not links) and the row buttons, the first Move up and the last Move down
+// disabled; Rename (at the heading) and Delete setlist; no tab bar.
 test('Edit opens the Edit setlist screen with the songs and their buttons', async ({ page }) => {
   await page.goto('./#/setlists');
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
@@ -95,7 +96,9 @@ test('Edit opens the Edit setlist screen with the songs and their buttons', asyn
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/edit`);
   expect(await historyLength(page)).toBe(length + 1);
   await expect(headerLine(page)).toHaveText('Sample setlist · 4 songs');
-  await expect(done(page)).toBeVisible();
+  await expect(back(page)).toBeVisible();
+  await expect(back(page)).toHaveAttribute('title', 'Back to setlist');
+  await expect(page.getByRole('button', { name: /^(Done|Cancel|Save)$/ })).toHaveCount(0);
   await expect(page.locator('.song-row__position')).toHaveText(['1', '2', '3', '4']);
   await expect(titles(page)).toHaveText(SAMPLE_TITLES);
   await expect(row(page, 0).locator('.song-row__artist')).toHaveText('Traditional');
@@ -107,20 +110,20 @@ test('Edit opens the Edit setlist screen with the songs and their buttons', asyn
     await expect(rowButton(page, index, 'Remove from setlist')).toBeEnabled();
   }
   await expect(rowButton(page, 0, 'Move up')).toHaveAttribute('title', 'Move up');
-  await expect(page.getByRole('button', { name: 'Rename' })).toBeVisible();
+  await expect(renameButton(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete setlist' })).toBeVisible();
   await expect(page.locator('.tab-bar')).toHaveCount(0);
-  await expect(page.locator('.back-button')).toHaveCount(0);
+  await expect(renameButton(page)).toHaveAttribute('title', 'Rename setlist');
 
   await row(page, 1).locator('.song-row__title').click(); // the row itself does nothing
   await expect(editHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/edit`);
 });
 
-// Rule (Open and close): opened from the setlist, Done, Back and Escape show it again;
+// Rule (Open and close): opened from the setlist, the back button, Back and Escape show it again;
 // the edit screen does not stay behind it in the history.
 for (const [name, close] of [
-  ['Done', (page) => done(page).click()],
+  ['The back button', (page) => back(page).click()],
   ['Back', (page) => page.goBack()],
   ['Escape', (page) => page.keyboard.press('Escape')],
 ]) {
@@ -136,10 +139,10 @@ for (const [name, close] of [
   });
 }
 
-// Rule (Open and close): opened directly by its address, Done and Escape show the
+// Rule (Open and close): opened directly by its address, the back button and Escape show the
 // setlist in its place.
 for (const [name, close] of [
-  ['Done', (page) => done(page).click()],
+  ['The back button', (page) => back(page).click()],
   ['Escape', (page) => page.keyboard.press('Escape')],
 ]) {
   test(`${name} after a direct address shows the setlist`, async ({ page }) => {
@@ -187,13 +190,13 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
   const stored = await inStore(page, 'setlists', 'get', SAMPLE);
   expect(stored.songIds).toEqual(['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-greensleeves']);
   expect(stored.updatedAt > stored.createdAt).toBe(true);
-  await done(page).click();
+  await back(page).click();
   await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
   await expect(page.locator('.song-row__title')).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'Greensleeves']);
 });
 
 // Rules (Order and remove): Remove takes the song out at once without a question, the
-// song stays in the library; the next row's Remove gets the focus, or Done after the
+// song stays in the library; the next row's Remove gets the focus, or the back button after the
 // last row; without songs the empty state shows and Rename and Delete setlist stay.
 test('remove saves at once and moves the focus to the next row', async ({ page }) => {
   await openEdit(page);
@@ -204,15 +207,15 @@ test('remove saves at once and moves the focus to the next row', async ({ page }
   await expect(rowButton(page, 1, 'Remove from setlist')).toBeFocused();
   await expect(rowButton(page, 2, 'Move down')).toBeDisabled();
 
-  await rowButton(page, 2, 'Remove from setlist').click(); // the last row: Done gets the focus
+  await rowButton(page, 2, 'Remove from setlist').click(); // the last row: the back button gets the focus
   await expect(rows(page)).toHaveCount(2);
-  await expect(done(page)).toBeFocused();
+  await expect(back(page)).toBeFocused();
 
   await rowButton(page, 0, 'Remove from setlist').click();
   await rowButton(page, 0, 'Remove from setlist').click();
   await expect(page.locator('.empty-state')).toHaveText('No songs in this setlist.');
   await expect(headerLine(page)).toHaveText('Sample setlist · 0 songs');
-  await expect(page.getByRole('button', { name: 'Rename' })).toBeVisible();
+  await expect(renameButton(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Delete setlist' })).toBeVisible();
   expect((await inStore(page, 'setlists', 'get', SAMPLE)).songIds).toEqual([]);
 
@@ -255,7 +258,7 @@ test('a change keeps the scroll position', async ({ page }) => {
 // leaves the name.
 test('rename saves the name with the name question', async ({ page }) => {
   await openEdit(page);
-  await page.getByRole('button', { name: 'Rename' }).click();
+  await renameButton(page).click();
   await expect(question(page).getByRole('heading', { name: 'Rename setlist' })).toBeVisible();
   await expect(nameField(page)).toHaveValue('Sample setlist');
   await expect(nameField(page)).toBeFocused();
@@ -271,25 +274,25 @@ test('rename saves the name with the name question', async ({ page }) => {
   await expect(question(page)).toHaveCount(0);
   await expect(headerLine(page)).toHaveText('<b>Friday</b> gig · 4 songs');
   await expect(page.locator('.edit-header__line b')).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Rename' })).toBeFocused();
+  await expect(renameButton(page)).toBeFocused();
   const renamed = await inStore(page, 'setlists', 'get', SAMPLE);
   expect(renamed.name).toBe('<b>Friday</b> gig');
 
-  await page.getByRole('button', { name: 'Rename' }).click(); // the same name saves nothing
+  await renameButton(page).click(); // the same name saves nothing
   await expect(nameField(page)).toHaveValue('<b>Friday</b> gig');
   await nameField(page).fill(' <b>Friday</b> gig ');
   await question(page).getByRole('button', { name: 'Save' }).click();
   await expect(question(page)).toHaveCount(0);
   expect((await inStore(page, 'setlists', 'get', SAMPLE)).updatedAt).toBe(renamed.updatedAt);
 
-  await page.getByRole('button', { name: 'Rename' }).click(); // Cancel keeps the name
+  await renameButton(page).click(); // Cancel keeps the name
   await nameField(page).fill('Other');
   await page.keyboard.press('Escape');
   await expect(question(page)).toHaveCount(0);
   await expect(editHeading(page)).toBeVisible(); // Escape closed only the question
   await expect(headerLine(page)).toHaveText('<b>Friday</b> gig · 4 songs');
 
-  await done(page).click();
+  await back(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('<b>Friday</b> gig');
 });
 
@@ -343,7 +346,7 @@ for (const [name, change] of [
   ['a move', (page) => rowButton(page, 0, 'Move down').click()],
   ['a remove', (page) => rowButton(page, 0, 'Remove from setlist').click()],
   ['a rename', async (page) => {
-    await page.getByRole('button', { name: 'Rename' }).click();
+    await renameButton(page).click();
     await nameField(page).fill('Friday gig');
     await question(page).getByRole('button', { name: 'Save' }).click();
   }],
@@ -388,7 +391,7 @@ test('a failed change shows the message until the next change', async ({ page })
   await expect(editHeading(page)).toBeVisible();
   await expect(failure(page)).toHaveText(FAILURE);
 
-  await page.getByRole('button', { name: 'Rename' }).click();
+  await renameButton(page).click();
   await nameField(page).fill('Friday gig');
   await question(page).getByRole('button', { name: 'Save' }).click();
   await expect(question(page).getByRole('alert')).toHaveText(FAILURE);
@@ -441,8 +444,8 @@ test('after an update in another tab a change fails with the message', async ({ 
 });
 
 // UX (Edit setlist screen): on a 320 px phone the page never scrolls
-// sideways; the name is shortened on one line and the count stays; Done fits next to
-// the heading; the row buttons are 44 × 44 px; a long title wraps to two lines at most.
+// sideways; the name is shortened on one line and the count stays; Rename (44 × 44 px)
+// fits next to the heading; Delete setlist has the full column width; the row buttons are 44 × 44 px; a long title wraps to two lines at most.
 test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 500 });
   const name = 'A very long setlist name for the Friday gig at the old town square';
@@ -457,10 +460,13 @@ test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {
   const shortened = await page.locator('.edit-header__name').evaluate((el) => el.scrollWidth > el.clientWidth);
   expect(shortened).toBe(true);
   await expect(page.locator('.edit-header__count')).toBeInViewport({ ratio: 1 });
-  const doneBox = await done(page).boundingBox();
+  const renameBox = await renameButton(page).boundingBox();
   const headingBox = await editHeading(page).boundingBox();
-  expect(doneBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
-  expect(doneBox.x + doneBox.width).toBeLessThanOrEqual(320);
+  expect(renameBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
+  expect(renameBox.x + renameBox.width).toBeLessThanOrEqual(320);
+  expect([renameBox.width, renameBox.height]).toEqual([44, 44]);
+  const deleteBox = await page.getByRole('button', { name: 'Delete setlist' }).boundingBox();
+  expect([deleteBox.x, deleteBox.width]).toEqual([16, 288]); // the 288 px column between 16 px gutters
 
   for (const button of await page.locator('.row-button').all()) {
     const box = await button.boundingBox();

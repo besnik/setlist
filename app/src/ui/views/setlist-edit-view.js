@@ -1,15 +1,17 @@
 // The Edit setlist screen (product spec setlists.md, Edit setlist; UX "Edit setlist
-// screen"): the failure message after a failed change, the header ("Edit setlist",
-// the setlist's name and the number of its songs on one line, Done on the right),
-// the songs in order — each row with its position, title, artist and the row buttons,
-// not a link — or an empty state, then Rename and Delete setlist and their questions.
-// No tab bar, no back button. The rows show only the songs that exist
+// screen"): the failure message after a failed change, the back button, the header
+// ("Edit setlist", the setlist's name and the number of its songs on one line, the
+// Rename button on the right), the songs in order — each row with its position,
+// title, artist and the row buttons, not a link — or an empty state, then Delete
+// setlist, and the questions. No tab bar; no Done or Cancel, as every change is saved
+// at once. The rows show only the songs that exist
 // (domain/setlists.js, setlistSongs), so positions and the count always agree.
 // A pure view: state in, HTML out; the screen renders the parts again after a change
 // (editHeaderLine, editSongList, editFailure).
 
 import { html } from '../html.js';
 import { artistName } from '../components/artist-name.js';
+import { backButton } from '../components/back-button.js';
 import { dialog } from '../components/dialog.js';
 import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { nameDialog } from '../components/name-dialog.js';
@@ -19,6 +21,10 @@ import { songCountLabel } from '../../domain/songs.js';
 /** The ids of the questions' dialogs, so the screen can open them. */
 export const RENAME_DIALOG_ID = 'rename-setlist-dialog';
 export const DELETE_SETLIST_DIALOG_ID = 'delete-setlist-dialog';
+
+// The pencil of the Rename button: 20 px, 2 px stroke in the button's text color.
+const PENCIL_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17h7M13.5 3.5a1.8 1.8 0 0 1 2.5 2.5L6 16l-3 1 1-3Z"/></svg>`;
 
 /**
  * @typedef {object} SetlistEditState
@@ -34,17 +40,17 @@ export const DELETE_SETLIST_DIALOG_ID = 'delete-setlist-dialog';
 export function setlistEditView({ setlist, songs, failed }) {
   return html`
     <div id="edit-failure">${editFailure(failed)}</div>
-    <header class="page-header edit-header">
-      <div class="page-header__text">
+    ${backButton('Back to setlist')}
+    <header class="edit-header">
+      <div class="edit-header__text">
         <h1>Edit setlist</h1>
         <p class="edit-header__line" id="edit-header-line">${editHeaderLine(setlist, songs)}</p>
       </div>
-      <button class="pill-button pill-button--accent" type="button" data-action="done">Done</button>
+      <button class="round-button" type="button" data-action="rename" aria-label="Rename setlist" title="Rename setlist"
+        aria-haspopup="dialog" aria-controls="${RENAME_DIALOG_ID}">${PENCIL_ICON}</button>
     </header>
     <div id="edit-song-list">${editSongList(songs)}</div>
     <div class="edit-actions">
-      <button class="pill-button pill-button--plain" type="button" data-action="rename"
-        aria-haspopup="dialog" aria-controls="${RENAME_DIALOG_ID}">Rename</button>
       <button class="pill-button pill-button--danger-outline" type="button" data-action="delete-setlist"
         aria-haspopup="dialog" aria-controls="${DELETE_SETLIST_DIALOG_ID}">Delete setlist</button>
     </div>

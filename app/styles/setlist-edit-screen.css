@@ -1,16 +1,26 @@
 /* The Edit setlist screen (product spec setlists.md, "Edit setlist" and "Edit setlist
-   screen" in "UX and visual design"): the line below the heading, the edit rows, the
-   Rename and Delete setlist buttons and the failure message. The page header, the row
-   buttons, the empty state and the dialogs are shared components (components.css). */
+   screen" in "UX and visual design"): the header with the Rename button, the edit
+   rows, the Delete setlist button and the failure message. The back button, the round
+   button, the row buttons, the empty state and the dialogs are shared components
+   (components.css). */
 
 /* The failure message above the header. */
 .edit-failure {
   margin-bottom: var(--space-4);
 }
 
-/* The list 16 px below the header. */
+/* The heading 16 px below the back button and 16 px above the list; the Rename button
+   at its right, top-aligned with the heading, --space-3 from it (as the More button). */
 .edit-header {
-  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.edit-header__text {
+  flex: 1;
+  min-width: 0;
 }
 
 /* "Friday gig · 3 songs" on one line: the name is shortened with an ellipsis, the count stays. */
@@ -58,10 +68,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Rename and Delete setlist, 24 px below the list. */
+/* Delete setlist: full width, 32 px below the list (as Delete song in the song form),
+   far from the back button, Rename and the row buttons. */
 .edit-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.edit-actions .pill-button {
+  width: 100%;
 }

@@ -12,6 +12,7 @@ All screens:
 - **Mobile first.** Design for a 320 px wide phone first; tablet and desktop get the same column, centered.
 - **Nothing widens the page.** The page scrolls vertically only. Every flex or grid child that holds text has `min-width: 0`, and long words wrap or end with an ellipsis.
 - **Nothing hidden that matters.** No critical action behind a long press, a swipe only or a hover.
+- **Leaving an edit screen.** A form that saves only when confirmed (the song form, the song picker, a question) has **Cancel** next to its Save or Done; Cancel closes without saving (asking first when there are unsaved changes). A screen that saves every change at once (Edit setlist) has the **back button** instead and no Save, Done or Cancel: there is nothing to confirm or undo (CEO, 2026-12-01). Every new edit screen follows one of the two, unless the CEO agrees otherwise for that screen.
 
 There are two kinds of screens with different rules:
 
