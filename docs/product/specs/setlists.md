@@ -56,7 +56,7 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: the screen shows the setlist's name as the heading (a long name wraps, it is never shortened) and the number of its songs below it, e.g. "3 songs".
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key chip when the song has a key, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
-- Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some."
+- Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some." Tapping the empty state does the same as Add songs: it opens *Choose songs*. For the keyboard the Add songs button is the only tab stop (the empty state is not one).
 - Rule *(M7)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m7)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
 - Rule: below the heading are the buttons Play (not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7)), Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
 

@@ -39,7 +39,7 @@ export function setlistView({ setlist, songs }) {
       <a class="pill-button pill-button--plain" href="${editSetlistHash(setlist.id)}">Edit</a>
     </div>
     ${songs.length === 0
-      ? html`<p class="empty-state">No songs yet. Tap Add songs to choose some.</p>`
+      ? html`<a class="empty-state empty-state--action" href="${chooseSongsHash(setlist.id)}" tabindex="-1">No songs yet. Tap Add songs to choose some.</a>`
       : html`<ol class="song-list">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id) }))}</ol>`}
     ${moreMenu(SETLIST_MENU_ITEMS)}
   `;
