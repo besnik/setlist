@@ -9,7 +9,7 @@ Kept up to date by the GM whenever the way we work changes.
 |---|---|
 | Overall progress | [docs/plan/roadmap.md](plan/roadmap.md) |
 | Current tasks | [docs/plan/milestones/](plan/milestones/) |
-| Small changes outside milestones | [docs/plan/improvements.md](plan/improvements.md) |
+| Small changes outside milestones | [docs/plan/improvements.md](plan/improvements.md) — open tasks on top, the archive of closed ones below |
 | What the app does | [docs/product-specs/](product-specs/) |
 | Why something was decided | [docs/decisions/](decisions/) |
 | Known shortcuts | [docs/plan/tech-debt.md](plan/tech-debt.md) |
