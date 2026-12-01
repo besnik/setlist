@@ -73,7 +73,7 @@ A screen of its own, address `#/setlist/<setlist id>/edit`, opened by Edit: the 
 
 **Order and remove**
 
-- Rule: the songs are listed in the setlist's order, each row with its position, the title and the artist (no key chip), and the buttons Move up (↑), Move down (↓) and Remove (×). Tapping the row itself does nothing (songs are opened from the setlist, not from here).
+- Rule: the songs are listed in the setlist's order, each row with the Remove button (×) at its left, then the position, the title and the artist (no key chip), and the buttons Move up (↑) and Move down (↓) at its right: Remove is at the other end of the row than the moves, so a tap meant for a move does not remove a song (CEO, 2026-12-01). Tapping the row itself does nothing (songs are opened from the setlist, not from here).
 - Rule: Move up swaps the song with the one above it, Move down with the one below; the positions update at once. The first song's Move up and the last song's Move down are disabled (shown faded, a tap does nothing).
 - Rule: Remove takes the song out of the setlist at once, without a question; the song stays in the library. The positions of the songs below it update.
 - Rule: the screen keeps its scroll position after each change. After Move up or Move down the same button of the moved song keeps the keyboard focus (when it became disabled at the top or bottom, the focus goes to the other move button of that song); after Remove the focus goes to the next row's Remove, or to the back button when there is none.
@@ -219,13 +219,13 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ └──┘                     ┌──┐  │
 │ Edit setlist             │✎ │  │  title left, Rename (round button) right
 │ Friday gig · 3 songs     └──┘  │
-│ ┌────────────────────────┬───┐ │
-│ │ 1  Amazing Grace   ┌──┐│   │ │  edit row: ↑ above ↓, × at the right
-│ │    Traditional     │↑ ││ × │ │  (↑ faded on the first row)
-│ │                    ├──┤│   │ │
-│ │                    │↓ ││   │ │
-│ │                    └──┘│   │ │
-│ └────────────────────────┴───┘ │
+│ ┌───┬────────────────────────┐ │
+│ │   │ 1  Amazing Grace   ┌──┐│ │  edit row: × at the left,
+│ │ × │    Traditional     │↑ ││ │  ↑ above ↓ at the right
+│ │   │                    ├──┤│ │  (↑ faded on the first row)
+│ │   │                    │↓ ││ │
+│ │   │                    └──┘│ │
+│ └───┴────────────────────────┘ │
 │ …                              │
 │ ┌────────────────────────────┐ │  Delete setlist: danger outline pill,
 │ │       Delete setlist       │ │  full width
@@ -236,7 +236,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 - **No tab bar.** The back button sits at the top left in the flow of the page, as on the Setlist screen; Back and Escape work too. No Done or Cancel: changes are saved at once (see [leaving an edit screen](../design/guidelines.md#principles)).
 - **Header:** the page header ("Edit setlist" and the line "Friday gig · 3 songs" below it) with the Rename button at its right: round, 44 × 44 px, `--color-surface`, a pencil drawn as an inline SVG (20 px, 2 px stroke, `--color-ink`), placed like the More button (top-aligned with the heading, `--space-3` from it); name "Rename setlist" as a tooltip. States as the plain pill.
 - **Delete setlist:** the danger outline pill at full column width, 32 px (`--space-6`) below the list, as Delete song in the song form (CEO, 2026-12-01: consistent), so it is far from the back button, Rename and the row buttons.
-- **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons (names as tooltips "Move up", "Move down", "Remove from setlist"). The title may wrap to two lines (then ellipsis); on a 320 px phone that is about 12 characters per line — accepted: the edit screen is for moving, the title only needs to be recognizable. The artist stays one line. The row itself is not a link (no hover or pressed state).
+- **Edit row:** the song row with Remove (×) at its left edge, then the position, the text, and Move up above Move down at its right edge, in place of the key chip (names as tooltips "Move up", "Move down", "Remove from setlist"); the row's padding is 4 px on all sides, so the round buttons sit near its edges. Remove and the moves are at opposite ends of the row, so a thumb on the moves does not hit Remove (CEO, 2026-12-01; × left as in the edit mode of phone lists). The keyboard order follows the row: Remove, Move up, Move down. The title may wrap to two lines (then ellipsis); on a 320 px phone that is about 12 characters per line — accepted: the edit screen is for moving, the title only needs to be recognizable. The artist stays one line. The row itself is not a link (no hover or pressed state).
 - **Failure message:** at the top, above the header. After a failed change the page scrolls to the top so the message is seen; the keyboard focus stays on the pressed button.
 
 ### Name question (create, rename)

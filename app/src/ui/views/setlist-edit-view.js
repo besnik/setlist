@@ -15,7 +15,7 @@ import { backButton } from '../components/back-button.js';
 import { dialog } from '../components/dialog.js';
 import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { nameDialog } from '../components/name-dialog.js';
-import { rowButtons } from '../components/row-buttons.js';
+import { moveButtons, removeButton } from '../components/row-buttons.js';
 import { songCountLabel } from '../../domain/songs.js';
 
 /** The ids of the questions' dialogs, so the screen can open them. */
@@ -108,12 +108,13 @@ export function deleteQuestion(setlist) {
 function editRow(song, index, count) {
   return html`
     <li class="song-row song-row--edit">
+      ${removeButton({ songId: song.id })}
       <span class="song-row__position">${index + 1}</span>
       <div class="song-row__text">
         <div class="song-row__title">${song.title}</div>
         <div class="song-row__artist">${artistName(song.artist)}</div>
       </div>
-      ${rowButtons({ songId: song.id, first: index === 0, last: index === count - 1 })}
+      ${moveButtons({ songId: song.id, first: index === 0, last: index === count - 1 })}
     </li>
   `;
 }

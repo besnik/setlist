@@ -243,7 +243,7 @@ Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-vis
 
 ### Row buttons
 
-- Round, 44 × 44 px, transparent, an inline SVG icon (20 px, 2 px stroke) in `--color-ink` (Remove in `--color-muted`). Pressed and hover: `--color-line` background; disabled: faded, a tap does nothing; keyboard focus: the accent outline. Names as tooltips.
+- Round, 44 × 44 px, transparent, an inline SVG icon (20 px, 2 px stroke) in `--color-ink` (Remove in `--color-muted`). Remove sits at the start of the row and Move up above Move down (4 px apart) at its end, so a delete is never next to a move. Pressed and hover: `--color-line` background; disabled: faded, a tap does nothing; keyboard focus: the accent outline. Names as tooltips.
 
 ### Checkbox row
 

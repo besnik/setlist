@@ -1,6 +1,7 @@
 // Row buttons (design guidelines, "Row buttons"; product spec setlists.md, Edit
-// setlist): the Move up (↑) and Move down (↓) buttons stacked, and Remove (×) to their
-// right, at the end of an edit row. Each button names its song with data-song, so the
+// setlist): Remove (×) at the start of an edit row, and the Move up (↑) and Move down (↓)
+// buttons stacked at its end, so a tap meant for a move never hits Remove (CEO,
+// 2026-12-01). Each button names its song with data-song, so the
 // screen's delegated click knows which row it belongs to; their names are also the
 // tooltips. A move that is not possible (the first song up, the last down) is disabled.
 // Pure: the song and its place in, HTML out.
@@ -16,18 +17,24 @@ const REMOVE_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="n
   stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>`;
 
 /**
+ * Remove (×), at the start of the row.
+ * @param {{ songId: string }} row songId: the song of the row
+ */
+export function removeButton({ songId }) {
+  return html`<button class="row-button row-button--remove" type="button" data-action="remove" data-song="${songId}" aria-label="Remove from setlist" title="Remove from setlist">${REMOVE_ICON}</button>`;
+}
+
+/**
+ * Move up above Move down, at the end of the row.
  * @param {{ songId: string, first: boolean, last: boolean }} row
  *   songId: the song of the row; first, last: whether it is the first or last row
  *   (Move up or Move down is then disabled)
  */
-export function rowButtons({ songId, first, last }) {
+export function moveButtons({ songId, first, last }) {
   return html`
-    <div class="row-buttons">
-      <div class="row-buttons__moves">
-        <button class="row-button" type="button" data-action="move-up" data-song="${songId}" aria-label="Move up" title="Move up" ${first && 'disabled'}>${UP_ICON}</button>
-        <button class="row-button" type="button" data-action="move-down" data-song="${songId}" aria-label="Move down" title="Move down" ${last && 'disabled'}>${DOWN_ICON}</button>
-      </div>
-      <button class="row-button row-button--remove" type="button" data-action="remove" data-song="${songId}" aria-label="Remove from setlist" title="Remove from setlist">${REMOVE_ICON}</button>
+    <div class="move-buttons">
+      <button class="row-button" type="button" data-action="move-up" data-song="${songId}" aria-label="Move up" title="Move up" ${first && 'disabled'}>${UP_ICON}</button>
+      <button class="row-button" type="button" data-action="move-down" data-song="${songId}" aria-label="Move down" title="Move down" ${last && 'disabled'}>${DOWN_ICON}</button>
     </div>
   `;
 }
