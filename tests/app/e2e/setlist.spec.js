@@ -155,6 +155,16 @@ test('an empty setlist shows the empty state, its name as text', async ({ page }
   expect(dialogs).toEqual([]);
 });
 
+// Rule (Content): tapping the empty state opens Choose songs, like Add songs; it is no
+// second tab stop.
+test('tapping the empty state opens Choose songs', async ({ page }) => {
+  await withSetlists(page, [{ id: 'empty', name: 'Tap me', songIds: [], ...times }]);
+  await page.goto('./#/setlist/empty');
+  await expect(page.locator('.empty-state')).toHaveAttribute('tabindex', '-1');
+  await page.locator('.empty-state').click();
+  await expect(page).toHaveURL(/#\/setlist\/empty\/add$/);
+});
+
 // Rules (Start; Content): the Play pill is the first pill, accent, and starts play mode
 // at the setlist's first song as a new history entry; Add songs is a plain pill, Edit
 // stays plain. An empty setlist has no Play pill.
@@ -192,7 +202,7 @@ test('an empty setlist has no Play pill', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Empty' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Play' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'Add songs' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Add songs', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Edit' })).toBeVisible();
 });
 

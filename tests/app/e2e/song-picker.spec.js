@@ -67,7 +67,7 @@ async function openPicker(page) {
   await page.goto('./#/setlists');
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
   await expect(sampleHeading(page)).toBeVisible();
-  await page.getByRole('link', { name: 'Add songs' }).click();
+  await page.getByRole('link', { name: 'Add songs', exact: true }).click();
   await expect(pickerHeading(page)).toBeVisible();
 }
 
@@ -96,7 +96,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
   await expect(sampleHeading(page)).toBeVisible();
   const length = await historyLength(page);
-  await page.getByRole('link', { name: 'Add songs' }).click();
+  await page.getByRole('link', { name: 'Add songs', exact: true }).click();
 
   await expect(pickerHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/add`);
@@ -161,7 +161,7 @@ test('the search filters the rows and keeps the checked songs', async ({ page })
   await search(page).fill('grace');
   await cancel(page).click();
   await expect(sampleHeading(page)).toBeVisible();
-  await page.getByRole('link', { name: 'Add songs' }).click();
+  await page.getByRole('link', { name: 'Add songs', exact: true }).click();
   await expect(search(page)).toHaveValue('');
   await expect(rows(page)).toHaveCount(7);
 });
@@ -178,7 +178,7 @@ test('an empty library shows "No songs yet."', async ({ page }) => {
   await expect(headerLine(page)).toHaveText('Sample setlist · 0 selected');
   await done(page).click();
   await expect(sampleHeading(page)).toBeVisible();
-  await page.getByRole('link', { name: 'Add songs' }).click();
+  await page.getByRole('link', { name: 'Add songs', exact: true }).click();
   await cancel(page).click();
   await expect(sampleHeading(page)).toBeVisible();
 });

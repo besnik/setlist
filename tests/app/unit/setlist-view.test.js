@@ -44,7 +44,7 @@ test('the rows show position, title, artist and key, and link to play mode at th
 test('an empty setlist shows the empty state', () => {
   const markup = String(setlistView({ setlist: setlist('Empty'), songs: [] }));
   assert.match(markup, /setlist-header__count">0 songs</);
-  assert.match(markup, /<p class="empty-state">No songs yet. Tap Add songs to choose some.<\/p>/);
+  assert.match(markup, /<a class="empty-state empty-state--action" href="#\/setlist\/[^"]+\/add" tabindex="-1">No songs yet. Tap Add songs to choose some.<\/a>/);
   assert.doesNotMatch(markup, /song-list/);
 });
 

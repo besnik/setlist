@@ -608,6 +608,12 @@
   text-align: center;
 }
 
+/* The empty state of a setlist is a link to Choose songs; the Add songs pill is its tab stop. */
+a.empty-state--action {
+  display: block;
+  text-decoration: none;
+}
+
 /* Song list and song row (components/song-row.js; Songs and Setlist screens): rows
    separated by a gap; each row is a link to the Song view. */
 .song-list {
