@@ -67,8 +67,8 @@ A screen of its own, address `#/setlist/<setlist id>/edit`, opened by Edit: the 
 **Open and close**
 
 - Rule: the heading reads "Edit setlist"; below it the setlist's name and the number of its songs, e.g. "Friday gig · 3 songs" (one line, the name is shortened with an ellipsis, the count stays).
-- Rule: the screen has a Done button at the top. Done, the browser's Back, the Android back gesture and Escape (with no question open — an open question takes Escape first and closes) show the setlist again with the changes; the edit screen does not stay in the history. Given the edit screen was opened directly by its address, Done and Escape show the setlist too.
-- Rule: every change is saved at once; there is nothing to save or discard when leaving, so leaving never asks a question.
+- Rule: the screen has a back button (←, name "Back to setlist") at the top, as the Setlist screen. The back button, the browser's Back, the Android back gesture and Escape (with no question open — an open question takes Escape first and closes) show the setlist again with the changes; the edit screen does not stay in the history. Given the edit screen was opened directly by its address, the back button and Escape show the setlist too.
+- Rule: every change is saved at once; there is nothing to save or discard when leaving, so leaving never asks a question. So the screen has no Save, Done or Cancel button: the back button is the way out (CEO, 2026-12-01: a Done that only closes looked like it confirmed something; a Cancel would promise an undo that does not exist).
 - Rule: given an address of a setlist that does not exist, then the Setlists screen shows, as for the setlist itself.
 
 **Order and remove**
@@ -76,12 +76,12 @@ A screen of its own, address `#/setlist/<setlist id>/edit`, opened by Edit: the 
 - Rule: the songs are listed in the setlist's order, each row with its position, the title and the artist (no key chip), and the buttons Move up (↑), Move down (↓) and Remove (×). Tapping the row itself does nothing (songs are opened from the setlist, not from here).
 - Rule: Move up swaps the song with the one above it, Move down with the one below; the positions update at once. The first song's Move up and the last song's Move down are disabled (shown faded, a tap does nothing).
 - Rule: Remove takes the song out of the setlist at once, without a question; the song stays in the library. The positions of the songs below it update.
-- Rule: the screen keeps its scroll position after each change. After Move up or Move down the same button of the moved song keeps the keyboard focus (when it became disabled at the top or bottom, the focus goes to the other move button of that song); after Remove the focus goes to the next row's Remove, or to Done when there is none.
+- Rule: the screen keeps its scroll position after each change. After Move up or Move down the same button of the moved song keeps the keyboard focus (when it became disabled at the top or bottom, the focus goes to the other move button of that song); after Remove the focus goes to the next row's Remove, or to the back button when there is none.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs in this setlist." Rename and Delete setlist still show.
 
 **Rename and delete**
 
-- Rule: below the list are the buttons Rename and Delete setlist (danger outline).
+- Rule: the Rename button (✎, name "Rename setlist") sits at the right of the heading; the Delete setlist button (danger outline) sits below the list, far from the back button and from Rename.
 - Rule: Rename opens the question "Rename setlist" with the Name field filled with the name, and the buttons Cancel and Save. Save checks the name as in *Name*, saves it and the line below the heading shows the new name. Given the cleaned name is the same as before, then nothing is saved and the time of the last change does not change.
 - Rule: Delete setlist asks: title "Delete “<setlist name>”?", text "The songs stay in your library.", buttons Cancel and Delete. Delete removes the setlist from the device (its songs stay) and shows the Setlists screen; an address of the deleted setlist (e.g. reached by Back) then shows the Setlists screen too. Cancel (or Escape, or a tap outside) leaves the setlist as it was. There is no trash and no undo.
 
@@ -214,9 +214,11 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 
 ```
 ┌────────────────────────────────┐
-│ Edit setlist          ┌──────┐ │  title left, Done (accent pill) right
-│ Friday gig · 3 songs  │ Done │ │
-│                       └──────┘ │
+│ ┌──┐                           │  back button
+│ │← │                           │
+│ └──┘                     ┌──┐  │
+│ Edit setlist             │✎ │  │  title left, Rename (round button) right
+│ Friday gig · 3 songs     └──┘  │
 │ ┌────────────────────────┬───┐ │
 │ │ 1  Amazing Grace   ┌──┐│   │ │  edit row: ↑ above ↓, × at the right
 │ │    Traditional     │↑ ││ × │ │  (↑ faded on the first row)
@@ -225,13 +227,15 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ │                    └──┘│   │ │
 │ └────────────────────────┴───┘ │
 │ …                              │
-│ ┌────────┐ ┌─────────────────┐ │  Rename (plain pill),
-│ │ Rename │ │ Delete setlist  │ │  Delete setlist (danger outline)
-│ └────────┘ └─────────────────┘ │
+│ ┌────────────────┐             │  Delete setlist: danger outline pill,
+│ │ Delete setlist │             │  as wide as its text, left
+│ └────────────────┘             │
 └────────────────────────────────┘
 ```
 
-- **No tab bar, no back button:** Done is the way back, at the top, so it is always one tap away after scrolling up; Back and Escape work too.
+- **No tab bar.** The back button sits at the top left in the flow of the page, as on the Setlist screen; Back and Escape work too. No Done or Cancel: changes are saved at once (see [leaving an edit screen](../design/guidelines.md#principles)).
+- **Header:** the page header ("Edit setlist" and the line "Friday gig · 3 songs" below it) with the Rename button at its right: round, 44 × 44 px, `--color-surface`, a pencil drawn as an inline SVG (20 px, 2 px stroke, `--color-ink`), placed like the More button (top-aligned with the heading, `--space-3` from it); name "Rename setlist" as a tooltip. States as the plain pill.
+- **Delete setlist:** the danger outline pill, as wide as its text, left-aligned, 32 px (`--space-6`) below the list, so it is far from the back button, Rename and the row buttons.
 - **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons (names as tooltips "Move up", "Move down", "Remove from setlist"). The title may wrap to two lines (then ellipsis); on a 320 px phone that is about 12 characters per line — accepted: the edit screen is for moving, the title only needs to be recognizable. The artist stays one line. The row itself is not a link (no hover or pressed state).
 - **Failure message:** at the top, above the header. After a failed change the page scrolls to the top so the message is seen; the keyboard focus stays on the pressed button.
 

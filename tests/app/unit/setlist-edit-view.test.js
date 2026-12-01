@@ -11,15 +11,17 @@ const setlist = (name, songIds = []) => ({ id: 'friday', name, songIds, ...times
 const song = (id, title, artist = '', key = '') => ({ id, title, artist, key });
 
 // Rules (Open and close, Order and remove; UX): the heading, the name and count on one
-// line, Done; each row with its position, title, artist, no key chip and no link, and
+// line, the back button and the Rename button, no Done; each row with its position, title, artist, no key chip and no link, and
 // the row buttons naming their song, the first Move up and the last Move down disabled.
 test('the header and the rows with their buttons', () => {
   const songs = [song('a"1', 'Amazing Grace', 'Traditional', 'G'), song('b', 'Greensleeves', '', 'Em')];
   const markup = String(setlistEditView({ setlist: setlist('Friday gig', ['a"1', 'b']), songs, failed: false }));
   assert.match(markup, /<h1>Edit setlist<\/h1>/);
   assert.match(markup, /edit-header__name">Friday gig<\/span><span class="edit-header__count"> · 2 songs<\/span>/);
-  assert.match(markup, /data-action="done">Done<\/button>/);
-  assert.doesNotMatch(markup, /key-chip|<a |tab-bar|back-button|failure-message/);
+  assert.match(markup, /class="back-button"[^>]*data-action="back" aria-label="Back to setlist"/);
+  assert.match(markup, /data-action="rename" aria-label="Rename setlist" title="Rename setlist"/);
+  assert.doesNotMatch(markup, /data-action="done"|>Done<|>Cancel<\/button>\s*<\/header>/);
+  assert.doesNotMatch(markup, /key-chip|<a |tab-bar|failure-message/);
   const buttons = [...markup.matchAll(/data-action="(move-up|move-down|remove)" data-song="([^"]*)"[^>]*?( disabled)?>/g)]
     .map((m) => [m[1], m[2], Boolean(m[3])]);
   assert.deepEqual(buttons, [
@@ -37,7 +39,7 @@ test('the empty state, the failure message and the questions', () => {
   const name = '<img src=x onerror=alert(1)>';
   const markup = String(setlistEditView({ setlist: setlist(name), songs: [], failed: true }));
   assert.match(markup, /<p class="empty-state">No songs in this setlist.<\/p>/);
-  assert.match(markup, /data-action="rename"[^>]*>Rename<\/button>/);
+  assert.match(markup, /data-action="rename"[^>]*aria-label="Rename setlist"/);
   assert.match(markup, /data-action="delete-setlist"[^>]*>Delete setlist<\/button>/);
   assert.match(markup, /^\s*<div id="edit-failure"><p class="failure-message edit-failure" role="alert">Could not save the change. The device&#39;s storage is full or not available.<\/p>/);
   assert.match(markup, /Rename setlist/);

@@ -4,15 +4,15 @@
 // screen has no leave guard:
 // - Move up, Move down and Remove (row buttons) save the new order; the list is drawn
 //   again in place, so the page keeps its scroll position, and the focus goes where
-//   the spec says (the moved song's button, the next row's Remove, or Done). Taps that
+//   the spec says (the moved song's button, the next row's Remove, or the back button). Taps that
 //   come while a change is saved wait for it and then apply to the saved order.
-// - Rename opens the name question with the name; Save checks it and saves before the
+// - Rename (the pencil at the heading) opens the name question with the name; Save checks it and saves before the
 //   question closes (ui/dialogs.js, `check`), as Create on the Setlists screen does.
 // - Delete setlist asks first; Delete removes it and shows the Setlists screen.
 // A failed change shows the setlist as stored (the list is not changed) and the
 // failure message at the top until the next change. A setlist that is gone when a
 // change is made (deleted in another tab) is not saved again; the Setlists screen shows.
-// Done and Escape show the setlist: back in the history when the screen was opened
+// The back button and Escape show the setlist: back in the history when the screen was opened
 // from it, else in place of this address. The browser's Back needs no code. Leaving
 // for the Setlists screen (deleted, gone) goes back to the setlist's entry too when it
 // was opened from it: that entry then loads nothing and becomes the Setlists screen
@@ -114,7 +114,7 @@ export function createSetlistEditScreen() {
       // The row button of a song, found by its data-song (any id is safe this way).
       const rowButton = (action, songId) =>
         [...root.querySelectorAll(`[data-action="${action}"]`)].find((button) => /** @type {HTMLElement} */ (button).dataset.song === songId);
-      const done = () => /** @type {HTMLElement} */ (root.querySelector('[data-action="done"]'));
+      const backButton = () => /** @type {HTMLElement} */ (root.querySelector('[data-action="back"]'));
 
       // After a move the same button keeps the focus; at the top or bottom, where it is
       // disabled, the other move button of the song takes it.
@@ -130,7 +130,7 @@ export function createSetlistEditScreen() {
         );
       };
 
-      // After a remove the next row's Remove takes the focus, or Done when there is none
+      // After a remove the next row's Remove takes the focus, or the back button when there is none
       // (also when the song was already gone, so the focus never falls to the page).
       const remove = (_event, button) => {
         const songId = button.dataset.song;
@@ -140,7 +140,7 @@ export function createSetlistEditScreen() {
             index = ids.indexOf(songId);
             return removeSong(ids, songId);
           },
-          () => (index >= 0 && songs[index] ? rowButton('remove', songs[index].id) : done()),
+          () => (index >= 0 && songs[index] ? rowButton('remove', songs[index].id) : backButton()),
         );
       };
 
@@ -201,7 +201,7 @@ export function createSetlistEditScreen() {
 
       const stops = [
         delegate(root, 'click', {
-          done: close,
+          back: close,
           'move-up': move(-1),
           'move-down': move(1),
           remove,

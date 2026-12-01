@@ -27,3 +27,4 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Export and import of `.cho` and `.txt` song files for other apps: a song as ChordPro (`{title}`, `{artist}`, `{key}` lines, then the text) or plain text (the spec draft T-077, rejected for the MVP, CEO 2026-11-30).
 - A reminder to back up (e.g. "Last backup: 40 days ago" in the More menu); M8 has no reminder.
 - Move the *Closed* table of `docs/plan/improvements.md` into its own archive file (e.g. `improvements-archive.md`) once it has about 40 rows, so agents reading the open tasks do not read the whole history (CEO 2026-12-01).
+- Song form: make Delete song as wide as its text (like Delete setlist since T-084) instead of the full column width, so the two danger buttons look the same.
