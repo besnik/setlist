@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  LIBRARY_MENU_ITEMS, MORE_MENU_ID, SETLIST_MENU_ITEMS, SONG_MENU_ITEMS, menu, moreButton, moreMenu,
+  SONGS_MENU_ITEMS, SETLISTS_MENU_ITEMS, MORE_MENU_ID, SETLIST_MENU_ITEMS, SONG_MENU_ITEMS, menu, moreButton, moreMenu,
 } from '../../../app/src/ui/components/menu.js';
 import { focusTarget } from '../../../app/src/ui/menu.js';
 
@@ -34,11 +34,18 @@ test('the More button opens the More menu, which starts with Import file… on t
   assert.match(button, /aria-label="More"/);
   assert.match(button, /aria-haspopup="menu" aria-expanded="false"/);
   assert.match(button, new RegExp(`aria-controls="${MORE_MENU_ID}"`));
-  const parts = String(moreMenu(LIBRARY_MENU_ITEMS));
+  const parts = String(moreMenu(SONGS_MENU_ITEMS));
   assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
   assert.match(parts, /value="import-file" data-menu-item autofocus>Import file…</);
   assert.deepEqual(itemsOf(parts), [
     ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['export-all', 'Export all'],
+  ]);
+});
+
+// Rule (import-export.md, The More menu): each list screen exports what it lists.
+test('the More menu of the Setlists screen offers Export setlists… in place of Export songs…', () => {
+  assert.deepEqual(itemsOf(String(moreMenu(SETLISTS_MENU_ITEMS))), [
+    ['import-file', 'Import file…'], ['export-setlists', 'Export setlists…'], ['export-all', 'Export all'],
   ]);
 });
 

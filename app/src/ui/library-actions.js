@@ -1,8 +1,8 @@
 // The flows of import and export (product spec import-export.md; ARCHITECTURE.md,
 // "Import and export"): what the items of the More menus do, step by step. Each
 // screen with a More button registers the actions for its items: the Songs and
-// Setlists screens the same ones (like ui/tabs.js), the Setlist screen and the Song
-// view their own. The flows only connect the steps — the data
+// Setlists screens the same ones (like ui/tabs.js; each menu shows only its own
+// export), the Setlist screen and the Song view their own. The flows only connect the steps — the data
 // (data/library-repository.js), the file (domain/library-file.js,
 // domain/export-file-names.js) and the device (ui/files.js); they hold no rules of
 // the file. Their messages show in a dialog rendered into the place next to the menu
@@ -11,7 +11,8 @@
 // Import file…: the flow is in ui/import-flow.js.
 //
 // Export songs…: opens the Export songs screen (ui/screens/export-songs-screen.js),
-// which chooses the songs and sends the file out.
+// which chooses the songs and sends the file out. Export setlists…: opens the Export
+// setlists screen (ui/screens/export-setlists-screen.js), the same for setlists.
 //
 // Export all, Export setlist, Export song: read the stored data when the item is
 // chosen (damaged records are left out), write the file — Export all also when it is
@@ -30,7 +31,7 @@ import { importFile } from './import-flow.js';
 import { READ_FAILURE, showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
-import { EXPORT_SONGS_HASH, SETLISTS_HASH } from './routes.js';
+import { EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, SETLISTS_HASH } from './routes.js';
 
 /** @typedef {(button: HTMLElement) => Promise<unknown> | void} ItemAction what a menu item does; `button` is the More button */
 
@@ -45,6 +46,7 @@ export function moreMenuActions(navigation) {
   return moreButtonAction({
     'import-file': (button) => importFile(button, navigation),
     'export-songs': () => navigation.open(EXPORT_SONGS_HASH),
+    'export-setlists': () => navigation.open(EXPORT_SETLISTS_HASH),
     'export-all': exportAll,
   });
 }

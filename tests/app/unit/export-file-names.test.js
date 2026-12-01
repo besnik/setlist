@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  FILE_NAME_LIMIT, backupFileName, localDate, safeFileName, setlistFileName, songFileName, songsFileName,
+  FILE_NAME_LIMIT, backupFileName, localDate, safeFileName, setlistFileName, setlistsFileName, songFileName, songsFileName,
 } from '../../../app/src/domain/export-file-names.js';
 
 // Rule: the date is today's date on the device, YYYY-MM-DD (local time).
@@ -14,6 +14,7 @@ test('the dated names use the device date', () => {
   assert.equal(localDate(new Date(2027, 0, 5, 23, 59)), '2027-01-05');
   assert.equal(backupFileName(today), 'setlist-backup-2026-11-30.json');
   assert.equal(songsFileName(today), 'setlist-songs-2026-11-30.json');
+  assert.equal(setlistsFileName(today), 'setlist-setlists-2026-11-30.json');
 });
 
 // Rule: one song is named by its title, a setlist by its name; accents stay.

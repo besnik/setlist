@@ -43,10 +43,13 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-// Rules: the More button on both screens opens the same menu with the focus on its
-// first item; Escape and a tap outside close it without doing anything, the focus
+// Rules: the More button on both screens opens the menu with the focus on its first
+// item, each list screen with its own export; Escape and a tap outside close it without doing anything, the focus
 // returns to More, the address and the history stay.
-for (const [screen, address, heading] of [['Songs', './', 'Songs'], ['Setlists', './#/setlists', 'Setlists']]) {
+for (const [screen, address, heading, items] of [
+  ['Songs', './', 'Songs', ['Import file…', 'Export songs…', 'Export all']],
+  ['Setlists', './#/setlists', 'Setlists', ['Import file…', 'Export setlists…', 'Export all']],
+]) {
   test(`the More menu on the ${screen} screen opens and closes without doing anything`, async ({ page }) => {
     await page.goto(address);
     await expect(page.getByRole('heading', { name: heading })).toBeVisible();
@@ -56,7 +59,7 @@ for (const [screen, address, heading] of [['Songs', './', 'Songs'], ['Setlists',
     await moreButton(page).click();
     await expect(menu(page)).toBeVisible();
     await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Export all']);
+    await expect(menu(page).getByRole('menuitem')).toHaveText(items);
     await expect(importItem(page)).toBeFocused();
 
     await page.keyboard.press('Escape');

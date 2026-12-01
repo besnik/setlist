@@ -54,9 +54,9 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Export all' }).click();
   await downloading;
-  // Export songs…: its screen, one song checked, the file downloaded, the Setlists screen again.
+  // Export setlists…: its screen, one setlist checked, the file downloaded, the Setlists screen again.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Export songs…' }).click();
+  await page.getByRole('menuitem', { name: 'Export setlists…' }).click();
   await page.locator('.checkbox-row').first().click();
   const exporting = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export', exact: true }).click();

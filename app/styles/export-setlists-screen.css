@@ -1,0 +1,33 @@
+/* Export setlists (product spec import-export.md, "Export setlists" and "Export
+   setlists screen"): the heading with the count line, the failure message and the
+   list. It looks like Export songs but has its own styles, so the two may change
+   apart. The checkbox rows (with the name and the count lines), the empty state and
+   the bottom action bar are shared components (components.css). */
+
+/* The failure message above the heading. */
+.export-setlists-failure {
+  margin-bottom: var(--space-4);
+}
+
+/* "2 selected" below the heading. */
+.export-setlists-header__count {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+/* The list (or the empty state), 16 px below the heading; rows separated by a gap. */
+.export-setlist-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.export-setlists-header + .empty-state {
+  margin-top: var(--space-4);
+}
