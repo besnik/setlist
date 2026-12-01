@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-086 | change | Continue in play mode: during a gig the musician leaves play mode (×) to see where they are and wants to go back. Play mode remembers, per setlist, the song it showed last (saved in `localStorage` with the time, 12 hours; also in memory when storage refuses). The Setlist screen then shows the Play pill as **Continue** (opens that song), marks that song's row (tint and accent edge) and scrolls to it. No Continue when the place is on the first song (it would be Play) or the last one (played to the end), when the song is no longer in the setlist, or after 12 hours. Nothing is cleared; a place just stops counting. Decided with the CEO in chat, 2026-12-01 (variant C of four: memory, session, device with expiry, database). `domain/resume.js` (new), `data/settings-repository.js`, `screens/play-screen.js`, `screens/setlist-screen.js`, `views/setlist-view.js`, `components/song-row.js`; specs, guidelines, tests and the service worker version updated | standard — one small pure module and one preference in the existing settings repository, the same pattern as the font size; no new screen and no change of the data model | [Continue](../product/specs/play-mode.md#continue), [Setlist](../product/specs/setlists.md#setlist) | M8 | in-progress | — |
 
 ## Closed
 

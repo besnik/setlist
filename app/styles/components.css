@@ -655,6 +655,21 @@ a.empty-state--action {
   outline-offset: 2px;
 }
 
+/* The song a setlist is continued with (the Continue pill of the Setlist screen): the
+   tint of a checked row and a 4 px accent edge inside the row's left side. After the
+   hover and pressed colors, so the mark stays. */
+.song-row--continue,
+.song-row--continue:active {
+  background: var(--color-tint);
+  box-shadow: inset 4px 0 0 var(--color-accent);
+}
+
+@media (hover: hover) {
+  .song-row--continue:hover {
+    background: var(--color-tint);
+  }
+}
+
 /* The position in a setlist: a 24 px column in front of the text, right-aligned. */
 .song-row__position {
   flex-shrink: 0;

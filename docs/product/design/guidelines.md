@@ -158,6 +158,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
   - The artist uses `small` in `--color-muted`, 2 px below the title, and reads "Unknown artist" when empty.
   - Both stay on one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
 - **Key chip:** `chip` in `--color-chord` on `--color-tint`, padding `--space-1` `--space-2`, `--radius-chip`. It is left out when the song has no key.
+- **Marked row** (the song a setlist is continued with): `--color-tint` background, also on hover and when pressed, and a 4 px `--color-accent` edge drawn inside the left side (`box-shadow: inset`); `aria-current="true"`. Nothing else in the row changes.
 - **States in M1:** only the default state; rows are not interactive.
 - **From M3:** the whole row is a link that opens the Song view (no underline, colors as above).
 - **From M6:** in a setlist the row starts with the song's position: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text.

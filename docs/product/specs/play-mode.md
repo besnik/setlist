@@ -16,6 +16,19 @@ Play a whole setlist on stage from start to end: one song full screen, the next 
 - Rule: only a setlist is played. The Songs screen has no Play button, and tapping a song row there opens the Song view: the list is for finding and managing songs, and its order (by title) means nothing on stage (CEO, 2026-11-30, T-064).
 - Rule: play mode opens at the top of the song.
 
+### Continue
+
+During a gig the musician leaves play mode (×) to see where they are, and then wants to go back to the same song. The device remembers the place for them (CEO, 2026-12-01).
+
+- Rule: every song that play mode shows (also the first one, also after Previous, Next, a swipe or an Edit) is remembered as the place of its setlist: the song and the time. Each setlist has one place; a new one replaces it.
+- Rule: the place is saved on the device ([Saved on the device](setlists.md#saved-on-the-device)) like the font size, so it survives closing the app, a restart of the phone and an update. It lives for 12 hours from the last move; after that it is forgotten. Moving to another song starts the 12 hours again.
+- Rule: given a setlist has a place, then the Setlist screen shows the Play pill as **Continue**: it opens play mode at the remembered song. The song's row is marked, and the list is scrolled so the row is in view (in place of the scroll position kept for closing play mode, see [Setlist](setlists.md#setlist)). A tap on any row still starts play mode at that song and moves the place there.
+- Rule: given the place is on the **first** song, then there is no Continue: the pill reads Play and no row is marked (Continue would do what Play does).
+- Rule: given the place is on the **last** song, then there is no Continue: the setlist was played to its end, so the pill reads Play and no row is marked. (A place is never cleared; it just stops counting.)
+- Rule: given the remembered song is no longer in the setlist (removed or deleted), or the setlist was deleted, then there is no Continue.
+- Rule: given the browser does not allow storage, then the place is kept in memory while the app is open (as the font size). Given the stored value is damaged, then there is no place and no error.
+- Rule: there is no separate "from the start" button: a tap on the first row starts from the beginning (and that place is the first song, so Play shows again).
+
 ### The play queue
 
 The songs played, in order, are the **queue**: the setlist's songs in the setlist's order.
@@ -125,7 +138,7 @@ The play screen, its queue and remembered place, the routes, the stage parts and
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
 - Hiding the bars (a "fullscreen" toggle) and the browser's own fullscreen API.
-- Remembering where a setlist was left after play mode is closed (the address keeps the place while the entry exists).
+- Remembering several places per setlist, or the scroll position inside a song; a "from the start" button next to Continue.
 - A swipe with a mouse.
 - Playing the song list or a search's matches (built in M7, removed by the CEO on 2026-11-30, T-064): only a setlist has an order worth playing.
 

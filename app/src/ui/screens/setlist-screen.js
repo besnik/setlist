@@ -11,9 +11,15 @@
 // changes, so it has no failure message and no leave guard.
 // It keeps the scroll position of the setlist shown last while the app is open, so
 // closing play mode returns to the same place in the list; another setlist starts at the top.
+// Continue (play-mode.md): when play mode left a place in this setlist (data/settings-
+// repository.js, at most 12 hours old, a song that is not the first), the Play pill
+// reads Continue and leads to that song, its row is marked, and the list is scrolled to it
+// in place of the remembered scroll.
 
 import { listSongs } from '../../data/song-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
+import { getResume } from '../../data/settings-repository.js';
+import { continueSongId } from '../../domain/resume.js';
 import { setlistSongs } from '../../domain/setlists.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
@@ -34,13 +40,17 @@ export function createSetlistScreen() {
 
     // null for an unknown id: the router shows the Setlists screen
     async load({ id }) {
-      const [setlist, { songs }] = await Promise.all([getSetlist(id), listSongs()]);
-      return setlist && { setlist, songs: setlistSongs(setlist, songs) };
+      const [setlist, { songs }, resume] = await Promise.all([getSetlist(id), listSongs(), getResume(id)]);
+      if (!setlist) return null;
+      const queue = setlistSongs(setlist, songs);
+      return { setlist, songs: queue, continueId: continueSongId(resume, queue) };
     },
 
-    show(root, /** @type {{ setlist: Setlist, songs: Song[] }} */ data, navigation) {
+    show(root, /** @type {{ setlist: Setlist, songs: Song[], continueId: string | null }} */ data, navigation) {
       render(root, setlistView(data));
-      window.scrollTo(0, last.id === data.setlist.id ? last.scroll : 0);
+      const marked = data.continueId && root.querySelector('.song-row--continue');
+      if (marked) marked.scrollIntoView({ block: 'center' });
+      else window.scrollTo(0, last.id === data.setlist.id ? last.scroll : 0);
 
       const close = navigation.from === 'setlists' ? navigation.back : () => navigation.replace(SETLISTS_HASH);
       const stops = [
