@@ -1,5 +1,5 @@
 // The names of exported files (product spec import-export.md, "File names"): a dated
-// name for Export all (the backup), for chosen songs and for chosen setlists, the song's title or the setlist's name
+// name for Back up everything (the backup), for chosen songs and for chosen setlists, the song's title or the setlist's name
 // otherwise, made safe for every system's file names. Pure logic, no browser APIs.
 // Only the export uses these names; nothing in an imported file is ever used as a
 // file name.
@@ -43,7 +43,7 @@ export function safeFileName(name, fallback) {
 }
 
 /**
- * Export all (the backup): 'setlist-backup-2026-11-30.json'.
+ * Back up everything (the backup): 'setlist-backup-2026-11-30.json'.
  * @param {Date} today
  * @returns {string}
  */

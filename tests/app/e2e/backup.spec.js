@@ -1,5 +1,5 @@
-// The More menu and Export all (product spec import-export.md: The More menu, Sending
-// the file out, Export all; design guidelines, "Components (M8)"): the menu on the
+// The More menu and Back up everything (product spec import-export.md: The More menu,
+// Sending the file out, Back up everything; design guidelines, "Components (M8)"): the menu on the
 // Songs and Setlists screens (taps, keys, Escape, a tap outside, Back, the browser's
 // own close), its place below the button, the backup file (its name, its content,
 // damaged records left out, an empty songbook, nothing changed), the share menu on a
@@ -13,7 +13,7 @@ import { inStore } from '../stored.js';
 
 const moreButton = (page) => page.getByRole('button', { name: 'More' });
 const menu = (page) => page.getByRole('menu', { name: 'More' });
-const exportAll = (page) => page.getByRole('menuitem', { name: 'Export all' });
+const exportAll = (page) => page.getByRole('menuitem', { name: 'Back up everything' });
 const importItem = (page) => page.getByRole('menuitem', { name: 'Import file…' });
 const exportItem = (page) => page.getByRole('menuitem', { name: 'Export songs…' });
 const focusedName = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
@@ -47,8 +47,8 @@ test.beforeEach(async ({ page }) => {
 // item, each list screen with its own export; Escape and a tap outside close it without doing anything, the focus
 // returns to More, the address and the history stay.
 for (const [screen, address, heading, items] of [
-  ['Songs', './', 'Songs', ['Import file…', 'Export songs…', 'Export all']],
-  ['Setlists', './#/setlists', 'Setlists', ['Import file…', 'Export setlists…', 'Export all']],
+  ['Songs', './', 'Songs', ['Import file…', 'Export songs…', 'Back up everything']],
+  ['Setlists', './#/setlists', 'Setlists', ['Import file…', 'Export setlists…']],
 ]) {
   test(`the More menu on the ${screen} screen opens and closes without doing anything`, async ({ page }) => {
     await page.goto(address);
@@ -148,10 +148,10 @@ test('the More button and the menu are placed as designed on a 320 px phone', as
   await expect.poll(async () => (await page.locator('#more-menu').boundingBox()).y).toBeLessThan(card.y - 100);
 });
 
-// Rules: Export all downloads one file named setlist-backup-<date>.json with all good
+// Rules: Back up everything downloads one file named setlist-backup-<date>.json with all good
 // songs and setlists (damaged records left out) in the Setlist file format; the
 // export changes nothing.
-test('Export all downloads every song and setlist', async ({ page }) => {
+test('Back up everything downloads every song and setlist', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   const times = { createdAt: '2026-10-01T08:00:00.000Z', updatedAt: '2026-10-02T08:00:00.000Z' };
@@ -185,12 +185,12 @@ test('Export all downloads every song and setlist', async ({ page }) => {
 
 // Rule: with no songs and no setlists the backup is still written, empty.
 test('an empty songbook gives an empty backup', async ({ page }) => {
-  await page.goto('./#/setlists');
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+  await page.goto('./');
+  await expect(page.locator('.song-row').first()).toBeVisible();
   await inStore(page, 'songs', 'clear');
   await inStore(page, 'setlists', 'clear');
   await page.reload();
-  await expect(page.getByText('0 setlists')).toBeVisible();
+  await expect(page.getByText('0 songs')).toBeVisible();
   const { file } = await downloadBackup(page);
   expect(file).toMatchObject({ app: 'setlist', fileVersion: 1, songs: [], setlists: [] });
 });
@@ -206,7 +206,7 @@ test('storage that cannot be read shows a message and writes nothing', async ({ 
   await expect(page.getByText('7 songs')).toBeVisible(); // the sample songs, in memory
   await moreButton(page).click();
   await exportAll(page).click();
-  const message = page.getByRole('dialog', { name: 'Export all' });
+  const message = page.getByRole('dialog', { name: 'Back up everything' });
   await expect(message).toContainText("Could not read your songs. The device's storage is not available.");
   await message.getByRole('button', { name: 'Close' }).click();
   await expect(message).toBeHidden();
@@ -228,7 +228,7 @@ test.describe('on a touch device', () => {
   }, outcome);
 
   // Rule: on a touch device that can share files, the share menu opens with the file; nothing is downloaded.
-  test('Export all opens the share menu with the file', async ({ page }) => {
+  test('Back up everything opens the share menu with the file', async ({ page }) => {
     await stubShare(page, 'share');
     let downloads = 0;
     page.on('download', () => { downloads += 1; });

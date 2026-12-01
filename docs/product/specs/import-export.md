@@ -14,13 +14,13 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
   | Screen | Where the More button is | Items, in this order |
   |---|---|---|
-  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Export all** |
-  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…**, **Export all** |
+  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything** |
+  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…** |
   | Setlist | to the right of the setlist's name | **Export setlist** |
   | Song view | to the right of the song's title (song header) | **Export song** |
 
-  Each list screen exports what it lists; Import file… and Export all (the backup) are on both (CEO, 2026-12-01). (A Settings item joins both menus when the app has its first setting; CEO, 2026-11-30.) Play mode and the Edit setlist screen have no More button.
-- Rule: every export is named *Export …*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export); the other items send the file out at once.
+  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). (A Settings item joins both menus when the app has its first setting; CEO, 2026-11-30.) Play mode and the Edit setlist screen have no More button.
+- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export); the other items send the file out at once.
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
 
@@ -40,7 +40,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 
   | Export | File name |
   |---|---|
-  | Export all | `setlist-backup-<date>.json`, e.g. `setlist-backup-2026-11-30.json` |
+  | Back up everything | `setlist-backup-<date>.json`, e.g. `setlist-backup-2026-11-30.json` |
   | Export songs… | `setlist-songs-<date>.json` |
   | Export setlists… | `setlist-setlists-<date>.json` (also with one setlist checked) |
   | Export song | `<title>.json`, e.g. `Tichá noc.json` |
@@ -57,9 +57,9 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 - Rule: given the share menu cannot be opened (the browser refuses it), then the file is downloaded instead.
 - Rule: iPhone (Safari and the app on the home screen) is not tested before the release; the CEO tests it later on a real device (CEO, 2026-11-30).
 
-### Export all
+### Back up everything
 
-- Rule: Export all is the backup of the songbook. It writes one file with all songs and all setlists of the device (named as in *File names*) and sends it out (see *Sending the file out*). Damaged records that the app leaves out ([songs.md](songs.md#manage-songs-m5), [setlists.md](setlists.md#saved-on-the-device)) are not in the file.
+- Rule: Back up everything is the backup of the songbook. It writes one file with all songs and all setlists of the device (named as in *File names*) and sends it out (see *Sending the file out*). Damaged records that the app leaves out ([songs.md](songs.md#manage-songs-m5), [setlists.md](setlists.md#saved-on-the-device)) are not in the file.
 - Rule: given the device has no songs and no setlists, then the file is still written (an empty backup).
 - Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and a message shows: "Could not read your songs. The device's storage is not available."
 
@@ -71,7 +71,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 - Rule: Export writes one file with the checked songs, in the order of the Songs screen, and no setlists; then sends it out. After the file is downloaded or shared, the screen closes and the Songs screen shows again. Given the share menu was closed without a choice, the screen stays open with its songs checked.
 - Rule: Cancel, Escape, Back and the Android back gesture close the screen without a question. It does not stay in the history.
 - Rule: given a checked song was deleted in another tab, then it is left out of the file.
-- Rule: given the songs cannot be read when Export is tapped (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Export all* shows at the top of the screen: "Could not read your songs. The device's storage is not available." The screen stays open with its songs checked.
+- Rule: given the songs cannot be read when Export is tapped (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Back up everything* shows at the top of the screen: "Could not read your songs. The device's storage is not available." The screen stays open with its songs checked.
 
 ### Export setlists
 
@@ -81,7 +81,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 - Rule: Export writes one file (named as in *File names*) with the checked setlists, in the order of the Setlists screen, and the songs of these setlists, each song once, in the order of the Songs screen; then sends it out. A song of a setlist that no longer exists is not in the file, and its id is left out of the setlist in the file (as in *Export a setlist*). A checked empty setlist is in the file too. After the file is downloaded or shared, the screen closes and the Setlists screen shows again. Given the share menu was closed without a choice, the screen stays open with its setlists checked.
 - Rule: Cancel, Escape, Back and the Android back gesture close the screen without a question. It does not stay in the history.
 - Rule: given a checked setlist was deleted in another tab, then it is left out of the file; given every checked setlist was deleted, then the file holds no setlists and no songs and is still sent.
-- Rule: given the data cannot be read when Export is tapped, then nothing is written and the message of *Export all* shows at the top of the screen; the screen stays open with its setlists checked.
+- Rule: given the data cannot be read when Export is tapped, then nothing is written and the message of *Back up everything* shows at the top of the screen; the screen stays open with its setlists checked.
 - Rule: given the address `#/export-setlists` is opened directly (a reload, a bookmark), then the screen shows; Cancel and a finished export then go to the Setlists screen in place of the address.
 
 ### Export a song
@@ -95,7 +95,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 
 ### Export a song or a setlist: reading fails
 
-- Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Export all* shows: "Could not read your songs. The device's storage is not available."
+- Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and the message of *Back up everything* shows: "Could not read your songs. The device's storage is not available."
 - Rule: given the song or the setlist was deleted in another tab meanwhile, then nothing is written and the screen goes where an unknown song or setlist goes: the Songs screen (song) or the Setlists screen (setlist), as with Add to setlist ([setlists.md](setlists.md#add-to-setlist-from-a-song)).
 
 ### Import
@@ -231,8 +231,8 @@ Songs screen (the Setlists screen the same):
 │ 12 songs           │+ │ │⋯ │   │
 │        ┌─────────────────────┐ │  menu card below the button, its right edge
 │        │ Import file…        │ │  on the button's right edge, just below it
-│        │ Export songs…       │ │  (Setlists screen: Export setlists…)
-│        │ Export all          │ │
+│        │ Export songs…       │ │  (Setlists screen: Export setlists…
+│        │ Back up everything  │ │  and no Back up everything)
 │        └─────────────────────┘ │
 ```
 
@@ -309,7 +309,7 @@ Song view:
 All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 - **Conflict question:** title, the summary line, the label "These differ from your versions:", then the list (one line each with an ellipsis, no bullets). The four buttons stack, full width, in this order: Keep both (accent), Replace mine (plain), Skip (plain), Cancel (plain). Cancel is the safe choice (Escape, a tap outside and Back choose it). The title gets the focus and the dialog opens scrolled to its top, so the summary is seen and heard first; Tab leads to the buttons. (Not the focus on Cancel: Safari scrolls a dialog to its focused last button.) The content scrolls inside the dialog when it is long; the buttons scroll with it (stacked buttons: [guidelines](../design/guidelines.md#dialog-with-stacked-buttons)).
-- **Messages** (result, file errors, read and save failures): title, one or more lines of text, one Close button (plain). The title of a file that cannot be imported and of a failed save is "Import file" (the item's name); the result has its own ("Import done", "Nothing to import"); a read failure of an export has the export's name.
+- **Messages** (result, file errors, read and save failures): title, one or more lines of text, one Close button (plain). The title of a file that cannot be imported and of a failed save is "Import file" (the item's name); the result has its own ("Import done", "Nothing to import"); a read failure of an export has the item's name (e.g. "Back up everything", "Export song").
 
 - The page never scrolls sideways (file names and song names in dialogs end with an ellipsis or wrap).
 

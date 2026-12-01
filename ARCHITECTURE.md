@@ -120,7 +120,7 @@ Spec: [import-export.md](docs/product/specs/import-export.md); file format: [ADR
 Import and export are long flows (read, check, match, ask, save), so each step lives in its own layer and module, and only the outer ones touch the browser:
 
 ```
-ui/library-actions.js      the More menus: which flow each item starts (Export all, Export setlist and
+ui/library-actions.js      the More menus: which flow each item starts (Back up everything, Export setlist and
                            Export song are short and live here; Export songs… and Export setlists…
                            open their screens, ui/screens/export-songs-screen.js and
                            ui/screens/export-setlists-screen.js)

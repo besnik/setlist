@@ -2,7 +2,7 @@
 // "Import and export"): what the items of the More menus do, step by step. Each
 // screen with a More button registers the actions for its items: the Songs and
 // Setlists screens the same ones (like ui/tabs.js; each menu shows only its own
-// export), the Setlist screen and the Song view their own. The flows only connect
+// items), the Setlist screen and the Song view their own. The flows only connect
 // the steps — the data (data/library-repository.js), the file (domain/library-file.js,
 // domain/export-file-names.js) and the device (ui/files.js); they hold no rules of
 // the file. Their messages show in a dialog rendered into the place next to the menu
@@ -14,8 +14,8 @@
 // which chooses the songs and sends the file out. Export setlists…: opens the Export
 // setlists screen (ui/screens/export-setlists-screen.js), the same for setlists.
 //
-// Export all, Export setlist, Export song: read the stored data when the item is
-// chosen (damaged records are left out), write the file — Export all also when it is
+// Back up everything, Export setlist, Export song: read the stored data when the item
+// is chosen (damaged records are left out), write the file — the backup also when it is
 // empty — and send it out. Storage that cannot be read writes nothing and shows a
 // message. A setlist or a song deleted in another tab meanwhile writes nothing; the
 // screen then goes where it goes for an unknown one (the Setlists or the Songs screen).
@@ -47,7 +47,7 @@ export function moreMenuActions(navigation) {
     'import-file': (button) => importFile(button, navigation),
     'export-songs': () => navigation.open(EXPORT_SONGS_HASH),
     'export-setlists': () => navigation.open(EXPORT_SETLISTS_HASH),
-    'export-all': exportAll,
+    'back-up': backUpEverything,
   });
 }
 
@@ -95,9 +95,9 @@ function moreButtonAction(items) {
   };
 }
 
-/** Export all: every song and setlist into one file, sent out. */
-async function exportAll(button) {
-  const library = await readForExport('Export all', button);
+/** Back up everything: every song and setlist into one file, sent out. */
+async function backUpEverything(button) {
+  const library = await readForExport('Back up everything', button);
   if (!library) return;
   const now = new Date();
   const text = writeLibraryFile({ songs: sortSongs(library.songs), setlists: sortSetlists(library.setlists) }, now.toISOString());

@@ -158,7 +158,7 @@ test('Export song downloads the song; play mode has no More button', async ({ pa
   await expect(moreButton(page)).toHaveCount(0);
 });
 
-// Rule: given the data cannot be read, nothing is written and the message of Export all shows.
+// Rule: given the data cannot be read, nothing is written and the message of Back up everything shows.
 for (const [address, heading, item] of [
   ['./#/setlist/sample-setlist', 'Sample setlist', 'Export setlist'],
   ['./#/song/sample-ticha-noc', 'Tichá noc', 'Export song'],

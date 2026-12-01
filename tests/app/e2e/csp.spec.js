@@ -43,17 +43,18 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  // The Setlists screen and its More menu: Export all downloads the file (a blob: link;
+  // The Songs screen's More menu: Back up everything downloads the file (a blob: link;
   // the share menu is turned off, as WebKit in CI emulates an iPhone).
-  await page.getByRole('link', { name: 'Setlists' }).click();
   await page.evaluate(() => {
     delete Navigator.prototype.share;
     delete Navigator.prototype.canShare;
   });
   const downloading = page.waitForEvent('download');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Export all' }).click();
+  await page.getByRole('menuitem', { name: 'Back up everything' }).click();
   await downloading;
+  // The Setlists screen and its More menu.
+  await page.getByRole('link', { name: 'Setlists' }).click();
   // Export setlists…: its screen, one setlist checked, the file downloaded, the Setlists screen again.
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Export setlists…' }).click();

@@ -260,7 +260,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 **Good to know**
 
-- Rule: the songs live only on this device and in this browser; *Export all* in the More menu of the Songs and Setlists screens ([import-export.md](import-export.md#export-all), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
+- Rule: the songs live only on this device and in this browser; *Back up everything* in the More menu of the Songs screen ([import-export.md](import-export.md#back-up-everything), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
 
 ## UX and visual design
 
