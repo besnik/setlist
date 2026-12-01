@@ -26,4 +26,3 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Import: a choice per song in the conflict question (today one choice for all conflicts of an import; M8, CEO 2026-11-30).
 - Export and import of `.cho` and `.txt` song files for other apps: a song as ChordPro (`{title}`, `{artist}`, `{key}` lines, then the text) or plain text (the spec draft T-077, rejected for the MVP, CEO 2026-11-30).
 - A reminder to back up (e.g. "Last backup: 40 days ago" in the More menu); M8 has no reminder.
-- CI: a pull request that changes only markdown files runs only `npm run check` (links, task tables) and skips `npm ci`, the Playwright install and the tests — in a step of the job, not `paths-ignore`, so the check still runs and a required check never waits; the deploy always runs everything (CEO 2026-12-01). `update-harness`, light QA (CI is a risky area).

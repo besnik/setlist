@@ -1,5 +1,8 @@
 # Runs the project check and all tests on every pull request (ADR 0005).
-# The deploy workflow calls it too, before publishing.
+# A pull request that changes only markdown files runs only the check: it
+# needs no dependencies, and skipping steps (not paths-ignore) keeps the job,
+# so a required check never waits. The deploy workflow calls it too, before
+# publishing, and always runs everything.
 # The check's version rule compares app/ with a base: origin/main on a pull
 # request, the parent commit HEAD^ on deploy (which also catches two pull
 # requests that merged with the same version).
@@ -21,13 +24,30 @@ jobs:
           fetch-depth: 2
       - if: github.event_name == 'pull_request'
         run: git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main
+      # On a pull request, HEAD is the merge commit and HEAD^ is main, so the
+      # diff is exactly the pull request's change.
+      - id: changes
+        name: Detect a markdown-only pull request
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          changed=$(git diff --name-only HEAD^ HEAD)
+          if [ "$EVENT" = pull_request ] && ! grep -qv '\.md$' <<< "$changed"; then
+            echo "full=false" >> "$GITHUB_OUTPUT"
+            echo "Only markdown files changed: running the check only."
+          else
+            echo "full=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      - if: steps.changes.outputs.full == 'true'
+        run: npm ci
+      - if: steps.changes.outputs.full == 'true'
+        run: npx playwright install --with-deps chromium webkit
       - run: npm run check
         env:
           CHECK_VERSION_BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || 'HEAD^' }}
-      - run: npm test
+      - if: steps.changes.outputs.full == 'true'
+        run: npm test
