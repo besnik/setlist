@@ -4,10 +4,9 @@
 // value is what the menu resolves with). The More menu is opened by the round More
 // button (⋯) at the right of a screen's heading; each screen gives its own items: the
 // songbook's on the Songs and Setlists screens (each exports what it lists; import and
-// the backup are on both), the setlist's on
-// the Setlist screen, the song's in the Song view. Next to it is an empty place for
-// the messages of its items (ui/library-message.js renders a dialog there). One More
-// menu per screen. Pure: the items in, HTML out.
+// the backup are on both), the setlist's on the Setlist screen, the song's in the Song
+// view. Next to it is an empty place for the messages of its items
+// (ui/library-message.js renders a dialog there). One More menu per screen. Pure: the items in, HTML out.
 
 import { html } from '../html.js';
 

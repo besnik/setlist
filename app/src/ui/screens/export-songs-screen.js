@@ -12,7 +12,7 @@
 // screen closes; when the share menu was closed without a choice it stays as it was.
 // Storage that cannot be read writes nothing and shows the message at the top.
 // Cancel and Escape close the screen: back in the history when it was opened from the
-// Songs or Setlists screen, else the Songs screen in place of this address, so the
+// Songs screen, else the Songs screen in place of this address, so the
 // screen never stays in the history. The browser's Back needs no code. A close while
 // the songs are read sends nothing.
 // It works like the setlist's song picker but shares no code with it (CEO,
@@ -50,8 +50,7 @@ export function createExportSongsScreen() {
       render(root, exportSongsView({ songs, shown: songs, checked }));
       window.scrollTo(0, 0);
 
-      const fromList = navigation.from === 'songs' || navigation.from === 'setlists';
-      const close = fromList ? navigation.back : navigation.home;
+      const close = navigation.from === 'songs' ? navigation.back : navigation.home;
       const part = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
       const exportButton = /** @type {HTMLButtonElement} */ (root.querySelector('[data-action="export"]'));
 

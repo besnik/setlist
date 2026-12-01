@@ -2,8 +2,8 @@
 // "Import and export"): what the items of the More menus do, step by step. Each
 // screen with a More button registers the actions for its items: the Songs and
 // Setlists screens the same ones (like ui/tabs.js; each menu shows only its own
-// export), the Setlist screen and the Song view their own. The flows only connect the steps — the data
-// (data/library-repository.js), the file (domain/library-file.js,
+// export), the Setlist screen and the Song view their own. The flows only connect
+// the steps — the data (data/library-repository.js), the file (domain/library-file.js,
 // domain/export-file-names.js) and the device (ui/files.js); they hold no rules of
 // the file. Their messages show in a dialog rendered into the place next to the menu
 // (ui/library-message.js).
