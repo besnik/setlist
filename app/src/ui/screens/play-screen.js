@@ -16,6 +16,10 @@
 // - Close: ×, Escape go back when play mode was started from the Setlist screen, else
 //   show the Setlist screen in place of this address (opened directly, the app never
 //   leaves to the previous website). Back and the Android back gesture need no code.
+// - Continue (play-mode.md): each song shown (also the first, also after a move) is stored
+//   as the setlist's place (setResume). Nothing is cleared when play mode is left: the
+//   Setlist screen ignores a place on the first or the last song (domain/resume.js).
+//   A storage that refuses is no reason to stop playing: the failure is logged.
 // - Edit is a link to the current song's form; Save and Cancel go back to this entry
 //   (screens/song-form-screen.js), which loads the song again with its changes. The
 //   screen remembers the place it showed last (its address, the queue's song ids and
@@ -24,7 +28,7 @@
 //   screen; the address is replaced, so Back still leaves play mode. After a reload
 //   nothing is remembered: the rule for a song not in the queue applies.
 
-import { getFontSize } from '../../data/settings-repository.js';
+import { getFontSize, setResume } from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { setlistSongs } from '../../domain/setlists.js';
@@ -76,6 +80,7 @@ export function createPlayScreen() {
       let { queue, index } = data;
       const remember = () => {
         last = { hash: playSetlistHash(id, queue[index].id), ids: queue.map((song) => song.id), index };
+        setResume(id, queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
       };
       remember();
       render(root, playView(queue[index], place(queue, index), data.fontSize));

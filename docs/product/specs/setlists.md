@@ -58,7 +58,8 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some." Tapping the empty state does the same as Add songs: it opens *Choose songs*. For the keyboard the Add songs button is the only tab stop (the empty state is not one).
 - Rule *(M7)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m7)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
-- Rule: below the heading are the buttons Play (not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7)), Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
+- Rule *(Continue)*: given play mode left a place in this setlist (see [Continue](play-mode.md#continue)), then the first pill reads **Continue** and leads to that song, that song's row is marked, and the list opens scrolled so that row is in view, in place of the scroll position kept for closing play mode. Without such a place the pill reads Play and the scroll position is the one kept (see above).
+- Rule: below the heading are the buttons Play (or Continue; not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7)), Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
 
 ### Edit setlist
 
@@ -208,6 +209,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 - **No tab bar.** The back button sits at the top left in the flow of the page (it scrolls with it), like the heading.
 - **More button (M8):** the More button (⋯) at the right of the name, with *Export setlist* ([import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)).
 - **Song row:** the song row of the Songs screen with the position in front (muted, right-aligned, just `10`, no dot).
+- **Continue (play-mode.md):** the Play pill reads "Continue" (same accent pill and ▶). The row to continue with has the tint of a checked row (`--color-tint`) and a 4 px `--color-accent` edge inside its left side, so it stands out while scrolling without a text label; it also has `aria-current="true"`. It is scrolled to the middle of the window.
 - **No failure message:** the screen makes no changes, so nothing on it can fail (changes fail on *Edit setlist* and in the song picker, which show the message).
 
 ### Edit setlist screen

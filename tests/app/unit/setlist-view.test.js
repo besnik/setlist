@@ -82,3 +82,20 @@ test('the More button is at the right of the heading and its menu exports the se
   assert.match(markup, /<header class="setlist-header">\s*<div class="setlist-header__text">[^]*?<\/p>\s*<\/div>\s*<button class="more-button"[^>]*aria-controls="more-menu"[^]*?<\/button>\s*<\/header>/);
   assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-setlist']);
 });
+
+// Rules (Continue, play-mode.md): given a song to continue with, the first pill reads
+// Continue and leads to play mode at that song, and only that song's row is marked;
+// otherwise it reads Play and leads to the first song and no row is marked.
+test('Continue leads to the remembered song and marks its row', () => {
+  const songs = [song('a', 'Alpha'), song('b', 'Beta'), song('c', 'Gamma')];
+  const state = { setlist: setlist('Gig', ['a', 'b', 'c']), songs };
+  const play = String(setlistView(state));
+  assert.match(play, /<a class="pill-button pill-button--accent" href="#\/play\/setlist\/friday\/a">[\s\S]*?<\/svg>Play<\/a>/);
+  assert.doesNotMatch(play, /song-row--continue|aria-current/);
+
+  const markup = String(setlistView({ ...state, continueId: 'b' }));
+  assert.match(markup, /<a class="pill-button pill-button--accent" href="#\/play\/setlist\/friday\/b">[\s\S]*?<\/svg>Continue<\/a>/);
+  const marked = [...markup.matchAll(/<a class="song-row song-row--continue" href="([^"]*)" aria-current="true">/g)];
+  assert.deepEqual(marked.map((m) => m[1]), ['#/play/setlist/friday/b']);
+  assert.equal([...markup.matchAll(/class="song-row[ "]/g)].length, 3);
+});

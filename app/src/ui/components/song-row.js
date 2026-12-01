@@ -12,21 +12,21 @@ import { keyChip } from './key-chip.js';
 /**
  * One list item with the row.
  * @param {import('../../domain/songs.js').Song} song
- * @param {{ position?: number, href?: string }} [options]
+ * @param {{ position?: number, href?: string, marked?: boolean }} [options]
  *   position: the song's place in a setlist (1, 2, 3, …); none in the song list;
- *   href: where the row leads; the song's Song view by default
+ *   href: where the row leads; the song's Song view by default;
+ *   marked: the song the setlist is continued with (tinted, `aria-current="true"`); no by default
  */
-export function songRow(song, { position, href = songHash(song.id) } = {}) {
-  return html`
-    <li>
-      <a class="song-row" href="${href}">
-        ${position === undefined ? '' : html`<span class="song-row__position">${position}</span>`}
-        <div class="song-row__text">
-          <div class="song-row__title">${song.title}</div>
-          <div class="song-row__artist">${artistName(song.artist)}</div>
-        </div>
-        ${keyChip(song.key)}
-      </a>
-    </li>
+export function songRow(song, { position, href = songHash(song.id), marked = false } = {}) {
+  const content = html`
+    ${position === undefined ? '' : html`<span class="song-row__position">${position}</span>`}
+    <div class="song-row__text">
+      <div class="song-row__title">${song.title}</div>
+      <div class="song-row__artist">${artistName(song.artist)}</div>
+    </div>
+    ${keyChip(song.key)}
   `;
+  return marked
+    ? html`<li><a class="song-row song-row--continue" href="${href}" aria-current="true">${content}</a></li>`
+    : html`<li><a class="song-row" href="${href}">${content}</a></li>`;
 }

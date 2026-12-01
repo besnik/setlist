@@ -1,13 +1,16 @@
-// Settings repository: the device's preferences (ARCHITECTURE.md, data layer). Today
-// only the font size of the song text (songs.md, "Song view (M3)", Font size).
+// Settings repository: the device's preferences (ARCHITECTURE.md, data layer): the font
+// size of the song text (songs.md, "Song view (M3)", Font size) and the place where a
+// setlist was left in play mode (play-mode.md, "Continue").
 // Preferences live in localStorage — enough for a few small values; songs get their
 // own storage (M5). What is read is validated. When the browser does not allow
 // storage (e.g. private mode) or storage is full, the value is kept in memory while
 // the app is open; any other error is a bug and is not hidden.
 
 import { DEFAULT_FONT_SIZE, isFontSize } from '../domain/font-size.js';
+import { readResumes, withResume } from '../domain/resume.js';
 
 const FONT_SIZE_KEY = 'setlist.fontSize';
+const RESUME_KEY = 'setlist.resume';
 
 /** @type {number | null} the last size set in this run; it wins over storage, which may have refused it */
 let fontSizeInMemory = null;
@@ -47,4 +50,57 @@ export async function setFontSize(size) {
   } catch (error) {
     rethrowUnlessRefused(error); // refused: the size stays in memory while the app is open
   }
+}
+
+/** @type {import('../domain/resume.js').Resume[] | null} the places as last set in this run; they win over storage, which may have refused them */
+let resumesInMemory = null;
+
+// The places as they are now: stored text read afresh (another tab may have changed it),
+// or what this run set when storage refuses.
+function currentResumes() {
+  const now = Date.now();
+  if (resumesInMemory !== null) return readResumes(JSON.stringify(resumesInMemory), now);
+  let stored = null;
+  try {
+    stored = globalThis.localStorage?.getItem(RESUME_KEY) ?? null;
+  } catch (error) {
+    rethrowUnlessRefused(error); // refused: no place
+  }
+  return readResumes(stored, now);
+}
+
+function saveResumes(resumes) {
+  try {
+    const storage = globalThis.localStorage; // blocked site data: this read itself throws
+    if (!storage) { // none in very old browsers
+      resumesInMemory = resumes;
+      return;
+    }
+    storage.setItem(RESUME_KEY, JSON.stringify(resumes));
+    resumesInMemory = null; // storage took it: it is the one truth again
+  } catch (error) {
+    rethrowUnlessRefused(error);
+    resumesInMemory = resumes; // refused: kept in memory while the app is open
+  }
+}
+
+/**
+ * The place where this setlist was left in play mode, or null when there is none or it
+ * is older than 12 hours (domain/resume.js).
+ * @param {string} setlistId
+ * @returns {Promise<import('../domain/resume.js').Resume | null>}
+ */
+export async function getResume(setlistId) {
+  return currentResumes().find((resume) => resume.setlistId === setlistId) ?? null;
+}
+
+/**
+ * Remembers that play mode showed this song of the setlist just now. Places that
+ * expired are dropped on the way, so the stored text stays small.
+ * @param {string} setlistId
+ * @param {string} songId
+ * @returns {Promise<void>}
+ */
+export async function setResume(setlistId, songId) {
+  saveResumes(withResume(currentResumes(), { setlistId, songId, at: Date.now() }));
 }
