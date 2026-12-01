@@ -445,7 +445,7 @@ test('after an update in another tab a change fails with the message', async ({ 
 
 // UX (Edit setlist screen): on a 320 px phone the page never scrolls
 // sideways; the name is shortened on one line and the count stays; Rename (44 × 44 px)
-// fits next to the heading; Delete setlist is as wide as its text; the row buttons are 44 × 44 px; a long title wraps to two lines at most.
+// fits next to the heading; Delete setlist has the full column width; the row buttons are 44 × 44 px; a long title wraps to two lines at most.
 test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 500 });
   const name = 'A very long setlist name for the Friday gig at the old town square';
@@ -466,7 +466,7 @@ test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {
   expect(renameBox.x + renameBox.width).toBeLessThanOrEqual(320);
   expect([renameBox.width, renameBox.height]).toEqual([44, 44]);
   const deleteBox = await page.getByRole('button', { name: 'Delete setlist' }).boundingBox();
-  expect(deleteBox.width).toBeLessThan(200);
+  expect([deleteBox.x, deleteBox.width]).toEqual([16, 288]); // the 288 px column between 16 px gutters
 
   for (const button of await page.locator('.row-button').all()) {
     const box = await button.boundingBox();

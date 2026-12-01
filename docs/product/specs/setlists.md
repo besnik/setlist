@@ -227,15 +227,15 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ │                    └──┘│   │ │
 │ └────────────────────────┴───┘ │
 │ …                              │
-│ ┌────────────────┐             │  Delete setlist: danger outline pill,
-│ │ Delete setlist │             │  as wide as its text, left
-│ └────────────────┘             │
+│ ┌────────────────────────────┐ │  Delete setlist: danger outline pill,
+│ │       Delete setlist       │ │  full width
+│ └────────────────────────────┘ │
 └────────────────────────────────┘
 ```
 
 - **No tab bar.** The back button sits at the top left in the flow of the page, as on the Setlist screen; Back and Escape work too. No Done or Cancel: changes are saved at once (see [leaving an edit screen](../design/guidelines.md#principles)).
 - **Header:** the page header ("Edit setlist" and the line "Friday gig · 3 songs" below it) with the Rename button at its right: round, 44 × 44 px, `--color-surface`, a pencil drawn as an inline SVG (20 px, 2 px stroke, `--color-ink`), placed like the More button (top-aligned with the heading, `--space-3` from it); name "Rename setlist" as a tooltip. States as the plain pill.
-- **Delete setlist:** the danger outline pill, as wide as its text, left-aligned, 32 px (`--space-6`) below the list, so it is far from the back button, Rename and the row buttons.
+- **Delete setlist:** the danger outline pill at full column width, 32 px (`--space-6`) below the list, as Delete song in the song form (CEO, 2026-12-01: consistent), so it is far from the back button, Rename and the row buttons.
 - **Edit row:** the song row with the position in front; the key chip is replaced by the row buttons (names as tooltips "Move up", "Move down", "Remove from setlist"). The title may wrap to two lines (then ellipsis); on a 320 px phone that is about 12 characters per line — accepted: the edit screen is for moving, the title only needs to be recognizable. The artist stays one line. The row itself is not a link (no hover or pressed state).
 - **Failure message:** at the top, above the header. After a failed change the page scrolls to the top so the message is seen; the keyboard focus stays on the pressed button.
 

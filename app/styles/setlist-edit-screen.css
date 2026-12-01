@@ -68,9 +68,12 @@
   overflow-wrap: anywhere;
 }
 
-/* Delete setlist, as wide as its text and left-aligned, 32 px below the list: far
-   from the back button, Rename and the row buttons. */
+/* Delete setlist: full width, 32 px below the list (as Delete song in the song form),
+   far from the back button, Rename and the row buttons. */
 .edit-actions {
-  display: flex;
   margin-top: var(--space-6);
+}
+
+.edit-actions .pill-button {
+  width: 100%;
 }
