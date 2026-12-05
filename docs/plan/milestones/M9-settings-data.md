@@ -1,6 +1,6 @@
 # M9 — Settings and data
 
-- **Status:** in-progress — spec ([settings.md](../../product/specs/settings.md)) and tasks proposed in the spec PR; merging it approves them.
+- **Status:** in-progress — spec ([settings.md](../../product/specs/settings.md)) and tasks proposed in the spec PR [#137](https://github.com/besnik/setlist/pull/137); merging it approves them.
 
 ## Goal
 
