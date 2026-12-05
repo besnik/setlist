@@ -17,7 +17,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
 - Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (No setting exists in M9; the rule holds for the later ones, e.g. *Chord notation* in [M10](../../plan/milestones/M10-chord-notation.md).)
 
-### Reset data *(planned, M9)*
+### Reset data *(M9)*
 
 Start again from the sample data, as on the very first start (CEO, 2026-12-05: one visible action behind a confirmation; the app has no accounts, so no admin mode is needed).
 
@@ -130,7 +130,7 @@ Working notes for M9 (removed when it closes, see `close-milestone`).
 - After the merge of this spec PR the GM records the approval (spec status `approved`, T-087 and T-090 `approved`) in T-087's PR.
 - No ADR, no new dependency, no refactoring beyond moving the sample writing into one function. IndexedDB `clear()` is in every supported browser.
 - Other open tabs are not told about a reset: they show their old data until they load a screen again (the app has no sync between tabs today, see *Out of scope*).
-- Tests: T-087 — e2e of both menus, opening, the back button, Escape and Back, a reload of `#/settings`, 320 px. T-090 — unit tests of `resetLibrary` (with damaged records and with refused storage, using the existing fake IndexedDB technique in [testing.md](../../harness/testing.md)) and of `forgetResumes`; e2e: add a song and a setlist, play a setlist, reset → the samples are back, no Continue, the font size kept; Cancel → nothing changed.
+- Tests: T-087 — e2e of both menus, opening, the back button, Escape and Back, a reload of `#/settings`, 320 px. T-090 — tests of `resetLibrary` (with damaged records, full and refused storage) in the browser, reaching the repository from the page as `storage.spec.js` does (Node has no IndexedDB and the repository has no fake of it), and unit tests of `forgetResumes`; e2e: add a song and a setlist, play a setlist, reset → the samples are back, no Continue, the font size kept; Cancel → nothing changed.
 
 ## Out of scope
 

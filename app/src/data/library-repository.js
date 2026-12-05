@@ -1,6 +1,7 @@
 // Library repository: the songbook as a whole, for import and export (product spec
-// import-export.md; ARCHITECTURE.md, "Import and export"). Reads all songs and all
-// setlists for an export, and saves an import. Every record read is checked as the
+// import-export.md; ARCHITECTURE.md, "Import and export") and for Reset data (product
+// spec settings.md). Reads all songs and all setlists for an export, saves an import,
+// and resets the songbook to the sample data. Every record read is checked as the
 // song and setlist repositories check it (validateSong, validateSetlist), so damaged
 // records are left out of every file and are never matched by an import. Unlike those
 // repositories it never falls back to the sample songs: when storage is refused or
@@ -17,8 +18,12 @@
 // tab while the question was open are matched with the choice already made. A stored record that is
 // damaged is never written over: the plan gives a file's record with its id a new id,
 // and the save checks that no write lands on it.
+//
+// A reset clears both stores — damaged records too — and writes the samples as the
+// first start does (writeSamples in data/database.js), in one transaction: all of it
+// or nothing.
 
-import { SETLISTS, SONGS, askToKeepData, change, getAll } from './database.js';
+import { SETLISTS, SONGS, askToKeepData, change, getAll, writeSamples } from './database.js';
 import { planImport } from '../domain/import-plan.js';
 import { validateSong } from '../domain/song-fields.js';
 import { validateSetlist } from '../domain/setlists.js';
@@ -72,6 +77,24 @@ export async function saveImport(file, choice) {
   });
   if (plan.writes.songs.length + plan.writes.setlists.length > 0) askToKeepData();
   return plan;
+}
+
+/**
+ * Deletes every stored song and setlist (also damaged records) and saves the sample
+ * songs and the sample setlist again, added and changed now — as on the very first
+ * start — in one transaction: all of it or nothing. Rejects with the failure's name
+ * when storage is refused, full or closed (nothing is changed then); it never falls
+ * back to the samples in memory.
+ * @returns {Promise<void>}
+ */
+export async function resetLibrary() {
+  const now = new Date().toISOString();
+  await change([SONGS, SETLISTS], async (requests) => {
+    requests.clear(SONGS);
+    requests.clear(SETLISTS);
+    writeSamples(requests.put, now);
+  });
+  askToKeepData();
 }
 
 /**

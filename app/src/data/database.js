@@ -122,6 +122,7 @@ export async function change(stores, work) {
     getAllKeys: (store) => requestResult(transaction.objectStore(store).getAllKeys()),
     put: (store, record) => { transaction.objectStore(store).put(record); },
     remove: (store, key) => { transaction.objectStore(store).delete(key); },
+    clear: (store) => { transaction.objectStore(store).clear(); },
   };
   const run = async () => {
     try {
@@ -145,7 +146,20 @@ export async function change(stores, work) {
  * @property {(store: string) => Promise<IDBValidKey[]>} getAllKeys
  * @property {(store: string, record: object) => void} put
  * @property {(store: string, key: IDBValidKey) => void} remove
+ * @property {(store: string) => void} clear removes every record of the store
  */
+
+/**
+ * Writes the sample songs and the sample setlist with `put`, added and last changed
+ * `now`. The one place that makes the sample records, so the first start (the
+ * upgrade from no database) and Reset data (settings.md) can never differ.
+ * @param {(store: string, record: object) => void} put a write of one transaction
+ * @param {string} now an ISO time
+ */
+export function writeSamples(put, now) {
+  for (const song of SAMPLE_SONGS) put(SONGS, { ...song, createdAt: now, updatedAt: now });
+  for (const setlist of SAMPLE_SETLISTS) put(SETLISTS, { ...setlist, createdAt: now, updatedAt: now });
+}
 
 // Aborts a transaction that is still running; one that already ended (a failed
 // request aborts it by itself) has nothing left to undo.
@@ -244,23 +258,19 @@ function open() {
 /**
  * Brings the database from `oldVersion` to VERSION, inside the upgrade transaction
  * (all of it is written or nothing). Only a new install (no database, 0) gets the
- * sample songs and the sample setlist — the only time they are written, so a deleted
- * one never comes back. Data of version 1 (songs only) keep their songs exactly and
- * get an empty store of setlists: the sample songs may be changed or deleted by then.
+ * sample songs and the sample setlist — the only time they are written by themselves,
+ * so a deleted one never comes back (Reset data writes them again, when the user asks).
+ * Data of version 1 (songs only) keep their songs exactly and get an empty store of
+ * setlists: the sample songs may be changed or deleted by then.
  * @param {IDBDatabase} db
  * @param {number} oldVersion
  */
 function upgrade(db, oldVersion) {
   const isNewInstall = oldVersion < 1;
-  const now = new Date().toISOString();
-  if (oldVersion < 1) {
-    const songs = db.createObjectStore(SONGS, { keyPath: 'id' });
-    for (const song of SAMPLE_SONGS) songs.put({ ...song, createdAt: now, updatedAt: now });
-  }
-  if (oldVersion < 2) {
-    const setlists = db.createObjectStore(SETLISTS, { keyPath: 'id' });
-    if (isNewInstall) for (const setlist of SAMPLE_SETLISTS) setlists.put({ ...setlist, createdAt: now, updatedAt: now });
-  }
+  const stores = {};
+  if (oldVersion < 1) stores[SONGS] = db.createObjectStore(SONGS, { keyPath: 'id' });
+  if (oldVersion < 2) stores[SETLISTS] = db.createObjectStore(SETLISTS, { keyPath: 'id' });
+  if (isNewInstall) writeSamples((store, record) => stores[store].put(record), new Date().toISOString());
 }
 
 /** @param {IDBRequest} request */

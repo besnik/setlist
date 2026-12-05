@@ -1,8 +1,9 @@
 // The sample setlist (product spec setlists.md, "Sample setlist"): four of the sample
 // songs (data/sample-songs.js) in the order of a short gig. data/database.js writes it
 // as an ordinary setlist on the very first start only (a new install, together with
-// the sample songs), with that start as its created and changed time; the setlist
-// repository shows it from memory when the browser does not allow storage.
+// the sample songs) and again when the user resets the data (settings.md), with that
+// moment as its created and changed time; the setlist repository shows it from memory
+// when the browser does not allow storage.
 
 /** @type {Omit<import('../domain/setlists.js').Setlist, 'createdAt' | 'updatedAt'>[]} */
 export const SAMPLE_SETLISTS = [

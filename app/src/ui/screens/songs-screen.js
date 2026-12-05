@@ -4,7 +4,8 @@
 // file and backs up the songbook (ui/library-actions.js; after an import the screen
 // loads again). It keeps its state in
 // memory while the app is open — the search text, the scroll position (restored
-// when the screen shows again) and the app version shown below the list. Damaged
+// when the screen shows again; forget() drops both, after Reset data) and the app
+// version shown below the list. Damaged
 // stored songs the repository left out are logged as a count, without their content.
 
 import { listSongs } from '../../data/song-repository.js';
@@ -18,7 +19,7 @@ import { log } from '../log.js';
 import { tabActions } from '../tabs.js';
 import { songList, songsView, versionLine } from '../views/songs-view.js';
 
-/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void }} */
+/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void }} */
 export function createSongsScreen() {
   /** @type {import('../../domain/song-search.js').SongQuery} */
   let query = EMPTY_QUERY;
@@ -50,6 +51,12 @@ export function createSongsScreen() {
         closeDialogs(root);
         stops.forEach((stop) => stop());
       };
+    },
+
+    /** Forgets the kept search text and scroll position (Reset data): an empty search, at the top. */
+    forget() {
+      query = EMPTY_QUERY;
+      scroll = 0;
     },
 
     /** Shows the app version below the list once the service worker has answered. */
