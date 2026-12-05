@@ -1,6 +1,7 @@
 // The place where a setlist was left in play mode, in the settings repository (product
 // spec play-mode.md, "Continue"): stored on the device, read afresh each time, not older
-// than 12 hours, and never an error when storage is not allowed.
+// than 12 hours, never an error when storage is not allowed, and forgotten by Reset data
+// (settings.md).
 
 import { test, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,6 +17,7 @@ function fakeStorage({ fail = false, items = {} } = {}) {
     items,
     getItem: (key) => (fail ? deny() : (items[key] ?? null)),
     setItem: (key, value) => (fail ? deny() : (items[key] = String(value))),
+    removeItem: (key) => (fail ? deny() : delete items[key]),
   };
 }
 
@@ -107,4 +109,46 @@ test('an unexpected storage error is not hidden', async () => {
   const repository = await freshRepository();
   await assert.rejects(repository.getResume('a'), TypeError);
   await assert.rejects(repository.setResume('a', 's1'), TypeError);
+});
+
+// Rule (settings.md, Reset data): the reset forgets every remembered place, in storage
+// and in memory, and leaves the font size alone.
+test('forgetResumes forgets every place and keeps the font size', async () => {
+  globalThis.localStorage.items['setlist.fontSize'] = '24';
+  const repository = await freshRepository();
+  await repository.setResume('a', 's1');
+  await repository.setResume('b', 's2');
+  await repository.forgetResumes();
+  assert.equal(await repository.getResume('a'), null);
+  assert.equal(await repository.getResume('b'), null);
+  assert.equal(globalThis.localStorage.items['setlist.resume'], undefined);
+  assert.equal(globalThis.localStorage.items['setlist.fontSize'], '24');
+  assert.equal(await (await freshRepository()).getResume('a'), null);
+});
+
+// Rule: places kept in memory (storage refused while play mode remembered them) are
+// forgotten too; forgetting never throws when storage is refused.
+test('forgetResumes forgets places kept in memory and never throws', async () => {
+  const repository = await freshRepository();
+  globalThis.localStorage = fakeStorage({ fail: true });
+  await repository.setResume('a', 's1');
+  assert.equal((await repository.getResume('a'))?.songId, 's1');
+  await repository.forgetResumes();
+  assert.equal(await repository.getResume('a'), null);
+});
+
+// Rule: storage that refuses only the removal still leaves no place visible in this run,
+// and a later place is remembered again once storage works.
+test('a refused removal hides the stored places for this run', async () => {
+  const items = { 'setlist.resume': JSON.stringify([{ setlistId: 'a', songId: 's1', at: Date.now() }]) };
+  const storage = fakeStorage({ items });
+  storage.removeItem = () => { throw new DOMException('denied', 'SecurityError'); };
+  globalThis.localStorage = storage;
+  const repository = await freshRepository();
+  assert.equal((await repository.getResume('a'))?.songId, 's1');
+  await repository.forgetResumes();
+  assert.equal(await repository.getResume('a'), null);
+  await repository.setResume('b', 's2');
+  assert.equal((await repository.getResume('b'))?.songId, 's2');
+  assert.equal(await repository.getResume('a'), null);
 });

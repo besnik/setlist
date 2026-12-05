@@ -27,20 +27,22 @@ logUncaughtErrors();
 onOutdated(showUpdateNotice);
 
 const songsScreen = createSongsScreen();
+const setlistsScreen = createSetlistsScreen();
 const songFormScreen = createSongFormScreen();
 await startRouter(document.getElementById('app'), {
   songs: songsScreen,
   song: createSongScreen(),
   'new-song': songFormScreen,
   'edit-song': songFormScreen,
-  setlists: createSetlistsScreen(),
+  setlists: setlistsScreen,
   setlist: createSetlistScreen(),
   'edit-setlist': createSetlistEditScreen(),
   'choose-songs': createSongPickerScreen(),
   'play-setlist': createPlayScreen(),
   'export-songs': createExportSongsScreen(),
   'export-setlists': createExportSetlistsScreen(),
-  settings: createSettingsScreen(),
+  // After Reset data the list screens forget their search text and scroll position.
+  settings: createSettingsScreen({ onReset: () => { songsScreen.forget(); setlistsScreen.forget(); } }),
 });
 
 // After the first screen, so neither delays it. A failure here never breaks the app:

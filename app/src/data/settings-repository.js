@@ -1,6 +1,7 @@
 // Settings repository: the device's preferences (ARCHITECTURE.md, data layer): the font
 // size of the song text (songs.md, "Song view (M3)", Font size) and the place where a
-// setlist was left in play mode (play-mode.md, "Continue").
+// setlist was left in play mode (play-mode.md, "Continue"), which Reset data forgets
+// (settings.md).
 // Preferences live in localStorage — enough for a few small values; songs get their
 // own storage (M5). What is read is validated. When the browser does not allow
 // storage (e.g. private mode) or storage is full, the value is kept in memory while
@@ -103,4 +104,20 @@ export async function getResume(setlistId) {
  */
 export async function setResume(setlistId, songId) {
   saveResumes(withResume(currentResumes(), { setlistId, songId, at: Date.now() }));
+}
+
+/**
+ * Forgets every place remembered by play mode (Reset data, settings.md): in storage
+ * and in memory. Never throws when storage is refused: the places in memory are
+ * forgotten all the same.
+ * @returns {Promise<void>}
+ */
+export async function forgetResumes() {
+  resumesInMemory = null;
+  try {
+    globalThis.localStorage?.removeItem(RESUME_KEY);
+  } catch (error) {
+    rethrowUnlessRefused(error);
+    resumesInMemory = []; // refused: a stored place may remain, so memory wins with none
+  }
 }

@@ -1,27 +1,73 @@
-// The Settings screen (product spec settings.md, "Settings screen"): opened from the
-// More menu of the Songs and the Setlists screen. It loads nothing. The back button
-// and Escape close it: back in the history when it was opened from the Songs or the
-// Setlists screen (that screen then shows its search text and scroll position as
-// they were), else the Songs screen in place of this address, so the app never
-// leaves to the previous website. The browser's Back needs no code.
+// The Settings screen (product spec settings.md, "Settings screen" and "Reset data"):
+// opened from the More menu of the Songs and the Setlists screen. It loads nothing.
+// The back button and Escape close it: back in the history when it was opened from
+// the Songs or the Setlists screen (that screen then shows its search text and scroll
+// position as they were), else the Songs screen in place of this address, so the app
+// never leaves to the previous website. The browser's Back needs no code.
+//
+// Reset data… asks first. Reset resets the stored songs and setlists
+// (resetLibrary); only when that is saved does it forget play mode's places
+// (forgetResumes) and the list screens' search text and scroll position (onReset),
+// then show the Songs screen: back when it was opened from there (its entry loads the
+// fresh data, no new history entry), else in place of this address. When the reset
+// cannot be saved, nothing is forgotten and a message shows; the screen stays.
 
+import { resetLibrary } from '../../data/library-repository.js';
+import { STORAGE_FAILURES } from '../../data/database.js';
+import { forgetResumes } from '../../data/settings-repository.js';
+import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { SONGS_HASH } from '../routes.js';
-import { settingsView } from '../views/settings-view.js';
+import { RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, settingsView } from '../views/settings-view.js';
 
-/** @returns {import('../router.js').Screen} */
-export function createSettingsScreen() {
+/**
+ * @param {{ onReset?: () => void }} [options] onReset: called after a saved reset, e.g.
+ *   so the list screens forget their search text and scroll position
+ * @returns {import('../router.js').Screen}
+ */
+export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
     show(root, _data, navigation) {
       render(root, settingsView());
       window.scrollTo(0, 0);
+      let shown = true;
+      let resetting = false;
 
       const fromList = navigation.from === 'songs' || navigation.from === 'setlists';
       const close = fromList ? navigation.back : () => navigation.replace(SONGS_HASH);
+      const part = (id) => /** @type {HTMLDialogElement} */ (document.getElementById(id));
 
-      const stops = [delegate(root, 'click', { back: close }), onKeys(document, { Escape: close })];
-      return () => stops.forEach((stop) => stop());
+      const reset = async (_event, button) => {
+        if (resetting) return;
+        const choice = await openDialog(part(RESET_DIALOG_ID), button);
+        if (choice !== 'reset' || !shown) return;
+        resetting = true;
+        try {
+          await resetLibrary();
+        } catch (error) {
+          if (!STORAGE_FAILURES.has(error?.name)) throw error;
+          if (shown) await openDialog(part(RESET_FAILURE_DIALOG_ID), button);
+          return;
+        } finally {
+          resetting = false;
+        }
+        await forgetResumes();
+        onReset();
+        if (!shown) return;
+        if (navigation.from === 'songs') navigation.back();
+        else navigation.replace(SONGS_HASH);
+      };
+
+      const stops = [
+        delegate(root, 'click', { back: close, 'reset-data': reset }),
+        onKeys(document, { Escape: close }),
+      ];
+      return () => {
+        shown = false;
+        closeDialogs(root);
+        stops.forEach((stop) => stop());
+      };
     },
   };
 }

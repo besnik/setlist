@@ -7,7 +7,7 @@
 // from it shows this screen with the new setlist at the top of the list. A row opens
 // its setlist (a link).
 // The screen keeps its scroll position in memory while the app is open (restored when
-// it shows again); the tab bar switches to the Songs screen (ui/tabs.js), the More
+// it shows again; forget() drops it, after Reset data); the tab bar switches to the Songs screen (ui/tabs.js), the More
 // menu imports a file and backs up the songbook (ui/library-actions.js; after an
 // import the screen loads again). Damaged
 // stored setlists the repository left out are logged as a count, without their content.
@@ -29,7 +29,7 @@ import { NEW_SETLIST_DIALOG_ID, setlistList, setlistsView } from '../views/setli
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
 /** @typedef {import('../../domain/songs.js').Song} Song */
 
-/** @returns {import('../router.js').Screen} */
+/** @returns {import('../router.js').Screen & { forget: () => void }} */
 export function createSetlistsScreen() {
   let scroll = 0;
 
@@ -111,6 +111,11 @@ export function createSetlistsScreen() {
         closeDialogs(root);
         stop();
       };
+    },
+
+    /** Forgets the kept scroll position (Reset data): the screen next shows at the top. */
+    forget() {
+      scroll = 0;
     },
   };
 }

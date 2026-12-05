@@ -34,3 +34,21 @@
 .settings-section__card:empty {
   display: none;
 }
+
+/* The Data section: the text, then Reset data… at the full card width, 12 px below it. */
+.settings-section__text {
+  margin: 0 0 var(--space-3);
+}
+
+.settings-section__button {
+  width: 100%;
+}
+
+/* The reset question: its second paragraph 12 px below the first. */
+#reset-data-dialog .dialog__content p {
+  margin: 0;
+}
+
+#reset-data-dialog .dialog__content p + p {
+  margin-top: var(--space-3);
+}
