@@ -13,7 +13,7 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M6 — Setlists](milestones/M6-setlists.md) | Build and order setlists; bottom navigation | done |
 | [M7 — Play mode](milestones/M7-play-mode.md) | Play a setlist song by song, one tap per action | done |
 | [M8 — Import and export](milestones/M8-import-export.md) | Share songs and setlists as files; back up and restore all data | done |
-| [M9 — Settings and data](milestones/M9-settings-data.md) | The Settings screen; reset the data to the sample songs and setlist | not started |
+| [M9 — Settings and data](milestones/M9-settings-data.md) | The Settings screen; reset the data to the sample songs and setlist | in-progress |
 | [M10 — Chord notation](milestones/M10-chord-notation.md) | Show chords as written, international or German (a setting); German spelled names (`Es`, `Fis`) recognized as chords | not started |
 
 Statuses: `not started` · `in-progress` · `done`.

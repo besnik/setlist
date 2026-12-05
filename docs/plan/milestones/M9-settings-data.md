@@ -1,6 +1,6 @@
 # M9 — Settings and data
 
-- **Status:** not started — outline agreed in chat with the CEO (2026-12-05). The spec (`settings.md`, and the More menu rows in `import-export.md`) and the UX of the Settings screen are written in a spec PR when the milestone starts; the two tasks below are proposed until the CEO approves that PR.
+- **Status:** in-progress — spec ([settings.md](../../product/specs/settings.md)) and tasks proposed in the spec PR; merging it approves them.
 
 ## Goal
 
@@ -18,7 +18,7 @@ Open the More menu (⋯) on the Songs screen and choose *Settings…*. In the *D
 - Preferences of the device (font size) are not reset.
 - **Spec texts that stop being true** are rewritten in the spec PR: in [import-export.md](../../product/specs/import-export.md) the note that a Settings item joins the menus later; in [songs.md](../../product/specs/songs.md) and [setlists.md](../../product/specs/setlists.md) the rules that the sample songs and the sample setlist "never come back by themselves" (they still never come back by themselves, but *Reset data…* brings them back).
 
-Open for the spec PR: whether the reset also forgets the remembered places of play mode (*Continue*, T-086), and what the screen does when storage is refused.
+Settled in the spec PR (recommendations, confirmed by merging it): the reset also forgets the remembered places of play mode (*Continue*, T-086); when storage is refused or full, nothing changes and a message says so; after a reset the Songs screen shows.
 
 ## Key decisions
 
@@ -29,12 +29,12 @@ Open for the spec PR: whether the reset also forgets the remembered places of pl
 
 ## Tasks
 
-Proposed with this outline (CEO, 2026-12-05); approved with the spec PR. Order: each task in its own session and PR.
+Proposed with the outline (CEO, 2026-12-05) and the spec PR; merging it approves them. Order: T-087, then T-090, each in its own session and PR.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-087 | Settings screen: a *Settings…* item as the last item of the More menu on the Songs and the Setlists screen; the screen (its own address) with the back button and an empty *Data* section ready for T-090. E2e of both menus, opening and leaving the screen, and 320 px | hard — new screen and route | `settings.md` (written in the spec PR) | proposed | — |
-| T-090 | Reset data: *Reset data…* in the *Data* section of Settings; a confirmation question (danger button, recommends a backup); in one transaction deletes all songs and setlists and saves the sample songs and the sample setlist again; preferences stay. Unit tests of the data layer, e2e of confirm and cancel | hard — deletes stored data | `settings.md` (written in the spec PR) | proposed | — |
+| T-087 | Settings screen: a *Settings…* item as the last item of the More menu on the Songs and the Setlists screen (`ui/library-actions.js`); the screen at `#/settings` (`ui/routes.js`, `ui/screens/settings-screen.js`, `ui/views/settings-view.js`, `styles/settings-screen.css`) with the back button, the heading and the *Data* section heading ready for T-090; closing as in ARCHITECTURE.md. E2e of both menus, opening, back button, Escape, Back, a reload of `#/settings`, 320 px | hard — new screen and route | [Settings screen](../../product/specs/settings.md#settings-screen-planned-m9), [UX](../../product/specs/settings.md#settings-screen) | proposed | — |
+| T-090 | Reset data: the text and *Reset data…* in the *Data* section; the question (Cancel, Reset as danger, points to *Back up everything*); `resetLibrary()` in `data/library-repository.js` clears both stores and writes the samples in one transaction, with the sample writing shared with the first-start upgrade in `data/database.js`; `forgetResumes()` in `data/settings-repository.js`; then the Songs screen with an empty search; the failure message; font size stays; ARCHITECTURE.md updated. Unit tests of the data layer (damaged records, refused storage); e2e of confirm, cancel, no Continue after reset, font size kept | hard — deletes stored data | [Reset data](../../product/specs/settings.md#reset-data-planned-m9), [UX](../../product/specs/settings.md#reset-question-and-failure-message) | proposed | — |
 
 ## End-of-milestone architecture check
 
