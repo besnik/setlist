@@ -1,7 +1,7 @@
 # T-087 — Settings screen
 
 - **Description:** Settings… as the last item of the More menu on the Songs and the Setlists screen; the Settings screen at `#/settings` with the back button, the heading and the Data section heading.
-- **PR:** PRLINK
+- **PR:** [#138](https://github.com/besnik/setlist/pull/138)
 - **Date:** 2026-12-05
 
 ## Lead runs
