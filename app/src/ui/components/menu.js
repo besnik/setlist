@@ -4,7 +4,7 @@
 // value is what the menu resolves with). The More menu is opened by the round More
 // button (⋯) at the right of a screen's heading; each screen gives its own items: the
 // songbook's on the Songs and Setlists screens (each exports what it lists; import on
-// both, the backup on the Songs screen only), the setlist's on the Setlist screen,
+// both, the backup on the Songs screen only; Settings… last on both), the setlist's on the Setlist screen,
 // the song's in the Song view. Next to it is an empty place for the messages of its
 // items (ui/library-message.js renders a dialog there). One More menu per screen. Pure: the items in, HTML out.
 
@@ -21,12 +21,14 @@ export const SONGS_MENU_ITEMS = Object.freeze([
   { label: 'Import file…', value: 'import-file' },
   { label: 'Export songs…', value: 'export-songs' },
   { label: 'Back up everything', value: 'back-up' },
+  { label: 'Settings…', value: 'settings' },
 ]);
 
 /** The items of the More menu of the Setlists screen, in their order. @type {readonly MenuItem[]} */
 export const SETLISTS_MENU_ITEMS = Object.freeze([
   { label: 'Import file…', value: 'import-file' },
   { label: 'Export setlists…', value: 'export-setlists' },
+  { label: 'Settings…', value: 'settings' },
 ]);
 
 /** The items of the More menu of the Setlist screen. @type {readonly MenuItem[]} */

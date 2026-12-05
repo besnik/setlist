@@ -16,6 +16,7 @@ const menu = (page) => page.getByRole('menu', { name: 'More' });
 const exportAll = (page) => page.getByRole('menuitem', { name: 'Back up everything' });
 const importItem = (page) => page.getByRole('menuitem', { name: 'Import file…' });
 const exportItem = (page) => page.getByRole('menuitem', { name: 'Export songs…' });
+const settingsItem = (page) => page.getByRole('menuitem', { name: 'Settings…' });
 const focusedName = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 const openDialogs = (page) => page.locator('dialog[open]').count();
 const historyLength = (page) => page.evaluate(() => history.length);
@@ -47,8 +48,8 @@ test.beforeEach(async ({ page }) => {
 // item, each list screen with its own export; Escape and a tap outside close it without doing anything, the focus
 // returns to More, the address and the history stay.
 for (const [screen, address, heading, items] of [
-  ['Songs', './', 'Songs', ['Import file…', 'Export songs…', 'Back up everything']],
-  ['Setlists', './#/setlists', 'Setlists', ['Import file…', 'Export setlists…']],
+  ['Songs', './', 'Songs', ['Import file…', 'Export songs…', 'Back up everything', 'Settings…']],
+  ['Setlists', './#/setlists', 'Setlists', ['Import file…', 'Export setlists…', 'Settings…']],
 ]) {
   test(`the More menu on the ${screen} screen opens and closes without doing anything`, async ({ page }) => {
     await page.goto(address);
@@ -88,7 +89,8 @@ test('the menu works with the keys', async ({ page }) => {
   await moreButton(page).focus();
   await page.keyboard.press('Enter');
   await expect(importItem(page)).toBeFocused();
-  for (const [key, item] of [['ArrowDown', exportItem], ['ArrowDown', exportAll], ['ArrowDown', importItem], ['ArrowUp', exportAll], ['Home', importItem], ['End', exportAll]]) {
+  for (const [key, item] of [['ArrowDown', exportItem], ['ArrowDown', exportAll], ['ArrowDown', settingsItem], ['ArrowDown', importItem],
+    ['ArrowUp', settingsItem], ['Home', importItem], ['End', settingsItem], ['ArrowUp', exportAll]]) {
     await page.keyboard.press(key);
     await expect(item(page), key).toBeFocused();
   }

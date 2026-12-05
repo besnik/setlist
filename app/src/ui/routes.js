@@ -6,12 +6,13 @@
 // song picker (Choose songs), `#/play/setlist/<id>/<song id>` play mode of a setlist at
 // that song (product spec play-mode.md, The play queue), `#/export` the Export songs
 // screen and `#/export-setlists` the Export setlists screen (product spec
-// import-export.md, Export songs and Export setlists); any other address is the
+// import-export.md, Export songs and Export setlists), `#/settings` the Settings
+// screen (product spec settings.md); any other address is the
 // Songs screen. Song and setlist ids are encoded in the address, so any id stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -29,6 +30,9 @@ export const EXPORT_SONGS_HASH = '#/export';
 /** The address hash of the Export setlists screen. */
 export const EXPORT_SETLISTS_HASH = '#/export-setlists';
 
+/** The address hash of the Settings screen. */
+export const SETTINGS_HASH = '#/settings';
+
 const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
 const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit|\/add)?$/;
 const SETLIST_SCREENS = { '': 'setlist', '/edit': 'edit-setlist', '/add': 'choose-songs' };
@@ -44,6 +48,7 @@ export function routeOf(hash) {
   if (hash === SETLISTS_HASH) return { screen: 'setlists' };
   if (hash === EXPORT_SONGS_HASH) return { screen: 'export-songs' };
   if (hash === EXPORT_SETLISTS_HASH) return { screen: 'export-setlists' };
+  if (hash === SETTINGS_HASH) return { screen: 'settings' };
   const play = PLAY_SETLIST_HASH.exec(hash);
   if (play !== null) return playSetlistRoute(play[1], play[2]);
   const setlist = SETLIST_HASH.exec(hash);
