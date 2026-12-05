@@ -14,13 +14,13 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
   | Screen | Where the More button is | Items, in this order |
   |---|---|---|
-  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything** |
-  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…** |
+  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything**, **Settings…** *(M9)* |
+  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…**, **Settings…** *(M9)* |
   | Setlist | to the right of the setlist's name | **Export setlist** |
   | Song view | to the right of the song's title (song header) | **Export song** |
 
-  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). (A Settings item joins both menus when the app has its first setting; CEO, 2026-11-30.) Play mode and the Edit setlist screen have no More button.
-- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export); the other items send the file out at once.
+  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… is the last item of both list menus and opens the Settings screen ([settings.md](settings.md); CEO, 2026-11-30). Play mode and the Edit setlist screen have no More button.
+- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export) or opens another screen (Settings…); the other items send the file out at once.
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
 
@@ -233,6 +233,7 @@ Songs screen (the Setlists screen the same):
 │        │ Import file…        │ │  on the button's right edge, just below it
 │        │ Export songs…       │ │  (Setlists screen: Export setlists…
 │        │ Back up everything  │ │  and no Back up everything)
+│        │ Settings…           │ │  (M9, both screens)
 │        └─────────────────────┘ │
 ```
 
