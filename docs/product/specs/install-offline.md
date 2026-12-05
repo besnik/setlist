@@ -16,7 +16,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: given Safari on iPhone, when the user taps *Share → Add to Home Screen*, then the home screen gets the icon and the name "Setlist".
 - Rule: given Chrome or Edge on Windows, when the user opens the app, then the browser offers to install it (icon in the address bar or *Install Setlist* in the menu).
 - Rule: the installed app has the name "Setlist" and the Setlist icon, opens in its own window without the browser's address bar, and starts on the Songs screen.
-- Rule: the app has no install button of its own; installing is done through the browser (the user guide, M9, explains how).
+- Rule: the app has no install button of its own; installing is done through the browser.
 - Rule: the installed app follows the system light or dark theme like the browser tab.
 - Rule: the app can be used in portrait and landscape; the orientation is not locked.
 
@@ -33,7 +33,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: the downloaded version is used from the next start of the app: after every window and tab of the app has been closed and the app is opened again. A reload alone keeps the current version, and so does an open browser tab of the app while the installed app restarts.
 - Rule: given the download of a new version fails or is incomplete (for example the network drops), then the app keeps working in its current version and tries again on a later start.
 - Rule: given there is no network, then the app starts in the version it already has.
-- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. It may move to a Settings or About screen once one exists.
+- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. It may move to the Settings screen later (an idea in the inbox).
 
 ### Permanent identity
 

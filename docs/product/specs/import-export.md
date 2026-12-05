@@ -14,8 +14,8 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
   | Screen | Where the More button is | Items, in this order |
   |---|---|---|
-  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything**, **Settings…** *(M9)* |
-  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…**, **Settings…** *(M9)* |
+  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything**, **Settings…** |
+  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…**, **Settings…** |
   | Setlist | to the right of the setlist's name | **Export setlist** |
   | Song view | to the right of the song's title (song header) | **Export song** |
 
@@ -233,7 +233,7 @@ Songs screen (the Setlists screen the same):
 │        │ Import file…        │ │  on the button's right edge, just below it
 │        │ Export songs…       │ │  (Setlists screen: Export setlists…
 │        │ Back up everything  │ │  and no Back up everything)
-│        │ Settings…           │ │  (M9, both screens)
+│        │ Settings…           │ │  (both screens)
 │        └─────────────────────┘ │
 ```
 

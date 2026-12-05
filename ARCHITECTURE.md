@@ -82,8 +82,9 @@ app/src/ui/
                       the chosen item or null; placed in the page, so it scrolls with it
   library-actions.js  the More menus' actions: the list screens' (shared like tabs.js; each menu
                       shows its own export), the Setlist screen's and the Song view's; dispatches
-                      each item to its flow (see "Import and export"), and the exports Export
-                      all, Export setlist and Export song
+                      each item to its flow (see "Import and export"), the exports Back up
+                      everything, Export setlist and Export song, and Settings… (opens
+                      `#/settings`)
   import-flow.js      the flow of Import file…: choose, check, ask about conflicts, save, result
   library-message.js  shows a message or question of the More menu's items in the place next to it
   files.js            send a file out: the share menu on a touch device, else a download;
@@ -123,7 +124,7 @@ Import and export are long flows (read, check, match, ask, save), so each step l
 ui/library-actions.js      the More menus: which flow each item starts (Back up everything, Export setlist and
                            Export song are short and live here; Export songs… and Export setlists…
                            open their screens, ui/screens/export-songs-screen.js and
-                           ui/screens/export-setlists-screen.js)
+                           ui/screens/export-setlists-screen.js; Settings… opens the Settings screen)
 ui/import-flow.js          the import flow, step by step; its dialogs through ui/library-message.js
   ├─ ui/files.js           browser file APIs only: send a file out (share menu or download), choose and read a file
   ├─ ui/components/import-message.js   pure: the words of the file errors, the conflict question and the result
