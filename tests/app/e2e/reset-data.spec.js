@@ -71,7 +71,7 @@ test('the Data section shows the text and Reset data…', async ({ page }) => {
 });
 
 // Rules (Reset data): the question's texts and buttons, the focus on Cancel; Cancel,
-// Escape and a tap outside close it and change nothing.
+// Escape, a tap outside and the browser's Back close it and change nothing.
 test('cancelling the question changes nothing', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
@@ -101,6 +101,16 @@ test('cancelling the question changes nothing', async ({ page }) => {
   await expect(question(page)).toBeHidden();
 
   await expect(heading(page)).toBeVisible();
+  expect(await stored(page)).toEqual(before);
+
+  // The browser's Back closes the question (and leaves Settings); nothing changes.
+  await page.goto('./');
+  await openSettings(page);
+  await resetButton(page).click();
+  await expect(question(page)).toBeVisible();
+  await page.goBack();
+  await expect(songsHeading(page)).toBeVisible();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
   expect(await stored(page)).toEqual(before);
 });
 
