@@ -98,7 +98,7 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 
 ### Self-check
 
-- 320 px phone, portrait: the column is 320 − 2 × 16 px gutter = 288 px; the card's inner width 288 − 2 × 16 px = 256 px. "Reset data…" (about 100 px in the pill's text) fits on one line; the text wraps to four lines. The question's buttons (two pills, about 90 + 80 px with their gap) fit right-aligned in 288 px. The page never scrolls sideways.
+- 320 px phone, portrait: the column is 320 − 2 × 16 px gutter = 288 px; the card's inner width 288 − 2 × 16 px = 256 px. "Reset data…" (about 100 px in the pill's text) fits on one line; the text wraps. The question's buttons (two pills, about 90 + 80 px with their gap) fit right-aligned in 288 px. The page never scrolls sideways.
 - 320 px landscape (568 × 320): the screen is short; the page scrolls vertically and the bottom sheet's content scrolls inside it (at most 85 % of the height), so Cancel and Reset stay reachable.
 - Tablet and desktop: one centered column as on every screen; the question is a 420 px card.
 - More menu on a 320 px phone: "Settings…" is shorter than "Back up everything", so the menu card does not get wider.
@@ -118,14 +118,16 @@ Working notes for M9 (removed when it closes, see `close-milestone`).
 | `ui/views/settings-view.js` (new) | pure view of the screen: back button, header, sections | T-087 |
 | `styles/settings-screen.css` (new) | the section heading and the card | T-087 |
 | `ui/library-actions.js` | `Settings…` appended to the More menu items of the Songs and the Setlists screens and its action (`navigation.open('#/settings')`) | T-087 |
-| `ui/router.js` / the screen's close | `back()` when `from` is `songs` or `setlists`, else `replace('#/')` (the rule for closing in ARCHITECTURE.md) | T-087 |
-| `data/database.js` | the sample records written by one function, used by both the upgrade from no database and the reset, so the two can never differ | T-090 |
+| `ui/screens/settings-screen.js` (closing) | the back button, Escape and Back: `navigation.back()` when `from` is `songs` or `setlists`, else `replace('#/')` (the closing rule in ARCHITECTURE.md; closing is the screen's `navigation` call, not router code) | T-087 |
+| `data/database.js` | `change()` gets a `clear(store)` request (today it offers `get`, `getAll`, `getAllKeys`, `put`, `remove`). The sample records are written by one function that takes a `put` callback, used by both the upgrade from no database (the versionchange transaction's stores) and the reset (`change`'s `put`), so the two can never differ | T-090 |
 | `data/library-repository.js` | `resetLibrary()`: in one `change` over both stores, `clear()` both and write the samples; never falls back to the samples in memory (refused, full or closed storage rejects with the failure's name, as `saveImport`) | T-090 |
-| `data/settings-repository.js` | `forgetResumes()`: removes the remembered places of play mode (key `setlist.resume`); never throws, as the rest of the file | T-090 |
-| `ui/dialogs.js` | the question and the message use the existing dialog helpers (as Delete setlist) | T-090 |
+| `data/settings-repository.js` | `forgetResumes()`: removes the remembered places of play mode — the key `setlist.resume` **and** `resumesInMemory` (it wins over storage when set, e.g. when storage was refused or a place was set in the same run); never throws, as the rest of the file. Unit test for both | T-090 |
+| `ui/views/settings-view.js`, `ui/screens/settings-screen.js` | the question and the failure message: markup in the view, opened with `openDialog` from `ui/dialogs.js` — the pattern of Delete setlist (`ui/views/setlist-edit-view.js`, `ui/screens/setlist-edit-screen.js`) | T-090 |
+| `ui/screens/songs-screen.js`, `setlists-screen.js`, `main.js` | each list screen object gets `forget()` (clears its kept search text and scroll position); `main.js` wires them into the Settings screen (`createSettingsScreen({ onReset })`) — wiring only, as `main.js` may do | T-090 |
 
-- The order in the flow: the question, then `resetLibrary()`, then (only when it resolved) `forgetResumes()`, then `navigation.replace('#/')` — not `home()` with the old search text: the Songs screen's kept search text and scroll position are cleared first (the screen object lives as long as the app). A failed `resetLibrary()` shows the message and forgets nothing.
-- ARCHITECTURE.md changes in T-090: the upgrade from no database is no longer "the only time" the samples are written; the reset is the second, explicit one. In T-087: the route list and the closing rule get `#/settings`.
+- The order in the flow: the question, then `resetLibrary()`, then (only when it resolved) `forgetResumes()` and `onReset()` (the list screens forget their search text and scroll position), then the Songs screen: `navigation.back()` when `from` is `songs` (its entry loads fresh data, no extra history entry), else `replace('#/')`. A failed `resetLibrary()` shows the message and forgets nothing.
+- ARCHITECTURE.md changes — T-087: the route list and the closing rule get `#/settings`. T-090: the upgrade from no database is no longer "the only time" the samples are written (the reset is the second, explicit one); `change()`'s `clear`, `resetLibrary`, `forgetResumes`.
+- After the merge of this spec PR the GM records the approval (spec status `approved`, T-087 and T-090 `approved`) in T-087's PR.
 - No ADR, no new dependency, no refactoring beyond moving the sample writing into one function. IndexedDB `clear()` is in every supported browser.
 - Other open tabs are not told about a reset: they show their old data until they load a screen again (the app has no sync between tabs today, see *Out of scope*).
 - Tests: T-087 — e2e of both menus, opening, the back button, Escape and Back, a reload of `#/settings`, 320 px. T-090 — unit tests of `resetLibrary` (with damaged records and with refused storage, using the existing fake IndexedDB technique in [testing.md](../../harness/testing.md)) and of `forgetResumes`; e2e: add a song and a setlist, play a setlist, reset → the samples are back, no Continue, the font size kept; Cancel → nothing changed.
