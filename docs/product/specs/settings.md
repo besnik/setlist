@@ -1,6 +1,6 @@
 # Settings
 
-- **Status:** draft
+- **Status:** approved
 
 ## Purpose
 
@@ -8,7 +8,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 ## Behavior
 
-### Settings screen *(planned, M9)*
+### Settings screen *(M9)*
 
 - Rule: **Settings…** is the last item of the More menu on the Songs screen and on the Setlists screen (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.

@@ -1,0 +1,36 @@
+/* The Settings screen (product spec settings.md, "Settings screen" in "UX and visual
+   design"): the header, the section headings and the section cards. The back button,
+   the page header and the pill button are shared components (components.css). */
+
+/* No tab bar: the base bottom padding of a browse screen plus the safe area. */
+#app[data-screen="settings"] {
+  padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+/* The heading 16 px below the back button (as on the Edit setlist screen). */
+.settings-header {
+  margin-top: var(--space-4);
+}
+
+/* Section heading: the row step in ink, 32 px above it (from the header or the
+   section before), 8 px below it. */
+.settings-section__heading {
+  margin: var(--space-6) 0 var(--space-2);
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+/* Section card: surface, card radius, 16 px padding; its text muted and wrapping. */
+.settings-section__card {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-muted);
+}
+
+.settings-section__card:empty {
+  display: none;
+}
