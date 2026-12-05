@@ -1,7 +1,7 @@
 # T-090 — Reset data
 
 - **Description:** Reset data… in the Data section of the Settings screen: after a question, deletes every song and setlist (damaged records too) and saves the sample songs and the sample setlist again in one transaction; forgets play mode's places, keeps the font size, then shows the Songs screen; a message when storage is full or refused.
-- **PR:** PR_LINK
+- **PR:** [#139](https://github.com/besnik/setlist/pull/139)
 - **Date:** 2026-12-05
 
 ## Lead runs
