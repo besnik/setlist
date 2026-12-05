@@ -119,7 +119,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ### Sample setlist
 
-- Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m9) (M9) saves it again, together with the sample songs.
+- Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m9) saves it again, together with the sample songs.
 - Rule: given the app was used before setlists existed (songs are stored), when the updated app starts, then no sample setlist is added (the sample songs may already be deleted or changed); the Setlists screen shows "No setlists yet. Tap + to add one." The songs stay exactly as they were.
 
 ### Saved on the device

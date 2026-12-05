@@ -1,6 +1,6 @@
 # M9 — Settings and data
 
-- **Status:** in-progress — spec ([settings.md](../../product/specs/settings.md)) and tasks approved by merging the spec PR [#137](https://github.com/besnik/setlist/pull/137).
+- **Status:** done — spec and tasks approved with the spec PR [#137](https://github.com/besnik/setlist/pull/137) (CEO, 2026-12-05); T-087 and T-090 done
 
 ## Goal
 
@@ -12,13 +12,10 @@ Open the More menu (⋯) on the Songs screen and choose *Settings…*. In the *D
 
 ## Scope
 
-- **Settings** (new screen). A *Settings…* item is the last item of the More menu on both the Songs and the Setlists screen (CEO, 2026-11-30, see [import-export.md](../../product/specs/import-export.md#the-more-menu)); the screen has a back button and, in this milestone, one section: *Data*.
-- **Reset data…** in the *Data* section (name chosen by the CEO, 2026-12-05: plain and direct). After a confirmation question it deletes all songs and all setlists and saves the sample songs and the sample setlist again, as on the very first start ([songs.md — Saved on the device](../../product/specs/songs.md#manage-songs-m5), [setlists.md — Sample setlist](../../product/specs/setlists.md#sample-setlist)).
-- The question says plainly that all songs and setlists will be deleted and recommends *Back up everything* first; the confirm button is a danger button. No typing of a word to confirm.
-- Preferences of the device (font size) are not reset.
-- **Spec texts that stop being true** are rewritten in the spec PR: in [import-export.md](../../product/specs/import-export.md) the note that a Settings item joins the menus later; in [songs.md](../../product/specs/songs.md) and [setlists.md](../../product/specs/setlists.md) the rules that the sample songs and the sample setlist "never come back by themselves" (they still never come back by themselves, but *Reset data…* brings them back).
+Spec: [settings.md](../../product/specs/settings.md). No ADR, no new dependency; the database stays version 2.
 
-Settled in the spec PR (recommendations, confirmed by merging it): the reset also forgets the remembered places of play mode (*Continue*, T-086); when storage is refused or full, nothing changes and a message says so; after a reset the Songs screen shows.
+- **Settings** (new screen, `#/settings`): the last item of the More menu on the Songs and the Setlists screen; a back button and one section, *Data*.
+- **Reset data…** in the *Data* section: after a question (danger button, points to *Back up everything*, nothing to type) all songs and setlists are deleted and the sample songs and the sample setlist saved again, as on the very first start. It also forgets play mode's places (*Continue*); the font size stays.
 
 ## Key decisions
 
@@ -26,22 +23,23 @@ Settled in the spec PR (recommendations, confirmed by merging it): the reset als
 - Settings and the reset come before chord notation, which moved to [M10](M10-chord-notation.md) (CEO, 2026-12-05): the CEO is testing songs and needs the reset now.
 - No admin mode and no hidden page: the app has no accounts, every user owns their data, so the reset is an ordinary, visible action behind a confirmation (CEO, 2026-12-05, after an analysis in chat).
 - One reset action, back to the sample data; no separate "delete everything, leave the app empty" (CEO, 2026-12-05).
+- The name *Reset data…* (CEO, 2026-12-05: plain and direct). The reset forgets play mode's places, a refused or full storage changes nothing and shows a message, after a reset the Songs screen shows (recommendations confirmed with the spec PR #137).
 
 ## Tasks
 
-Proposed with the outline (CEO, 2026-12-05) and the spec PR; approved by merging it (#137). Order: T-087, then T-090, each in its own session and PR.
+Approved with the spec PR [#137](https://github.com/besnik/setlist/pull/137) (CEO, 2026-12-05). Each `hard` task got one QA run.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-087 | Settings screen: a *Settings…* item as the last item of the More menu on the Songs and the Setlists screen (`ui/library-actions.js`); the screen at `#/settings` (`ui/routes.js`, `ui/screens/settings-screen.js`, `ui/views/settings-view.js`, `styles/settings-screen.css`) with the back button, the heading and the *Data* section heading ready for T-090; closing as in ARCHITECTURE.md (`back()` from the Songs or Setlists screen, else `replace('#/')`); ARCHITECTURE.md route list and closing rule. E2e of both menus, opening, back button, Escape, Back, a reload of `#/settings`, 320 px | hard — new screen and route | [Settings screen](../../product/specs/settings.md#settings-screen-m9), [UX](../../product/specs/settings.md#settings-screen) | done | [#138](https://github.com/besnik/setlist/pull/138) |
-| T-090 | Reset data: the text and *Reset data…* in the *Data* section; the question (Cancel, Reset as danger, points to *Back up everything*); `resetLibrary()` in `data/library-repository.js` clears both stores and writes the samples in one transaction (`change()` gets `clear`; the sample writing shared with the first-start upgrade in `data/database.js`); `forgetResumes()` in `data/settings-repository.js` (storage and memory); the list screens' `forget()` wired in `main.js`; dialog markup in `ui/views/settings-view.js`; then the Songs screen with an empty search; the failure message; font size stays; ARCHITECTURE.md updated. Unit tests of the data layer (damaged records, refused storage); e2e of confirm, cancel, no Continue after reset, font size kept | hard — deletes stored data | [Reset data](../../product/specs/settings.md#reset-data-m9), [UX](../../product/specs/settings.md#reset-question-and-failure-message) | done | [#139](https://github.com/besnik/setlist/pull/139) |
+| T-087 | Settings screen: *Settings…* as the last item of the Songs and Setlists More menus, the screen at `#/settings` with the back button, the heading and the *Data* section; closing goes back to the list screen it was opened from, else to the Songs screen. E2e of both menus, the back button, Escape, Back, a reload and 320 px | hard — new screen and route | [Settings screen](../../product/specs/settings.md#settings-screen-m9) | done | [#138](https://github.com/besnik/setlist/pull/138) |
+| T-090 | Reset data: the button, the question and the failure message; the reset clears both stores and writes the samples in one transaction (the sample writing shared with the first start), forgets play mode's places and the list screens' search and scroll, then shows the Songs screen. Browser tests of the data layer (damaged records, refused storage), unit tests of forgetting the places; e2e of confirm, cancel, no Continue after a reset, font size kept | hard — deletes stored data | [Reset data](../../product/specs/settings.md#reset-data-m9) | done | [#139](https://github.com/besnik/setlist/pull/139) |
 
 ## End-of-milestone architecture check
 
-As for every milestone (see the [close-milestone](../../../.claude/skills/close-milestone/SKILL.md) skill).
+Engineering lead, 2026-12-05: the structure holds; no new tech debt and no cleanup task. Two stale lines of `ARCHITECTURE.md` (the More menus' items: *Back up everything*, *Settings…*) fixed in the close PR (the header comment of `ui/library-actions.js` still reads "import and export": a comment-only change would need a new app version, left for the next code change there). For M10: T-091 adds one keyed preference helper to `settings-repository.js` instead of copying the font-size code (noted in its row); T-088 picks one way to pass the notation to the pure views.
 
 ## Out of scope
 
 - The *Chord notation* setting ([M10](M10-chord-notation.md), T-091).
-- Theme and accent colour settings, the app version on the Settings screen (inbox ideas, later).
+- Theme and accent colour settings, the app version on the Settings screen (ideas in the [inbox](../inbox.md)).
 - A restore that first deletes everything (the import always merges, [import-export.md](../../product/specs/import-export.md#out-of-scope)).
