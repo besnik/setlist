@@ -18,5 +18,14 @@ const BAR_MARK = /^(?:\||\|\||\|:|:\||%|\/|-|x\d+|\d+x|N\.C\.)$/;
  */
 export function isChordLine(line) {
   const words = line.trim().split(/[ \t]+/).filter(Boolean);
-  return words.some((word) => isChord(word)) && words.every((word) => isChord(word) || BAR_MARK.test(word));
+  return words.some((word) => isChord(word)) && words.every((word) => isChord(word) || isBarMark(word));
+}
+
+/**
+ * True when the word is a bar mark (`|`, `x2`, `N.C.`, …): never a chord, never moved.
+ * @param {string} word
+ * @returns {boolean}
+ */
+export function isBarMark(word) {
+  return BAR_MARK.test(word);
 }
