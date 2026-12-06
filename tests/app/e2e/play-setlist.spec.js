@@ -74,7 +74,7 @@ test('a play address shows that song at its place, also after a reload', async (
 
   await expect(title(page)).toHaveText('House of the Rising Sun');
   await expect(page.locator('.song-header__artist')).toHaveText('Traditional');
-  await expect(page.locator('.song-header .key-chip')).toHaveText('Am');
+  await expect(page.locator('.song-header .key-chip')).toHaveText('Am▾') // the Transpose button (T-100);
   await expect(page.locator('.song-sheet')).toBeVisible();
   await expect(count(page)).toHaveText('3 / 4');
   await expect(nextLine(page)).toHaveText('Next: When the Saints Go Marching In');

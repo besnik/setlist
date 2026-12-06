@@ -12,6 +12,8 @@
 // song deleted meanwhile changes nothing and shows the Songs screen. Damaged stored
 // setlists left out are logged as a count, as on the Setlists screen.
 // The More button's menu (Export song) is in ui/library-actions.js.
+// The key chip and the transpose panel (songs.md, Transpose) are in ui/transpose.js;
+// the song saved with a new transposition is the one Add to setlist and the menu use.
 
 import { getColumns, getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -24,8 +26,9 @@ import { songMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
 import { startStage } from '../stage.js';
+import { startTranspose } from '../transpose.js';
 import {
-  ADD_TO_SETLIST_DIALOG_ID, ADD_TO_SETLIST_FAILURE_ID, addToSetlistFailure, addToSetlistQuestion, songView,
+  ADD_TO_SETLIST_DIALOG_ID, ADD_TO_SETLIST_FAILURE_ID, SONG_PART_ID, addToSetlistFailure, addToSetlistQuestion, songPart, songView,
 } from '../views/song-view.js';
 
 /** @returns {import('../router.js').Screen} */
@@ -37,7 +40,8 @@ export function createSongScreen() {
       return song && { song, fontSize, columns };
     },
 
-    show(root, { song, fontSize, columns }, navigation) {
+    show(root, { song: loaded, fontSize, columns }, navigation) {
+      let song = loaded;
       render(root, songView(song, fontSize, columns));
       window.scrollTo(0, 0);
       // Opened from a screen of the app (the Songs screen, a setlist), closing goes back
@@ -57,6 +61,16 @@ export function createSongScreen() {
         }
       };
 
+      const stage = startStage(root, fontSize, columns);
+      const transpose = startTranspose(root, {
+        song,
+        part: () => root.querySelector(`#${SONG_PART_ID}`),
+        view: (shown, state) => songPart(shown, stage.fontSize(), state),
+        layout: stage.layout,
+        saved: (changed) => { song = changed; },
+        gone: () => { if (shown) navigation.home(); },
+      });
+
       const stops = [
         delegate(root, 'click', {
           'close-stage': close,
@@ -64,7 +78,8 @@ export function createSongScreen() {
           ...songMenuActions(song.id, navigation),
         }),
         onKeys(document, { Escape: close }),
-        startStage(root, fontSize, columns).stop,
+        transpose.stop,
+        stage.stop,
       ];
       return () => {
         shown = false;

@@ -5,21 +5,27 @@
 // song's format at the user's font size, and the quiet source line. Shared by the
 // Song view and play mode. It trusts the `Song` type: the repository checked it when
 // reading.
+// Transpose (songs.md, T-098): the key chip is the button of the transpose panel,
+// which opens below the artist and the key; the sheets show the chords moved by the
+// song's transposition (domain/transpose.js; the stored text is never changed).
 
 import { html } from '../html.js';
 import { artistName } from './artist-name.js';
 import { chordproSheet } from './chordpro-sheet.js';
-import { keyChip } from './key-chip.js';
+import { transposeChip } from './key-chip.js';
 import { plainSheet } from './plain-sheet.js';
+import { transposePanel } from './transpose-panel.js';
+import { songTransposition } from '../../domain/transpose.js';
 
 /**
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
- * @param {{ more?: ReturnType<typeof html> | string, actions?: ReturnType<typeof html> | string }} [extras]
+ * @param {{ more?: ReturnType<typeof html> | string, actions?: ReturnType<typeof html> | string, transpose?: TransposeState }} [extras]
  *   more: the More button, at the right of the title; actions: shown at the end of the
- *   header (neither in play mode)
+ *   header (neither in play mode); transpose: the state of the transpose panel (closed
+ *   when not given)
  */
-export function stageSong(song, fontSize, { more = '', actions = '' } = {}) {
+export function stageSong(song, fontSize, { more = '', actions = '', transpose = { open: false, failed: false } } = {}) {
   return html`
     <header class="song-header">
       <div class="song-header__top">
@@ -27,11 +33,12 @@ export function stageSong(song, fontSize, { more = '', actions = '' } = {}) {
           <h1>${song.title}</h1>
           <div class="song-header__meta">
             <span class="song-header__artist">${artistName(song.artist)}</span>
-            ${keyChip(song.key)}
+            ${transposeChip(song, transpose.open)}
           </div>
         </div>
         ${more}
       </div>
+      ${transpose.open ? transposePanel(song, transpose.failed) : ''}
       ${actions}
     </header>
     ${songSheet(song, fontSize)}
@@ -40,12 +47,18 @@ export function stageSong(song, fontSize, { more = '', actions = '' } = {}) {
 }
 
 /**
- * The sheet for the song's format.
+ * The transpose panel: open or closed, and whether the last tap failed to save.
+ * @typedef {{ open: boolean, failed: boolean }} TransposeState
+ */
+
+/**
+ * The sheet for the song's format, with the chords moved by its transposition.
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize
  */
 function songSheet(song, fontSize) {
-  return song.format === 'chordpro' ? chordproSheet(song.text, fontSize) : plainSheet(song.text, fontSize);
+  const transposition = songTransposition(song);
+  return song.format === 'chordpro' ? chordproSheet(song.text, fontSize, transposition) : plainSheet(song.text, fontSize, transposition);
 }
 
 /**

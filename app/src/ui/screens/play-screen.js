@@ -20,6 +20,9 @@
 //   as the setlist's place (setResume). Nothing is cleared when play mode is left: the
 //   Setlist screen ignores a place on the first or the last song (domain/resume.js).
 //   A storage that refuses is no reason to stop playing: the failure is logged.
+// - Transpose (songs.md, Transpose): the key chip and the transpose panel of the Song
+//   view (ui/transpose.js); the panel is closed whenever another song shows, and a
+//   swipe that starts on it does not move. The transposed song is kept in the queue.
 // - Edit is a link to the current song's form; Save and Cancel go back to this entry
 //   (screens/song-form-screen.js), which loads the song again with its changes. The
 //   screen remembers the place it showed last (its address, the queue's song ids and
@@ -40,6 +43,7 @@ import { log } from '../log.js';
 import { editSongHash, playSetlistHash, setlistHash } from '../routes.js';
 import { startStage } from '../stage.js';
 import { onSwipe } from '../swipe.js';
+import { startTranspose } from '../transpose.js';
 import { PLAY_SONG_ID, playView } from '../views/play-view.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
@@ -89,6 +93,16 @@ export function createPlayScreen() {
 
       const close = navigation.from === 'setlist' ? navigation.back : () => navigation.replace(setlistHash(id));
       let shown = true;
+      const transpose = startTranspose(root, {
+        song: queue[index],
+        part: () => root.querySelector(`#${PLAY_SONG_ID}`),
+        view: (song, state) => stageSong(song, stage.fontSize(), { transpose: state }),
+        layout: stage.layout,
+        saved: (song) => {
+          queue = queue.map((item) => (item.id === song.id ? song : item));
+        },
+        gone: () => { if (shown) navigation.replace(setlistHash(id)); },
+      });
 
       // One move: from the shown song's place in the queue as stored now.
       const go = async (step) => {
@@ -108,6 +122,7 @@ export function createPlayScreen() {
         index = target;
         remember();
         showPlace(root, place(queue, index), queue[index], stage.fontSize());
+        transpose.show(queue[index]);
         stage.layout(); // the new song may fit another number of columns
       };
 
@@ -124,7 +139,8 @@ export function createPlayScreen() {
           'next-song': move(1),
         }),
         onKeys(document, { Escape: close, ArrowLeft: move(-1), ArrowRight: move(1) }),
-        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar' }),
+        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .transpose-panel' }),
+        transpose.stop,
         stage.stop,
       ];
       return () => {

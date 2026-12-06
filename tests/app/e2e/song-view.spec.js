@@ -19,7 +19,7 @@ test('tapping a row opens the Song view', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'House of the Rising Sun' })).toBeVisible();
   expect(await hash(page)).toBe('#/song/sample-house-of-the-rising-sun');
   await expect(page.locator('.song-header__artist')).toHaveText('Traditional');
-  await expect(page.locator('.song-header .key-chip')).toHaveText('Am');
+  await expect(page.locator('.song-header .key-chip')).toHaveText('Am▾') // the Transpose button (T-100);
   const sheet = page.locator('.song-sheet');
   // Spaces are kept, so a chord stays above its word.
   expect(await sheet.evaluate((el) => el.textContent.split('\n')[0])).toBe('   Am      C        D          F');

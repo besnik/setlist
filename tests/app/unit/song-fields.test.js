@@ -96,6 +96,15 @@ test('validateSong gives an unknown format and notation their fallbacks', () => 
   assert.deepEqual(validateSong(record({ format: 'chordpro', notation: 'unknown' })), record({ format: 'chordpro', notation: 'unknown' }));
 });
 
+// Rule (Transpose, T-098): the transposition is a whole number from −11 to +11; 0, a
+// missing or a bad value counts as 0 and is left out — never a damaged song.
+test('validateSong keeps a transposition from −11 to +11 and drops 0 or a bad one', () => {
+  for (const shift of [1, -1, 11, -11, 5]) assert.deepEqual(validateSong(record({ transpose: shift })), record({ transpose: shift }), String(shift));
+  for (const shift of [0, -0, 12, -12, 1.5, '3', null, Number.NaN, true]) {
+    assert.deepEqual(validateSong(record({ transpose: shift })), record(), JSON.stringify(shift));
+  }
+});
+
 // Rule (Security): a record read from storage keeps its values as written, the attack
 // strings of the sweep (e2e/attack-strings.spec.js) in every field and the id included —
 // no sanitizer. structuredClone copies the record as IndexedDB does.

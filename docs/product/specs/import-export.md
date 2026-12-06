@@ -29,7 +29,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 What every export writes and the import reads. Details of the format: [ADR P-0010](../decisions/P-0010-setlist-file.md).
 
 - Rule: there is one file format for everything — one song, chosen songs, a setlist, chosen setlists and a backup: a JSON file with the extension `.json`. It holds a list of songs and a list of setlists (either may be empty), so the import does not need to know what kind of export made it.
-- Rule: each song is in the file with all of its stored fields: id, title, artist, key, format, notation, transposition (T-098), text, source and date of import (when it has them), and the times it was added and last edited. Each setlist with its id, name, its songs' ids in order, and the times it was created and last changed.
+- Rule: each song is in the file with all of its stored fields: id, title, artist, key, format, notation, transposition (T-098; only when the song is transposed), text, source and date of import (when it has them), and the times it was added and last edited. Each setlist with its id, name, its songs' ids in order, and the times it was created and last changed.
 - Rule: a file with a setlist always holds the setlist's songs too, so it works on another device.
 - Rule: the font size and other preferences of the device are not in the file (they belong to the device; CEO, 2026-11-30).
 - Rule: an export never changes anything in the app (no song or setlist gets a new time).

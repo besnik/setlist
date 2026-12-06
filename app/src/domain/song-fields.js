@@ -4,7 +4,7 @@
 // Pure logic, no browser APIs. Not a security filter: safety comes from escaping on
 // output (ui/html.js); cleanLine only tidies one-line fields.
 
-import { NOTATIONS, SONG_FORMATS, songFormat, songNotation } from './songs.js';
+import { NOTATIONS, SONG_FORMATS, songFormat, songNotation, songTranspose } from './songs.js';
 
 /**
  * The maximum length of each text field, in UTF-16 code units (what a browser
@@ -90,14 +90,15 @@ export function isDateTime(value) {
  * Checks a record read from storage and returns it as a `Song`, or null when it is
  * damaged: not an object, a missing id, a field of the wrong type or longer than its
  * maximum, or a date that is not one. A missing or unknown format or notation is not
- * damage: it gets the fallback of "Song format" (`plain`, `unknown`). The result has
+ * damage: it gets the fallback of "Song format" (`plain`, `unknown`), and a missing or
+ * bad transposition counts as 0 (left out). The result has
  * only the fields of the `Song` type; the record is not changed.
  * @param {unknown} record
  * @returns {import('./songs.js').Song | null}
  */
 export function validateSong(record) {
   if (typeof record !== 'object' || record === null) return null;
-  const { id, title, artist, key, text, source, importedAt, createdAt, updatedAt, format, notation } = /** @type {Record<string, unknown>} */ (record);
+  const { id, title, artist, key, text, source, importedAt, createdAt, updatedAt, format, notation, transpose } = /** @type {Record<string, unknown>} */ (record);
   const valid =
     typeof id === 'string' && id !== '' &&
     isText(title, SONG_FIELD_LIMITS.title) &&
@@ -113,5 +114,7 @@ export function validateSong(record) {
   const song = { id, title, artist, key, text, format: songFormat(format), notation: songNotation(notation), createdAt, updatedAt };
   if (source !== undefined) song.source = source;
   if (importedAt !== undefined) song.importedAt = importedAt;
+  const shift = songTranspose(transpose);
+  if (shift !== 0) song.transpose = shift;
   return song;
 }

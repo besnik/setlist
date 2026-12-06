@@ -15,6 +15,7 @@
 import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples } from './database.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 import { songFieldErrors, validateSong } from '../domain/song-fields.js';
+import { songTranspose } from '../domain/songs.js';
 import { removeSong, validateSetlist } from '../domain/setlists.js';
 
 /**
@@ -50,8 +51,8 @@ export async function addSong(fields) {
 }
 
 /**
- * Saves the changed fields of a song and sets its edited time to now; the added time
- * and the date of import stay. A song deleted in another tab meanwhile is saved again
+ * Saves the changed fields of a song and sets its edited time to now; the added time,
+ * the date of import and the transposition stay. A song deleted in another tab meanwhile is saved again
  * (with its added time now), so nothing typed is lost. A damaged stored record is
  * never overwritten (it stays in storage untouched): that is a bug in the caller,
  * since a damaged song is not shown and cannot be edited.
@@ -64,8 +65,34 @@ export async function updateSong(id, fields) {
   const record = await get(SONGS, id);
   const stored = record === undefined ? null : validateSong(record);
   if (record !== undefined && stored === null) throw new TypeError('Song not saved: its stored record is damaged');
-  const kept = stored ? { createdAt: stored.createdAt, importedAt: stored.importedAt } : { createdAt: now };
+  const kept = stored ? { createdAt: stored.createdAt, importedAt: stored.importedAt, transpose: stored.transpose } : { createdAt: now };
   return save({ id, ...kept, updatedAt: now }, fields);
+}
+
+/**
+ * Saves the song's transposition (songs.md, Transpose) and sets its edited time to now;
+ * every other field stays. Resolves with the saved song, or null when the song is gone
+ * (deleted in another tab: nothing is saved). A damaged stored record is never
+ * overwritten (a bug in the caller, as in updateSong).
+ * @param {string} id
+ * @param {number} shift semitones, −11…+11 (0: as written)
+ * @returns {Promise<import('../domain/songs.js').Song | null>}
+ */
+export async function setSongTranspose(id, shift) {
+  if (songTranspose(shift) !== shift) throw new TypeError('Transposition not saved: not a whole number from −11 to +11');
+  /** @type {import('../domain/songs.js').Song | null} */
+  let saved = null;
+  await change([SONGS], async (requests) => {
+    const record = await requests.get(SONGS, id);
+    if (record === undefined) return;
+    const stored = validateSong(record);
+    if (stored === null) throw new TypeError('Transposition not saved: the stored record is damaged');
+    const { transpose: _old, ...rest } = stored;
+    saved = { ...rest, ...(shift !== 0 && { transpose: shift }), updatedAt: new Date().toISOString() };
+    requests.put(SONGS, saved);
+  });
+  if (saved) askToKeepData();
+  return saved;
 }
 
 /**
@@ -95,6 +122,7 @@ async function save(stored, { title, artist, key, format, notation, text, source
   const record = { ...stored, title, artist, key, format, notation, text };
   if (source !== '') record.source = source;
   if (record.importedAt === undefined) delete record.importedAt;
+  if (record.transpose === undefined) delete record.transpose;
   const invalid = songFieldErrors(fields).map((error) => error.field);
   if (invalid.length > 0 || validateSong(record) === null) throw new TypeError(`Song not saved: invalid fields ${invalid.join(', ') || '(types)'}`);
   await put(SONGS, record);
