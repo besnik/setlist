@@ -7,7 +7,6 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Quality grades per area — later.
 - Bluetooth page-turner pedals in play mode (they send PageUp / PageDown or arrow keys); test with a real pedal.
 - Slovak UI translation (texts are kept in one place from M1, but no translation system yet).
-- Transposition of songs (the stored notation of each song, ADR P-0008, tells what `B` means).
 - Linter and formatter for the code (a new development dependency — CEO decision).
 - User guide screenshots generated automatically by Playwright, so they stay current.
 - Signpost page at the root of the website (links to the app and the guide).
