@@ -118,6 +118,8 @@ test('ambiguous chords stay as written', () => {
   assert.equal(transposeChord('Bb', g), 'Bb');
   assert.equal(transposeChord('Hb', g), 'Hb');
   assert.equal(transposeChord('G/Bb', g), 'G/Bb');
+  assert.equal(transposeChord('B#', g), 'B#');
+  assert.equal(transposeChord('H#', g), 'D');
   assert.equal(transposeChord('B', g), 'C');
 });
 
@@ -156,6 +158,7 @@ test('a lyric line is not changed', () => {
 
 test('tabs on a chord line stay', () => {
   assert.equal(transposeChordLine('G\tD\t\tEm', by(2, 'G')), 'A\tE\t\tF#m');
+  assert.equal(transposeChordLine('Bb\tEb', by(-1, 'Bb')), 'A\tD');
 });
 
 // Rule: in a chordpro song only bracket chords of the pattern move.
