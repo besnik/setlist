@@ -1,7 +1,7 @@
 # T-095 spec — Embedded YouTube video
 
 - **Description:** Short analysis (without a prototype: the CEO chose the place of the video in chat) and the spec of an optional YouTube video of a song: the *Video* field and its link rules, the tap-to-load player below the source line, the *Show videos in play mode* setting, the file and import compare, ADR P-0011; tasks T-102–T-104.
-- **PR:** see the row in [README.md](../README.md)
+- **PR:** [#154](https://github.com/besnik/setlist/pull/154)
 - **Date:** 2026-12-06
 
 ## Lead runs
