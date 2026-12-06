@@ -1,6 +1,7 @@
 // Settings repository: the device's preferences (ARCHITECTURE.md, data layer): the font
 // size of the song text (songs.md, "Song view (M3)", Font size), the choice of one
-// column or columns (songs.md, Columns on a wide screen) and the place where a
+// column or columns (songs.md, Columns on a wide screen), Show videos in play mode
+// (settings.md, Play mode; T-095) and the place where a
 // setlist was left in play mode (play-mode.md, "Continue"), which Reset data forgets
 // (settings.md).
 // Preferences live in localStorage — enough for a few small values; songs get their
@@ -15,6 +16,7 @@ import { readResumes, withResume } from '../domain/resume.js';
 const FONT_SIZE_KEY = 'setlist.fontSize';
 const COLUMNS_KEY = 'setlist.columns';
 const RESUME_KEY = 'setlist.resume';
+const PLAY_VIDEO_KEY = 'setlist.playVideo';
 
 /** @type {number | null} the last size set in this run; it wins over storage, which may have refused it */
 let fontSizeInMemory = null;
@@ -83,6 +85,39 @@ export async function setColumns(choice) {
   columnsInMemory = choice;
   try {
     globalThis.localStorage?.setItem(COLUMNS_KEY, choice);
+  } catch (error) {
+    rethrowUnlessRefused(error); // refused: the choice stays in memory while the app is open
+  }
+}
+
+/** @type {boolean | null} the last choice set in this run; it wins over storage */
+let playVideoInMemory = null;
+
+/**
+ * Whether play mode shows the video block (Show videos in play mode); off when nothing
+ * is stored or the stored text is not valid.
+ * @returns {Promise<boolean>}
+ */
+export async function getPlayVideo() {
+  if (playVideoInMemory !== null) return playVideoInMemory;
+  let stored = null;
+  try {
+    stored = globalThis.localStorage?.getItem(PLAY_VIDEO_KEY) ?? null;
+  } catch (error) {
+    rethrowUnlessRefused(error); // refused: the default below
+  }
+  return stored === 'true';
+}
+
+/**
+ * Remembers Show videos in play mode on the device (in memory only when storage fails).
+ * @param {boolean} on
+ * @returns {Promise<void>}
+ */
+export async function setPlayVideo(on) {
+  playVideoInMemory = on;
+  try {
+    globalThis.localStorage?.setItem(PLAY_VIDEO_KEY, String(on));
   } catch (error) {
     rethrowUnlessRefused(error); // refused: the choice stays in memory while the app is open
   }

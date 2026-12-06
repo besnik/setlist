@@ -1,15 +1,19 @@
 // Play mode (product spec play-mode.md, Content and "UX and visual design"): a stage
 // screen with the stage top bar (components/stage-bar.js: close, Edit, Columns, A− and A+), the
 // current song as the Song view shows it (components/stage-song.js) and the play bar at
-// the bottom (components/play-bar.js). No Add to setlist button and no tab bar. The
-// screen renders the song part again on a move and keeps the bars, so a
-// focused button keeps its focus. A pure view: state in, HTML out. It trusts the `Song`
+// the bottom (components/play-bar.js). No Add to setlist button and no tab bar. When
+// Show videos in play mode is on (settings.md, T-095), the song's video block
+// (components/video-block.js) follows the song part in a place of its own, so a
+// transposition, which renders only the song part again, leaves a playing video alone.
+// The screen renders the song part and the video place again on a move and keeps the
+// bars, so a focused button keeps its focus. A pure view: state in, HTML out. It trusts the `Song`
 // type: the repository checked it when reading.
 
 import { html } from '../html.js';
 import { playBar } from '../components/play-bar.js';
 import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
+import { videoBlock } from '../components/video-block.js';
 import { editSongHash } from '../routes.js';
 
 /**
@@ -17,14 +21,29 @@ import { editSongHash } from '../routes.js';
  * @param {import('../components/play-bar.js').PlayPlace} place
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
  * @param {import('../../domain/columns.js').ColumnsChoice} [columns] one column or columns
+ * @param {boolean} [playVideo] Show videos in play mode is on
  */
-export function playView(song, place, fontSize, columns = 'one') {
+export function playView(song, place, fontSize, columns = 'one', playVideo = false) {
   return html`
     ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
     <div id="${PLAY_SONG_ID}">${stageSong(song, fontSize)}</div>
+    <div id="${PLAY_VIDEO_ID}">${playVideoBlock(song, playVideo)}</div>
     ${playBar(place)}
   `;
 }
 
 /** The id of the song part, which the screen renders again on a move (components/stage-song.js). */
 export const PLAY_SONG_ID = 'play-song';
+
+/** The id of the place of the video block, which the screen renders again on a move. */
+export const PLAY_VIDEO_ID = 'play-video';
+
+/**
+ * The song's video block when Show videos in play mode is on, else nothing.
+ * @param {import('../../domain/songs.js').Song} song
+ * @param {boolean} playVideo
+ * @param {boolean} [online] whether the device has a connection (the button works)
+ */
+export function playVideoBlock(song, playVideo, online = true) {
+  return html`${playVideo && videoBlock(song, online)}`;
+}

@@ -1,20 +1,27 @@
 // The Settings screen (product spec settings.md, "Settings screen" and "Reset data";
 // UX "Settings screen" and "Reset question and failure message"): the back button,
 // the header "Settings" and the settings grouped in sections, each with a section
-// heading and a card. In M9 there is one section, Data: a short text and Reset data…,
-// with its question and its failure message. No tab bar, no More button, no Save or
+// heading and a card: Play mode (T-095) with the checkbox row Show videos in play mode,
+// then Data: a short text and Reset data…, with its question and its failure message. No tab bar, no More button, no Save or
 // Cancel (a setting is saved as soon as it is changed). A pure view: HTML out.
 
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
+import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
 
 /** The ids of the dialogs, so the screen can open them. */
 export const RESET_DIALOG_ID = 'reset-data-dialog';
 export const RESET_FAILURE_DIALOG_ID = 'reset-failure-dialog';
 
-/** The whole screen. */
-export function settingsView() {
+/** The action of the Show videos in play mode checkbox (its `change` event). */
+export const PLAY_VIDEO_ACTION = 'toggle-play-video';
+
+/**
+ * The whole screen.
+ * @param {{ playVideo: boolean }} settings the device's preferences shown
+ */
+export function settingsView({ playVideo }) {
   return html`
     ${backButton('Back')}
     <header class="page-header settings-header">
@@ -22,9 +29,30 @@ export function settingsView() {
         <h1>Settings</h1>
       </div>
     </header>
+    ${section('play-mode', 'Play mode', playModeContent(playVideo))}
     ${section('data', 'Data', dataContent())}
     ${resetQuestion()}
     ${resetFailure()}
+  `;
+}
+
+// The Play mode section: the checkbox row Show videos in play mode with its text below
+// the label (the row as in a dialog: no row background, no side padding).
+function playModeContent(playVideo) {
+  return html`
+    <ul class="dialog-list">
+      ${checkboxRow({
+        action: PLAY_VIDEO_ACTION,
+        item: 'play-video',
+        checked: playVideo,
+        content: html`
+          <div class="checkbox-row__text">
+            <div class="settings-option__label">Show videos in play mode</div>
+            <div class="settings-option__text">Songs with a YouTube link show the video at the end of the song, as in the Song view.</div>
+          </div>
+        `,
+      })}
+    </ul>
   `;
 }
 
