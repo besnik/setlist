@@ -3,12 +3,9 @@
 // `plain` ("chords over lyrics") song — the reader of that format.
 // Pure logic, no browser APIs.
 
-// A chord: root (H = B in Central Europe), optional accidental, any sequence of
-// qualities and extensions, optional slash bass note. Letter case matters, so lyric
-// words such as 'a', 'am' or 'add' never match. Parentheses mark an optional chord.
-const ROOT = '[A-H][#b]?';
-const EXTENSION = '(?:min|mi|maj|m|dim|aug|sus|add|\\+|[#b]?(?:11|13|2|4|5|6|7|9))';
-const CHORD = new RegExp(`^(?:${ROOT}${EXTENSION}*(?:/${ROOT})?|\\(${ROOT}${EXTENSION}*(?:/${ROOT})?\\))$`);
+import { isChord } from './chord-name.js';
+
+// The chord pattern lives in domain/chord-name.js, shared with the transposer.
 
 // Bar marks: bar lines, repeat signs, repeat bar, beat marks, repeat counts, no chord.
 const BAR_MARK = /^(?:\||\|\||\|:|:\||%|\/|-|x\d+|\d+x|N\.C\.)$/;
@@ -21,5 +18,5 @@ const BAR_MARK = /^(?:\||\|\||\|:|:\||%|\/|-|x\d+|\d+x|N\.C\.)$/;
  */
 export function isChordLine(line) {
   const words = line.trim().split(/[ \t]+/).filter(Boolean);
-  return words.some((word) => CHORD.test(word)) && words.every((word) => CHORD.test(word) || BAR_MARK.test(word));
+  return words.some((word) => isChord(word)) && words.every((word) => isChord(word) || BAR_MARK.test(word));
 }

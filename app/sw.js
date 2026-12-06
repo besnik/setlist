@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.06.1';
+const VERSION = '2026.12.06.2';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -31,6 +31,7 @@ const FILES = [
   'src/data/setlist-repository.js',
   'src/data/settings-repository.js',
   'src/data/song-repository.js',
+  'src/domain/chord-name.js',
   'src/domain/chordpro.js',
   'src/domain/columns.js',
   'src/domain/chords.js',
@@ -44,6 +45,7 @@ const FILES = [
   'src/domain/song-fields.js',
   'src/domain/song-search.js',
   'src/domain/songs.js',
+  'src/domain/transpose.js',
   'src/ui/dialogs.js',
   'src/ui/events.js',
   'src/ui/files.js',
