@@ -32,6 +32,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [M9 close](details/m9-close.md) | Architecture check, statuses, compaction of the M9 spec and milestone notes | big (close PR) | [#140](https://github.com/besnik/setlist/pull/140) | 94,887 | 1:24 | 0 | 0 / 2 (milestone check: 0 new cleanup tasks) |
 | [T-093 — Columns on a wide screen](details/t-093-columns-on-a-wide-screen.md) | Song view and play mode in several columns on a wide screen: Columns toggle, count from the window, font size and longest line, blocks never split | small (task PR) | [#146](https://github.com/besnik/setlist/pull/146) | 43,645 | 2:26 | 2 | 0 / 3 |
 | [T-098 spec — Transposition](details/t-098-transposition-spec.md)* | Analysis, clickable prototype and spec of song transposition (−1 / +1 in a panel from the key chip, stored shift, key table), tasks T-099, T-100 | big (spec PR) | [#150](https://github.com/besnik/setlist/pull/150) | 37,837 | 1:20 | 5 | 0 / 10 |
+| [T-099 — Chord model and transposer](details/t-099-chord-model-transposer.md) | Part 1 of transposition: one chord pattern (`chord-name.js`) and the transposer (`transpose.js`) as pure modules with unit tests | small (task PR) | [#151](https://github.com/besnik/setlist/pull/151) | 38,067 | 0:31 | 0 | 0 / 3 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
