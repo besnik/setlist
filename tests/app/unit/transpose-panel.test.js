@@ -102,7 +102,7 @@ test('the panel shows the failure message after a failed save', () => {
 // screen's actions; closed when not asked for.
 test('the panel is in the song header only when open', () => {
   const actions = '<div class="song-actions"></div>';
-  const open = String(stageSong(song(), 16, { actions, transpose: { open: true, failed: false } }));
+  const open = String(stageSong(song(), 16, { actions, header: { panel: 'transpose', failed: false } }));
   assert.ok(open.indexOf('song-header__meta') < open.indexOf('transpose-panel"') && open.indexOf('transpose-panel"') < open.indexOf('song-actions'));
   assert.doesNotMatch(String(stageSong(song(), 16, { actions })), /class="transpose-panel"/);
 });

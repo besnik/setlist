@@ -15,7 +15,7 @@
 import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples } from './database.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 import { songFieldErrors, validateSong } from '../domain/song-fields.js';
-import { songTranspose } from '../domain/songs.js';
+import { NOTATIONS, songTranspose } from '../domain/songs.js';
 import { removeSong, validateSetlist } from '../domain/setlists.js';
 
 /**
@@ -89,6 +89,31 @@ export async function setSongTranspose(id, shift) {
     if (stored === null) throw new TypeError('Transposition not saved: the stored record is damaged');
     const { transpose: _old, ...rest } = stored;
     saved = { ...rest, ...(shift !== 0 && { transpose: shift }), updatedAt: new Date().toISOString() };
+    requests.put(SONGS, saved);
+  });
+  if (saved) askToKeepData();
+  return saved;
+}
+
+/**
+ * Saves the song's notation (songs.md, "Chords the app cannot read": the switch of the
+ * unreadable chords panel) and sets its edited time to now; every other field stays,
+ * the transposition too. Resolves with the saved song, or null when the song is gone
+ * (nothing is saved). A damaged stored record is never overwritten.
+ * @param {string} id
+ * @param {import('../domain/songs.js').Notation} notation
+ * @returns {Promise<import('../domain/songs.js').Song | null>}
+ */
+export async function setSongNotation(id, notation) {
+  if (!NOTATIONS.includes(notation)) throw new TypeError('Notation not saved: not a notation');
+  /** @type {import('../domain/songs.js').Song | null} */
+  let saved = null;
+  await change([SONGS], async (requests) => {
+    const record = await requests.get(SONGS, id);
+    if (record === undefined) return;
+    const stored = validateSong(record);
+    if (stored === null) throw new TypeError('Notation not saved: the stored record is damaged');
+    saved = { ...stored, notation, updatedAt: new Date().toISOString() };
     requests.put(SONGS, saved);
   });
   if (saved) askToKeepData();

@@ -144,6 +144,112 @@
   font-weight: 700;
 }
 
+/* Chords the app cannot read (songs.md, "Unreadable chords (T-101)"). A marked chord:
+   as written, on the warn tint with a soft 1 px ring drawn as a shadow, so it takes no
+   space and nothing moves (the same in the Song view and play mode, both formats). */
+.unreadable-chord {
+  border-radius: 3px;
+  background: var(--color-warn-tint);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-warn) 55%, transparent);
+}
+
+/* Warning chip: after the key chip in the artist row, a pill at least 44 px high with a
+   1 px warn line; open: the warn tint. */
+.unreadable-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-warn);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-warn);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.unreadable-chip--open {
+  background: var(--color-warn-tint);
+}
+
+.unreadable-chip:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Unreadable chords panel: as the transpose panel, inline in the song header. */
+.unreadable-panel {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.unreadable-panel__failure {
+  margin-bottom: var(--space-3);
+}
+
+.unreadable-panel__heading {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.unreadable-panel__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unreadable-panel__item {
+  padding: 4px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.unreadable-panel__hint {
+  margin: 6px 0 10px;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+.unreadable-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.unreadable-panel__switch {
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.unreadable-panel__edit {
+  border: 1px solid var(--color-line);
+  text-decoration: none;
+}
+
 /* Stage top bar: sticky at the top of a stage screen; opaque, so the song text
    scrolls under it unseen. Close on the left; the font size buttons on the right. */
 .stage-bar {

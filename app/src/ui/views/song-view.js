@@ -6,8 +6,9 @@
 // Export song), and below the artist and the key, the Add to setlist button;
 // at the end, the place of its question (product spec setlists.md, Add to setlist
 // from a song), which the screen fills when the button is tapped. The song part is an
-// element of its own, rendered again after a transposition (the key chip and the
-// transpose panel, ui/transpose.js). A pure view: state in,
+// element of its own, rendered again after a transposition or a switch of the notation
+// (ui/transpose.js, ui/unreadable.js); its header has the warning chip of unreadable
+// chords (songs.md, T-101). A pure view: state in,
 // HTML out. It trusts the `Song` and `Setlist` types: the repositories checked them
 // when reading.
 
@@ -37,17 +38,17 @@ export function songView(song, fontSize, columns = 'one') {
   `;
 }
 
-/** The id of the song part, which the screen renders again after a transposition. */
+/** The id of the song part, which the screen renders again after a change. */
 export const SONG_PART_ID = 'song-part';
 
 /**
  * The song part of the Song view: the song (components/stage-song.js) with the More
- * button and Add to setlist in its header.
+ * button, the warning chip and Add to setlist in its header.
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize
- * @param {import('../components/stage-song.js').TransposeState} [transpose] the transpose panel; closed when not given
+ * @param {import('../components/stage-song.js').HeaderState} [header] the open panel; none when not given
  */
-export function songPart(song, fontSize, transpose) {
+export function songPart(song, fontSize, header) {
   return stageSong(song, fontSize, {
     more: moreButton(),
     actions: html`
@@ -56,7 +57,8 @@ export function songPart(song, fontSize, transpose) {
           aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Add to setlist</button>
       </div>
     `,
-    transpose,
+    header,
+    warning: true,
   });
 }
 

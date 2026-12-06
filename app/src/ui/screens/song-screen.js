@@ -12,8 +12,10 @@
 // song deleted meanwhile changes nothing and shows the Songs screen. Damaged stored
 // setlists left out are logged as a count, as on the Setlists screen.
 // The More button's menu (Export song) is in ui/library-actions.js.
-// The key chip and the transpose panel (songs.md, Transpose) are in ui/transpose.js;
-// the song saved with a new transposition is the one Add to setlist and the menu use.
+// The key chip and the transpose panel (songs.md, Transpose) are in ui/transpose.js, the
+// warning chip and the unreadable chords panel (songs.md, T-101) in ui/unreadable.js; both
+// share the song part (ui/stage.js). The song saved with a new transposition or notation
+// is the one Add to setlist and the menu use.
 
 import { getColumns, getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -25,8 +27,9 @@ import { delegate, onKeys } from '../events.js';
 import { songMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
-import { startStage } from '../stage.js';
+import { startSongPart, startStage } from '../stage.js';
 import { startTranspose } from '../transpose.js';
+import { startUnreadable } from '../unreadable.js';
 import {
   ADD_TO_SETLIST_DIALOG_ID, ADD_TO_SETLIST_FAILURE_ID, SONG_PART_ID, addToSetlistFailure, addToSetlistQuestion, songPart, songView,
 } from '../views/song-view.js';
@@ -62,10 +65,10 @@ export function createSongScreen() {
       };
 
       const stage = startStage(root, fontSize, columns);
-      const transpose = startTranspose(root, {
+      const part = startSongPart(root, {
         song,
         part: () => root.querySelector(`#${SONG_PART_ID}`),
-        view: (shown, state) => songPart(shown, stage.fontSize(), state),
+        view: (current, header) => songPart(current, stage.fontSize(), header),
         layout: stage.layout,
         saved: (changed) => { song = changed; },
         gone: () => { if (shown) navigation.home(); },
@@ -78,7 +81,9 @@ export function createSongScreen() {
           ...songMenuActions(song.id, navigation),
         }),
         onKeys(document, { Escape: close }),
-        transpose.stop,
+        startTranspose(root, part),
+        startUnreadable(root, part),
+        part.stop,
         stage.stop,
       ];
       return () => {

@@ -7,6 +7,8 @@
 // Columns on a wide screen), each an element of its own.
 // A transposed song (songs.md, Transpose) shows the chords as moved by
 // domain/transpose.js; the sheet does not transpose by itself.
+// Chords the app cannot read (songs.md, T-101) are wrapped in a mark (unreadableChord);
+// domain/unreadable-chords.js decides which.
 // A component, because the Song view and play mode (M7) show the same sheet.
 //
 // Layout (components.css): a line is a block of words separated by real spaces,
@@ -20,6 +22,7 @@ import { html } from '../html.js';
 import { parseChordPro } from '../../domain/chordpro.js';
 import { groupBlocks } from '../../domain/columns.js';
 import { transposeChordProBlocks } from '../../domain/transpose.js';
+import { unreadableChord } from './unreadable-panel.js';
 
 // The margin is at least as wide as two mark characters ('1.', 'R:').
 const MIN_MARK_CHARS = 2;
@@ -27,22 +30,37 @@ const MIN_MARK_CHARS = 2;
 /**
  * @typedef {import('../../domain/chordpro.js').Block} Block
  * @typedef {import('../../domain/chordpro.js').SectionLine} SectionLine
- * @typedef {import('../../domain/chordpro.js').Piece} Piece
+ * @typedef {import('../../domain/chordpro.js').Piece & { unreadable?: boolean }} Piece a piece; `unreadable`: its chord is marked
  */
 
 /**
  * @param {string} text the song text, as written
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
  * @param {import('../../domain/transpose.js').Transposition | null} [transposition] how the chords move; none: as written
+ * @param {(word: string) => boolean} [unreadable] true for a chord to mark (domain/unreadable-chords.js); none: nothing
  */
-export function chordproSheet(text, fontSize, transposition = null) {
+export function chordproSheet(text, fontSize, transposition = null, unreadable = () => false) {
   const parsed = parseChordPro(text);
-  const blocks = transposition ? transposeChordProBlocks(parsed, transposition) : parsed;
+  const blocks = markChords(transposition ? transposeChordProBlocks(parsed, transposition) : parsed, unreadable);
   const markChars = longestMark(blocks);
   // A song with sections has the margin: every line starts right of it.
   const marked = markChars > 0 ? 'chordpro-sheet--marked' : '';
   const style = markChars > 0 ? `--sheet-size: ${fontSize}px; --mark-chars: ${Math.max(markChars, MIN_MARK_CHARS)}` : `--sheet-size: ${fontSize}px`;
   return html`<div class="song-sheet chordpro-sheet ${marked}" style="${style}">${columnBlocks(blocks)}</div>`;
+}
+
+/**
+ * The blocks with each unreadable chord marked (`unreadable` on its piece).
+ * @param {Block[]} blocks
+ * @param {(word: string) => boolean} unreadable
+ * @returns {Block[]}
+ */
+function markChords(blocks, unreadable) {
+  return blocks.map((block) => {
+    if (block.type === 'section') return { ...block, lines: /** @type {SectionLine[]} */ (markChords(block.lines, unreadable)) };
+    if (block.type !== 'line') return block;
+    return { ...block, pieces: block.pieces.map((piece) => (piece.chord !== '' && unreadable(piece.chord) ? { ...piece, unreadable: true } : piece)) };
+  });
 }
 
 /**
@@ -120,8 +138,8 @@ function lineWords(pieces) {
  * @param {Piece} piece
  * @param {boolean} hasLyrics
  */
-function wordPiece({ chord, text }, hasLyrics) {
-  const chordHtml = chord ? html`<span class="chordpro-chord">${chord}</span>` : '';
+function wordPiece({ chord, text, unreadable }, hasLyrics) {
+  const chordHtml = chord ? html`<span class="chordpro-chord">${unreadable ? unreadableChord(chord) : chord}</span>` : '';
   const textHtml = hasLyrics ? html`<span class="chordpro-text">${text}</span>` : '';
   return html`<span class="chordpro-piece">${chordHtml}${textHtml}</span>`;
 }
@@ -137,9 +155,9 @@ function wordPiece({ chord, text }, hasLyrics) {
 export function splitWords(pieces) {
   /** @type {Piece[][]} */
   const words = [[]];
-  for (const { chord, text } of pieces) {
-    const parts = text.split(/[ \t]+/);
-    words[words.length - 1].push({ chord, text: parts[0] });
+  for (const piece of pieces) {
+    const parts = piece.text.split(/[ \t]+/);
+    words[words.length - 1].push({ ...piece, text: parts[0] });
     for (const part of parts.slice(1)) words.push([{ chord: '', text: part }]);
   }
   return words
