@@ -1,0 +1,163 @@
+// The video block in the Song view (product spec songs.md, "Video" in the Song view,
+// Security and "Video block (T-095)"; ADR P-0011): a song with a readable YouTube link
+// shows a box with a play button and Open in YouTube below the source line; nothing is
+// loaded from YouTube before the tap; the tap puts the player in place of the box;
+// offline the button is disabled with its reason and works again online. Every request
+// to YouTube is caught by the test and answered with a stub page: none leaves the machine.
+
+import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
+
+const TIME = '2026-12-01T10:00:00.000Z';
+const ID = 'dQw4w9WgXcQ';
+const EMBED = `https://www.youtube-nocookie.com/embed/${ID}?rel=0&playsinline=1&autoplay=1`;
+const WATCH = `https://www.youtube.com/watch?v=${ID}`;
+const OFFLINE = 'The video needs an internet connection.';
+const record = (id, changes = {}) => ({
+  id, title: `Song ${id}`, artist: 'Band', key: 'G', format: 'plain', notation: 'international',
+  text: 'G     C   D\nAmazing grace', source: 'akordy.sk', createdAt: TIME, updatedAt: TIME, ...changes,
+});
+const SONGS = [
+  record('video', { title: 'Video song', video: `https://youtu.be/${ID}` }),
+  record('none', { title: 'No video' }),
+  record('text', { title: 'Text video', video: 'see the band website <b>x</b>' }),
+  record('nosource', { title: 'No source', source: undefined, video: `https://www.youtube.com/shorts/${ID}` }),
+  // Markup in the title and in the query of the link: neither reaches an address or markup.
+  record('attack', { title: '<img src=x onerror="window.hit=1">"Hey', video: `https://www.youtube.com/watch?v=${ID}&x="><img src=x onerror="window.hit=1">` }),
+];
+
+const block = (page) => page.locator('.video-block');
+const play = (page) => page.locator('[data-action="play-video"]');
+const player = (page) => page.locator('.video-block__player');
+const link = (page) => page.getByRole('link', { name: 'Open in YouTube' });
+
+let youtube;
+
+test.beforeEach(async ({ page }) => {
+  youtube = [];
+  await page.route(/youtube|youtu\.be|ytimg|googlevideo/, (route) => {
+    youtube.push(route.request().url());
+    return route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>stub player</title><p>stub player</p>' });
+  });
+  await page.goto('./');
+  await inStore(page, 'songs', 'put', SONGS);
+});
+
+// Rules: no block, no link and no message for a song without a video or with a text
+// the app cannot read.
+test('a song without a readable video shows nothing of the video', async ({ page }) => {
+  for (const id of ['none', 'text']) {
+    await page.goto(`./#/song/${id}`);
+    await expect(page.locator('.song-source')).toBeVisible();
+    await expect(block(page)).toHaveCount(0);
+    await expect(page.getByText('Open in YouTube')).toHaveCount(0);
+  }
+  expect(youtube).toEqual([]);
+});
+
+// Rules: the block is below the source line (below the text without a source): the box
+// with the play button and the link; nothing is loaded from YouTube when the song opens.
+test('a song with a video shows the box and the link, and loads nothing from YouTube', async ({ page }) => {
+  await page.goto('./#/song/video');
+  await expect(block(page)).toBeVisible();
+  const order = await page.evaluate(() => [...document.querySelectorAll('.song-sheet, .song-source, .video-block')]
+    .map((element) => element.className.split(' ')[0]));
+  expect(order).toEqual(['song-sheet', 'song-source', 'video-block']);
+
+  await expect(page.getByRole('button', { name: 'Play video: Video song' })).toBeEnabled();
+  await expect(play(page)).toContainText('Play video');
+  await expect(link(page)).toHaveAttribute('href', WATCH);
+  await expect(link(page)).toHaveAttribute('target', '_blank');
+  await expect(link(page)).toHaveAttribute('rel', 'noopener noreferrer');
+  const box = await page.locator('.video-block__box').boundingBox();
+  expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+  expect(box.width).toBeLessThanOrEqual(640);
+
+  await page.waitForLoadState('networkidle');
+  expect(youtube).toEqual([]);
+
+  await page.goto('./#/song/nosource');
+  await expect(block(page)).toBeVisible();
+  const afterSheet = await page.evaluate(() => document.querySelector('.song-sheet').nextElementSibling === null
+    && document.querySelector('#song-part').nextElementSibling.matches('.video-block'));
+  expect(afterSheet).toBe(true);
+  expect(youtube).toEqual([]);
+});
+
+// Rules: the tap loads the player in place of the box, at the same size, with the
+// privacy-friendly address, limited permissions and referrer, a title; the focus moves
+// into it; the link stays. Closing and opening the song shows the box again.
+test('a tap puts the player in place of the box', async ({ page }) => {
+  await page.goto('./#/song/video');
+  const before = await page.locator('.video-block__box').boundingBox();
+  await play(page).click();
+
+  await expect(player(page)).toHaveAttribute('src', EMBED);
+  await expect(player(page)).toHaveAttribute('title', 'Video: Video song');
+  await expect(player(page)).toHaveAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+  await expect(player(page)).toHaveAttribute('allowfullscreen', '');
+  await expect(player(page)).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  expect(await player(page).getAttribute('sandbox')).toBeNull();
+  await expect(player(page)).toBeFocused();
+  await expect(play(page)).toHaveCount(0);
+  await expect(link(page)).toBeVisible();
+  expect(await page.locator('.video-block__box').boundingBox()).toEqual(before);
+  await expect.poll(() => youtube).toContain(EMBED);
+
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.goto('./#/song/video');
+  await expect(play(page)).toBeVisible();
+  await expect(player(page)).toHaveCount(0);
+});
+
+// Rules: offline the button is disabled with the message; online again it works without
+// reopening the song; a loaded player stays when the connection drops.
+test('offline the button is disabled with its reason, online it works again', async ({ page, context }) => {
+  await context.setOffline(true);
+  await page.goto('./#/song/video');
+  await expect(play(page)).toBeDisabled();
+  await expect(play(page)).toContainText(OFFLINE);
+  await expect(play(page)).toHaveAccessibleDescription(OFFLINE);
+  await play(page).click({ force: true });
+  await expect(player(page)).toHaveCount(0);
+
+  await context.setOffline(false);
+  await expect(play(page)).toBeEnabled();
+  await expect(play(page)).toContainText('Play video');
+
+  await context.setOffline(true);
+  await expect(play(page)).toBeDisabled();
+  await context.setOffline(false);
+  await play(page).click();
+  await expect(player(page)).toBeVisible();
+  await context.setOffline(true);
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
+  await expect(player(page)).toHaveAttribute('src', EMBED);
+  await context.setOffline(false);
+});
+
+// Rule: transposing renders the song again but leaves a playing video alone.
+test('transposing keeps a loaded player', async ({ page }) => {
+  await page.goto('./#/song/video');
+  await play(page).click();
+  await expect(player(page)).toBeVisible();
+  await page.evaluate(() => { document.querySelector('.video-block__player').marked = true; });
+
+  await page.locator('[data-action="toggle-transpose"]').click();
+  await page.getByRole('group', { name: 'Transpose' }).getByRole('button', { name: 'Transpose up' }).click();
+  await expect(page.locator('.chord-line').first()).toContainText('G#');
+  expect(await page.evaluate(() => document.querySelector('.video-block__player').marked)).toBe(true);
+});
+
+// Rule (Security): the player and the link are built from the video id only; the title
+// is only text. Nothing of the stored text reaches an address, an attribute or markup.
+test('markup in the title or the link never reaches the page', async ({ page }) => {
+  await page.goto('./#/song/attack');
+  await expect(play(page)).toHaveAttribute('aria-label', 'Play video: <img src=x onerror="window.hit=1">"Hey');
+  await expect(link(page)).toHaveAttribute('href', WATCH);
+  await play(page).click();
+  await expect(player(page)).toHaveAttribute('src', EMBED);
+  await expect(player(page)).toHaveAttribute('title', 'Video: <img src=x onerror="window.hit=1">"Hey');
+  expect(await page.locator('.video-block img').count()).toBe(0);
+  expect(await page.evaluate(() => window.hit)).toBeUndefined();
+});

@@ -76,6 +76,10 @@ app/src/ui/
                       close the panel, save each −1 / +1 / Reset at once (setSongTranspose, taps
                       one after another), render the screen's song part again and put the focus
                       back; Escape inside the panel closes only it
+  video.js            what the video block of a stage screen does: a tap puts the YouTube player
+                      (components/video-block.js) in place of the box and focuses it; the button
+                      follows navigator.onLine and the online / offline events while the screen
+                      is shown
   swipe.js            a finger or pen moved sideways and lifted (pointer events): 60 px and more
                       sideways than up or down, a second finger cancels; the screen gives its
                       area `touch-action: pan-y pinch-zoom` (play mode: Next and Previous)
@@ -104,7 +108,8 @@ app/src/ui/
                       screens), the transpose panel, song row, stage button, stage top bar,
                       the stage song (header, sheet chosen by format, source line), the plain and ChordPro song sheets, dialog, help button, search field, tab bar, name question, back button,
                       row buttons, checkbox row, bottom action bar, play bar, play icon, plus icon, failure message,
-                      the menu and the More button, the words of the import messages)
+                      the menu and the More button, the words of the import messages, the video block
+                      (the box with its play button, the player and Open in YouTube))
 ```
 
 - **Routing** uses the URL hash: `#/song/<id>` (id encoded) is the Song view, `#/song/<id>/edit` its edit form, `#/new` the form of a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` (id encoded) the Setlist screen, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its song picker, `#/play/setlist/<id>/<song id>` play mode of a setlist — the place named by song id, never by index, so a reload and Back keep it — `#/export` the Export songs screen, `#/export-setlists` the Export setlists screen, `#/settings` the Settings screen, anything else the Songs screen (the Songs tab links to `#/`). One screen object may serve two routes (the song form: `new-song` and `edit-song`; its `load` tells them apart). Links, Back, reload and the Android back gesture need no extra code, except the leave guard below.
@@ -179,8 +184,8 @@ Spec: [songs.md — Manage songs (M5), Security](docs/product/specs/songs.md#man
 
 - **First line: escaping on output.** Every field of a song is user input and is stored as written; `ui/html.js` escapes every value, and its `render()` is the only way HTML reaches the page (`npm run check` enforces it). There is no input "sanitizer".
 - **Second line: a Content Security Policy** in `app/index.html`, a `<meta http-equiv>` because GitHub Pages cannot set headers. It is the first element after `charset`, before every stylesheet and script:
-  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'`.
-  Only the app's own files load and only its own scripts run — no inline scripts or event handlers, no `javascript:` addresses, nothing from other sites, no plugins. The service worker, the manifest and the fonts fall back to `default-src 'self'`.
+  `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'`.
+  Only the app's own files load and only its own scripts run — no inline scripts or event handlers, no `javascript:` addresses, nothing from other sites, no plugins. The one exception is a frame from `https://www.youtube-nocookie.com`: the player of a song's video, loaded only when the user taps it ([ADR P-0011](docs/product/decisions/P-0011-embedded-video.md)); its address and the Open in YouTube link are built from the video id only (`domain/youtube.js`). The service worker, the manifest and the fonts fall back to `default-src 'self'`.
   `'unsafe-inline'` is for styles only: the sheets set `--sheet-size` and `--mark-chars` in a `style` attribute (numbers made by our code). `frame-ancestors` cannot be set in a meta tag (accepted). Export and import need no change of the policy: a download through a `blob:` link is no request of the page, and `navigator.share` and reading a chosen file are not governed by it.
 - **Keep it working:** a new feature that needs something else (a `data:` image, a file from another site, an inline script) changes the policy on purpose, in its own reviewed change, never by loosening it to make an error go away. `tests/app/e2e/csp.spec.js` checks the policy, that every screen, the fonts, the service worker and the manifest cause no violation, and that an injected script does not run. Playwright's `addInitScript` and `evaluate` run outside the policy, so test helpers keep working. A new screen or dialog adds its use to that test (the attack-string sweep T-047 checks the M5 screens).
 

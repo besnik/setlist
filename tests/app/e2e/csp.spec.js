@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test';
 
 const POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+  + 'frame-src https://www.youtube-nocookie.com; '
   + "object-src 'none'; base-uri 'none'; form-action 'none'";
 
 /** Collects the page's CSP violations (`directive blocked-uri`) from its first moment on. */

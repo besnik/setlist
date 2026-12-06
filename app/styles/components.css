@@ -378,6 +378,86 @@
   overflow-wrap: anywhere;
 }
 
+/* The video block (songs.md, "Video block (T-095)"): below the source line, as wide as
+   the song column but at most 640 px, left-aligned; the 16:9 box is one play button,
+   later the player at the same size; the link below it. It does not follow the font
+   size and is never part of the columns. */
+.video-block {
+  margin-top: var(--space-5);
+  max-width: 640px;
+}
+
+.video-block__box {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.video-block__play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+  text-align: center;
+  cursor: pointer;
+}
+
+.video-block__play:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+.video-block__play:disabled {
+  cursor: default;
+}
+
+.video-block__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-stage);
+  height: var(--touch-stage);
+  border-radius: 50%;
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+.video-block__play:disabled .video-block__icon {
+  opacity: 0.5;
+}
+
+.video-block__player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* At least --touch-min high, 8 px below the box. */
+.video-block__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  margin-top: var(--space-2);
+  color: var(--color-accent);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+  text-decoration: underline;
+}
+
 /* Plain sheet (ui/components/plain-sheet.js), in the Song view and later play mode:
    the text as written — spaces kept, so chords stay above their words,
    and long lines wrap instead of widening the page. */
