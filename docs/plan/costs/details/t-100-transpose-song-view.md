@@ -1,7 +1,7 @@
 # T-100 — Transpose in the Song view and play mode
 
 - **Description:** Part 2 of transposition (spec of T-098): the `transpose` field of a song (stored, in the file, in the *same content* compare, kept by the song form), the key chip as a button and the transpose panel (−1, +1, Reset, Done) inline in the song header of the Song view and play mode, saved at every tap; the sheets show the transposed chords; lists keep the key as written. Unit and e2e tests.
-- **PR:** PRLINK
+- **PR:** [#152](https://github.com/besnik/setlist/pull/152)
 - **Date:** 2026-12-06
 
 ## Lead runs
