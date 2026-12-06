@@ -38,6 +38,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-095 spec — Embedded YouTube video](details/t-095-video-spec.md) | Spec of an optional YouTube video of a song (tap-to-load player below the source line, play mode setting, ADR P-0011), tasks T-102–T-104 | big (spec PR) | [#154](https://github.com/besnik/setlist/pull/154) | 34,535 | 0:41 | 1 | 2 / 5 |
 | [T-102 — Video field of a song](details/t-102-song-video-field.md) | Part 1 of the video: the YouTube link parser, the `video` field in the form, storage, the Setlist file and the import compare | small (task PR) | [#155](https://github.com/besnik/setlist/pull/155) | 52,723 | 2:30 | 0 | 0 / 2 |
 | [T-103 — Video in the Song view](details/t-103-song-video-block.md) | Part 2 of the video: the tap-to-load YouTube player below the source line, offline state, CSP `frame-src`, kept while transposing | small (task PR) | [#156](https://github.com/besnik/setlist/pull/156) | 29,091 | 0:39 | 0 | 0 / 2 |
+| [T-104 — Videos in play mode](details/t-104-video-play-mode.md) | Part 3 of the video: the *Show videos in play mode* setting on the Settings screen, the video block in play mode | small (task PR) | PRNUM | 40,062 | 0:33 | 0 | 0 / 3 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
