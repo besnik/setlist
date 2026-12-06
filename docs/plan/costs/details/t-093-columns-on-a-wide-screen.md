@@ -1,7 +1,7 @@
 # T-093 — Columns on a wide screen
 
 - **Description:** The Song view and play mode show the song in several columns side by side on a wide screen; a Columns toggle in the stage top bar, the number of columns from the window width, the font size and the longest line; a block is never split.
-- **PR:** see the row in [README.md](../README.md)
+- **PR:** [#146](https://github.com/besnik/setlist/pull/146)
 - **Date:** 2026-12-06
 
 ## Lead runs
