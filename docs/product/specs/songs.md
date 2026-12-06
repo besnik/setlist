@@ -171,6 +171,22 @@ The musician sees which chords the app cannot move, before playing a transposed 
 - Rule: play mode marks the chords the same way, but has no warning chip and no panel (on stage there is no time to fix a song).
 - Rule: the marks do not change the width or the position of anything: chords stay above their syllables, and columns on a wide screen count the same width.
 
+**Video** *(T-095)*
+
+At home the musician plays along with a recording of the song without leaving the app (CEO, 2026-12-06). Decision: [ADR P-0011](../decisions/P-0011-embedded-video.md).
+
+- Rule: given a song whose *Video* field holds a YouTube link the app can read (see *Video link*), then the end of the Song view shows the **video block**, below the source line (below the song text when the song has no source). The source belongs to the text; the video is a separate piece of information after it (CEO, 2026-12-06).
+- Rule: given the *Video* field is empty, or holds a text that is not a YouTube link the app can read (e.g. from a file), then the Song view shows nothing of the video: no block, no link, no message.
+- Rule: the video block is a box in the 16:9 shape with a play button "Play video", and below the box the link **Open in YouTube**.
+- Rule: when a song opens, nothing is loaded from YouTube: no player, no picture of the video. Only a tap on the play button loads the player in place of the box, at the same size, and starts the video where the browser allows it; where it does not (often on iPhone), the user taps the player's own play button once more.
+- Rule: the player plays inline, inside the app, also on iPhone in the app added to the home screen (`playsinline=1`): it does not leave the app and goes to full screen only when the user taps the player's full screen button. The player's own controls (pause, seek, volume, full screen) are YouTube's; the app adds none.
+- Rule: **Open in YouTube** opens the video on YouTube in a new tab or in the YouTube app (`https://www.youtube.com/watch?v=<video id>`, `target="_blank"`, `rel="noopener noreferrer"`). It is always shown with the block, also when the player is loaded: some videos cannot be played embedded (the owner forbids it), and YouTube itself can slow a video down.
+- Rule: given the device is offline when the song opens or goes offline before the tap, then the box shows "The video needs an internet connection." and the play button is disabled (shown faded, a tap does nothing). When the device is online again, the button works again without reopening the song. A player that is already loaded stays as it is when the connection drops (YouTube shows its own message). The browser can count a network without internet (e.g. a hotel login page) as online; then the player shows YouTube's or the browser's own error, and *Open in YouTube* is the way out (accepted).
+- Rule: the player is never remembered: closing the song, opening another song, saving the song form or reloading shows the box again, and a playing video stops when the Song view closes.
+- Rule: the video block does not change with the font size (A− / A+) and is not part of the columns on a wide screen: it stays below the source line, at most 640 px wide.
+- Rule: the video is never stored for offline use; the app's offline files do not change.
+- Rule: given the song is opened in play mode, then the video block shows only when *Show videos in play mode* is on ([settings.md](settings.md#play-mode-t-095)); see [play-mode.md](play-mode.md#content).
+
 **Screen stays on**
 
 - Rule: given the browser supports it, while the Song view is shown the screen does not turn off or lock by itself.
@@ -188,6 +204,7 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
   - **Notation:** `international` (`B` is B, `Bb` is B flat), `german`, the Central European notation (`H` is B, `B` is B flat), or `unknown` (nobody knows; chords are shown as written).
   - **Transposition** *(T-098)*: a whole number of semitones from −11 to +11 that the Song view and play mode move the chords by (see *Transpose*); 0 when the song is not transposed. A missing value, or one that is not such a number, counts as 0.
   - **Source** (optional): the name of the website the song came from, as plain text — the domain with its ending, e.g. `akordy.sk` — and the date of import. There is no link to the original. A song typed in by hand has no source.
+  - **Video** *(T-095, optional)*: a YouTube link to a recording of the song, kept as the user wrote it (see *Video* in the Song view and *Video link* in the song form). It belongs to the song whatever its format. It is not the source: the source has no link ([ADR P-0008](../decisions/P-0008-song-format.md)), the video is the user's own addition ([ADR P-0011](../decisions/P-0011-embedded-video.md)).
 - Rule: the text is kept exactly as written; neither the format nor the notation ever changes it.
 - Rule: lines end with a line break; `\r\n` and `\r` (Windows and old Mac line ends) count as one line break, in both formats.
 - Rule: given a song whose format is missing or unknown, then it is shown as `plain` (nothing is lost: `plain` shows every line as written).
@@ -240,7 +257,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 **Saved on the device**
 
 - Rule: songs are saved on the device, in the browser's storage of the app. Given the user added, edited or deleted songs, when the app is closed and opened again (also after an update of the app), then the songs are exactly as the user left them.
-- Rule: songs never leave the device; nothing is sent anywhere.
+- Rule: songs never leave the device; nothing is sent anywhere. *(T-095)* The one exception: when the user taps a song's video to play it, the player is loaded from YouTube, which then learns the video and the app's address — not the song or anything else stored ([ADR P-0011](../decisions/P-0011-embedded-video.md)).
 - Rule: given the very first start (nothing stored yet), then the seven sample songs are saved as songs. From then on they are ordinary songs: they can be edited and deleted, and they never come back by themselves — not after the user deleted them, not after an update. They come back only when the user resets the data (*Reset data…* in [Settings](settings.md#reset-data-m9)) or when the browser's data of the app is cleared; the app then starts again as on the very first start.
 - Rule: every song has an id made at random when it is added (it never changes, and songs from two devices never get the same id), and it remembers when it was added and when it was last edited. The sample songs keep their ids, so their addresses stay the same.
 - Rule: when a song is saved, the app asks the browser to keep its data for good (persistent storage), so the browser does not delete it when the device runs low on space. Whatever the browser answers, nothing is shown.
@@ -266,16 +283,36 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand |
   | Text | many lines | no | 50 000 characters | lyrics with chords; a song may have no text yet |
   | Source | one line | no | 100 characters | plain text, e.g. `akordy.sk`; a muted hint below the field: "Optional, e.g. the name of a website"; empty means no source |
+  | Video *(T-095)* | one line | no | 300 characters | a YouTube link (see *Video link*); a muted hint below the field: "Optional, a YouTube link, e.g. https://youtu.be/…"; empty means no video |
 
 - Rule: the text is saved exactly as typed or pasted: every space, tab, empty line (also at the start and the end) and character stays. Nothing in it is removed or replaced. The one exception is made by the browser in every text field: line breaks are saved as `\n` (a pasted `\r\n` becomes `\n`).
-- Rule: when the song is saved, the one-line fields (title, artist, key, source) are cleaned: spaces at the start and the end are removed, a tab or a line break inside becomes one space, and invisible control characters are removed (the ASCII control characters, the zero-width space and the byte order mark, and the marks that change the text direction). Letters, accents, emoji and all visible characters stay.
+- Rule: when the song is saved, the one-line fields (title, artist, key, source, video) are cleaned: spaces at the start and the end are removed, a tab or a line break inside becomes one space, and invisible control characters are removed (the ASCII control characters, the zero-width space and the byte order mark, and the marks that change the text direction). Letters, accents, emoji and all visible characters stay.
 - Rule: given the title is empty or only spaces, when the user taps Save, then nothing is saved, the message "Enter a title." shows below the title field and the field gets the focus.
 - Rule: given a field is longer than its maximum (after cleaning), when the user taps Save, then nothing is saved and the field shows "Too long: 230 characters, at most 200." (with the field's numbers) below it; the first such field gets the focus. Typing and pasting are never cut off, so no text is lost silently.
 - Rule: the format (two values) and the notation (three values) are radio choices; only those values can be chosen and saved. Given a song with the notation `unknown` (e.g. imported), then the edit form has "Not sure" selected.
 - Rule: the text field uses the monospaced font and does not wrap lines (a long line scrolls sideways inside the field), so a line of chords stays above its lyrics while typing. The page itself never scrolls sideways.
-- Rule: the form does not correct, capitalize or spell-check what is typed in the text, key and source (`Ami` stays `Ami`).
+- Rule: the form does not correct, capitalize or spell-check what is typed in the text, key, source and video (`Ami` stays `Ami`). The video field offers the keyboard for web addresses where the device has one.
 - Rule: a source typed by hand does not set the date of import (an importer from song websites sets it, after the MVP; a song imported from a Setlist file keeps the date of the file, see [import-export.md](import-export.md#import)); editing a song keeps its date of import unchanged.
 - Rule: two songs may have the same title and artist (versions of one song, a song from a friend); nothing warns about it.
+
+**Video link** *(T-095)*
+
+- Rule: the video field takes one YouTube link to one video. The app reads the **video id** from it: exactly 11 characters, each a letter `A`–`Z` or `a`–`z`, a digit, `-` or `_`. Only these hosts and paths are accepted (letter case of the scheme and the host does not matter, of the path and the id it does):
+
+  | Host (exactly) | Path | Where the id is |
+  |---|---|---|
+  | `youtube.com`, `www.youtube.com`, `m.youtube.com`, `music.youtube.com` | `/watch` | the first `v` parameter of the query (`?v=<id>`), with any other parameters before or after it (`&t=42s`, `&list=…`, `&si=…`) |
+  | `youtube.com`, `www.youtube.com`, `m.youtube.com` | `/shorts/<id>`, `/live/<id>`, `/embed/<id>` | the path segment after the prefix |
+  | `youtu.be` | `/<id>` | the only path segment |
+  | `youtube-nocookie.com`, `www.youtube-nocookie.com` | `/embed/<id>` | the path segment after `/embed/` |
+
+  - The scheme is `https://` or `http://`, or none: a link without a scheme is read as if `https://` stood before it (`youtu.be/<id>` is fine).
+  - A path form may end with one `/` (`/shorts/<id>/`); anything more after the id (`youtu.be/<id>/x`, `/shorts/<id>abc`) is not accepted. A query (`?si=…`, `?t=42`) and a fragment (`#…`) after the path are allowed and ignored.
+- Rule: anything else is not a YouTube link the app can read, for example: another host (also a look-alike, `youtube.com.example.org`, or `www.youtu.be`); a YouTube address inside another address (`https://example.org/?u=https://youtu.be/<id>`); an address with a user name or a port (`https://youtube.com@example.org/…`, `https://youtube.com:443/…`); an id only in the fragment (`/watch#v=<id>`); a playlist, a channel or a search without a video; an id that is not exactly 11 such characters, also one written with `%` codes; a backslash in place of a slash (`https:\\youtu.be\…`); spaces or text around the link; any other scheme (e.g. `javascript:`, `data:`).
+- Rule: given the stored video text is not a YouTube link the app can read (e.g. it came in a file), then the edit form shows it as stored, and Save shows "Not a YouTube link." until the user fixes or empties the field (on purpose: the form never saves a value it would not accept from typing, and the message shows the user why the song has no video).
+- Rule: given the video field holds a text that is not a YouTube link the app can read, when the user taps Save, then nothing is saved, "Not a YouTube link." shows below the field and the field gets the focus (as for a too long field; the first field with a message gets the focus). An empty field is always fine.
+- Rule: the link is saved as written (after cleaning); a start time (`t=`) or a playlist in it is kept in the field but not used: the video starts from the beginning (out of scope).
+- Rule: to remove the video, the user empties the field and saves.
 
 **Help next to a field**
 
@@ -332,12 +369,13 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: given the app is open in a tab and a newer version of the app that changes the stored data starts in another tab, then the old tab stops using the storage and shows a bar at the top: "The app was updated." with one button, Reload, which reloads the tab. An open form keeps its text on screen so it can be copied; a Save there fails with the message of *Save fails*. The same when a tab of the old version opens the storage only after the newer version did (the user's songs are never replaced by the sample songs).
 - Rule: changes of the songs in another tab of the same version need nothing: each screen reads the songs when it opens (a song added in another tab shows in the list the next time the Songs screen opens).
 
-**Security** — every field (title, artist, key, source, text) is user input that may hold an attack.
+**Security** — every field (title, artist, key, source, video, text) is user input that may hold an attack.
 
 - Rule: every field is shown as plain text everywhere — the Songs screen, the Song view in both formats (also chords and directives of a `chordpro` song), the source line, the form, the delete question: markup such as `<b>`, `<script>…</script>` or `<img src=x onerror=…>` shows exactly as typed, and nothing in it runs or changes the look.
 - Rule: the text is saved as written; there is no "sanitizer" that removes characters. Safety comes from showing every value as text (only the safe rendering writes HTML into the page).
-- Rule: each field is checked for its type and its maximum length when it is saved and again when it is read from storage; the format and the notation take only their allowed values (see *Saved on the device* for what happens to a damaged song).
+- Rule: each field is checked for its type and its maximum length when it is saved and again when it is read from storage (the video field is checked to be a YouTube link only in the form: a stored text that is not one is kept, and the Song view shows no video for it); the format and the notation take only their allowed values (see *Saved on the device* for what happens to a damaged song).
 - Rule: as a second line of defense, the app runs only its own scripts: a Content Security Policy forbids scripts from other sites, inline scripts and plugins.
+- Rule *(T-095)*: the video player and the *Open in YouTube* link are built only from the video id read from the field (see *Video link*), never from the stored text: whatever the field holds, nothing typed gets into an address or an attribute of the page. The Content Security Policy allows frames from one site only, `https://www.youtube-nocookie.com`; the player gets only the permissions it needs (autoplay, encrypted media, picture in picture, full screen) and sends only the app's origin as the referrer ([ADR P-0011](../decisions/P-0011-embedded-video.md)).
 
 **Good to know**
 
@@ -707,6 +745,51 @@ Phone, 320 px wide (288 px column), song transposed +2, panel open:
 
 **Self-check:** contrast — warn on bg 4.7 (light) / 10.7 (dark), warn on warn-tint 4.7 / 8.8, chord on warn-tint 4.7 / 8.0, so the chip, its open state and a marked chord meet 4.5 : 1 at 13 px bold and up. 320 px: the artist row holds the artist, a transposed key chip ("E → F# ▾", ≈ 100 px) and the warning chip (≈ 62 px) only with a short artist; otherwise the chips wrap to the next line (allowed, as a long key already does). Panel inner width 262 px: "Switch to International" (body 15 px 600 ≈ 170 px + 32 px padding) and "Edit song" (≈ 105 px) do not fit side by side, so Edit song wraps below it (allowed); "Switch to German" (≈ 160 px) and Edit song fit in one row only from ≈ 275 px, so on a 320 px phone they also wrap. A list of many chords wraps onto more lines; the panel grows, the song text is pushed down (the user opened it). At 12–32 px font size the ring stays 1 px and the tint follows the chord's box. Landscape and tablet: the panel spans the 720 px column (or the wide page with columns). The stage top bar does not change.
 
+### Video block (T-095)
+
+At the end of the Song view (and of play mode when *Show videos in play mode* is on), below the source line. Built from existing tokens; no new color or text style.
+
+Phone, 320 px wide (288 px column):
+
+```
+│ Repeat 2×                      │  end of the song sheet
+│                                │  24 px (--space-5)
+│ Source: akordy.sk              │  source line (as today)
+│                                │  24 px (--space-5)
+│ ┌────────────────────────────┐ │
+│ │                            │ │  box: 16:9 (288 × 162), --color-surface,
+│ │           ┌────┐           │ │  1 px --color-line, --radius-card
+│ │           │ ▶  │           │ │  play button: round, 56 px, --color-accent-fill,
+│ │           └────┘           │ │  icon --color-on-accent (the play icon of play mode)
+│ │         Play video         │ │  small, muted
+│ │                            │ │
+│ └────────────────────────────┘ │
+│ Open in YouTube ↗              │  small, --color-accent, underlined link;
+│                                │  tap area at least --touch-min high
+└────────────────────────────────┘
+```
+
+Offline, before the tap:
+
+```
+│ ┌────────────────────────────┐ │
+│ │           ┌────┐           │ │  play button at 50 % (disabled)
+│ │           │ ▶  │           │ │
+│ │           └────┘           │ │
+│ │ The video needs an         │ │  small, muted, centered, wraps
+│ │ internet connection.       │ │
+│ └────────────────────────────┘ │
+│ Open in YouTube ↗              │
+```
+
+After the tap: the YouTube player fills the box exactly (same size, same corner radius); the link stays below it.
+
+- **Width:** the width of the song column, at most 640 px, aligned left with the song text; the height always follows 16:9 (CSS `aspect-ratio: 16 / 9`), so a page never scrolls sideways and the box never jumps when the player loads. On a wide screen with columns the block stays below the source line, under the first column's left edge, not spread across the columns.
+- **Tap target:** the whole box is the play button (one button, its name "Play video: <song title>"), so the musician does not have to aim at the round icon. The link is a separate target below the box, with at least 8 px between them.
+- **Focus:** the box shows the app's focus ring; after the tap the focus moves into the player (its title "Video: <song title>").
+- **No picture of the video** on the box (a thumbnail would be loaded from YouTube when the song opens; see the rules).
+- **Self-check:** at 320 px the box is 288 × 162 px with the 56 px button and two lines of text inside — it fits; in landscape on a phone (568–932 × 320–430 px) the box is at most 640 px wide (360 px high) and scrolls with the page like the source line, so it never covers the song; the font size (12–32 px) changes nothing in the block; the link is at least 44 px high (`--touch-min`).
+
 ## Notes for Design / Engineering
 
 Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
@@ -743,6 +826,17 @@ Unreadable chords (T-101):
 - `styles/tokens.css`: `--color-warn`, `--color-warn-tint`; `styles/components.css`: the mark, the chip, the panel.
 - No new dependency, no ADR: the notation is an existing field (P-0008), the switch only sets it.
 
+Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
+- `domain/youtube.js` (new, pure): `youtubeVideoId(text)` → the 11-character id or `null`, by the rules of *Video link* (parsed with `URL`, the host compared exactly against the accepted list, the id checked by its pattern); `youtubeEmbedUrl(id)` (`https://www.youtube-nocookie.com/embed/<id>?rel=0&playsinline=1&autoplay=1`) and `youtubeWatchUrl(id)`. Unit-tested with every accepted form and every rejected example of the spec.
+- `domain/songs.js` (the `Song` type gets `video?: string`) and `domain/song-fields.js`: the field (one line, at most 300, cleaned like the source); `songFieldErrors` adds "Not a YouTube link." for a non-empty value without an id (the form); `validateSong` checks only the type and the length, so a stored or imported text that is not a link is kept and shows no video.
+- `ui/screens/song-form-screen.js`: the field after Source, its hint, `inputmode="url"`, no autocorrect or capitalize; the message like the other field messages.
+- `domain/library-file-records.js`, `domain/import-plan.js`: the field in the file (only when not empty) and in the *same content* compare ([import-export.md](import-export.md)); the file format keeps its version (an older app ignores the field).
+- `ui/components/video-block.js` (new): the box with the play button and the link, built from the id only with the safe rendering; on tap it replaces the box with the `<iframe>` (`allow="autoplay; encrypted-media; picture-in-picture; fullscreen"`, `allowfullscreen`, `referrerpolicy="strict-origin-when-cross-origin"`, a `title`; no `sandbox` attribute, on purpose: the player needs scripts, its own origin and popups, so a sandbox would only break it); while the screen is shown it follows `navigator.onLine` and the `online` / `offline` events, and removes its listeners when the screen closes. `ui/components/stage-song.js`: places the block after the source line when asked (the Song view always; play mode by the setting).
+- `app/index.html`: the Content Security Policy gets `frame-src https://www.youtube-nocookie.com` (without it `default-src 'self'` blocks the frame). `app/sw.js`: the new files (`domain/youtube.js`, `ui/components/video-block.js`) go into `FILES` and every task that changes app files bumps `VERSION`, as always (also for the new CSP in `index.html`); nothing else changes — it answers only from its cache of the app's files, and a frame from another site is not its client. An e2e test checks that opening a song with a video makes no request to YouTube before the tap.
+- `data/settings-repository.js`: `getPlayVideo` / `setPlayVideo` under the key `setlist.playVideo` (a boolean, default `false`, in memory when storage refuses), as the font size. `ui/screens/settings-screen.js`: the *Play mode* section with a checkbox row ([settings.md](settings.md#play-mode-t-095)). `ui/screens/play-screen.js`: asks for the block only when the setting is on; a move to another song renders the song part again, so the player goes away.
+- `styles/components.css`: the block (box, button, offline text, link). README: one line in the privacy notes that playing a video loads it from YouTube.
+- No new dependency; no YouTube script in the page (a plain `<iframe>`, not the IFrame Player API).
+
 ## Out of scope
 
 - Manage songs (M5): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
@@ -751,6 +845,7 @@ Unreadable chords (T-101):
 - In the Song view: previous / next song (that is play mode), a display of the current font size.
 - Transpose (T-098): picking a target key from a list or a grid; a different key per setlist; a capo suggestion; rewriting the text in the new key; transposing songs with the notation `unknown`; showing the transposition in lists.
 - Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CM7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
+- Video (T-095): other video sites; more than one video per song; a start time, a loop, a slower speed or any control of the video from the app (YouTube's own controls or *Open in YouTube*); a picture of the video before the tap; remembering an open player; a mini player that stays on screen while scrolling; a mark of songs with a video in the lists; searching by the video; a `{x_video}` directive in ChordPro (the video is a field of the song, in the Setlist file, whatever the format; CEO, 2026-12-06).
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
 - Song format (M4): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
