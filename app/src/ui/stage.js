@@ -13,11 +13,16 @@
 // the sheet gets that many CSS columns, each as wide as the line. The layout is worked
 // out again when the window, the font size or the song changes, and once the fonts
 // have loaded (they change the widths).
+//
+// The song part (startSongPart) holds the song shown and which header panel is open,
+// for the transpose panel and the unreadable chords panel alike.
 
 import { canGrowFontSize, canShrinkFontSize, largerFontSize, smallerFontSize } from '../domain/font-size.js';
 import { COLUMN_GAP, columnCount, toggledColumns } from '../domain/columns.js';
 import { setColumns, setFontSize } from '../data/settings-repository.js';
+import { CLOSED_HEADER } from './components/stage-song.js';
 import { delegate } from './events.js';
+import { render } from './html.js';
 import { keepScreenOn } from './wake-lock.js';
 
 const WIDE = 'stage--columns';
@@ -74,6 +79,78 @@ export function startStage(root, fontSize, columns = 'one') {
     },
   };
 }
+
+/**
+ * The song part of a stage screen (the header, the sheet and the source line;
+ * components/stage-song.js) and its state: the song shown and the header's open panel.
+ * One place for both, so the transpose panel (ui/transpose.js) and the unreadable chords
+ * panel (ui/unreadable.js) are never open together and both render the song as saved
+ * last (songs.md, Transpose and "Chords the app cannot read").
+ * @param {HTMLElement} root the stage screen
+ * @param {object} options
+ * @param {Song} options.song the song shown, with no panel open
+ * @param {() => HTMLElement | null} options.part the element that holds the song part
+ * @param {(song: Song, header: HeaderState) => ReturnType<typeof import('./html.js').html>} options.view the song part
+ * @param {() => void} options.layout works out the columns again (startStage)
+ * @param {(song: Song) => void} [options.saved] the song was saved with a change
+ * @param {() => void} options.gone the song no longer exists
+ * @returns {SongPart}
+ */
+export function startSongPart(root, { song, part, view, layout, saved = () => {}, gone }) {
+  let current = song;
+  /** @type {HeaderState} */
+  let header = CLOSED_HEADER;
+  let stopped = false;
+  return {
+    song: () => current,
+    header: () => header,
+    update: ({ song: changed = current, header: next = header }, focus = []) => {
+      if (stopped) return;
+      if (changed !== current) saved(changed);
+      current = changed;
+      header = next;
+      const place = part();
+      if (!place) return;
+      render(place, view(current, header));
+      layout();
+      // The first of the buttons that can take the focus.
+      for (const action of focus) {
+        const button = /** @type {HTMLButtonElement | null} */ (root.querySelector(`[data-action="${action}"]`));
+        if (button && !button.disabled) {
+          button.focus();
+          break;
+        }
+      }
+    },
+    show: (shown) => {
+      current = shown;
+      header = CLOSED_HEADER;
+    },
+    gone: () => {
+      if (!stopped) gone();
+    },
+    stopped: () => stopped,
+    stop: () => {
+      stopped = true;
+    },
+  };
+}
+
+/** @typedef {import('../domain/songs.js').Song} Song */
+/** @typedef {import('./components/stage-song.js').HeaderState} HeaderState */
+
+/**
+ * @typedef {object} SongPart
+ * @property {() => Song} song the song shown, as saved last
+ * @property {() => HeaderState} header the header's panel
+ * @property {(change: { song?: Song, header?: HeaderState }, focus?: string[]) => void} update
+ *   sets the song or the header, renders the song part again and moves the focus to the
+ *   first enabled button of the actions given
+ * @property {(song: Song) => void} show another song was rendered (play mode), with no panel open
+ * @property {() => void} gone the song no longer exists
+ * @property {() => boolean} stopped the screen was left
+ * @property {() => void} stop
+ */
 
 // Updates the shown view in place instead of rendering it again, so the pressed
 // button keeps its keyboard focus and the text its scroll position.

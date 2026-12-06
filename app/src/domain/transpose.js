@@ -163,11 +163,13 @@ export function transposeChordProBlocks(blocks, transposition) {
 /**
  * The chord, when the word is a chord of the pattern and none of its notes is
  * ambiguous in the notation: `H` (with any accidental) in an `international` song;
- * `Hb`, or `B` with an accidental, in a `german` song.
+ * `Hb`, or `B` with an accidental, in a `german` song. Null otherwise: such a word is
+ * never moved (domain/unreadable-chords.js marks it).
  * @param {string} word
  * @param {'international' | 'german'} notation
+ * @returns {import('./chord-name.js').ChordName | null}
  */
-function readableChord(word, notation) {
+export function readableChord(word, notation) {
   const chord = parseChord(word);
   if (!chord || noteOf(chord.root, notation) === null) return null;
   if (chord.bass && noteOf(chord.bass, notation) === null) return null;
@@ -181,12 +183,21 @@ function readableChord(word, notation) {
  * @param {'international' | 'german'} notation
  */
 function firstChord(song, notation) {
-  const words = song.format === 'chordpro' ? chordProChords(parseChordPro(song.text)) : plainChords(song.text);
-  for (const word of words) {
+  for (const word of songChords(song)) {
     const chord = readableChord(word, notation);
     if (chord) return chord;
   }
   return null;
+}
+
+/**
+ * The chords of a song as written, in order: in a `plain` song the words of its chord
+ * lines (bar marks included), in a `chordpro` song the contents of its brackets.
+ * @param {{ text: string, format: string }} song
+ * @returns {Iterable<string>}
+ */
+export function songChords(song) {
+  return song.format === 'chordpro' ? chordProChords(parseChordPro(song.text)) : plainChords(song.text);
 }
 
 /** @param {string} text */

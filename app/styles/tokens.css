@@ -18,6 +18,8 @@
   --color-danger: #c8372a;
   --color-accent-fill: #c2410c;
   --color-on-accent: #ffffff;
+  --color-warn: #a15c07; /* warnings that are not errors: the warning chip, the ring of an unreadable chord (T-101) */
+  --color-warn-tint: #fdf3d8;
 
   /* Typography */
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -77,5 +79,7 @@
     --color-danger: #ff6b5e;
     --color-accent-fill: #ff7a4d;
     --color-on-accent: #0e1013;
+    --color-warn: #f5b83d;
+    --color-warn-tint: #2a2210;
   }
 }

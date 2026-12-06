@@ -46,6 +46,8 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-danger` | `#c8372a` | `#ff6b5e` | Destructive actions, error messages (from M5) |
 | `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M5); darker than the accent in light, so white text reads |
 | `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M5) |
+| `--color-warn` | `#a15c07` | `#f5b83d` | Warnings that are not errors: the warning chip and the ring of an unreadable chord (from T-101) |
+| `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord and of the open warning chip (from T-101) |
 
 #### Contrast
 
@@ -61,6 +63,8 @@ Approximate WCAG contrast ratios:
 | danger on surface / bg | 5.2 / 4.7 | 6.2 / 6.8 |
 | on-accent on accent-fill | 5.2 | 7.4 |
 | on-accent on danger | 5.2 | 6.8 |
+| warn on bg / warn-tint | 4.7 / 4.7 | 10.7 / 8.8 |
+| chord on warn-tint | 4.7 | 8.0 |
 
 - Light `--color-muted` and the light key chip sit right at 4.5 : 1. Do not use them on anything darker than `--color-bg`, or below 13 px.
 - White text on the light accent is about 3.8 : 1, which is enough only for large or bold text: so filled accent buttons (Save, Add in M5; next in M7) use `--color-accent-fill` with `--color-on-accent` text (5.2 : 1 light). In the dark theme the text on accent and danger is dark (`--color-on-accent`), because white on the light dark-theme accent is too faint.

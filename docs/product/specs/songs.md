@@ -144,6 +144,33 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 - Rule: German spelled names (`Es`, `Fis`) are not chords until T-089 ([M10](../../plan/milestones/M10-chord-notation.md)); until then they are shown as written. Once they are chords they move like the others, and the moved chord is written with letter names (`Es` +2 → `F`).
 - Rule: with columns on a wide screen, the longest line is measured on the transposed text.
 
+**Chords the app cannot read** *(T-101)*
+
+The musician sees which chords the app cannot move, before playing a transposed song, and fixes them easily. Based on a throwaway clickable prototype (CEO, 2026-12-06), see *Unreadable chords* in the UX section.
+
+- Rule: an **unreadable chord** is a chord that transposing leaves as written (see *What transposing changes*):
+  - an **ambiguous** chord: in an `international` song, a chord whose root or bass note is `H` (also `H#`, `Hb`), e.g. `H`, `H7`, `Hm`, `E/H`; in a `german` song, a chord whose root or bass note is `B#`, `Bb` or `Hb`, e.g. `Bb`, `B#m`, `Hb7`, `F/Bb`;
+  - in a `chordpro` song, the content of square brackets that is neither a chord of the pattern nor a bar mark (see *Chord lines*), e.g. `[CM7]`, `[C6/9]`, `[Intro]`, `[Fis]` (German spelled names until T-089).
+- Rule: a chord in parentheses counts by its content: `(H7)` in an `international` song is unreadable, `(D)` is not. Bar marks (`|`, `x2`, `N.C.`, …) are never unreadable.
+- Rule: in a `plain` song only words of chord lines can be unreadable (a word outside the pattern makes its line a lyric line, see *Chord lines*, so there is nothing to mark).
+- Rule: given a song with the notation `unknown`, then nothing is marked and there is no warning chip: the app does not read such a song at all.
+- Rule: unreadable chords are marked whether the song is transposed or not (CEO, 2026-12-06: the musician finds them while preparing at home, not at the gig). A marked chord is shown as written, with a soft outline (see the UX section), in the Song view and in play mode. Lists never mark anything.
+- Rule: given the song's key is ambiguous in its notation (e.g. `H` in an `international` song), then the key counts as one more item of the list in the panel (`Key H`); the key chip itself is not marked (its outline already means "transposed"). A key that is not a chord at all (e.g. `G dur`) is not counted: it is valid free text.
+- Rule: in the Song view, given the song has at least one unreadable chord (or an ambiguous key), then a **warning chip** "⚠ <N>" stands in the song header right after the key chip (or the Transpose pill); N is the number of items of the list (each written form once: `H7` three times in the song counts as 1). Given there is nothing unreadable, there is no chip.
+- Rule: tapping the warning chip opens the **unreadable chords panel** in the song header, below the artist and the key; it pushes the song text down. Tapping the chip again, or Escape inside the panel, closes it. The panel and the transpose panel are never open together: opening one closes the other.
+- Rule: the panel shows:
+  - the heading "<N> chords can't be transposed" ("1 chord can't be transposed");
+  - the list: each unreadable chord as written, in the order of its first appearance in the song, then `Key <key>` when the key is ambiguous;
+  - a hint by the reason: given at least one item is ambiguous, "In International notation H is not a note name." (an `international` song) or "In German notation B already means B flat." (a `german` song); otherwise "The app doesn't know these chords."; followed by "Fix them in Edit." when the switch below is not offered;
+  - the buttons **Switch to German** (in an `international` song) or **Switch to International** (in a `german` song), and **Edit song**.
+- Rule: the switch is offered only when, with the other notation, the song would have no unreadable chord and no ambiguous key (e.g. an `international` song whose only problem is `H` chords). Otherwise only **Edit song** is shown.
+- Rule: tapping the switch saves the song's notation at once, without a question (as a tap on the transpose panel): the text, the key and the transposition stay as they are; the time of the last edit is updated. The song is shown with the new notation at once (moved by its transposition), the panel and the chip disappear and the focus moves to the key chip. The notation can be changed back in the song form.
+- Rule: given saving the notation fails, then the failure message of *Save fails* shows and the song stays as it was.
+- Rule: **Edit song** opens the song form, as the Edit button of the stage top bar does.
+- Rule: the panel is closed whenever a song opens; it is not remembered.
+- Rule: play mode marks the chords the same way, but has no warning chip and no panel (on stage there is no time to fix a song).
+- Rule: the marks do not change the width or the position of anything: chords stay above their syllables, and columns on a wide screen count the same width.
+
 **Screen stays on**
 
 - Rule: given the browser supports it, while the Song view is shown the screen does not turn off or lock by itself.
@@ -639,6 +666,47 @@ Phone, 320 px wide (288 px column), panel open, song transposed +3:
 
 **Self-check:** 320 px: the panel's inner width is 288 − 2 × 13 = 262 px; 72 + 8 + 102 + 8 + 72 = 262, and the longest result, e.g. `Ebm → F#m` (9 characters of 17 px mono ≈ 92 px), and "−11 semitones" (12 px ≈ 80 px) fit in 102 px (the prototype's 19 px did not fit the minor keys). The lower row: the longest Reset label "Reset to G#m" (body 15 px ≈ 95 px + 2 × 16 px padding ≈ 127 px) and Done (≈ 90 px) with the gap fit in 262 px; a key that is not a chord has the short label "Reset". A long key that is not a chord (up to 20 characters) is not in the panel; in the chip it may push the chip onto its own line below the artist. The stage top bar does not change (73 px, four buttons). Landscape phone and tablet: the panel spans the 720 px column (or the wide page with columns); the buttons keep their size. The start of the song stays visible: stage top bar 73 + 24 + title (two lines) ≈ 64 + 4 + chip 44 + 12 + panel (13 + 64 + 12 + 48 + 13 = 150) + 12 + *Add to setlist* 44 + 24 ≈ 451 px, so on a 640 px high phone about 4 lines of the song (at 16 px) show below the open panel, more with a one-line title. At 32 px font size only the song text grows, not the panel.
 
+### Unreadable chords (T-101)
+
+Based on a throwaway clickable prototype (CEO, 2026-12-06). Variants compared: **A** an amber box around each chord and an amber panel always in the header (rejected: too loud, and the panel takes header space in every such song); **B** a red wavy underline and one quiet line in the header (rejected: red means destructive actions and errors in the app, and a thin underline is hard to see from the music stand); **C** a faded chord and a collapsed "⚠ 3" chip that opens a neutral panel (its header taken as the base; the faded chord rejected: hard to read on stage). Chosen: **D**, the header of C with a softer outline of A, strength 2 of three tried (a 1 px line alone was too faint at a stand's distance, especially in the dark theme; a dashed line blurred into dots at 12–14 px).
+
+Phone, 320 px wide (288 px column), song transposed +2, panel open:
+
+```
+┌────────────────────────────────┐
+│ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar, unchanged
+│ │× │ │✎ │          │A−│  │A+│  │
+│ └──┘ └──┘          └──┘  └──┘  │
+├────────────────────────────────┤
+│ Amazing Grace              (⋯) │  song header
+│ John Newton ┌─────────┐ ┌────┐ │  key chip, then the warning chip:
+│             │E → F# ▾ │ │⚠ 2 │ │  44 px pill, 1 px warn line;
+│             └─────────┘ └────┘ │  open: warn tint
+│ ┌────────────────────────────┐ │  panel: surface, 1 px line,
+│ │ 2 chords can't be          │ │  radius 16, padding 12
+│ │ transposed                 │ │
+│ │ [H7] [E/H]                 │ │  list: mono chips
+│ │ In International notation  │ │  hint: small, muted
+│ │ H is not a note name.      │ │
+│ │ (Switch to German) (Edit…) │ │  filled accent pill + plain pill
+│ └────────────────────────────┘ │
+│ (+ Add to setlist)             │
+│                                │
+│ F#         B        F#         │
+│ Amazing grace, how sweet the   │
+│    F#             ⌜H7⌟         │  unreadable chord: as written,
+│ That saved a wretch like me    │  warn tint + soft 1 px warn ring
+└────────────────────────────────┘
+```
+
+- **Marked chord:** shown as written in the chord color and weight; background `--color-warn-tint`, a 1 px ring of `--color-warn` at 55 % opacity, radius 3 px. The ring is drawn as a shadow (`box-shadow`), so it takes no space: nothing moves, the line height stays. Tooltip with a mouse: "Can't be transposed". Same look in the Song view and play mode, both formats, both themes.
+- **Warning chip:** a pill at least 44 px high, padding 0 12 px, 1 px `--color-warn` border, transparent background (`--color-warn-tint` when the panel is open); a warning triangle drawn as an inline SVG (18 px, 2 px stroke) and the number in body 13 px 700, both `--color-warn`, 6 px gap. Name "Chords that can't be transposed" (tooltip and accessible name, with the number), `aria-expanded`. It sits in the artist row after the key chip, 8 px gap; the row wraps when it does not fit.
+- **Panel:** as the transpose panel: `--color-surface`, 1 px `--color-line`, radius 16 px, padding 12 px, the full column width, between the artist row and *Add to setlist* (12 px above). Heading body 15 px 700 ink; below it the list (6 px gaps, wraps): each item mono 700 14 px ink on `--color-bg`, 1 px `--color-line`, radius 6 px, padding 4 px 6 px; the hint in `small` muted, 6 px above and 10 px below; the buttons in a row that wraps (8 px gaps): **Switch to …** a filled pill `--color-accent-fill` / `--color-on-accent`, 48 px (as Done of the transpose panel); **Edit song** a plain pill 44 px.
+- **Keyboard:** Tab order in the header: key chip, warning chip, (More), then the panel's buttons when open; Escape inside the panel closes it and returns the focus to the warning chip. After the switch the focus goes to the key chip.
+- **New tokens** ([guidelines](../design/guidelines.md#color)): `--color-warn` `#a15c07` / `#f5b83d` and `--color-warn-tint` `#fdf3d8` / `#2a2210` (light / dark).
+
+**Self-check:** contrast — warn on bg 4.7 (light) / 10.7 (dark), warn on warn-tint 4.7 / 8.8, chord on warn-tint 4.7 / 8.0, so the chip, its open state and a marked chord meet 4.5 : 1 at 13 px bold and up. 320 px: the artist row holds the artist, a transposed key chip ("E → F# ▾", ≈ 100 px) and the warning chip (≈ 62 px) only with a short artist; otherwise the chips wrap to the next line (allowed, as a long key already does). Panel inner width 262 px: "Switch to International" (body 15 px 600 ≈ 170 px + 32 px padding) and "Edit song" (≈ 105 px) do not fit side by side, so Edit song wraps below it (allowed); "Switch to German" (≈ 160 px) and Edit song fit in one row only from ≈ 275 px, so on a 320 px phone they also wrap. A list of many chords wraps onto more lines; the panel grows, the song text is pushed down (the user opened it). At 12–32 px font size the ring stays 1 px and the tint follows the chord's box. Landscape and tablet: the panel spans the 720 px column (or the wide page with columns). The stage top bar does not change.
+
 ## Notes for Design / Engineering
 
 Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
@@ -666,6 +734,15 @@ Transpose (T-098):
 - `ui/components/key-chip.js`: the button form with ▾ / ▴ and "<original> → <new>"; the list screens keep the plain form. `ui/components/transpose-panel.js` (new): the panel. `ui/components/stage-song.js`: the chip and the panel in the header; `plain-sheet.js` and `chordpro-sheet.js` get the transposed chords from `domain/transpose.js` (the sheets do not transpose themselves). `ui/transpose.js` (new, next to `ui/stage.js`): the chip's and the panel's actions — each tap saved at once, one after another, the screen's song part rendered again with the focus put back, Escape inside the panel; play mode closes the panel on a new song.
 - No new dependency. No new ADR: P-0008 already keeps the text as written and lets transposition read the notation; the new field is recorded here and in [import-export.md](import-export.md).
 
+Unreadable chords (T-101):
+- `domain/unreadable-chords.js` (new, pure): the list of a song's unreadable chords in order (each written form once), whether its key is ambiguous, and whether the other notation would fix everything (the switch). Uses the chord pattern of `domain/chord-name.js` and the note rules of `domain/transpose.js` (its private `noteOf` / `readableChord` exported, or moved to `chord-name.js`, so there is one rule of what is ambiguous) and the bar marks of `domain/chords.js` (exported). Unit-tested with every example of the spec.
+- `ui/components/plain-sheet.js` and `chordpro-sheet.js`: wrap each unreadable chord in an element with the mark class; they ask the domain which chords are unreadable (the sheets do not decide), and keep the transposed text for the others.
+- `ui/components/unreadable-panel.js` (new): the warning chip and the panel. `ui/components/stage-song.js`: places the chip after the key chip and the panel in the header (Song view only; play mode passes no chip).
+- `ui/unreadable.js` (new, next to `ui/transpose.js`): the chip's and the panel's actions — toggle, Escape, the switch (saved at once, the song part rendered again, focus to the key chip). Edit song is a link to the song form styled as a pill, as the Edit link of the stage top bar, so it needs no code. Only one header panel is open at a time: the open panel is held in one place the two modules share (`startSongPart` in `ui/stage.js`: the song shown and the header's open panel), not in each module.
+- `data/song-repository.js`: `setSongNotation(id, notation)` saves the notation and the time of the last edit in one transaction, as `setSongTranspose`.
+- `styles/tokens.css`: `--color-warn`, `--color-warn-tint`; `styles/components.css`: the mark, the chip, the panel.
+- No new dependency, no ADR: the notation is an existing field (P-0008), the switch only sets it.
+
 ## Out of scope
 
 - Manage songs (M5): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
@@ -673,6 +750,7 @@ Transpose (T-098):
 - Filters, tags, sorting options, favorites.
 - In the Song view: previous / next song (that is play mode), a display of the current font size.
 - Transpose (T-098): picking a target key from a list or a grid; a different key per setlist; a capo suggestion; rewriting the text in the new key; transposing songs with the notation `unknown`; showing the transposition in lists.
+- Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CM7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
 - Song format (M4): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
