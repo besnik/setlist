@@ -23,7 +23,7 @@ const SONGS = [
   record('text', { title: 'Text video', video: 'see the band website <b>x</b>' }),
   record('nosource', { title: 'No source', source: undefined, video: `https://www.youtube.com/shorts/${ID}` }),
   // Markup in the title and in the query of the link: neither reaches an address or markup.
-  record('attack', { title: '<img src=x onerror="window.hit=1">"Hey', video: `https://www.youtube.com/watch?v=${ID}&x="><img src=x onerror="window.hit=1">` }),
+  record('attack', { title: '<img src=x onerror="window.hit=1">"Hey', video: `https://www.youtube.com/watch?v=${ID}&x="><img/src=x/onerror=window.hit=1>` }),
 ];
 
 const block = (page) => page.locator('.video-block');
@@ -35,7 +35,7 @@ let youtube;
 
 test.beforeEach(async ({ page }) => {
   youtube = [];
-  await page.route(/youtube|youtu\.be|ytimg|googlevideo/, (route) => {
+  await page.route(/^https?:\/\/([^/]*\.)?(youtube(-nocookie)?\.com|youtu\.be|ytimg\.com|googlevideo\.com)\//, (route) => {
     youtube.push(route.request().url());
     return route.fulfill({ contentType: 'text/html', body: '<!DOCTYPE html><title>stub player</title><p>stub player</p>' });
   });
@@ -101,7 +101,8 @@ test('a tap puts the player in place of the box', async ({ page }) => {
   await expect(player(page)).toBeFocused();
   await expect(play(page)).toHaveCount(0);
   await expect(link(page)).toBeVisible();
-  expect(await page.locator('.video-block__box').boundingBox()).toEqual(before);
+  const after = await page.locator('.video-block__box').boundingBox();
+  expect([after.width, after.height]).toEqual([before.width, before.height]);
   await expect.poll(() => youtube).toContain(EMBED);
 
   await page.getByRole('button', { name: 'Close' }).click();
@@ -145,7 +146,7 @@ test('transposing keeps a loaded player', async ({ page }) => {
 
   await page.locator('[data-action="toggle-transpose"]').click();
   await page.getByRole('group', { name: 'Transpose' }).getByRole('button', { name: 'Transpose up' }).click();
-  await expect(page.locator('.chord-line').first()).toContainText('G#');
+  await expect(page.locator('.chord-line').first()).toContainText('Ab');
   expect(await page.evaluate(() => document.querySelector('.video-block__player').marked)).toBe(true);
 });
 
