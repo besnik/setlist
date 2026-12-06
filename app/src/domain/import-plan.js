@@ -62,9 +62,9 @@ export const IMPORT_CHOICES = Object.freeze(['keep-both', 'replace', 'skip']);
  */
 
 // Two songs have the same content when these fields are the same (a missing
-// transposition is 0); around the text, spaces and the kind of line breaks do not count.
+// transposition is 0, a missing video empty; the video as written); around the text, spaces and the kind of line breaks do not count.
 const contentKey = (song) => JSON.stringify([
-  song.title, song.artist, song.key, song.format, song.notation, song.transpose ?? 0, song.text.replace(/\r\n|\r/g, '\n').trim(),
+  song.title, song.artist, song.key, song.format, song.notation, song.transpose ?? 0, song.video ?? '', song.text.replace(/\r\n|\r/g, '\n').trim(),
 ]);
 // The same name: the title and the artist, ignoring letter case and accents (as the search).
 const songNameKey = (title, artist) => JSON.stringify([foldText(title), foldText(artist)]);
@@ -227,12 +227,13 @@ function songIdMapper(fileSongs, deviceSongs, destination) {
 
 // A song with the fields of `fields` and the id and times given.
 const songRecord = (fields, id, createdAt, updatedAt) => {
-  const { title, artist, key, format, notation, transpose, text, source, importedAt } = fields;
+  const { title, artist, key, format, notation, transpose, text, source, video, importedAt } = fields;
   return {
     id, title, artist, key, format, notation,
     ...(transpose !== undefined && { transpose }),
     text,
     ...(source !== undefined && { source }),
+    ...(video !== undefined && { video }),
     ...(importedAt !== undefined && { importedAt }),
     createdAt, updatedAt,
   };

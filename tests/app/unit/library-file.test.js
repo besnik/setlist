@@ -196,6 +196,24 @@ test('a song is checked against the limits after cleaning', () => {
   assert.equal(checkFileSong(song({ text: 'x'.repeat(50001) })), null);
 });
 
+// Rule (The Setlist file, T-095): the video is written after the source when the song
+// has one; read back cleaned, as written otherwise, also when it is not a YouTube link
+// (as in storage); an empty one means no video; a wrong type or a too long one is damage.
+test('the video is written when the song has one and read back as written', () => {
+  const video = 'https://youtu.be/dQw4w9WgXcQ?t=42';
+  const data = JSON.parse(writeLibraryFile({ songs: [song({ source: 'akordy.sk', video }), song({ id: 's2' })], setlists: [] }, TIME));
+  assert.deepEqual(Object.keys(data.songs[0]), ['id', 'title', 'artist', 'key', 'format', 'notation', 'text', 'source', 'video', 'createdAt', 'updatedAt']);
+  assert.equal(data.songs[0].video, video);
+  assert.equal('video' in data.songs[1], false);
+  assert.equal(checkFileSong(song({ video: `  ${video}\r\n` })).video, video);
+  assert.equal(checkFileSong(song({ video: 'not a link <b>x</b>' })).video, 'not a link <b>x</b>');
+  assert.equal('video' in checkFileSong(song({ video: ' \t ' })), false);
+  assert.equal('video' in checkFileSong(song()), false);
+  for (const bad of [5, null, ['x'], 'x'.repeat(301)]) assert.equal(checkFileSong(song({ video: bad })), null, JSON.stringify(bad));
+  const songs = [song({ video })];
+  assert.deepEqual(readLibraryFile(writeLibraryFile({ songs, setlists: [] }, TIME)).file.songs, songs);
+});
+
 // "Source empty means no source": an empty source is not kept.
 test('a source that is empty after cleaning means no source', () => {
   assert.equal('source' in checkFileSong(song({ source: '  \t ' })), false);

@@ -5,15 +5,17 @@
 // output (ui/html.js); cleanLine only tidies one-line fields.
 
 import { NOTATIONS, SONG_FORMATS, songFormat, songNotation, songTranspose } from './songs.js';
+import { youtubeVideoId } from './youtube.js';
 
 /**
  * The maximum length of each text field, in UTF-16 code units (what a browser
  * counts: an emoji counts as 2).
  */
-export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 20, source: 100, text: 50000 });
+export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 20, source: 100, video: 300, text: 50000 });
 
 /**
- * The fields the user enters (the song form). `source` empty means no source.
+ * The fields the user enters (the song form). `source` empty means no source, `video`
+ * empty no video.
  * @typedef {object} SongFields
  * @property {string} title
  * @property {string} artist
@@ -22,6 +24,7 @@ export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 2
  * @property {import('./songs.js').Notation} notation
  * @property {string} text
  * @property {string} source
+ * @property {string} video a YouTube link (songs.md, "Video link")
  */
 
 /** @typedef {{ field: keyof SongFields, message: string }} FieldError */
@@ -33,7 +36,7 @@ const LINE_BREAK_OR_TAB = /\r\n|[\t\n\r]/g;
 const INVISIBLE = /[\u0000-\u001F\u007F​﻿؜‎‏‪-‮⁦-⁩]/g;
 
 /**
- * Cleans a one-line field (title, artist, key, source): a tab or a line break becomes
+ * Cleans a one-line field (title, artist, key, source, video): a tab or a line break becomes
  * one space, invisible control characters are removed, spaces around are trimmed.
  * Letters, accents, emoji and all visible characters stay.
  * @param {string} value
@@ -46,7 +49,8 @@ export function cleanLine(value) {
 /**
  * The errors that stop a save, in the order of the form's fields: the title is
  * required, no field is longer than its maximum, the format and the notation are
- * allowed values. Expects the one-line fields already cleaned (cleanLine).
+ * allowed values, a video is a YouTube link the app can read (or empty). Expects the
+ * one-line fields already cleaned (cleanLine).
  * @param {SongFields} fields
  * @returns {FieldError[]}
  */
@@ -66,6 +70,11 @@ export function songFieldErrors(fields) {
   if (!NOTATIONS.includes(fields.notation)) errors.push({ field: 'notation', message: 'Choose a notation.' });
   tooLong('text');
   tooLong('source');
+  const videoLength = errors.length;
+  tooLong('video');
+  if (errors.length === videoLength && fields.video !== '' && youtubeVideoId(fields.video) === null) {
+    errors.push({ field: 'video', message: 'Not a YouTube link.' });
+  }
   return errors;
 }
 
@@ -91,14 +100,16 @@ export function isDateTime(value) {
  * damaged: not an object, a missing id, a field of the wrong type or longer than its
  * maximum, or a date that is not one. A missing or unknown format or notation is not
  * damage: it gets the fallback of "Song format" (`plain`, `unknown`), and a missing or
- * bad transposition counts as 0 (left out). The result has
+ * bad transposition counts as 0 (left out). A video is checked only for its type and
+ * length: a text that is not a YouTube link is kept (the Song view shows no video for
+ * it). The result has
  * only the fields of the `Song` type; the record is not changed.
  * @param {unknown} record
  * @returns {import('./songs.js').Song | null}
  */
 export function validateSong(record) {
   if (typeof record !== 'object' || record === null) return null;
-  const { id, title, artist, key, text, source, importedAt, createdAt, updatedAt, format, notation, transpose } = /** @type {Record<string, unknown>} */ (record);
+  const { id, title, artist, key, text, source, video, importedAt, createdAt, updatedAt, format, notation, transpose } = /** @type {Record<string, unknown>} */ (record);
   const valid =
     typeof id === 'string' && id !== '' &&
     isText(title, SONG_FIELD_LIMITS.title) &&
@@ -106,6 +117,7 @@ export function validateSong(record) {
     isText(key, SONG_FIELD_LIMITS.key) &&
     isText(text, SONG_FIELD_LIMITS.text) &&
     (source === undefined || isText(source, SONG_FIELD_LIMITS.source)) &&
+    (video === undefined || isText(video, SONG_FIELD_LIMITS.video)) &&
     (importedAt === undefined || isDate(importedAt, ISO_DATE)) &&
     isDateTime(createdAt) &&
     isDateTime(updatedAt);
@@ -113,6 +125,7 @@ export function validateSong(record) {
   /** @type {import('./songs.js').Song} */
   const song = { id, title, artist, key, text, format: songFormat(format), notation: songNotation(notation), createdAt, updatedAt };
   if (source !== undefined) song.source = source;
+  if (video !== undefined) song.video = video;
   if (importedAt !== undefined) song.importedAt = importedAt;
   const shift = songTranspose(transpose);
   if (shift !== 0) song.transpose = shift;

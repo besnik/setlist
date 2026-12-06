@@ -30,7 +30,7 @@ function inDatabase(page, operation, argument) {
   );
 }
 
-const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '' };
+const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '', video: '' };
 
 // Rule: the sample songs are saved on the very first start only; a deleted one never comes back.
 test('the sample songs are written once and stay deleted', async ({ page }) => {

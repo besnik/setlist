@@ -62,14 +62,15 @@ export function fileSizeError(bytes) {
 }
 
 // A song and a setlist as written into the file: the fields of the stored record in
-// a fixed order; `transpose`, `source` and `importedAt` only when the song has them.
+// a fixed order; `transpose`, `source`, `video` and `importedAt` only when the song has them.
 const songEntry = (song) => {
-  const { id, title, artist, key, format, notation, transpose, text, source, importedAt, createdAt, updatedAt } = song;
+  const { id, title, artist, key, format, notation, transpose, text, source, video, importedAt, createdAt, updatedAt } = song;
   return {
     id, title, artist, key, format, notation,
     ...(transpose !== undefined && { transpose }),
     text,
     ...(source !== undefined && { source }),
+    ...(video !== undefined && { video }),
     ...(importedAt !== undefined && { importedAt }),
     createdAt, updatedAt,
   };

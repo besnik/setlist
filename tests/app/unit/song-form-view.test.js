@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { idLine, songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
-const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' };
+const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '' };
 const form = (state = {}) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failure: null, ...state }));
 const ATTACK = '"><img src=x onerror=alert(1)>';
 
@@ -16,7 +16,7 @@ test('the add form shows its bar and the fields in order', () => {
   const markup = form();
   assert.match(markup, /data-action="cancel">Cancel<\/button>\s*<h1 class="form-bar__heading">New song<\/h1>\s*<button[^>]*data-action="save">Save<\/button>/);
   const labels = [...markup.matchAll(/class="field-label"[^>]*>([^<]+)</g)].map((match) => match[1]);
-  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Format', 'Notation', 'Text', 'Source']);
+  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Format', 'Notation', 'Text', 'Source', 'Video']);
   assert.doesNotMatch(markup, /failure-message|field-message|aria-invalid="true"/);
 });
 
@@ -38,10 +38,10 @@ test('the radio choices offer the allowed values and check the current ones', ()
 
 // Rules (Song form, Security): values are shown as typed, escaped; typing is never cut off.
 test('the values are escaped and nothing limits typing', () => {
-  const fields = { title: ATTACK, artist: ATTACK, key: ATTACK, format: 'plain', notation: 'german', text: `</textarea>${ATTACK}`, source: ATTACK };
+  const fields = { title: ATTACK, artist: ATTACK, key: ATTACK, format: 'plain', notation: 'german', text: `</textarea>${ATTACK}`, source: ATTACK, video: ATTACK };
   const markup = form({ fields });
   assert.doesNotMatch(markup, /<img|<\/textarea><img/);
-  assert.equal(markup.match(/value="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/g).length, 4);
+  assert.equal(markup.match(/value="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/g).length, 5);
   assert.match(markup, />\n&lt;\/textarea&gt;&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;<\/textarea>/);
   assert.doesNotMatch(markup, /maxlength/);
 });
@@ -53,11 +53,14 @@ test('the text area keeps a leading empty line', () => {
   assert.match(markup, /<textarea[^>]*>\n\n\nG\nla\n\n<\/textarea>/);
 });
 
-// Rules (Song form): the text, key and source are typed as written; the text area is
-// monospaced in its stylesheet and does not wrap lines.
-test('text, key and source are not corrected', () => {
+// Rules (Song form): the text, key, source and video are typed as written; the text
+// area is monospaced in its stylesheet and does not wrap lines. The video offers the
+// keyboard for web addresses; it is a text input, so the browser does not check it.
+test('text, key, source and video are not corrected', () => {
   const markup = form();
-  for (const id of ['song-key', 'song-source']) {
+  assert.match(markup, /<input class="text-field" id="song-video" type="text"[^>]*inputmode="url"/);
+  for (const id of ['song-key', 'song-source']) assert.match(markup, new RegExp(`id="${id}"[^>]*inputmode="text"`), id);
+  for (const id of ['song-key', 'song-source', 'song-video']) {
     assert.match(markup, new RegExp(`id="${id}"[^>]*autocapitalize="off" autocorrect="off" spellcheck="false"`), id);
   }
   assert.match(markup, /<textarea[^>]*rows="18" wrap="off"[^>]*autocapitalize="off" autocorrect="off" spellcheck="false"/);
@@ -88,13 +91,16 @@ test('format and notation each have their help', () => {
 });
 
 // Rule (Song form, UX Fields): the key shows a muted example while empty, the source
-// a hint below it; the other fields neither.
-test('the key shows an example and the source a hint', () => {
+// and the video a hint below them; the other fields neither.
+test('the key shows an example, the source and the video a hint', () => {
   const markup = form();
   assert.match(markup, /id="song-key"[^>]*placeholder="e\.g\. Am"/);
   assert.equal(markup.match(/placeholder="[^"]/g).length, 1);
   assert.match(markup, /id="song-source"[^>]*aria-describedby="song-source-hint">\s*<p class="song-form__hint" id="song-source-hint">Optional, e\.g\. the name of a website<\/p>/);
-  assert.equal(markup.match(/song-form__hint"/g).length, 1);
+  assert.match(markup, /id="song-video"[^>]*aria-describedby="song-video-hint">\s*<p class="song-form__hint" id="song-video-hint">Optional, a YouTube link, e\.g\. https:\/\/youtu\.be\/…<\/p>/);
+  assert.equal(markup.match(/song-form__hint"/g).length, 2);
+  const videoError = form({ errors: [{ field: 'video', message: 'Not a YouTube link.' }] });
+  assert.match(videoError, /id="song-video"[^>]*aria-invalid="true" aria-describedby="song-video-hint song-video-message">[\s\S]*<p class="field-message" id="song-video-message">Not a YouTube link\.<\/p>/);
   const withError = form({ errors: [{ field: 'source', message: 'Too long: 101 characters, at most 100.' }] });
   assert.match(withError, /id="song-source"[^>]*aria-describedby="song-source-hint song-source-message"/);
 });

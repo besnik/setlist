@@ -142,10 +142,11 @@ export async function deleteSong(id) {
 // Writes the song made of its stored part (id, times) and the fields, after the same
 // checks as when reading it (Security: checked when saved and when read). A record
 // that fails them is a bug in the caller, never written.
-async function save(stored, { title, artist, key, format, notation, text, source }) {
-  const fields = { title, artist, key, format, notation, text, source };
+async function save(stored, { title, artist, key, format, notation, text, source, video }) {
+  const fields = { title, artist, key, format, notation, text, source, video };
   const record = { ...stored, title, artist, key, format, notation, text };
   if (source !== '') record.source = source;
+  if (video !== '') record.video = video;
   if (record.importedAt === undefined) delete record.importedAt;
   if (record.transpose === undefined) delete record.transpose;
   const invalid = songFieldErrors(fields).map((error) => error.field);
