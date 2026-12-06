@@ -16,6 +16,8 @@
 // warning chip and the unreadable chords panel (songs.md, T-101) in ui/unreadable.js; both
 // share the song part (ui/stage.js). The song saved with a new transposition or notation
 // is the one Add to setlist and the menu use.
+// The video block (songs.md, Video) and what its tap and the connection do are in
+// ui/video.js.
 
 import { getColumns, getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -30,6 +32,7 @@ import { log } from '../log.js';
 import { startSongPart, startStage } from '../stage.js';
 import { startTranspose } from '../transpose.js';
 import { startUnreadable } from '../unreadable.js';
+import { startVideo } from '../video.js';
 import {
   ADD_TO_SETLIST_DIALOG_ID, ADD_TO_SETLIST_FAILURE_ID, SONG_PART_ID, addToSetlistFailure, addToSetlistQuestion, songPart, songView,
 } from '../views/song-view.js';
@@ -83,6 +86,7 @@ export function createSongScreen() {
         onKeys(document, { Escape: close }),
         startTranspose(root, part),
         startUnreadable(root, part),
+        startVideo(root, part.song),
         part.stop,
         stage.stop,
       ];

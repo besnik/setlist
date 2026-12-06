@@ -6,6 +6,7 @@
 import { test, expect } from '@playwright/test';
 
 const POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+  + 'frame-src https://www.youtube-nocookie.com; '
   + "object-src 'none'; base-uri 'none'; form-action 'none'";
 
 /** Collects the page's CSP violations (`directive blocked-uri`) from its first moment on. */
@@ -141,6 +142,39 @@ test('the browser still reads the manifest', async ({ page, browserName }) => {
   expect(errors).toEqual([]);
   expect(JSON.parse(data).name).toBe('Setlist');
   expect(await violations()).toEqual([]);
+});
+
+// A song's video (songs.md, Video; ADR P-0011): the player's frame from
+// youtube-nocookie.com is allowed (answered by a stub here, nothing leaves the machine);
+// a frame from any other site is blocked.
+test('the video player loads, other frames are blocked', async ({ page }) => {
+  const violations = await violationsOf(page);
+  await page.route(/^https:\/\/(www\.youtube-nocookie\.com|example\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<p>stub</p>' }));
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  await page.evaluate(() => new Promise((resolve, reject) => {
+    const open = indexedDB.open('setlist');
+    open.onsuccess = () => {
+      const transaction = open.result.transaction('songs', 'readwrite');
+      const songs = transaction.objectStore('songs');
+      const read = songs.get('sample-amazing-grace');
+      read.onsuccess = () => songs.put({ ...read.result, video: 'https://youtu.be/dQw4w9WgXcQ' });
+      transaction.oncomplete = () => { open.result.close(); resolve(); };
+      transaction.onabort = () => reject(transaction.error);
+    };
+  }));
+  await page.goto('./#/song/sample-amazing-grace');
+  await page.getByRole('button', { name: 'Play video: Amazing Grace' }).click();
+  await expect(page.frameLocator('.video-block__player').getByText('stub')).toBeVisible();
+  expect(await violations()).toEqual([]);
+
+  await page.evaluate(() => {
+    const frame = document.createElement('iframe');
+    frame.src = 'https://example.com/frame';
+    document.body.append(frame);
+  });
+  // The browser reports only the origin of a blocked address from another site.
+  await expect.poll(violations).toEqual([expect.stringMatching(/^frame-src https:\/\/example\.com/)]);
 });
 
 // What an attack would put into the page does not run: an inline script, an inline

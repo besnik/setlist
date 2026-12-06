@@ -8,7 +8,9 @@
 // from a song), which the screen fills when the button is tapped. The song part is an
 // element of its own, rendered again after a transposition or a switch of the notation
 // (ui/transpose.js, ui/unreadable.js); its header has the warning chip of unreadable
-// chords (songs.md, T-101). A pure view: state in,
+// chords (songs.md, T-101). After the song part, outside it, the video block (songs.md,
+// Video; components/video-block.js), so a transposition or a switch of the notation,
+// which render only the song part again, leave a playing video alone. A pure view: state in,
 // HTML out. It trusts the `Song` and `Setlist` types: the repositories checked them
 // when reading.
 
@@ -22,6 +24,7 @@ import { SONG_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
+import { videoBlock } from '../components/video-block.js';
 import { editSongHash } from '../routes.js';
 
 /**
@@ -33,6 +36,7 @@ export function songView(song, fontSize, columns = 'one') {
   return html`
     ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
     <div id="${SONG_PART_ID}">${songPart(song, fontSize)}</div>
+    ${videoBlock(song)}
     ${moreMenu(SONG_MENU_ITEMS)}
     <div id="add-to-setlist-question"></div>
   `;
