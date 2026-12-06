@@ -16,7 +16,7 @@ test('the Song view shows fallbacks and escapes song data', () => {
   assert.doesNotMatch(markup, /key-chip/);
   assert.match(markup, /&lt;i&gt;Tom &amp; Jerry&lt;\/i&gt;/);
   // Spaces and lines kept; the chord line in its own span, the lyric line plain.
-  assert.match(markup, /<div class="song-sheet" style="--sheet-size: 16px"><span class="chord-line">  C<\/span>\nla &lt;la&gt;<\/div>/);
+  assert.match(markup, /<div class="song-sheet" style="--sheet-size: 16px"><div class="sheet-block"><span class="chord-line">  C<\/span>\nla &lt;la&gt;<\/div><\/div>/);
   assert.match(markup, /aria-label="Close"[^>]*data-action="close-stage"/);
   assert.match(String(songView({ ...song, key: 'Am' }, 16)), /<span class="key-chip">Am<\/span>/);
 });
@@ -34,9 +34,11 @@ test('a song row links to its Song view', () => {
 });
 
 // Rule (Chord lines): only chord lines are marked; empty lines keep their place.
+// Rule (Columns, T-093): the lines between empty lines form a block; the empty line
+// ends the block before it (one more line break keeps its height).
 test('the sheet marks chord lines only and keeps empty lines', () => {
   const markup = String(songView({ ...song, text: 'Am I wrong\n\nG  (D)\n| x2 |' }, 16));
-  assert.match(markup, /<div class="song-sheet" style="--sheet-size: 16px">Am I wrong\n\n<span class="chord-line">G  \(D\)<\/span>\n\| x2 \|<\/div>/);
+  assert.match(markup, /<div class="song-sheet" style="--sheet-size: 16px"><div class="sheet-block">Am I wrong\n\n<\/div><div class="sheet-block"><span class="chord-line">G  \(D\)<\/span>\n\| x2 \|<\/div><\/div>/);
 });
 
 // Rules (Font size): the sheet has the chosen size; A− is disabled at 12 px, A+ at 32 px.
@@ -111,4 +113,13 @@ test('the More button is in the song header beside the title and its menu export
   assert.match(markup, /<div class="song-header__top">\s*<div class="song-header__text">\s*<h1>[^]*?<\/div>\s*<\/div>\s*<button class="more-button"[^]*?<\/button>\s*<\/div>\s*<div class="song-actions">/);
   assert.equal(markup.match(/class="more-button"/g).length, 1);
   assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-song']);
+});
+
+// Rules (Columns on a wide screen, T-093): the Columns toggle and its separator come
+// first on the right, hidden until ui/stage.js finds that two columns fit; the toggle
+// shows the stored choice.
+test('the stage bar has the Columns toggle, hidden at first, with the choice', () => {
+  const one = String(songView(song, 16));
+  assert.match(one, /<div class="stage-bar__end">\s*<div class="stage-bar__columns" hidden>\s*<button class="stage-button"[^>]*aria-label="Columns"[^>]*data-action="toggle-columns" aria-pressed="false"[^>]*><svg[\s\S]*?<\/button>\s*<span class="stage-bar__separator"><\/span>\s*<\/div>\s*<button[^>]*aria-label="Smaller text"/);
+  assert.match(String(songView(song, 16, 'columns')), /data-action="toggle-columns" aria-pressed="true"/);
 });

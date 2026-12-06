@@ -37,6 +37,11 @@
   padding: var(--space-2) var(--gutter);
 }
 
+/* With columns the row spans the window too, as the song above it. */
+.stage--columns .play-bar__row {
+  max-width: none;
+}
+
 /* Previous and Next: 64 px high pills; Next is wider and the only colored one. */
 .play-button {
   display: inline-flex;

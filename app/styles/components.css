@@ -60,6 +60,36 @@
   background: var(--color-line);
 }
 
+/* A toggle that is on (Columns): the accent fill, the icon on it. */
+.stage-button[aria-pressed="true"] {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+}
+
+.stage-button[aria-pressed="true"]:active {
+  background: var(--color-accent-fill);
+  filter: brightness(0.85);
+}
+
+/* The Columns toggle and its separator (songs.md, Columns on a wide screen): first on
+   the right, hidden until two columns of the song fit (ui/stage.js). */
+.stage-bar__columns {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stage-bar__columns[hidden] {
+  display: none;
+}
+
+/* A 1 px line that keeps the toggle apart from the font size buttons. */
+.stage-bar__separator {
+  width: 1px;
+  height: 40px;
+  background: var(--color-line);
+}
+
 /* Disabled (a font size limit): faded, no press state. */
 .stage-button:disabled {
   opacity: 0.4;
@@ -126,6 +156,19 @@
   overflow-wrap: anywhere;
 }
 
+/* Columns (songs.md, Columns on a wide screen): ui/stage.js sets how many and the
+   sheet's width (that many columns as wide as the longest line, with the gaps), so the
+   columns start at the left gutter. Balanced columns; a block is never split. */
+.song-sheet--columns {
+  column-count: var(--sheet-columns);
+  column-gap: calc(var(--space-6) + var(--space-4));
+  column-rule: 1px solid var(--color-line);
+}
+
+.sheet-block {
+  break-inside: avoid;
+}
+
 /* Chord lines: bold in the chord color; lyric lines keep the sheet's ink and weight. */
 .chord-line {
   color: var(--color-chord);
@@ -153,8 +196,9 @@
   }
 }
 
-/* With sections every line starts right of the margin. */
-.chordpro-sheet--marked {
+/* With sections every line starts right of the margin: kept by each block, so every
+   column has it. */
+.chordpro-sheet--marked > .sheet-block {
   padding-left: var(--mark-width);
 }
 

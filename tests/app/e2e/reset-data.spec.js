@@ -125,6 +125,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   const first = await stored(page);
   await storeMyData(page);
   await page.evaluate(() => localStorage.setItem('setlist.fontSize', '24'));
+  await page.evaluate(() => localStorage.setItem('setlist.columns', 'columns'));
 
   // Play the sample setlist and leave it on its second song: Continue shows.
   await page.goto(`./#/play/setlist/sample-setlist/${SAMPLE_SONG_IDS[1]}`);
@@ -161,6 +162,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   }
   expect(await storedResume(page)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('setlist.fontSize'))).toBe('24');
+  expect(await page.evaluate(() => localStorage.getItem('setlist.columns'))).toBe('columns');
 
   // The Setlists screen shows the sample setlist only; it has no Continue.
   await page.getByRole('link', { name: 'Setlists' }).click();

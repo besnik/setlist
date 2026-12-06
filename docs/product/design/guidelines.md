@@ -262,12 +262,13 @@ Used first by the Song view ([songs.md](../specs/songs.md#song-view-screen-m3)),
 
 - Sticky at the top of a stage screen, full column width (in the 720 px column the bar spans the column only), opaque `--color-bg` background (the text scrolls under it unseen), 1 px `--color-line` below it, padding `--space-2` top and bottom: 73 px high (8 + 56 + 8 + 1).
 - The screen's column has no top padding, so the bar sits at the very top from the start.
-- Left: Close (×) and Edit (✎), `--space-2` apart. Right: A− and A+, `--space-2` apart. Nothing in the middle — the title lives in the song header, so it can wrap. Close and Edit both leave the screen, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
+- Left: Close (×) and Edit (✎), `--space-2` apart. Right: A− and A+, `--space-2` apart; on a wide screen the Columns button comes first, with a 1 px separator before A− ([songs.md](../specs/songs.md#columns-on-a-wide-screen-t-093)). Nothing in the middle — the title lives in the song header, so it can wrap. Close and Edit both leave the screen, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
 
 ### Stage button
 
 - Round, `--touch-stage` (56 px), `--color-surface`, no border; content in `--color-ink`. Close is a drawn ×, Edit a drawn pencil (inline SVG, 24 px, 2 px stroke); A− / A+ are text in the `row` step with a real minus sign (−).
-- Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Smaller text", "Larger text".
+- Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Columns", "Smaller text", "Larger text".
+- A toggle (Columns) shows its pressed state with `--color-accent-fill` and its content in `--color-on-accent`.
 - Pressed: `--color-line` background. Keyboard focus: the 2 px accent outline, offset 2 px. Disabled (a font size limit): faded to 40 %, a tap does nothing.
 - With an address it is a link that looks the same (Edit opens the edit form).
 

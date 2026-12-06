@@ -28,7 +28,7 @@
 //   screen; the address is replaced, so Back still leaves play mode. After a reload
 //   nothing is remembered: the rule for a song not in the queue applies.
 
-import { getFontSize, setResume } from '../../data/settings-repository.js';
+import { getColumns, getFontSize, setResume } from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { setlistSongs } from '../../domain/setlists.js';
@@ -70,12 +70,12 @@ export function createPlayScreen() {
 
     // null when the setlist does not exist or the song is not in its queue
     async load(route) {
-      const [queue, fontSize] = await Promise.all([loadQueue(route.id), getFontSize()]);
+      const [queue, fontSize, columns] = await Promise.all([loadQueue(route.id), getFontSize(), getColumns()]);
       const index = queue?.findIndex((song) => song.id === route.songId) ?? -1;
-      return index === -1 ? null : { id: route.id, queue, index, fontSize };
+      return index === -1 ? null : { id: route.id, queue, index, fontSize, columns };
     },
 
-    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number }} */ data, navigation) {
+    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice }} */ data, navigation) {
       const { id } = data;
       let { queue, index } = data;
       const remember = () => {
@@ -83,9 +83,9 @@ export function createPlayScreen() {
         setResume(id, queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
       };
       remember();
-      render(root, playView(queue[index], place(queue, index), data.fontSize));
+      render(root, playView(queue[index], place(queue, index), data.fontSize, data.columns));
       window.scrollTo(0, 0);
-      const stage = startStage(root, data.fontSize);
+      const stage = startStage(root, data.fontSize, data.columns);
 
       const close = navigation.from === 'setlist' ? navigation.back : () => navigation.replace(setlistHash(id));
       let shown = true;
@@ -108,6 +108,7 @@ export function createPlayScreen() {
         index = target;
         remember();
         showPlace(root, place(queue, index), queue[index], stage.fontSize());
+        stage.layout(); // the new song may fit another number of columns
       };
 
       // Moves run one after another; a failed one is logged and the next still runs.

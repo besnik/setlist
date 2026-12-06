@@ -91,6 +91,18 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the chosen size is the same for all songs and is remembered on the device across closing the song, restarts of the app and updates.
 - Rule: given the stored size cannot be read or is not a valid size, then 16 px is used. Given the browser does not allow storing it (e.g. private mode), then the buttons still work for as long as the app stays open.
 
+**Columns on a wide screen** *(T-093)*
+
+- Rule: on a wide screen the song text can be shown in several columns side by side, so a long song needs less scrolling. The user switches between **one column** and **columns** with the Columns button in the stage top bar. The default is one column.
+- Rule: the choice is the same for all songs and is remembered on the device as the font size is: across closing the song, restarts of the app and updates; changed in play mode, it is changed for the Song view too. It is not on the Settings screen. Given the stored choice cannot be read or is not valid, then one column is used; given the browser does not allow storing it, then the button still works for as long as the app stays open.
+- Rule: the Columns button is shown only when at least two columns of the shown song fit side by side at the current font size (see *Number of columns*). Otherwise it is hidden and the song is shown in one column; the stored choice does not change. It comes back as soon as two columns fit again (a wider window, a phone or tablet turned to landscape, a smaller font size, another song).
+- Rule: the button is a toggle: given one column, a tap shows columns; given columns, a tap shows one column. The scroll position goes back to the top of the song.
+- Rule (*Number of columns*): with columns chosen, the app shows as many columns as fit side by side in the width of the window, where one column is as wide as the **longest line** of the song at the current font size (a line as it is written, without wrapping), but never more columns than the song has blocks. The number changes on its own when the window, the font size (A− / A+) or the song changes.
+- Rule: a **block** is a group of lines that stays together: a section of a `chordpro` song (a verse or a chorus, `{start_of_…}` to `{end_of_…}`), and any other group of lines between empty lines (in `plain` songs every block is such a group). A block is never split between two columns.
+- Rule: the columns are about equally long. Given the song is longer than one screen even in columns, then the whole page scrolls down as with one column (the columns do not scroll on their own).
+- Rule: the blocks run down the first column, then the second, and so on, in the order of the song.
+- Rule: with columns the song header (title, artist, key, Add to setlist) and the source line stay as with one column: the header above all columns, the source line below them.
+
 **Screen stays on**
 
 - Rule: given the browser supports it, while the Song view is shown the screen does not turn off or lock by itself.
@@ -511,6 +523,40 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 
 The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/components.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m5).
 
+### Columns on a wide screen (T-093)
+
+Based on a throwaway prototype (screenshots compared in chat, CEO 2026-12-06). Rejected variants of the switch: a segmented control "one column | columns" (wider, a new kind of control in the bar), a text pill "Columns" / "1 column" (the bar has icons only) and a button on the left next to Edit (the left holds the buttons that leave the screen).
+
+Laptop or tablet in landscape, 1280 px wide, columns chosen, 16 px:
+
+```
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ ┌──┐ ┌──┐                                              ┌──┐ │ ┌──┐  ┌──┐     │  stage top bar: Columns button,
+│ │× │ │✎ │                                              │▥▥│ │ │A−│  │A+│     │  a 1 px separator, A− and A+;
+│ └──┘ └──┘                                              └──┘ │ └──┘  └──┘     │  pressed: accent fill
+├──────────────────────────────────────────────────────────────────────────────┤
+│ Lorem Ipsum Ballad                                                     (⋯)   │  song header: full width, above the columns
+│ Test Band  Am                                                                │
+│ (+ Add to setlist)                                                           │
+│                                                                              │
+│     Am        F           C        │     C       G         Am        F       │  columns as wide as the longest line,
+│ 1.  Lorem ipsum dolor sit amet     │ R:  Duis aute irure dolor, in volup…    │  48 px apart, a 1 px --color-line
+│     …                              │     …                                   │  rule in the middle of the gap
+│                                    │                                         │
+│     C       G         Am           │     Am        F           C             │  a block (verse, chorus) is never split
+│ R:  Duis aute irure dolor          │ 3.  Lorem ipsum dolor sit amet          │
+│     …                              │     …                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+- **Columns button:** a stage button ([guidelines](../design/guidelines.md#stage-top-bar)), the first on the right side of the stage top bar. Icon: a page split into two columns (inline SVG, 24 px, 2 px stroke). Name "Columns" (tooltip), a toggle (`aria-pressed`). One column: `--color-surface` with the icon in ink, as the other stage buttons. Columns: `--color-accent-fill` with the icon in `--color-on-accent`. Hidden (not only disabled) when two columns do not fit.
+- **Separator:** a 1 px `--color-line` line, 40 px high, centered in the bar, between the Columns button and A−, `--space-2` on each side; it keeps the switch apart from the font size buttons. Shown only with the Columns button.
+- **Page with columns:** the 720 px limit of the column is lifted: the stage top bar, the song header, the sheet and, in play mode, the play bar's row span the whole window width minus the gutters. With one column (also on a wide screen) the page stays the 720 px column of every screen.
+- **Columns:** each as wide as the song's longest line (with the section margin of a `chordpro` song); the gap between columns 48 px (`--space-6` + `--space-4`) with a 1 px `--color-line` rule in its middle. The columns start at the left gutter; the space left over stays on the right.
+- **Phone:** a phone in portrait never fits two columns of a real song, so it shows no Columns button and nothing changes. A phone in landscape may show it for a song with short lines.
+
+**Self-check:** 320 px phone: no two columns of 160 px fit with the gap for any line longer than ~10 characters, so the button is hidden and the M3 layout holds. Tablet portrait 768 px (720 px wide minus gutters): two columns only for lines up to ~336 px (about 40 characters at 16 px). Laptop 1280 px at 32 px: the longest line doubles in width, so most songs fall back to one column and the button hides. The stage buttons keep 56 px and the bar keeps 73 px in every case; the extra button and separator take 56 + 17 px on the right only on a wide screen, where there is room.
+
 ## Notes for Design / Engineering
 
 Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
@@ -521,12 +567,22 @@ Song format (M4): the code (`Song` type in `domain/songs.js`, the readers in `do
 
 Manage songs (M5): storage, the song repository, the field rules (`domain/song-fields.js`), the routes, the router's history state and leave guard, the dialogs and the Content Security Policy are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the decision on the storage is [ADR P-0009](../decisions/P-0009-song-storage.md).
 
+Columns on a wide screen (T-093):
+- `domain/columns.js` (new, pure): the stored choice (`'one'` / `'columns'`, its check and default) and the number of columns from the available width, the longest line's width, the gap and the number of blocks. Unit-tested.
+- `data/settings-repository.js`: `getColumns` / `setColumns` under the key `setlist.columns`, in memory when storage refuses — as the font size.
+- `ui/components/plain-sheet.js` and `ui/components/chordpro-sheet.js`: wrap each block in an element so it can be kept whole (`break-inside: avoid`); the `chordpro` sections already are one; lines outside sections are grouped by empty lines.
+- `ui/components/stage-button.js` and `stage-bar.js`: the Columns icon, a pressed (`aria-pressed`) state, the separator.
+- `ui/stage.js`: the Columns action next to A− / A+; measures the longest line, decides whether the button shows and how many columns, and applies it; again on a window resize, a font size change and a new song (play mode). Stored with `setColumns`.
+- `styles/components.css` (columns of the sheet, the button's pressed state, the separator) and `song-screen.css` / `play-screen.css` (the wide page).
+- The columns are CSS multi-column layout (`column-count`, balanced, `break-inside: avoid` on the blocks); the count is set by `ui/stage.js` from the measurement, so it follows the longest line and the number of blocks, not a fixed width. No new dependency, no ADR.
+
 ## Out of scope
 
 - Manage songs (M5): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; transposition; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
 - Filters, tags, sorting options, favorites.
 - In the Song view: previous / next song (that is play mode), transposition (after the MVP), a display of the current font size.
+- Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
 - Song format (M4): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions

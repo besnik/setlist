@@ -2,7 +2,7 @@
 // and shows it; closes with the close button or Escape to the screen it was opened
 // from (the Songs screen or a setlist). Back and the Android back gesture need no
 // code: they change the address and the router shows that screen.
-// A− and A+ (the font size) and keeping the screen on are shared with play mode
+// A− and A+ (the font size), the Columns toggle and keeping the screen on are shared with play mode
 // (ui/stage.js).
 // Add to setlist (product spec setlists.md, Add to setlist from a song) reads the
 // setlists when it is tapped, so the question shows them as stored now, and fills the
@@ -13,7 +13,7 @@
 // setlists left out are logged as a count, as on the Setlists screen.
 // The More button's menu (Export song) is in ui/library-actions.js.
 
-import { getFontSize } from '../../data/settings-repository.js';
+import { getColumns, getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { listSetlists, setSongSetlists } from '../../data/setlist-repository.js';
 import { getSong, listSongs } from '../../data/song-repository.js';
@@ -33,12 +33,12 @@ export function createSongScreen() {
   return {
     // null for an unknown id: the router shows the list
     async load({ id }) {
-      const [song, fontSize] = await Promise.all([getSong(id), getFontSize()]);
-      return song && { song, fontSize };
+      const [song, fontSize, columns] = await Promise.all([getSong(id), getFontSize(), getColumns()]);
+      return song && { song, fontSize, columns };
     },
 
-    show(root, { song, fontSize }, navigation) {
-      render(root, songView(song, fontSize));
+    show(root, { song, fontSize, columns }, navigation) {
+      render(root, songView(song, fontSize, columns));
       window.scrollTo(0, 0);
       // Opened from a screen of the app (the Songs screen, a setlist), closing goes back
       // to it, so the history does not grow. Opened directly by its address, there may
@@ -64,7 +64,7 @@ export function createSongScreen() {
           ...songMenuActions(song.id, navigation),
         }),
         onKeys(document, { Escape: close }),
-        startStage(root, fontSize).stop,
+        startStage(root, fontSize, columns).stop,
       ];
       return () => {
         shown = false;

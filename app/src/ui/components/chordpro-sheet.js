@@ -3,6 +3,8 @@
 // song — chords above their syllables in the body font, section marks in a left
 // margin, comments, chorus references and empty lines. Renders the blocks of
 // domain/chordpro.js; every text goes through the escaping `html` template.
+// The reader's blocks are grouped into the blocks a column never splits (songs.md,
+// Columns on a wide screen), each an element of its own.
 // A component, because the Song view and play mode (M7) show the same sheet.
 //
 // Layout (components.css): a line is a block of words separated by real spaces,
@@ -14,6 +16,7 @@
 
 import { html } from '../html.js';
 import { parseChordPro } from '../../domain/chordpro.js';
+import { groupBlocks } from '../../domain/columns.js';
 
 // The margin is at least as wide as two mark characters ('1.', 'R:').
 const MIN_MARK_CHARS = 2;
@@ -34,7 +37,7 @@ export function chordproSheet(text, fontSize) {
   // A song with sections has the margin: every line starts right of it.
   const marked = markChars > 0 ? 'chordpro-sheet--marked' : '';
   const style = markChars > 0 ? `--sheet-size: ${fontSize}px; --mark-chars: ${Math.max(markChars, MIN_MARK_CHARS)}` : `--sheet-size: ${fontSize}px`;
-  return html`<div class="song-sheet chordpro-sheet ${marked}" style="${style}">${blocks.map(sheetBlock)}</div>`;
+  return html`<div class="song-sheet chordpro-sheet ${marked}" style="${style}">${columnBlocks(blocks)}</div>`;
 }
 
 /**
@@ -47,6 +50,15 @@ function longestMark(blocks) {
     return block.type === 'chorus-ref' ? [block.mark] : [];
   });
   return Math.max(0, ...marks.map((mark) => [...mark].length));
+}
+
+/**
+ * The sheet's blocks: each section, and each group of other lines between empty lines.
+ * @param {Block[]} blocks
+ */
+function columnBlocks(blocks) {
+  const groups = groupBlocks(blocks, { isEmpty: (block) => block.type === 'empty', standsAlone: (block) => block.type === 'section' });
+  return groups.map((group) => html`<div class="sheet-block">${group.map(sheetBlock)}</div>`);
 }
 
 /** @param {Block} block */

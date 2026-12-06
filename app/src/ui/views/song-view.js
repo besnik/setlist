@@ -1,6 +1,6 @@
 // The Song view (product spec songs.md, "Song view screen (M3)"): a stage screen
-// with the stage top bar (components/stage-bar.js: close and Edit; A− and A+ for the
-// font size) above the song (components/stage-song.js: the header, the sheet chosen
+// with the stage top bar (components/stage-bar.js: close and Edit; Columns, A− and A+
+// for the font size) above the song (components/stage-song.js: the header, the sheet chosen
 // by the song's format at the user's font size, the source line, all shared with play
 // mode). In the song header, the More button at the right of the title (its menu:
 // Export song), and below the artist and the key, the Add to setlist button;
@@ -24,10 +24,11 @@ import { editSongHash } from '../routes.js';
 /**
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
+ * @param {import('../../domain/columns.js').ColumnsChoice} [columns] one column or columns
  */
-export function songView(song, fontSize) {
+export function songView(song, fontSize, columns = 'one') {
   return html`
-    ${stageBar({ editHash: editSongHash(song.id), fontSize })}
+    ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
     ${stageSong(song, fontSize, {
       more: moreButton(),
       actions: html`
