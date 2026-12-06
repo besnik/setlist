@@ -1,7 +1,7 @@
 # T-098 spec — Transposition
 
 - **Description:** Analysis, a clickable throwaway prototype (variants A, A2, B, C; the CEO chose A2 with parts of C) and the spec of song transposition (`songs.md`: *Transpose*, *What transposing changes*, the transposition field, the *Transpose panel* design; edits in import-export.md, play-mode.md and the M10 plan), tasks T-099 and T-100.
-- **PR:** PR_SPEC
+- **PR:** [#150](https://github.com/besnik/setlist/pull/150)
 - **Date:** 2026-12-06
 
 ## Lead runs
