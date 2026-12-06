@@ -37,6 +37,8 @@ Skip what the CEO's request already answers. Propose the mode (step 0).
 
 ## 2. Check existing specs
 
+Also check that the feature belongs in the app at all: if it fetches data from outside or converts or transforms data (a site importer, a format converter, text clean-up), it belongs in the CEO's private scripts repository ([golden principle 5](../../../docs/harness/golden-principles.md#product-and-design)). Warn the CEO and recommend the scripts; the CEO decides. The app keeps only what it needs to read that output.
+
 Read `docs/product/specs/index.md` and related specs. Look for overlap or conflicts and raise them.
 
 ## 3. Prototype (optional)

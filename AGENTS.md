@@ -29,7 +29,7 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 
 ## Rules that always apply
 
-1. Follow the [golden principles](docs/harness/golden-principles.md) — above all: **functionality first** (spec before solution) and **simplicity first** (add complexity only when needed).
+1. Follow the [golden principles](docs/harness/golden-principles.md) — above all: **functionality first** (spec before solution) and **simplicity first** (add complexity only when needed). The app shows and plays songs; fetching or converting data belongs in the CEO's private scripts repository — warn the CEO when a request would put it in the app.
 2. Follow the architecture principles in [ARCHITECTURE.md](ARCHITECTURE.md).
 3. **The CEO decides** anything hard to reverse, costly, user-facing or public — see [decision rights](docs/harness/operating-model.md#decision-rights). When in doubt, ask.
 4. **Route every request first.** In the first reply, name its path in one line (e.g. *Cesta: improvement (fix) — skill `fix-bug`*) and go on; the CEO may redirect. Details: [which path](docs/plan/README.md#which-path).

@@ -12,7 +12,7 @@ Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stac
 
 ## Repository layout
 
-The repository holds **isolated parts**, one top-level folder each. Parts never import each other's code; the only exception is the app's pure `domain` layer, which other parts may import (e.g. an importer reusing the song parser).
+The repository holds **isolated parts**, one top-level folder each. Parts never import each other's code; the only exception is the app's pure `domain` layer, which other parts may import (e.g. a tool reusing the song parser). Importers and converters of data are not parts of this repository: they live in the CEO's private scripts repository (golden principle *The app shows and plays*).
 
 ```
 app/                  the PWA — published at /setlist/app/
@@ -35,7 +35,7 @@ docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
 ```
 
-Future parts get their own folder when they are needed, e.g. `guide/` (user guide after the MVP, published at `/setlist/guide/`), `importer/`, `server/`. Folders are not created in advance.
+Future parts get their own folder when they are needed, e.g. `guide/` (user guide after the MVP, published at `/setlist/guide/`), `server/`. Folders are not created in advance.
 
 ## Layers of the app
 
