@@ -47,7 +47,7 @@ As for every milestone (see the [close-milestone](../../../.claude/skills/close-
 
 ## Out of scope
 
-- Transposition of songs (a separate inbox idea, built on the same chord model).
+- Transposition of songs (a separate task, T-098 in [improvements.md](../improvements.md), built on the same chord model).
 - A stored conversion of songs (the text is never rewritten).
 - Lowercase minor chords of some German songbooks (`fis`, `a`): they stay lyrics.
 - Theme and accent colour settings (later, on the Settings screen).
