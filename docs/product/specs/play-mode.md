@@ -71,6 +71,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 - Rule: play mode has the A− and A+ buttons of the Song view, with the same steps and limits. The size is the same one the Song view uses: changed in play mode, it is changed for the Song view too, and it is remembered the same way.
 - Rule: the font size stays when moving to another song.
+- Rule *(T-093)*: on a wide screen play mode has the Columns button of the Song view, by the same rules ([Columns on a wide screen](songs.md#song-view-m3)). The choice is the same one the Song view uses and stays when moving to another song; whether the button shows and how many columns fit is decided again for each song.
 - Rule: while play mode is shown, the screen does not turn off or lock by itself, by the same rules as the Song view (see *Screen stays on* in [songs.md](songs.md#song-view-m3)), also across moving between songs.
 
 ### Edit the current song
@@ -115,7 +116,7 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 
 - **Play bar:** fixed at the bottom; Previous on the left, the position block in the middle, Next on the right. Next is the wider and the only colored button: the one tapped most, by the right thumb.
 - **Position block:** the position, then "Next: <title>" or the end label on one line with an ellipsis (a long title is shortened here only; the stage title in the header still wraps).
-- **Stage top bar:** exactly the Song view's (×, Edit, A−, A+). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
+- **Stage top bar:** exactly the Song view's (×, Edit, A−, A+; on a wide screen also the Columns button, see [songs.md](songs.md#columns-on-a-wide-screen-t-093)). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
 - **Song sheet:** the Song view's; the last line can scroll above the play bar.
 - **Changing the song:** the new song replaces the old one at once, scrolled to the top; no animation.
 - **Setlist screen:** a Play pill comes first in the row of pills under the heading: accent, a drawn ▶ and the text "Play". Add songs becomes a plain pill (one accent pill per row), Edit stays plain. No Play pill when the setlist is empty.
