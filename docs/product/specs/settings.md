@@ -12,10 +12,16 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 - Rule: **Settings…** is the last item of the More menu on the Songs screen and on the Setlists screen (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
-- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. Today there is one section: **Data**.
+- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Play mode** (T-095) and **Data** (the danger action stays last).
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
-- Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (No setting exists yet; the rule holds for the later ones, e.g. *Chord notation* in [M10](../../plan/milestones/M10-chord-notation.md).)
+- Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (The first one is *Show videos in play mode*, T-095; the rule holds for the later ones too, e.g. *Chord notation* in [M10](../../plan/milestones/M10-chord-notation.md).)
+
+### Play mode *(T-095)*
+
+- Rule: the *Play mode* section has one setting, a checkbox row **Show videos in play mode**, with a muted text below its label: "Songs with a YouTube link show the video at the end of the song, as in the Song view." Default: off (on stage a video distracts and there is often no network; at home the Song view shows it).
+- Rule: given it is on, then play mode shows the video block of a song with a video ([play-mode.md](play-mode.md#content)); given it is off, it shows nothing of the video. The Song view always shows the video block; the setting does not change it.
+- Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not valid, then it is off; given the browser does not allow storing it, then the checkbox still works for as long as the app stays open.
 
 ### Reset data *(M9)*
 
@@ -32,7 +38,7 @@ Start again from the sample data, as on the very first start (CEO, 2026-12-05: o
   - every stored song and every stored setlist is deleted — also songs and setlists the app cannot read (damaged records, which the lists leave out),
   - the seven sample songs ([songs.md — Sample songs](songs.md#sample-songs)) and the sample setlist ([setlists.md — Sample setlist](setlists.md#sample-setlist)) are saved again, exactly as on the very first start: the same ids (so their addresses are the same as before), the same texts, added and last changed at the moment of the reset.
 - Rule: the reset also forgets every place remembered by play mode, so no setlist shows **Continue** (see [play-mode.md — Continue](play-mode.md#continue)). Those places belong to the songs and setlists, not to the device; without this, the new sample setlist could show Continue at a song the user never played in it.
-- Rule: the reset does not change the preferences of the device: the font size of the song text and the choice of one column or columns stay as they were (and so will the *Chord notation* of [M10](../../plan/milestones/M10-chord-notation.md)).
+- Rule: the reset does not change the preferences of the device: the font size of the song text, the choice of one column or columns and *Show videos in play mode* stay as they were (and so will the *Chord notation* of [M10](../../plan/milestones/M10-chord-notation.md)).
 - Rule: after a reset the Songs screen shows, with the sample songs, an empty search field and scrolled to the top. The Setlists screen then shows the sample setlist. An address of a deleted song or setlist (e.g. reached by Back) shows the Songs or the Setlists screen, as after any delete.
 - Rule: given the reset cannot be saved (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then nothing is changed — no song, setlist or remembered place — the question closes and a message shows: title "Reset data", text "Could not reset the data. The device's storage is full or not available. Nothing was changed.", one button, Close. The Settings screen stays.
 - Rule: a reset never asks for a file and never writes one.
@@ -50,6 +56,15 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ └──┘                           │
 │ Settings                       │  page header (title only, no count line)
 │                                │
+│ Play mode                      │  section heading (T-095)
+│ ┌────────────────────────────┐ │
+│ │ ☐ Show videos in play mode │ │  checkbox row (guidelines), whole row toggles
+│ │   Songs with a YouTube     │ │  text: small, muted, aligned with the label
+│ │   link show the video at   │ │
+│ │   the end of the song, as  │ │
+│ │   in the Song view.        │ │
+│ └────────────────────────────┘ │
+│                                │
 │ Data                           │  section heading (an existing text step)
 │ ┌────────────────────────────┐ │
 │ │ Delete all songs and       │ │  section card (surface, card radius)
@@ -65,6 +80,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 
 - **Back button and header:** as on the Edit setlist screen. No More button, no tab bar.
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
+- **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
 - **Reset data…** is a danger **outline** pill, not a filled danger button: the filled danger button is kept for the final step in the question (as Delete song → Delete).
 
 ### Reset question and failure message
@@ -99,6 +115,8 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 ## Notes for Design / Engineering
 
 The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the wiring of the list screens' `forget()` are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of the modules it names.
+
+Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-for-design--engineering).
 
 ## Out of scope
 

@@ -44,6 +44,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: play mode shows the position in the queue, e.g. `3 / 12`, and the title of the next song, e.g. "Next: Hallelujah".
 - Rule: given the current song is the last one, then instead of the next title it shows "End of setlist".
 - Rule: play mode has no Add to setlist button and no tab bar.
+- Rule *(T-095)*: given *Show videos in play mode* is on ([settings.md](settings.md#play-mode-t-095)), then a song with a video shows the video block at its end, below the source line, by the rules of the Song view ([Video](songs.md#song-view-m3)). Given it is off (the default), then play mode shows nothing of the video. A move to another song (Previous, Next, a swipe, an Edit) shows the new song's block with the box again, so a playing video stops. A swipe that starts on a loaded player does not change the song (the player takes the touch; the buttons still work), and the arrow keys go to the player while it has the keyboard focus.
 
 ### Previous and next
 
@@ -143,6 +144,7 @@ The play screen, its queue and remembered place, the routes, the stage parts and
 - Hiding the bars (a "fullscreen" toggle) and the browser's own fullscreen API.
 - Remembering several places per setlist, or the scroll position inside a song; a "from the start" button next to Continue.
 - A swipe with a mouse.
+- A video that keeps playing across songs, or a video control in the play bar (T-095).
 - Playing the song list or a search's matches (built in M7, removed by the CEO on 2026-11-30, T-064): only a setlist has an order worth playing.
 
 ## Open questions

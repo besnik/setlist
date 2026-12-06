@@ -39,3 +39,4 @@ Decisions of the other area: [harness-decisions.md](../../harness/decisions/harn
 | [P-0008](../../product/decisions/P-0008-song-format.md) | Song format | accepted |
 | [P-0009](../../product/decisions/P-0009-song-storage.md) | Song storage on the device (IndexedDB) | accepted |
 | [P-0010](../../product/decisions/P-0010-setlist-file.md) | The Setlist file (import and export format) | accepted |
+| [P-0011](../../product/decisions/P-0011-embedded-video.md) | Embedded video of a song (YouTube, after a tap) | accepted |
