@@ -35,7 +35,7 @@ import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, FIELD_IDS, songFormView } from '..
  * users are Slovak and Czech musicians).
  * @type {Readonly<SongFields>}
  */
-const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '' });
+const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '' });
 
 /**
  * The screens an edit form goes back to after Save and Delete (the screens with an
@@ -175,13 +175,13 @@ export function createSongFormScreen() {
 }
 
 /**
- * The fields of a stored song as the form shows them: no source is an empty field,
+ * The fields of a stored song as the form shows them: no source or video is an empty field,
  * and the text has the `\n` line breaks of a text area, so an unchanged form compares equal.
  * @param {import('../../domain/songs.js').Song} song
  * @returns {SongFields}
  */
-function fieldsOf({ title, artist, key, format, notation, text, source = '' }) {
-  return { title, artist, key, format, notation, text: text.replace(/\r\n?/g, '\n'), source };
+function fieldsOf({ title, artist, key, format, notation, text, source = '', video = '' }) {
+  return { title, artist, key, format, notation, text: text.replace(/\r\n?/g, '\n'), source, video };
 }
 
 /**
@@ -209,6 +209,7 @@ function readFields(root) {
     notation: /** @type {SongFields['notation']} */ (choice('notation')),
     text: value('text'),
     source: value('source'),
+    video: value('video'),
   };
 }
 
@@ -218,8 +219,8 @@ function readFields(root) {
  * @returns {SongFields}
  */
 function cleanFields(fields) {
-  const { title, artist, key, source } = fields;
-  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), source: cleanLine(source) };
+  const { title, artist, key, source, video } = fields;
+  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), source: cleanLine(source), video: cleanLine(video) };
 }
 
 /**

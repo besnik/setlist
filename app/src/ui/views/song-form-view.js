@@ -45,6 +45,7 @@ export const FIELD_IDS = Object.freeze({
   notation: 'song-notation',
   text: 'song-text',
   source: 'song-source',
+  video: 'song-video',
 });
 
 const FORMATS = [
@@ -93,6 +94,7 @@ export function songFormView({ heading, song, fields, errors, failure }) {
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
       ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
+      ${lineField({ field: 'video', label: 'Video', value: fields.video, message: messageOf('video'), asWritten: true, inputMode: 'url', hint: 'Optional, a YouTube link, e.g. https://youtu.be/…' })}
       ${song && html`<p class="song-form__id-line">${idLine(song)}</p>`}
       ${song && deleteSong(song)}
     </div>
@@ -149,18 +151,20 @@ export function idLine({ id, createdAt, updatedAt }) {
 }
 
 /** A one-line text field with its label and, after a failed check, its message. */
-// Text, key and source are typed as written: no autocorrect, capitals or spell-check
-// (`Ami` stays `Ami`); title and artist keep the browser's defaults. The key shows a
-// muted example while empty (a placeholder), the source a muted hint below it that is
-// always there: nothing appears or moves on focus.
-function lineField({ field, label, value, message, asWritten = false, placeholder = '', hint = '' }) {
+// Text, key, source and video are typed as written: no autocorrect, capitals or
+// spell-check (`Ami` stays `Ami`); title and artist keep the browser's defaults. The key
+// shows a muted example while empty (a placeholder), the source and the video a muted
+// hint below them that is always there: nothing appears or moves on focus. The video
+// offers the keyboard for web addresses (inputmode="url"); a plain text input, not
+// type="url", so the browser does not check or change what is typed.
+function lineField({ field, label, value, message, asWritten = false, inputMode = 'text', placeholder = '', hint = '' }) {
   const id = FIELD_IDS[field];
   const invalid = message ? 'true' : 'false';
   const describedBy = [hint && `${id}-hint`, message && `${id}-message`].filter(Boolean).join(' ');
   // Two templates, because an attribute value cannot be left out (html.js): an empty
   // spellcheck="" would turn spell-checking on.
   const input = asWritten
-    ? html`<input class="text-field" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${placeholder}" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`
+    ? html`<input class="text-field" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${inputMode}" placeholder="${placeholder}" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`
     : html`<input class="text-field" id="${id}" type="text" autocomplete="off" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`;
   return html`
     <div class="song-form__field song-form__field--${field}">

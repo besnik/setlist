@@ -8,7 +8,7 @@ import { SONG_FIELD_LIMITS, cleanLine, songFieldErrors, validateSong } from '../
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
 import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
 
-const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', ...changes });
+const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '', ...changes });
 const record = (changes = {}) => ({
   id: '3f2a91c4-0000-4000-8000-000000000000', title: 'Song', artist: 'Band', key: 'Am', text: 'Am\nla la',
   format: 'plain', notation: 'german', createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
@@ -37,12 +37,15 @@ test('an empty title stops the save', () => {
 // Rule (Song form): every field at its maximum is saved; one character more shows
 // "Too long: N characters, at most M."; an emoji counts as 2.
 test('each field may be as long as its maximum and no longer', () => {
+  // The video must be a YouTube link: a link padded with a long query.
+  const filler = (field, length) => (field === 'video' ? `https://youtu.be/dQw4w9WgXcQ?si=${'x'.repeat(length - 32)}` : 'x'.repeat(length));
   for (const [field, max] of Object.entries(SONG_FIELD_LIMITS)) {
-    assert.deepEqual(songFieldErrors(fields({ [field]: 'x'.repeat(max) })), [], `${field} at ${max}`);
-    assert.deepEqual(songFieldErrors(fields({ [field]: 'x'.repeat(max + 1) })), [{ field, message: `Too long: ${max + 1} characters, at most ${max}.` }], `${field} at ${max + 1}`);
+    assert.equal(filler(field, max).length, max);
+    assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max) })), [], `${field} at ${max}`);
+    assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max + 1) })), [{ field, message: `Too long: ${max + 1} characters, at most ${max}.` }], `${field} at ${max + 1}`);
   }
   assert.deepEqual(songFieldErrors(fields({ title: `${'x'.repeat(199)}🎸` })), [{ field: 'title', message: 'Too long: 201 characters, at most 200.' }]);
-  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, source: 100, text: 50000 });
+  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, source: 100, video: 300, text: 50000 });
 });
 
 // Rule (Song form): the format takes two values and the notation three; nothing else is saved.
@@ -51,15 +54,29 @@ test('only the allowed format and notation are saved; errors follow the field or
   for (const format of ['plain', 'chordpro']) assert.deepEqual(songFieldErrors(fields({ format })), []);
   for (const notation of ['international', 'german', 'unknown']) assert.deepEqual(songFieldErrors(fields({ notation })), []);
   assert.deepEqual(
-    songFieldErrors(fields({ title: '', key: 'x'.repeat(21), format: 'tabs', notation: 'czech', source: 'x'.repeat(101) })).map((error) => error.field),
-    ['title', 'key', 'format', 'notation', 'source'],
+    songFieldErrors(fields({ title: '', key: 'x'.repeat(21), format: 'tabs', notation: 'czech', source: 'x'.repeat(101), video: 'x' })).map((error) => error.field),
+    ['title', 'key', 'format', 'notation', 'source', 'video'],
   );
+});
+
+// Rule (Video link, T-095): the form refuses a video that is not a YouTube link the app
+// can read; an empty field is always fine. A too long text gets only the length message.
+test('a video that is not a YouTube link stops the save', () => {
+  const notLink = [{ field: 'video', message: 'Not a YouTube link.' }];
+  for (const video of ['x', 'https://vimeo.com/123', 'https://www.youtube.com/playlist?list=PL1', 'javascript:alert(1)', 'youtu.be/short', '"><img src=x onerror=alert(1)>']) {
+    assert.deepEqual(songFieldErrors(fields({ video })), notLink, video);
+  }
+  for (const video of ['', 'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL1', 'youtube.com/shorts/dQw4w9WgXcQ']) {
+    assert.deepEqual(songFieldErrors(fields({ video })), [], video);
+  }
+  assert.deepEqual(songFieldErrors(fields({ video: 'x'.repeat(301) })), [{ field: 'video', message: 'Too long: 301 characters, at most 300.' }]);
 });
 
 // Rule (Saved on the device): a valid record is read as a Song with only the fields of the type.
 test('validateSong returns a valid record as a Song', () => {
   assert.deepEqual(validateSong(record()), record());
   assert.deepEqual(validateSong(record({ source: 'akordy.sk', importedAt: '2026-11-20' })), record({ source: 'akordy.sk', importedAt: '2026-11-20' }));
+  assert.deepEqual(validateSong(record({ video: 'https://youtu.be/dQw4w9WgXcQ' })), record({ video: 'https://youtu.be/dQw4w9WgXcQ' }));
   assert.deepEqual(validateSong(record({ extra: 'x' })), record(), 'unknown fields are left out');
   assert.deepEqual(validateSong(record({ title: '', text: 'x'.repeat(50000) })), record({ title: '', text: 'x'.repeat(50000) }));
   const stored = record();
@@ -78,6 +95,7 @@ test('validateSong rejects a damaged record', () => {
     key: [undefined, ['Am'], 'x'.repeat(21)],
     text: [undefined, {}, 'x'.repeat(50001)],
     source: [null, 1, 'x'.repeat(101)],
+    video: [null, 1, ['https://youtu.be/dQw4w9WgXcQ'], 'x'.repeat(301)],
     importedAt: [null, '2026-13-45', '20.11.2026', 20261120],
     createdAt: [undefined, '', 'yesterday', '2026-11-28', 1764322200000],
     updatedAt: [undefined, '2026-02-30T25:00:00.000Z', 'x'],
@@ -94,6 +112,14 @@ test('validateSong gives an unknown format and notation their fallbacks', () => 
   assert.deepEqual(validateSong(rest), record({ format: 'plain', notation: 'unknown' }));
   assert.deepEqual(validateSong(record({ format: 'ChordPro', notation: 7 })), record({ format: 'plain', notation: 'unknown' }));
   assert.deepEqual(validateSong(record({ format: 'chordpro', notation: 'unknown' })), record({ format: 'chordpro', notation: 'unknown' }));
+});
+
+// Rule (Security, T-095): storage checks only the type and the length of the video; a
+// text that is not a YouTube link is kept as written (the Song view shows no video).
+test('validateSong keeps a video that is not a YouTube link', () => {
+  for (const video of ['', 'not a link', 'https://vimeo.com/123', 'javascript:alert(1)<a href="javascript:alert(2)">x</a>', 'x'.repeat(300)]) {
+    assert.deepEqual(validateSong(structuredClone(record({ video }))), record({ video }), video);
+  }
 });
 
 // Rule (Transpose, T-098): the transposition is a whole number from −11 to +11; 0, a

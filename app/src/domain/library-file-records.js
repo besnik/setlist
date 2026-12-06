@@ -21,25 +21,28 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 const cleaned = (value) => (typeof value === 'string' ? cleanLine(value) : value);
 
 /**
- * Checks one song of a file: the one-line fields (title, artist, key, source) are
- * cleaned, then the record is checked as a stored one. A title that is empty after
- * cleaning makes it damaged; an empty source means no source. Unknown fields are
+ * Checks one song of a file: the one-line fields (title, artist, key, source, video)
+ * are cleaned, then the record is checked as a stored one. A title that is empty after
+ * cleaning makes it damaged; an empty source means no source, an empty video no video
+ * (a video that is not a YouTube link is kept, as in storage). Unknown fields are
  * dropped; the text is kept exactly as in the file.
  * @param {unknown} record
  * @returns {import('./songs.js').Song | null} null when damaged
  */
 export function checkFileSong(record) {
   if (!isObject(record)) return null;
-  const { title, artist, key, source } = /** @type {Record<string, unknown>} */ (record);
+  const { title, artist, key, source, video } = /** @type {Record<string, unknown>} */ (record);
   const song = validateSong({
     ...record,
     title: cleaned(title),
     artist: cleaned(artist),
     key: cleaned(key),
     source: source === undefined ? undefined : cleaned(source),
+    video: video === undefined ? undefined : cleaned(video),
   });
   if (song === null || song.title === '') return null;
   if (song.source === '') delete song.source;
+  if (song.video === '') delete song.video;
   return song;
 }
 

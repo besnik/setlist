@@ -14,6 +14,8 @@
  * @property {SongFormat} format
  * @property {Notation} notation
  * @property {string} [source] where the song came from, as plain text (e.g. 'akordy.sk'); never a link
+ * @property {string} [video] a YouTube link to a recording, as the user wrote it
+ *   (songs.md, "Video"); may be a text that is not one (from a file): then no video
  * @property {string} [importedAt] the date of import, 'YYYY-MM-DD'
  * @property {number} [transpose] the transposition, whole semitones −11…+11 other than 0
  *   (songs.md, Transpose); left out when the song is not transposed

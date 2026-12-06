@@ -78,6 +78,27 @@ test('the transposition counts in the same content; a missing one is 0', () => {
   assert.equal(plan({ songs: [song('s1', unknown)] }, { songs: [deviceSong('s1', { notation: 'unknown' })] }).summary.songs.differ, 1);
 });
 
+// Same content (T-095): the video counts, as written; a missing one is empty.
+test('the video counts in the same content; a missing one is empty', () => {
+  const video = 'https://youtu.be/dQw4w9WgXcQ';
+  assert.equal(plan({ songs: [song('s1', { video })] }, { songs: [deviceSong('s1')] }).summary.songs.differ, 1);
+  assert.equal(plan({ songs: [song('s1')] }, { songs: [deviceSong('s1', { video })] }).summary.songs.differ, 1);
+  assert.equal(plan({ songs: [song('s1', { video })] }, { songs: [deviceSong('s1', { video: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })] }).summary.songs.differ, 1);
+  assert.deepEqual(plan({ songs: [song('s1', { video })] }, { songs: [deviceSong('s1', { video })] }).result.already, counts(1, 0));
+  assert.deepEqual(plan({ songs: [song('s1', { video })] }, { songs: [deviceSong('mine', { title: 'Song s1', video })] }).result.already, counts(1, 0));
+});
+
+// Replace mine (T-095): your song takes the video of the file, also none.
+test('Replace mine takes the video from the file', () => {
+  const video = 'https://youtu.be/dQw4w9WgXcQ';
+  const taken = plan({ songs: [song('s1', { video })] }, { songs: [deviceSong('s1')] }, 'replace');
+  assert.equal(taken.writes.songs[0].video, video);
+  const dropped = plan({ songs: [song('s1')] }, { songs: [deviceSong('s1', { video })] }, 'replace');
+  assert.equal('video' in dropped.writes.songs[0], false);
+  const kept = plan({ songs: [song('s1', { video })] }, { songs: [deviceSong('s1')] }, 'keep-both');
+  assert.equal(kept.writes.songs[0].video, video);
+});
+
 // Replace mine (T-098): your song takes the transposition of the file, also none.
 test('Replace mine takes the transposition from the file', () => {
   const taken = plan({ songs: [song('s1', { transpose: 4 })] }, { songs: [deviceSong('s1')] }, 'replace');
