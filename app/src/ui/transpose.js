@@ -46,7 +46,7 @@ export function startTranspose(root, songPart) {
     const focus = [action, 'transpose-done'];
     try {
       const song = await setSongTranspose(shown.id, shift);
-      if (songPart.stopped() || songPart.song() !== shown) return; // another song shows meanwhile
+      if (songPart.stopped() || songPart.song().id !== shown.id) return; // another song shows meanwhile
       if (!song) {
         songPart.gone();
         return;
@@ -55,7 +55,7 @@ export function startTranspose(root, songPart) {
       songPart.update({ song, header: isOpen() ? OPEN : songPart.header() }, focus);
     } catch (failure) {
       if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
-      if (songPart.stopped() || songPart.song() !== shown) return;
+      if (songPart.stopped() || songPart.song().id !== shown.id) return;
       songPart.update({ header: isOpen() ? { ...OPEN, failed: true } : songPart.header() }, focus);
     }
   };

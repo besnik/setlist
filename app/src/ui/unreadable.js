@@ -42,7 +42,8 @@ export function startUnreadable(root, songPart) {
         songPart.gone();
         return;
       }
-      songPart.update({ song, header: CLOSED_HEADER }, ['toggle-transpose']);
+      // The panel closes; a transpose panel opened meanwhile stays.
+      songPart.update({ song, header: isOpen() ? CLOSED_HEADER : songPart.header() }, ['toggle-transpose']);
     } catch (failure) {
       if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
       if (!songPart.stopped() && isOpen()) songPart.update({ header: { ...OPEN, failed: true } }, ['switch-notation']);
