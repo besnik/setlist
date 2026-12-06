@@ -52,7 +52,7 @@ async function watch(page) {
 async function expectSongView(page, format, check) {
   await expect(page.locator('.song-header h1')).toHaveText(ATTACK_FIELDS.title);
   await expect(page.locator('.song-header__artist')).toHaveText(ATTACK_FIELDS.artist);
-  await expect(page.locator('.song-header .key-chip')).toHaveText(ATTACK_FIELDS.key);
+  await expect(page.locator('.song-header .key-chip')).toHaveText(`${ATTACK_FIELDS.key}▾`); // the Transpose button (T-100)
   await expect(page.locator('.song-source')).toHaveText(`Source: ${ATTACK_FIELDS.source}`);
   const sheet = page.locator(format === 'chordpro' ? '.chordpro-sheet' : '.song-sheet');
   for (const shown of SHOWN[format]) await expect(sheet).toContainText(shown);

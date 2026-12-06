@@ -15,6 +15,8 @@
  * @property {Notation} notation
  * @property {string} [source] where the song came from, as plain text (e.g. 'akordy.sk'); never a link
  * @property {string} [importedAt] the date of import, 'YYYY-MM-DD'
+ * @property {number} [transpose] the transposition, whole semitones −11…+11 other than 0
+ *   (songs.md, Transpose); left out when the song is not transposed
  * @property {string} createdAt when the song was added, an ISO date-time ('2026-11-28T09:30:00.000Z')
  * @property {string} updatedAt when the song was last edited (the same as createdAt until then)
  */
@@ -55,6 +57,31 @@ export function songFormat(format) {
  */
 export function songNotation(notation) {
   return NOTATIONS.includes(/** @type {Notation} */ (notation)) ? /** @type {Notation} */ (notation) : 'unknown';
+}
+
+/** The largest transposition either way, in semitones (songs.md, Transpose). */
+export const TRANSPOSE_LIMIT = 11;
+
+/**
+ * The song's transposition: a whole number of semitones from −11 to +11; a missing or
+ * bad value counts as 0 (not as a damaged song).
+ * @param {unknown} value
+ * @returns {number}
+ */
+export function songTranspose(value) {
+  return Number.isInteger(value) && Math.abs(/** @type {number} */ (value)) <= TRANSPOSE_LIMIT ? /** @type {number} */ (value) || 0 : 0;
+}
+
+/**
+ * The transposition after one step down (−1) or up (+1); past ±11 it is 0 again
+ * (twelve semitones are the same key).
+ * @param {number} shift −11…+11
+ * @param {-1 | 1} step
+ * @returns {number}
+ */
+export function stepTranspose(shift, step) {
+  const next = shift + step;
+  return Math.abs(next) > TRANSPOSE_LIMIT ? 0 : next;
 }
 
 /**

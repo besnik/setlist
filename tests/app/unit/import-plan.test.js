@@ -68,6 +68,24 @@ test('a different letter case, accent, key, format or notation is other content'
   }
 });
 
+// Same content (T-098): the transposition counts, a missing one is 0, also for a song
+// with the notation `unknown`, which keeps it unused.
+test('the transposition counts in the same content; a missing one is 0', () => {
+  assert.equal(plan({ songs: [song('s1', { transpose: 2 })] }, { songs: [deviceSong('s1')] }).summary.songs.differ, 1);
+  assert.equal(plan({ songs: [song('s1', { transpose: 2 })] }, { songs: [deviceSong('s1', { transpose: -10 })] }).summary.songs.differ, 1);
+  assert.deepEqual(plan({ songs: [song('s1', { transpose: 2 })] }, { songs: [deviceSong('s1', { transpose: 2 })] }).result.already, counts(1, 0));
+  const unknown = { notation: 'unknown', transpose: 3 };
+  assert.equal(plan({ songs: [song('s1', unknown)] }, { songs: [deviceSong('s1', { notation: 'unknown' })] }).summary.songs.differ, 1);
+});
+
+// Replace mine (T-098): your song takes the transposition of the file, also none.
+test('Replace mine takes the transposition from the file', () => {
+  const taken = plan({ songs: [song('s1', { transpose: 4 })] }, { songs: [deviceSong('s1')] }, 'replace');
+  assert.equal(taken.writes.songs[0].transpose, 4);
+  const dropped = plan({ songs: [song('s1')] }, { songs: [deviceSong('s1', { transpose: 4 })] }, 'replace');
+  assert.equal('transpose' in dropped.writes.songs[0], false);
+});
+
 // Case C: another id and the same content — skipped; a setlist of the file points to the device's song.
 test('a song with another id and the same content is already there and setlists point to it', () => {
   const result = plan(

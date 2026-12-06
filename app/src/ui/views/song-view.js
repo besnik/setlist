@@ -5,7 +5,9 @@
 // mode). In the song header, the More button at the right of the title (its menu:
 // Export song), and below the artist and the key, the Add to setlist button;
 // at the end, the place of its question (product spec setlists.md, Add to setlist
-// from a song), which the screen fills when the button is tapped. A pure view: state in,
+// from a song), which the screen fills when the button is tapped. The song part is an
+// element of its own, rendered again after a transposition (the key chip and the
+// transpose panel, ui/transpose.js). A pure view: state in,
 // HTML out. It trusts the `Song` and `Setlist` types: the repositories checked them
 // when reading.
 
@@ -29,18 +31,33 @@ import { editSongHash } from '../routes.js';
 export function songView(song, fontSize, columns = 'one') {
   return html`
     ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
-    ${stageSong(song, fontSize, {
-      more: moreButton(),
-      actions: html`
+    <div id="${SONG_PART_ID}">${songPart(song, fontSize)}</div>
+    ${moreMenu(SONG_MENU_ITEMS)}
+    <div id="add-to-setlist-question"></div>
+  `;
+}
+
+/** The id of the song part, which the screen renders again after a transposition. */
+export const SONG_PART_ID = 'song-part';
+
+/**
+ * The song part of the Song view: the song (components/stage-song.js) with the More
+ * button and Add to setlist in its header.
+ * @param {import('../../domain/songs.js').Song} song
+ * @param {number} fontSize
+ * @param {import('../components/stage-song.js').TransposeState} [transpose] the transpose panel; closed when not given
+ */
+export function songPart(song, fontSize, transpose) {
+  return stageSong(song, fontSize, {
+    more: moreButton(),
+    actions: html`
       <div class="song-actions">
         <button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"
           aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Add to setlist</button>
       </div>
     `,
-    })}
-    ${moreMenu(SONG_MENU_ITEMS)}
-    <div id="add-to-setlist-question"></div>
-  `;
+    transpose,
+  });
 }
 
 /** The id of the Add to setlist question's dialog. */

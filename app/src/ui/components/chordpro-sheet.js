@@ -5,6 +5,8 @@
 // domain/chordpro.js; every text goes through the escaping `html` template.
 // The reader's blocks are grouped into the blocks a column never splits (songs.md,
 // Columns on a wide screen), each an element of its own.
+// A transposed song (songs.md, Transpose) shows the chords as moved by
+// domain/transpose.js; the sheet does not transpose by itself.
 // A component, because the Song view and play mode (M7) show the same sheet.
 //
 // Layout (components.css): a line is a block of words separated by real spaces,
@@ -17,6 +19,7 @@
 import { html } from '../html.js';
 import { parseChordPro } from '../../domain/chordpro.js';
 import { groupBlocks } from '../../domain/columns.js';
+import { transposeChordProBlocks } from '../../domain/transpose.js';
 
 // The margin is at least as wide as two mark characters ('1.', 'R:').
 const MIN_MARK_CHARS = 2;
@@ -30,9 +33,11 @@ const MIN_MARK_CHARS = 2;
 /**
  * @param {string} text the song text, as written
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
+ * @param {import('../../domain/transpose.js').Transposition | null} [transposition] how the chords move; none: as written
  */
-export function chordproSheet(text, fontSize) {
-  const blocks = parseChordPro(text);
+export function chordproSheet(text, fontSize, transposition = null) {
+  const parsed = parseChordPro(text);
+  const blocks = transposition ? transposeChordProBlocks(parsed, transposition) : parsed;
   const markChars = longestMark(blocks);
   // A song with sections has the margin: every line starts right of it.
   const marked = markChars > 0 ? 'chordpro-sheet--marked' : '';

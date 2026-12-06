@@ -71,6 +71,37 @@ export function newKey(key, { shift, notation }) {
 }
 
 /**
+ * True when the song can be transposed: its notation is `international` or `german`
+ * (with `unknown` nobody knows what `B` means, ADR P-0008).
+ * @param {{ notation: string }} song
+ * @returns {boolean}
+ */
+export function canTranspose({ notation }) {
+  return notation === 'international' || notation === 'german';
+}
+
+/**
+ * True when the key can be read as a chord in the notation, so its new key can be
+ * named (not 'G dur', not empty, not ambiguous such as 'H' in an `international` song).
+ * @param {string} key the key as written
+ * @param {string} notation the song's notation
+ * @returns {boolean}
+ */
+export function isReadableKey(key, notation) {
+  return canTranspose({ notation }) && readableChord(key.trim(), /** @type {'international' | 'german'} */ (notation)) !== null;
+}
+
+/**
+ * The song's own transposition (its stored shift; none counts as 0), or null when
+ * nothing moves (see transpositionOf).
+ * @param {{ key: string, text: string, format: string, notation: string, transpose?: number }} song
+ * @returns {Transposition | null}
+ */
+export function songTransposition(song) {
+  return transpositionOf(song, song.transpose ?? 0);
+}
+
+/**
  * One chord moved: its root and bass note; the rest and the parentheses stay
  * (`F#m7/C#` +2 → `G#m7/D#`, `(E)` +3 → `(G)`). A word that is not a chord of the
  * pattern, or an ambiguous chord, is returned as written.

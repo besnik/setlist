@@ -72,7 +72,7 @@ const NOTATION_HELP = html`
   <p><strong>International</strong> — <code>B</code> is B, <code>Bb</code> is B flat. Used in English songbooks.</p>
   <p><strong>German</strong> — <code>H</code> is B, <code>B</code> is B flat. Used in Slovak, Czech and German songbooks.</p>
   <p><strong>Not sure</strong> — choose this when you do not know. Chords are always shown as written.</p>
-  <p>The app shows chords as written. The notation tells later features (such as transposing) what <code>B</code> means.</p>
+  <p>The notation tells the app what <code>B</code> means when it transposes the song.</p>
 `;
 
 /** @param {SongFormState} state */

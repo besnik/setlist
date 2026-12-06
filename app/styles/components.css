@@ -15,6 +15,135 @@
   line-height: var(--text-chip-leading);
 }
 
+/* Key chip as a button (songs.md, "Transpose panel (T-098)"): the chip's look, at least
+   44 px high, with ▾ / ▴ after the key; transposed: the original in a lighter weight and
+   a 1 px outline in the chord color. The border is always there, so the size never jumps. */
+.key-chip--button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  font-size: var(--text-small-size);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-chip--transposed {
+  border-color: var(--color-chord);
+}
+
+.key-chip__from {
+  font-weight: 400;
+}
+
+.key-chip__arrow {
+  font-size: 0.8em;
+}
+
+.key-chip--button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Songs without a key: a plain pill "Transpose" (or "+3") in place of the chip. */
+.transpose-pill {
+  gap: var(--space-2);
+  border: 1px solid var(--color-line);
+  font-size: var(--text-small-size);
+}
+
+/* Transpose panel: inline in the song header, between the artist row and the screen's
+   actions, the full column width; −1, the result and +1 in a row, Reset and Done below. */
+.transpose-panel {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.transpose-panel__failure {
+  margin-bottom: var(--space-3);
+}
+
+.transpose-panel__row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) 72px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.transpose-panel__step {
+  width: 72px;
+  height: 64px;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 22px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.transpose-panel__step:active {
+  background: var(--color-line);
+}
+
+.transpose-panel__step:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.transpose-panel__result {
+  text-align: center;
+  white-space: nowrap;
+}
+
+.transpose-panel__keys {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.transpose-panel__from {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.transpose-panel__to {
+  color: var(--color-chord);
+}
+
+.transpose-panel__shift {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.transpose-panel__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.transpose-panel__reset {
+  border: 1px solid var(--color-line);
+  font-size: 15px;
+}
+
+.transpose-panel__done {
+  min-height: 48px;
+  font-weight: 700;
+}
+
 /* Stage top bar: sticky at the top of a stage screen; opaque, so the song text
    scrolls under it unseen. Close on the left; the font size buttons on the right. */
 .stage-bar {

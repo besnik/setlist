@@ -69,6 +69,16 @@ test('writeLibraryFile writes the marker, the version and the records with their
   assert.ok(text.endsWith('\n'));
 });
 
+// Rule (T-098): the transposition is written after the notation when the song has one;
+// read back as it was; a missing or bad one counts as 0 (left out).
+test('the transposition is written and read back; a bad one counts as 0', () => {
+  const data = JSON.parse(writeLibraryFile({ songs: [song({ transpose: -3 })], setlists: [] }, TIME));
+  assert.deepEqual(Object.keys(data.songs[0]), ['id', 'title', 'artist', 'key', 'format', 'notation', 'transpose', 'text', 'createdAt', 'updatedAt']);
+  assert.equal(data.songs[0].transpose, -3);
+  assert.equal(checkFileSong(song({ transpose: -3 })).transpose, -3);
+  for (const bad of [0, 12, 'x', 2.5]) assert.equal('transpose' in checkFileSong(song({ transpose: bad })), false, String(bad));
+});
+
 // Rule: either list may be empty (an empty backup is still written).
 test('an empty library is written as a file with two empty lists', () => {
   const data = JSON.parse(writeLibraryFile({ songs: [], setlists: [] }, TIME));

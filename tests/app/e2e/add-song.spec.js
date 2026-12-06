@@ -257,7 +257,7 @@ test('attack strings in a new song are shown as text', async ({ page }) => {
 
   await expect(page.locator('.song-header h1')).toHaveText(`T ${attack}`);
   await expect(page.locator('.song-header__artist')).toHaveText(`A ${attack}`);
-  await expect(page.locator('.song-header .key-chip')).toHaveText('<b>x</b>');
+  await expect(page.locator('.song-header .key-chip')).toHaveText('<b>x</b>▾') // the key chip is the Transpose button (T-100);
   await expect(page.locator('.song-sheet')).toContainText('</textarea><script>alert(3)</script>');
   await expect(page.locator('.song-source')).toHaveText('Source: javascript:alert(4)');
   await page.getByRole('button', { name: 'Close' }).click();
