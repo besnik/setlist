@@ -117,8 +117,8 @@ test('cancelling the question changes nothing', async ({ page }) => {
 // Rules (Reset data): Reset deletes every song and setlist (damaged ones too) and saves
 // the samples as on the first start (the same ids, added and changed now); play mode's
 // places are forgotten, so no Continue; the font size, the columns and Show videos in
-// play mode stay; the Songs screen shows
-// with an empty search, scrolled to the top, in place of Settings (one entry back).
+// play mode stay; the Songs screen shows with an empty search, scrolled to the top, in
+// place of Settings (one entry back).
 test('Reset brings back the sample data and keeps the font size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   await page.goto('./');
