@@ -125,7 +125,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 
 #### Is it the same song?
 
-- Rule: two songs have the **same content** when their title, artist, key, format, notation, transposition (T-098; a missing one counts as 0) and text are the same. Spaces at the start and the end of the text and the kind of line breaks (`\r\n`, `\r`, `\n`) are ignored; letter case and accents count. The source, the dates and the id do not count.
+- Rule: two songs have the **same content** when their title, artist, key, format, notation, transposition (T-098; a missing one counts as 0; it counts also for a song with the notation `unknown`, which keeps it unused) and text are the same. Spaces at the start and the end of the text and the kind of line breaks (`\r\n`, `\r`, `\n`) are ignored; letter case and accents count. The source, the dates and the id do not count.
 - Rule: two songs have the **same name** when their titles and their artists are the same, ignoring letter case and accents as the search does ([Search](songs.md#search)): *Tichá noc* is the same name as *ticha noc*.
 - Rule: each song of the file falls into one of these cases (the first that applies):
 
