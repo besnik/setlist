@@ -9,6 +9,7 @@ They apply to every change. When a rule is broken repeatedly, we turn it into a 
 2. **Simplicity first.** Add complexity only when it is needed now — not "just in case" (YAGNI). The simplest solution that meets today's requirements wins. No abstraction, layer or option until there is a real second use case. Applies to code, design, docs and process.
 3. **Modern and polished.** The app must feel current and pleasant to use. Simple never means dated.
 4. **Offline first.** Every feature works without a network connection.
+5. **The app shows and plays; data work lives in the private scripts.** The app is about displaying and playing songs and setlists. Fetching data from outside (websites, scraping), and converting or transforming data and formats (other song formats, text clean-up, generating song files), belongs in the CEO's separate private repository of scripts, which hands the app a file or a text in the app's own format. The app only reads that format. When a request would put such work into the app, the GM says so to the CEO, recommends the scripts instead, and the CEO decides.
 
 ## Code
 

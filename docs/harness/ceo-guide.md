@@ -116,6 +116,7 @@ Either way you get a **short design summary in chat** — no need to read markdo
 - **Technical decisions** — tech stack, architecture, libraries, larger refactorings (ADRs in `docs/product/decisions/`; ADRs about how we work in `docs/harness/decisions/`).
 - **Tasks** — which work starts (task tables in `docs/plan/milestones/` and `docs/plan/improvements.md`). Your instruction in chat counts as approval.
 - **Anything public** — releases, marketing texts.
+- **App or private scripts** — the app only shows and plays songs; fetching data from websites and converting data or formats belongs in your private scripts repository. The GM warns you when a request would put such work into the app and recommends the scripts; you decide.
 - **Merging** pull requests.
 
 Every report from the GM ends with what needs your **decision** and what needs your **action**.
