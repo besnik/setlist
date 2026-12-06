@@ -43,7 +43,7 @@ Read `docs/product/specs/index.md` and related specs. Look for overlap or confli
 
 ## 3. Prototype (optional)
 
-Explore cheaply outside the harness before building carefully inside it. The CEO builds throwaway prototypes in a separate, clean session; the harness receives only the learnings.
+Explore cheaply before building carefully. By default the GM builds a throwaway prototype in the task session (3b); the CEO picks a variant and the learnings go into the spec. Only when the CEO asks for it, the CEO builds the prototype in a separate, clean session from a kickoff prompt (3c, 3d).
 
 ### 3a. Uncertainty check
 
@@ -60,22 +60,39 @@ Is any of these unclear?
 - **Nothing unclear** → skip to step 4.
 - **Something unclear** → 🛑 propose a prototype to the CEO: name the area and the one question it should answer. If the CEO declines, carry the uncertainty into the spec as an open question.
 
-### 3b. Kickoff prompt (chat only)
+### 3b. Prototype in the task session (default)
 
-If the CEO agrees, write the kickoff prompt **into the chat** as a single markdown block the CEO can copy. Do **not** write anything to the repository. Use the template at the end of this skill.
+If the CEO agrees (CEO, 2026-12-06):
+
+1. Build 1–3 clearly different variants answering the question, in **one clickable page** (a switch between the variants, sample data, the happy path working for real) — clickable whenever the question allows it, not only pictures. Mimic the app's current screen where the question is about it, and add only what is asked.
+2. Keep it **outside the repository** (the session's scratch space); never commit it.
+3. Give the CEO a **private link** to the page that opens in a browser and on a phone, when the session can publish one; otherwise send the file. Add one screenshot per variant (one image per variant is enough) so the CEO can compare without clicking.
+4. In chat (Slovak): what each variant does, how to try it, a recommendation. 🛑 The CEO picks a base and what to take from the others; adjust the prototype and repeat until the CEO decides.
+5. Go on with step 4. The rules of 3e (reference only, everything into the spec) apply.
+
+Tell the CEO the cost first if the prototype will be large (many screens or variants).
+
+### 3c. Kickoff prompt (only when the CEO asks for a separate session)
+
+Write the kickoff prompt **into the chat** as a single markdown block the CEO can copy. Do **not** write anything to the repository. Use the template at the end of this skill.
 
 The kickoff must be self-contained and must **not** include project rules, roles, architecture or golden principles — only the domain context the prototype needs.
 
 Then stop. The CEO builds 1–3 variants, picks one and combines the best parts in that separate session, and comes back with an intake package: `intake.md` plus the prototype file(s) (one HTML file or a zip).
 
-### 3c. Intake
+### 3d. Intake
 
 When the CEO uploads the intake package to the chat:
 
-1. Read `intake.md` and the prototype files (unzip if needed).
-2. Treat the prototype **only as a reference for behavior and look. Never copy its code** into the app — the implementation is written from scratch, following the architecture and golden principles.
-3. For each point under *Decision* and *Required behavior*, decide: adopt / adapt / reject (with a reason, e.g. conflicts with architecture or offline-first).
-4. The prototype files are not stored in the repository and disappear with the session — so everything that matters (behavior, design notes, findings, open questions) must end up in the spec in step 4. In the spec, note that it is based on a prototype and summarize the variants that were rejected and why.
+1. Read `intake.md` and the prototype files (unzip if needed). Then step 3e.
+
+### 3e. Using a prototype
+
+Whoever built it:
+
+1. Treat the prototype **only as a reference for behavior and look. Never copy its code** into the app — the implementation is written from scratch, following the architecture and golden principles.
+2. For each decision and required behavior (from the CEO's choice or the intake), decide: adopt / adapt / reject (with a reason, e.g. conflicts with architecture or offline-first).
+3. The prototype files are not stored in the repository and disappear with the session — so everything that matters (behavior, design notes, findings, open questions) must end up in the spec in step 4. In the spec, note that it is based on a prototype and summarize the variants that were rejected and why.
 
 ## 4. Write the spec
 

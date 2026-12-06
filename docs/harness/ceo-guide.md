@@ -24,8 +24,8 @@ You can write in Slovak; these are example openers.
 | Situation | Write |
 |---|---|
 | New feature or milestone | "Use the `new-feature` skill: chcem …" |
-| Want to try ideas first | "Use the `new-feature` skill: chcem …, najprv prototyp." — the GM writes a kickoff prompt into the chat |
-| Prototype is done | Upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
+| Want to try ideas first | "Use the `new-feature` skill: chcem …, najprv prototyp." — the GM builds clickable variants in the same session, sends a private link (opens on a phone too) and screenshots; you pick one |
+| Prefer to build the prototype yourself | Add "prototyp urobím sám v samostatnej session" — the GM writes a kickoff prompt; when done, upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
 | Continue unfinished work | "Pokračuj tam, kde sme skončili." — the agent checks open PRs and in-progress tasks |
 | Small change outside milestones (UX, behavior, polish) | "Chcem …" — the GM routes it on its own; add *as an improvement* (or *ako improvement, mimo milestone*) to force this path: the GM plans it in small mode, records the task in `improvements.md` and does it in one PR. If it is too big, the GM says so and proposes a milestone instead |
 | Bug in the app | "Našiel som chybu: … (čo som robil, čo som čakal, čo sa stalo)" — skill `fix-bug`: if the app breaks its spec, your report is the approval and the GM fixes it right away (failing test first) and records it in `improvements.md`; it stops and asks only if the spec must change, the fix is hard, or there are several ways to fix it. If the app does what the spec says and you want it different, it is a change: the GM says so and plans it with `new-feature` as an improvement |
