@@ -103,6 +103,47 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the blocks run down the first column, then the second, and so on, in the order of the song.
 - Rule: with columns the song header (title, artist, key, Add to setlist) and the source line stay as with one column: the header above all columns, the source line below them.
 
+**Transpose** *(T-098)*
+
+The musician moves a song to another key (e.g. to fit a singer's voice) one semitone at a time, and all chords follow. Based on a throwaway prototype (CEO, 2026-12-06), see *Transpose panel* in the UX section.
+
+- Rule: given a song with the notation `international` or `german`, then its key chip in the song header is a button with a small ▾ ("Transpose"). Tapping it opens the **transpose panel** in the song header, below the artist and the key; the panel pushes the song text down (it covers nothing), so the start of the song stays in sight while transposing. Tapping the key chip again (now with ▴) or the panel's **Done** button closes it.
+- Rule: given a song without a key, then a plain pill "Transpose" stands in place of the key chip and opens the same panel; when the song is transposed the pill shows the shift instead, e.g. "+3".
+- Rule: the panel has **−1** and **+1** (one semitone down or up), between them the result (see below), and below them **Reset to <original key>** and **Done**. Given the song has no key, or a key that cannot be read as a chord, then the button reads just "Reset". There is no way to pick a target key directly.
+- Rule: every tap on −1, +1 or Reset is saved at once (the panel has no Save or Cancel; Done only closes it) and the song text, the key chip and the panel change at once. Reset is disabled when the song is not transposed.
+- Rule: the **transposition** is a whole number of semitones from −11 to +11 (0 = as written). Given +11, a tap on +1 gives 0; given −11, a tap on −1 gives 0 (twelve semitones are the same key).
+- Rule: the result in the panel reads "<original key> → <new key>" and below it "+3 semitones" (or "−2 semitones", "+1 semitone"); not transposed, it reads the key and "original key". Without a key, or with a key that cannot be read as a chord: only "+3 semitones" or "original key".
+- Rule: given the song is transposed, then the key chip in the song header reads "<original key> → <new key>", e.g. `Am → Cm`, with a 1 px outline in the chord color, also when the panel is closed. Given the key cannot be read as a chord (e.g. `G dur`), then the chip shows the key as written and the shift, e.g. `G dur +2`.
+- Rule: the panel is closed whenever a song opens (also after moving to another song in play mode); it is not remembered.
+- Rule: the transposition is remembered with the song (see *Song format*): it stays across closing the song, restarts of the app and updates, it is the same in play mode, and it is in exported files and the backup ([import-export.md](import-export.md#the-setlist-file)). Given another player gets the song, Reset brings back the key as written.
+- Rule: the transposition never changes the stored text, key or notation. The song form shows and saves the text and the key as written; saving the form keeps the transposition.
+- Rule: every list keeps the key **as written** in its key chip — the Songs screen, the Setlist screen, *Choose songs*, *Export songs…* (CEO, 2026-12-06: the musician sees where a song was moved when it opens). Only the Song view and play mode show the transposition.
+- Rule: given a song with the notation `unknown`, then the key chip stays a plain chip (no ▾) and there is no Transpose pill: the app does not know what `B` means (ADR P-0008). A stored transposition of such a song is kept but not used; it is used again when the notation is set.
+- Rule: a tap that leaves the transposition as it was saves nothing (Reset is disabled at 0, so every enabled tap is a change); a saved change updates the time of the song's last edit.
+- Rule: given saving the transposition fails, then the failure message of *Save fails* shows and the song stays as it was before the tap.
+
+**What transposing changes**
+
+- Rule: given the transposition is 0, then the song is shown exactly as written (nothing is re-spelled).
+- Rule: every chord moves by the same number of semitones: its root and the bass note of a slash chord; the rest stays (`F#m7/C#` +2 → `G#m7/D#`, `Am` +3 → `Cm`). A chord in parentheses keeps them (`(E)` +3 → `(G)`, in `chordpro` `[(D)]` +2 → `[(E)]`).
+- Rule: in a `plain` song, only the words of chord lines (see *Chord lines*) change; in a `chordpro` song, only the chords in square brackets that match the chord pattern of *Chord lines*. Everything else is shown as written: lyrics, bar marks (`|`, `x2`, `N.C.`), directives, comments (also `Capo 2`), and chords the pattern does not know (`CM7`, `C6/9`).
+- Rule (**the new key**): the key of the song moved by the transposition, always named from this table (one name for each of the 12 notes; the rest of the key text stays, so `Am7` +3 → `Cm7`):
+
+  | Note | C | C♯/D♭ | D | D♯/E♭ | E | F | F♯/G♭ | G | G♯/A♭ | A | A♯/B♭ | B |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | Major key | C | Db | D | Eb | E | F | F# | G | Ab | A | Bb | B |
+  | Minor key | Cm | C#m | Dm | Ebm | Em | Fm | F#m | Gm | G#m | Am | Bbm | Bm |
+
+  A key is minor when its root is followed by `m`, `mi` or `min` but not `maj` (`Am`, `Ami`, `Am7` are minor; `Cmaj7` is major). In a `german` song the table's `B` is written `H` and `Bb` is written `B` (see *notation*).
+- Rule (**sharps or flats**): a note with two names (`A#` / `Bb`, `C#` / `Db`, `D#` / `Eb`, `F#` / `Gb`, `G#` / `Ab`) is written the way the new key is written: with flats in the keys F, Bb, Eb, Ab, Db and Dm, Gm, Cm, Fm, Bbm, Ebm; with sharps in all other keys of the table (C, G, D, A, E, B, F# and Am, Em, Bm, F#m, C#m, G#m). Example: a song in `G` +3 is in `Bb` and shows `Bb Eb F`; +4 is in `B` and shows `B E F#`. All moved chords of the song follow the same choice.
+- Rule: given a song without a key (or with a key that cannot be read as a chord), then its **first chord** stands for the key: in a `plain` song the first chord of the first chord line, in a `chordpro` song the first bracket that matches the chord pattern; a slash chord counts by its root, and it is minor by the rule above. Given the song has no chord, nothing moves.
+- Rule (**notation**): a `german` song stays German: the note B is always `H` and B flat is always `B`, in every key (`E A H` +1 → `F B C`; in a sharp key such as `H` major the note B flat is still `B`, never `A#`); the sharps or flats choice applies to the other four pairs, written with `#` or `b` (`C#`, `Eb`, `F#`, `Ab`). An `international` song writes B as `B` and B flat as `Bb` or `A#` by the choice. The key chip and the panel use the same names as the text.
+- Rule (**with the chord notation of M10**): transposing works in the song's own notation; the display conversion of the *Chord notation* setting ([M10](../../plan/milestones/M10-chord-notation.md)) is applied afterwards to the transposed text, the key chip and the panel (the result and the Reset label).
+- Rule: ambiguous chords are shown as written, not moved: `H` in an `international` song; `Bb` or `Hb` in a `german` song (as in the chord notation of M10).
+- Rule: in a `plain` song a moved chord keeps the column where it starts, so it stays above its syllable; when it gets longer or shorter, the spaces after it take the difference, and at least one space stays between two chords (then the rest of the chord line moves right).
+- Rule: German spelled names (`Es`, `Fis`) are not chords until T-089 ([M10](../../plan/milestones/M10-chord-notation.md)); until then they are shown as written. Once they are chords they move like the others, and the moved chord is written with letter names (`Es` +2 → `F`).
+- Rule: with columns on a wide screen, the longest line is measured on the transposed text.
+
 **Screen stays on**
 
 - Rule: given the browser supports it, while the Song view is shown the screen does not turn off or lock by itself.
@@ -118,13 +159,14 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
 - Rule: a song has a title, an artist, a key, a text, and these header fields:
   - **Format:** `plain` ("chords over lyrics": a line of chords above each line of lyrics) or `chordpro` (chords in square brackets inside the lyrics, e.g. `[G]Amazing [C]grace`).
   - **Notation:** `international` (`B` is B, `Bb` is B flat), `german`, the Central European notation (`H` is B, `B` is B flat), or `unknown` (nobody knows; chords are shown as written).
+  - **Transposition** *(T-098)*: a whole number of semitones from −11 to +11 that the Song view and play mode move the chords by (see *Transpose*); 0 when the song is not transposed. A missing value, or one that is not such a number, counts as 0.
   - **Source** (optional): the name of the website the song came from, as plain text — the domain with its ending, e.g. `akordy.sk` — and the date of import. There is no link to the original. A song typed in by hand has no source.
 - Rule: the text is kept exactly as written; neither the format nor the notation ever changes it.
 - Rule: lines end with a line break; `\r\n` and `\r` (Windows and old Mac line ends) count as one line break, in both formats.
 - Rule: given a song whose format is missing or unknown, then it is shown as `plain` (nothing is lost: `plain` shows every line as written).
 - Rule: given a song whose notation is missing or not one of the known values, then it counts as `unknown` (CEO, 2026-11-28: the app admits it does not know rather than guess `international`; a later notation setting or transposition does not convert such a song).
 - Rule: the key is written in the song's notation (`H` in a `german` song).
-- Rule: the notation does not change what is shown: chords are shown as written. It is stored so that a notation setting and transposition (after the MVP) know what `B` means.
+- Rule: the notation does not change what is shown: chords are shown as written. It is stored so that transposition (T-098) and a notation setting (after the MVP) know what `B` means.
 
 **`plain` format**
 
@@ -222,7 +264,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   - "**International** — `B` is B, `Bb` is B flat. Used in English songbooks."
   - "**German** — `H` is B, `B` is B flat. Used in Slovak, Czech and German songbooks."
   - "**Not sure** — choose this when you do not know. Chords are always shown as written."
-  - "The app shows chords as written. The notation tells later features (such as transposing) what `B` means."
+  - "The notation tells the app what `B` means when it transposes the song." *(T-098; was: "The app shows chords as written. The notation tells later features (such as transposing) what `B` means.")*
 - Rule: the help is plain text and examples written by us; the "?" button with its explanation is one component that takes its title and content from the screen that uses it.
 
 **Edit**
@@ -557,6 +599,46 @@ Laptop or tablet in landscape, 1280 px wide, columns chosen, 16 px:
 
 **Self-check:** 320 px phone: no two columns of 160 px fit with the gap for any line longer than ~10 characters, so the button is hidden and the M3 layout holds. Tablet portrait 768 px (720 px wide minus gutters): two columns only for lines up to ~336 px (about 40 characters at 16 px). Laptop 1280 px at 32 px: the longest line doubles in width, so most songs fall back to one column and the button hides. The stage buttons keep 56 px and the bar keeps 73 px in every case; the extra button and separator take 56 + 17 px on the right only on a wide screen, where there is room.
 
+### Transpose panel (T-098)
+
+Based on a throwaway clickable prototype (CEO, 2026-12-06). Variants compared: **A** the key chip opens a popover over the text (rejected: it covers the start of the song, which the musician wants to see while transposing), **B** a stepper always in the header (rejected: an extra row in every song, also in songs never transposed), **C** ⋯ menu → bottom sheet (rejected as the base: hidden in a menu, three taps to the first step; its large square buttons and the filled Done were taken over). Chosen: **A2**, the key chip opens a panel inline in the header.
+
+Phone, 320 px wide (288 px column), panel open, song transposed +3:
+
+```
+┌────────────────────────────────┐
+│ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar, unchanged
+│ │× │ │✎ │          │A−│  │A+│  │
+│ └──┘ └──┘          └──┘  └──┘  │
+├────────────────────────────────┤
+│ House of the Rising        (⋯) │  song header
+│ Sun                            │
+│ Traditional ┌────────────┐     │  key chip as a button: "Am → Cm ▴",
+│             │ Am → Cm  ▴ │     │  1 px outline in the chord color
+│             └────────────┘     │
+│ ┌────────────────────────────┐ │  transpose panel: surface, 1 px line,
+│ │ ┌──────┐  Am → Cm ┌──────┐ │ │  radius 16, padding 12, 12 px below
+│ │ │  −1  │ +3 semi- │  +1  │ │ │  the chip
+│ │ └──────┘   tones  └──────┘ │ │  −1 / +1: 72 × 64 rounded squares
+│ │ (Reset to Am)     ( Done ) │ │  Reset: plain pill; Done: filled accent
+│ └────────────────────────────┘ │
+│ (+ Add to setlist)             │
+│                                │
+│    Cm      Eb       F          │  the start of the song stays in sight,
+│ There is a house in New        │  already transposed
+└────────────────────────────────┘
+```
+
+- **Key chip as a button:** the key chip's look (mono 700, chord color on tint), at least 44 px high, with ▾ (closed) or ▴ (open) after the key; name "Transpose" (tooltip), `aria-expanded`. Transposed: "<original> → <new>", the original in a lighter weight, and a 1 px outline in `--color-chord`. Songs without a key: a plain pill "Transpose" (or "+3") in its place. In lists the chip stays the plain key chip with the key as written.
+- **Panel:** `--color-surface`, 1 px `--color-line`, radius 16 px, padding 12 px, the full column width, between the artist row and *Add to setlist*. A row of −1, the result and +1 (8 px gaps); below it Reset left and Done right (12 px above).
+- **−1 / +1:** rounded squares 72 × 64 px, radius 16 px, `--color-bg` with a 1 px line, bold 22 px ink text; tooltips "Transpose down", "Transpose up". Larger than `--touch-stage`.
+- **Result:** the keys in mono 700 17 px, the original muted and regular, the new key in `--color-chord`; below it "+3 semitones" or "original key" in body 12 px muted. One line each, never wrapping.
+- **Reset:** a plain pill (44 px, 1 px line); disabled (faded) when not transposed; one line, never wrapping. **Done:** a filled pill `--color-accent-fill` with `--color-on-accent` bold text, 48 px.
+- **Keyboard:** the chip button opens the panel and the focus stays on it; Tab order: chip, −1, +1, Reset, Done; Done (and Escape inside the panel) closes it and returns the focus to the chip.
+- **Play mode:** the same chip and panel in the song header; the play bar stays at the bottom. A swipe over the panel does not change the song.
+
+**Self-check:** 320 px: the panel's inner width is 288 − 2 × 13 = 262 px; 72 + 8 + 102 + 8 + 72 = 262, and the longest result, e.g. `Ebm → F#m` (9 characters of 17 px mono ≈ 92 px), and "−11 semitones" (12 px ≈ 80 px) fit in 102 px (the prototype's 19 px did not fit the minor keys). The lower row: the longest Reset label "Reset to G#m" (body 15 px ≈ 95 px + 2 × 16 px padding ≈ 127 px) and Done (≈ 90 px) with the gap fit in 262 px; a key that is not a chord has the short label "Reset". A long key that is not a chord (up to 20 characters) is not in the panel; in the chip it may push the chip onto its own line below the artist. The stage top bar does not change (73 px, four buttons). Landscape phone and tablet: the panel spans the 720 px column (or the wide page with columns); the buttons keep their size. The start of the song stays visible: stage top bar 73 + 24 + title (two lines) ≈ 64 + 4 + chip 44 + 12 + panel (13 + 64 + 12 + 48 + 13 = 150) + 12 + *Add to setlist* 44 + 24 ≈ 451 px, so on a 640 px high phone about 4 lines of the song (at 16 px) show below the open panel, more with a one-line title. At 32 px font size only the song text grows, not the panel.
+
 ## Notes for Design / Engineering
 
 Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
@@ -576,12 +658,21 @@ Columns on a wide screen (T-093):
 - `styles/components.css` (columns of the sheet, the button's pressed state, the separator) and `song-screen.css` / `play-screen.css` (the wide page).
 - The columns are CSS multi-column layout (`column-count`, balanced, `break-inside: avoid` on the blocks); the count is set by `ui/stage.js` from the measurement, so it follows the longest line and the number of blocks, not a fixed width. No new dependency, no ADR.
 
+Transpose (T-098):
+- `domain/chord-name.js` (new, pure): reads a chord into root, accidental, rest and bass (the pattern of `domain/chords.js`, which then uses it, so there is one chord pattern), and writes it back, in both notations. Shared with M10 (T-088 converts the names with it); whichever task comes first builds it.
+- `domain/transpose.js` (new, pure): the key table (sharps or flats), the new key, transposing one chord, one `plain` chord line (keeping the columns) and the chords of a `chordpro` song. Unit-tested with the examples of the spec.
+- `domain/songs.js` and `domain/song-fields.js`: the `transpose` field (whole number −11…+11, default 0, a bad value counts as 0 — not a damaged song). `data/song-repository.js` saves it and the time of the last edit.
+- `domain/library-file-records.js`, `domain/import-plan.js`: the field in the file and in the *same content* compare (see [import-export.md](import-export.md)). The file format does not change its version: an older app ignores the unknown field.
+- `ui/components/key-chip.js`: the button form with ▾ / ▴ and "<original> → <new>"; the list screens keep the plain form. `ui/components/transpose-panel.js` (new): the panel. `ui/components/stage-song.js`: the chip and the panel in the header; `plain-sheet.js` and `chordpro-sheet.js` get the transposed chords from `domain/transpose.js` (the sheets do not transpose themselves). `ui/stage.js` / the screens save the shift and re-render; play mode closes the panel on a new song.
+- No new dependency. No new ADR: P-0008 already keeps the text as written and lets transposition read the notation; the new field is recorded here and in [import-export.md](import-export.md).
+
 ## Out of scope
 
-- Manage songs (M5): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; transposition; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
+- Manage songs (M5): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
 - Filters, tags, sorting options, favorites.
-- In the Song view: previous / next song (that is play mode), transposition (after the MVP), a display of the current font size.
+- In the Song view: previous / next song (that is play mode), a display of the current font size.
+- Transpose (T-098): picking a target key from a list or a grid; a different key per setlist; a capo suggestion; rewriting the text in the new key; transposing songs with the notation `unknown`; showing the transposition in lists.
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
 - Song format (M4): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 

@@ -72,6 +72,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: play mode has the A− and A+ buttons of the Song view, with the same steps and limits. The size is the same one the Song view uses: changed in play mode, it is changed for the Song view too, and it is remembered the same way.
 - Rule: the font size stays when moving to another song.
 - Rule *(T-093)*: on a wide screen play mode has the Columns button of the Song view, by the same rules ([Columns on a wide screen](songs.md#song-view-m3)). The choice is the same one the Song view uses and stays when moving to another song; whether the button shows and how many columns fit is decided again for each song.
+- Rule *(T-098)*: play mode has the key chip and the transpose panel of the Song view, by the same rules ([Transpose](songs.md#song-view-m3)); the transposition is the song's own, so a song transposed in the Song view is transposed in play mode and the other way round. The panel closes when another song shows.
 - Rule: while play mode is shown, the screen does not turn off or lock by itself, by the same rules as the Song view (see *Screen stays on* in [songs.md](songs.md#song-view-m3)), also across moving between songs.
 
 ### Edit the current song
