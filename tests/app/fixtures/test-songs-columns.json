@@ -1,0 +1,113 @@
+{
+  "app": "setlist",
+  "fileVersion": 1,
+  "exportedAt": "2026-12-06T10:00:00.000Z",
+  "songs": [
+    {
+      "id": "test-columns-1-long-lines",
+      "title": "Columns 1 – long lines",
+      "artist": "Test: columns (T-093)",
+      "key": "Am",
+      "format": "chordpro",
+      "notation": "international",
+      "text": "{start_of_verse}\n[C]mollit anim id [E]est laborum lorem [Am]ipsum dolor sit [G]amet consectetur [E]adipiscing elit [D]sed do eiusmod\n[C]tempor incididunt [Dm]ut labore et dolore [Am]magna aliqua enim [G]ad minim veniam [Em]quis nostrud exercitation\n[F]ullamco laboris [G]nisi aliquip ex [Em]ea commodo consequat [F]duis aute irure [Dm]in reprehenderit [Em]voluptate\n[D]velit esse cillum [C]fugiat nulla pariatur [E]excepteur sint [D]occaecat cupidatat [F]non proident sunt [Dm]culpa\n{end_of_verse}\n\n{start_of_chorus}\n[F]lorem ipsum dolor [Dm]sit amet consectetur [D]adipiscing elit [F]sed do eiusmod [Dm]tempor incididunt [Em]ut\n[D]labore et dolore [C]magna aliqua enim [E]ad minim veniam [Am]quis nostrud exercitation [G]ullamco laboris [E]nisi\n[Em]aliquip ex ea [F]commodo consequat [G]duis aute irure [Em]in reprehenderit [Am]voluptate velit [C]esse cillum\n[Dm]fugiat nulla pariatur [D]excepteur sint [F]occaecat cupidatat [G]non proident sunt [Em]culpa qui officia [F]deserunt\n{end_of_chorus}\n\n{start_of_verse}\n[E]qui officia deserunt [Am]mollit anim id [G]est laborum lorem [Em]ipsum dolor sit [F]amet consectetur [G]adipiscing\n[Dm]elit sed do eiusmod [Am]tempor incididunt [C]ut labore et dolore [Em]magna aliqua enim [F]ad minim veniam\n[Dm]quis nostrud exercitation [D]ullamco laboris [F]nisi aliquip ex [Dm]ea commodo consequat [D]duis aute irure\n[C]in reprehenderit [Dm]voluptate velit [Em]esse cillum fugiat [F]nulla pariatur [G]excepteur sint [E]occaecat\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Em]cupidatat non [Am]proident sunt [C]culpa qui officia [E]deserunt mollit [D]anim id est laborum [G]lorem ipsum\n[E]dolor sit amet [Am]consectetur adipiscing [C]elit sed do eiusmod [Em]tempor incididunt [Am]ut labore et dolore\n[Dm]magna aliqua enim [D]ad minim veniam [C]quis nostrud exercitation [E]ullamco laboris [D]nisi aliquip ex [C]ea\n[G]commodo consequat [E]duis aute irure [Am]in reprehenderit [C]voluptate velit [Dm]esse cillum fugiat [D]nulla\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Am]pariatur excepteur [C]sint occaecat [Dm]cupidatat non [Em]proident sunt [Am]culpa qui officia [G]deserunt\n[Dm]mollit anim id [D]est laborum lorem [C]ipsum dolor sit [E]amet consectetur [D]adipiscing elit [F]sed do eiusmod\n[Dm]tempor incididunt [Em]ut labore et dolore [C]magna aliqua enim [E]ad minim veniam [Am]quis nostrud exercitation\n[G]ullamco laboris [E]nisi aliquip ex [Am]ea commodo consequat [G]duis aute irure [Em]in reprehenderit [Am]voluptate\n{end_of_verse}\n\n{chorus}",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-2-medium-lines",
+      "title": "Columns 2 – medium lines",
+      "artist": "Test: columns (T-093)",
+      "key": "C",
+      "format": "chordpro",
+      "notation": "international",
+      "text": "{start_of_verse}\n[G]incididunt ut [E]labore et dolore [Am]magna aliqua enim [G]ad\n[Dm]minim veniam quis [D]nostrud exercitation [F]ullamco laboris\n[G]nisi aliquip ex [Em]ea commodo consequat [F]duis aute irure\n[Dm]in reprehenderit [Em]voluptate velit [Am]esse cillum fugiat\n{end_of_verse}\n\n{start_of_chorus}\n[F]velit esse cillum [Dm]fugiat nulla pariatur [D]excepteur sint\n[F]occaecat cupidatat [G]non proident sunt [Em]culpa qui officia\n[F]deserunt mollit [G]anim id est laborum [D]lorem ipsum dolor\n[C]sit amet consectetur [E]adipiscing elit [D]sed do eiusmod [C]tempor\n{end_of_chorus}\n\n{start_of_verse}\n[G]nulla pariatur [E]excepteur sint [D]occaecat cupidatat [F]non\n[C]proident sunt [Dm]culpa qui officia [D]deserunt mollit [F]anim\n[C]id est laborum [E]lorem ipsum dolor [Am]sit amet consectetur\n[G]adipiscing elit [E]sed do eiusmod [Am]tempor incididunt [C]ut\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[G]labore et dolore [Em]magna aliqua enim [F]ad minim veniam [Dm]quis\n[E]nostrud exercitation [D]ullamco laboris [F]nisi aliquip ex\n[Dm]ea commodo consequat [D]duis aute irure [C]in reprehenderit\n[Dm]voluptate velit [Em]esse cillum fugiat [F]nulla pariatur [G]excepteur\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Dm]sint occaecat [Em]cupidatat non [Am]proident sunt [C]culpa\n[G]qui officia deserunt [Em]mollit anim id [F]est laborum lorem\n[Dm]ipsum dolor sit [D]amet consectetur [F]adipiscing elit [G]sed\n[Dm]do eiusmod tempor [D]incididunt ut [F]labore et dolore [Dm]magna\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[E]aliqua enim ad [Am]minim veniam quis [G]nostrud exercitation\n[E]ullamco laboris [D]nisi aliquip ex [C]ea commodo consequat\n[E]duis aute irure [Am]in reprehenderit [C]voluptate velit [Dm]esse\n[E]cillum fugiat [D]nulla pariatur [F]excepteur sint [G]occaecat\n{end_of_verse}\n\n{chorus}",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-3-short-lines",
+      "title": "Columns 3 – short lines",
+      "artist": "Test: columns (T-093)",
+      "key": "G",
+      "format": "chordpro",
+      "notation": "international",
+      "text": "{start_of_verse}\n[F]sed do eiusmod [Dm]tempor incididunt\n[Em]ut labore et dolore [C]magna aliqua\n[Dm]enim ad minim [D]veniam quis nostrud\n[C]exercitation ullamco [Dm]laboris nisi\n{end_of_verse}\n\n{start_of_chorus}\n[Dm]cupidatat non [Em]proident sunt [Am]culpa\n[F]qui officia deserunt [Dm]mollit anim\n[Em]id est laborum [F]lorem ipsum dolor\n[Dm]sit amet consectetur [D]adipiscing elit\n{end_of_chorus}\n\n{start_of_verse}\n[Em]aliquip ex ea [F]commodo consequat [G]duis\n[Dm]aute irure in [D]reprehenderit [Am]voluptate\n[F]velit esse cillum [Dm]fugiat nulla pariatur\n[D]excepteur sint [F]occaecat cupidatat\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[G]non proident sunt [Em]culpa qui officia\n[F]deserunt mollit [G]anim id est laborum\n[D]lorem ipsum dolor [C]sit amet consectetur\n[E]adipiscing elit [D]sed do eiusmod [C]tempor\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[G]incididunt ut [E]labore et dolore [Am]magna\n[F]aliqua enim ad [Dm]minim veniam quis\n[D]nostrud exercitation [F]ullamco laboris\n[G]nisi aliquip ex [Em]ea commodo consequat\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[F]duis aute irure [Dm]in reprehenderit\n[Em]voluptate velit [Am]esse cillum fugiat\n[G]nulla pariatur [E]excepteur sint [D]occaecat\n[Am]cupidatat non [C]proident sunt [Dm]culpa\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[E]qui officia deserunt [Am]mollit anim\n[C]id est laborum [E]lorem ipsum dolor [Am]sit\n[F]amet consectetur [G]adipiscing elit [E]sed\n[Em]do eiusmod tempor [F]incididunt ut [G]labore\n{end_of_verse}\n\n{chorus}",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-4-plain-medium",
+      "title": "Columns 4 – plain, medium lines",
+      "artist": "Test: columns (T-093)",
+      "key": "Dm",
+      "format": "plain",
+      "notation": "international",
+      "text": "E           F           E           F           E\nEt dolore magna aliqua enim ad minim veniam quis nostrud\nE           F           E           F           E\nExercitation ullamco laboris nisi aliquip ex ea commodo\nDm          Am          Dm          Am\nConsequat duis aute irure in reprehenderit voluptate\nG           D           G           D\nVelit esse cillum fugiat nulla pariatur excepteur\n\nG           D           G           D\nSint occaecat cupidatat non proident sunt culpa qui\nG           D           G           D\nOfficia deserunt mollit anim id est laborum lorem\nG           D           G           D\nIpsum dolor sit amet consectetur adipiscing elit sed\nDm          Am          Dm          Am          Dm\nDo eiusmod tempor incididunt ut labore et dolore magna\n\nDm          Am          Dm          Am          Dm\nAliqua enim ad minim veniam quis nostrud exercitation\nDm          Am          Dm          Am\nUllamco laboris nisi aliquip ex ea commodo consequat\nDm          Am          Dm          Am          Dm\nDuis aute irure in reprehenderit voluptate velit esse\nG           D           G           D\nCillum fugiat nulla pariatur excepteur sint occaecat\n\nG           D           G           D           G\nCupidatat non proident sunt culpa qui officia deserunt\nE           F           E           F           E\nMollit anim id est laborum lorem ipsum dolor sit amet\nDm          Am          Dm          Am\nConsectetur adipiscing elit sed do eiusmod tempor\nE           F           E           F\nIncididunt ut labore et dolore magna aliqua enim ad\n\nDm          Am          Dm          Am          Dm\nMinim veniam quis nostrud exercitation ullamco laboris\nE           F           E           F\nNisi aliquip ex ea commodo consequat duis aute irure\nDm          Am          Dm          Am\nIn reprehenderit voluptate velit esse cillum fugiat\nG           D           G           D\nNulla pariatur excepteur sint occaecat cupidatat non\n\nG           D           G           D\nProident sunt culpa qui officia deserunt mollit anim\nDm          Am          Dm          Am          Dm\nId est laborum lorem ipsum dolor sit amet consectetur\nDm          Am          Dm          Am\nAdipiscing elit sed do eiusmod tempor incididunt ut\nE           F           E           F\nLabore et dolore magna aliqua enim ad minim veniam\n\nDm          Am          Dm          Am          Dm\nQuis nostrud exercitation ullamco laboris nisi aliquip\nE           F           E           F           E\nEx ea commodo consequat duis aute irure in reprehenderit\nDm          Am          Dm          Am\nVoluptate velit esse cillum fugiat nulla pariatur\nG           D           G           D\nExcepteur sint occaecat cupidatat non proident sunt\n\nDm          Am          Dm          Am          Dm\nCulpa qui officia deserunt mollit anim id est laborum\nG           D           G           D\nLorem ipsum dolor sit amet consectetur adipiscing\nDm          Am          Dm          Am\nElit sed do eiusmod tempor incididunt ut labore et\nE           F           E           F           E\nDolore magna aliqua enim ad minim veniam quis nostrud",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-5-plain-short",
+      "title": "Columns 5 – plain, short lines",
+      "artist": "Test: columns (T-093)",
+      "key": "E",
+      "format": "plain",
+      "notation": "international",
+      "text": "Am          Dm\nExercitation ullamco laboris\nEm          C           Em\nNisi aliquip ex ea commodo consequat\nG           D           G\nDuis aute irure in reprehenderit\nD           G\nVoluptate velit esse cillum\n\nG           D           G\nFugiat nulla pariatur excepteur\nD           G\nSint occaecat cupidatat non\nDm          Am          Dm\nProident sunt culpa qui officia\nF           E\nDeserunt mollit anim id est\n\nEm          C           Em\nLaborum lorem ipsum dolor sit\nF           E\nAmet consectetur adipiscing\nD           G           D\nElit sed do eiusmod tempor incididunt\nE           F           E\nUt labore et dolore magna aliqua\n\nG           D           G\nEnim ad minim veniam quis nostrud\nEm          C\nExercitation ullamco laboris\nDm          Am          Dm\nNisi aliquip ex ea commodo consequat\nF           E           F\nDuis aute irure in reprehenderit\n\nE           F\nVoluptate velit esse cillum\nF           E           F\nFugiat nulla pariatur excepteur\nE           F\nSint occaecat cupidatat non\nC           Em          C\nProident sunt culpa qui officia\n\nD           G\nDeserunt mollit anim id est\nDm          Am          Dm\nLaborum lorem ipsum dolor sit\nD           G\nAmet consectetur adipiscing\nE           F           E\nElit sed do eiusmod tempor incididunt\n\nG           D           G\nUt labore et dolore magna aliqua\nF           E           F\nEnim ad minim veniam quis nostrud\nDm          Am\nExercitation ullamco laboris\nC           Em          C\nNisi aliquip ex ea commodo consequat\n\nD           G           D\nDuis aute irure in reprehenderit\nG           D\nVoluptate velit esse cillum\nD           G           D\nFugiat nulla pariatur excepteur\nG           D\nSint occaecat cupidatat non\n\nAm          Dm          Am\nProident sunt culpa qui officia\nE           F\nDeserunt mollit anim id est\nC           Em          C\nLaborum lorem ipsum dolor sit\nE           F\nAmet consectetur adipiscing\n\nG           D           G\nElit sed do eiusmod tempor incididunt\nF           E           F\nUt labore et dolore magna aliqua\nD           G           D\nEnim ad minim veniam quis nostrud\nC           Em\nExercitation ullamco laboris",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-6-two-blocks",
+      "title": "Columns 6 – only two blocks",
+      "artist": "Test: columns (T-093)",
+      "key": "F",
+      "format": "chordpro",
+      "notation": "international",
+      "text": "{start_of_verse}\n[G]nisi aliquip ex [Em]ea commodo consequat\n[F]duis aute irure [Dm]in reprehenderit\n[Em]voluptate velit [Am]esse cillum fugiat\n[G]nulla pariatur [E]excepteur sint [D]occaecat\n{end_of_verse}\n\n{start_of_chorus}\n[Am]cupidatat non [C]proident sunt [Dm]culpa\n[E]qui officia deserunt [Am]mollit anim\n[C]id est laborum [E]lorem ipsum dolor [Am]sit\n[F]amet consectetur [G]adipiscing elit [E]sed\n{end_of_chorus}",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-7-one-tall-block",
+      "title": "Columns 7 – one very tall block",
+      "artist": "Test: columns (T-093)",
+      "key": "Em",
+      "format": "chordpro",
+      "notation": "international",
+      "text": "{start_of_verse}\n[Em]do eiusmod tempor [F]incididunt ut [G]labore\n[Dm]et dolore magna [D]aliqua enim ad [C]minim\n[G]veniam quis nostrud [Em]exercitation\n[D]ullamco laboris [F]nisi aliquip ex [Dm]ea\n[E]commodo consequat [D]duis aute irure\n[C]in reprehenderit [Dm]voluptate velit\n[Em]esse cillum fugiat [F]nulla pariatur\n[G]excepteur sint [E]occaecat cupidatat\n[D]non proident sunt [C]culpa qui officia\n[E]deserunt mollit [D]anim id est laborum\n[G]lorem ipsum dolor [Em]sit amet consectetur\n[F]adipiscing elit [G]sed do eiusmod [Em]tempor\n[D]incididunt ut [F]labore et dolore [Dm]magna\n[E]aliqua enim ad [Am]minim veniam quis\n[G]nostrud exercitation [E]ullamco laboris\n[D]nisi aliquip ex [C]ea commodo consequat\n[E]duis aute irure [Am]in reprehenderit\n[C]voluptate velit [Dm]esse cillum fugiat\n[D]nulla pariatur [F]excepteur sint [G]occaecat\n[Dm]cupidatat non [Em]proident sunt [Am]culpa\n[F]qui officia deserunt [Dm]mollit anim\n[Em]id est laborum [F]lorem ipsum dolor\n[Dm]sit amet consectetur [D]adipiscing elit\n[F]sed do eiusmod [Dm]tempor incididunt\n{end_of_verse}\n\n{start_of_chorus}\n[Em]ut labore et dolore [C]magna aliqua\n[Dm]enim ad minim [D]veniam quis nostrud\n{end_of_chorus}\n\n{start_of_verse}\n[C]exercitation ullamco [Dm]laboris nisi\n[Em]aliquip ex ea [F]commodo consequat [G]duis\n{end_of_verse}",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    },
+    {
+      "id": "test-columns-8-very-long-song",
+      "title": "Columns 8 – very long song (scrolls)",
+      "artist": "Test: columns (T-093)",
+      "key": "D",
+      "format": "chordpro",
+      "notation": "international",
+      "text": "{start_of_verse}\n[F]deserunt mollit [G]anim id est laborum\n[D]lorem ipsum dolor [C]sit amet consectetur\n[E]adipiscing elit [D]sed do eiusmod [C]tempor\n[G]incididunt ut [E]labore et dolore [Am]magna\n[F]aliqua enim ad [Dm]minim veniam quis\n[D]nostrud exercitation [F]ullamco laboris\n{end_of_verse}\n\n{start_of_chorus}\n[Dm]aute irure in [D]reprehenderit [Am]voluptate\n[F]velit esse cillum [Dm]fugiat nulla pariatur\n[D]excepteur sint [F]occaecat cupidatat\n[G]non proident sunt [Em]culpa qui officia\n{end_of_chorus}\n\n{start_of_verse}\n[G]nisi aliquip ex [Em]ea commodo consequat\n[F]duis aute irure [Dm]in reprehenderit\n[Em]voluptate velit [Am]esse cillum fugiat\n[G]nulla pariatur [E]excepteur sint [D]occaecat\n[Am]cupidatat non [C]proident sunt [Dm]culpa\n[E]qui officia deserunt [Am]mollit anim\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[C]id est laborum [E]lorem ipsum dolor [Am]sit\n[F]amet consectetur [G]adipiscing elit [E]sed\n[Em]do eiusmod tempor [F]incididunt ut [G]labore\n[Dm]et dolore magna [D]aliqua enim ad [C]minim\n[G]veniam quis nostrud [Em]exercitation\n[D]ullamco laboris [F]nisi aliquip ex [Dm]ea\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[E]commodo consequat [D]duis aute irure\n[C]in reprehenderit [Dm]voluptate velit\n[Em]esse cillum fugiat [F]nulla pariatur\n[G]excepteur sint [E]occaecat cupidatat\n[D]non proident sunt [C]culpa qui officia\n[E]deserunt mollit [D]anim id est laborum\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[G]lorem ipsum dolor [Em]sit amet consectetur\n[F]adipiscing elit [G]sed do eiusmod [Em]tempor\n[D]incididunt ut [F]labore et dolore [Dm]magna\n[E]aliqua enim ad [Am]minim veniam quis\n[G]nostrud exercitation [E]ullamco laboris\n[D]nisi aliquip ex [C]ea commodo consequat\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[E]duis aute irure [Am]in reprehenderit\n[C]voluptate velit [Dm]esse cillum fugiat\n[D]nulla pariatur [F]excepteur sint [G]occaecat\n[Dm]cupidatat non [Em]proident sunt [Am]culpa\n[F]qui officia deserunt [Dm]mollit anim\n[Em]id est laborum [F]lorem ipsum dolor\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Dm]sit amet consectetur [D]adipiscing elit\n[F]sed do eiusmod [Dm]tempor incididunt\n[Em]ut labore et dolore [C]magna aliqua\n[Dm]enim ad minim [D]veniam quis nostrud\n[C]exercitation ullamco [Dm]laboris nisi\n[Em]aliquip ex ea [F]commodo consequat [G]duis\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Dm]aute irure in [D]reprehenderit [Am]voluptate\n[F]velit esse cillum [Dm]fugiat nulla pariatur\n[D]excepteur sint [F]occaecat cupidatat\n[G]non proident sunt [Em]culpa qui officia\n[F]deserunt mollit [G]anim id est laborum\n[D]lorem ipsum dolor [C]sit amet consectetur\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[E]adipiscing elit [D]sed do eiusmod [C]tempor\n[G]incididunt ut [E]labore et dolore [Am]magna\n[F]aliqua enim ad [Dm]minim veniam quis\n[D]nostrud exercitation [F]ullamco laboris\n[G]nisi aliquip ex [Em]ea commodo consequat\n[F]duis aute irure [Dm]in reprehenderit\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Em]voluptate velit [Am]esse cillum fugiat\n[G]nulla pariatur [E]excepteur sint [D]occaecat\n[Am]cupidatat non [C]proident sunt [Dm]culpa\n[E]qui officia deserunt [Am]mollit anim\n[C]id est laborum [E]lorem ipsum dolor [Am]sit\n[F]amet consectetur [G]adipiscing elit [E]sed\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Em]do eiusmod tempor [F]incididunt ut [G]labore\n[Dm]et dolore magna [D]aliqua enim ad [C]minim\n[G]veniam quis nostrud [Em]exercitation\n[D]ullamco laboris [F]nisi aliquip ex [Dm]ea\n[E]commodo consequat [D]duis aute irure\n[C]in reprehenderit [Dm]voluptate velit\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[Em]esse cillum fugiat [F]nulla pariatur\n[G]excepteur sint [E]occaecat cupidatat\n[D]non proident sunt [C]culpa qui officia\n[E]deserunt mollit [D]anim id est laborum\n[G]lorem ipsum dolor [Em]sit amet consectetur\n[F]adipiscing elit [G]sed do eiusmod [Em]tempor\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[D]incididunt ut [F]labore et dolore [Dm]magna\n[E]aliqua enim ad [Am]minim veniam quis\n[G]nostrud exercitation [E]ullamco laboris\n[D]nisi aliquip ex [C]ea commodo consequat\n[E]duis aute irure [Am]in reprehenderit\n[C]voluptate velit [Dm]esse cillum fugiat\n{end_of_verse}\n\n{chorus}\n\n{start_of_verse}\n[D]nulla pariatur [F]excepteur sint [G]occaecat\n[Dm]cupidatat non [Em]proident sunt [Am]culpa\n[F]qui officia deserunt [Dm]mollit anim\n[Em]id est laborum [F]lorem ipsum dolor\n[Dm]sit amet consectetur [D]adipiscing elit\n[F]sed do eiusmod [Dm]tempor incididunt\n{end_of_verse}\n\n{chorus}",
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    }
+  ],
+  "setlists": [
+    {
+      "id": "test-columns-setlist",
+      "name": "Test: columns (T-093)",
+      "songIds": [
+        "test-columns-1-long-lines",
+        "test-columns-2-medium-lines",
+        "test-columns-3-short-lines",
+        "test-columns-4-plain-medium",
+        "test-columns-5-plain-short",
+        "test-columns-6-two-blocks",
+        "test-columns-7-one-tall-block",
+        "test-columns-8-very-long-song"
+      ],
+      "createdAt": "2026-12-06T10:00:00.000Z",
+      "updatedAt": "2026-12-06T10:00:00.000Z"
+    }
+  ]
+}

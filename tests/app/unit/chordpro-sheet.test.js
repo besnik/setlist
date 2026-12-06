@@ -58,7 +58,8 @@ test('a song without sections has no margin', () => {
 
 // Rule (`chordpro`): an empty line keeps its height; a section starting with an empty line keeps its mark.
 test('empty lines are kept, also with a mark', () => {
-  assert.match(sheet('a\n\nb'), /<\/div><div class="chordpro-empty"><\/div><div class="chordpro-line">/);
+  // The empty line ends the block before it (songs.md, Columns, T-093).
+  assert.match(sheet('a\n\nb'), /<\/div><div class="chordpro-empty"><\/div><\/div><div class="sheet-block"><div class="chordpro-line">/);
   assert.match(sheet('{sov}\n\nla'), /<div class="chordpro-empty"><span class="chordpro-mark"><span class="chordpro-mark__text">1\.<\/span><\/span><\/div>/);
 });
 
@@ -78,4 +79,16 @@ test('the Song view chooses the sheet by format', () => {
   assert.match(String(songView({ ...song, format: 'chordpro' }, 16)), /chordpro-sheet/);
   assert.doesNotMatch(String(songView({ ...song, format: 'plain' }, 16)), /chordpro-sheet/);
   assert.doesNotMatch(String(songView({ ...song, format: 'tabs' }, 16)), /chordpro-sheet/);
+});
+
+// Rule (Columns on a wide screen, T-093): each section is a block of its own, also
+// without empty lines between; other lines form blocks between empty lines.
+test('sections and groups of lines are blocks', () => {
+  const markup = sheet('{c: Capo 2}\n{sov}\na\n{eov}\n{soc}\nb\n{eoc}\n\nc\nd');
+  const blocks = markup.split('<div class="sheet-block">').slice(1);
+  assert.equal(blocks.length, 4);
+  assert.match(blocks[0], /chordpro-comment/);
+  assert.match(blocks[1], /chordpro-section--verse/);
+  assert.match(blocks[2], /chordpro-section--chorus[\s\S]*chordpro-empty/);
+  assert.match(blocks[3], /c<\/span>[\s\S]*d<\/span>/);
 });

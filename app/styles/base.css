@@ -33,6 +33,12 @@ body {
   padding: var(--space-5) var(--gutter);
 }
 
+/* A stage screen with columns (songs.md, Columns on a wide screen): the whole window
+   width between the gutters. */
+#app.stage--columns {
+  max-width: none;
+}
+
 h1 {
   margin: 0;
   font-family: var(--font-display);

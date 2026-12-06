@@ -1,5 +1,5 @@
 // Play mode (product spec play-mode.md, Content and "UX and visual design"): a stage
-// screen with the stage top bar (components/stage-bar.js: close, Edit, A− and A+), the
+// screen with the stage top bar (components/stage-bar.js: close, Edit, Columns, A− and A+), the
 // current song as the Song view shows it (components/stage-song.js) and the play bar at
 // the bottom (components/play-bar.js). No Add to setlist button and no tab bar. The
 // screen renders the song part again on a move and keeps the bars, so a
@@ -16,10 +16,11 @@ import { editSongHash } from '../routes.js';
  * @param {import('../../domain/songs.js').Song} song the current song
  * @param {import('../components/play-bar.js').PlayPlace} place
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
+ * @param {import('../../domain/columns.js').ColumnsChoice} [columns] one column or columns
  */
-export function playView(song, place, fontSize) {
+export function playView(song, place, fontSize, columns = 'one') {
   return html`
-    ${stageBar({ editHash: editSongHash(song.id), fontSize })}
+    ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
     <div id="${PLAY_SONG_ID}">${stageSong(song, fontSize)}</div>
     ${playBar(place)}
   `;

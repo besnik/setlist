@@ -126,7 +126,7 @@ test('chord lines are bold in the chord color, lyric lines are not', async ({ pa
   });
   expect(chord).toEqual({ weight: '700', color: chordColor });
   // The lyric line "There is a house in New Orleans" is plain text of the sheet.
-  expect(await page.locator('.song-sheet').evaluate((el) => el.childNodes[1].textContent)).toContain('There is a house in New Orleans');
+  expect(await page.locator('.song-sheet').evaluate((el) => el.querySelector('.sheet-block').childNodes[1].textContent)).toContain('There is a house in New Orleans');
   expect(sheet.weight).toBe('400');
   expect(sheet.color).not.toBe(chordColor);
 });

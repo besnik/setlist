@@ -1,5 +1,6 @@
 // Settings repository: the device's preferences (ARCHITECTURE.md, data layer): the font
-// size of the song text (songs.md, "Song view (M3)", Font size) and the place where a
+// size of the song text (songs.md, "Song view (M3)", Font size), the choice of one
+// column or columns (songs.md, Columns on a wide screen) and the place where a
 // setlist was left in play mode (play-mode.md, "Continue"), which Reset data forgets
 // (settings.md).
 // Preferences live in localStorage — enough for a few small values; songs get their
@@ -7,10 +8,12 @@
 // storage (e.g. private mode) or storage is full, the value is kept in memory while
 // the app is open; any other error is a bug and is not hidden.
 
+import { DEFAULT_COLUMNS, isColumnsChoice } from '../domain/columns.js';
 import { DEFAULT_FONT_SIZE, isFontSize } from '../domain/font-size.js';
 import { readResumes, withResume } from '../domain/resume.js';
 
 const FONT_SIZE_KEY = 'setlist.fontSize';
+const COLUMNS_KEY = 'setlist.columns';
 const RESUME_KEY = 'setlist.resume';
 
 /** @type {number | null} the last size set in this run; it wins over storage, which may have refused it */
@@ -50,6 +53,38 @@ export async function setFontSize(size) {
     globalThis.localStorage?.setItem(FONT_SIZE_KEY, String(size));
   } catch (error) {
     rethrowUnlessRefused(error); // refused: the size stays in memory while the app is open
+  }
+}
+
+/** @type {import('../domain/columns.js').ColumnsChoice | null} the last choice set in this run; it wins over storage */
+let columnsInMemory = null;
+
+/**
+ * The choice of one column or columns, or the default when none is stored or it is not valid.
+ * @returns {Promise<import('../domain/columns.js').ColumnsChoice>}
+ */
+export async function getColumns() {
+  if (columnsInMemory !== null) return columnsInMemory;
+  let stored = null;
+  try {
+    stored = globalThis.localStorage?.getItem(COLUMNS_KEY) ?? null;
+  } catch (error) {
+    rethrowUnlessRefused(error); // refused: the default below
+  }
+  return isColumnsChoice(stored) ? stored : DEFAULT_COLUMNS;
+}
+
+/**
+ * Remembers the choice on the device (in memory only when storage fails).
+ * @param {import('../domain/columns.js').ColumnsChoice} choice
+ * @returns {Promise<void>}
+ */
+export async function setColumns(choice) {
+  columnsInMemory = choice;
+  try {
+    globalThis.localStorage?.setItem(COLUMNS_KEY, choice);
+  } catch (error) {
+    rethrowUnlessRefused(error); // refused: the choice stays in memory while the app is open
   }
 }
 
