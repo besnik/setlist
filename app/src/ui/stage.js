@@ -89,21 +89,23 @@ function applyColumns(root, choice) {
   const sheet = /** @type {HTMLElement | null} */ (root.querySelector('.song-sheet'));
   const toggle = /** @type {HTMLElement | null} */ (root.querySelector('.stage-bar__columns'));
   if (!sheet || !toggle) return;
-  const count = fittingColumns(root, sheet);
+  const line = lineWidth(sheet);
+  const count = fittingColumns(root, sheet, line);
   toggle.hidden = count < 2;
   const columns = choice === 'columns' && count >= 2;
   root.classList.toggle(WIDE, columns);
   sheet.classList.toggle('song-sheet--columns', columns);
   sheet.style.setProperty('--sheet-columns', columns ? String(count) : '');
-  sheet.style.width = columns ? `${count * lineWidth(sheet) + (count - 1) * COLUMN_GAP}px` : '';
+  sheet.style.width = columns ? `${count * line + (count - 1) * COLUMN_GAP}px` : '';
 }
 
-// How many columns of the sheet fit side by side in the window, between the gutters.
-function fittingColumns(root, sheet) {
+// How many columns of the sheet, each `line` px wide, fit side by side in the window,
+// between the gutters.
+function fittingColumns(root, sheet, line) {
   const style = getComputedStyle(root);
   const available = document.documentElement.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
   const blocks = sheet.querySelectorAll(':scope > .sheet-block').length;
-  return columnCount({ available, lineWidth: lineWidth(sheet), blocks });
+  return columnCount({ available, lineWidth: line, blocks });
 }
 
 // The width of the sheet's longest line, unwrapped, in whole px (one more, so a line
