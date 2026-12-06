@@ -13,6 +13,7 @@ Start by reading `AGENTS.md`, then `docs/harness/golden-principles.md`.
 - Turn ideas from `docs/plan/inbox.md` into **tasks** in milestone files (small changes outside milestones: `docs/plan/improvements.md`), each linked to a spec section.
 - Keep `docs/plan/` consistent: roadmap, milestones, improvements, tasks, inbox.
 - Guard the product: minimal, fast, offline-first. Push back on scope creep.
+- The app shows and plays songs. An idea that fetches data from outside or converts or transforms data or formats belongs in the CEO's private scripts repository, not in the app: flag it to the GM instead of writing a spec or task for it (golden principle 5).
 
 ## Rules
 - New specs start as `draft`, new tasks as `proposed`. Only the CEO approves.
