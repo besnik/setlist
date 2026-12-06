@@ -6,7 +6,8 @@
 // mode; each screen says where its song part is and how it looks.
 //
 // - Taps run one after another, each from the transposition saved by the one before,
-//   so quick taps are never lost. A tap that changes nothing saves nothing.
+//   so quick taps are never lost; a tap still waiting when another song shows (play
+//   mode) is dropped. A tap that changes nothing saves nothing.
 // - The song part is rendered again after each change; the focus goes back to the
 //   button that was pressed (to Done when it is now disabled: Reset at 0), the columns
 //   are worked out again (the longest line is measured on the transposed text).
@@ -58,7 +59,9 @@ export function startTranspose(root, { song, part, view, layout, saved = () => {
   };
 
   // Saves the shift `next` gives from the transposition saved now; `action` is the button.
-  const change = async (next, action) => {
+  // A tap counts only for the song shown when it was made (play mode may have moved on).
+  const change = async (tapped, next, action) => {
+    if (stopped || current.id !== tapped) return;
     const shown = current;
     const shift = next(shown.transpose ?? 0);
     if (shift === (shown.transpose ?? 0)) return;
@@ -70,18 +73,19 @@ export function startTranspose(root, { song, part, view, layout, saved = () => {
         return;
       }
       current = song;
-      state = { open: true, failed: false };
+      state = { ...state, failed: false }; // Done pressed meanwhile keeps the panel closed
       saved(song);
     } catch (failure) {
       if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
       if (stopped || current !== shown) return;
-      state = { open: true, failed: true };
+      state = { ...state, failed: true };
     }
     draw(action);
   };
   let changing = Promise.resolve();
   const tap = (next, action) => () => {
-    changing = changing.then(() => change(next, action)).catch((error) => log.error('Could not transpose the song', error));
+    const tapped = current.id;
+    changing = changing.then(() => change(tapped, next, action)).catch((error) => log.error('Could not transpose the song', error));
   };
 
   // Escape inside the panel closes it, and only it (not the stage screen).

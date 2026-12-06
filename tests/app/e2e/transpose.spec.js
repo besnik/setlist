@@ -119,6 +119,16 @@ test('−1 and +1 move the chords and wrap at ±11', async ({ page }) => {
   await expect(chip(page)).toHaveText('G▴');
 });
 
+// Rule: every tap is saved; quick taps are never lost (each starts from the one before).
+test('quick taps are all saved', async ({ page }) => {
+  await page.goto('./#/song/plain');
+  await chip(page).click();
+  await button(page, 'Transpose up').dblclick();
+  await button(page, 'Transpose up').click();
+  await expect(chip(page)).toHaveText('G → Bb▴');
+  await expect(async () => expect((await stored(page, 'plain')).transpose).toBe(3)).toPass();
+});
+
 // Rules: Reset brings back the key as written and is then disabled (the focus moves on
 // to Done); a key that is not a chord shows the shift and the short label "Reset";
 // a song without a key has the Transpose pill, which then shows the shift.
