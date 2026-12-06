@@ -62,7 +62,8 @@ export const IMPORT_CHOICES = Object.freeze(['keep-both', 'replace', 'skip']);
  */
 
 // Two songs have the same content when these fields are the same (a missing
-// transposition is 0, a missing video empty; the video as written); around the text, spaces and the kind of line breaks do not count.
+// transposition is 0, a missing video empty; the video as written); around the text,
+// spaces and the kind of line breaks do not count.
 const contentKey = (song) => JSON.stringify([
   song.title, song.artist, song.key, song.format, song.notation, song.transpose ?? 0, song.video ?? '', song.text.replace(/\r\n|\r/g, '\n').trim(),
 ]);
