@@ -1,7 +1,7 @@
 # T-099 — Chord model and transposer
 
 - **Description:** Part 1 of transposition (spec of T-098): `domain/chord-name.js`, the one chord pattern (read a chord into root, accidental, rest and bass, write it back), used by `domain/chords.js`; `domain/transpose.js`, the key table with sharps or flats, the new key, one chord, one `plain` chord line keeping its columns, the chords of `chordpro` blocks. Unit tests; no change of what the app shows.
-- **PR:** see the row in [README.md](../README.md)
+- **PR:** [#151](https://github.com/besnik/setlist/pull/151)
 - **Date:** 2026-12-06
 
 ## Lead runs
