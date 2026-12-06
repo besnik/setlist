@@ -1,5 +1,7 @@
 // The Settings screen (product spec settings.md, "Settings screen" and "Reset data"):
-// opened from the More menu of the Songs and the Setlists screen. It loads nothing.
+// opened from the More menu of the Songs and the Setlists screen. It loads the device's
+// preferences it shows. Show videos in play mode (Play mode, T-095) is saved as soon as
+// the box is changed (setPlayVideo); play mode reads it each time a setlist is played.
 // The back button and Escape close it: back in the history when it was opened from
 // the Songs or the Setlists screen (that screen then shows its search text and scroll
 // position as they were), else the Songs screen in place of this address, so the app
@@ -14,12 +16,12 @@
 
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { forgetResumes } from '../../data/settings-repository.js';
+import { forgetResumes, getPlayVideo, setPlayVideo } from '../../data/settings-repository.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { SONGS_HASH } from '../routes.js';
-import { RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, settingsView } from '../views/settings-view.js';
+import { PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, settingsView } from '../views/settings-view.js';
 
 /**
  * @param {{ onReset?: () => void }} [options] onReset: called after a saved reset, e.g.
@@ -28,8 +30,12 @@ import { RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, settingsView } from '../views
  */
 export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
-    show(root, _data, navigation) {
-      render(root, settingsView());
+    async load() {
+      return { playVideo: await getPlayVideo() };
+    },
+
+    show(root, /** @type {{ playVideo: boolean }} */ settings, navigation) {
+      render(root, settingsView(settings));
       window.scrollTo(0, 0);
       let shown = true;
       let resetting = false;
@@ -61,6 +67,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
 
       const stops = [
         delegate(root, 'click', { back: close, 'reset-data': reset }),
+        delegate(root, 'change', { [PLAY_VIDEO_ACTION]: (_event, box) => setPlayVideo(box.checked) }),
         onKeys(document, { Escape: close }),
       ];
       return () => {

@@ -26,6 +26,10 @@
 //   The song part (ui/stage.js) holds the song shown and the open panel.
 // - Chords the app cannot read (songs.md, T-101) are marked as in the Song view; play
 //   mode has no warning chip and no panel.
+// - Video (play-mode.md, Content; T-095): read with the other preferences when the entry
+//   loads. When Show videos in play mode is on, the song's video block follows the song
+//   part (ui/video.js does the tap and the connection); a move renders it again, so a
+//   playing video stops and the new song shows the box. Off, nothing of the video shows.
 // - Edit is a link to the current song's form; Save and Cancel go back to this entry
 //   (screens/song-form-screen.js), which loads the song again with its changes. The
 //   screen remembers the place it showed last (its address, the queue's song ids and
@@ -34,7 +38,7 @@
 //   screen; the address is replaced, so Back still leaves play mode. After a reload
 //   nothing is remembered: the rule for a song not in the queue applies.
 
-import { getColumns, getFontSize, setResume } from '../../data/settings-repository.js';
+import { getColumns, getFontSize, getPlayVideo, setResume } from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { setlistSongs } from '../../domain/setlists.js';
@@ -47,7 +51,8 @@ import { editSongHash, playSetlistHash, setlistHash } from '../routes.js';
 import { startSongPart, startStage } from '../stage.js';
 import { onSwipe } from '../swipe.js';
 import { startTranspose } from '../transpose.js';
-import { PLAY_SONG_ID, playView } from '../views/play-view.js';
+import { startVideo } from '../video.js';
+import { PLAY_SONG_ID, PLAY_VIDEO_ID, playVideoBlock, playView } from '../views/play-view.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
 
@@ -77,12 +82,14 @@ export function createPlayScreen() {
 
     // null when the setlist does not exist or the song is not in its queue
     async load(route) {
-      const [queue, fontSize, columns] = await Promise.all([loadQueue(route.id), getFontSize(), getColumns()]);
+      const [queue, fontSize, columns, playVideo] = await Promise.all([
+        loadQueue(route.id), getFontSize(), getColumns(), getPlayVideo(),
+      ]);
       const index = queue?.findIndex((song) => song.id === route.songId) ?? -1;
-      return index === -1 ? null : { id: route.id, queue, index, fontSize, columns };
+      return index === -1 ? null : { id: route.id, queue, index, fontSize, columns, playVideo };
     },
 
-    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice }} */ data, navigation) {
+    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean }} */ data, navigation) {
       const { id } = data;
       let { queue, index } = data;
       const remember = () => {
@@ -90,7 +97,7 @@ export function createPlayScreen() {
         setResume(id, queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
       };
       remember();
-      render(root, playView(queue[index], place(queue, index), data.fontSize, data.columns));
+      render(root, playView(queue[index], place(queue, index), data.fontSize, data.columns, data.playVideo));
       window.scrollTo(0, 0);
       const stage = startStage(root, data.fontSize, data.columns);
 
@@ -124,7 +131,7 @@ export function createPlayScreen() {
         queue = fresh;
         index = target;
         remember();
-        showPlace(root, place(queue, index), queue[index], stage.fontSize());
+        showPlace(root, place(queue, index), queue[index], stage.fontSize(), data.playVideo);
         part.show(queue[index]);
         stage.layout(); // the new song may fit another number of columns
       };
@@ -144,6 +151,7 @@ export function createPlayScreen() {
         onKeys(document, { Escape: close, ArrowLeft: move(-1), ArrowRight: move(1) }),
         onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .transpose-panel' }),
         startTranspose(root, part),
+        startVideo(root, part.song),
         part.stop,
         stage.stop,
       ];
@@ -172,11 +180,12 @@ function place(queue, index) {
   return { index, total: queue.length, nextTitle: next ? next.title : null, endLabel: END_LABEL };
 }
 
-// Shows the song and its place in the queue, scrolled to the top: the song part, the Edit
-// link, the position block and the two buttons. The bars stay, so a focused button
+// Shows the song and its place in the queue, scrolled to the top: the song part, its video
+// block (when the setting is on), the Edit link, the position block and the two buttons. The bars stay, so a focused button
 // keeps its focus.
-function showPlace(root, at, song, fontSize) {
+function showPlace(root, at, song, fontSize, playVideo) {
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_SONG_ID}`)), stageSong(song, fontSize));
+  render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_VIDEO_ID}`)), playVideoBlock(song, playVideo, navigator.onLine));
   root.querySelector('.stage-bar a.stage-button')?.setAttribute('href', editSongHash(song.id));
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_POSITION_ID}`)), playPosition(at));
   root.querySelector('[data-action="previous-song"]').setAttribute('aria-disabled', String(at.index === 0));
