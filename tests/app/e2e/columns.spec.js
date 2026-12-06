@@ -159,3 +159,13 @@ test('no toggle on a phone in portrait', async ({ page }) => {
   await expect(toggle(page)).toBeHidden();
   expect(await columns(page)).toBe(1);
 });
+
+// Rule: only a stage screen with columns lifts the 720 px limit; leaving it restores the limit.
+test('leaving a Song view with columns keeps the other screens at 720 px', async ({ page }) => {
+  await page.goto(`./#/song/${SHORT}`);
+  await toggle(page).click();
+  expect(await appWidth(page)).toBe(1280);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('.song-sheet')).toBeHidden();
+  expect(await appWidth(page)).toBe(720);
+});
