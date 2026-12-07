@@ -26,7 +26,7 @@ Which letters the musician reads for B and B flat, whatever notation a song was 
   - **International — B, Bb** — "Songs in German notation show H as B and B as Bb.";
   - **German — H, B** — "Songs in International notation show B as H and Bb as B."
 - Rule: below the choice a muted text reads: "Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written."
-- Rule: the setting is saved as soon as a value is chosen (no Save); the next screen that shows a song or a list shows the chords in the new notation.
+- Rule: the setting is saved as soon as a value is chosen (no Save); every screen shown after it, also the one Back returns to, shows the chords in the new notation ([songs.md — Chord notation](songs.md#chord-notation-m10)).
 - Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the three, then *As written* is used; given the browser does not allow storing it, then the choice still works for as long as the app stays open.
 
 ### Play mode *(T-095)*
