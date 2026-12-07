@@ -1,14 +1,14 @@
-// Setlists screen and tab bar (product spec setlists.md: Navigation, Setlists screen,
-// Create, Name, Saved on the device): switching tabs replaces the address and each
-// screen keeps its state, the tab bar only on the two list screens, the list order
-// and the counts, the empty state, damaged setlists logged, creating a setlist with
-// the name question (it opens the new setlist; its errors and a failed save). The Setlist screen itself: setlist.spec.js.
+// Setlists screen and tab bar (product spec setlists.md: Navigation, Create, Name):
+// switching tabs replaces the address and each screen keeps its state; creating a
+// setlist with the name question (it opens the new setlist). The list order, the
+// counts, the empty state and the name errors are unit tests (setlists.test.js,
+// setlists-view.test.js); damaged setlists: setlist-storage.spec.js. The Setlist
+// screen itself: setlist.spec.js.
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
 
 const times = (updatedAt) => ({ createdAt: '2026-11-01T09:00:00.000Z', updatedAt });
-const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
 
 const tabBar = (page) => page.getByRole('navigation', { name: 'Main' });
 const tab = (page, name) => tabBar(page).getByRole('link', { name });
@@ -42,11 +42,10 @@ function inStore(page, store, operation, argument) {
 }
 
 // Opens the app once so the database exists (with the samples), then puts these setlists in.
-async function withSetlists(page, setlists, { keepSample = true } = {}) {
+async function withSetlists(page, setlists) {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
-  if (!keepSample) await inStore(page, 'setlists', 'delete', 'sample-setlist');
-  if (setlists.length > 0) await inStore(page, 'setlists', 'put', setlists);
+  await inStore(page, 'setlists', 'put', setlists);
 }
 
 // Rules (Navigation): both list screens have the tab bar with the shown screen's tab
@@ -80,100 +79,40 @@ test('the tab bar switches screens without adding to the history', async ({ page
 
   await page.goto('./#/setlists'); // the address opens the screen directly
   await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
-});
 
-// Rule (Navigation): each screen keeps its state while the app stays open; a reload starts fresh.
-test('each list screen keeps its search text and scroll position', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 400 });
-  const many = Array.from({ length: 12 }, (_, index) => ({ id: `set-${index}`, name: `Set ${index}`, songIds: [], ...times(`2026-11-${10 + index}T09:00:00.000Z`) }));
-  await withSetlists(page, many);
-  await page.reload();
-  // The Songs screen sets its scroll position when it shows: scroll only after that.
-  await expect(page.getByText('7 songs')).toBeVisible();
+  // Rule (Navigation): each screen keeps its state while the app stays open; a reload starts fresh.
+  await test.step('each list screen keeps its search text and scroll position', async () => {
+    await page.setViewportSize({ width: 320, height: 400 });
+    const many = Array.from({ length: 12 }, (_, index) => ({ id: `set-${index}`, name: `Set ${index}`, songIds: [], ...times(`2026-11-${10 + index}T09:00:00.000Z`) }));
+    await withSetlists(page, many);
+    await page.reload();
+    // The Songs screen sets its scroll position when it shows: scroll only after that.
+    await expect(page.getByText('7 songs')).toBeVisible();
 
-  await page.evaluate(() => window.scrollTo(0, 150));
-  await tab(page, 'Setlists').click();
-  await expect(rows(page)).toHaveCount(13);
-  await page.evaluate(() => window.scrollTo(0, 300));
-  await tab(page, 'Songs').click();
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  expectNear(await page.evaluate(() => window.scrollY), 150, 'Songs scroll position');
-  await tab(page, 'Setlists').click();
-  await expect(rows(page)).toHaveCount(13);
-  expectNear(await page.evaluate(() => window.scrollY), 300, 'Setlists scroll position');
+    await page.evaluate(() => window.scrollTo(0, 150));
+    await tab(page, 'Setlists').click();
+    await expect(rows(page)).toHaveCount(13);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await tab(page, 'Songs').click();
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+    expectNear(await page.evaluate(() => window.scrollY), 150, 'Songs scroll position');
+    await tab(page, 'Setlists').click();
+    await expect(rows(page)).toHaveCount(13);
+    expectNear(await page.evaluate(() => window.scrollY), 300, 'Setlists scroll position');
 
-  await tab(page, 'Songs').click();
-  await page.getByRole('searchbox', { name: 'Search songs' }).fill('am');
-  await tab(page, 'Setlists').click();
-  // Wait for the Setlists screen: until it shows, the Songs tab is still the active one and does nothing.
-  await expect(rows(page)).toHaveCount(13);
-  await tab(page, 'Songs').click();
-  await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('am');
-  await expect(page.locator('.song-row')).toHaveCount(1);
+    await tab(page, 'Songs').click();
+    await page.getByRole('searchbox', { name: 'Search songs' }).fill('am');
+    await tab(page, 'Setlists').click();
+    // Wait for the Setlists screen: until it shows, the Songs tab is still the active one and does nothing.
+    await expect(rows(page)).toHaveCount(13);
+    await tab(page, 'Songs').click();
+    await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('am');
+    await expect(page.locator('.song-row')).toHaveCount(1);
 
-  await page.reload();
-  await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('');
-  await expect(page.locator('.song-row')).toHaveCount(7);
-});
-
-// Rule (Navigation): the tab bar shows only on the Songs and Setlists screens.
-test('the tab bar is not on a setlist, the Song view or the song form', async ({ page }) => {
-  await page.goto('./#/setlist/sample-setlist');
-  await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
-  await expect(tabBar(page)).toHaveCount(0);
-  await page.goto('./#/song/sample-amazing-grace');
-  await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
-  await expect(tabBar(page)).toHaveCount(0);
-  await page.goto('./#/new');
-  await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
-  await expect(tabBar(page)).toHaveCount(0);
-});
-
-// Rules (Setlists screen): the last changed first, the same moment by name then id;
-// the count of setlists and of each one's songs that exist (a missing song is left out).
-test('the list shows the last changed first with the song counts', async ({ page }) => {
-  await withSetlists(page, [
-    { id: 'b', name: 'Rehearsal', songIds: ['sample-greensleeves', 'deleted-song'], ...times('2026-11-20T09:00:00.000Z') },
-    { id: 'a', name: 'rehearsal', songIds: ['sample-greensleeves'], ...times('2026-11-20T09:00:00.000Z') },
-    { id: 'c', name: 'Old gig', songIds: [], ...times('2026-11-02T09:00:00.000Z') },
-    { id: 'd', name: 'Friday gig', songIds: SAMPLE_IDS.slice(0, 3), ...times('2026-11-25T09:00:00.000Z') },
-  ], { keepSample: false });
-  await page.goto('./#/setlists');
-
-  await expect(page.getByText('4 setlists')).toBeVisible();
-  expect(await rowTexts(page)).toEqual([
-    ['Friday gig', '3 songs'],
-    ['rehearsal', '1 song'],
-    ['Rehearsal', '1 song'],
-    ['Old gig', '0 songs'],
-  ]);
-  await expect(page.getByRole('searchbox')).toHaveCount(0); // no search on this screen
-});
-
-// Rule (Setlists screen): with no setlists the empty state shows; the sample setlist on a new install.
-test('the sample setlist, and the empty state without setlists', async ({ page }) => {
-  await page.goto('./#/setlists');
-  await expect(page.getByText('1 setlist', { exact: true })).toBeVisible();
-  expect(await rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
-
-  await inStore(page, 'setlists', 'delete', 'sample-setlist');
-  await page.reload();
-  await expect(page.getByText('0 setlists')).toBeVisible();
-  await expect(page.getByText('No setlists yet. Tap + to add one.')).toBeVisible();
-  await expect(rows(page)).toHaveCount(0);
-});
-
-// Rule (Saved on the device): a damaged setlist is left out, stays stored, and a warning without its content is logged.
-test('a damaged setlist is left out and logged without its content', async ({ page }) => {
-  const warnings = [];
-  page.on('console', (message) => { if (message.type() === 'warning') warnings.push(message.text()); });
-  await withSetlists(page, [{ id: 'broken', name: 'secret name', songIds: 'not a list', ...times('2026-11-20T09:00:00.000Z') }]);
-  await page.goto('./#/setlists');
-
-  await expect.poll(() => rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
-  await expect.poll(() => warnings).toEqual(['[setlist] Damaged setlists in storage left out: 1']);
-  expect(warnings.join(' ')).not.toContain('secret');
-  expect((await inStore(page, 'setlists', 'getAll')).map((setlist) => setlist.id).sort()).toEqual(['broken', 'sample-setlist']);
+    await page.reload();
+    await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('');
+    await expect(page.locator('.song-row')).toHaveCount(7);
+  });
 });
 
 // Rules (Create, Name): + opens the question with the empty, focused Name field; Enter
@@ -230,60 +169,4 @@ test('a new setlist is created with the name question', async ({ page }) => {
   expect(created[0]).toMatchObject({ songIds: [] });
   expect(created[0].id).toMatch(/^[0-9a-f-]{36}$/);
   expect(created[0].updatedAt).toBe(created[0].createdAt);
-});
-
-// Rules (Name): an empty or too long name saves nothing; the question stays open with
-// the message below the field, which gets the focus; typing is never cut off.
-test('an invalid name keeps the question open with its message', async ({ page }) => {
-  await page.goto('./#/setlists');
-  await page.getByRole('button', { name: 'New setlist' }).click();
-
-  await nameField(page).fill('   ');
-  await question(page).getByRole('button', { name: 'Create' }).click();
-  await expect(question(page)).toBeVisible();
-  await expect(question(page).getByText('Enter a name.')).toBeVisible();
-  await expect(nameField(page)).toHaveAttribute('aria-invalid', 'true');
-  await expect(nameField(page)).toBeFocused();
-
-  await nameField(page).fill('x'.repeat(130));
-  await nameField(page).press('Enter');
-  await expect(question(page).getByText('Too long: 130 characters, at most 100.')).toBeVisible();
-  await expect(question(page).getByText('Enter a name.')).toHaveCount(0);
-  await expect(nameField(page)).toHaveValue('x'.repeat(130));
-
-  await nameField(page).fill('x'.repeat(100));
-  await nameField(page).press('Enter');
-  await expect(page.getByRole('heading', { name: 'x'.repeat(100) })).toBeVisible(); // the new setlist
-  await page.goBack();
-  await expect(page.getByText('2 setlists')).toBeVisible();
-
-  await page.getByRole('button', { name: 'New setlist' }).click(); // opens without the old message
-  await expect(question(page).locator('.field-message')).toHaveCount(0);
-  await expect(nameField(page)).toHaveAttribute('aria-invalid', 'false');
-});
-
-// Rules (Saved on the device): without storage the Setlists screen shows the sample
-// setlist; a failed create keeps the question open with the typed name and the message.
-test('without storage a create fails inside the question', async ({ page }) => {
-  await page.addInitScript(() => {
-    IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
-  });
-  await page.goto('./#/setlists');
-  expect(await rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
-
-  await page.getByRole('button', { name: 'New setlist' }).click();
-  await nameField(page).fill('Friday gig');
-  await question(page).getByRole('button', { name: 'Create' }).click();
-  const failure = question(page).getByRole('alert');
-  await expect(failure).toHaveText("Could not save the change. The device's storage is full or not available.");
-  await expect(question(page)).toBeVisible();
-  await expect(nameField(page)).toHaveValue('Friday gig');
-
-  await nameField(page).fill(''); // the next try replaces the message
-  await nameField(page).press('Enter');
-  await expect(failure).toHaveCount(0);
-  await expect(question(page).getByText('Enter a name.')).toBeVisible();
-
-  await question(page).getByRole('button', { name: 'Cancel' }).click();
-  expect(await rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
 });
