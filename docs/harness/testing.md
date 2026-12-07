@@ -1,6 +1,21 @@
 # Testing details
 
-Details for [golden principle 11](golden-principles.md); the commands are in [ARCHITECTURE.md](../../ARCHITECTURE.md#parts-and-tests).
+Details for the golden principle [*A lean test base in the repository*](golden-principles.md); the commands are in [ARCHITECTURE.md](../../ARCHITECTURE.md#parts-and-tests).
+
+## Which kind of test
+
+E2e tests are slow and break easily, so they stay few; unit tests carry the detail.
+
+| What is checked | Kind of test |
+|---|---|
+| A user flow works end to end (open, edit, save, play…) | **One e2e test per flow** — its happy path. A new flow adds one; a new variant of an existing flow adds none |
+| A variant of logic: another input, an edge case, a branch of a rule, a format detail | **Unit test** only — never another e2e test |
+| A bug whose cause is in logic | Unit test |
+| A bug a unit test cannot catch (the cause is in the UI, the wiring between parts, or the browser) | E2e test — extend the flow's test with a check if it fits, otherwise one new e2e test |
+| A spec rule without a test | By the same rows: logic → unit test; visible only in the UI → a check in the flow's e2e test |
+
+- Before adding an e2e test, ask: *could a unit test catch this?* If yes, write the unit test. If the logic sits inside UI code where a unit test cannot reach it, that is a structure problem — move the logic out (golden principle *Keep the structure clean as you go*) rather than test it through the browser.
+- An e2e test may check a few things along its flow; it does not loop over many inputs.
 
 ## Pixel checks in e2e tests
 

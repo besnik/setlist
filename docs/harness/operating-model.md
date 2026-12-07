@@ -142,7 +142,7 @@ Tests and the project's check command run on every change. A **review** is the i
 - **Risky areas:** security and escaping of user content, stored data and its migration, offline use and updates, the dev server, CI and deployment.
 - Model tiers are mapped to concrete models in one place: [.claude/models.md](../../.claude/models.md).
 
-**Light QA.** The GM's brief is short: the task, the spec section, the changed files, what to focus on. The QA lead checks the acceptance criteria against the code and runs the base tests; adds repository tests for uncovered spec rules and for bugs found (no throwaway scripts); at most 2–3 screenshots and only if the look changed. Output: verdict, criteria checklist, findings — nothing else.
+**Light QA.** The GM's brief is short: the task, the spec section, the changed files, what to focus on. The QA lead checks the acceptance criteria against the code and runs the base tests; adds repository tests for uncovered spec rules and for bugs found (no throwaway scripts; a unit test unless only an e2e test can catch it — [which kind of test](testing.md#which-kind-of-test)); at most 2–3 screenshots and only if the look changed. Output: verdict, criteria checklist, findings — nothing else.
 
 **Full QA.** Many screen sizes, edge cases; only tests that found a bug stay in the repository.
 
