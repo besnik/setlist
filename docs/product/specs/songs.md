@@ -418,17 +418,17 @@ Pasting is the main way to a new song, so the empty form opens with it (variant 
 **Autofill** *(T-097)*
 
 - Rule: autofill runs when a text is pasted into the Text field and the pasted text becomes the **whole** text: the field was empty (or held only spaces and line breaks), or all of its text was selected and the paste replaced it. Any way of pasting counts — the paste command or shortcut, the keyboard's clipboard suggestion on a phone, dropping a text into the field — and *Paste from clipboard*. It runs once, on the paste; typing runs nothing, and a paste into a part of a text (at the cursor or over a part of it) only pastes, as in any text field. So a second song text pasted over the whole first one fills the fields again.
-- Rule: autofill fills a field from the header of the pasted text (or selects the format) only when the field is **empty** or **was filled by autofill** and the user has not changed it since. A field the user typed in, and a format or a notation the user chose by hand, never change. The defaults of the add form (`plain`, `german`) count as not chosen by hand.
+- Rule: autofill fills a field from the header of the pasted text (or selects the format) only when the field is **empty** or **was filled by autofill** and the user has not changed it since. A field the user typed in, and a format or a notation the user chose by hand, never change. The defaults of the add form (`plain`, `german`) count as not chosen by hand — unless the user tapped one of them (a tap on the choice already selected is a choice by hand too).
 - Rule: given a field that autofill can fill but the header has no value for it, then the field stays as it is.
 - Rule: after a paste that runs autofill, the status of the start block's result line says what happened:
-  - "Text pasted. Filled in: Title, Artist, Key, Notation, Source, Format." — the fields that changed, in the form's order (only those);
+  - "Text pasted. Filled in: Title, Artist, Key, Format, Notation, Source." — the fields that changed, in the form's order (only those);
   - "Text pasted. Nothing to fill in." — when no field changed.
   It is read out by a screen reader (polite: one status element is kept in the page through both states of the block and only its text changes, so the first message is heard too). After a paste in the Text field the focus stays there; after *Paste from clipboard* it goes to the Title field (the button is gone with the paste area).
 - Rule: the filled fields are ordinary fields: the user corrects or empties them, or taps Cancel.
 
 **Undo paste** *(T-097)*
 
-- Rule: right after a paste that ran autofill, the result line offers **Undo paste**. Tapping it puts the whole form back as it was just before the paste: the Text, every field autofill changed, the format and the notation, and which fields count as filled by autofill. With an empty Text the block shows the paste area again; the focus goes to *Paste from clipboard* (or, after Undo of a text that replaced an earlier one, to *Paste again*).
+- Rule: right after a paste that ran autofill, the result line offers **Undo paste**. Tapping it puts the whole form back as it was just before the paste: the Text, every field autofill changed, the format and the notation, and which fields count as filled by autofill. With an empty Text the block shows the paste area again; the focus goes to *Paste from clipboard* (or, after Undo of a text that replaced an earlier one, to *Paste again*); until those buttons exist (T-092), to the Text field.
 - Rule: *Undo paste* is offered only until the next change of the form: once the user types in any field or chooses a radio, it becomes *Paste again* (an undo then would throw away what was typed). There is one step of undo, not a history.
 - Rule: the device's own undo in the Text field works as for any paste; it changes only the Text, not the filled fields.
 - Rule: fields filled by autofill, and the pasted text, are unsaved changes like typed ones (*Unsaved changes*): Cancel after a paste asks *Discard changes?*.

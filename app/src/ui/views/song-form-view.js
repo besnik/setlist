@@ -4,7 +4,8 @@
 // the spec, each with its message when Save found a problem. Format and notation are
 // radio choices with a help button next to their label. The edit form ends with the
 // id line (short id and dates; Edit) and the Delete song button with its question
-// (Delete). A pure view: state in, HTML out; the screen
+// (Delete). The add form begins with the start block (M11, ui/components/start-block.js).
+// A pure view: state in, HTML out; the screen
 // (ui/screens/song-form-screen.js) reads the fields, saves and deletes.
 //
 // Typing and pasting are never cut off (no maxlength): a too long field is reported
@@ -14,6 +15,7 @@ import { html } from '../html.js';
 import { dialog } from '../components/dialog.js';
 import { failureMessage } from '../components/failure-message.js';
 import { helpButton } from '../components/help-button.js';
+import { startBlock } from '../components/start-block.js';
 
 /**
  * @typedef {object} SongFormState
@@ -23,6 +25,8 @@ import { helpButton } from '../components/help-button.js';
  * @property {import('../../domain/song-fields.js').FieldError[]} errors the problems the last Save found
  * @property {'save' | 'delete' | null} failure what the storage could not do last (Save
  *   or Delete); null when nothing failed
+ * @property {{ status: string, undo: boolean } | null} [start] the start block's status
+ *   and whether it offers Undo paste (the add form); null or left out: no start block
  */
 
 /** The id of the delete question's dialog, so the screen can open it. */
@@ -77,7 +81,7 @@ const NOTATION_HELP = html`
 `;
 
 /** @param {SongFormState} state */
-export function songFormView({ heading, song, fields, errors, failure }) {
+export function songFormView({ heading, song, fields, errors, failure, start = null }) {
   const messageOf = (field) => errors.find((error) => error.field === field)?.message;
   return html`
     <div class="form-bar">
@@ -87,6 +91,7 @@ export function songFormView({ heading, song, fields, errors, failure }) {
     </div>
     ${failure && failureMessage(`${FAILURES[failure]} The device's storage is full or not available. Your text is still here — copy it somewhere safe.`, 'song-form__failure')}
     <div class="song-form">
+      ${start && startBlock({ text: fields.text, ...start })}
       ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title') })}
       ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist') })}
       ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), asWritten: true, placeholder: 'e.g. Am' })}

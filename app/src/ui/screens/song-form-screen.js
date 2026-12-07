@@ -18,14 +18,18 @@
 // Unsaved changes: the form has them while a field differs from what it showed when
 // it opened. Leaving then asks first ("Discard changes?"): Cancel and Escape here,
 // Back, a typed address and the like through the router's leave guard (ui/router.js).
+// The add form begins with the start block and fills itself from a pasted ChordPro
+// text (M11, ui/song-start.js); a Source filled that way sets the date of import.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { addSong, deleteSong, getSong, updateSong } from '../../data/song-repository.js';
+import { localDate } from '../../domain/export-file-names.js';
 import { cleanLine, songFieldErrors } from '../../domain/song-fields.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { songHash } from '../routes.js';
+import { startSongStart } from '../song-start.js';
 import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
 
 /** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
@@ -63,10 +67,12 @@ export function createSongFormScreen() {
       let state = { heading: song ? 'Edit song' : 'New song', song, fields: opened, errors: [], failure: null };
       let saving = false; // a second tap on Save (or Delete) while busy does not write twice
       let shown = true;
+      // The start block of the add form (none in the edit form).
+      const start = song ? null : startSongStart(root, () => readFields(root));
 
       const draw = () => {
         closeDialogs(root); // an open dialog removed by render would never settle
-        render(root, songFormView(state));
+        render(root, songFormView({ ...state, start: start && start.view() }));
       };
 
       // Opened by its address (no screen of the app before it), there may be nothing
@@ -105,7 +111,7 @@ export function createSongFormScreen() {
         try {
           // Left during the save (e.g. Cancel): the song is still saved, as Save was
           // tapped; only the screen no longer changes.
-          const id = !song ? (await addSong(fields)).id
+          const id = !song ? (await addSong(fields, importedAt(fields))).id
             : sameFields(fields, opened) ? song.id
             : (await updateSong(song.id, fields)).id;
           if (shown) showSaved(id);
@@ -115,6 +121,12 @@ export function createSongFormScreen() {
         } finally {
           saving = false;
         }
+      }
+
+      // A Source filled from the pasted text's header (and not changed by hand since)
+      // sets the date of import: the day of saving; a source typed by hand sets none.
+      function importedAt(fields) {
+        return start?.sourceFromAutofill() && fields.source !== '' ? { importedAt: localDate(new Date()) } : {};
       }
 
       // Asks first; Delete removes the song. Opened from the song's Song view, the form
@@ -167,6 +179,7 @@ export function createSongFormScreen() {
       return () => {
         shown = false;
         closeDialogs(root);
+        start?.stop();
         stop();
         stopKeys();
       };
