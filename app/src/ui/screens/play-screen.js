@@ -38,7 +38,7 @@
 //   screen; the address is replaced, so Back still leaves play mode. After a reload
 //   nothing is remembered: the rule for a song not in the queue applies.
 
-import { getColumns, getFontSize, getPlayVideo, setResume } from '../../data/settings-repository.js';
+import { getChordNotation, getColumns, getFontSize, getPlayVideo, setResume } from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { setlistSongs } from '../../domain/setlists.js';
@@ -82,14 +82,14 @@ export function createPlayScreen() {
 
     // null when the setlist does not exist or the song is not in its queue
     async load(route) {
-      const [queue, fontSize, columns, playVideo] = await Promise.all([
-        loadQueue(route.id), getFontSize(), getColumns(), getPlayVideo(),
+      const [queue, fontSize, columns, playVideo, notation] = await Promise.all([
+        loadQueue(route.id), getFontSize(), getColumns(), getPlayVideo(), getChordNotation(),
       ]);
       const index = queue?.findIndex((song) => song.id === route.songId) ?? -1;
-      return index === -1 ? null : { id: route.id, queue, index, fontSize, columns, playVideo };
+      return index === -1 ? null : { id: route.id, queue, index, fontSize, columns, playVideo, notation };
     },
 
-    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean }} */ data, navigation) {
+    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean, notation: import('../../domain/chord-notation.js').ChordNotation }} */ data, navigation) {
       const { id } = data;
       let { queue, index } = data;
       const remember = () => {
@@ -97,7 +97,7 @@ export function createPlayScreen() {
         setResume(id, queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
       };
       remember();
-      render(root, playView(queue[index], place(queue, index), data.fontSize, data.columns, data.playVideo));
+      render(root, playView(queue[index], place(queue, index), data.fontSize, data.columns, data.playVideo, data.notation));
       window.scrollTo(0, 0);
       const stage = startStage(root, data.fontSize, data.columns);
 
@@ -106,7 +106,7 @@ export function createPlayScreen() {
       const part = startSongPart(root, {
         song: queue[index],
         part: () => root.querySelector(`#${PLAY_SONG_ID}`),
-        view: (song, header) => stageSong(song, stage.fontSize(), { header }),
+        view: (song, header) => stageSong(song, stage.fontSize(), { header, notation: data.notation }),
         layout: stage.layout,
         saved: (song) => {
           queue = queue.map((item) => (item.id === song.id ? song : item));
@@ -131,7 +131,7 @@ export function createPlayScreen() {
         queue = fresh;
         index = target;
         remember();
-        showPlace(root, place(queue, index), queue[index], stage.fontSize(), data.playVideo);
+        showPlace(root, place(queue, index), queue[index], stage.fontSize(), data);
         part.show(queue[index]);
         stage.layout(); // the new song may fit another number of columns
       };
@@ -183,8 +183,8 @@ function place(queue, index) {
 // Shows the song and its place in the queue, scrolled to the top: the song part, its video
 // block (when the setting is on), the Edit link, the position block and the two buttons. The bars stay, so a focused button
 // keeps its focus.
-function showPlace(root, at, song, fontSize, playVideo) {
-  render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_SONG_ID}`)), stageSong(song, fontSize));
+function showPlace(root, at, song, fontSize, { playVideo, notation }) {
+  render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_SONG_ID}`)), stageSong(song, fontSize, { notation }));
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_VIDEO_ID}`)), playVideoBlock(song, playVideo, navigator.onLine));
   root.querySelector('.stage-bar a.stage-button')?.setAttribute('href', editSongHash(song.id));
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_POSITION_ID}`)), playPosition(at));

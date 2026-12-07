@@ -10,6 +10,7 @@
 // 2026-11-30): the two screens may change apart. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
+import { DEFAULT_CHORD_NOTATION, shownKey } from '../../domain/chord-notation.js';
 import { actionBar } from '../components/action-bar.js';
 import { artistName } from '../components/artist-name.js';
 import { checkboxRow } from '../components/checkbox-row.js';
@@ -24,13 +25,14 @@ import { searchField } from '../components/search-field.js';
  * @property {Song[]} songs all songs, in list order
  * @property {Song[]} shown the songs that match the search, in list order
  * @property {Set<string>} checked the ids of the checked songs
+ * @property {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting of the key chips; As written when not given
  */
 
 /**
  * The whole screen; the search field starts empty.
  * @param {ExportSongsState} state
  */
-export function exportSongsView({ songs, shown, checked }) {
+export function exportSongsView({ songs, shown, checked, notation = DEFAULT_CHORD_NOTATION }) {
   return html`
     <div id="export-failure"></div>
     <header class="export-header">
@@ -38,7 +40,7 @@ export function exportSongsView({ songs, shown, checked }) {
       <p class="export-header__count" id="export-count">${exportCount(checked.size)}</p>
     </header>
     ${searchField('')}
-    <div id="export-song-list">${exportSongList(songs, shown, checked)}</div>
+    <div id="export-song-list">${exportSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
       { label: 'Cancel', action: 'cancel', variant: 'plain' },
       { label: 'Export', action: 'export', variant: 'accent', disabled: checked.size === 0 },
@@ -61,8 +63,9 @@ export function exportCount(count) {
  * @param {Song[]} songs all songs
  * @param {Song[]} shown the songs that match the search
  * @param {Set<string>} checked the ids of the checked songs
+ * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting of the key chips; As written when not given
  */
-export function exportSongList(songs, shown, checked) {
+export function exportSongList(songs, shown, checked, notation = DEFAULT_CHORD_NOTATION) {
   if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
   return html`<ul class="song-list">${shown.map((song) => checkboxRow({
@@ -74,7 +77,7 @@ export function exportSongList(songs, shown, checked) {
         <div class="song-row__title">${song.title}</div>
         <div class="song-row__artist">${artistName(song.artist)}</div>
       </div>
-      ${keyChip(song.key)}
+      ${keyChip(shownKey(song, notation))}
     `,
   }))}</ul>`;
 }

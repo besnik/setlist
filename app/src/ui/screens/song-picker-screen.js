@@ -20,6 +20,7 @@
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { SAVE_FAILURE } from '../components/failure-message.js';
 import { getSetlist, setSetlistSongs } from '../../data/setlist-repository.js';
+import { getChordNotation } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
 import { applySelection, sameSongs, setlistSongs, setlistSongsError } from '../../domain/setlists.js';
@@ -39,12 +40,12 @@ export function createSongPickerScreen() {
 
     // null for an unknown id: the router shows the Setlists screen
     async load({ id }) {
-      const [setlist, { songs }] = await Promise.all([getSetlist(id), listSongs()]);
-      return setlist && { setlist, songs: sortSongs(songs) };
+      const [setlist, { songs }, notation] = await Promise.all([getSetlist(id), listSongs(), getChordNotation()]);
+      return setlist && { setlist, songs: sortSongs(songs), notation };
     },
 
-    show(root, /** @type {{ setlist: Setlist, songs: Song[] }} */ data, navigation) {
-      const { setlist, songs } = data;
+    show(root, /** @type {{ setlist: Setlist, songs: Song[], notation: import('../../domain/chord-notation.js').ChordNotation }} */ data, navigation) {
+      const { setlist, songs, notation } = data;
       // The setlist's songs that exist, in its order; then the newly checked ones in
       // the order they were checked (a Set keeps the order things were added in).
       const stored = setlistSongs(setlist, songs).map((song) => song.id);
@@ -53,7 +54,7 @@ export function createSongPickerScreen() {
       let shown = true;
       let saving = false; // a Done is being saved; another Done meanwhile is ignored
 
-      render(root, songPickerView({ setlist, songs, shown: songs, checked }));
+      render(root, songPickerView({ setlist, songs, shown: songs, checked, notation }));
       window.scrollTo(0, 0);
 
       const fromSetlist = navigation.from === 'setlist';
@@ -69,7 +70,7 @@ export function createSongPickerScreen() {
 
       const search = (_event, input) => {
         query = { ...query, text: input.value };
-        render(part('picker-song-list'), pickerSongList(songs, searchSongs(songs, query), checked));
+        render(part('picker-song-list'), pickerSongList(songs, searchSongs(songs, query), checked, notation));
       };
 
       const toggle = (_event, box) => {

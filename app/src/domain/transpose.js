@@ -5,8 +5,8 @@
 // show what these functions return. Pure logic, no browser APIs.
 
 import { formatChord, isMinor, parseChord } from './chord-name.js';
-import { isChordLine } from './chords.js';
-import { parseChordPro } from './chordpro.js';
+import { isChordLine, mapChordLine } from './chords.js';
+import { mapChordProChords, parseChordPro } from './chordpro.js';
 import { splitLines } from './songs.js';
 
 /**
@@ -121,28 +121,14 @@ export function transposeChord(word, { shift, notation, flats }) {
 
 /**
  * One line of a `plain` song with its chords moved, when it is a chord line (other
- * lines are returned as written). Each chord keeps the column where it starts; the
- * spaces after it take a change of length, and at least one space stays between two
- * words (then the rest of the line moves right). A gap with a tab is not padded.
- * Bar marks stay as written.
+ * lines are returned as written). Each chord keeps the column where it starts
+ * (domain/chords.js, chordLineParts). Bar marks stay as written.
  * @param {string} line
  * @param {Transposition} transposition
  * @returns {string}
  */
 export function transposeChordLine(line, transposition) {
-  if (!isChordLine(line)) return line;
-  let out = '';
-  let end = 0; // where the previous word ends in the line as written
-  for (const match of line.matchAll(/[^ \t]+/g)) {
-    const start = /** @type {number} */ (match.index);
-    let gap = line.slice(end, start);
-    const drift = out.length - end; // how far the moved text runs ahead (+) or behind (−)
-    if (drift < 0 && !gap.includes('\t')) gap += ' '.repeat(-drift); // a tab keeps its own column
-    else if (drift > 0) gap = trimSpaces(gap, drift, end === 0 ? 0 : 1);
-    out += gap + transposeChord(match[0], transposition);
-    end = start + match[0].length;
-  }
-  return out + line.slice(end);
+  return mapChordLine(line, (word) => transposeChord(word, transposition));
 }
 
 /**
@@ -153,11 +139,7 @@ export function transposeChordLine(line, transposition) {
  * @returns {Block[]}
  */
 export function transposeChordProBlocks(blocks, transposition) {
-  return blocks.map((block) => {
-    if (block.type === 'section') return { ...block, lines: /** @type {any} */ (transposeChordProBlocks(block.lines, transposition)) };
-    if (block.type !== 'line') return block;
-    return { ...block, pieces: block.pieces.map((piece) => (piece.chord === '' ? piece : { ...piece, chord: transposeChord(piece.chord, transposition) })) };
-  });
+  return mapChordProChords(blocks, (chord) => transposeChord(chord, transposition));
 }
 
 /**
@@ -255,19 +237,6 @@ function nameOf(note, notation, flats) {
 function moveNote(name, shift, notation, flats) {
   if (!name) return null;
   return nameOf(mod12(/** @type {number} */ (noteOf(name, notation)) + shift), notation, flats);
-}
-
-/**
- * The gap with up to `count` spaces taken from its end, keeping at least `keep`
- * characters. Tabs stay.
- * @param {string} gap
- * @param {number} count
- * @param {number} keep
- */
-function trimSpaces(gap, count, keep) {
-  let result = gap;
-  for (let i = 0; i < count && result.length > keep && result.endsWith(' '); i++) result = result.slice(0, -1);
-  return result;
 }
 
 /** @param {number} n */

@@ -18,7 +18,7 @@
 
 import { listSongs } from '../../data/song-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
-import { getResume } from '../../data/settings-repository.js';
+import { getChordNotation, getResume } from '../../data/settings-repository.js';
 import { continueSongId } from '../../domain/resume.js';
 import { setlistSongs } from '../../domain/setlists.js';
 import { closeDialogs } from '../dialogs.js';
@@ -40,13 +40,13 @@ export function createSetlistScreen() {
 
     // null for an unknown id: the router shows the Setlists screen
     async load({ id }) {
-      const [setlist, { songs }, resume] = await Promise.all([getSetlist(id), listSongs(), getResume(id)]);
+      const [setlist, { songs }, resume, notation] = await Promise.all([getSetlist(id), listSongs(), getResume(id), getChordNotation()]);
       if (!setlist) return null;
       const queue = setlistSongs(setlist, songs);
-      return { setlist, songs: queue, continueId: continueSongId(resume, queue) };
+      return { setlist, songs: queue, continueId: continueSongId(resume, queue), notation };
     },
 
-    show(root, /** @type {{ setlist: Setlist, songs: Song[], continueId: string | null }} */ data, navigation) {
+    show(root, /** @type {{ setlist: Setlist, songs: Song[], continueId: string | null, notation: import('../../domain/chord-notation.js').ChordNotation }} */ data, navigation) {
       render(root, setlistView(data));
       const marked = data.continueId && root.querySelector('.song-row--continue');
       if (marked) marked.scrollIntoView({ block: 'center' });

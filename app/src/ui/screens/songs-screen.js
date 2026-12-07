@@ -5,9 +5,11 @@
 // loads again). It keeps its state in
 // memory while the app is open — the search text, the scroll position (restored
 // when the screen shows again; forget() drops both, after Reset data) and the app
-// version shown below the list. Damaged
+// version shown below the list. The key chips follow the Chord notation setting
+// (songs.md, M10), read each time the screen loads. Damaged
 // stored songs the repository left out are logged as a count, without their content.
 
+import { getChordNotation } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
 import { sortSongs } from '../../domain/songs.js';
@@ -28,20 +30,20 @@ export function createSongsScreen() {
 
   return {
     async load() {
-      const { songs, skipped } = await listSongs();
+      const [{ songs, skipped }, notation] = await Promise.all([listSongs(), getChordNotation()]);
       if (skipped > 0) log.warn(`Damaged songs in storage left out: ${skipped}`);
-      return sortSongs(songs);
+      return { songs: sortSongs(songs), notation };
     },
 
-    show(root, songs, navigation) {
-      render(root, songsView({ songs, shown: searchSongs(songs, query), query, version }));
+    show(root, { songs, notation }, navigation) {
+      render(root, songsView({ songs, shown: searchSongs(songs, query), query, version, notation }));
       window.scrollTo(0, scroll);
       // Typing re-renders only the list, so the search field keeps its focus and cursor.
       const stops = [
         delegate(root, 'input', {
           search: (event, input) => {
             query = { ...query, text: input.value };
-            render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query)));
+            render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query), notation));
           },
         }),
         delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(navigation) }),

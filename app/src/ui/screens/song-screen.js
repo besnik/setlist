@@ -16,10 +16,12 @@
 // warning chip and the unreadable chords panel (songs.md, T-101) in ui/unreadable.js; both
 // share the song part (ui/stage.js). The song saved with a new transposition or notation
 // is the one Add to setlist and the menu use.
+// The Chord notation setting (songs.md, M10) is read when the screen loads and passed to
+// the views.
 // The video block (songs.md, Video) and what its tap and the connection do are in
 // ui/video.js.
 
-import { getColumns, getFontSize } from '../../data/settings-repository.js';
+import { getChordNotation, getColumns, getFontSize } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { listSetlists, setSongSetlists } from '../../data/setlist-repository.js';
 import { getSong, listSongs } from '../../data/song-repository.js';
@@ -42,13 +44,13 @@ export function createSongScreen() {
   return {
     // null for an unknown id: the router shows the list
     async load({ id }) {
-      const [song, fontSize, columns] = await Promise.all([getSong(id), getFontSize(), getColumns()]);
-      return song && { song, fontSize, columns };
+      const [song, fontSize, columns, notation] = await Promise.all([getSong(id), getFontSize(), getColumns(), getChordNotation()]);
+      return song && { song, fontSize, columns, notation };
     },
 
-    show(root, { song: loaded, fontSize, columns }, navigation) {
+    show(root, { song: loaded, fontSize, columns, notation }, navigation) {
       let song = loaded;
-      render(root, songView(song, fontSize, columns));
+      render(root, songView(song, fontSize, columns, notation));
       window.scrollTo(0, 0);
       // Opened from a screen of the app (the Songs screen, a setlist), closing goes back
       // to it, so the history does not grow. Opened directly by its address, there may
@@ -71,7 +73,7 @@ export function createSongScreen() {
       const part = startSongPart(root, {
         song,
         part: () => root.querySelector(`#${SONG_PART_ID}`),
-        view: (current, header) => songPart(current, stage.fontSize(), header),
+        view: (current, header) => songPart(current, stage.fontSize(), header, notation),
         layout: stage.layout,
         saved: (changed) => { song = changed; },
         gone: () => { if (shown) navigation.home(); },

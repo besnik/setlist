@@ -4,12 +4,15 @@
 // the stage screens show the button form, which opens the transpose panel
 // (components/transpose-panel.js). A song without a key has no plain chip; its button
 // form is a plain pill "Transpose" (or the shift, e.g. "+3").
+// Keys are shown in the chosen chord notation (songs.md, Chord notation, M10): the
+// caller passes the key as shown (domain/chord-notation.js, shownKey and chordDisplay).
 
 import { html } from '../html.js';
-import { canTranspose, newKey, songTransposition } from '../../domain/transpose.js';
+import { DEFAULT_CHORD_NOTATION, chordDisplay } from '../../domain/chord-notation.js';
+import { canTranspose } from '../../domain/transpose.js';
 import { TRANSPOSE_PANEL_ID, shiftText } from './transpose-panel.js';
 
-/** @param {string} key the song's key, e.g. 'Am'; empty for none */
+/** @param {string} key the song's key as shown, e.g. 'Am'; empty for none */
 export function keyChip(key) {
   return key ? html`<span class="key-chip">${key}</span>` : '';
 }
@@ -21,9 +24,10 @@ export function keyChip(key) {
  * A song with the notation `unknown` cannot be transposed: the plain chip.
  * @param {import('../../domain/songs.js').Song} song
  * @param {boolean} open the panel is open
+ * @param {import('../../domain/chord-notation.js').ChordDisplay} [display] the key and the new key as shown; As written when not given
  */
-export function transposeChip(song, open) {
-  if (!canTranspose(song)) return keyChip(song.key);
+export function transposeChip(song, open, display = chordDisplay(song, DEFAULT_CHORD_NOTATION)) {
+  if (!canTranspose(song)) return keyChip(display.key);
   const shift = song.transpose ?? 0;
   const arrow = html`<span class="key-chip__arrow" aria-hidden="true">${open ? '▴' : '▾'}</span>`;
   const expanded = String(open);
@@ -31,14 +35,13 @@ export function transposeChip(song, open) {
     return html`<button class="pill-button pill-button--plain transpose-pill" type="button" data-action="toggle-transpose"
       title="Transpose" aria-expanded="${expanded}" aria-controls="${TRANSPOSE_PANEL_ID}">${shift === 0 ? 'Transpose' : shiftText(shift)}${arrow}</button>`;
   }
-  const transposition = songTransposition(song);
-  const to = transposition && newKey(song.key, transposition);
-  const label = !transposition
-    ? song.key
-    : to === null
-      ? html`<span class="key-chip__from">${song.key}</span> ${shiftText(shift)}`
-      : html`<span class="key-chip__from">${song.key}</span> → ${to}`;
-  const transposed = transposition ? 'key-chip--transposed' : '';
+  const { key, newKey } = display;
+  const label = !display.transposed
+    ? key
+    : newKey === null
+      ? html`<span class="key-chip__from">${key}</span> ${shiftText(shift)}`
+      : html`<span class="key-chip__from">${key}</span> → ${newKey}`;
+  const transposed = display.transposed ? 'key-chip--transposed' : '';
   return html`<button class="key-chip key-chip--button ${transposed}" type="button" data-action="toggle-transpose"
     title="Transpose" aria-expanded="${expanded}" aria-controls="${TRANSPOSE_PANEL_ID}">${label}${arrow}</button>`;
 }

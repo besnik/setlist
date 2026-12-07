@@ -31,11 +31,12 @@ import { editSongHash } from '../routes.js';
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
  * @param {import('../../domain/columns.js').ColumnsChoice} [columns] one column or columns
+ * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting (As written when not given)
  */
-export function songView(song, fontSize, columns = 'one') {
+export function songView(song, fontSize, columns = 'one', notation) {
   return html`
     ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
-    <div id="${SONG_PART_ID}">${songPart(song, fontSize)}</div>
+    <div id="${SONG_PART_ID}">${songPart(song, fontSize, undefined, notation)}</div>
     ${videoBlock(song)}
     ${moreMenu(SONG_MENU_ITEMS)}
     <div id="add-to-setlist-question"></div>
@@ -51,8 +52,9 @@ export const SONG_PART_ID = 'song-part';
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize
  * @param {import('../components/stage-song.js').HeaderState} [header] the open panel; none when not given
+ * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting (As written when not given)
  */
-export function songPart(song, fontSize, header) {
+export function songPart(song, fontSize, header, notation) {
   return stageSong(song, fontSize, {
     more: moreButton(),
     actions: html`
@@ -63,6 +65,7 @@ export function songPart(song, fontSize, header) {
     `,
     header,
     warning: true,
+    notation,
   });
 }
 

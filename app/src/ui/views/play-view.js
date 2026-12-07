@@ -22,11 +22,12 @@ import { editSongHash } from '../routes.js';
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
  * @param {import('../../domain/columns.js').ColumnsChoice} [columns] one column or columns
  * @param {boolean} [playVideo] Show videos in play mode is on
+ * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting (As written when not given)
  */
-export function playView(song, place, fontSize, columns = 'one', playVideo = false) {
+export function playView(song, place, fontSize, columns = 'one', playVideo = false, notation) {
   return html`
     ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
-    <div id="${PLAY_SONG_ID}">${stageSong(song, fontSize)}</div>
+    <div id="${PLAY_SONG_ID}">${stageSong(song, fontSize, { notation })}</div>
     <div id="${PLAY_VIDEO_ID}">${playVideoBlock(song, playVideo)}</div>
     ${playBar(place)}
   `;
