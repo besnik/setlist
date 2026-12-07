@@ -121,9 +121,10 @@ test('a long list on a small screen', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     const line = question.locator('li').first();
     await expect(line).toContainText(long.title);
-    expect(await line.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-    expect((await question.boundingBox()).width).toBeLessThanOrEqual(320);
+    // Polled: the layout of the resized window may come a moment later (WebKit).
+    await expect.poll(() => line.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    await expect.poll(async () => (await question.boundingBox()).width).toBeLessThanOrEqual(320);
   });
 
   await question.getByRole('button', { name: 'Keep both' }).click(); // scrolled into view
