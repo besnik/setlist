@@ -209,40 +209,6 @@ for (const [name, close] of [
   });
 }
 
-// Rule (Close): opened directly by its address, × and Escape show the Setlist screen
-// in its place; the app does not leave to the previous website.
-for (const [name, close] of [
-  ['the close button', (page) => closeButton(page).click()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-]) {
-  test(`${name} after a direct address shows the Setlist screen`, async ({ page }) => {
-    await page.goto(`./${playHash(SAMPLE_IDS[1])}`);
-    await expect(title(page)).toHaveText('Greensleeves');
-    const entries = await historyLength(page);
-
-    await close(page);
-    await expect(setlistHeading(page)).toBeVisible();
-    expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-    expect(await historyLength(page)).toBe(entries);
-  });
-}
-
-// Rules (The play queue): an unknown setlist shows the Setlists screen; a song not in
-// the queue (not in the setlist, or unknown) shows the Setlist screen.
-test('an unknown setlist or a song not in it shows the right screen', async ({ page }) => {
-  await page.goto(`./${playHash(SAMPLE_IDS[0], 'no-such-setlist')}`);
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
-  expect(await hash(page)).toBe('#/setlists');
-
-  for (const songId of ['sample-ticha-noc', 'no-such-song']) {
-    // From the second song on, only the hash changes and the Setlist screen is still
-    // shown from the round before: wait for the address to be replaced first.
-    await page.goto(`./${playHash(songId)}`);
-    await expect.poll(() => hash(page)).toBe(`#/setlist/${SAMPLE}`);
-    await expect(setlistHeading(page)).toBeVisible();
-  }
-});
-
 // Rule (The play queue): a damaged song record is left out of the queue, as on the
 // Setlist screen.
 test('a damaged song is left out of the queue', async ({ page }) => {

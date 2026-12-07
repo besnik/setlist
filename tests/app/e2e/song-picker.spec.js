@@ -285,30 +285,6 @@ for (const [name, close] of [
   });
 }
 
-// Rule (Choose songs): opened directly by its address, Done and Cancel show the
-// setlist in its place.
-for (const [name, close] of [
-  ['Done', async (page) => { await boxOf(page, 'Tichá noc').check(); await done(page).click(); }],
-  ['Cancel', (page) => cancel(page).click()],
-]) {
-  test(`${name} after a direct address shows the setlist`, async ({ page }) => {
-    await page.goto(`./#/setlist/${SAMPLE}/add`);
-    await expect(pickerHeading(page)).toBeVisible();
-    const length = await historyLength(page);
-    await close(page);
-    await expect(sampleHeading(page)).toBeVisible();
-    expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-    expect(await historyLength(page)).toBe(length);
-  });
-}
-
-// Rule (Choose songs): given the setlist does not exist, the Setlists screen shows.
-test('an unknown setlist shows the Setlists screen', async ({ page }) => {
-  await page.goto('./#/setlist/no-such-setlist/add');
-  await expect(setlistsHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/setlists');
-});
-
 // Rule (Save fails): given the setlist was deleted in another tab while the picker is
 // open, Done saves nothing (it does not come back) and the Setlists screen shows.
 test('Done on a setlist deleted in another tab shows the Setlists screen', async ({ page }) => {

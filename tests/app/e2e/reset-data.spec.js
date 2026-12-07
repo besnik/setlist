@@ -184,18 +184,6 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await expect(songsHeading(page)).toBeVisible();
 });
 
-// Rule (Reset data): opened by its address, Reset shows the Songs screen in place of it.
-test('Reset from Settings opened by its address shows the Songs screen', async ({ page }) => {
-  await page.goto('./#/settings');
-  await expect(heading(page)).toBeVisible();
-  const entries = await page.evaluate(() => history.length);
-  await resetButton(page).click();
-  await question(page).getByRole('button', { name: 'Reset' }).click();
-  await expect(songsHeading(page)).toBeVisible();
-  expect(await page.evaluate(() => location.hash)).toBe('#/');
-  expect(await page.evaluate(() => history.length)).toBe(entries);
-});
-
 // Rule (Reset data): when storage is full, nothing changes — no song, setlist or place —
 // the question closes, the message shows and the Settings screen stays.
 test('full storage resets nothing and shows the message', async ({ page }) => {

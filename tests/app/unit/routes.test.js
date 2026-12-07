@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, editSetlistHash, editSongHash, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -138,4 +138,88 @@ test('#/settings is the Settings screen', () => {
   assert.equal(SETTINGS_HASH, '#/settings');
   assert.deepEqual(routeOf('#/settings'), { screen: 'settings' });
   for (const hash of ['#/settings/', '#settings', '#/Settings', '#/setting']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+});
+
+// Where a screen closes to (e2e test audit Q3; songs.md "Song view (M3)" Open and
+// close, "Manage songs (M5)" Edit and Add; setlists.md Setlist, Edit setlist, Choose
+// songs; play-mode.md Close; import-export.md Export songs and Export setlists;
+// settings.md Settings screen and Reset data): back in the history when the screen was
+// opened from the screen it closes to, else that screen in place of its address, so
+// the app never leaves to the previous website. `null`: the app started with it (a
+// direct address or a reload of it).
+const BACK = { back: true };
+const at = (hash) => ({ hash });
+
+test('a screen closes back to where it was opened from, or by its address to its own place', () => {
+  const song = { screen: 'song', id: 'a b' };
+  const editSong = { screen: 'edit-song', id: 'a b' };
+  const setlist = { screen: 'setlist', id: 's/1' };
+  const editSetlist = { screen: 'edit-setlist', id: 's/1' };
+  const chooseSongs = { screen: 'choose-songs', id: 's/1' };
+  const play = { screen: 'play-setlist', id: 's/1', songId: 'a b' };
+  const cases = [
+    // route, from, target
+    [song, 'songs', BACK],
+    [song, 'setlist', BACK],
+    [song, 'edit-song', BACK],
+    [song, null, at('')],
+    [editSong, 'song', BACK],
+    [editSong, 'play-setlist', BACK],
+    [editSong, null, at(songHash('a b'))],
+    [{ screen: 'new-song' }, 'songs', BACK],
+    [{ screen: 'new-song' }, null, at('')],
+    [setlist, 'setlists', BACK],
+    [setlist, 'play-setlist', at(SETLISTS_HASH)], // e.g. after play mode replaced its address
+    [setlist, null, at(SETLISTS_HASH)],
+    [editSetlist, 'setlist', BACK],
+    [editSetlist, null, at(setlistHash('s/1'))],
+    [chooseSongs, 'setlist', BACK],
+    [chooseSongs, null, at(setlistHash('s/1'))],
+    [play, 'setlist', BACK],
+    [play, 'song', at(setlistHash('s/1'))],
+    [play, null, at(setlistHash('s/1'))],
+    [{ screen: 'export-songs' }, 'songs', BACK],
+    [{ screen: 'export-songs' }, null, at('')],
+    [{ screen: 'export-setlists' }, 'setlists', BACK],
+    [{ screen: 'export-setlists' }, null, at(SETLISTS_HASH)],
+    [{ screen: 'settings' }, 'songs', BACK],
+    [{ screen: 'settings' }, 'setlists', BACK],
+    [{ screen: 'settings' }, null, at(SONGS_HASH)],
+    [{ screen: 'songs' }, null, at('')], // no close: the Songs screen
+  ];
+  for (const [route, from, target] of cases) {
+    assert.deepEqual(closeTo(route, from), target, `${route.screen} from ${from}`);
+  }
+});
+
+test('a screen whose setlist is gone, or Settings after a reset, leaves for the Setlists or the Songs screen', () => {
+  const cases = [
+    // From the setlist, back to its entry, which then shows the Setlists screen.
+    [{ screen: 'edit-setlist', id: 's' }, 'setlist', BACK],
+    [{ screen: 'edit-setlist', id: 's' }, null, at(SETLISTS_HASH)],
+    [{ screen: 'choose-songs', id: 's' }, 'setlist', BACK],
+    [{ screen: 'choose-songs', id: 's' }, null, at(SETLISTS_HASH)],
+    // Reset: back only to the Songs screen, which loads the fresh data.
+    [{ screen: 'settings' }, 'songs', BACK],
+    [{ screen: 'settings' }, 'setlists', at(SONGS_HASH)],
+    [{ screen: 'settings' }, null, at(SONGS_HASH)],
+  ];
+  for (const [route, from, target] of cases) {
+    assert.deepEqual(goneTo(route, from), target, `${route.screen} from ${from}`);
+  }
+});
+
+test('the address of a missing record shows the Setlists screen, the setlist or the Songs screen', () => {
+  const cases = [
+    [{ screen: 'setlist', id: 'gone' }, SETLISTS_HASH],
+    [{ screen: 'edit-setlist', id: 'gone' }, SETLISTS_HASH],
+    [{ screen: 'choose-songs', id: 'gone' }, SETLISTS_HASH],
+    // A song not in the setlist (or an unknown setlist, which goes on to the Setlists screen).
+    [{ screen: 'play-setlist', id: 's/1', songId: 'gone' }, setlistHash('s/1')],
+    [{ screen: 'song', id: 'gone' }, ''],
+    [{ screen: 'edit-song', id: 'gone' }, ''],
+  ];
+  for (const [route, hash] of cases) {
+    assert.equal(missingTo(route), hash, route.screen);
+  }
 });

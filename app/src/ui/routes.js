@@ -10,6 +10,14 @@
 // screen (product spec settings.md); any other address is the
 // Songs screen. Song and setlist ids are encoded in the address, so any id stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
+//
+// Where a screen closes to (closeTo, goneTo) and which screen an address of a missing
+// record shows (missingTo) are decided here, in one place, for every screen; the
+// router follows them (navigation.close, navigation.closeGone and a load that finds
+// nothing). Opened from a screen of the app, closing goes back in the history, so the
+// history does not grow; opened by its address (or from another screen), there may
+// be another website before it, so a fixed screen takes its place and the app never
+// leaves to the previous website.
 
 /**
  * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' }} Route
@@ -74,6 +82,105 @@ function playSetlistRoute(encodedId, encodedSongId) {
   const song = withId('play-setlist', encodedSongId);
   if (!('id' in setlist) || !('id' in song)) return { screen: 'songs' };
   return { screen: 'play-setlist', id: setlist.id, songId: song.id };
+}
+
+/**
+ * Where a screen goes: back in the history, or this address hash in place of the
+ * screen's own ('' is the start address, which shows the Songs screen).
+ * @typedef {{ back: true } | { hash: string }} Target
+ */
+
+/** @type {Target} */
+const BACK = Object.freeze({ back: true });
+
+/**
+ * How a screen closes: the screens before it from which closing goes back (`any`:
+ * every screen of the app), and the address it shows in place otherwise.
+ * @typedef {{ backFrom: 'any' | readonly Route['screen'][], to: (route: Route) => string }} Closing
+ */
+
+/** @type {Partial<Record<Route['screen'], Closing>>} */
+const CLOSE = {
+  song: { backFrom: 'any', to: () => '' },
+  'edit-song': { backFrom: 'any', to: (route) => songHash(idOf(route)) },
+  'new-song': { backFrom: 'any', to: () => '' },
+  setlist: { backFrom: ['setlists'], to: () => SETLISTS_HASH },
+  'edit-setlist': { backFrom: ['setlist'], to: (route) => setlistHash(idOf(route)) },
+  'choose-songs': { backFrom: ['setlist'], to: (route) => setlistHash(idOf(route)) },
+  'play-setlist': { backFrom: ['setlist'], to: (route) => setlistHash(idOf(route)) },
+  'export-songs': { backFrom: ['songs'], to: () => '' },
+  'export-setlists': { backFrom: ['setlists'], to: () => SETLISTS_HASH },
+  settings: { backFrom: ['songs', 'setlists'], to: () => SONGS_HASH },
+};
+
+/**
+ * How a screen leaves when what it was opened on is gone: its setlist deleted (Edit
+ * setlist, Choose songs: going back reaches the setlist's entry, which then shows
+ * the Setlists screen, so the deleted setlist's address is not shown again), or the
+ * whole library reset (Settings: the Songs screen with the fresh data).
+ * @type {Partial<Record<Route['screen'], Closing>>}
+ */
+const GONE = {
+  'edit-setlist': { backFrom: ['setlist'], to: () => SETLISTS_HASH },
+  'choose-songs': { backFrom: ['setlist'], to: () => SETLISTS_HASH },
+  settings: { backFrom: ['songs'], to: () => SONGS_HASH },
+};
+
+/** @param {Route} route */
+function idOf(route) {
+  return 'id' in route ? route.id : '';
+}
+
+/** @param {Closing | undefined} closing @param {Route} route @param {Route['screen'] | null} from @returns {Target} */
+function follow(closing, route, from) {
+  if (closing === undefined) return { hash: '' }; // no table row (the Songs and the Setlists screen): the Songs screen
+  const back = from !== null && (closing.backFrom === 'any' || closing.backFrom.includes(from));
+  return back ? BACK : { hash: closing.to(route) };
+}
+
+/**
+ * Where a screen closes to (its close or back button, Cancel, Escape, a Done that
+ * ends it): back when it was opened from the screen it closes to, else that screen
+ * in place of this address. A screen without a close (the Songs and the Setlists
+ * screen) shows the Songs screen.
+ * @param {Route} route the shown screen's route
+ * @param {Route['screen'] | null} from the screen shown before it; null when the app started with it
+ * @returns {Target}
+ */
+export function closeTo(route, from) {
+  return follow(CLOSE[route.screen], route, from);
+}
+
+/**
+ * Where a screen goes when what it was opened on is gone (see GONE); the Songs
+ * screen for a screen not listed there.
+ * @param {Route} route
+ * @param {Route['screen'] | null} from
+ * @returns {Target}
+ */
+export function goneTo(route, from) {
+  return follow(GONE[route.screen], route, from);
+}
+
+/**
+ * The address shown in place of an address whose record does not exist (an unknown
+ * song or setlist, a song not in the setlist): a setlist's screens show the Setlists
+ * screen, play mode shows its setlist (which goes on to the Setlists screen when it
+ * is gone too), anything else the Songs screen ('', the start address).
+ * @param {Route} route
+ * @returns {string}
+ */
+export function missingTo(route) {
+  switch (route.screen) {
+    case 'setlist':
+    case 'edit-setlist':
+    case 'choose-songs':
+      return SETLISTS_HASH;
+    case 'play-setlist':
+      return setlistHash(route.id);
+    default:
+      return '';
+  }
 }
 
 /**

@@ -52,10 +52,6 @@ export function createSongScreen() {
       let song = loaded;
       render(root, songView(song, fontSize, columns, notation));
       window.scrollTo(0, 0);
-      // Opened from a screen of the app (the Songs screen, a setlist), closing goes back
-      // to it, so the history does not grow. Opened directly by its address, there may
-      // be another website before it, so closing shows the Songs screen in its place.
-      const close = navigation.from !== null ? navigation.back : navigation.home;
       let shown = true;
       let asking = false; // the question is being read or is open; another tap does nothing
       const addToSetlist = async (_event, button) => {
@@ -81,11 +77,11 @@ export function createSongScreen() {
 
       const stops = [
         delegate(root, 'click', {
-          'close-stage': close,
+          'close-stage': navigation.close,
           'add-to-setlist': addToSetlist,
           ...songMenuActions(song.id, navigation),
         }),
-        onKeys(document, { Escape: close }),
+        onKeys(document, { Escape: navigation.close }),
         startTranspose(root, part),
         startUnreadable(root, part),
         startVideo(root, part.song),

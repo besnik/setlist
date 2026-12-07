@@ -10,7 +10,6 @@ import { test, expect } from '@playwright/test';
 
 const hash = (page) => page.evaluate(() => location.hash);
 const entryIndex = (page) => page.evaluate(() => history.state?.index);
-const historyLength = (page) => page.evaluate(() => history.length);
 const heading = (page) => page.getByRole('heading', { name: 'Settings', level: 1 });
 const songsHeading = (page) => page.getByRole('heading', { name: 'Songs', exact: true });
 const setlistsHeading = (page) => page.getByRole('heading', { name: 'Setlists', exact: true });
@@ -94,28 +93,6 @@ test('the back button, Escape and Back keep the search text and scroll position'
   await page.keyboard.press('Escape');
   await expect(setlistsHeading(page)).toBeVisible();
   expect(await hash(page)).toBe('#/setlists');
-});
-
-// Rule (Settings screen): opened or reloaded by its address, the Settings screen shows;
-// its back button and Escape show the Songs screen in place of the address, so the app
-// never leaves to the previous website.
-test('a reload of #/settings shows the screen; the back button then shows the Songs screen', async ({ page }) => {
-  await page.goto('./#/settings');
-  await expect(heading(page)).toBeVisible();
-  await page.reload();
-  await expect(heading(page)).toBeVisible();
-  const entries = await historyLength(page);
-  await backButton(page).click();
-  await expect(songsHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/');
-  expect(await historyLength(page)).toBe(entries);
-
-  await page.goto('about:blank');
-  await page.goto('./#/settings');
-  await expect(heading(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(songsHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/');
 });
 
 // Design (Self-check): on a 320 px phone the page does not scroll sideways; the back

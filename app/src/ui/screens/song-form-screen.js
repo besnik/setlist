@@ -75,12 +75,9 @@ export function createSongFormScreen() {
         render(root, songFormView({ ...state, start: start && start.view() }));
       };
 
-      // Opened by its address (no screen of the app before it), there may be nothing
-      // to go back to, so Cancel shows the Songs screen (or the song) in its place.
-      const close = navigation.from !== null ? navigation.back
-        : song ? () => navigation.replace(songHash(song.id)) : navigation.home;
-      // Cancel and Escape: ask first when there are unsaved changes.
-      const cancel = () => navigation.leave(close);
+      // Cancel and Escape: ask first when there are unsaved changes, then close
+      // (routes.js closeTo: back, or opened by its address the song or the Songs screen).
+      const cancel = () => navigation.leave(navigation.close);
 
       navigation.guard({
         // A field differs from what the form opened with (as typed, before cleaning).

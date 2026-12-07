@@ -139,31 +139,6 @@ for (const [name, close] of [
   });
 }
 
-// Rule (Open and close): opened directly by its address, the back button and Escape show the
-// setlist in its place.
-for (const [name, close] of [
-  ['The back button', (page) => back(page).click()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-]) {
-  test(`${name} after a direct address shows the setlist`, async ({ page }) => {
-    await page.goto('about:blank');
-    await page.goto(`./#/setlist/${SAMPLE}/edit`);
-    await expect(editHeading(page)).toBeVisible();
-    const length = await historyLength(page);
-    await close(page);
-    await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
-    expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-    expect(await historyLength(page)).toBe(length);
-  });
-}
-
-// Rule (Open and close): an address of a setlist that does not exist shows the Setlists screen.
-test('an unknown setlist shows the Setlists screen', async ({ page }) => {
-  await page.goto('./#/setlist/no-such-setlist/edit');
-  await expect(setlistsHeading(page)).toBeVisible();
-  await expect.poll(() => hash(page)).toBe('#/setlists');
-});
-
 // Rules (Order and remove): Move up and Move down swap with the neighbour and save at
 // once (the setlist shows the new order); the same button keeps the focus, or the
 // other move button at the top or bottom; leaving asks nothing.
@@ -326,18 +301,6 @@ test('delete removes the setlist and shows the Setlists screen', async ({ page }
   await page.goForward();
   await expect(setlistsHeading(page)).toBeVisible(); // the edit address of the deleted setlist
   await expect.poll(() => hash(page)).toBe('#/setlists');
-});
-
-// Rule (Rename and delete): opened directly by its address, Delete shows the Setlists screen in its place.
-test('delete after a direct address shows the Setlists screen', async ({ page }) => {
-  await withSetlists(page, [{ id: 'gig', name: 'Friday gig', songIds: [], ...times }]);
-  await page.goto('./#/setlist/gig/edit');
-  const length = await historyLength(page);
-  await page.getByRole('button', { name: 'Delete setlist' }).click();
-  await question(page).getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(setlistsHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/setlists');
-  expect(await historyLength(page)).toBe(length);
 });
 
 // Rule (Save fails): given the setlist was deleted in another tab, a move, a remove or

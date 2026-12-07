@@ -22,7 +22,6 @@ import { forgetResumes, getChordNotation, getPlayVideo, setChordNotation, setPla
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
-import { SONGS_HASH } from '../routes.js';
 import { CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, settingsView } from '../views/settings-view.js';
 
 /**
@@ -42,8 +41,6 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
       let shown = true;
       let resetting = false;
 
-      const fromList = navigation.from === 'songs' || navigation.from === 'setlists';
-      const close = fromList ? navigation.back : () => navigation.replace(SONGS_HASH);
       const part = (id) => /** @type {HTMLDialogElement} */ (document.getElementById(id));
 
       const reset = async (_event, button) => {
@@ -63,17 +60,16 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
         await forgetResumes();
         onReset();
         if (!shown) return;
-        if (navigation.from === 'songs') navigation.back();
-        else navigation.replace(SONGS_HASH);
+        navigation.closeGone();
       };
 
       const stops = [
-        delegate(root, 'click', { back: close, 'reset-data': reset }),
+        delegate(root, 'click', { back: navigation.close, 'reset-data': reset }),
         delegate(root, 'change', {
           [CHORD_NOTATION_ACTION]: (_event, radio) => setChordNotation(radio.value),
           [PLAY_VIDEO_ACTION]: (_event, box) => setPlayVideo(box.checked),
         }),
-        onKeys(document, { Escape: close }),
+        onKeys(document, { Escape: navigation.close }),
       ];
       return () => {
         shown = false;
