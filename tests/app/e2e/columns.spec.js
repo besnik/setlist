@@ -40,19 +40,19 @@ test('the Columns toggle switches between one column and columns', async ({ page
   await page.goto(`./#/song/${SHORT}`);
   await expect(toggle(page)).toBeVisible();
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
-  expect(await columns(page)).toBe(1);
-  expect(await appWidth(page)).toBe(720);
+  await expect.poll(() => columns(page)).toBe(1);
+  await expect.poll(() => appWidth(page)).toBe(720);
 
   await toggle(page).click();
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(toggle(page)).toHaveCSS('background-color', 'rgb(194, 65, 12)');
-  expect(await columns(page)).toBe(3);
-  expect(await appWidth(page)).toBe(1280);
+  await expect.poll(() => columns(page)).toBe(3);
+  await expect.poll(() => appWidth(page)).toBe(1280);
 
   await toggle(page).click();
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
-  expect(await columns(page)).toBe(1);
-  expect(await appWidth(page)).toBe(720);
+  await expect.poll(() => columns(page)).toBe(1);
+  await expect.poll(() => appWidth(page)).toBe(720);
 });
 
 // Rules: a block is never split between columns; the columns are about equally long;
@@ -62,7 +62,7 @@ test('blocks stay whole and the page scrolls', async ({ page }) => {
   await page.evaluate(() => window.scrollTo(0, 400));
   await toggle(page).click();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  expect(await columns(page)).toBe(3);
+  await expect.poll(() => columns(page)).toBe(3);
   const split = await page.locator('.sheet-block').evaluateAll((blocks) => blocks.filter((block) => block.getClientRects().length > 1).length);
   expect(split).toBe(0);
   // The long song is taller than the window even in columns: the page scrolls.
@@ -85,13 +85,13 @@ test('blocks stay whole and the page scrolls', async ({ page }) => {
 test('the number of columns follows the blocks and the longest line', async ({ page }) => {
   await page.goto(`./#/song/${TWO_BLOCKS}`);
   await toggle(page).click();
-  expect(await columns(page)).toBe(2);
+  await expect.poll(() => columns(page)).toBe(2);
 
   await page.goto(`./#/song/${LONG}`);
   await expect(page.locator('.song-sheet')).toBeVisible();
   await expect(toggle(page)).toBeHidden();
-  expect(await columns(page)).toBe(1);
-  expect(await appWidth(page)).toBe(720);
+  await expect.poll(() => columns(page)).toBe(1);
+  await expect.poll(() => appWidth(page)).toBe(720);
   expect(await page.evaluate(() => localStorage.getItem('setlist.columns'))).toBe('columns');
 
   await page.goto(`./#/song/${TALL_BLOCK}`);
@@ -105,13 +105,13 @@ test('the number of columns follows the blocks and the longest line', async ({ p
 test('the columns follow the font size and the window width', async ({ page }) => {
   await page.goto(`./#/song/${SHORT}`);
   await toggle(page).click();
-  expect(await columns(page)).toBe(3);
+  await expect.poll(() => columns(page)).toBe(3);
   await larger(page).click();
   await larger(page).click();
-  expect(await columns(page)).toBe(2);
+  await expect.poll(() => columns(page)).toBe(2);
   for (let i = 0; i < 6; i += 1) await larger(page).click();
   await expect(toggle(page)).toBeHidden();
-  expect(await columns(page)).toBe(1);
+  await expect.poll(() => columns(page)).toBe(1);
 
   await page.goto(`./#/song/${SHORT}`); // still 32 px; fresh at 16 px below
   await page.evaluate(() => localStorage.setItem('setlist.fontSize', '16'));
@@ -119,10 +119,10 @@ test('the columns follow the font size and the window width', async ({ page }) =
   await expect(toggle(page)).toBeVisible();
   await page.setViewportSize({ width: 700, height: 800 });
   await expect(toggle(page)).toBeHidden();
-  expect(await columns(page)).toBe(1);
+  await expect.poll(() => columns(page)).toBe(1);
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(toggle(page)).toBeVisible();
-  expect(await columns(page)).toBe(3);
+  await expect.poll(() => columns(page)).toBe(3);
 });
 
 // Rule: the choice is remembered across a reload and shared with play mode, where it
@@ -132,7 +132,7 @@ test('the choice is remembered and shared with play mode', async ({ page }) => {
   await toggle(page).click();
   await page.reload();
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
-  expect(await columns(page)).toBe(3);
+  await expect.poll(() => columns(page)).toBe(3);
 
   await page.goto(`./#/play/setlist/${SETLIST}/${LONG}`);
   await expect(page.locator('.song-sheet')).toBeVisible();
@@ -140,14 +140,14 @@ test('the choice is remembered and shared with play mode', async ({ page }) => {
   await page.getByRole('button', { name: 'Next song' }).click();
   await expect(page.locator('.song-header h1')).toHaveText(/Columns 2/);
   await expect(toggle(page)).toBeVisible();
-  expect(await columns(page)).toBe(2);
-  expect(await page.locator('.play-bar__row').evaluate((row) => row.getBoundingClientRect().width)).toBe(1280);
+  await expect.poll(() => columns(page)).toBe(2);
+  await expect.poll(() => page.locator('.play-bar__row').evaluate((row) => row.getBoundingClientRect().width)).toBe(1280);
 
   await toggle(page).click(); // one column, also for the Song view
-  expect(await columns(page)).toBe(1);
+  await expect.poll(() => columns(page)).toBe(1);
   await page.goto(`./#/song/${SHORT}`);
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
-  expect(await columns(page)).toBe(1);
+  await expect.poll(() => columns(page)).toBe(1);
 });
 
 // Rule: a phone in portrait shows no toggle and the M3 layout.
@@ -157,15 +157,15 @@ test('no toggle on a phone in portrait', async ({ page }) => {
   await page.goto(`./#/song/${SHORT}`);
   await expect(page.locator('.song-sheet')).toBeVisible();
   await expect(toggle(page)).toBeHidden();
-  expect(await columns(page)).toBe(1);
+  await expect.poll(() => columns(page)).toBe(1);
 });
 
 // Rule: only a stage screen with columns lifts the 720 px limit; leaving it restores the limit.
 test('leaving a Song view with columns keeps the other screens at 720 px', async ({ page }) => {
   await page.goto(`./#/song/${SHORT}`);
   await toggle(page).click();
-  expect(await appWidth(page)).toBe(1280);
+  await expect.poll(() => appWidth(page)).toBe(1280);
   await page.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('.song-sheet')).toBeHidden();
-  expect(await appWidth(page)).toBe(720);
+  await expect.poll(() => appWidth(page)).toBe(720);
 });

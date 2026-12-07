@@ -171,7 +171,7 @@ test('a damaged setlist is left out and logged without its content', async ({ pa
   await withSetlists(page, [{ id: 'broken', name: 'secret name', songIds: 'not a list', ...times('2026-11-20T09:00:00.000Z') }]);
   await page.goto('./#/setlists');
 
-  expect(await rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
+  await expect.poll(() => rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
   await expect.poll(() => warnings).toEqual(['[setlist] Damaged setlists in storage left out: 1']);
   expect(warnings.join(' ')).not.toContain('secret');
   expect((await inStore(page, 'setlists', 'getAll')).map((setlist) => setlist.id).sort()).toEqual(['broken', 'sample-setlist']);
