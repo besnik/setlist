@@ -30,7 +30,12 @@ const SAMPLE_SONGS = [...SAMPLE_IDS, 'sample-tancuj-tancuj-vykrucaj', 'sample-ti
 const field = (page, label) => page.getByLabel(label, { exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const moreButton = (page) => button(page, 'More');
-const shortened = (locator) => locator.evaluate((element) => element.scrollWidth > element.clientWidth);
+const isShortened = (locator) => locator.evaluate((element) => element.scrollWidth > element.clientWidth);
+const height = async (locator) => (await locator.boundingBox()).height;
+
+// Layout is read with expect.poll: WebKit may still lay out right after a screen opens.
+/** The text of `locator` is shortened with an ellipsis (or not, with `expected` false). */
+const expectShortened = (locator, expected = true) => expect.poll(() => isShortened(locator)).toBe(expected);
 
 /** The page does not scroll sideways. */
 async function expectNoSidewaysScroll(page) {
@@ -48,10 +53,12 @@ async function expectTargets(page, scope = page.locator('body')) {
   expect(small, 'touch targets smaller than 44 px or outside the window').toEqual([]);
 }
 
-/** The screen fits: no sideways scroll, every target 44 px and inside the window. */
+/** The screen fits: no sideways scroll, every target 44 px and inside the window (retried while the screen settles). */
 async function expectFits(page, scope) {
-  await expectNoSidewaysScroll(page);
-  await expectTargets(page, scope);
+  await expect(async () => {
+    await expectNoSidewaysScroll(page);
+    await expectTargets(page, scope);
+  }).toPass({ timeout: 3000 });
 }
 
 /** Scrolled to the end, the last of `items` is above the fixed `bar`. */
@@ -101,20 +108,21 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await page.goto('./');
     const title = page.locator('.song-row__title', { hasText: 'When the Saints' });
     await expect(title).toBeVisible();
-    expect(await shortened(title)).toBe(true);
-    expect((await title.boundingBox()).height).toBeLessThan(30);
+    await expectShortened(title);
+    await expect.poll(() => height(title), 'one line').toBeLessThan(30);
     await expectFits(page);
     await moreButton(page).click();
     await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeVisible();
     await expectFits(page);
     await page.keyboard.press('Escape');
+    await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeHidden();
   });
 
   await test.step('Setlists and the tab bar: long names shortened, the last row above the bar', async () => {
     await page.goto('./#/setlists');
     const rows = page.locator('.setlist-row');
     await expect(rows).toHaveCount(SETLISTS.length + 1);
-    expect(await shortened(rows.filter({ hasText: 'Very long' }).first().locator('.setlist-row__name'))).toBe(true);
+    await expectShortened(rows.filter({ hasText: 'Very long' }).first().locator('.setlist-row__name'));
     await expectFits(page);
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
   });
@@ -123,15 +131,15 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await page.goto('./#/setlist/long');
     const heading = page.getByRole('heading', { name: LONG_NAME });
     await expect(heading).toBeVisible();
-    expect((await heading.boundingBox()).height, 'the name wraps onto several lines').toBeGreaterThan(60);
-    expect(await shortened(heading)).toBe(false);
+    await expect.poll(() => height(heading), 'the name wraps onto several lines').toBeGreaterThan(60);
+    await expectShortened(heading, false);
     await expectFits(page);
   });
 
   await test.step('Edit setlist: the name shortened on one line, the count shown', async () => {
     await page.goto('./#/setlist/long/edit');
     await expect(page.locator('.edit-header__name')).toBeVisible();
-    expect(await shortened(page.locator('.edit-header__name'))).toBe(true);
+    await expectShortened(page.locator('.edit-header__name'));
     await expect(page.locator('.edit-header__count')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
   });
@@ -139,7 +147,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await test.step('Song picker: the name shortened, the last row above the bar', async () => {
     await page.goto('./#/setlist/long/add');
     await expect(page.locator('.picker-header__name')).toBeVisible();
-    expect(await shortened(page.locator('.picker-header__name'))).toBe(true);
+    await expectShortened(page.locator('.picker-header__name'));
     await expect(page.locator('.picker-header__count')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('.checkbox-row'), page.locator('.action-bar'));
@@ -149,11 +157,11 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 400 });
     await page.goto('./#/song/sample-house-of-the-rising-sun');
     await expect(page.locator('.song-header h1')).toBeVisible();
-    expect((await page.locator('.song-header h1').boundingBox()).height, 'the title wraps').toBeGreaterThan(40);
+    await expect.poll(() => height(page.locator('.song-header h1')), 'the title wraps').toBeGreaterThan(40);
     await expectFits(page);
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-    expectNear((await page.locator('.stage-bar').boundingBox()).y, 0, 'top bar offset');
+    await expect.poll(() => page.evaluate(() => window.scrollY), 'the text scrolls').toBeGreaterThan(0);
+    await expect(async () => expectNear((await page.locator('.stage-bar').boundingBox()).y, 0, 'top bar offset')).toPass({ timeout: 3000 });
     await page.setViewportSize({ width: 320, height: 640 });
   });
 
@@ -162,9 +170,10 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await button(page, 'Add to setlist').click();
     const question = page.getByRole('dialog', { name: 'Add to setlist' });
     await expect(question).toBeVisible();
-    expect(await shortened(question.locator('.checkbox-row__name').filter({ hasText: 'Very long' }).first())).toBe(true);
+    await expectShortened(question.locator('.checkbox-row__name').filter({ hasText: 'Very long' }).first());
     await expectFits(page, question);
     await page.keyboard.press('Escape');
+    await expect(question).toBeHidden();
   });
 
   await test.step('Transpose panel: the result on one line', async () => {
@@ -172,7 +181,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await page.locator('[data-action="toggle-transpose"]').click();
     const panel = page.getByRole('group', { name: 'Transpose' });
     await expect(panel).toContainText('Ebm → F#m');
-    expect((await panel.locator('.transpose-panel__keys').boundingBox()).height).toBeLessThan(30);
+    await expect.poll(() => height(panel.locator('.transpose-panel__keys')), 'the result on one line').toBeLessThan(30);
     await expectFits(page);
   });
 
@@ -186,7 +195,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await test.step('Play mode: the next title shortened, the last line above the play bar', async () => {
     await page.goto(`./#/play/setlist/sample-setlist/${SAMPLE_IDS[2]}`);
     await expect(page.locator('.song-header h1')).toHaveText('House of the Rising Sun');
-    expect(await shortened(page.locator('.play-bar__next'))).toBe(true);
+    await expectShortened(page.locator('.play-bar__next'));
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('#play-song > *'), page.locator('.play-bar'));
   });
@@ -210,7 +219,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await page.goto('./#/export-setlists');
     const rows = page.locator('.checkbox-row');
     await expect(rows.first()).toBeVisible();
-    expect(await shortened(rows.filter({ hasText: 'Very long' }).first().locator('.checkbox-row__name'))).toBe(true);
+    await expectShortened(rows.filter({ hasText: 'Very long' }).first().locator('.checkbox-row__name'));
     await expectFits(page);
     await expectLastAboveBar(page, rows, page.locator('.action-bar'));
   });
@@ -222,7 +231,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     for (const id of SAMPLE_SONGS) {
       await page.goto(`./#/song/${id}`);
       await expect(page.locator('.song-sheet')).toBeVisible();
-      await expectNoSidewaysScroll(page);
+      await expect(() => expectNoSidewaysScroll(page)).toPass({ timeout: 3000 });
     }
   });
 
