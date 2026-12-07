@@ -99,8 +99,11 @@ test('the contract example pasted into the empty Text fills the form', async ({ 
   await test.step('a source changed by hand sets no date of import', async () => {
     await page.goto('./#/new');
     await paste(page, 'Text', example);
+    await expect(marks(page)).toHaveCount(6); // every filled field is marked "from text"
     await field(page, 'Title').fill('Changed source');
+    await expect(marks(page)).toHaveCount(5); // a field changed by hand loses its mark
     await field(page, 'Source').fill('akordy.sk');
+    await expect(marks(page)).toHaveCount(4);
     await save(page).click();
     await expect(page.getByRole('heading', { name: 'Changed source' })).toBeVisible();
     const song = (await storedSongs(page)).find((stored) => stored.title === 'Changed source');
@@ -134,6 +137,13 @@ test('Undo paste puts the form back', async ({ page }) => {
   await field(page, 'Title').fill('Typed');
   await expect(undoButton(page)).toHaveCount(0);
   await expect(field(page, 'Key')).toHaveValue('Am');
+
+  await test.step('a text dropped into the empty Text fills the form as a paste does', async () => {
+    await openNewForm(page); // a new page load: the form starts empty again
+    await paste(page, 'Text', OTHER, { inputType: 'insertFromDrop' });
+    await expect(field(page, 'Title')).toHaveValue('Other song');
+    await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
+  });
 });
 
 // A real paste with the keyboard sends the events the form listens to.
@@ -147,11 +157,4 @@ test('a paste with the keyboard fills the form', async ({ page, context, browser
   await expect(field(page, 'Text')).toHaveValue(OTHER);
   await expect(field(page, 'Title')).toHaveValue('Other song');
   await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
-
-  await test.step('a text dropped into the empty Text fills the form as a paste does', async () => {
-    await undoButton(page).click();
-    await paste(page, 'Text', OTHER, { inputType: 'insertFromDrop' });
-    await expect(field(page, 'Title')).toHaveValue('Other song');
-    await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
-  });
 });
