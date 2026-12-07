@@ -19,7 +19,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
   | Setlist | to the right of the setlist's name | **Export setlist** |
   | Song view | to the right of the song's title (song header) | **Export song** |
 
-  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… is the last item of both list menus and opens the Settings screen ([settings.md](settings.md); CEO, 2026-11-30). Play mode and the Edit setlist screen have no More button.
+  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… is the last item of both list menus and opens the Settings screen ([settings.md](settings.md); CEO, 2026-11-30). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M11) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m11); CEO, 2026-12-07).
 - Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export) or opens another screen (Settings…); the other items send the file out at once.
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
@@ -322,8 +322,8 @@ The layers and modules of import and export, sending a file out and the transact
 
 - A choice per song in the conflict question (later, if needed — [inbox](../../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
-- Importing `.cho` or `.txt` files, or text from other apps (an importer from song websites is in the inbox).
-- Detecting the format (`plain` / `chordpro`) of a text pasted into the song form: task T-097 of [M11](../../plan/milestones/M11-bringing-songs-in.md).
+- Importing `.cho` or `.txt` files (one song comes in as a ChordPro text pasted into the New song form, [songs.md — Bringing songs in](songs.md#bringing-songs-in-m11), M11; fetching songs from websites belongs to the private scripts).
+- Reading the header of a song's text (`{title}`, `{x_notation}` …) on import: the Setlist file has these as fields ([ChordPro for Setlist](../chordpro-contract.md#two-ways-into-the-app)).
 - Automatic or cloud backup, a reminder to back up, sync between devices.
 - Preferences (font size) in the backup.
 - Exporting from play mode.

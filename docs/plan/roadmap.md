@@ -15,7 +15,7 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M8 — Import and export](milestones/M8-import-export.md) | Share songs and setlists as files; back up and restore all data | done |
 | [M9 — Settings and data](milestones/M9-settings-data.md) | The Settings screen; reset the data to the sample songs and setlist | done |
 | [M10 — Chord notation](milestones/M10-chord-notation.md) | Show chords as written, international or German (a setting); German spelled names (`Es`, `Fis`) recognized as chords | not started |
-| [M11 — Bringing songs in](milestones/M11-bringing-songs-in.md) | An easy way to create a new song: an AI prompt, Paste from clipboard and autofill of the New song form; planned before M10 | not started |
+| [M11 — Bringing songs in](milestones/M11-bringing-songs-in.md) | An easy way to create a new song: an AI prompt, Paste from clipboard and autofill of the New song form; planned before M10 | in-progress |
 
 Statuses: `not started` · `in-progress` · `done`.
 
