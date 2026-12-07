@@ -1,7 +1,7 @@
 # M11 spec — Bringing songs in
 
 - **Description:** Spec of M11 (start block of the New song form, reader of the ChordPro header, autofill, Paste from clipboard, AI prompt) and the standalone contract [ChordPro for Setlist](../../../product/chordpro-contract.md) for whoever makes songs for the app (an AI chat, the CEO's private scripts); tasks T-096, T-097, T-092, T-094 approved with the PR.
-- **PR:** see the M11 spec row in [README.md](../README.md)
+- **PR:** [#158](https://github.com/besnik/setlist/pull/158)
 - **Date:** 2026-12-07
 
 ## Lead runs
