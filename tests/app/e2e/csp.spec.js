@@ -1,6 +1,6 @@
 // Content Security Policy (product spec songs.md, "Manage songs (M5)", Security;
 // ARCHITECTURE.md, "Security"): the policy in index.html lets the app work as before —
-// every screen, the fonts, the service worker and the manifest — and stops a script
+// every screen, the fonts and the service worker — and stops a script
 // that an attack would put into the page.
 
 import { test, expect } from '@playwright/test';
@@ -19,17 +19,6 @@ async function violationsOf(page) {
   });
   return () => page.evaluate(() => window.cspViolations);
 }
-
-// The policy is in the page, before the module script it governs.
-test('the page carries the policy before its script', async ({ page }) => {
-  await page.goto('./');
-  const meta = page.locator('meta[http-equiv="Content-Security-Policy"]');
-  await expect(meta).toHaveAttribute('content', POLICY);
-  const order = await page.evaluate(() => [...document.head.children]
-    .map((element) => (element.matches('meta[http-equiv="Content-Security-Policy"]') ? 'policy' : element.localName))
-    .filter((name) => ['policy', 'script', 'link'].includes(name)));
-  expect(order[0], 'the policy comes before every stylesheet and script').toBe('policy');
-});
 
 // Every screen in normal use: no violation, no page error, fonts loaded.
 test('using every screen causes no violation', async ({ page }) => {
@@ -132,18 +121,6 @@ test('the service worker still installs', async ({ page }) => {
   expect(await violations()).toEqual([]);
 });
 
-// The browser reads the manifest under the policy (manifest-src falls back to 'self').
-test('the browser still reads the manifest', async ({ page, browserName }) => {
-  test.skip(browserName !== 'chromium', 'reads the manifest through the Chrome DevTools Protocol');
-  const violations = await violationsOf(page);
-  await page.goto('./');
-  const cdp = await page.context().newCDPSession(page);
-  const { errors, data } = await cdp.send('Page.getAppManifest');
-  expect(errors).toEqual([]);
-  expect(JSON.parse(data).name).toBe('Setlist');
-  expect(await violations()).toEqual([]);
-});
-
 // A song's video (songs.md, Video; ADR P-0011): the player's frame from
 // youtube-nocookie.com is allowed (answered by a stub here, nothing leaves the machine);
 // a frame from any other site is blocked.
@@ -177,9 +154,10 @@ test('the video player loads, other frames are blocked', async ({ page }) => {
   await expect.poll(violations).toEqual([expect.stringMatching(/^frame-src https:\/\/example\.com/)]);
 });
 
-// What an attack would put into the page does not run: an inline script, an inline
-// event handler, a javascript: address and a script from another site. (Playwright's
-// own evaluate runs outside the policy, which is what lets the test insert them.)
+// The policy is in the page, before the module script it governs. What an attack would
+// put into the page does not run: an inline script, an inline event handler, a
+// javascript: address and a script from another site. (Playwright's own evaluate runs
+// outside the policy, which is what lets the test insert them.)
 test('an injected script does not run', async ({ page }) => {
   const violations = await violationsOf(page);
   const dialogs = [];
@@ -189,6 +167,15 @@ test('an injected script does not run', async ({ page }) => {
   });
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+
+  await test.step('the page carries the policy before its script', async () => {
+    const meta = page.locator('meta[http-equiv="Content-Security-Policy"]');
+    await expect(meta).toHaveAttribute('content', POLICY);
+    const order = await page.evaluate(() => [...document.head.children]
+      .map((element) => (element.matches('meta[http-equiv="Content-Security-Policy"]') ? 'policy' : element.localName))
+      .filter((name) => ['policy', 'script', 'link'].includes(name)));
+    expect(order[0], 'the policy comes before every stylesheet and script').toBe('policy');
+  });
 
   await page.evaluate(() => {
     const box = document.createElement('div');

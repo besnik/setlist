@@ -1,10 +1,8 @@
 // Settings screen (product spec settings.md, "Settings screen"; UX "Settings screen"
-// and "Menu item"): Settings… is the last item of the More menu on the Songs and the
-// Setlists screen and opens the screen at #/settings as a new history entry; the back
-// button, the heading "Settings" and the Data section; no tab bar and no More button.
-// The back button, Escape and Back lead to the screen it was opened from, with its
-// search text and scroll position kept; opened by its address (a reload), the back
-// button shows the Songs screen in place of the address.
+// and "Menu item"): Settings… is the last item of the More menu and opens the screen at
+// #/settings as a new history entry; the back button, the heading "Settings" and the
+// Data section; no tab bar and no More button. The back button, Escape and Back lead to
+// the screen it was opened from, with its search text and scroll position kept.
 
 import { test, expect } from '@playwright/test';
 
@@ -12,7 +10,6 @@ const hash = (page) => page.evaluate(() => location.hash);
 const entryIndex = (page) => page.evaluate(() => history.state?.index);
 const heading = (page) => page.getByRole('heading', { name: 'Settings', level: 1 });
 const songsHeading = (page) => page.getByRole('heading', { name: 'Songs', exact: true });
-const setlistsHeading = (page) => page.getByRole('heading', { name: 'Setlists', exact: true });
 const backButton = (page) => page.getByRole('button', { name: 'Back', exact: true });
 const search = (page) => page.getByRole('searchbox', { name: 'Search songs' });
 
@@ -31,66 +28,45 @@ async function openSettings(page) {
   return scroll;
 }
 
-// Rules (Settings screen; UX): Settings… is the last item of both menus; it opens the
-// screen at #/settings as a new history entry: the back button, the heading, the Data
-// section heading; no tab bar, no More button. The back button leads to the screen it
-// was opened from, one entry back.
-for (const [screen, address, listHeading, listHash] of [
-  ['Songs', './', songsHeading, ''],
-  ['Setlists', './#/setlists', setlistsHeading, '#/setlists'],
-]) {
-  test(`Settings… on the ${screen} screen opens the Settings screen`, async ({ page }) => {
-    await page.goto(address);
-    await expect(listHeading(page)).toBeVisible();
-    const index = await entryIndex(page);
-
-    await page.getByRole('button', { name: 'More' }).click();
-    await expect(page.getByRole('menuitem').last()).toHaveText('Settings…');
-    await page.getByRole('menuitem', { name: 'Settings…' }).click();
-    await expect(heading(page)).toBeVisible();
-    expect(await hash(page)).toBe('#/settings');
-    expect(await entryIndex(page)).toBe(index + 1);
-    await expect(backButton(page)).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Data', level: 2 })).toBeVisible();
-    await expect(page.locator('.tab-bar')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'More' })).toHaveCount(0);
-    await expect(page.locator('dialog[open]')).toHaveCount(0);
-
-    await backButton(page).click();
-    await expect(listHeading(page)).toBeVisible();
-    expect(await hash(page)).toBe(listHash);
-    expect(await entryIndex(page)).toBe(index);
-  });
-}
-
-// Rule (Settings screen): the back button, Escape and the browser's Back lead to the
-// screen it was opened from, with its search text and scroll position as they were.
-test('the back button, Escape and Back keep the search text and scroll position', async ({ page }) => {
+// Rules (Settings screen; UX): Settings… is the last item of the More menu; it opens
+// the screen at #/settings as a new history entry: the back button, the heading, the
+// Data section heading; no tab bar, no More button. The back button, Escape and the
+// browser's Back lead to the screen it was opened from, one entry back, with its search
+// text and scroll position as they were. (The other screens' menus and where a screen
+// closes to: tests/app/unit/routes.test.js.)
+test('Settings… on the Songs screen opens the Settings screen', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 400 });
   await page.goto('./');
+  await expect(songsHeading(page)).toBeVisible();
   await search(page).fill('a');
   await expect(page.locator('.song-row').first()).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 120));
+  const index = await entryIndex(page);
 
-  for (const close of [
+  const closers = [
     () => backButton(page).click(),
     () => page.keyboard.press('Escape'),
     () => page.goBack(),
-  ]) {
-    const scroll = await openSettings(page);
+  ];
+  for (const [n, close] of closers.entries()) {
+    const scroll = await openSettings(page); // its last menu item is Settings…
     expect(scroll).toBeGreaterThan(0);
+    if (n === 0) {
+      await test.step('the screen has its back button and the Data section, and no tab bar or More button', async () => {
+        expect(await hash(page)).toBe('#/settings');
+        expect(await entryIndex(page)).toBe(index + 1);
+        await expect(backButton(page)).toBeVisible();
+        await expect(page.getByRole('heading', { name: 'Data', level: 2 })).toBeVisible();
+        await expect(page.locator('.tab-bar')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'More' })).toHaveCount(0);
+        await expect(page.locator('dialog[open]')).toHaveCount(0);
+      });
+    }
     await close();
     await expect(songsHeading(page)).toBeVisible();
     expect(await hash(page)).toBe('');
+    expect(await entryIndex(page)).toBe(index);
     await expect(search(page)).toHaveValue('a');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(scroll);
   }
-
-  // The same from the Setlists screen.
-  await page.goto('./#/setlists');
-  await expect(setlistsHeading(page)).toBeVisible();
-  await openSettings(page);
-  await page.keyboard.press('Escape');
-  await expect(setlistsHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/setlists');
 });

@@ -2,8 +2,9 @@
 // Start block, Autofill, Undo paste; UX "Start block of the New song form"): a paste
 // that becomes the whole text of the Text field fills the form from the text's header;
 // typed fields and choices made by hand are kept; Undo paste puts the form back until
-// the next change; a pasted form has unsaved changes; a Source filled by autofill sets
-// the date of import; the edit form has no autofill.
+// the next change; a Source filled by autofill sets the date of import. The rules of
+// autofill itself are in tests/app/unit/song-autofill.test.js, the block's texts and
+// marks in start-block.test.js.
 //
 // A paste is made in the page with the events a browser sends (beforeinput and input
 // with inputType insertFromPaste), so it works the same in every browser; one test
@@ -94,108 +95,21 @@ test('the contract example pasted into the empty Text fills the form', async ({ 
   await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
   const added = (await storedSongs(page)).find((song) => song.title === 'Amazing Grace' && song.source === 'example.org');
   expect(added).toMatchObject({ artist: 'Traditional', key: 'G', format: 'chordpro', notation: 'international', text: example, importedAt: await today(page) });
+
+  await test.step('a source changed by hand sets no date of import', async () => {
+    await page.goto('./#/new');
+    await paste(page, 'Text', example);
+    await field(page, 'Title').fill('Changed source');
+    await field(page, 'Source').fill('akordy.sk');
+    await save(page).click();
+    await expect(page.getByRole('heading', { name: 'Changed source' })).toBeVisible();
+    const song = (await storedSongs(page)).find((stored) => stored.title === 'Changed source');
+    expect(song.source).toBe('akordy.sk');
+    expect(song).not.toHaveProperty('importedAt');
+  });
 });
 
-const fromText = (page, id) => page.locator(`#${id}-from-text`);
 const marks = (page) => page.locator('.song-form__from-text:visible');
-
-// Rule (Autofill): the fields filled from the text are marked "from text" (also for a
-// screen reader) until they are changed by hand; a failed Save keeps the marks; Undo
-// paste removes them.
-test('the filled fields are marked "from text" until changed by hand', async ({ page }) => {
-  await openNewForm(page);
-  await expect(marks(page)).toHaveCount(0);
-  await paste(page, 'Text', OTHER);
-  await expect(marks(page)).toHaveCount(4);
-  await expect(field(page, 'Title')).toHaveAccessibleDescription('from text');
-  await expect(page.getByRole('radiogroup', { name: 'Notation' })).toHaveAccessibleDescription('from text');
-  await expect(fromText(page, 'song-artist')).toBeHidden();
-
-  await field(page, 'Title').fill('Typed');
-  await expect(fromText(page, 'song-title')).toBeHidden();
-  await expect(field(page, 'Title')).toHaveAccessibleDescription('');
-  await radio(page, 'German — H, B').click();
-  await expect(fromText(page, 'song-notation')).toBeHidden();
-  await expect(marks(page)).toHaveCount(2);
-
-  await field(page, 'Title').fill('');
-  await save(page).click();
-  await expect(page.getByText('Enter a title.')).toBeVisible();
-  await expect(fromText(page, 'song-key')).toBeVisible();
-  await expect(field(page, 'Title')).toHaveAccessibleDescription('Enter a title.');
-});
-
-test('Undo paste removes the marks', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', OTHER);
-  await undoButton(page).click();
-  await expect(marks(page)).toHaveCount(0);
-  await expect(field(page, 'Title')).toHaveAccessibleDescription('');
-});
-
-// Rule (Autofill): a dropped text runs autofill as a paste does.
-test('a text dropped into the empty Text fills the form', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', OTHER, { inputType: 'insertFromDrop' });
-  await expect(field(page, 'Title')).toHaveValue('Other song');
-  await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
-});
-
-// Rule (Autofill): a typed Title and a format chosen by hand are kept.
-test('a typed field and a choice made by hand are kept', async ({ page }) => {
-  await openNewForm(page);
-  await field(page, 'Title').fill('My own title');
-  // Already the default: a tap on it is a choice by hand all the same.
-  await radio(page, 'Chords over lyrics').click();
-  await paste(page, 'Text', await contractExample());
-  await expect(field(page, 'Title')).toHaveValue('My own title');
-  await expect(radio(page, 'Chords over lyrics')).toBeChecked();
-  await expect(field(page, 'Artist')).toHaveValue('Traditional');
-  await expect(status(page)).toHaveText('Text pasted. Filled in: Artist, Key, Notation, Source.');
-});
-
-// Rule (Autofill): a second text pasted over the whole first one refreshes the
-// fields autofill filled, keeps those changed by hand, and leaves a field the new
-// header has no value for as it is.
-test('a second text over the whole first one refreshes the filled fields', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', await contractExample());
-  await field(page, 'Artist').fill('Me');
-  await paste(page, 'Text', OTHER, { select: 'all' });
-  await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Notation.');
-  await expect(field(page, 'Title')).toHaveValue('Other song');
-  await expect(field(page, 'Artist')).toHaveValue('Me');
-  await expect(field(page, 'Key')).toHaveValue('D');
-  await expect(radio(page, 'Not sure — chords shown as written')).toBeChecked();
-  await expect(field(page, 'Source')).toHaveValue('example.org');
-  await expect(field(page, 'Text')).toHaveValue(OTHER);
-});
-
-// Rule (Autofill): a paste into a part of the text only pastes.
-test('a paste into a part of the text fills nothing', async ({ page }) => {
-  await openNewForm(page);
-  await field(page, 'Text').fill('la la\n');
-  await expect(status(page)).toHaveText('Song text in the form.');
-  await paste(page, 'Text', await contractExample());
-  await expect(field(page, 'Title')).toHaveValue('');
-  await expect(radio(page, 'Chords over lyrics')).toBeChecked();
-  await expect(status(page)).toHaveText('Song text in the form.');
-  await expect(undoButton(page)).toHaveCount(0);
-
-  await paste(page, 'Text', OTHER, { select: [0, 2] });
-  await expect(field(page, 'Title')).toHaveValue('');
-});
-
-// Rules (Start block): typing switches to the result line, emptying the Text back.
-test('typing shows the result line and emptying the text the paste area', async ({ page }) => {
-  await openNewForm(page);
-  await field(page, 'Text').pressSequentially('G');
-  await expect(status(page)).toHaveText('Song text in the form.');
-  await expect(pasteHeading(page)).toHaveCount(0);
-  await field(page, 'Text').press('Backspace');
-  await expect(pasteHeading(page)).toBeVisible();
-  await expect(status(page)).toHaveText('');
-});
 
 // Rules (Undo paste): Undo puts the whole form back as it was before the paste,
 // one step; after a typed change it is no longer offered.
@@ -212,92 +126,14 @@ test('Undo paste puts the form back', async ({ page }) => {
   await expect(pasteHeading(page)).toBeVisible();
   await expect(status(page)).toHaveText('');
   await expect(page.getByRole('button', { name: 'Paste from clipboard' })).toBeFocused();
+  await expect(marks(page)).toHaveCount(0); // Undo paste removes the "from text" marks
+  await expect(field(page, 'Title')).toHaveAccessibleDescription('');
 
   // The filled fields came back as not filled: a new text fills the empty ones again.
   await paste(page, 'Text', OTHER);
   await field(page, 'Title').fill('Typed');
   await expect(undoButton(page)).toHaveCount(0);
   await expect(field(page, 'Key')).toHaveValue('Am');
-});
-
-// Rule (Undo paste): choosing a radio is a change too: Undo paste is gone.
-test('a radio chosen after a paste ends Undo paste', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', OTHER);
-  await expect(undoButton(page)).toBeVisible();
-  await radio(page, 'German — H, B').click();
-  await expect(undoButton(page)).toHaveCount(0);
-  await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
-});
-
-// Rules (Song form, Undo paste): a Save that finds a problem draws the form again
-// and keeps the block's status and Undo paste.
-test('a failed check at Save keeps the status and Undo paste', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', '{artist: Someone}\n[G]la');
-  await save(page).click();
-  await expect(page.getByText('Enter a title.')).toBeVisible();
-  await expect(status(page)).toHaveText('Text pasted. Filled in: Artist, Format.');
-  await undoButton(page).click();
-  await expect(field(page, 'Artist')).toHaveValue('');
-  await expect(pasteHeading(page)).toBeVisible();
-});
-
-// Rule (Undo paste): Undo of a text that replaced an earlier one brings that text
-// and its filled fields back, which a new paste still refreshes.
-test('Undo of a second paste brings the first text back', async ({ page }) => {
-  const example = await contractExample();
-  await openNewForm(page);
-  await paste(page, 'Text', example);
-  await paste(page, 'Text', OTHER, { select: 'all' });
-  await undoButton(page).click();
-  await expect(field(page, 'Text')).toHaveValue(example);
-  await expect(field(page, 'Title')).toHaveValue('Amazing Grace');
-  await expect(radio(page, 'International — B, Bb')).toBeChecked();
-  await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Artist, Key, Format, Notation, Source.');
-  await expect(undoButton(page)).toHaveCount(0);
-  await paste(page, 'Text', OTHER, { select: 'all' });
-  await expect(field(page, 'Title')).toHaveValue('Other song');
-});
-
-// Rule (Undo paste): pasted and filled fields are unsaved changes.
-test('Cancel after a paste asks to discard the changes', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', OTHER);
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  const question = page.getByRole('dialog', { name: 'Discard changes?' });
-  await expect(question).toBeVisible();
-  await question.getByRole('button', { name: 'Keep editing' }).click();
-  await expect(field(page, 'Title')).toHaveValue('Other song');
-  await undoButton(page).click();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-});
-
-// Rules (Undo paste, Song form): a source typed by hand, or filled and then changed
-// by hand, sets no date of import.
-test('only a source filled by autofill sets the date of import', async ({ page }) => {
-  await openNewForm(page);
-  await paste(page, 'Text', await contractExample());
-  await field(page, 'Title').fill('Changed source');
-  await field(page, 'Source').fill('akordy.sk');
-  await save(page).click();
-  await expect(page.getByRole('heading', { name: 'Changed source' })).toBeVisible();
-  const song = (await storedSongs(page)).find((stored) => stored.title === 'Changed source');
-  expect(song.source).toBe('akordy.sk');
-  expect(song).not.toHaveProperty('importedAt');
-});
-
-// Rule (Undo paste): the edit form has no start block and no autofill.
-test('the edit form only pastes', async ({ page }) => {
-  await page.goto('./#/song/sample-amazing-grace/edit');
-  await expect(page.getByRole('heading', { name: 'Edit song' })).toBeVisible();
-  await expect(pasteHeading(page)).toHaveCount(0);
-  await expect(status(page)).toHaveCount(0);
-  await expect(marks(page)).toHaveCount(0);
-  await paste(page, 'Text', OTHER, { select: 'all' });
-  await expect(field(page, 'Title')).toHaveValue('Amazing Grace');
-  await expect(field(page, 'Key')).not.toHaveValue('D');
 });
 
 // A real paste with the keyboard sends the events the form listens to.
@@ -311,4 +147,11 @@ test('a paste with the keyboard fills the form', async ({ page, context, browser
   await expect(field(page, 'Text')).toHaveValue(OTHER);
   await expect(field(page, 'Title')).toHaveValue('Other song');
   await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
+
+  await test.step('a text dropped into the empty Text fills the form as a paste does', async () => {
+    await undoButton(page).click();
+    await paste(page, 'Text', OTHER, { inputType: 'insertFromDrop' });
+    await expect(field(page, 'Title')).toHaveValue('Other song');
+    await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
+  });
 });

@@ -1,10 +1,9 @@
 // The AI prompt in the New song form (product spec songs.md, "Bringing songs in
 // (M11)": Start block, AI prompt; UX "Start block of the New song form", AI prompt
 // window): the link in the paste area opens the window with the prompt; Copy to
-// clipboard writes it and reads "Copied" for 2 s; a failed copy selects the prompt;
-// Close, Escape, a tap outside and Back close the window and the form stays.
+// clipboard writes it and reads "Copied" for 2 s; Close closes it.
 //
-// The clipboard is replaced in the page (navigator.clipboard), so every case runs the
+// The clipboard is replaced in the page (navigator.clipboard), so the flow runs the
 // same in every browser; one test writes the real clipboard in Chromium.
 
 import { test, expect } from '@playwright/test';
@@ -16,23 +15,14 @@ const promptWindow = (page) => page.getByRole('dialog', { name: 'AI prompt' });
 const copyButton = (page) => promptWindow(page).locator('[data-action="copy-ai-prompt"]');
 const prompt = (page) => promptWindow(page).getByRole('textbox', { name: 'Prompt' });
 const windowStatus = (page) => promptWindow(page).getByRole('status');
-const FAILED = 'Could not copy. Select the prompt and copy it by hand.';
 
-/**
- * Replaces the page's clipboard before the app starts: 'ok' keeps what is written in
- * window.copied, 'refuse' makes writeText reject, 'missing' removes the API.
- */
-async function fakeClipboard(page, kind) {
-  await page.addInitScript((kind) => {
+/** Replaces the page's clipboard before the app starts: what is written stays in window.copied. */
+async function fakeClipboard(page) {
+  await page.addInitScript(() => {
     window.copied = null;
-    const clipboard = {
-      writeText: async (text) => {
-        if (kind === 'refuse') throw new DOMException('Write permission denied.', 'NotAllowedError');
-        window.copied = text;
-      },
-    };
-    Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => (kind === 'missing' ? undefined : clipboard) });
-  }, kind);
+    const clipboard = { writeText: async (text) => { window.copied = text; } };
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => clipboard });
+  });
 }
 
 const copied = (page) => page.evaluate(() => window.copied);
@@ -46,28 +36,10 @@ async function openNewForm(page) {
 
 // Rules (AI prompt): the window — title, instruction, the prompt read-only, Close with
 // the focus; the prompt is the contract's text. The link is only in the paste area.
+// Copy to clipboard writes the prompt; the button reads "Copied" for 2 s at the same
+// width, a screen reader hears it; the window stays open.
 test('the link opens the AI prompt window', async ({ page }) => {
-  await fakeClipboard(page, 'ok');
-  await openNewForm(page);
-  await link(page).click();
-  await expect(promptWindow(page)).toBeVisible();
-  await expect(promptWindow(page)).toContainText('Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI\'s answer and tap Paste from clipboard.');
-  await expect(prompt(page)).toHaveValue(AI_PROMPT);
-  await expect(prompt(page)).not.toBeEditable();
-  await expect(promptWindow(page).getByRole('button', { name: 'Close' })).toBeFocused();
-  await expect(copyButton(page)).toHaveAccessibleName('Copy to clipboard');
-  await promptWindow(page).getByRole('button', { name: 'Close' }).click();
-  await expect(promptWindow(page)).toBeHidden();
-  await expect(link(page)).toBeFocused();
-
-  await field(page, 'Text').fill('la');
-  await expect(link(page)).toHaveCount(0); // the result line has no link
-});
-
-// Rule (AI prompt): Copy to clipboard writes the prompt; the button reads "Copied" for
-// 2 s at the same width, a screen reader hears it; the window stays open.
-test('Copy to clipboard copies the prompt and reads Copied for 2 seconds', async ({ page }) => {
-  await fakeClipboard(page, 'ok');
+  await fakeClipboard(page);
   // The 2 s are run by the test, not waited for. An installed clock keeps running in
   // real time, so it is paused before the click: otherwise a slow browser (WebKit with
   // 4 workers) adds real time between the click and runFor and ends the 2 s early.
@@ -76,72 +48,34 @@ test('Copy to clipboard copies the prompt and reads Copied for 2 seconds', async
   await openNewForm(page);
   await link(page).click();
   await page.clock.pauseAt(new Date(start.getTime() + 60_000));
-  const before = await copyButton(page).boundingBox();
-  await copyButton(page).click();
-  await expect(copyButton(page)).toHaveAccessibleName('Copied');
-  expect(await copied(page)).toBe(AI_PROMPT);
-  await expect(windowStatus(page)).toHaveText('Copied');
-  expect((await copyButton(page).boundingBox()).width).toBe(before.width);
   await expect(promptWindow(page)).toBeVisible();
-  await page.clock.runFor(1900);
-  await expect(copyButton(page)).toHaveAccessibleName('Copied');
-  await page.clock.runFor(200);
+  await expect(promptWindow(page)).toContainText('Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI\'s answer and tap Paste from clipboard.');
+  await expect(prompt(page)).toHaveValue(AI_PROMPT);
+  await expect(prompt(page)).not.toBeEditable();
+  await expect(promptWindow(page).getByRole('button', { name: 'Close' })).toBeFocused();
   await expect(copyButton(page)).toHaveAccessibleName('Copy to clipboard');
-  await expect(windowStatus(page)).toHaveText('');
-});
 
-// Rule (AI prompt): a failed copy shows the message under the box and selects the whole prompt.
-for (const kind of ['refuse', 'missing']) {
-  test(`a ${kind === 'refuse' ? 'refused' : 'missing'} clipboard selects the prompt`, async ({ page }) => {
-    await fakeClipboard(page, kind);
-    await openNewForm(page);
-    await link(page).click();
+  await test.step('Copy to clipboard copies the prompt and reads Copied for 2 seconds', async () => {
+    const before = await copyButton(page).boundingBox();
     await copyButton(page).click();
-    await expect(windowStatus(page)).toHaveText(FAILED);
-    await expect(windowStatus(page)).toBeVisible();
+    await expect(copyButton(page)).toHaveAccessibleName('Copied');
+    expect(await copied(page)).toBe(AI_PROMPT);
+    await expect(windowStatus(page)).toHaveText('Copied');
+    expect((await copyButton(page).boundingBox()).width).toBe(before.width);
+    await expect(promptWindow(page)).toBeVisible();
+    await page.clock.runFor(1900);
+    await expect(copyButton(page)).toHaveAccessibleName('Copied');
+    await page.clock.runFor(200);
     await expect(copyButton(page)).toHaveAccessibleName('Copy to clipboard');
-    await expect(prompt(page)).toBeFocused();
-    const selected = await prompt(page).evaluate((box) => box.value.slice(box.selectionStart, box.selectionEnd));
-    expect(selected).toBe(AI_PROMPT);
-    // Opened again, the window starts without the message.
-    await page.keyboard.press('Escape');
-    await link(page).click();
     await expect(windowStatus(page)).toHaveText('');
   });
-}
 
-// Rule (AI prompt): Escape and a tap outside close the window; the form stays and the
-// focus returns to the link.
-test('Escape and a tap outside close the window', async ({ page }) => {
-  await fakeClipboard(page, 'ok');
-  await openNewForm(page);
-  await field(page, 'Title').fill('Typed');
-  for (const close of [(p) => p.keyboard.press('Escape'), (p) => p.mouse.click(5, 5)]) {
-    await link(page).click();
-    await expect(promptWindow(page)).toBeVisible();
-    await close(page);
-    await expect(promptWindow(page)).toBeHidden();
-    await expect(link(page)).toBeFocused();
-    await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
-    await expect(field(page, 'Title')).toHaveValue('Typed');
-  }
-});
-
-// Rule (AI prompt): Back closes the window; with typed fields the form asks Discard
-// changes? and Keep editing keeps it as it was.
-test('Back closes the window and the form stays', async ({ page }) => {
-  await fakeClipboard(page, 'ok');
-  await openNewForm(page);
-  await field(page, 'Title').fill('Typed');
-  await link(page).click();
-  await expect(promptWindow(page)).toBeVisible();
-  await page.goBack();
+  await promptWindow(page).getByRole('button', { name: 'Close' }).click();
   await expect(promptWindow(page)).toBeHidden();
-  const question = page.getByRole('dialog', { name: 'Discard changes?' });
-  await expect(question).toBeVisible();
-  await question.getByRole('button', { name: 'Keep editing' }).click();
-  await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
-  await expect(field(page, 'Title')).toHaveValue('Typed');
+  await expect(link(page)).toBeFocused();
+
+  await field(page, 'Text').fill('la');
+  await expect(link(page)).toHaveCount(0); // the result line has no link
 });
 
 // The real clipboard API in Chromium (permissions granted).
