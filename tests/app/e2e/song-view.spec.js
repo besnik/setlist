@@ -1,6 +1,7 @@
 // Song view (product spec songs.md, "Song view (M3)": Open and close, Content, and
-// the Song view screen UX): opening from the list and by address, closing with ×,
-// Back and Escape, and the Songs screen state kept on return.
+// the Song view screen UX): opening from the list and by address, closing with ×, and
+// the Songs screen state kept on return. Back and Escape are the same mechanism
+// (routes.test.js, unsaved-changes.spec.js); markup is in song-view.test.js.
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
@@ -11,8 +12,11 @@ const songsHeading = (page) => page.getByRole('heading', { name: 'Songs' });
 const hash = (page) => page.evaluate(() => location.hash);
 
 // Rules (Open and close, Content): a tap opens the song at its own address, scrolled
-// to the top, with title, artist, key chip and the text as written.
+// to the top, with title, artist, key chip and the text as written; the address of a
+// song shows its Song view, also after a reload; × returns to the Songs screen with
+// the same search text, filtered list and scroll position.
 test('tapping a row opens the Song view', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 300 });
   await page.goto('./');
   await page.getByRole('link', { name: /House of the Rising Sun/ }).click();
 
@@ -26,47 +30,34 @@ test('tapping a row opens the Song view', async ({ page }) => {
   expect(await sheet.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('JetBrains Mono');
   expect(await page.evaluate(() => document.fonts.check('400 16px "JetBrains Mono"'))).toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  await expect(closeButton(page)).toBeVisible();
-});
 
-// Rule (Open and close): the address of a song shows its Song view, also after a reload.
-test('a song address opens the Song view directly and after a reload', async ({ page }) => {
-  await page.goto('./#/song/sample-greensleeves');
-  await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
+  await test.step('a song address opens the Song view directly and after a reload', async () => {
+    await page.goto('./#/song/sample-greensleeves');
+    await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
+  });
 
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
-});
-
-// Rules (Open and close): ×, Back and Escape each return to the Songs screen with
-// the same search text, filtered list and scroll position.
-for (const [name, close] of [
-  ['the close button', (page) => closeButton(page).click()],
-  ['Back', (page) => page.goBack()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-]) {
-  test(`closing with ${name} keeps the search text and the scroll position`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 300 });
+  await test.step('closing keeps the search text and the scroll position', async () => {
     await page.goto('./');
     await search(page).fill('Traditional');
     // Scroll to the last row first: a click scrolls its target into view anyway.
     const row = page.locator('.song-row', { hasText: 'When the Saints' });
     await row.scrollIntoViewIfNeeded();
-    const scrolled = await page.evaluate(() => window.scrollY);
-    expect(scrolled).toBeGreaterThan(0);
-
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(0);
     await row.click();
     await expect(closeButton(page)).toBeVisible();
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
-    await close(page);
+    await closeButton(page).click();
 
     await expect(songsHeading(page)).toBeVisible();
     expect(await hash(page)).toBe('');
     await expect(search(page)).toHaveValue('Traditional');
     await expect(page.locator('.song-row')).toHaveCount(6);
-    expectNear(await page.evaluate(() => window.scrollY), scrolled, 'scroll position');
+    expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
   });
-}
+});
 
 // Rule (Open and close): opened directly by its address, × shows the Songs screen —
 // the app does not go back to the previous website; an unknown song's address shows the Songs screen.
@@ -85,33 +76,4 @@ test('the close button after a direct address stays in the app', async ({ page }
     await expect.poll(() => hash(page)).toBe('');
     await expect(songsHeading(page)).toBeVisible();
   });
-});
-
-// Rule (Chord lines) and UX (Song sheet): a chord line is bold in the chord color,
-// a lyric line keeps weight 400 in ink.
-test('chord lines are bold in the chord color, lyric lines are not', async ({ page }) => {
-  await page.goto('./#/song/sample-house-of-the-rising-sun');
-  const chordLine = page.locator('.song-sheet .chord-line').first();
-  await expect(chordLine).toHaveText('   Am      C        D          F');
-  const style = (locator) => locator.evaluate((el) => ({ weight: getComputedStyle(el).fontWeight, color: getComputedStyle(el).color }));
-  const chord = await style(chordLine);
-  const sheet = await style(page.locator('.song-sheet'));
-  const chordColor = await page.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.color = 'var(--color-chord)';
-    document.body.append(probe);
-    return getComputedStyle(probe).color;
-  });
-  expect(chord).toEqual({ weight: '700', color: chordColor });
-  // The lyric line "There is a house in New Orleans" is plain text of the sheet.
-  expect(await page.locator('.song-sheet').evaluate((el) => el.querySelector('.sheet-block').childNodes[1].textContent)).toContain('There is a house in New Orleans');
-  expect(sheet.weight).toBe('400');
-  expect(sheet.color).not.toBe(chordColor);
-});
-
-// Rule (Source line): the sample songs have no source, so no source line is shown.
-test('a song without a source has no source line', async ({ page }) => {
-  await page.goto('./#/song/sample-greensleeves');
-  await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
-  await expect(page.locator('.song-source')).toHaveCount(0);
 });

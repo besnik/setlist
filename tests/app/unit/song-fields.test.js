@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SONG_FIELD_LIMITS, cleanLine, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
+import { SONG_FIELD_LIMITS, cleanFields, cleanLine, fieldsOf, sameFields, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
 import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
 
@@ -150,4 +150,18 @@ test('the sample songs are valid songs', () => {
     const stored = { ...song, createdAt: now, updatedAt: now };
     assert.deepEqual(validateSong(stored), stored, song.title);
   }
+});
+
+// Rule (Edit): a save without changes after cleaning (a space at the end of the title,
+// no source stored but an empty field, CRLF line breaks) keeps the song as it was, so
+// the edited time stays; a real change is seen.
+test('a form that changed nothing after cleaning is the same as the song it opened with', () => {
+  const song = record({ source: undefined, text: 'Am\r\nla la' });
+  const opened = fieldsOf(song);
+  assert.equal(opened.source, '');
+  assert.equal(opened.text, 'Am\nla la');
+  assert.equal(sameFields(cleanFields({ ...opened, title: 'Song  ', key: ' Am\t', video: ' \t' }), opened), true);
+  assert.equal(sameFields(cleanFields({ ...opened, title: 'Song 2' }), opened), false);
+  assert.equal(sameFields({ ...opened, notation: 'international' }, opened), false);
+  assert.equal(sameFields({ ...opened, text: `${opened.text}\n` }, opened), false);
 });

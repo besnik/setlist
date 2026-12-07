@@ -1,14 +1,13 @@
 // Edit a song (product spec songs.md, "Manage songs (M5)": Edit, Song form, Save
 // fails): the Edit button in the Song view opens the form filled with the song, Save
-// keeps the changes after a reload and goes back to the Song view without leaving the
-// form in the history, a save without changes keeps the edited time, an unknown song
-// shows the Songs screen, and a song deleted in another tab is saved again.
+// keeps the changes after a reload and goes back to the Song view. What is shared with
+// the add form (× after Save, Save fails, a song deleted in another tab) is tested once:
+// add-song.spec.js, storage.spec.js; "nothing changed" is a unit test (song-fields.test.js).
 
 import { test, expect } from '@playwright/test';
 
 const save = (page) => page.getByRole('button', { name: 'Save' });
 const field = (page, label) => page.getByLabel(label, { exact: true });
-const songsHeading = (page) => page.getByRole('heading', { name: 'Songs' });
 const formHeading = (page) => page.getByRole('heading', { name: 'Edit song' });
 const idLine = (page) => page.locator('.song-form__id-line');
 const hash = (page) => page.evaluate(() => location.hash);
@@ -67,60 +66,4 @@ test('an edited song is saved and still there after a reload', async ({ page }) 
   await page.getByRole('link', { name: 'Edit song' }).click();
   await expect(field(page, 'Title')).toHaveValue('Amazing Grace (in A)');
   await expect(idLine(page)).toHaveText(/^ID sample-amazing-grace · added .+ · edited .+$/);
-});
-
-// Rule (Edit): the form is not left in the history — given Songs → Song view → Edit →
-// Save, then ×, Escape or Back in the Song view go to the Songs screen.
-for (const [name, close] of [
-  ['the close button', (page) => page.getByRole('button', { name: 'Close' }).click()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-  ['Back', (page) => page.goBack()],
-]) {
-  test(`after Save, ${name} in the Song view goes to the Songs screen`, async ({ page }) => {
-    await openForm(page);
-    await field(page, 'Artist').fill('John Newton');
-    await save(page).click();
-    await expect(page.getByText('John Newton')).toBeVisible();
-
-    await close(page);
-    await expect(songsHeading(page)).toBeVisible();
-    expect(await hash(page)).toBe('');
-    await expect(page.getByText('John Newton')).toBeVisible();
-    // The Songs screen is the first entry again: one more Back leaves the app's history.
-    expect(await page.evaluate(() => history.state)).toEqual({ index: 0, from: null });
-  });
-}
-
-// Rule (Edit): given no changes after cleaning (a space at the end of the title), Save
-// shows the Song view again and the stored song stays exactly as it was.
-test('Save without changes keeps the edited time', async ({ page }) => {
-  await openForm(page);
-  const before = await storedSong(page, GRACE);
-  await field(page, 'Title').fill('Amazing Grace  ');
-  await save(page).click();
-  await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
-  expect(await hash(page)).toBe(`#/song/${GRACE}`);
-  expect(await storedSong(page, GRACE)).toEqual(before);
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(songsHeading(page)).toBeVisible();
-});
-
-// Rule (Save fails): given the song was deleted in another tab while its edit form is
-// open, Save saves it again — nothing typed is lost.
-test('a song deleted in another tab is saved again', async ({ page, context }) => {
-  await openForm(page);
-  const other = await context.newPage();
-  await other.goto('./');
-  await expect(other.getByText('7 songs')).toBeVisible();
-  await storeRequest(other, 'delete', GRACE);
-  await other.close();
-  expect(await storedSong(page, GRACE)).toBeUndefined();
-
-  await field(page, 'Title').fill('Amazing Grace again');
-  await save(page).click();
-  await expect(page.getByRole('heading', { name: 'Amazing Grace again' })).toBeVisible();
-  const saved = await storedSong(page, GRACE);
-  expect(saved.title).toBe('Amazing Grace again');
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
 });

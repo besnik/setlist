@@ -47,6 +47,35 @@ export function cleanLine(value) {
 }
 
 /**
+ * The fields as they are saved: the one-line fields cleaned, the text as written.
+ * @param {SongFields} fields
+ * @returns {SongFields}
+ */
+export function cleanFields(fields) {
+  const { title, artist, key, source, video } = fields;
+  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), source: cleanLine(source), video: cleanLine(video) };
+}
+
+/**
+ * The fields of a stored song as the form shows them: no source or video is an empty field,
+ * and the text has the `\n` line breaks of a text area, so an unchanged form compares equal.
+ * @param {import('./songs.js').Song} song
+ * @returns {SongFields}
+ */
+export function fieldsOf({ title, artist, key, format, notation, text, source = '', video = '' }) {
+  return { title, artist, key, format, notation, text: text.replace(/\r\n?/g, '\n'), source, video };
+}
+
+/**
+ * Whether the cleaned fields are those the form opened with (nothing to save).
+ * @param {SongFields} fields
+ * @param {SongFields} opened
+ */
+export function sameFields(fields, opened) {
+  return Object.keys(opened).every((field) => fields[field] === opened[field]);
+}
+
+/**
  * The errors that stop a save, in the order of the form's fields: the title is
  * required, no field is longer than its maximum, the format and the notation are
  * allowed values, a video is a YouTube link the app can read (or empty). Expects the
