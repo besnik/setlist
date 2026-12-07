@@ -19,8 +19,6 @@ const record = (id, changes = {}) => ({
 });
 const SONGS = [
   record('video', { title: 'Video song', video: `https://youtu.be/${ID}` }),
-  record('none', { title: 'No video' }),
-  record('text', { title: 'Text video', video: 'see the band website <b>x</b>' }),
   record('nosource', { title: 'No source', source: undefined, video: `https://www.youtube.com/shorts/${ID}` }),
   // Markup in the title and in the query of the link: neither reaches an address or markup.
   record('attack', { title: '<img src=x onerror="window.hit=1">"Hey', video: `https://www.youtube.com/watch?v=${ID}&x="><img/src=x/onerror=window.hit=1>` }),
@@ -43,20 +41,9 @@ test.beforeEach(async ({ page }) => {
   await inStore(page, 'songs', 'put', SONGS);
 });
 
-// Rules: no block, no link and no message for a song without a video or with a text
-// the app cannot read.
-test('a song without a readable video shows nothing of the video', async ({ page }) => {
-  for (const id of ['none', 'text']) {
-    await page.goto(`./#/song/${id}`);
-    await expect(page.locator('.song-source')).toBeVisible();
-    await expect(block(page)).toHaveCount(0);
-    await expect(page.getByText('Open in YouTube')).toHaveCount(0);
-  }
-  expect(youtube).toEqual([]);
-});
-
 // Rules: the block is below the source line (below the text without a source): the box
-// with the play button and the link; nothing is loaded from YouTube when the song opens.
+// with the play button and the link; nothing is loaded from YouTube when the song opens; a
+// song without a readable video shows nothing of it (unit/video-block.test.js).
 test('a song with a video shows the box and the link, and loads nothing from YouTube', async ({ page }) => {
   await page.goto('./#/song/video');
   await expect(block(page)).toBeVisible();
@@ -95,33 +82,46 @@ test('a song with a video shows the box and the link, and loads nothing from You
     expect(added.video).toBe(`youtu.be/${ID}`);
     expect(youtube).toEqual([]);
   });
-});
 
-// Rules: the tap loads the player in place of the box, at the same size, with the
-// privacy-friendly address, limited permissions and referrer, a title; the focus moves
-// into it; the link stays. Closing and opening the song shows the box again.
-test('a tap puts the player in place of the box', async ({ page }) => {
-  await page.goto('./#/song/video');
-  const before = await page.locator('.video-block__box').boundingBox();
-  await play(page).click();
+  // Rules: the tap loads the player in place of the box, at the same size, with the
+  // privacy-friendly address, limited permissions and referrer, a title; the focus moves
+  // into it; the link stays. Closing and opening the song shows the box again.
+  await test.step('a tap puts the player in place of the box', async () => {
+    await page.goto('./#/song/video');
+    const before = await page.locator('.video-block__box').boundingBox();
+    await play(page).click();
 
-  await expect(player(page)).toHaveAttribute('src', EMBED);
-  await expect(player(page)).toHaveAttribute('title', 'Video: Video song');
-  await expect(player(page)).toHaveAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
-  await expect(player(page)).toHaveAttribute('allowfullscreen', '');
-  await expect(player(page)).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-  expect(await player(page).getAttribute('sandbox')).toBeNull();
-  await expect(player(page)).toBeFocused();
-  await expect(play(page)).toHaveCount(0);
-  await expect(link(page)).toBeVisible();
-  const after = await page.locator('.video-block__box').boundingBox();
-  expect([after.width, after.height]).toEqual([before.width, before.height]);
-  await expect.poll(() => youtube).toContain(EMBED);
+    await expect(player(page)).toHaveAttribute('src', EMBED);
+    await expect(player(page)).toHaveAttribute('title', 'Video: Video song');
+    await expect(player(page)).toHaveAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+    await expect(player(page)).toHaveAttribute('allowfullscreen', '');
+    await expect(player(page)).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    expect(await player(page).getAttribute('sandbox')).toBeNull();
+    await expect(player(page)).toBeFocused();
+    await expect(play(page)).toHaveCount(0);
+    await expect(link(page)).toBeVisible();
+    const after = await page.locator('.video-block__box').boundingBox();
+    expect([after.width, after.height]).toEqual([before.width, before.height]);
+    await expect.poll(() => youtube).toContain(EMBED);
 
-  await page.getByRole('button', { name: 'Close' }).click();
-  await page.goto('./#/song/video');
-  await expect(play(page)).toBeVisible();
-  await expect(player(page)).toHaveCount(0);
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.goto('./#/song/video');
+    await expect(play(page)).toBeVisible();
+    await expect(player(page)).toHaveCount(0);
+  });
+
+  // Rule: transposing renders the song again but leaves a playing video alone.
+  await test.step('transposing keeps a loaded player', async () => {
+    await page.goto('./#/song/video');
+    await play(page).click();
+    await expect(player(page)).toBeVisible();
+    await page.evaluate(() => { document.querySelector('.video-block__player').marked = true; });
+
+    await page.locator('[data-action="toggle-transpose"]').click();
+    await page.getByRole('group', { name: 'Transpose' }).getByRole('button', { name: 'Transpose up' }).click();
+    await expect(page.locator('.chord-line').first()).toContainText('Ab');
+    expect(await page.evaluate(() => document.querySelector('.video-block__player').marked)).toBe(true);
+  });
 });
 
 // Rules: offline the button is disabled with the message; online again it works without
@@ -148,19 +148,6 @@ test('offline the button is disabled with its reason, online it works again', as
   await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 100)));
   await expect(player(page)).toHaveAttribute('src', EMBED);
   await context.setOffline(false);
-});
-
-// Rule: transposing renders the song again but leaves a playing video alone.
-test('transposing keeps a loaded player', async ({ page }) => {
-  await page.goto('./#/song/video');
-  await play(page).click();
-  await expect(player(page)).toBeVisible();
-  await page.evaluate(() => { document.querySelector('.video-block__player').marked = true; });
-
-  await page.locator('[data-action="toggle-transpose"]').click();
-  await page.getByRole('group', { name: 'Transpose' }).getByRole('button', { name: 'Transpose up' }).click();
-  await expect(page.locator('.chord-line').first()).toContainText('Ab');
-  expect(await page.evaluate(() => document.querySelector('.video-block__player').marked)).toBe(true);
 });
 
 // Rule (Security): the player and the link are built from the video id only; the title

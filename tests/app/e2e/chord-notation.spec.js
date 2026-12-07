@@ -36,25 +36,9 @@ test.beforeEach(async ({ page }) => {
   await inStore(page, 'setlists', 'put', [SETLIST]);
 });
 
-// Rule (Where): every list shows the key chip in the chosen notation; As written shows
-// the keys as typed; the transposition is not shown in lists.
-test('the key chips of every list follow the setting', async ({ page }) => {
-  // By title: A chordpro (H), A german (Hm), A moved (C), An international (Bb), An unknown (Hm).
-  const byTitle = { 'as-written': ['H', 'Hm', 'C', 'Bb', 'Hm'], international: ['B', 'Bm', 'C', 'Bb', 'Hm'], german: ['H', 'Hm', 'C', 'B', 'Hm'] };
-  // In the setlist: german, international, chordpro, moved, unknown.
-  const bySetlist = { 'as-written': ['Hm', 'Bb', 'H', 'C', 'Hm'], international: ['Bm', 'Bb', 'B', 'C', 'Hm'], german: ['Hm', 'B', 'H', 'C', 'Hm'] };
-  const lists = [['./', byTitle], ['./#/setlist/gig', bySetlist], ['./#/setlist/gig/add', byTitle], ['./#/export', byTitle]];
-  for (const notation of ['as-written', 'international', 'german']) {
-    await chooseNotation(page, notation);
-    for (const [address, keys] of lists) {
-      await page.goto(address);
-      await expect(keyChips(page), `${notation} ${address}`).toHaveText(keys[notation]);
-    }
-  }
-});
-
-// Rules (What is converted, Where): the Song view shows the converted text, key chip and
-// panel; the song form, the unreadable chords panel and an unknown song stay as written.
+// Rules (What is converted, Where): the Song view and play mode show the converted text, key
+// chip and panel; the song form and the unreadable chords panel stay as written. The
+// variants of the conversion are unit-tested.
 test('the Song view shows a german song in International notation', async ({ page }) => {
   await chooseNotation(page, 'international');
   await page.goto('./#/song/german');
@@ -73,70 +57,43 @@ test('the Song view shows a german song in International notation', async ({ pag
   await page.goto('./#/song/german/edit');
   await expect(page.getByLabel('Key', { exact: true })).toHaveValue('Hm');
   await expect(page.getByLabel('Text', { exact: true })).toHaveValue('Hm      B   Bb\nla la la');
-});
 
-test('the Song view shows an international song in German notation, ambiguous chords as written', async ({ page }) => {
-  await chooseNotation(page, 'german');
-  await page.goto('./#/song/international');
-  await expect(chordLines(page)).toHaveText(['B     F/B   E/H  H']);
-  await expect(chip(page)).toHaveText('B▾');
-
-  // With As written the song looks as typed.
-  await chooseNotation(page, 'as-written');
-  await page.reload();
-  await expect(chordLines(page)).toHaveText(['Bb    F/Bb  E/B  H']);
-  await expect(chip(page)).toHaveText('Bb▾');
-});
-
-test('a chordpro song and an unknown song in the Song view', async ({ page }) => {
-  await chooseNotation(page, 'international');
-  await page.goto('./#/song/chordpro');
-  await expect(page.locator('.chordpro-chord')).toHaveText(['B', '(Bb)', 'Intro']);
-  await expect(chip(page)).toHaveText('B▾');
-
-  await page.goto('./#/song/unknown');
-  await expect(chordLines(page)).toHaveText(['Hm      B   Bb']);
-  await expect(page.locator('.song-header .key-chip')).toHaveText('Hm');
-});
-
-// Rule (with transposition): transposition first, then the conversion — C F G +3 is
-// Eb Ab B in German, Eb Ab Bb with International; the key chip C → Eb.
-test('a transposed song is converted after the transposition', async ({ page }) => {
-  await page.goto('./#/song/moved');
-  await expect(chordLines(page)).toHaveText(['Eb  Ab  B']);
-  await chooseNotation(page, 'international');
-  await page.reload();
-  await expect(chordLines(page)).toHaveText(['Eb  Ab  Bb']);
-  await expect(chip(page)).toHaveText('C → Eb▾');
-
-  // A step in the panel keeps the conversion: +1 is E A H in German, E A B here.
-  await chip(page).click();
-  await page.getByRole('button', { name: 'Transpose up' }).click();
-  await expect(chordLines(page)).toHaveText(['E   A   B']);
-  await expect(page.getByRole('group', { name: 'Transpose' })).toContainText('C → E');
-});
-
-// Rule (Where): play mode shows the text, the key chip and the panel converted, also
-// after moving to another song.
-test('play mode shows the songs in the chosen notation', async ({ page }) => {
-  await chooseNotation(page, 'international');
-  await page.goto('./#/play/setlist/gig/german');
-  await expect(chordLines(page)).toHaveText(['Bm      Bb  Bb']);
-  await expect(chip(page)).toHaveText('Bm▾');
-  await page.getByRole('button', { name: 'Next song' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('An international song');
-  await expect(chordLines(page)).toHaveText(['Bb    F/Bb  E/B  H']); // already International
-  await page.getByRole('button', { name: 'Next song' }).click();
-  await expect(page.locator('.chordpro-chord')).toHaveText(['B', '(Bb)', 'Intro']);
-  await page.getByRole('button', { name: 'Next song' }).click();
-  await expect(chip(page)).toHaveText('C → Eb▾');
-  await chip(page).click();
-  await expect(page.getByRole('button', { name: 'Reset to C' })).toBeEnabled();
+  // Play mode uses the same stage: the text, the key chip and the panel converted, also after a move.
+  await test.step('play mode shows the songs in the chosen notation', async () => {
+    await page.goto('./#/play/setlist/gig/german');
+    await expect(chordLines(page)).toHaveText(['Bm      Bb  Bb']);
+    await expect(chip(page)).toHaveText('Bm▾');
+    await page.getByRole('button', { name: 'Next song' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('An international song');
+    await expect(chordLines(page)).toHaveText(['Bb    F/Bb  E/B  H']); // already International
+    await page.getByRole('button', { name: 'Next song' }).click();
+    await expect(page.locator('.chordpro-chord')).toHaveText(['B', '(Bb)', 'Intro']);
+    await page.getByRole('button', { name: 'Next song' }).click();
+    await expect(chip(page)).toHaveText('C → Eb▾');
+    await chip(page).click();
+    await expect(page.getByRole('button', { name: 'Reset to C' })).toBeEnabled();
+  });
 });
 
 // Rule (Where): Back from Settings shows the Songs screen in the new notation, with its
 // search text and scroll position as they were.
 test('Back from Settings shows the list in the new notation with its scroll position', async ({ page }) => {
+  await test.step('the key chips of every list follow the setting', async () => {
+    // By title: A chordpro (H), A german (Hm), A moved (C), An international (Bb), An unknown (Hm).
+    const byTitle = { 'as-written': ['H', 'Hm', 'C', 'Bb', 'Hm'], international: ['B', 'Bm', 'C', 'Bb', 'Hm'], german: ['H', 'Hm', 'C', 'B', 'Hm'] };
+    // In the setlist: german, international, chordpro, moved, unknown.
+    const bySetlist = { 'as-written': ['Hm', 'Bb', 'H', 'C', 'Hm'], international: ['Bm', 'Bb', 'B', 'C', 'Hm'], german: ['Hm', 'B', 'H', 'C', 'Hm'] };
+    const lists = [['./', byTitle], ['./#/setlist/gig', bySetlist], ['./#/setlist/gig/add', byTitle], ['./#/export', byTitle]];
+    for (const notation of ['as-written', 'international', 'german']) {
+      await chooseNotation(page, notation);
+      for (const [address, keys] of lists) {
+        await page.goto(address);
+        await expect(keyChips(page), `${notation} ${address}`).toHaveText(keys[notation]);
+      }
+    }
+  });
+  await chooseNotation(page, 'as-written');
+
   const many = Array.from({ length: 14 }, (_, index) => record(`more-${index}`, { title: `Song ${String(index).padStart(2, '0')}` }));
   await inStore(page, 'songs', 'put', many);
   await page.setViewportSize({ width: 390, height: 400 });

@@ -1,6 +1,7 @@
 // Font size (product spec songs.md, "Song view (M3)", Font size, and the Song view
 // screen UX): A− and A+ change the song text in steps of 2 px from 12 to 32 px, are
-// disabled at the limits, and the size is kept across songs and a reload.
+// disabled at the limits, and the size is kept across songs and a reload. A stored size
+// that is not valid and a missing storage: unit/font-size.test.js.
 
 import { test, expect } from '@playwright/test';
 
@@ -40,46 +41,15 @@ test('A− and A+ change the song text within 12–32 px', async ({ page }) => {
 
   expect(await sizeOf(page.locator('.song-header h1'))).toBe(titleSize);
   expect(await sizeOf(larger(page))).toBe(buttonSize);
-});
 
-// Rule: the size is the same for all songs and remembered across closing and a reload.
-test('the font size is kept across songs and a reload', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('link', { name: /House of the Rising Sun/ }).click();
-  await tap(larger(page), 3);
-  expect(await sheetSize(page)).toBe('22px');
+  // The size is the same for all songs and remembered across closing and a reload.
+  await test.step('the font size is kept across songs and a reload', async () => {
+    await page.getByRole('button', { name: 'Close' }).click();
+    await page.getByRole('link', { name: /Greensleeves/ }).click();
+    expect(await sheetSize(page)).toBe('12px');
 
-  await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('link', { name: /Greensleeves/ }).click();
-  expect(await sheetSize(page)).toBe('22px');
-
-  await page.reload();
-  await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
-  expect(await sheetSize(page)).toBe('22px');
-});
-
-// Rule: a stored size that is not valid gives 16 px.
-test('an invalid stored size shows 16 px', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('setlist.fontSize', '99'));
-  await page.goto('./#/song/sample-greensleeves');
-  expect(await sheetSize(page)).toBe('16px');
-});
-
-// Rule: without storage (e.g. private mode) the buttons still work while the app is open.
-test('the buttons work when storage is not allowed', async ({ page }) => {
-  await page.addInitScript(() => {
-    const deny = () => {
-      throw new DOMException('denied', 'SecurityError');
-    };
-    Object.defineProperty(window, 'localStorage', { get: deny });
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
+    expect(await sheetSize(page)).toBe('12px');
   });
-  const errors = [];
-  page.on('pageerror', (error) => errors.push(error));
-  await page.goto('./#/song/sample-greensleeves');
-  await larger(page).click();
-  expect(await sheetSize(page)).toBe('18px');
-  await page.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('link', { name: /Amazing Grace/ }).click();
-  expect(await sheetSize(page)).toBe('18px');
-  expect(errors).toEqual([]);
 });
