@@ -3,8 +3,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newKey, transposeChord, transposeChordLine, transposeChordProBlocks, transpositionOf } from '../../../app/src/domain/transpose.js';
-import { parseChordPro } from '../../../app/src/domain/chordpro.js';
+import { newKey, transposeChord, transpositionOf } from '../../../app/src/domain/transpose.js';
+import { mapChordProChords, parseChordPro } from '../../../app/src/domain/chordpro.js';
+import { chordLineParts, isChordLine } from '../../../app/src/domain/chords.js';
 
 /** @param {Partial<{ key: string, text: string, format: string, notation: string }>} fields */
 const song = (fields) => ({ key: '', text: '', format: 'plain', notation: 'international', ...fields });
@@ -12,6 +13,10 @@ const song = (fields) => ({ key: '', text: '', format: 'plain', notation: 'inter
 const by = (shift, key = 'C', notation = 'international') => /** @type {any} */ (transpositionOf(song({ key, notation }), shift));
 /** @param {string} line @param {any} t */
 const chords = (line, t) => line.split(' ').map((word) => transposeChord(word, t)).join(' ');
+/** A line of a plain song as the sheet shows it moved (components/plain-sheet.js). @param {string} line @param {any} t */
+const moved = (line, t) => (isChordLine(line) ? chordLineParts(line, (word) => transposeChord(word, t)).map((part) => part.text).join('') : line);
+/** The blocks of a chordpro song moved (components/chordpro-sheet.js). @param {string} text @param {any} t */
+const movedBlocks = (text, t) => mapChordProChords(parseChordPro(text), (chord) => transposeChord(chord, t));
 
 // Rule: given the transposition is 0, the song is shown exactly as written.
 test('shift 0, twelve semitones or a bad shift move nothing', () => {
@@ -130,41 +135,41 @@ test('words outside the chord pattern stay as written', () => {
 
 // Rule: in a plain song a moved chord keeps its column; the spaces after it take the difference.
 test('a plain chord line keeps the columns', () => {
-  assert.equal(transposeChordLine('G       C   D', by(3, 'G')), 'Bb      Eb  F');
-  assert.equal(transposeChordLine('Bb      Eb  F', by(-3, 'Bb')), 'G       C   D');
-  assert.equal(transposeChordLine('   Am      C', by(1, 'Am')), '   Bbm     Db');
-  assert.equal(transposeChordLine('G C D  ', by(3, 'G')), 'Bb Eb F  ');
+  assert.equal(moved('G       C   D', by(3, 'G')), 'Bb      Eb  F');
+  assert.equal(moved('Bb      Eb  F', by(-3, 'Bb')), 'G       C   D');
+  assert.equal(moved('   Am      C', by(1, 'Am')), '   Bbm     Db');
+  assert.equal(moved('G C D  ', by(3, 'G')), 'Bb Eb F  ');
 });
 
 test('at least one space stays between two chords, then the rest moves right', () => {
-  assert.equal(transposeChordLine('E A D', by(1)), 'F Bb Eb');
-  assert.equal(transposeChordLine('C F  G', by(1)), 'Db Gb Ab');
-  assert.equal(transposeChordLine('C F G      Am', by(1)), 'Db Gb Ab   Bbm');
+  assert.equal(moved('E A D', by(1)), 'F Bb Eb');
+  assert.equal(moved('C F  G', by(1)), 'Db Gb Ab');
+  assert.equal(moved('C F G      Am', by(1)), 'Db Gb Ab   Bbm');
 });
 
 test('bar marks stay as written and keep their place', () => {
-  assert.equal(transposeChordLine('| G | C | D |', by(2, 'G')), '| A | D | E |');
-  assert.equal(transposeChordLine('|: C  G :| x2', by(3)), '|: Eb Bb :| x2');
-  assert.equal(transposeChordLine('N.C. G', by(2, 'G')), 'N.C. A');
+  assert.equal(moved('| G | C | D |', by(2, 'G')), '| A | D | E |');
+  assert.equal(moved('|: C  G :| x2', by(3)), '|: Eb Bb :| x2');
+  assert.equal(moved('N.C. G', by(2, 'G')), 'N.C. A');
 });
 
 test('chords in parentheses on a plain line keep them', () => {
-  assert.equal(transposeChordLine('C   (E)  Am', by(3)), 'Eb  (G)  Cm');
+  assert.equal(moved('C   (E)  Am', by(3)), 'Eb  (G)  Cm');
 });
 
 test('a lyric line is not changed', () => {
-  for (const line of ['Am I wrong', 'A man walks in', 'Capo 2', '', '   ']) assert.equal(transposeChordLine(line, by(2)), line);
+  for (const line of ['Am I wrong', 'A man walks in', 'Capo 2', '', '   ']) assert.equal(moved(line, by(2)), line);
 });
 
 test('tabs on a chord line stay', () => {
-  assert.equal(transposeChordLine('G\tD\t\tEm', by(2, 'G')), 'A\tE\t\tF#m');
-  assert.equal(transposeChordLine('Bb\tEb', by(-1, 'Bb')), 'A\tD');
+  assert.equal(moved('G\tD\t\tEm', by(2, 'G')), 'A\tE\t\tF#m');
+  assert.equal(moved('Bb\tEb', by(-1, 'Bb')), 'A\tD');
 });
 
 // Rule: in a chordpro song only bracket chords of the pattern move.
 test('chordpro: bracket chords move, comments and text stay', () => {
   const text = '{comment: Capo 2}\n{start_of_chorus}\n[G]Amazing [C]grace, [(D)]how [CM7]sweet\n{end_of_chorus}\nNo [H]chords | x2';
-  const blocks = transposeChordProBlocks(parseChordPro(text), by(2, 'G'));
+  const blocks = movedBlocks(text, by(2, 'G'));
   assert.deepEqual(blocks, [
     { type: 'comment', text: 'Capo 2' },
     {
@@ -178,7 +183,7 @@ test('chordpro: bracket chords move, comments and text stay', () => {
 
 test('chordpro: the blocks as read are not changed', () => {
   const blocks = parseChordPro('[G]la');
-  transposeChordProBlocks(blocks, by(2, 'G'));
+  mapChordProChords(blocks, (chord) => transposeChord(chord, by(2, 'G')));
   assert.deepEqual(blocks, [{ type: 'line', pieces: [{ chord: 'G', text: 'la' }] }]);
 });
 
@@ -226,16 +231,16 @@ test('a spelled key or first chord decides sharps or flats', () => {
 });
 
 test('a plain chord line with spelled names keeps the columns', () => {
-  assert.equal(transposeChordLine('Es    Fis   B', by(2)), 'F     G#    C#');
-  assert.equal(transposeChordLine('Es ist ein Ros', by(2)), 'Es ist ein Ros');
+  assert.equal(moved('Es    Fis   B', by(2)), 'F     G#    C#');
+  assert.equal(moved('Es ist ein Ros', by(2)), 'Es ist ein Ros');
 });
 
 // Rule (accepted false positive): a lyric line Des moves with the transposition.
 test('a lyric line made only of a spelled name moves', () => {
-  assert.equal(transposeChordLine('Des', by(2, 'Es')), 'Eb');
+  assert.equal(moved('Des', by(2, 'Es')), 'Eb');
 });
 
 test('chordpro: spelled names in brackets move', () => {
-  const [line] = transposeChordProBlocks(parseChordPro('[Es]Hello [Fis]world'), by(2, 'C'));
+  const [line] = movedBlocks('[Es]Hello [Fis]world', by(2, 'C'));
   assert.deepEqual(/** @type {any} */ (line).pieces.map((/** @type {any} */ piece) => piece.chord), ['F', 'G#']);
 });

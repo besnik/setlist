@@ -7,7 +7,6 @@
 // as domain/chord-notation.js (chordDisplay) gives them. Pure: state in, HTML out.
 
 import { html } from '../html.js';
-import { DEFAULT_CHORD_NOTATION, chordDisplay } from '../../domain/chord-notation.js';
 import { canTranspose, isReadableKey } from '../../domain/transpose.js';
 import { SAVE_FAILURE, failureMessage } from './failure-message.js';
 
@@ -36,9 +35,9 @@ export function semitonesText(shift) {
  * `unknown`).
  * @param {import('../../domain/songs.js').Song} song
  * @param {boolean} failed the last tap could not be saved
- * @param {import('../../domain/chord-notation.js').ChordDisplay} [display] the key and the new key as shown; As written when not given
+ * @param {import('../../domain/chord-notation.js').ChordDisplay} display the key and the new key as shown in the chosen chord notation
  */
-export function transposePanel(song, failed, display = chordDisplay(song, DEFAULT_CHORD_NOTATION)) {
+export function transposePanel(song, failed, display) {
   if (!canTranspose(song)) return '';
   const shift = song.transpose ?? 0;
   const readable = isReadableKey(song.key, song.notation);

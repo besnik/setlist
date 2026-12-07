@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chordDisplay, convertChord, shownKey } from '../../../app/src/domain/chord-notation.js';
-import { mapChordLine } from '../../../app/src/domain/chords.js';
+import { chordLineParts, isChordLine } from '../../../app/src/domain/chords.js';
 import { stageSong } from '../../../app/src/ui/components/stage-song.js';
 import { transposeChip } from '../../../app/src/ui/components/key-chip.js';
 import { transposePanel } from '../../../app/src/ui/components/transpose-panel.js';
@@ -24,7 +24,12 @@ const song = (changes = {}) => ({
 });
 const text = (markup) => String(markup).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 const MARK = '<span class="unreadable-chord" title="Can\x27t be transposed">';
-const line = (shown, notation, chosen) => mapChordLine(shown, (word) => convertChord(word, notation, chosen));
+/** A line of a plain song as the sheet shows it (components/plain-sheet.js), not transposed. */
+const line = (shown, notation, chosen) => {
+  if (!isChordLine(shown)) return shown;
+  const { chord } = chordDisplay(song({ notation, text: shown }), chosen);
+  return chordLineParts(shown, chord).map((part) => part.text).join('');
+};
 
 // Rule: given German, the B of an international song becomes H and Bb becomes B, at the
 // root and the bass note; the rest stays.
