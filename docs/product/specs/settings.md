@@ -113,8 +113,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 - **Back button and header:** as on the Edit setlist screen. No More button, no tab bar.
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
 - **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
-- **Chord notation** (M10): the radio choice of the guidelines, as the Notation field of the song form (the same labels "International — B, Bb" and "German — H, B", so the two read as one vocabulary); a `fieldset` with the legend "Chord notation" (`row`, ink). Each label in `body`, its text below in `small` muted, starting after the radio; the whole row (label and text) is the target. The note below the last row in `small` muted. No new component, token or text style.
-- **Self-check (Chord notation):** the longest label, "International — B, Bb", is about 22 characters in `body`; it fits one line of the 288 px column inside the card after the radio (about 240 px), and wraps when it does not (never cut off). Every row stays ≥ 44 px, also when its text wraps to three lines on 320 px. In landscape the screen scrolls as a whole. The radios use `accent-color`, readable in both themes as in the song form.
+- **Chord notation** (M10): the radio choice of the guidelines, as the Notation field of the song form (the same labels "International — B, Bb" and "German — H, B", so the two read as one vocabulary); a `fieldset` with the legend "Chord notation" (`row`, ink). Each label in `body` (wraps, never cut off), its text below in `small` muted, starting after the radio; the whole row (label and text) is the target, at least `--touch-min` high. The note below the last row in `small` muted. No new component, token or text style.
 - **Reset data…** is a danger **outline** pill, not a filled danger button: the filled danger button is kept for the final step in the question (as Delete song → Delete).
 
 ### Reset question and failure message
@@ -150,7 +149,7 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 
 The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the wiring of the list screens' `forget()` are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of the modules it names.
 
-Chord notation (M10): see the *Chord notation* notes in [songs.md](songs.md#notes-for-design--engineering).
+Chord notation (M10): the setting is a keyed preference of `settings-repository.js`; see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the *Chord notation* note in [songs.md](songs.md#notes-for-design--engineering).
 
 Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-for-design--engineering).
 
