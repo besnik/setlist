@@ -82,6 +82,19 @@ test('a song with a video shows the box and the link, and loads nothing from You
   await expect.poll(() => page.evaluate(() => document.querySelector('.song-sheet').nextElementSibling === null
     && document.querySelector('#song-part').nextElementSibling.matches('.video-block'))).toBe(true);
   expect(youtube).toEqual([]);
+
+  // Rule (Song form, Video link): a new song can have a video — saved from the form, its box shows.
+  await test.step('a new song saved with a video shows the box', async () => {
+    await page.goto('./#/new');
+    await page.getByLabel('Title', { exact: true }).fill('Added video song');
+    await page.getByLabel('Video', { exact: true }).fill(`youtu.be/${ID}`);
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByRole('heading', { name: 'Added video song' })).toBeVisible();
+    await expect(block(page)).toBeVisible();
+    const added = (await inStore(page, 'songs', 'getAll')).find((song) => song.title === 'Added video song');
+    expect(added.video).toBe(`youtu.be/${ID}`);
+    expect(youtube).toEqual([]);
+  });
 });
 
 // Rules: the tap loads the player in place of the box, at the same size, with the

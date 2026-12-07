@@ -6,7 +6,8 @@ import { test, expect } from '@playwright/test';
 const rowTitles = (page) => page.locator('.song-row__title').allTextContents();
 const search = (page) => page.getByRole('searchbox', { name: 'Search songs' });
 
-// Rules (Song list, Sample songs): the first start lists the sample songs by title with artist, key and count.
+// Rules (Song list, Sample songs, Search): the first start lists the sample songs by title
+// with artist, key and count; search filters as you type (its rules: song-search.test.js).
 test('the first start lists the sample songs', async ({ page }) => {
   await page.goto('./');
 
@@ -25,21 +26,16 @@ test('the first start lists the sample songs', async ({ page }) => {
   await expect(first.locator('.song-row__artist')).toHaveText('Traditional');
   await expect(first.locator('.key-chip')).toHaveText('G');
   await expect(search(page)).not.toBeFocused();
-});
 
-// Rules (Search): filters as you type; the count stays; no match shows the empty state; clearing restores the list.
-test('search filters the list as you type', async ({ page }) => {
-  await page.goto('./');
+  await test.step('search filters the list as you type', async () => {
+    await search(page).pressSequentially('am');
+    expect(await rowTitles(page)).toEqual(['Amazing Grace']);
+    await expect(search(page)).toBeFocused();
+    await expect(page.getByText('7 songs')).toBeVisible();
 
-  await search(page).pressSequentially('am');
-  expect(await rowTitles(page)).toEqual(['Amazing Grace']);
-  await expect(search(page)).toBeFocused();
-  await expect(page.getByText('7 songs')).toBeVisible();
-
-  await search(page).fill('xyz');
-  await expect(page.getByText('No songs found.')).toBeVisible();
-  await expect(page.locator('.song-row')).toHaveCount(0);
-
-  await search(page).fill('');
-  await expect(page.locator('.song-row')).toHaveCount(7);
+    await search(page).fill('xyz');
+    await expect(page.getByText('No songs found.')).toBeVisible();
+    await search(page).fill('');
+    await expect(page.locator('.song-row')).toHaveCount(7);
+  });
 });

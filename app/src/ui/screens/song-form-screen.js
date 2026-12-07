@@ -24,7 +24,7 @@
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { addSong, deleteSong, getSong, updateSong } from '../../data/song-repository.js';
 import { localDate } from '../../domain/export-file-names.js';
-import { cleanLine, songFieldErrors } from '../../domain/song-fields.js';
+import { cleanFields, fieldsOf, sameFields, songFieldErrors } from '../../domain/song-fields.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -185,25 +185,6 @@ export function createSongFormScreen() {
 }
 
 /**
- * The fields of a stored song as the form shows them: no source or video is an empty field,
- * and the text has the `\n` line breaks of a text area, so an unchanged form compares equal.
- * @param {import('../../domain/songs.js').Song} song
- * @returns {SongFields}
- */
-function fieldsOf({ title, artist, key, format, notation, text, source = '', video = '' }) {
-  return { title, artist, key, format, notation, text: text.replace(/\r\n?/g, '\n'), source, video };
-}
-
-/**
- * Whether the cleaned fields are those the form opened with (nothing to save).
- * @param {SongFields} fields
- * @param {SongFields} opened
- */
-function sameFields(fields, opened) {
-  return Object.keys(opened).every((field) => fields[field] === opened[field]);
-}
-
-/**
  * The fields as the form shows them now (text area values have `\n` line breaks).
  * @param {ParentNode} root
  * @returns {SongFields}
@@ -221,16 +202,6 @@ function readFields(root) {
     source: value('source'),
     video: value('video'),
   };
-}
-
-/**
- * The fields as they are saved: the one-line fields cleaned, the text as written.
- * @param {SongFields} fields
- * @returns {SongFields}
- */
-function cleanFields(fields) {
-  const { title, artist, key, source, video } = fields;
-  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), source: cleanLine(source), video: cleanLine(video) };
 }
 
 /**

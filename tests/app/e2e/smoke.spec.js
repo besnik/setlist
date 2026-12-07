@@ -12,12 +12,11 @@ test('the app opens and shows the song list', async ({ page }) => {
   await expect(page).toHaveTitle('Setlist');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(errors).toEqual([]);
-});
 
-// Rule (app-shell.md, Start and address): the website root leads to the app.
-test('the website root opens the app', async ({ page }) => {
-  await page.goto('/setlist/');
-
-  await expect(page).toHaveURL(/\/setlist\/app\/$/);
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  // Rule (app-shell.md, Start and address): the website root leads to the app.
+  await test.step('the website root opens the app', async () => {
+    await page.goto('/setlist/');
+    await expect(page).toHaveURL(/\/setlist\/app\/$/);
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  });
 });

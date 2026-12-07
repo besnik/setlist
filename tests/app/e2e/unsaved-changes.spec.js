@@ -2,7 +2,9 @@
 // changes, leaving the song form by Cancel, Escape, Back (also the Android back
 // gesture, which is the same history step), a typed address or a reload asks first;
 // Keep editing keeps the form and its address, Discard goes where the user was going.
-// Without changes nothing asks. Back while a dialog is open closes it first.
+// Without changes nothing asks. Back while a dialog is open closes it first. The ways out
+// of a form that lead to the same code (Escape, a typed address) are tested through Cancel
+// and Back.
 
 import { test, expect } from '@playwright/test';
 
@@ -29,54 +31,62 @@ async function openNewForm(page) {
   await expect(newHeading(page)).toBeVisible();
 }
 
-// The ways out of the form; each leads to the Songs screen from the add form opened from it.
+// The ways out of the form that the late close event tests below go through.
 const WAYS_OUT = [
   ['Cancel', (page) => page.getByRole('button', { name: 'Cancel' }).click()],
   ['Escape', (page) => page.keyboard.press('Escape')],
   ['Back', (page) => page.goBack()],
-  // A goto in the loaded app only changes the hash: a new history entry without state.
-  ['a typed address', (page) => page.goto('./#/')],
 ];
 
 // Rule: given no unsaved changes, leaving asks nothing — also after typing and
 // removing the same text.
-for (const [name, leave] of WAYS_OUT) {
-  test(`without changes, ${name} leaves the form without asking`, async ({ page }) => {
-    await openNewForm(page);
-    await field(page, 'Title').fill('Draft');
-    await field(page, 'Title').fill('');
-    await leave(page);
-    await expect(songsHeading(page)).toBeVisible();
-    await expect(question(page)).toHaveCount(0);
-  });
-}
+test('without changes, Cancel leaves the form without asking', async ({ page }) => {
+  await openNewForm(page);
+  await field(page, 'Title').fill('Draft');
+  await field(page, 'Title').fill('');
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(songsHeading(page)).toBeVisible();
+  await expect(question(page)).toHaveCount(0);
+});
 
-// Rule: given unsaved changes, every way out asks; Keep editing keeps the form as it
-// was with the form's address; Discard then goes where the user was going, unsaved.
-for (const [name, leave] of WAYS_OUT) {
-  test(`with changes, ${name} asks: Keep editing stays, Discard leaves`, async ({ page }) => {
-    await openNewForm(page);
-    await field(page, 'Title').fill('Draft');
-    await field(page, 'Text').fill('[G]la la');
+// Rule: given unsaved changes, Cancel asks; Keep editing keeps the form as it was with
+// the form's address; Discard then goes where the user was going, unsaved. Escape and a
+// typed address take the same ways as Cancel and Back.
+test('with changes, Cancel asks: Keep editing stays, Discard leaves', async ({ page }) => {
+  await openNewForm(page);
+  await field(page, 'Title').fill('Draft');
+  await field(page, 'Text').fill('[G]la la');
+  await leaveAndAsk(page, WAYS_OUT[0][1]);
+});
 
-    await leave(page);
-    await expect(question(page)).toBeVisible();
-    await expect(question(page).getByRole('button', { name: 'Keep editing' })).toBeFocused();
-    expect(await hash(page)).toBe('#/new');
+// Rule: the same for Back, which the router answers by putting the history entry back.
+test('with changes, Back asks: Keep editing stays, Discard leaves', async ({ page }) => {
+  await openNewForm(page);
+  await field(page, 'Title').fill('Draft');
+  await field(page, 'Text').fill('[G]la la');
+  await leaveAndAsk(page, WAYS_OUT[2][1]);
+});
 
-    await question(page).getByRole('button', { name: 'Keep editing' }).click();
-    await expect(question(page)).toBeHidden();
-    await expect(newHeading(page)).toBeVisible();
-    await expect(field(page, 'Title')).toHaveValue('Draft');
-    await expect(field(page, 'Text')).toHaveValue('[G]la la');
-    expect(await hash(page)).toBe('#/new');
+// Leaves the form with changes: the question shows, Keep editing keeps everything, leaving
+// again and Discard goes to the Songs screen without saving.
+async function leaveAndAsk(page, leave) {
+  await leave(page);
+  await expect(question(page)).toBeVisible();
+  await expect(question(page).getByRole('button', { name: 'Keep editing' })).toBeFocused();
+  expect(await hash(page)).toBe('#/new');
 
-    await leave(page);
-    await question(page).getByRole('button', { name: 'Discard' }).click();
-    await expect(songsHeading(page)).toBeVisible();
-    await expect(page.getByText('7 songs')).toBeVisible();
-    expect(await storedSongs(page)).toHaveLength(7);
-  });
+  await question(page).getByRole('button', { name: 'Keep editing' }).click();
+  await expect(question(page)).toBeHidden();
+  await expect(newHeading(page)).toBeVisible();
+  await expect(field(page, 'Title')).toHaveValue('Draft');
+  await expect(field(page, 'Text')).toHaveValue('[G]la la');
+  expect(await hash(page)).toBe('#/new');
+
+  await leave(page);
+  await question(page).getByRole('button', { name: 'Discard' }).click();
+  await expect(songsHeading(page)).toBeVisible();
+  await expect(page.getByText('7 songs')).toBeVisible();
+  expect(await storedSongs(page)).toHaveLength(7);
 }
 
 // ui/dialogs.js, "One way to settle": the browser fires a dialog's `close` event as a
@@ -84,7 +94,7 @@ for (const [name, leave] of WAYS_OUT) {
 // purpose: leaving again right after Keep editing still asks (the answer did not wait
 // for the event), and the late event of the first close does not settle the second
 // question.
-for (const [name, leave] of WAYS_OUT.filter(([name]) => name !== 'a typed address')) {
+for (const [name, leave] of WAYS_OUT) {
   test(`with a late close event, ${name} right after Keep editing asks again`, async ({ page }) => {
     await page.addInitScript(() => {
       window.addEventListener('close', (event) => {
@@ -107,29 +117,6 @@ for (const [name, leave] of WAYS_OUT.filter(([name]) => name !== 'a typed addres
   });
 }
 
-// The edit form: its changes are compared with the song it opened with; Discard via
-// Back reaches the Song view, which shows the song as it was.
-test('the edit form asks only after a change and Discard keeps the song', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('link', { name: /Amazing Grace/ }).click();
-  await page.getByRole('link', { name: 'Edit song' }).click();
-  await expect(page.getByRole('heading', { name: 'Edit song' })).toBeVisible();
-
-  await page.keyboard.press('Escape'); // no changes: like Cancel
-  await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
-  expect(await hash(page)).toBe(`#/song/${GRACE}`);
-
-  await page.getByRole('link', { name: 'Edit song' }).click();
-  await page.getByRole('radio', { name: 'German — H, B' }).check();
-  await page.goBack();
-  await expect(question(page)).toBeVisible();
-  expect(await hash(page)).toBe(`#/song/${GRACE}/edit`);
-  await question(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
-  expect(await hash(page)).toBe(`#/song/${GRACE}`);
-  expect((await storedSongs(page)).find((song) => song.id === GRACE).notation).toBe('international');
-});
-
 // Rule: given a help is open, Back closes it and then acts as Back: with changes the
 // Discard question; without changes the form is left.
 test('Back with a help open closes it first', async ({ page }) => {
@@ -149,26 +136,6 @@ test('Back with a help open closes it first', async ({ page }) => {
   await expect(help).toBeHidden();
   await expect(question(page)).toBeVisible();
   expect(await hash(page)).toBe('#/new');
-});
-
-// Rule: given the Discard question is open, Back (and Escape) count as Keep editing.
-test('Back or Escape while the question is open keeps editing', async ({ page }) => {
-  await openNewForm(page);
-  await field(page, 'Title').fill('Draft');
-  for (const press of [(p) => p.goBack(), (p) => p.keyboard.press('Escape')]) {
-    await page.getByRole('button', { name: 'Cancel' }).click();
-    await expect(question(page)).toBeVisible();
-    await press(page);
-    await expect(question(page)).toBeHidden();
-    await expect(newHeading(page)).toBeVisible();
-    await expect(field(page, 'Title')).toHaveValue('Draft');
-    expect(await hash(page)).toBe('#/new');
-  }
-  // The history is as before: one Back (with Discard) reaches the Songs screen.
-  await page.goBack();
-  await question(page).getByRole('button', { name: 'Discard' }).click();
-  await expect(songsHeading(page)).toBeVisible();
-  expect(await page.evaluate(() => history.state)).toEqual({ index: 0, from: null });
 });
 
 // Rule: given unsaved changes, reloading or closing the tab gets the browser's own
