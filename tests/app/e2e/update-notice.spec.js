@@ -41,7 +41,9 @@ test('the notice shows when another tab upgrades the data, and Reload reloads', 
 
   await page.evaluate(() => { window.beforeReload = true; });
   await notice(page).getByRole('button', { name: 'Reload' }).click();
-  await expect.poll(() => page.evaluate(() => window.beforeReload)).toBeUndefined();
+  // waitForFunction runs again after the reload destroys the page's context; a poll over
+  // page.evaluate fails there with "Execution context was destroyed" (WebKit).
+  await page.waitForFunction(() => window.beforeReload === undefined);
 });
 
 // Rule: a tab of the old version that opens the storage only after the newer version
