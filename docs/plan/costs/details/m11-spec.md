@@ -8,7 +8,8 @@
 
 | Step | Who | Model | Tokens | Time | Tool uses | Note |
 |---|---|---|---|---|---|---|
-| Spec, design, contract, tasks | GM | n/a | n/a | n/a | n/a | not measured; 1 CEO stop (three decisions in one answer) |
+| Spec, design, contract, tasks | GM | n/a | n/a | n/a | n/a | not measured; 2 CEO stops (three decisions in one answer; the choice of variant C) |
+| Clickable prototype of the start block (3 variants, outside the repository) | GM | n/a | n/a | n/a | n/a | asked by the CEO after the spec; variant C chosen. Lesson (CEO): a prototype belongs to the task session that builds the UI, when that suits |
 | Light QA of the spec | qa-lead | standard | 38,415 | 0:37 | 2 | 1 blocking, 9 other — all addressed except the anchors of the contract (kept: absolute GitHub links added instead) |
 | **Total** | | | **38,415** | **0:37** | **2** | |
 
