@@ -53,6 +53,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-113 — E2e audit, import and export](details/t-113-e2e-audit-import-export.md) | The e2e audit applied to the import and export tests: 6 files from 65 tests to 11, the share-error decision as a pure function (M12) | small (task PR) | [#184](https://github.com/besnik/setlist/pull/184) | 30,330 | 0:20 | 0 | 0 / 1 |
 | [T-115 — E2e audit, shell and settings](details/t-115-e2e-audit-shell-settings.md) | The e2e audit applied to the shell and settings tests: 8 files from 55 tests to 18, the manifest checks as a Node unit test (M12) | small (task PR) | [#186](https://github.com/besnik/setlist/pull/186) | 52,927 | 0:32 | 0 | 1 / 4 |
 | [T-116 — Faster CI](details/t-116-faster-ci.md) | E2e tests per browser in parallel in the Playwright image, cancel of outdated pull request runs, flaky AI prompt test fixed (M12) | small (task PR) | [#179](https://github.com/besnik/setlist/pull/179) | 25,382 | 0:46 | 0 | 0 / 3 |
+| [M12 close](details/m12-close.md) | Architecture check, statuses, compaction of the M12 milestone notes, removal of the done e2e test audit | big (close PR) | M12 close | 83,260 | 1:04 | 0 | 0 / 3 (milestone check: 1 cleanup task proposed, 1 tech-debt entry) |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
