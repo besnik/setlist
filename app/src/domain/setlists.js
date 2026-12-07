@@ -2,9 +2,9 @@
 // its name, the check of a record read from storage, the order of the Setlists
 // screen, the count labels, and the pure operations on a setlist's songs (move,
 // remove, apply the picker's selection, a song's membership, what an export of the
-// setlist holds). Pure logic, no browser APIs. A setlist holds only song ids; its
-// songs are looked up in the library when shown, and an id with no song is left out
-// (setlistSongs).
+// setlist holds, the song play mode shows after a delete). Pure logic, no browser
+// APIs. A setlist holds only song ids; its songs are looked up in the library when
+// shown, and an id with no song is left out (setlistSongs).
 
 import { cleanLine, isDateTime } from './song-fields.js';
 
@@ -123,6 +123,18 @@ export function setlistCountLabel(count) {
 export function setlistSongs(setlist, songs) {
   const byId = new Map(songs.map((song) => [song.id, song]));
   return setlist.songIds.flatMap((id) => (byId.has(id) ? [byId.get(id)] : []));
+}
+
+/**
+ * The song play mode shows in place of the one at `index` of its queue when that one
+ * was deleted (play-mode.md, Edit the current song): the song after it, else the one
+ * before it; null when it was the only song (play mode ends at the Setlist screen).
+ * @param {string[]} ids the queue's song ids, still with the deleted one
+ * @param {number} index the deleted song's place in `ids`
+ * @returns {string | null}
+ */
+export function songAfterDelete(ids, index) {
+  return ids[index + 1] ?? ids[index - 1] ?? null;
 }
 
 /**

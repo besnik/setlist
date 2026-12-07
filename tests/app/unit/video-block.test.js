@@ -1,10 +1,12 @@
 // The video block (product spec songs.md, "Video" in the Song view, Security and
 // "Video block (T-095)"): the pure view — nothing without a readable link, the box and
-// the link built from the video id only, the offline button, the player's attributes.
+// the link built from the video id only, the offline button, the player's attributes;
+// in play mode only when Show videos in play mode is on (play-mode.md, Content).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { videoBlock, videoButton, videoPlayer } from '../../../app/src/ui/components/video-block.js';
+import { playVideoBlock } from '../../../app/src/ui/views/play-view.js';
 
 const ID = 'dQw4w9WgXcQ';
 const song = (video, title = 'Song') => ({ id: 's', title, artist: '', key: '', text: '', video });
@@ -42,4 +44,13 @@ test('the player has the privacy-friendly address and limited permissions', () =
   assert.match(markup, /allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen/);
   assert.match(markup, /referrerpolicy="strict-origin-when-cross-origin"/);
   assert.doesNotMatch(markup, /sandbox/);
+});
+
+// Rule (play-mode.md, Content): off (the default), play mode shows nothing of the video;
+// on, the block of the Song view.
+test('play mode shows the block only when the setting is on', () => {
+  const withVideo = song(`https://youtu.be/${ID}`);
+  assert.equal(String(playVideoBlock(withVideo, false)), '');
+  assert.equal(String(playVideoBlock(withVideo, true)), String(videoBlock(withVideo, true)));
+  assert.equal(String(playVideoBlock(withVideo, true, false)), String(videoBlock(withVideo, false)));
 });
