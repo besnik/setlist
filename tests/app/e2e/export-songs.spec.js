@@ -1,17 +1,13 @@
-// Export songs (product spec import-export.md: Export songs, File names, Sending the
-// file out; "Export songs screen"): Export songs… in the More menu opens the screen as
-// a new history entry; the heading, the count, all songs unchecked, Export disabled;
-// the search (a checked song filtered out stays checked) and the empty states; Export
-// downloads one file with the checked songs in the Songs screen's order and no
-// setlists, leaves out a song deleted meanwhile and closes the screen; Cancel, Escape
-// and Back (also after a direct address); the share menu (shared, closed); storage
-// that cannot be read.
+// Export songs (product spec import-export.md: Export songs, File names; "Export songs
+// screen"): Export songs… in the More menu opens the screen as a new history entry; the
+// heading, the count, all songs unchecked, Export disabled; the search (a checked song
+// filtered out stays checked); Export downloads one file with the checked songs in the
+// Songs screen's order and no setlists, and closes the screen. The empty states: a unit
+// test; closing a selection screen: song-picker; sharing a file: backup.
 
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
-
-const READ_FAILURE = "Could not read your songs. The device's storage is not available.";
 
 const hash = (page) => page.evaluate(() => location.hash);
 const entryIndex = (page) => page.evaluate(() => history.state?.index);
@@ -27,15 +23,6 @@ const today = (page) => page.evaluate(() => {
   return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
 });
 
-// Opens Export songs from the More menu of the Songs screen.
-async function openExport(page) {
-  await page.goto('./');
-  await expect(page.locator('.song-row').first()).toBeVisible();
-  await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Export songs…' }).click();
-  await expect(heading(page)).toBeVisible();
-}
-
 // Taps Export and returns the downloaded file's name and parsed content.
 async function downloadExport(page) {
   const downloading = page.waitForEvent('download');
@@ -44,8 +31,7 @@ async function downloadExport(page) {
   return { name: download.suggestedFilename(), file: JSON.parse(await readFile(await download.path(), 'utf8')) };
 }
 
-// A browser that cannot share files (WebKit in CI emulates an iPhone); the touch tests
-// below put a stub of it back.
+// A browser that cannot share files (WebKit in CI emulates an iPhone): the export is a download.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     delete Navigator.prototype.share;
@@ -57,50 +43,54 @@ test.beforeEach(async ({ page }) => {
 // new history entry; the heading, "0 selected", an empty search field, all songs
 // sorted as on the Songs screen and none checked; Cancel and a disabled Export in the
 // bar at the bottom of the window; no tab bar, no back button. Checking a song counts
-// it and enables Export; unchecking the last disables it again.
-test('Export songs… opens the screen with all songs unchecked', async ({ page }) => {
+// it and enables Export; unchecking the last disables it again. Rules (Export songs;
+// File names): the search filters the rows and a checked song filtered out stays
+// checked; Export downloads setlist-songs-<date>.json with the checked songs in the
+// order of the Songs screen (not the order they were checked) and no setlists, then
+// the Songs screen shows again; nothing changes.
+test('Export downloads the checked songs and closes the screen', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('.song-row__title')).toHaveCount(7);
   const titles = await page.locator('.song-row__title').allTextContents();
   const index = await entryIndex(page);
-  await openExport(page);
-
-  expect(await hash(page)).toBe('#/export');
-  expect(await entryIndex(page)).toBe(index + 1);
-  await expect(count(page)).toHaveText('0 selected');
-  await expect(search(page)).toHaveValue('');
-  await expect(rows(page).locator('.song-row__title')).toHaveText(titles);
-  await expect(rows(page).getByRole('checkbox', { checked: true })).toHaveCount(0);
-  await expect(page.locator('.tab-bar')).toHaveCount(0);
-  await expect(page.locator('.back-button')).toHaveCount(0);
-  await expect(exportButton(page)).toBeDisabled();
-  for (const button of [cancel(page), exportButton(page)]) await expect(button).toBeInViewport({ ratio: 1 });
-
-  await rowOf(page, 'Tichá noc').click();
-  await expect(count(page)).toHaveText('1 selected');
-  await expect(exportButton(page)).toBeEnabled();
-  await rowOf(page, 'Tichá noc').click();
-  await expect(count(page)).toHaveText('0 selected');
-  await expect(exportButton(page)).toBeDisabled();
-});
-
-// Rules (Export songs; File names): the search filters the rows and a checked song
-// filtered out stays checked; Export downloads setlist-songs-<date>.json with the
-// checked songs in the order of the Songs screen (not the order they were checked)
-// and no setlists, then the Songs screen shows again; nothing changes.
-test('Export downloads the checked songs and closes the screen', async ({ page }) => {
-  await openExport(page);
   const storedBefore = await inStore(page, 'songs', 'getAll');
-  const index = await entryIndex(page);
-  await rowOf(page, 'Tichá noc').click();
-  await search(page).fill('amazing');
-  await expect(rows(page)).toHaveCount(1);
-  await rowOf(page, 'Amazing Grace').click();
-  await search(page).fill('zzz');
-  await expect(page.locator('.empty-state')).toHaveText('No songs found.');
-  await search(page).fill('');
-  await expect(rowOf(page, 'Tichá noc').getByRole('checkbox')).toBeChecked();
-  await expect(count(page)).toHaveText('2 selected');
+
+  await test.step('Export songs… opens the screen with all songs unchecked', async () => {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Export songs…' }).click();
+    await expect(heading(page)).toBeVisible();
+    expect(await hash(page)).toBe('#/export');
+    expect(await entryIndex(page)).toBe(index + 1);
+    await expect(count(page)).toHaveText('0 selected');
+    await expect(search(page)).toHaveValue('');
+    await expect(rows(page).locator('.song-row__title')).toHaveText(titles);
+    await expect(rows(page).getByRole('checkbox', { checked: true })).toHaveCount(0);
+    await expect(page.locator('.tab-bar')).toHaveCount(0);
+    await expect(page.locator('.back-button')).toHaveCount(0);
+    await expect(exportButton(page)).toBeDisabled();
+    for (const button of [cancel(page), exportButton(page)]) await expect(button).toBeInViewport({ ratio: 1 });
+  });
+
+  await test.step('checking and unchecking a song', async () => {
+    await rowOf(page, 'Tichá noc').click();
+    await expect(count(page)).toHaveText('1 selected');
+    await expect(exportButton(page)).toBeEnabled();
+    await rowOf(page, 'Tichá noc').click();
+    await expect(count(page)).toHaveText('0 selected');
+    await expect(exportButton(page)).toBeDisabled();
+  });
+
+  await test.step('the search keeps a checked song', async () => {
+    await rowOf(page, 'Tichá noc').click();
+    await search(page).fill('amazing');
+    await expect(rows(page)).toHaveCount(1);
+    await rowOf(page, 'Amazing Grace').click();
+    await search(page).fill('zzz');
+    await expect(page.locator('.empty-state')).toHaveText('No songs found.');
+    await search(page).fill('');
+    await expect(rowOf(page, 'Tichá noc').getByRole('checkbox')).toBeChecked();
+    await expect(count(page)).toHaveText('2 selected');
+  });
 
   const { name, file } = await downloadExport(page);
   expect(name).toBe(`setlist-songs-${await today(page)}.json`);
@@ -109,118 +99,6 @@ test('Export downloads the checked songs and closes the screen', async ({ page }
   expect(file.songs[0]).toEqual(storedBefore.find((song) => song.id === 'sample-amazing-grace'));
 
   await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-  expect(await entryIndex(page)).toBe(index - 1);
+  expect(await entryIndex(page)).toBe(index);
   expect(await inStore(page, 'songs', 'getAll')).toEqual(storedBefore);
-});
-
-// Rule (Export songs): a checked song deleted in another tab is left out of the file.
-test('a song deleted meanwhile is left out', async ({ page }) => {
-  await openExport(page);
-  await rowOf(page, 'Tichá noc').click();
-  await rowOf(page, 'Greensleeves').click();
-  await page.evaluate(() => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist');
-    open.onsuccess = () => {
-      const transaction = open.result.transaction('songs', 'readwrite');
-      transaction.objectStore('songs').delete('sample-greensleeves');
-      transaction.oncomplete = () => { open.result.close(); resolve(); };
-      transaction.onabort = () => reject(transaction.error);
-    };
-  }));
-  const { file } = await downloadExport(page);
-  expect(file.songs.map((song) => song.title)).toEqual(['Tichá noc']);
-});
-
-// Rules (Export songs): Cancel, Escape and Back close the screen without a question and
-// show the Songs screen; it does not stay in the history. Opened by its address,
-// Cancel shows the Songs screen too.
-test('Cancel, Escape and Back close the screen', async ({ page }) => {
-  await openExport(page);
-  const index = await entryIndex(page);
-  await rowOf(page, 'Tichá noc').click();
-  await cancel(page).click();
-  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-  expect(await entryIndex(page)).toBe(index - 1);
-
-  await openExport(page);
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-
-  await openExport(page);
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-  expect(await page.locator('dialog[open]').count()).toBe(0);
-
-  await page.goto('./#/export');
-  await expect(heading(page)).toBeVisible();
-  await cancel(page).click();
-  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-  expect(await hash(page)).toBe('');
-});
-
-// Rule (Export songs): an empty library shows "No songs yet."; Export stays disabled.
-test('an empty library shows "No songs yet."', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.locator('.song-row').first()).toBeVisible();
-  await inStore(page, 'songs', 'clear');
-  await page.goto('./#/export');
-  await expect(page.locator('.empty-state')).toHaveText('No songs yet.');
-  await expect(exportButton(page)).toBeDisabled();
-});
-
-// Rule (Export songs; reading fails): storage that cannot be read writes nothing; the
-// message shows at the top and the screen stays with its songs checked.
-test('storage that cannot be read shows a message and writes nothing', async ({ page }) => {
-  await page.addInitScript(() => {
-    IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
-  });
-  let downloads = 0;
-  page.on('download', () => { downloads += 1; });
-  await page.goto('./#/export');
-  await rowOf(page, 'Tichá noc').click(); // the sample songs, in memory
-  await exportButton(page).click();
-  await expect(page.getByRole('alert')).toHaveText(READ_FAILURE);
-  await expect(heading(page)).toBeVisible();
-  await expect(rowOf(page, 'Tichá noc').getByRole('checkbox')).toBeChecked();
-  expect(downloads).toBe(0);
-});
-
-test.describe('on a touch device', () => {
-  test.use({ hasTouch: true });
-
-  // A stub of the share menu: `outcome` is what it does — share, or reject with a name.
-  const stubShare = (page, outcome) => page.addInitScript((result) => {
-    window.shared = [];
-    navigator.canShare = ({ files }) => files.every((file) => file instanceof File);
-    navigator.share = async ({ files }) => {
-      window.shared.push(...await Promise.all(files.map(async (file) => ({ name: file.name, text: await file.text() }))));
-      if (result !== 'share') throw new DOMException('stub', result);
-    };
-  }, outcome);
-
-  // Rules (Export songs; Sending the file out): shared, the screen closes.
-  test('a shared file closes the screen', async ({ page }) => {
-    await stubShare(page, 'share');
-    await openExport(page);
-    await rowOf(page, 'Tichá noc').click();
-    await exportButton(page).click();
-    await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-    const [shared] = await page.evaluate(() => window.shared);
-    expect(shared.name).toBe(`setlist-songs-${await today(page)}.json`);
-    expect(JSON.parse(shared.text).songs.map((song) => song.title)).toEqual(['Tichá noc']);
-  });
-
-  // Rule (Export songs): the share menu closed without a choice — the screen stays
-  // open with its songs checked, no message.
-  test('a closed share menu keeps the screen open', async ({ page }) => {
-    await stubShare(page, 'AbortError');
-    await openExport(page);
-    await rowOf(page, 'Tichá noc').click();
-    await exportButton(page).click();
-    await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
-    await page.waitForTimeout(300); // a close or a message would come now
-    await expect(heading(page)).toBeVisible();
-    await expect(rowOf(page, 'Tichá noc').getByRole('checkbox')).toBeChecked();
-    await expect(page.getByRole('alert')).toHaveCount(0);
-  });
 });

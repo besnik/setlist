@@ -82,14 +82,28 @@ export async function sendFile(name, text) {
       await navigator.share({ files: [file] });
       return 'shared';
     } catch (error) {
-      if (error?.name === 'AbortError') return 'closed';
-      // Refused (NotAllowedError, e.g. too long after the tap): downloaded instead. Any
-      // other failure is logged and downloaded too, so the file is never lost.
-      if (error?.name !== 'NotAllowedError') log.warn(`The share menu failed (${error?.name}); the file is downloaded instead.`);
+      const next = afterShareError(error?.name);
+      if (next === 'closed') return 'closed';
+      if (next === 'download-and-log') log.warn(`The share menu failed (${error?.name}); the file is downloaded instead.`);
     }
   }
   download(file);
   return 'downloaded';
+}
+
+/**
+ * What a failed share menu leads to, by the error's name (product spec
+ * import-export.md, "Sending the file out"): closed without a choice (AbortError) —
+ * nothing else; refused by the browser (NotAllowedError, e.g. too long after the tap) —
+ * the file is downloaded instead; any other failure — downloaded too, so the file is
+ * never lost, and logged.
+ * @param {string | undefined} errorName
+ * @returns {'closed' | 'download' | 'download-and-log'}
+ */
+export function afterShareError(errorName) {
+  if (errorName === 'AbortError') return 'closed';
+  if (errorName === 'NotAllowedError') return 'download';
+  return 'download-and-log';
 }
 
 /** Whether to use the share menu: a touch device whose browser can share this file. */

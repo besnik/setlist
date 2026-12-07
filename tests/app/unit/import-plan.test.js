@@ -320,6 +320,21 @@ test('the conflicts, the summary and the damaged count do not depend on the choi
   }
 });
 
+// Rule (Saving fails): changes made in another tab while the question is open are
+// matched again with the choice made, without a new question (saveImport plans again on
+// the data read when saving) — here your song was deleted, so the song of the file is
+// added as new with its id and fields.
+test('a plan made again after a change in another tab applies the choice to the new data', () => {
+  const file = { songs: [song('a', { text: 'other words' })], setlists: [] };
+  const asked = plan(file, { songs: [deviceSong('a')] }, 'skip');
+  assert.deepEqual(asked.conflicts, [{ type: 'song', title: 'Song a', artist: 'Band' }]);
+  const saved = plan(file, { songs: [] }, 'replace');
+  assert.deepEqual(saved.conflicts, []);
+  assert.deepEqual(saved.writes.songs, [song('a', { text: 'other words' })]);
+  assert.deepEqual(saved.result.added, counts(1, 0));
+  assert.deepEqual(saved.result.replaced, counts(0, 0));
+});
+
 // Keep both, case D with a damaged stored song of that id: the copy gets a new id (a damaged
 // stored record is never written over) and the setlists of the file point to the copy.
 test('Keep both in case D gives the copy a new id when a damaged stored song has the file id', () => {

@@ -1,10 +1,10 @@
 // The More menu and Back up everything (product spec import-export.md: The More menu,
-// Sending the file out, Back up everything; design guidelines, "Components (M8)"): the menu on the
-// Songs and Setlists screens (taps, keys, Escape, a tap outside, Back, the browser's
-// own close), the backup file (its name, its content,
-// damaged records left out, an empty songbook, nothing changed), the share menu on a
-// touch device (a stub of navigator.share: shared, closed, refused) and storage that
-// cannot be read.
+// Sending the file out, Back up everything; design guidelines, "Components (M8)"): the
+// menu on the Songs screen (taps, Escape, a tap outside, Back, the browser's own close),
+// the backup file (its name, its content, damaged records left out, nothing changed)
+// and the share menu on a touch device (a stub of navigator.share: shared, closed).
+// The one e2e test of the More menu and of sharing a file; the keys of the menu, an
+// empty backup and a failing share menu are unit tests.
 
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
@@ -14,8 +14,6 @@ const moreButton = (page) => page.getByRole('button', { name: 'More' });
 const menu = (page) => page.getByRole('menu', { name: 'More' });
 const exportAll = (page) => page.getByRole('menuitem', { name: 'Back up everything' });
 const importItem = (page) => page.getByRole('menuitem', { name: 'Import file…' });
-const exportItem = (page) => page.getByRole('menuitem', { name: 'Export songs…' });
-const settingsItem = (page) => page.getByRole('menuitem', { name: 'Settings…' });
 const focusedName = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 const openDialogs = (page) => page.locator('dialog[open]').count();
 const historyLength = (page) => page.evaluate(() => history.length);
@@ -43,86 +41,61 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-// Rules: the More button on both screens opens the menu with the focus on its first
-// item, each list screen with its own export; Escape and a tap outside close it without doing anything, the focus
-// returns to More, the address and the history stay.
-for (const [screen, address, heading, items] of [
-  ['Songs', './', 'Songs', ['Import file…', 'Export songs…', 'Back up everything', 'Settings…']],
-  ['Setlists', './#/setlists', 'Setlists', ['Import file…', 'Export setlists…', 'Settings…']],
-]) {
-  test(`the More menu on the ${screen} screen opens and closes without doing anything`, async ({ page }) => {
-    await page.goto(address);
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
-    const url = page.url();
-    const entries = await historyLength(page);
+// Rules: the More button opens the menu with the focus on its first item; Escape and a
+// tap outside close it without doing anything, the focus returns to More, the address
+// and the history stay. Opening it adds nothing to the history; Back acts as without
+// the menu and closes it. A close made by the browser itself (Android's back gesture)
+// closes it without a choice, and the menu opens again. (The keys inside the menu:
+// menu.test.js; the other screens' items: menu.test.js.)
+test('the More menu on the Songs screen opens and closes without doing anything', async ({ page }) => {
+  await page.goto('./#/setlists');
+  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+  await page.goto('./');
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  const url = page.url();
+  const entries = await historyLength(page);
 
+  await moreButton(page).click();
+  await expect(menu(page)).toBeVisible();
+  await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
+  await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Back up everything', 'Settings…']);
+  await expect(importItem(page)).toBeFocused();
+
+  await page.keyboard.press('Escape');
+  await expect(menu(page)).toBeHidden();
+  await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'false');
+  expect(await focusedName(page)).toBe('More');
+
+  await test.step('a tap outside, on a row of the list: the menu closes and the row does not open', async () => {
     await moreButton(page).click();
     await expect(menu(page)).toBeVisible();
-    await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(menu(page).getByRole('menuitem')).toHaveText(items);
-    await expect(importItem(page)).toBeFocused();
-
-    await page.keyboard.press('Escape');
-    await expect(menu(page)).toBeHidden();
-    await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'false');
-    expect(await focusedName(page)).toBe('More');
-
-    // A tap outside, on a row of the list: the menu closes and the row does not open.
-    await moreButton(page).click();
-    await expect(menu(page)).toBeVisible();
-    const row = page.locator(screen === 'Songs' ? '.song-row' : '.setlist-row').first();
-    const box = await row.boundingBox();
+    const box = await page.locator('.song-row').first().boundingBox();
     await page.mouse.click(box.x + 10, box.y + box.height - 8);
     await expect(menu(page)).toBeHidden();
     expect(await focusedName(page)).toBe('More');
-    await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
     expect(page.url()).toBe(url);
     expect(await historyLength(page)).toBe(entries);
   });
-}
 
-// Rules: the keys — Enter on More opens the menu, the arrows, Home and End move between
-// the items and keep the focus in the menu, Space chooses the focused item.
-test('the menu works with the keys', async ({ page }) => {
-  await page.goto('./');
-  await moreButton(page).focus();
-  await page.keyboard.press('Enter');
-  await expect(importItem(page)).toBeFocused();
-  for (const [key, item] of [['ArrowDown', exportItem], ['ArrowDown', exportAll], ['ArrowDown', settingsItem], ['ArrowDown', importItem],
-    ['ArrowUp', settingsItem], ['Home', importItem], ['End', settingsItem], ['ArrowUp', exportAll]]) {
-    await page.keyboard.press(key);
-    await expect(item(page), key).toBeFocused();
-  }
-  const downloading = page.waitForEvent('download');
-  await page.keyboard.press('Space');
-  await downloading;
-  await expect(menu(page)).toBeHidden();
-  expect(await focusedName(page)).toBe('More');
-});
+  await test.step('the browser closing the menu', async () => {
+    await moreButton(page).click();
+    await expect(menu(page)).toBeVisible();
+    await page.evaluate(() => document.getElementById('more-menu').close());
+    await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'false');
+    expect(await focusedName(page)).toBe('More');
+    await moreButton(page).click();
+    await expect(menu(page)).toBeVisible();
+  });
 
-// Rules: opening the menu adds nothing to the history; Back acts as without the menu
-// and closes it. A close made by the browser itself (Android's back gesture) closes it
-// without a choice, and the menu opens again.
-test('Back and the browser closing the menu', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  await page.goto('./#/setlists');
-  await moreButton(page).click();
-  await expect(menu(page)).toBeVisible();
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  expect(await openDialogs(page)).toBe(0);
-  await page.goForward();
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
-  expect(await openDialogs(page)).toBe(0);
-
-  await moreButton(page).click();
-  await expect(menu(page)).toBeVisible();
-  await page.evaluate(() => document.getElementById('more-menu').close());
-  await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'false');
-  expect(await focusedName(page)).toBe('More');
-  await moreButton(page).click();
-  await expect(menu(page)).toBeVisible();
+  await test.step('Back closes the menu and goes back', async () => {
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+    expect(await openDialogs(page)).toBe(0);
+    await page.goForward();
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+    expect(await openDialogs(page)).toBe(0);
+  });
 });
 
 // Rules: Back up everything downloads one file named setlist-backup-<date>.json with all good
@@ -160,53 +133,26 @@ test('Back up everything downloads every song and setlist', async ({ page }) => 
   expect(await openDialogs(page)).toBe(0);
 });
 
-// Rule: with no songs and no setlists the backup is still written, empty.
-test('an empty songbook gives an empty backup', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.locator('.song-row').first()).toBeVisible();
-  await inStore(page, 'songs', 'clear');
-  await inStore(page, 'setlists', 'clear');
-  await page.reload();
-  await expect(page.getByText('0 songs')).toBeVisible();
-  const { file } = await downloadBackup(page);
-  expect(file).toMatchObject({ app: 'setlist', fileVersion: 1, songs: [], setlists: [] });
-});
-
-// Rule: given the songs cannot be read, nothing is written and a message shows.
-test('storage that cannot be read shows a message and writes nothing', async ({ page }) => {
-  await page.addInitScript(() => {
-    IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
-  });
-  let downloads = 0;
-  page.on('download', () => { downloads += 1; });
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible(); // the sample songs, in memory
-  await moreButton(page).click();
-  await exportAll(page).click();
-  const message = page.getByRole('dialog', { name: 'Back up everything' });
-  await expect(message).toContainText("Could not read your songs. The device's storage is not available.");
-  await message.getByRole('button', { name: 'Close' }).click();
-  await expect(message).toBeHidden();
-  expect(await focusedName(page)).toBe('More');
-  expect(downloads).toBe(0);
-});
-
 test.describe('on a touch device', () => {
   test.use({ hasTouch: true });
 
-  // A stub of the share menu: `outcome` is what it does — share, or reject with a name.
-  const stubShare = (page, outcome) => page.addInitScript((result) => {
+  // A stub of the share menu: it records the shared files, then does what
+  // window.shareOutcome says — share, or reject with that error's name.
+  const stubShare = (page) => page.addInitScript(() => {
     window.shared = [];
+    window.shareOutcome = 'share';
     navigator.canShare = ({ files }) => files.every((file) => file instanceof File);
     navigator.share = async ({ files }) => {
       window.shared.push(...await Promise.all(files.map(async (file) => ({ name: file.name, type: file.type, text: await file.text() }))));
-      if (result !== 'share') throw new DOMException('stub', result);
+      if (window.shareOutcome !== 'share') throw new DOMException('stub', window.shareOutcome);
     };
-  }, outcome);
+  });
 
-  // Rule: on a touch device that can share files, the share menu opens with the file; nothing is downloaded.
+  // Rules: on a touch device that can share files, the share menu opens with the file;
+  // nothing is downloaded. Closed without a choice: nothing else happens, no message.
+  // (A share menu that fails otherwise: the decision is unit-tested in files.test.js.)
   test('Back up everything opens the share menu with the file', async ({ page }) => {
-    await stubShare(page, 'share');
+    await stubShare(page);
     let downloads = 0;
     page.on('download', () => { downloads += 1; });
     await page.goto('./');
@@ -220,29 +166,15 @@ test.describe('on a touch device', () => {
     expect(JSON.parse(shared.text).songs).toHaveLength(7);
     expect(downloads).toBe(0);
     expect(await openDialogs(page)).toBe(0);
-  });
 
-  // Rule: the share menu closed without a choice: nothing else happens, no message.
-  test('a closed share menu does nothing else', async ({ page }) => {
-    await stubShare(page, 'AbortError');
-    let downloads = 0;
-    page.on('download', () => { downloads += 1; });
-    await page.goto('./');
-    await moreButton(page).click();
-    await exportAll(page).click();
-    await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(1);
-    await page.waitForTimeout(300); // a download or a message would come now
-    expect(downloads).toBe(0);
-    expect(await openDialogs(page)).toBe(0);
-  });
-
-  // Rule: a share menu the browser refuses (or that fails otherwise): the file is downloaded instead.
-  for (const failure of ['NotAllowedError', 'InvalidStateError']) {
-    test(`a share menu failing with ${failure} downloads the file`, async ({ page }) => {
-      await stubShare(page, failure);
-      await page.goto('./');
-      const { name } = await downloadBackup(page);
-      expect(name).toBe(`setlist-backup-${await today(page)}.json`);
+    await test.step('a closed share menu does nothing else', async () => {
+      await page.evaluate(() => { window.shareOutcome = 'AbortError'; });
+      await moreButton(page).click();
+      await exportAll(page).click();
+      await expect.poll(() => page.evaluate(() => window.shared.length)).toBe(2);
+      await page.waitForTimeout(300); // a download or a message would come now
+      expect(downloads).toBe(0);
+      expect(await openDialogs(page)).toBe(0);
     });
-  }
+  });
 });

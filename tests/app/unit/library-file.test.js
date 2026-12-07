@@ -86,6 +86,14 @@ test('an empty library is written as a file with two empty lists', () => {
   assert.deepEqual(data.setlists, []);
 });
 
+// Rule (Export a setlist): an empty setlist is exported too, with no songs.
+test('an empty setlist is written with no songs and read back', () => {
+  const empty = setlist({ songIds: [] });
+  const text = writeLibraryFile({ songs: [], setlists: [empty] }, TIME);
+  assert.deepEqual(JSON.parse(text).setlists, [empty]);
+  assert.deepEqual(readLibraryFile(text).file, { songs: [], setlists: [empty], damaged: { songs: 0, setlists: 0 } });
+});
+
 // What is written is read back the same: the sample songs and setlist round-trip.
 test('a written file is read back with the same songs and setlists', () => {
   const times = { createdAt: TIME, updatedAt: TIME };
