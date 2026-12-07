@@ -30,6 +30,10 @@ jobs:
     # installed; its version must match @playwright/test in package.json.
     container:
       image: mcr.microsoft.com/playwright:v1.63.0-noble
+    # In a container the default shell is sh; the steps use bash syntax.
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       matrix:
