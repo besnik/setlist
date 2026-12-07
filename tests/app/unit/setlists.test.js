@@ -140,6 +140,16 @@ test('sameSongs compares the songs and their order', () => {
   assert.equal(sameSongs(['a'], ['a', 'b']), false);
 });
 
+// Rule (Choose songs): given nothing changed — also after a song was checked and
+// unchecked, or unchecked and checked again — Done saves nothing.
+test('a selection that changes nothing is the same as the stored songs', () => {
+  const stored = ['a', 'b', 'c'];
+  assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b', 'c'])), true);
+  assert.equal(sameSongs(stored, applySelection(stored, ['a', 'c', 'b'])), true); // b unchecked and checked again keeps its place
+  assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b'])), false);
+  assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b', 'c', 'x'])), false);
+});
+
 // Rule (Add to setlist): a setlist with 500 songs takes no more.
 test('a setlist is full at 500 songs', () => {
   assert.equal(setlistIsFull(499), false);

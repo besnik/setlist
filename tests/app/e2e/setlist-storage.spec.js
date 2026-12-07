@@ -144,6 +144,15 @@ test('a damaged setlist is left out and stays stored', async ({ page }) => {
   ];
   await inStore(page, 'setlists', 'put', damaged);
 
+  await test.step('the Setlists screen leaves them out and logs a warning without their content', async () => {
+    const warnings = [];
+    page.on('console', (message) => { if (message.type() === 'warning') warnings.push(message.text()); });
+    await page.goto('./#/setlists');
+    await expect(page.locator('.setlist-row')).toHaveCount(1);
+    await expect.poll(() => warnings).toEqual(['[setlist] Damaged setlists in storage left out: 4']);
+    expect(warnings.join(' ')).not.toContain('Twice');
+  });
+
   const { setlists, skipped } = await call(page, SETLISTS, 'listSetlists');
   expect(setlists.map((setlist) => setlist.id)).toEqual(['sample-setlist']);
   expect(skipped).toBe(4);

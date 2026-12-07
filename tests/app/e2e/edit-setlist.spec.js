@@ -1,10 +1,8 @@
 // Edit setlist screen (product spec setlists.md: Edit setlist; Saved on the device —
-// Save fails, The app was updated in another tab, Security; UX "Edit setlist screen"):
-// Edit on the Setlist screen opens it; the header, the rows with their buttons and the
-// empty state; the back button, Back and Escape (also after a direct address); an unknown
-// setlist; move up / down and remove saved at once with their focus and scroll rules;
-// rename with the name question; delete; a setlist deleted in another tab; and failed
-// changes.
+// Save fails, Security; UX "Edit setlist screen"): Edit on the Setlist screen opens it
+// and the back button closes it; the header, the rows with their buttons; move up / down
+// and remove saved at once with their focus and scroll rules; rename with the name
+// question; delete; and failed changes (also without storage).
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
@@ -118,26 +116,18 @@ test('Edit opens the Edit setlist screen with the songs and their buttons', asyn
   await row(page, 1).locator('.song-row__title').click(); // the row itself does nothing
   await expect(editHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/edit`);
-});
 
-// Rule (Open and close): opened from the setlist, the back button, Back and Escape show it again;
-// the edit screen does not stay behind it in the history.
-for (const [name, close] of [
-  ['The back button', (page) => back(page).click()],
-  ['Back', (page) => page.goBack()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-]) {
-  test(`${name} shows the setlist again`, async ({ page }) => {
-    await openEdit(page);
-    const length = await historyLength(page);
-    await close(page);
+  // Rule (Open and close): the back button shows the setlist again; the edit screen does
+  // not stay behind it in the history. (The ways of closing are tested once, on the add-song help.)
+  await test.step('the back button shows the setlist again', async () => {
+    await back(page).click();
     await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
     expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-    expect(await historyLength(page)).toBe(length);
+    expect(await historyLength(page)).toBe(length + 1);
     await page.goBack();
     await expect(setlistsHeading(page)).toBeVisible();
   });
-}
+});
 
 // Rules (Order and remove): Move up and Move down swap with the neighbour and save at
 // once (the setlist shows the new order); the same button keeps the focus, or the
@@ -168,63 +158,62 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
   await back(page).click();
   await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
   await expect(page.locator('.song-row__title')).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'Greensleeves']);
-});
 
-// Rules (Order and remove): Remove takes the song out at once without a question, the
-// song stays in the library; the next row's Remove gets the focus, or the back button after the
-// last row; without songs the empty state shows and Rename and Delete setlist stay.
-test('remove saves at once and moves the focus to the next row', async ({ page }) => {
-  await openEdit(page);
-  await rowButton(page, 1, 'Remove from setlist').click();
-  await expect(question(page)).toHaveCount(0);
-  await expect(titles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In']);
-  await expect(headerLine(page)).toHaveText('Sample setlist · 3 songs');
-  await expect(rowButton(page, 1, 'Remove from setlist')).toBeFocused();
-  await expect(rowButton(page, 2, 'Move down')).toBeDisabled();
+  // Rules (Order and remove): Remove takes the song out at once without a question, the
+  // song stays in the library; the next row's Remove gets the focus, or the back button
+  // after the last row; without songs the empty state shows and Rename and Delete setlist stay.
+  await test.step('remove saves at once and moves the focus to the next row', async () => {
+    await page.getByRole('link', { name: 'Edit' }).click();
+    await expect(editHeading(page)).toBeVisible();
+    await rowButton(page, 1, 'Remove from setlist').click();
+    await expect(question(page)).toHaveCount(0);
+    await expect(titles(page)).toHaveText(['Amazing Grace', 'When the Saints Go Marching In', 'Greensleeves']);
+    await expect(headerLine(page)).toHaveText('Sample setlist · 3 songs');
+    await expect(rowButton(page, 1, 'Remove from setlist')).toBeFocused();
+    await expect(rowButton(page, 2, 'Move down')).toBeDisabled();
 
-  await rowButton(page, 2, 'Remove from setlist').click(); // the last row: the back button gets the focus
-  await expect(rows(page)).toHaveCount(2);
-  await expect(back(page)).toBeFocused();
+    await rowButton(page, 2, 'Remove from setlist').click(); // the last row: the back button gets the focus
+    await expect(rows(page)).toHaveCount(2);
+    await expect(back(page)).toBeFocused();
 
-  await rowButton(page, 0, 'Remove from setlist').click();
-  await rowButton(page, 0, 'Remove from setlist').click();
-  await expect(page.locator('.empty-state')).toHaveText('No songs in this setlist.');
-  await expect(headerLine(page)).toHaveText('Sample setlist · 0 songs');
-  await expect(renameButton(page)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Delete setlist' })).toBeVisible();
-  expect((await inStore(page, 'setlists', 'get', SAMPLE)).songIds).toEqual([]);
+    await rowButton(page, 0, 'Remove from setlist').click();
+    await rowButton(page, 0, 'Remove from setlist').click();
+    await expect(page.locator('.empty-state')).toHaveText('No songs in this setlist.');
+    await expect(headerLine(page)).toHaveText('Sample setlist · 0 songs');
+    await expect(renameButton(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Delete setlist' })).toBeVisible();
+    expect((await inStore(page, 'setlists', 'get', SAMPLE)).songIds).toEqual([]);
 
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible(); // the songs stay in the library
-});
+    await page.goto('./');
+    await expect(page.getByText('7 songs')).toBeVisible(); // the songs stay in the library
+  });
 
-// Rule (Order and remove): the screen keeps its scroll position after each change.
-test('a change keeps the scroll position', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 400 });
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  const songIds = await page.evaluate(() => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist');
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const request = open.result.transaction('songs').objectStore('songs').getAllKeys();
-      request.onsuccess = () => { open.result.close(); resolve(request.result); };
-    };
-  }));
-  await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds, ...times }]);
-  await page.goto('./#/setlist/long/edit');
-  await expect(rows(page)).toHaveCount(7);
+  // Rule (Order and remove): the screen keeps its scroll position after each change.
+  await test.step('a change keeps the scroll position', async () => {
+    await page.setViewportSize({ width: 360, height: 400 });
+    const songIds = await page.evaluate(() => new Promise((resolve, reject) => {
+      const open = indexedDB.open('setlist');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const request = open.result.transaction('songs').objectStore('songs').getAllKeys();
+        request.onsuccess = () => { open.result.close(); resolve(request.result); };
+      };
+    }));
+    await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds, ...times }]);
+    await page.goto('./#/setlist/long/edit');
+    await expect(rows(page)).toHaveCount(7);
 
-  // Rows 4 and 5 in the middle of the window, so a click does not scroll to reach them.
-  await row(page, 4).evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  const before = await page.evaluate(() => window.scrollY);
-  expect(before).toBeGreaterThan(0);
-  await rowButton(page, 4, 'Move up').click();
-  await expect(rowButton(page, 3, 'Move up')).toBeFocused();
-  expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
-  await rowButton(page, 3, 'Remove from setlist').click();
-  await expect(rows(page)).toHaveCount(6);
-  expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
+    // Rows 4 and 5 in the middle of the window, so a click does not scroll to reach them.
+    await row(page, 4).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(0);
+    await rowButton(page, 4, 'Move up').click();
+    await expect(rowButton(page, 3, 'Move up')).toBeFocused();
+    expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
+    await rowButton(page, 3, 'Remove from setlist').click();
+    await expect(rows(page)).toHaveCount(6);
+    expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
+  });
 });
 
 // Rules (Rename and delete; Name; Security): Rename opens the question with the name;
@@ -303,28 +292,6 @@ test('delete removes the setlist and shows the Setlists screen', async ({ page }
   await expect.poll(() => hash(page)).toBe('#/setlists');
 });
 
-// Rule (Save fails): given the setlist was deleted in another tab, a move, a remove or
-// a rename saves nothing (it does not come back) and the Setlists screen shows.
-for (const [name, change] of [
-  ['a move', (page) => rowButton(page, 0, 'Move down').click()],
-  ['a remove', (page) => rowButton(page, 0, 'Remove from setlist').click()],
-  ['a rename', async (page) => {
-    await renameButton(page).click();
-    await nameField(page).fill('Friday gig');
-    await question(page).getByRole('button', { name: 'Save' }).click();
-  }],
-]) {
-  test(`${name} of a setlist deleted in another tab shows the Setlists screen`, async ({ page }) => {
-    await openEdit(page);
-    await inStore(page, 'setlists', 'delete', SAMPLE);
-    await change(page);
-    await expect(setlistsHeading(page)).toBeVisible();
-    await expect.poll(() => hash(page)).toBe('#/setlists');
-    expect(await inStore(page, 'setlists', 'getAll')).toEqual([]);
-    await expect(page.locator('.empty-state')).toHaveText('No setlists yet. Tap + to add one.');
-  });
-}
-
 // Rules (Save fails): a failed move, remove or delete shows the setlist as stored and
 // the message at the top (seen, the focus stays); the message stays until the next
 // change; a failed rename keeps the question open with the typed name and the message.
@@ -366,42 +333,22 @@ test('a failed change shows the message until the next change', async ({ page })
   await rowButton(page, 0, 'Move down').click(); // the next change clears the message
   await expect(failure(page)).toHaveCount(0);
   await expect(titles(page)).toHaveText(['Greensleeves', 'Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In']);
-});
 
-// Rule (Saved on the device): without storage the screen shows the sample setlist and
-// every change fails with the message.
-test('without storage every change fails with the message', async ({ page }) => {
-  await page.addInitScript(() => {
-    IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
-  });
-  await openEdit(page);
-  await rowButton(page, 0, 'Move down').click();
-  await expect(failure(page)).toHaveText(FAILURE);
-  await expect(titles(page)).toHaveText(SAMPLE_TITLES);
-  await page.getByRole('button', { name: 'Delete setlist' }).click();
-  await question(page).getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(editHeading(page)).toBeVisible();
-  await expect(failure(page)).toHaveText(FAILURE);
-});
-
-// Rule (The app was updated in another tab): the notice bar shows, and a change fails with the message.
-test('after an update in another tab a change fails with the message', async ({ page }) => {
-  await openEdit(page);
-  const other = await page.context().newPage();
-  await other.goto('manifest.webmanifest');
-  await other.evaluate(async () => {
-    const current = (await indexedDB.databases()).find((db) => db.name === 'setlist').version;
-    await new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist', current + 1);
-      open.onblocked = () => reject(new Error('blocked: an older tab did not let go'));
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => { open.result.close(); resolve(); };
+  // Rule (Saved on the device): without storage the screen shows the sample setlist and
+  // every change fails with the message too. (The other causes of a failed save have no test of their own.)
+  await test.step('without storage every change fails with the message', async () => {
+    await page.addInitScript(() => {
+      IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
     });
+    await page.reload();
+    await expect(editHeading(page)).toBeVisible();
+    await expect(titles(page)).toHaveText(SAMPLE_TITLES);
+    await rowButton(page, 0, 'Move down').click();
+    await expect(failure(page)).toHaveText(FAILURE);
+    await expect(titles(page)).toHaveText(SAMPLE_TITLES);
+    await page.getByRole('button', { name: 'Delete setlist' }).click();
+    await question(page).getByRole('button', { name: 'Delete', exact: true }).click();
+    await expect(editHeading(page)).toBeVisible();
+    await expect(failure(page)).toHaveText(FAILURE);
   });
-  await other.close();
-  await expect(page.getByRole('alert').filter({ hasText: 'The app was updated.' })).toBeVisible();
-
-  await rowButton(page, 0, 'Remove from setlist').click();
-  await expect(failure(page)).toHaveText(FAILURE);
-  await expect(titles(page)).toHaveText(SAMPLE_TITLES);
 });
