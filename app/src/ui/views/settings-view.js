@@ -53,25 +53,22 @@ export function settingsView({ chordNotation, playVideo }) {
 }
 
 // The Chords section: the radio choice Chord notation in a fieldset, each value's text
-// below its label (the whole row is the label, so the whole row chooses it; the radio
-// is named by its label and described by its text), and the note below the choice.
+// below its label (the whole row is the label, so the whole row chooses it), and the
+// note below the choice.
 function chordsContent(chordNotation) {
   return html`
     <fieldset class="settings-choice">
       <legend class="settings-option__label">Chord notation</legend>
-      ${CHORD_NOTATION_CHOICES.map((choice) => {
-        const id = `chord-notation-${choice.value}`;
-        return html`
-          <label class="radio-choice settings-choice__row">
-            <input type="radio" name="chord-notation" value="${choice.value}" data-action="${CHORD_NOTATION_ACTION}"
-              aria-labelledby="${id}-label" aria-describedby="${id}-text" ${choice.value === chordNotation && 'checked'}>
-            <span class="settings-choice__text">
-              <span class="settings-choice__label" id="${id}-label">${choice.label}</span>
-              <span class="settings-option__text" id="${id}-text">${choice.text}</span>
-            </span>
-          </label>
-        `;
-      })}
+      ${CHORD_NOTATION_CHOICES.map((choice) => html`
+        <label class="radio-choice settings-choice__row">
+          <input type="radio" name="chord-notation" value="${choice.value}" data-action="${CHORD_NOTATION_ACTION}"
+            ${choice.value === chordNotation && 'checked'}>
+          <span class="settings-choice__text">
+            <span class="settings-choice__label">${choice.label}</span>
+            <span class="settings-option__text">${choice.text}</span>
+          </span>
+        </label>
+      `)}
     </fieldset>
     <p class="settings-choice__note">Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written.</p>
   `;

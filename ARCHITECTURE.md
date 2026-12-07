@@ -8,6 +8,7 @@ Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stac
 - **No build step.** The app runs straight from its source files in a browser.
 - **Native ES modules.** Every module imports what it uses (golden principle *Explicit dependencies, no global state*).
 - **No runtime dependencies, no CDN.** The app uses only the platform and small helpers of our own. Fonts and all other assets are served by the app.
+- **No screen reader support** ([P-0012](docs/product/decisions/P-0012-no-screen-reader-support.md)): native, semantic HTML; ARIA only where the app's behavior or its tests need it (e.g. a name of an icon-only button), no descriptions, live regions or other screen-reader-only work.
 - **Supported browsers:** current Chrome and Edge (Windows, Android) and Safari (iPhone). Firefox should work but is not tested.
 
 ## Repository layout
