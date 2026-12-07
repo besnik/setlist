@@ -1,7 +1,7 @@
 # M12 close — Lean and fast tests
 
 - **Description:** Close of M12: end-of-milestone architecture check, statuses, compaction of the M12 milestone file and removal of the done e2e test audit.
-- **PR:** M12 close
+- **PR:** [#187](https://github.com/besnik/setlist/pull/187)
 - **Date:** 2026-12-07
 
 ## Lead runs
