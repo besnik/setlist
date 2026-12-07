@@ -9,7 +9,9 @@ import { CLIPBOARD_STATUS, autofillStatus, partsKey, startBlock, startBlockParts
 import { songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
 const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '' };
-const block = (state) => String(startBlock({ text: '', status: '', undo: false, ...state }));
+// The block without its AI prompt window (its own words and status: ai-prompt.test.js).
+const block = (state) => String(startBlock({ text: '', status: '', undo: false, ...state }))
+  .replace(/<dialog[^>]*id="ai-prompt-dialog"[\s\S]*?<\/dialog>/, '');
 
 // Rule (Start block): an empty Text shows the paste area.
 test('an empty text shows the paste area', () => {

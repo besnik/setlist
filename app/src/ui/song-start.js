@@ -21,7 +21,10 @@
 // the tap on Replace. A text read is put into the Text field and fills the form as a
 // paste that becomes the whole text; an empty clipboard or a refused read changes
 // nothing but the status.
+//
+// The AI prompt window (its link in the paste area) has its own module, ui/ai-prompt.js.
 
+import { aiPromptActions } from './ai-prompt.js';
 import { AUTOFILL_FIELDS, autofill, pasteIsWholeText } from '../domain/song-autofill.js';
 import { CLIPBOARD_STATUS, START_BLOCK_IDS, TYPED_STATUS, autofillStatus, blockClass, partsKey, showsPasteArea, startBlockParts } from './components/start-block.js';
 import { FIELD_IDS, fromTextId } from './views/song-form-view.js';
@@ -219,7 +222,8 @@ export function startSongStart(root, readFields) {
   root.addEventListener('beforeinput', rememberText);
   root.addEventListener('input', onInput);
   root.addEventListener('click', onClick);
-  const stopClicks = delegate(root, 'click', { 'undo-paste': undo, 'paste-clipboard': pasteFromClipboard });
+  const aiPrompt = aiPromptActions(root);
+  const stopClicks = delegate(root, 'click', { 'undo-paste': undo, 'paste-clipboard': pasteFromClipboard, ...aiPrompt.actions });
   return {
     view: () => ({ status, undo: beforePaste !== null, filled: [...filled] }),
     sourceFromAutofill: () => filled.has('source'),
@@ -229,6 +233,7 @@ export function startSongStart(root, readFields) {
       root.removeEventListener('input', onInput);
       root.removeEventListener('click', onClick);
       stopClicks();
+      aiPrompt.stop();
     },
   };
 }
