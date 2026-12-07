@@ -7,6 +7,7 @@
 // and Back.
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const GRACE = 'sample-amazing-grace';
 const field = (page, label) => page.getByLabel(label, { exact: true });
@@ -14,14 +15,7 @@ const question = (page) => page.getByRole('dialog', { name: 'Discard changes?' }
 const songsHeading = (page) => page.getByRole('heading', { name: 'Songs' });
 const newHeading = (page) => page.getByRole('heading', { name: 'New song' });
 const hash = (page) => page.evaluate(() => location.hash);
-const storedSongs = (page) => page.evaluate(() => new Promise((resolve, reject) => {
-  const open = indexedDB.open('setlist');
-  open.onerror = () => reject(open.error);
-  open.onsuccess = () => {
-    const request = open.result.transaction('songs').objectStore('songs').getAll();
-    request.onsuccess = () => { open.result.close(); resolve(request.result); };
-  };
-}));
+const storedSongs = (page) => inStore(page, 'songs', 'getAll');
 
 // Opens the add form from the Songs screen.
 async function openNewForm(page) {

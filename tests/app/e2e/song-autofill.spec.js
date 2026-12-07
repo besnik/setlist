@@ -12,6 +12,7 @@
 
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { inStore } from '../stored.js';
 
 const field = (page, label) => page.getByLabel(label, { exact: true });
 const radio = (page, name) => page.getByRole('radio', { name });
@@ -19,14 +20,7 @@ const status = (page) => page.getByRole('status');
 const undoButton = (page) => page.getByRole('button', { name: 'Undo paste' });
 const pasteHeading = (page) => page.getByRole('heading', { name: 'Paste a song' });
 const save = (page) => page.getByRole('button', { name: 'Save' });
-const storedSongs = (page) => page.evaluate(() => new Promise((resolve, reject) => {
-  const open = indexedDB.open('setlist');
-  open.onerror = () => reject(open.error);
-  open.onsuccess = () => {
-    const request = open.result.transaction('songs').objectStore('songs').getAll();
-    request.onsuccess = () => { open.result.close(); resolve(request.result); };
-  };
-}));
+const storedSongs = (page) => inStore(page, 'songs', 'getAll');
 
 // The example of the contract, read from the document itself.
 async function contractExample() {

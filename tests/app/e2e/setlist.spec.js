@@ -7,6 +7,7 @@
 // update-notice.spec.js.
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
@@ -24,26 +25,6 @@ const rowTexts = (page) => songRows(page).evaluateAll((rows) => rows.map((row) =
   row.querySelector('.song-row__artist').textContent,
   row.querySelector('.key-chip')?.textContent ?? '',
 ]));
-
-// Runs one request on a store of the app's database from the page: 'getAll',
-// 'delete' (key) or 'put' (a list of records).
-function inStore(page, store, operation, argument) {
-  return page.evaluate(
-    ([name, op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction(name, 'readwrite');
-        const objects = transaction.objectStore(name);
-        const request = op === 'put' ? arg.map((record) => objects.put(record)).at(-1) : objects[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [store, operation, argument],
-  );
-}
 
 // Opens the app once so the database exists (with the samples), then puts these setlists in.
 async function withSetlists(page, setlists) {
