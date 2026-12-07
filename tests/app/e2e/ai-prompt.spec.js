@@ -68,9 +68,14 @@ test('the link opens the AI prompt window', async ({ page }) => {
 // 2 s at the same width, a screen reader hears it; the window stays open.
 test('Copy to clipboard copies the prompt and reads Copied for 2 seconds', async ({ page }) => {
   await fakeClipboard(page, 'ok');
-  await page.clock.install(); // the 2 s are run by the test, not waited for
+  // The 2 s are run by the test, not waited for. An installed clock keeps running in
+  // real time, so it is paused before the click: otherwise a slow browser (WebKit with
+  // 4 workers) adds real time between the click and runFor and ends the 2 s early.
+  const start = new Date('2026-01-01T12:00:00');
+  await page.clock.install({ time: start });
   await openNewForm(page);
   await link(page).click();
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   const before = await copyButton(page).boundingBox();
   await copyButton(page).click();
   await expect(copyButton(page)).toHaveAccessibleName('Copied');

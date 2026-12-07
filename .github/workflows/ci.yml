@@ -1,8 +1,10 @@
 # Runs the project check and all tests on every pull request (ADR P-0005).
-# A pull request that changes only markdown files runs only the check: it
-# needs no dependencies, and skipping steps (not paths-ignore) keeps the job,
-# so a required check never waits. The deploy workflow calls it too, before
-# publishing, and always runs everything.
+# A small first job runs the check and the unit tests and reads the Playwright
+# version; then the e2e tests run in two parallel jobs, one per browser, in the
+# official Playwright image (browsers preinstalled).
+# A pull request that changes only markdown files runs only the check: the
+# first job skips the unit tests and the e2e jobs are skipped. The deploy
+# workflow calls this one too, before publishing, and always runs everything.
 # The check's version rule compares app/ with a base: origin/main on a pull
 # request, the parent commit HEAD^ on deploy (which also catches two pull
 # requests that merged with the same version).
@@ -15,9 +17,19 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request cancels its older run. Any other run
+# (the deploy, which calls this workflow) gets a group of its own, so it is
+# never cancelled.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
+    outputs:
+      full: ${{ steps.changes.outputs.full }}
+      playwright: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,13 +54,35 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
-      - if: steps.changes.outputs.full == 'true'
-        run: npm ci
-      - if: steps.changes.outputs.full == 'true'
-        run: npx playwright install --with-deps chromium webkit
+      # The e2e jobs' image must match @playwright/test in package.json, so its
+      # version is read here instead of being written twice.
+      - id: playwright
+        name: Read the Playwright version
+        run: echo "version=$(node -p "require('./package.json').devDependencies['@playwright/test']")" >> "$GITHUB_OUTPUT"
       - run: npm run check
         env:
           CHECK_VERSION_BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || 'HEAD^' }}
+      # This job runs no npm ci: the check and the unit tests (node --test) import
+      # only node: modules. A dependency there would need npm ci here.
       - if: steps.changes.outputs.full == 'true'
-        run: npm test
+        run: npm run test:unit
+
+  e2e:
+    needs: check
+    if: needs.check.outputs.full == 'true'
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.check.outputs.playwright }}-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # GitHub runners for public repositories have 4 vCPUs; Playwright uses half by default.
+      - run: npx playwright test --project=${{ matrix.browser }} --workers=4

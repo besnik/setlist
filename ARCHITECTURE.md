@@ -213,6 +213,8 @@ Spec: [songs.md — Manage songs (M5), Security](docs/product/specs/songs.md#man
 | `https://besnik.github.io/setlist/` | From `site/`: a redirect to the app; later a signpost page (what Setlist is, links to the app and the guide). |
 | `https://besnik.github.io/setlist/guide/` | From `guide/` (after the MVP): the user guide. |
 
+**CI:** every pull request runs `.github/workflows/ci.yml`: a first job runs the check and the unit tests, then the e2e tests run in two parallel jobs (Chromium, WebKit) in the Playwright Docker image whose version is read from `package.json` ([ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md)). A markdown-only pull request runs only the check, and a newer push cancels the older run.
+
 **Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages. The dev server serves the same paths.
 
 Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) for what that means.
