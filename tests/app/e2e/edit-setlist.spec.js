@@ -6,6 +6,7 @@
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
+import { inStore } from '../stored.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
@@ -26,26 +27,6 @@ const headerLine = (page) => page.locator('.edit-header__line');
 const failure = (page) => page.locator('.edit-failure');
 const question = (page) => page.locator('dialog[open]');
 const nameField = (page) => question(page).getByRole('textbox', { name: 'Name' });
-
-// Runs one request on a store of the app's database from the page: 'getAll', 'get'
-// (key), 'delete' (key) or 'put' (a list of records).
-function inStore(page, store, operation, argument) {
-  return page.evaluate(
-    ([name, op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction(name, 'readwrite');
-        const objects = transaction.objectStore(name);
-        const request = op === 'put' ? arg.map((record) => objects.put(record)).at(-1) : objects[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [store, operation, argument],
-  );
-}
 
 // Opens the app once so the database exists (with the samples), then puts these setlists in.
 async function withSetlists(page, setlists) {
@@ -191,14 +172,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
   // Rule (Order and remove): the screen keeps its scroll position after each change.
   await test.step('a change keeps the scroll position', async () => {
     await page.setViewportSize({ width: 360, height: 400 });
-    const songIds = await page.evaluate(() => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const request = open.result.transaction('songs').objectStore('songs').getAllKeys();
-        request.onsuccess = () => { open.result.close(); resolve(request.result); };
-      };
-    }));
+    const songIds = await inStore(page, 'songs', 'getAllKeys');
     await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds, ...times }]);
     await page.goto('./#/setlist/long/edit');
     await expect(rows(page)).toHaveCount(7);

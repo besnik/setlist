@@ -6,29 +6,10 @@
 // tasks, so the tests reach the repository and IndexedDB from the page.
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const REPOSITORY = '/setlist/app/src/data/song-repository.js';
 const rowTitles = (page) => page.locator('.song-row__title').allTextContents();
-
-// Runs one request on the app's store of songs from the page, past the repository:
-// 'getAll', 'get' (key), 'delete' (key) or 'put' (a list of records).
-function inDatabase(page, operation, argument) {
-  return page.evaluate(
-    ([op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction('songs', 'readwrite');
-        const store = transaction.objectStore('songs');
-        const request = op === 'put' ? arg.map((record) => store.put(record)).at(-1) : store[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [operation, argument],
-  );
-}
 
 const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '', video: '' };
 
@@ -36,14 +17,14 @@ const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', 
 test('the sample songs are written once and stay deleted', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
-  const stored = await inDatabase(page, 'getAll');
+  const stored = await inStore(page, 'songs', 'getAll');
   expect(stored).toHaveLength(7);
   for (const song of stored) {
     expect(song.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(song.updatedAt).toBe(song.createdAt);
   }
 
-  await inDatabase(page, 'delete', 'sample-greensleeves');
+  await inStore(page, 'songs', 'delete', 'sample-greensleeves');
   await page.reload();
   await expect(page.getByText('6 songs')).toBeVisible();
   expect(await rowTitles(page)).not.toContain('Greensleeves');
@@ -97,7 +78,7 @@ test('a damaged record is left out and logged without its content', async ({ pag
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
-  await inDatabase(page, 'put', [
+  await inStore(page, 'songs', 'put', [
     { id: 'damaged', title: 12, artist: '', key: '', text: 'secret words', format: 'plain', notation: 'german', ...times },
     { id: 'odd', title: 'Odd notation', artist: '', key: '', text: '', format: 'tabs', notation: 'czech', ...times },
   ]);
@@ -107,7 +88,7 @@ test('a damaged record is left out and logged without its content', async ({ pag
   expect(await rowTitles(page)).toContain('Odd notation');
   await expect.poll(() => warnings).toEqual(['[setlist] Damaged songs in storage left out: 1']);
   expect(warnings.join(' ')).not.toContain('secret');
-  expect(await inDatabase(page, 'get', 'damaged')).toMatchObject({ title: 12, text: 'secret words' });
+  expect(await inStore(page, 'songs', 'get', 'damaged')).toMatchObject({ title: 12, text: 'secret words' });
 
   await page.goto('./#/song/damaged');
   await expect(page).toHaveURL(/\/app\/$/);

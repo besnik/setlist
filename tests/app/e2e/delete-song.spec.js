@@ -6,22 +6,13 @@
 // (add-song.spec.js); the empty songbook is a unit test (songs.test.js).
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const songsHeading = (page) => page.getByRole('heading', { name: 'Songs' });
 const deleteButton = (page) => page.getByRole('button', { name: 'Delete song' });
 const question = (page) => page.getByRole('dialog', { name: 'Delete “Amazing Grace”?' });
 const hash = (page) => page.evaluate(() => location.hash);
 
-// Runs one request on the songs store of the app's database, in the page.
-const storeRequest = (page, method, arg) => page.evaluate(([method, arg]) => new Promise((resolve, reject) => {
-  const open = indexedDB.open('setlist');
-  open.onerror = () => reject(open.error);
-  open.onsuccess = () => {
-    const request = open.result.transaction('songs', 'readwrite').objectStore('songs')[method](arg);
-    request.onsuccess = () => { open.result.close(); resolve(request.result); };
-    request.onerror = () => reject(request.error);
-  };
-}), [method, arg]);
 
 const GRACE = 'sample-amazing-grace';
 
@@ -50,7 +41,7 @@ test('a deleted song is gone, also after a reload and by Back', async ({ page })
   await expect(page.getByText('6 songs')).toBeVisible();
   await expect(page.getByRole('link', { name: /Amazing Grace/ })).toHaveCount(0);
   expect(await hash(page)).toBe('');
-  expect(await storeRequest(page, 'get', GRACE)).toBeUndefined();
+  expect(await inStore(page, 'songs', 'get', GRACE)).toBeUndefined();
 
   // Back: the Song view's entry of the deleted song shows the Songs screen.
   await page.goBack();

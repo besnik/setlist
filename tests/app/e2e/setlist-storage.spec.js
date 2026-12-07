@@ -7,31 +7,12 @@
 // tasks, so the tests reach the repositories and IndexedDB from the page.
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const SETLISTS = '/setlist/app/src/data/setlist-repository.js';
 const SONGS = '/setlist/app/src/data/song-repository.js';
 const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
 const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
-
-// Runs one request on a store of the app's database from the page, past the
-// repositories: 'getAll', 'get' (key), 'delete' (key) or 'put' (a list of records).
-function inStore(page, store, operation, argument) {
-  return page.evaluate(
-    ([name, op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction(name, 'readwrite');
-        const objects = transaction.objectStore(name);
-        const request = op === 'put' ? arg.map((record) => objects.put(record)).at(-1) : objects[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [store, operation, argument],
-  );
-}
 
 // Calls a function of a repository in the page and returns its result, or the name
 // of the error it rejected with as { failed: name }.

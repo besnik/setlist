@@ -6,6 +6,7 @@
 // failure message (song-picker-view.test.js).
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
@@ -27,25 +28,6 @@ const setlistTitles = (page) => page.locator('.song-row__title');
 const checkedTitles = (page) => rows(page).evaluateAll((all) => all
   .filter((row) => row.querySelector('input').checked)
   .map((row) => row.querySelector('.song-row__title').textContent));
-
-// Runs one request on a store of the app's database from the page: 'get' (key).
-function inStore(page, store, operation, argument) {
-  return page.evaluate(
-    ([name, op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction(name, 'readonly');
-        const objects = transaction.objectStore(name);
-        const request = objects[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [store, operation, argument],
-  );
-}
 
 const storedSample = (page) => inStore(page, 'setlists', 'get', SAMPLE);
 

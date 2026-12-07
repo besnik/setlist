@@ -3,12 +3,13 @@
 // set up stored data (also damaged records) and to check what an action saved.
 
 /**
- * Runs one request on a store of the app's database from the page: 'getAll', 'clear'
- * or 'put' (a list of records). Resolves with the request's result.
+ * Runs one request on a store of the app's database from the page: 'getAll',
+ * 'getAllKeys', 'get' (key), 'delete' (key), 'clear' or 'put' (a list of records).
+ * Resolves with the request's result.
  * @param {import('@playwright/test').Page} page
  * @param {'songs' | 'setlists'} store
- * @param {'getAll' | 'clear' | 'put'} operation
- * @param {object[]} [argument] the records of 'put'
+ * @param {'getAll' | 'getAllKeys' | 'get' | 'delete' | 'clear' | 'put'} operation
+ * @param {string | object[]} [argument] the key of 'get' and 'delete', the records of 'put'
  */
 export function inStore(page, store, operation, argument) {
   return page.evaluate(

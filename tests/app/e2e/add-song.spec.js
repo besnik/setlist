@@ -5,20 +5,14 @@
 // checks are unit tests (song-fields.test.js); attack strings are in attack-strings.spec.js.
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const addButton = (page) => page.getByRole('link', { name: 'Add song' });
 const save = (page) => page.getByRole('button', { name: 'Save' });
 const field = (page, label) => page.getByLabel(label, { exact: true });
 const songsHeading = (page) => page.getByRole('heading', { name: 'Songs' });
 const hash = (page) => page.evaluate(() => location.hash);
-const storedSongs = (page) => page.evaluate(() => new Promise((resolve, reject) => {
-  const open = indexedDB.open('setlist');
-  open.onerror = () => reject(open.error);
-  open.onsuccess = () => {
-    const request = open.result.transaction('songs').objectStore('songs').getAll();
-    request.onsuccess = () => { open.result.close(); resolve(request.result); };
-  };
-}));
+const storedSongs = (page) => inStore(page, 'songs', 'getAll');
 
 // Opens the add form from the Songs screen.
 async function openForm(page) {

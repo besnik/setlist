@@ -6,6 +6,7 @@
 // (song-view.test.js, setlists.test.js).
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const later = { createdAt: '2099-01-01T09:00:00.000Z', updatedAt: '2099-01-01T09:00:00.000Z' }; // after the sample setlist's times
 const SAMPLE = 'sample-setlist';
@@ -16,26 +17,6 @@ const addButton = (page) => page.getByRole('button', { name: 'Add to setlist' })
 const rows = (page) => question(page).locator('.checkbox-row');
 const boxOf = (page, name) => rows(page).filter({ has: page.locator('.checkbox-row__name', { hasText: name }) }).getByRole('checkbox');
 const choose = (page, name) => question(page).getByRole('button', { name });
-
-// Runs one request on a store of the app's database from the page: 'getAll', 'get'
-// (key), 'delete' (key) or 'put' (a list of records).
-function inStore(page, store, operation, argument) {
-  return page.evaluate(
-    ([name, op, arg]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist');
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => {
-        const db = open.result;
-        const transaction = db.transaction(name, 'readwrite');
-        const objects = transaction.objectStore(name);
-        const request = op === 'put' ? arg.map((record) => objects.put(record)).at(-1) : objects[op](arg);
-        transaction.oncomplete = () => { db.close(); resolve(request.result); };
-        transaction.onabort = () => reject(transaction.error);
-      };
-    }),
-    [store, operation, argument],
-  );
-}
 
 // Opens the app once so the database exists (with the samples), puts these setlists
 // in, then opens the song from the Songs screen.

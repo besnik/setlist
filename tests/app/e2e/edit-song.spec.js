@@ -5,6 +5,7 @@
 // add-song.spec.js, storage.spec.js; "nothing changed" is a unit test (song-fields.test.js).
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const save = (page) => page.getByRole('button', { name: 'Save' });
 const field = (page, label) => page.getByLabel(label, { exact: true });
@@ -12,17 +13,7 @@ const formHeading = (page) => page.getByRole('heading', { name: 'Edit song' });
 const idLine = (page) => page.locator('.song-form__id-line');
 const hash = (page) => page.evaluate(() => location.hash);
 
-// Runs one request on the songs store of the app's database, in the page.
-const storeRequest = (page, method, arg) => page.evaluate(([method, arg]) => new Promise((resolve, reject) => {
-  const open = indexedDB.open('setlist');
-  open.onerror = () => reject(open.error);
-  open.onsuccess = () => {
-    const request = open.result.transaction('songs', 'readwrite').objectStore('songs')[method](arg);
-    request.onsuccess = () => { open.result.close(); resolve(request.result); };
-    request.onerror = () => reject(request.error);
-  };
-}), [method, arg]);
-const storedSong = (page, id) => storeRequest(page, 'get', id);
+const storedSong = (page, id) => inStore(page, 'songs', 'get', id);
 
 const GRACE = 'sample-amazing-grace';
 

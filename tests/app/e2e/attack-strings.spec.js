@@ -8,6 +8,7 @@
 
 import { test, expect } from '@playwright/test';
 import { ATTACK_ELEMENTS, ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
+import { inStore } from '../stored.js';
 
 const field = (page, label) => page.getByLabel(label, { exact: true });
 const save = (page) => page.getByRole('button', { name: 'Save' });
@@ -115,18 +116,10 @@ test('a stored song with an attack string in its id shows as text and can be del
   const check = await watch(page);
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
-  await page.evaluate((song) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist');
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const request = open.result.transaction('songs', 'readwrite').objectStore('songs').put(song);
-      request.onsuccess = () => { open.result.close(); resolve(); };
-      request.onerror = () => reject(request.error);
-    };
-  }), {
+  await inStore(page, 'songs', 'put', [{
     id: ATTACK_ID, ...ATTACK_FIELDS, text: ATTACK_TEXTS.chordpro, format: 'chordpro', notation: 'german',
     createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z',
-  });
+  }]);
   await page.reload();
   await expect(page.getByText('8 songs')).toBeVisible();
   await expect(row(page).locator('.song-row__title')).toHaveText(ATTACK_FIELDS.title);

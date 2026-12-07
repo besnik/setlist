@@ -4,6 +4,7 @@
 // that an attack would put into the page.
 
 import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
 
 const POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
   + 'frame-src https://www.youtube-nocookie.com; '
@@ -129,17 +130,8 @@ test('the video player loads, other frames are blocked', async ({ page }) => {
   await page.route(/^https:\/\/(www\.youtube-nocookie\.com|example\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: '<p>stub</p>' }));
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  await page.evaluate(() => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist');
-    open.onsuccess = () => {
-      const transaction = open.result.transaction('songs', 'readwrite');
-      const songs = transaction.objectStore('songs');
-      const read = songs.get('sample-amazing-grace');
-      read.onsuccess = () => songs.put({ ...read.result, video: 'https://youtu.be/dQw4w9WgXcQ' });
-      transaction.oncomplete = () => { open.result.close(); resolve(); };
-      transaction.onabort = () => reject(transaction.error);
-    };
-  }));
+  const grace = await inStore(page, 'songs', 'get', 'sample-amazing-grace');
+  await inStore(page, 'songs', 'put', [{ ...grace, video: 'https://youtu.be/dQw4w9WgXcQ' }]);
   await page.goto('./#/song/sample-amazing-grace');
   await page.getByRole('button', { name: 'Play video: Amazing Grace' }).click();
   await expect(page.frameLocator('.video-block__player').getByText('stub')).toBeVisible();

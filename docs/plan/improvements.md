@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-119 | change | Clean up the e2e tests (no change of behavior; tech debt of the M12 close, [tech-debt.md](tech-debt.md)): 17 e2e files read or write IndexedDB with their own copy of the helper instead of `tests/app/stored.js` (6 copies of `inStore`, `inDatabase` in `storage.spec.js`, `storeRequest` and `storedSong(s)` one-offs, inline `page.evaluate` blocks). They use the shared `inStore` now, which also documents `get`, `delete` and `getAllKeys`. Left as they are: the version-1 database written in `setlist-storage.spec.js` and the version upgrade in `update-notice.spec.js`, which open the database differently on purpose. The tech-debt row is removed in the same PR. No app code changes, so no service worker `VERSION` bump | standard — mechanical change of test helpers, many files, one full CI run | — | M12 | in-progress | — |
 
 ## Closed
 
