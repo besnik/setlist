@@ -5,7 +5,7 @@
 
 This document says which ChordPro text Setlist reads and what it does with each part. It is written for **anyone who makes songs for Setlist**: a person, an AI chat with the [AI prompt](#the-ai-prompt), or a script — above all the owner's private scripts that turn a song from a website, a photo or a PDF into ChordPro. It is self-contained: read it without the rest of this repository.
 
-The rules of the app itself are in the product spec [songs.md](specs/songs.md) (*Song format*, *Bringing songs in*). Where this document and the spec disagree, the spec is right and this document is fixed.
+It lives in the public repository [besnik/setlist](https://github.com/besnik/setlist) at `docs/product/chordpro-contract.md`; read the latest version at https://raw.githubusercontent.com/besnik/setlist/main/docs/product/chordpro-contract.md. The rules of the app itself are in the product spec [songs.md](https://github.com/besnik/setlist/blob/main/docs/product/specs/songs.md) (*Song format*, *Bringing songs in*). Where this document and the spec disagree, the spec is right and this document is fixed.
 
 ## In short
 
@@ -44,7 +44,8 @@ Setlist reads a subset of [ChordPro](https://www.chordpro.org).
 
 | Write | Meaning | Shown as |
 |---|---|---|
-| `[G]`, `[F#m7]`, `[H7]`, `[C/G]`, `[(D)]`, `[N.C.]` | a chord, right before the syllable it is played on: `Ama[C]zing` | the chord above its syllable, as written |
+| `[G]`, `[F#m7]`, `[H7]`, `[C/G]`, `[(D)]` | a chord, right before the syllable it is played on: `Ama[C]zing` | the chord above its syllable, as written |
+| `[N.C.]`, `[x2]`, `[%]` | no chord, a repeat | above the text, as written (not counted as a chord when the app selects the format) |
 | `[G] [C] [D]` on a line of its own | an instrumental line | the chords in one row |
 | `{start_of_verse}` … `{end_of_verse}` (short `{sov}` … `{eov}`) | a verse | numbered `1.`, `2.` … in the margin |
 | `{start_of_chorus}` … `{end_of_chorus}` (short `{soc}` … `{eoc}`) | the chorus | `R:` in the margin |
@@ -101,7 +102,7 @@ Pasted into the New song form, it fills Title *Amazing Grace*, Artist *Tradition
 ## Two ways into the app
 
 1. **Paste:** copy the ChordPro text, tap **+** on the Songs screen and **Paste from clipboard** in the New song form (or paste into its empty Text field). One song at a time. This contract.
-2. **Import a file:** a Setlist file (`.json`) with many songs, imported with *Import file…*. Its format is [ADR P-0010](decisions/P-0010-setlist-file.md): the title, artist, key, notation, source and date of import are separate fields of each song there, and the header of the text is **not** read on import. A script that writes such a file fills those fields itself, with the same values as this table.
+2. **Import a file:** a Setlist file (`.json`) with many songs, imported with *Import file…*. Its format is [ADR P-0010](https://github.com/besnik/setlist/blob/main/docs/product/decisions/P-0010-setlist-file.md): the title, artist, key, notation, source and date of import are separate fields of each song there, and the header of the text is **not** read on import. A script that writes such a file fills those fields itself, with the same values as this table.
 
 ## The AI prompt
 
