@@ -196,7 +196,7 @@ At home the musician plays along with a recording of the song without leaving th
 - Rule: given the browser does not support it, then the Song view works as usual and shows no message.
 ### Song format *(M4)*
 
-How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*); detecting the format of a pasted text is an improvement task (T-078, [improvements.md](../../plan/improvements.md)); import and export of songs: [import-export.md](import-export.md).
+How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*), or the New song form selects it from a pasted ChordPro text (*Bringing songs in*, M11); import and export of songs: [import-export.md](import-export.md).
 
 **Song header**
 
@@ -280,8 +280,8 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   | Title | one line | yes | 200 characters | |
   | Artist | one line | no | 200 characters | empty shows "Unknown artist" as before |
   | Key | one line | no | 20 characters | e.g. `Am` (shown muted in the empty field); written in the song's notation; not checked against the chord pattern |
-  | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand |
-  | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand |
+  | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand, or selected by autofill in the New song form (M11) |
+  | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand, or selected by autofill in the New song form (M11) |
   | Text | many lines | no | 50 000 characters | lyrics with chords; a song may have no text yet |
   | Source | one line | no | 100 characters | plain text, e.g. `akordy.sk`; a muted hint below the field: "Optional, e.g. the name of a website"; empty means no source |
   | Video *(T-095)* | one line | no | 300 characters | a YouTube link (see *Video link*); a muted hint below the field: "Optional, a YouTube link, e.g. https://youtu.be/…"; empty means no video |
@@ -293,7 +293,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: the format (two values) and the notation (three values) are radio choices; only those values can be chosen and saved. Given a song with the notation `unknown` (e.g. imported), then the edit form has "Not sure" selected.
 - Rule: the text field uses the monospaced font and does not wrap lines (a long line scrolls sideways inside the field), so a line of chords stays above its lyrics while typing. The page itself never scrolls sideways.
 - Rule: the form does not correct, capitalize or spell-check what is typed in the text, key, source and video (`Ami` stays `Ami`). The video field offers the keyboard for web addresses where the device has one.
-- Rule: a source typed by hand does not set the date of import (an importer from song websites sets it, after the MVP; a song imported from a Setlist file keeps the date of the file, see [import-export.md](import-export.md#import)); editing a song keeps its date of import unchanged.
+- Rule: a source typed by hand does not set the date of import (a source filled from the `{x_source}` of a pasted text sets it, *Autofill*, M11; a song imported from a Setlist file keeps the date of the file, see [import-export.md](import-export.md#import)); editing a song keeps its date of import unchanged.
 - Rule: two songs may have the same title and artist (versions of one song, a song from a friend); nothing warns about it.
 
 **Video link** *(T-095)*
@@ -381,6 +381,83 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 **Good to know**
 
 - Rule: the songs live only on this device and in this browser; *Back up everything* in the More menu of the Songs screen ([import-export.md](import-export.md#back-up-everything), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
+
+### Bringing songs in *(M11)*
+
+Songs come mostly from outside the app (a website, a photo, a PDF); the user gets them into a ChordPro text with an AI chat or with scripts, and the New song form fills itself in from that text. Scope and the CEO's agreements: [M11](../../plan/milestones/M11-bringing-songs-in.md). The header that fills the fields is a contract with whoever makes the songs: [ChordPro for Setlist](../chordpro-contract.md). The app does not convert "chords over lyrics" to ChordPro and does not fetch songs from websites (golden principle *The app shows and plays*); it only reads the text it is given.
+
+**Start block** *(T-092, T-094)*
+
+Pasting is the main way to a new song, so the empty form opens with it (variant C of a clickable prototype, chosen by the CEO, 2026-12-07; rejected: A — a card with two numbered steps *Prepare the song* and *Paste*, B — a compact row of two buttons; both made pasting look like one option among the fields).
+
+- Rule: the New song form (`#/new`) starts with the start block, above the Title field. It has two states, by the Text field:
+  - **Paste area** — while the Text field is empty (or holds only spaces and line breaks): the heading "Paste a song", the text "Copy a ChordPro text, then paste it here. The fields fill in by themselves.", the button **Paste from clipboard**, the status line (empty until there is a message), and a link-styled button **No ChordPro yet? Use the AI prompt** that opens the *AI prompt* window. Below the area a muted line "or fill in the song by hand".
+  - **Result line** — once the Text field has text: one line with the status (*Autofill*) and on its right one link-styled button: **Undo paste** right after a paste that ran autofill (see *Undo paste*), otherwise **Paste again** (*Paste from clipboard*, which then asks *Replace the text?*). A text typed by hand shows the status "Song text in the form.".
+- Rule: the block switches to the result line as soon as the Text field has text, by a paste or by typing, and back to the paste area when the Text field is emptied.
+- Rule: the block is only in the New song form: not in the edit form, not on the Songs screen, not in a More menu (CEO, 2026-12-07). Paste from clipboard and the AI prompt have no other entry.
+- Rule: the block is part of the form, not a field: it adds nothing to the song and does not count as an unsaved change.
+
+**Header of a ChordPro text** *(T-096)*
+
+- Rule: the header is read from these directives of the text (a directive is a line `{name: value}` as in *`chordpro` format*; the name ignores letter case, spaces around the value are ignored):
+
+  | Directive | Field | Read as |
+  |---|---|---|
+  | `{title: …}` or `{t: …}` | Title | the value as written |
+  | `{artist: …}` | Artist | the value as written |
+  | `{key: …}` | Key | the value as written |
+  | `{x_notation: …}` | Notation | `german`, `international` or `unknown` (letter case ignored); any other value gives no field |
+  | `{x_source: …}` | Source | the value as written |
+
+- Rule: the first line with a directive counts; a later one of the same name is ignored. A directive anywhere in the text counts (the contract puts them at the top).
+- Rule: an empty value (`{key:}`, `{key: }`) gives no field. A value is not checked against the field's maximum here: a too long value fills the field and the form's Save shows "Too long: …" as for typing (nothing is cut off silently).
+- Rule: a text without these directives gives no field. Any other directive gives no field (e.g. `{subtitle}`, `{capo}`, `{x_video}`).
+- Rule: **the format** of a text is `chordpro` when the text has a chord in square brackets — text in brackets that the chord pattern of *Chord lines* reads as a chord, also in parentheses (`[G]`, `[Am7]`, `[F#m/C#]`, `[(D)]`) — or a header directive of the table above. Otherwise the text gives no format (`[Verse 1]`, `[Refrén]` or `[x2]` alone do not make a text ChordPro). The text is never detected as `plain`: "chords over lyrics" is the form's default.
+- Rule: the header directives stay in the text; the Song view does not show them (as every directive other than the sections and comments, *`chordpro` format*).
+
+**Autofill** *(T-097)*
+
+- Rule: autofill runs when a text is pasted into the Text field and the pasted text becomes the **whole** text: the field was empty (or held only spaces and line breaks), or all of its text was selected and the paste replaced it. Any way of pasting counts — the paste command or shortcut, the keyboard's clipboard suggestion on a phone, dropping a text into the field — and *Paste from clipboard*. It runs once, on the paste; typing runs nothing, and a paste into a part of a text (at the cursor or over a part of it) only pastes, as in any text field. So a second song text pasted over the whole first one fills the fields again.
+- Rule: autofill fills a field from the header of the pasted text (or selects the format) only when the field is **empty** or **was filled by autofill** and the user has not changed it since. A field the user typed in, and a format or a notation the user chose by hand, never change. The defaults of the add form (`plain`, `german`) count as not chosen by hand.
+- Rule: given a field that autofill can fill but the header has no value for it, then the field stays as it is.
+- Rule: after a paste that runs autofill, the status of the start block's result line says what happened:
+  - "Text pasted. Filled in: Title, Artist, Key, Notation, Source, Format." — the fields that changed, in the form's order (only those);
+  - "Text pasted. Nothing to fill in." — when no field changed.
+  It is read out by a screen reader (polite: one status element is kept in the page through both states of the block and only its text changes, so the first message is heard too). After a paste in the Text field the focus stays there; after *Paste from clipboard* it goes to the Title field (the button is gone with the paste area).
+- Rule: the filled fields are ordinary fields: the user corrects or empties them, or taps Cancel.
+
+**Undo paste** *(T-097)*
+
+- Rule: right after a paste that ran autofill, the result line offers **Undo paste**. Tapping it puts the whole form back as it was just before the paste: the Text, every field autofill changed, the format and the notation, and which fields count as filled by autofill. With an empty Text the block shows the paste area again; the focus goes to *Paste from clipboard* (or, after Undo of a text that replaced an earlier one, to *Paste again*).
+- Rule: *Undo paste* is offered only until the next change of the form: once the user types in any field or chooses a radio, it becomes *Paste again* (an undo then would throw away what was typed). There is one step of undo, not a history.
+- Rule: the device's own undo in the Text field works as for any paste; it changes only the Text, not the filled fields.
+- Rule: fields filled by autofill, and the pasted text, are unsaved changes like typed ones (*Unsaved changes*): Cancel after a paste asks *Discard changes?*.
+- Rule: given Source was filled by autofill and still holds a value at Save, then the song's date of import is the day of saving (a source typed by hand still sets no date, *Song form*).
+- Rule: the edit form has no autofill: a paste there only pastes.
+
+**Paste from clipboard** *(T-092)*
+
+- Rule: when the user taps *Paste from clipboard*, the app reads the text of the clipboard (the browser may show its own Paste bubble or ask for permission first; the app reads only after the tap, never on its own).
+- Rule: *Paste from clipboard* (in the paste area) and *Paste again* (in the result line) do the same.
+- Rule: given the Text field is empty (or holds only spaces and line breaks), then the clipboard text is put into it and autofill runs as for a paste.
+- Rule: given the Text field has text, then the app asks first: title "Replace the text?", text "The song text you have will be replaced by the pasted one.", buttons Cancel and Replace. Replace puts the clipboard text in place of the text and autofill runs as for a paste into an empty field; Cancel (or Escape, a tap outside, Back) leaves the form as it was. With Cancel the focus returns to *Paste again*; with Replace it goes to the Title field.
+- Rule: the clipboard text is put in exactly as read (the rules of *Song form* for the text hold: nothing is cleaned or cut).
+- Rule: given the clipboard is empty or holds only spaces and line breaks, then nothing changes and the status reads "The clipboard is empty. Copy the song text first."
+- Rule: given the browser does not give the text (permission refused, the API missing, any error — also when the user dismisses the iPhone's Paste bubble, which the app cannot tell from a refusal), then nothing changes and the status reads "The clipboard was not pasted. Tap again, or paste the text into the Text field." (calm on purpose: often the user only changed their mind).
+- Rule: the messages of the status are muted text, not errors of a field; they do not block Save.
+
+**AI prompt** *(T-094)*
+
+- Rule: *AI prompt* opens a window (the dialog component) with:
+  - the title "AI prompt";
+  - the text "Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI's answer and tap Paste from clipboard.";
+  - the prompt, in a read-only box that can be selected and scrolled;
+  - two buttons: **Copy to clipboard** and **Close**.
+- Rule: the prompt is the text of [*The AI prompt* in ChordPro for Setlist](../chordpro-contract.md#the-ai-prompt), word for word, in English only (AI chats understand English; the song stays in its own language). A change of the prompt changes the contract in the same PR.
+- Rule: *Copy to clipboard* writes the prompt to the clipboard; the button then reads "Copied" for 2 seconds, and a screen reader hears "Copied". The window stays open.
+- Rule: given copying fails (permission, the API missing, any error), then the text under the box reads "Could not copy. Select the prompt and copy it by hand." and the whole prompt is selected in the box.
+- Rule: Close, Escape, a tap outside and Back close the window; the form stays as it was, and the focus returns to *AI prompt*.
+- Rule: the prompt is plain text written by us; nothing of the user's songs is in it, and nothing is sent anywhere — the user carries it to an AI chat.
 
 ## UX and visual design
 
@@ -631,6 +708,52 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 
 The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/components.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m5).
 
+### Start block of the New song form (M11)
+
+A browse screen, as the rest of the form. Based on variant C of the clickable prototype (CEO, 2026-12-07). Phone, 320 px wide (288 px column):
+
+```
+┌────────────────────────────────┐
+│ ┌──────┐  New song    ┌──────┐ │  form bar as before
+│ │Cancel│              │ Save │ │
+│ └──────┘              └──────┘ │
+├────────────────────────────────┤
+│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │  paste area (Text empty): surface,
+│        Paste a song            │  2 px dashed --color-line border,
+│ │ Copy a ChordPro text, then │ │  radius 18 px, centered content
+│   paste it here. The fields    │
+│ │ fill in by themselves.     │ │  text: small, muted
+│  ┌──────────────────────────┐  │
+│ ││   Paste from clipboard   │││  accent pill, full width
+│  └──────────────────────────┘  │
+│ │ (status: messages only)    │ │  small, muted
+│   No ChordPro yet? Use the AI  │  link-styled button
+│ │ prompt                     │ │
+│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
+│   or fill in the song by hand  │  small, muted, centered
+│ Title                          │  the form's fields as before
+│ ┌────────────────────────────┐ │
+
+after a paste (Text not empty):
+├────────────────────────────────┤
+│ ┌────────────────────────────┐ │  result line: surface card,
+│ │ Text pasted. Filled   Undo │ │  radius card; status left (small,
+│ │ in: Title, Artist,    paste│ │  muted, wraps), link right
+│ │ Key, Format, …             │ │
+│ └────────────────────────────┘ │
+│ Title                          │
+```
+
+- **Paste area:** `--color-surface` background, a 2 px dashed `--color-line` border (it reads as a place to drop something), radius 18 px, padding `--space-5` `--space-4`, content centered; `--space-5` below it, then the line "or fill in the song by hand" (`small`, muted, centered) and `--space-3` before the Title label. Not sticky: it scrolls with the form.
+- **Heading** "Paste a song": the `row` step (17 px, 600), ink; the text below it `small`, muted.
+- **Paste from clipboard:** an **accent** pill at the full width of the area, `--space-3` above and `--space-1` below. It is the main action of an empty form; Save in the bar is the main action once the form has a song (CEO's choice of variant C).
+- **AI prompt button:** a `<button>` that looks like a link — `body`, `--color-accent` text, underlined, no background, at least 44 px high, centered. Keyboard focus: the 2 px accent outline.
+- **Status:** `small`, `--color-muted`, wraps; one element with `aria-live="polite"`, kept when the block changes state (under the button in the paste area, empty until a message; the left part of the result line). The clipboard messages are muted too, not danger: they are not errors of the song.
+- **Result line:** a card (`--color-surface`, `--radius-card`, padding `--space-2` `--space-4`), the status on the left, the link (*Undo paste* or *Paste again*, `small` link style, 44 px target) on the right, `--space-5` below it.
+- **Replace the text?:** the dialog component, buttons Cancel (pill) and Replace (danger pill), the safe one first with the focus — as *Discard changes?*.
+- **AI prompt window:** the dialog component (a bottom sheet below 600 px, a centered card from 600 px). Title "AI prompt"; the instruction text (`body`); the prompt in a read-only text area — the mono font at the `small` step, `--color-bg` background (as the examples of the help), 1 px `--color-line` border, `--radius-card`, wrapping lines (it is prose, not a song), about 10 lines high and scrolling inside; under it the copy failure message when there is one (`small`, muted). Buttons at the end, right-aligned: Close (pill, the focus on open) and Copy to clipboard (accent pill); "Copied" takes the place of the button's text without changing its width (the button keeps the width of the longer text).
+- **Self-check:** 320 px: the area's content is 288 − 2 × 16 (padding) − 4 (border) = 252 px wide; *Paste from clipboard* (about 175 px at 17 px 600 plus 2 × 16 px padding ≈ 207 px) fits on one line; the text and the AI prompt link wrap to two lines each. The result line: the link takes about 80 px, so the status wraps in about 172 px to three lines for the longest "Filled in" list — accepted, the card grows. The dialog's buttons — Close ≈ 85 px and Copy to clipboard ≈ 180 px plus an 8 px gap ≈ 273 px — fit the 288 px content of the bottom sheet; if a longer translation does not, they wrap to two rows. Landscape phone (640 × 360): the paste area takes about 260 px, so the Title field is below the first screen; accepted — pasting is what a new song begins with, and after a paste the result line is short. Every target ≥ 44 px; the muted texts use the contrast of `--color-muted` already checked for both themes.
+
 ### Columns on a wide screen (T-093)
 
 Based on a throwaway prototype (screenshots compared in chat, CEO 2026-12-06). Rejected variants of the switch: a segmented control "one column | columns" (wider, a new kind of control in the bar), a text pill "Columns" / "1 column" (the bar has icons only) and a button on the left next to Edit (the left holds the buttons that leave the screen).
@@ -838,9 +961,18 @@ Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
 - `styles/components.css`: the block (box, button, offline text, link). README: one line in the privacy notes that playing a video loads it from YouTube.
 - No new dependency; no YouTube script in the page (a plain `<iframe>`, not the IFrame Player API).
 
+Bringing songs in (M11):
+- `domain/song-header.js` (new, pure, T-096): `readSongHeader(text)` → `{ title?, artist?, key?, notation?, source? }` by the rules of *Header of a ChordPro text*, and `detectFormat(text)` → `'chordpro'` or `null`. It reuses the directive pattern of `domain/chordpro.js` (exported from there, so there is one rule of what a directive line is) and `isChord` of `domain/chord-name.js` (one chord pattern). Unit-tested with the example of the contract, `{t}`, letter case, the first occurrence, empty values, unknown `x_notation`, `[Verse 1]`-only texts, `\r\n`. The contract itself is [ChordPro for Setlist](../chordpro-contract.md); its version changes with any change of the header.
+- `domain/song-autofill.js` (new, pure, T-097): from the form's current values, the set of fields autofill filled earlier, the fields the user changed by hand and the header, it returns the new values, the new set of filled fields and the list of changed fields for the status line. No DOM; unit-tested with every rule of *Autofill*. The screen only collects the values and applies the result.
+- `ui/screens/song-form-screen.js` and `ui/views/song-form-view.js`: the start block in the add form only; a paste in the Text field is recognized by the `input` event with `inputType` `insertFromPaste` or `insertFromDrop` (also what a phone keyboard's clipboard suggestion sends), not only by the `paste` event; autofill runs when the text before the paste, without its selected part, was empty or only spaces (remember the value and the selection on `beforeinput`); tracking "changed by hand" per field (`input` and `change` events); the snapshot of the form before a paste for *Undo paste* (dropped at the next change); the state of the start block; the date of import at Save when Source came from autofill. If the screen grows past one job, the block's wiring goes to `ui/song-start.js` (new, next to `ui/transpose.js`): the clipboard reading, the Replace question, the AI prompt window and its copy.
+- `ui/components/start-block.js` (new, pure): the paste area and the result line, with the one status element. `ui/components/ai-prompt-dialog.js` (new, pure): the content of the AI prompt window. The prompt text in one module (e.g. `domain/ai-prompt.js`, a constant): a unit test checks that it equals the code block of *The AI prompt* in `docs/product/chordpro-contract.md`, so the app and the contract cannot drift.
+- Clipboard: `navigator.clipboard.readText()` and `writeText()` only inside the tap's handler (a user gesture; iPhone shows its Paste bubble, Firefox its paste menu, Chrome may ask once); the page is served over HTTPS (a secure context), so the API exists where the browser has it. Every failure (missing API, a refused permission, a rejected promise) goes to the one message of the spec. E2e: Playwright grants `clipboard-read` / `clipboard-write` in Chromium; the refusal and the missing API are tested by replacing `navigator.clipboard` in the page.
+- `app/sw.js`: the new files in `FILES` and `VERSION` bumped by each task that changes app files. No change of the Content Security Policy, the stored data or the Setlist file (the date of import already exists).
+- No new dependency, no ADR: the format stays ADR P-0008 (the `x_` directives are text in a `chordpro` song, kept as written and not shown); the contract document records the header.
+
 ## Out of scope
 
-- Manage songs (M5): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
+- Manage songs (M5): import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
 - Filters, tags, sorting options, favorites.
 - In the Song view: previous / next song (that is play mode), a display of the current font size.
@@ -848,7 +980,8 @@ Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
 - Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CM7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
 - Video (T-095): other video sites; more than one video per song; a start time, a loop, a slower speed or any control of the video from the app (YouTube's own controls or *Open in YouTube*); a picture of the video before the tap; remembering an open player; a mini player that stays on screen while scrolling; a mark of songs with a video in the lists; searching by the video; a `{x_video}` directive in ChordPro (the video is a field of the song, in the Setlist file, whatever the format; CEO, 2026-12-06).
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
-- Song format (M4): detecting the format of a pasted text (T-097 in [M11](../../plan/milestones/M11-bringing-songs-in.md)); converting between formats (a later milestone); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, `{title}` and other header directives as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
+- Bringing songs in (M11): converting "chords over lyrics" (or any other text) to ChordPro, fetching songs from websites, reading a photo or a PDF in the app (the AI chat or the private scripts do it); calling an AI from the app; a Web Share Target, a link that carries a song, `.cho` and `.txt` files; reading the header on import of a Setlist file or in the edit form; a `{x_video}` directive; other header directives (`{subtitle}`, `{capo}`, `{composer}`, …) as fields; a translation of the AI prompt; a preview of the song in the form.
+- Song format (M4): converting between formats (see M11 below); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, header directives other than those of *Bringing songs in* (M11) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions
 
