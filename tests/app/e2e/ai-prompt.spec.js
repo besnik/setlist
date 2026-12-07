@@ -68,6 +68,7 @@ test('the link opens the AI prompt window', async ({ page }) => {
 // 2 s at the same width, a screen reader hears it; the window stays open.
 test('Copy to clipboard copies the prompt and reads Copied for 2 seconds', async ({ page }) => {
   await fakeClipboard(page, 'ok');
+  await page.clock.install(); // the 2 s are run by the test, not waited for
   await openNewForm(page);
   await link(page).click();
   const before = await copyButton(page).boundingBox();
@@ -77,9 +78,10 @@ test('Copy to clipboard copies the prompt and reads Copied for 2 seconds', async
   await expect(windowStatus(page)).toHaveText('Copied');
   expect((await copyButton(page).boundingBox()).width).toBe(before.width);
   await expect(promptWindow(page)).toBeVisible();
-  await page.waitForTimeout(1500);
+  await page.clock.runFor(1900);
   await expect(copyButton(page)).toHaveAccessibleName('Copied');
-  await expect(copyButton(page)).toHaveAccessibleName('Copy to clipboard', { timeout: 1500 });
+  await page.clock.runFor(200);
+  await expect(copyButton(page)).toHaveAccessibleName('Copy to clipboard');
   await expect(windowStatus(page)).toHaveText('');
 });
 

@@ -41,6 +41,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-104 — Videos in play mode](details/t-104-video-play-mode.md) | Part 3 of the video: the *Show videos in play mode* setting on the Settings screen, the video block in play mode | small (task PR) | [#157](https://github.com/besnik/setlist/pull/157) | 40,062 | 0:33 | 0 | 0 / 3 |
 | [M11 spec — Bringing songs in](details/m11-spec.md) | Spec of autofill, Paste from clipboard and the AI prompt in the New song form; the ChordPro contract for the private scripts; tasks T-096, T-097, T-092, T-094 | big (spec PR) | [#158](https://github.com/besnik/setlist/pull/158) | 38,415 | 0:37 | 2 | 1 / 9 |
 | [T-097 — Autofill of the New song form](details/t-097-song-form-autofill.md) | Part of M11: a pasted ChordPro text fills the New song form (never what the user typed); the start block with its status and Undo paste; date of import from an autofilled source | small (task PR) | [#161](https://github.com/besnik/setlist/pull/161) | 52,906 | 1:26 | 0 | 0 / 7 |
+| [T-094 — AI prompt](details/t-094-ai-prompt.md) | Part of M11: the AI prompt window in the New song form — the contract's prompt to copy into an AI chat, Copy to clipboard | small (task PR) | [#163](https://github.com/besnik/setlist/pull/163) | 38,317 | 2:25 | 0 | 0 / 2 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
