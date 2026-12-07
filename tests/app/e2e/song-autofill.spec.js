@@ -183,6 +183,29 @@ test('Undo paste puts the form back', async ({ page }) => {
   await expect(field(page, 'Key')).toHaveValue('Am');
 });
 
+// Rule (Undo paste): choosing a radio is a change too: Undo paste is gone.
+test('a radio chosen after a paste ends Undo paste', async ({ page }) => {
+  await openNewForm(page);
+  await paste(page, 'Text', OTHER);
+  await expect(undoButton(page)).toBeVisible();
+  await radio(page, 'German — H, B').click();
+  await expect(undoButton(page)).toHaveCount(0);
+  await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
+});
+
+// Rules (Song form, Undo paste): a Save that finds a problem draws the form again
+// and keeps the block's status and Undo paste.
+test('a failed check at Save keeps the status and Undo paste', async ({ page }) => {
+  await openNewForm(page);
+  await paste(page, 'Text', '{artist: Someone}\n[G]la');
+  await save(page).click();
+  await expect(page.getByText('Enter a title.')).toBeVisible();
+  await expect(status(page)).toHaveText('Text pasted. Filled in: Artist, Format.');
+  await undoButton(page).click();
+  await expect(field(page, 'Artist')).toHaveValue('');
+  await expect(pasteHeading(page)).toBeVisible();
+});
+
 // Rule (Undo paste): Undo of a text that replaced an earlier one brings that text
 // and its filled fields back, which a new paste still refreshes.
 test('Undo of a second paste brings the first text back', async ({ page }) => {

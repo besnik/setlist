@@ -67,7 +67,7 @@ export function startSongStart(root, readFields) {
   // add form's default), which fires no input event.
   function onClick(event) {
     const target = event.target;
-    if (target instanceof HTMLInputElement && target.type === 'radio') onInput(event);
+    if (target instanceof HTMLInputElement && target.type === 'radio') changedByHand(target.name);
   }
 
   function onInput(event) {
@@ -80,14 +80,22 @@ export function startSongStart(root, readFields) {
       pasted(before.value);
       return;
     }
-    beforePaste = null;
-    if (field === 'text') {
-      if (showsPasteArea(target.value)) status = '';
-      else if (showsPasteArea(text)) status = TYPED_STATUS;
-    } else {
-      byHand.add(/** @type {keyof SongFields} */ (field));
-      filled.delete(/** @type {AutofillField} */ (field));
+    if (field !== 'text') {
+      changedByHand(field);
+      return;
     }
+    beforePaste = null;
+    if (showsPasteArea(target.value)) status = '';
+    else if (showsPasteArea(text)) status = TYPED_STATUS;
+    update();
+  }
+
+  // A field other than Text changed by hand: it no longer counts as filled by
+  // autofill, and Undo paste is no longer offered.
+  function changedByHand(field) {
+    beforePaste = null;
+    byHand.add(/** @type {keyof SongFields} */ (field));
+    filled.delete(/** @type {AutofillField} */ (field));
     update();
   }
 
