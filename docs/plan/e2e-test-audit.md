@@ -2,7 +2,7 @@
 
 An analysis of every end-to-end test in [`tests/app/e2e/`](../../tests/app/e2e/) against the golden principle *A lean test base* ([golden-principles.md](../harness/golden-principles.md), rule 11) and [testing.md](../harness/testing.md#which-kind-of-test): **one e2e test per user flow (its happy path); variants of logic only in unit tests.**
 
-Status: **approved** — the CEO approved the proposal and the recommendations of Q1–Q7 (2026-12-07). The [implementation](#implementation) is tasks T-107–T-115 of milestone [M12](milestones/M12-lean-and-fast-tests.md); nothing in the tests is changed by this file.
+Status: **approved** — the CEO approved the proposal and the recommendations of Q1–Q7 (2026-12-07). The [implementation](#implementation) is tasks T-107–T-115 of milestone [M12](milestones/M12-lean-and-fast-tests.md); nothing in the tests is changed by this file. **Done:** all nine area tasks are merged or in review (T-115 is the last, [#186](https://github.com/besnik/setlist/pull/186)).
 
 ## Summary
 
