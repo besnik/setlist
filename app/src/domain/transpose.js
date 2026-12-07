@@ -1,12 +1,13 @@
 // Transposer (product spec songs.md, "Transpose" and "What transposing changes"
 // (T-098)): moves the chords of a song by a number of semitones in the song's own
-// notation — the new key, one chord, one `plain` chord line (keeping the columns)
-// and the chords of a `chordpro` song. The stored text is never changed; the sheets
-// show what these functions return. Pure logic, no browser APIs.
+// notation — the new key and one chord. The sheets move whole chord lines and
+// brackets through chordDisplay (domain/chord-notation.js) with chordLineParts
+// (domain/chords.js) and mapChordProChords (domain/chordpro.js). The stored text is
+// never changed. Pure logic, no browser APIs.
 
 import { formatChord, isMinor, parseChord } from './chord-name.js';
-import { isChordLine, mapChordLine } from './chords.js';
-import { mapChordProChords, parseChordPro } from './chordpro.js';
+import { isChordLine } from './chords.js';
+import { parseChordPro } from './chordpro.js';
 import { splitLines } from './songs.js';
 
 /**
@@ -117,29 +118,6 @@ export function transposeChord(word, { shift, notation, flats }) {
     root: /** @type {NoteName} */ (moveNote(chord.root, shift, notation, flats)),
     bass: moveNote(chord.bass, shift, notation, flats),
   });
-}
-
-/**
- * One line of a `plain` song with its chords moved, when it is a chord line (other
- * lines are returned as written). Each chord keeps the column where it starts
- * (domain/chords.js, chordLineParts). Bar marks stay as written.
- * @param {string} line
- * @param {Transposition} transposition
- * @returns {string}
- */
-export function transposeChordLine(line, transposition) {
-  return mapChordLine(line, (word) => transposeChord(word, transposition));
-}
-
-/**
- * The blocks of a `chordpro` song (domain/chordpro.js) with the chords in square
- * brackets moved; text, comments and chorus marks stay as written.
- * @param {Block[]} blocks
- * @param {Transposition} transposition
- * @returns {Block[]}
- */
-export function transposeChordProBlocks(blocks, transposition) {
-  return mapChordProChords(blocks, (chord) => transposeChord(chord, transposition));
 }
 
 /**

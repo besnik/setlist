@@ -8,7 +8,6 @@
 // caller passes the key as shown (domain/chord-notation.js, shownKey and chordDisplay).
 
 import { html } from '../html.js';
-import { DEFAULT_CHORD_NOTATION, chordDisplay } from '../../domain/chord-notation.js';
 import { canTranspose } from '../../domain/transpose.js';
 import { TRANSPOSE_PANEL_ID, shiftText } from './transpose-panel.js';
 
@@ -24,9 +23,9 @@ export function keyChip(key) {
  * A song with the notation `unknown` cannot be transposed: the plain chip.
  * @param {import('../../domain/songs.js').Song} song
  * @param {boolean} open the panel is open
- * @param {import('../../domain/chord-notation.js').ChordDisplay} [display] the key and the new key as shown; As written when not given
+ * @param {import('../../domain/chord-notation.js').ChordDisplay} display the key and the new key as shown in the chosen chord notation
  */
-export function transposeChip(song, open, display = chordDisplay(song, DEFAULT_CHORD_NOTATION)) {
+export function transposeChip(song, open, display) {
   if (!canTranspose(song)) return keyChip(display.key);
   const shift = song.transpose ?? 0;
   const arrow = html`<span class="key-chip__arrow" aria-hidden="true">${open ? '▴' : '▾'}</span>`;

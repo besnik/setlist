@@ -6,6 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { songTranspose, stepTranspose } from '../../../app/src/domain/songs.js';
+import { chordDisplay } from '../../../app/src/domain/chord-notation.js';
 import { keyChip, transposeChip } from '../../../app/src/ui/components/key-chip.js';
 import { semitonesText, shiftText, transposePanel } from '../../../app/src/ui/components/transpose-panel.js';
 import { stageSong } from '../../../app/src/ui/components/stage-song.js';
@@ -16,7 +17,10 @@ const song = (changes = {}) => ({
   text: 'Am      C\nla la la', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', ...changes,
 });
 const text = (markup) => String(markup).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-const panelOf = (changes, failed = false) => String(transposePanel(song(changes), failed));
+/** The chip and the panel with the chords as written (the default setting). */
+const chip = (shown, open) => transposeChip(shown, open, chordDisplay(shown, 'as-written'));
+const panel = (shown, failed) => transposePanel(shown, failed, chordDisplay(shown, 'as-written'));
+const panelOf = (changes, failed = false) => String(panel(song(changes), failed));
 const resetOf = (changes) => /<button[^>]*data-action="transpose-reset"[^>]*>([^<]*)<\/button>/.exec(panelOf(changes));
 
 // Rule: the transposition is −11…+11; past either end a step gives 0.
@@ -48,29 +52,29 @@ test('the shift is written with a sign and a real minus', () => {
 // Rules: the key chip is a button with ▾ / ▴; transposed "<original> → <new>" with an
 // outline; a key that is not a chord shows the shift; without a key a pill.
 test('the key chip is a button that shows the transposition', () => {
-  const plain = String(transposeChip(song(), false));
+  const plain = String(chip(song(), false));
   assert.match(plain, /<button class="key-chip key-chip--button "[^>]*data-action="toggle-transpose"[^>]*aria-expanded="false" aria-controls="transpose-panel">/);
   assert.equal(text(plain), 'Am ▾');
-  assert.match(String(transposeChip(song(), true)), /aria-expanded="true"/);
-  assert.equal(text(transposeChip(song(), true)), 'Am ▴');
+  assert.match(String(chip(song(), true)), /aria-expanded="true"/);
+  assert.equal(text(chip(song(), true)), 'Am ▴');
 
-  const moved = String(transposeChip(song({ transpose: 3 }), false));
+  const moved = String(chip(song({ transpose: 3 }), false));
   assert.match(moved, /key-chip--transposed/);
   assert.match(moved, /<span class="key-chip__from">Am<\/span> → Cm/);
-  assert.equal(text(transposeChip(song({ key: 'G dur', transpose: 2 }), false)), 'G dur +2 ▾');
-  assert.equal(text(transposeChip(song({ key: 'G', transpose: 6 }), false)), 'G → Db ▾');
-  assert.equal(text(transposeChip(song({ key: 'H', notation: 'german', transpose: 1 }), false)), 'H → C ▾');
+  assert.equal(text(chip(song({ key: 'G dur', transpose: 2 }), false)), 'G dur +2 ▾');
+  assert.equal(text(chip(song({ key: 'G', transpose: 6 }), false)), 'G → Db ▾');
+  assert.equal(text(chip(song({ key: 'H', notation: 'german', transpose: 1 }), false)), 'H → C ▾');
 
-  assert.match(String(transposeChip(song({ key: '' }), false)), /class="pill-button pill-button--plain transpose-pill"/);
-  assert.equal(text(transposeChip(song({ key: '' }), false)), 'Transpose ▾');
-  assert.equal(text(transposeChip(song({ key: '', transpose: -3 }), false)), '−3 ▾');
+  assert.match(String(chip(song({ key: '' }), false)), /class="pill-button pill-button--plain transpose-pill"/);
+  assert.equal(text(chip(song({ key: '' }), false)), 'Transpose ▾');
+  assert.equal(text(chip(song({ key: '', transpose: -3 }), false)), '−3 ▾');
 });
 
 // Rule: a song with the notation `unknown` keeps the plain chip, no pill, no panel.
 test('a song with the notation unknown cannot be transposed', () => {
-  assert.equal(String(transposeChip(song({ notation: 'unknown', transpose: 3 }), false)), '<span class="key-chip">Am</span>');
-  assert.equal(transposeChip(song({ notation: 'unknown', key: '' }), false), '');
-  assert.equal(transposePanel(song({ notation: 'unknown' }), false), '');
+  assert.equal(String(chip(song({ notation: 'unknown', transpose: 3 }), false)), '<span class="key-chip">Am</span>');
+  assert.equal(chip(song({ notation: 'unknown', key: '' }), false), '');
+  assert.equal(panel(song({ notation: 'unknown' }), false), '');
   // The stored shift is kept but not used: the text as written.
   assert.match(String(stageSong(song({ notation: 'unknown', transpose: 3 }), 16)), /<span class="chord-line">Am      C<\/span>/);
 });

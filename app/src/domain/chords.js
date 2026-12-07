@@ -70,18 +70,6 @@ export function chordLineParts(line, change) {
 }
 
 /**
- * A line of a `plain` song with the words of a chord line changed by `change`
- * (chordLineParts); other lines are returned as written.
- * @param {string} line
- * @param {(word: string) => string} change
- * @returns {string}
- */
-export function mapChordLine(line, change) {
-  if (!isChordLine(line)) return line;
-  return chordLineParts(line, change).map((part) => part.text).join('');
-}
-
-/**
  * The gap with up to `count` spaces taken from its end, keeping at least `keep`
  * characters. Tabs stay.
  * @param {string} gap
