@@ -35,14 +35,14 @@
 //   screen remembers the place it showed last (its address, the queue's song ids and
 //   the index), so a deleted song (Delete in the form goes back too) gives way to the
 //   song after it in the remembered queue, else the one before it, else the Setlist
-//   screen; the address is replaced, so Back still leaves play mode. After a reload
+//   screen (songAfterDelete in domain/setlists.js); the address is replaced, so Back still leaves play mode. After a reload
 //   nothing is remembered: the rule for a song not in the queue applies.
 
 import { getChordNotation, getColumns, getFontSize, getPlayVideo, setResume } from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
-import { setlistSongs } from '../../domain/setlists.js';
-import { PLAY_POSITION_ID, playPosition } from '../components/play-bar.js';
+import { setlistSongs, songAfterDelete } from '../../domain/setlists.js';
+import { PLAY_POSITION_ID, playButtonsDisabled, playPosition } from '../components/play-bar.js';
 import { stageSong } from '../components/stage-song.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -76,7 +76,7 @@ export function createPlayScreen() {
     // this ends at the Setlist screen (it is not the place shown last).
     missing(route) {
       const at = lastAt(route);
-      const neighbour = at && (at.ids[at.index + 1] ?? at.ids[at.index - 1]);
+      const neighbour = at && songAfterDelete(at.ids, at.index);
       return neighbour ? playSetlistHash(route.id, neighbour) : missingTo(route);
     },
 
@@ -187,7 +187,8 @@ function showPlace(root, at, song, fontSize, { playVideo, notation }) {
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_VIDEO_ID}`)), playVideoBlock(song, playVideo, navigator.onLine));
   root.querySelector('.stage-bar a.stage-button')?.setAttribute('href', editSongHash(song.id));
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_POSITION_ID}`)), playPosition(at));
-  root.querySelector('[data-action="previous-song"]').setAttribute('aria-disabled', String(at.index === 0));
-  root.querySelector('[data-action="next-song"]').setAttribute('aria-disabled', String(at.index === at.total - 1));
+  const disabled = playButtonsDisabled(at);
+  root.querySelector('[data-action="previous-song"]').setAttribute('aria-disabled', String(disabled.previous));
+  root.querySelector('[data-action="next-song"]').setAttribute('aria-disabled', String(disabled.next));
   window.scrollTo(0, 0);
 }

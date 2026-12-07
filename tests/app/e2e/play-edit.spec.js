@@ -1,13 +1,15 @@
 // Edit the current song from play mode (product spec play-mode.md: Edit the current
-// song, Close): Edit opens the song's form; Save (with or without changes) and Cancel
-// go back to the same song at the same place, the form not left in the history; Delete
-// song moves on to the next song, or the one before at the last song, or ends play mode
-// at the only song; Back after the delete leaves play mode as usual.
+// song, Close): Edit opens the song's form; Save goes back to the same song at the same
+// place, the form not left in the history; Delete song moves on to the next song; Back
+// after the delete leaves play mode as usual.
+// Which song shows after a delete (the next, else the one before, else none) is
+// unit-tested (songAfterDelete in setlists.test.js); Cancel and Escape go back by the
+// same code as Save (song-form-screen.js), and Escape after the discard question is in
+// unsaved-changes.spec.js.
 
 import { test, expect } from '@playwright/test';
 
 const SAMPLE = 'sample-setlist';
-const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const playHash = (songId, id = SAMPLE) => `#/play/setlist/${encodeURIComponent(id)}/${encodeURIComponent(songId)}`;
 
 const hash = (page) => page.evaluate(() => location.hash);
@@ -67,37 +69,6 @@ test('Save shows the same song with the changes, then × closes as usual', async
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
 });
 
-// Rule (Edit the current song): Save without changes shows the same song again; Back
-// then ends play mode.
-test('Save without changes shows the same song, then Back closes', async ({ page }) => {
-  await play(page, `#/setlist/${SAMPLE}`, playHash('sample-house-of-the-rising-sun'));
-  await edit(page);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expectShown(page, ['House of the Rising Sun', '3 / 4', 'Next: When the Saints Go Marching In']);
-
-  await page.goBack();
-  await expect(setlistHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-});
-
-// Rule (Edit the current song): Cancel, and Escape after the discard question, show
-// the same song again, unchanged; Escape then ends play mode.
-test('Cancel and Escape show the same song again', async ({ page }) => {
-  await play(page, `#/setlist/${SAMPLE}`, playHash('sample-greensleeves'));
-  await edit(page);
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expectShown(page, ['Greensleeves', '2 / 4', 'Next: House of the Rising Sun']);
-
-  await edit(page);
-  await field(page, 'Title').fill('Typed, not saved');
-  await page.keyboard.press('Escape');
-  await page.getByRole('dialog', { name: 'Discard changes?' }).getByRole('button', { name: 'Discard' }).click();
-  await expectShown(page, ['Greensleeves', '2 / 4', 'Next: House of the Rising Sun']);
-
-  await page.keyboard.press('Escape');
-  await expect(setlistHeading(page)).toBeVisible();
-});
-
 // Rules (Edit the current song): Delete song shows the song after the deleted one, the
 // position counting without it; Back then leaves play mode to where it was started.
 test('Delete moves on to the next song, then Back leaves play mode', async ({ page }) => {
@@ -114,39 +85,3 @@ test('Delete moves on to the next song, then Back leaves play mode', async ({ pa
   await expect(setlistHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
 });
-
-// Rule (Edit the current song): given the deleted song was the last one, the song
-// before it shows.
-test('Delete of the last song shows the one before it', async ({ page }) => {
-  await play(page, `#/setlist/${SAMPLE}`, playHash('sample-when-the-saints'));
-  await edit(page);
-  await deleteSong(page);
-  await expectShown(page, ['House of the Rising Sun', '3 / 3', 'End of setlist']);
-
-});
-
-// Rule (Edit the current song): given the deleted song was the only one, play mode
-// ends and the Setlist screen shows, now empty.
-test('Delete of the only song ends play mode', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  await page.evaluate((record) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist');
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const transaction = open.result.transaction('setlists', 'readwrite');
-      transaction.objectStore('setlists').put(record);
-      transaction.oncomplete = () => { open.result.close(); resolve(); };
-      transaction.onabort = () => reject(transaction.error);
-    };
-  }), { id: 'one', name: 'One song', songIds: ['sample-ticha-noc'], ...times });
-
-  await play(page, '#/setlist/one', playHash('sample-ticha-noc', 'one'));
-  await expectShown(page, ['Tichá noc', '1 / 1', 'End of setlist']);
-  await edit(page);
-  await deleteSong(page);
-  await expect(page.getByRole('heading', { name: 'One song' })).toBeVisible();
-  expect(await hash(page)).toBe('#/setlist/one');
-  await expect(page.getByText('0 songs')).toBeVisible();
-});
-

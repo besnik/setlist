@@ -4,7 +4,8 @@
 // the right. A button with no song in its direction is disabled by `aria-disabled`, not
 // `disabled`: it keeps the keyboard focus, so the arrow keys and Escape keep working.
 // The screen registers the actions (`previous-song`, `next-song`) and, on a move,
-// updates the buttons and renders the position block in place (playPosition).
+// updates the buttons (playButtonsDisabled) and renders the position block in place
+// (playPosition).
 
 import { html } from '../html.js';
 
@@ -19,17 +20,28 @@ import { html } from '../html.js';
 
 /** @param {PlayPlace} place */
 export function playBar(place) {
+  const disabled = playButtonsDisabled(place);
   return html`
     <nav class="play-bar" aria-label="Play">
       <div class="play-bar__row">
         <button class="play-button" type="button" data-action="previous-song" aria-label="Previous song"
-          title="Previous song" aria-disabled="${String(place.index === 0)}">${PREVIOUS_ICON}</button>
+          title="Previous song" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
         <div class="play-bar__position" id="${PLAY_POSITION_ID}">${playPosition(place)}</div>
         <button class="play-button play-button--next" type="button" data-action="next-song" aria-label="Next song"
-          title="Next song" aria-disabled="${String(place.index === place.total - 1)}">${NEXT_ICON}</button>
+          title="Next song" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
       </div>
     </nav>
   `;
+}
+
+/**
+ * Which buttons have no song in their direction: Previous at the first song, Next at
+ * the last one, both for a queue of one song. The screen sets them again on a move.
+ * @param {PlayPlace} place
+ * @returns {{ previous: boolean, next: boolean }}
+ */
+export function playButtonsDisabled({ index, total }) {
+  return { previous: index === 0, next: index === total - 1 };
 }
 
 /** The id of the position block, which the screen renders again on a move. */

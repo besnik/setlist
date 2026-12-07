@@ -1,11 +1,10 @@
 // Swipe in play mode (product spec play-mode.md, Swipe; task T-061): on a touch screen
-// a swipe left is Next, a swipe right Previous; a short or mostly vertical move, a move
-// with a second finger and a move from the top bar or the play bar never change the
-// song; nothing past either end; a vertical move still scrolls the song text.
+// a swipe left is Next, a swipe right Previous; a vertical move still scrolls the song
+// text. When a move is a swipe (60 px, mostly sideways, one finger, not from the bars)
+// is unit-tested in tests/app/unit/swipe.test.js; the ends are those of the buttons.
 // The fingers are real touches of the browser (Chrome DevTools Protocol,
 // Input.dispatchTouchEvent), so the browser's own scrolling and `touch-action` take
-// part as on a phone. Chromium only: Playwright has no touch moves for WebKit; the
-// decision itself is unit-tested in tests/app/unit/swipe.test.js.
+// part as on a phone. Chromium only: Playwright has no touch moves for WebKit.
 
 import { test, expect } from '@playwright/test';
 
@@ -57,8 +56,9 @@ async function expectStays(page, songTitle, position) {
   await expect(count(page)).toHaveText(position);
 }
 
-// Rule: a swipe to the left acts as Next, a swipe to the right as Previous, also the
-// shortest one (60 px), and the address is replaced as with the buttons.
+// Rules: a swipe to the left acts as Next, a swipe to the right as Previous, also the
+// shortest one (60 px), and the address is replaced as with the buttons; any other move
+// scrolls the song text as usual (`touch-action`) and never changes the song.
 test('a swipe left shows the next song, a swipe right the one before', async ({ page }) => {
   await play(page, IDS[1]);
   const entries = await page.evaluate(() => history.length);
@@ -74,64 +74,16 @@ test('a swipe left shows the next song, a swipe right the one before', async ({ 
   await expect(title(page)).toHaveText('Amazing Grace');
   expect(await hash(page)).toBe(playHash(IDS[0]));
   expect(await page.evaluate(() => history.length)).toBe(entries);
-});
 
-// Rule: less than 60 px sideways, or as much up or down as sideways, is not a swipe.
-test('a short or a mostly vertical move does not change the song', async ({ page }) => {
-  await play(page, IDS[1]);
-  await swipe(page, [300, 300], [-50, 0]);
-  await swipe(page, [300, 200], [-100, 120]);
-  await swipe(page, [300, 300], [-100, -100]);
-  await expectStays(page, 'Greensleeves', '2 / 4');
-});
+  await test.step('a vertical move scrolls the song text', async () => {
+    await page.setViewportSize({ width: 390, height: 480 });
+    await play(page, IDS[2]);
+    const larger = page.getByRole('button', { name: 'Larger text' });
+    while (await larger.isEnabled()) await larger.click(); // the song is longer than the window
+    expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 200)).toBe(true);
 
-// Rule: given the first or last song, a swipe in the direction with no song does nothing.
-test('no swipe past either end', async ({ page }) => {
-  await play(page, IDS[0]);
-  await swipe(page, [100, 300], [150, 0]);
-  await expectStays(page, 'Amazing Grace', '1 / 4');
-
-  await play(page, IDS[3]);
-  await swipe(page, [300, 300], [-150, 0]);
-  await expectStays(page, 'When the Saints Go Marching In', '4 / 4');
-});
-
-// Rule: a second finger on the screen (e.g. a pinch) cancels the swipe. Chromium itself
-// cancels both pointers when a second finger comes (pinch zoom stays the browser's);
-// ui/swipe.js also cancels on its own (unit-tested) for a browser that does not.
-test('a second finger cancels the swipe', async ({ page }) => {
-  await play(page, IDS[1]);
-  await touch(page, [
-    [[300, 300]],
-    [[300, 300], [300, 400]], // the second finger touches
-    [[150, 300], [150, 400]], // both fingers moved left together
-  ]);
-  await expectStays(page, 'Greensleeves', '2 / 4');
-
-  await swipe(page, [300, 300], [-120, 0]); // one finger again: a swipe
-  await expect(title(page)).toHaveText('House of the Rising Sun');
-});
-
-// Rule: a move that starts on the top bar or the play bar is not a swipe.
-test('a move from the top bar or the play bar is not a swipe', async ({ page }) => {
-  await play(page, IDS[1]);
-  const top = await page.locator('.stage-bar').boundingBox();
-  const bottom = await page.locator('.play-bar__position').boundingBox();
-  await swipe(page, [bottom.x + bottom.width - 10, bottom.y + bottom.height / 2], [-150, 0]);
-  await swipe(page, [top.x + 200, top.y + top.height / 2], [-150, 0]);
-  await swipe(page, [top.x + 100, top.y + top.height / 2], [150, 0]);
-  await expectStays(page, 'Greensleeves', '2 / 4');
-});
-
-// Rule: any other move scrolls the song text as usual and never changes the song.
-test('a vertical move scrolls the song text', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 480 });
-  await play(page, IDS[2]);
-  const larger = page.getByRole('button', { name: 'Larger text' });
-  while (await larger.isEnabled()) await larger.click(); // the song is longer than the window
-  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 200)).toBe(true);
-
-  await swipe(page, [200, 350], [10, -250]);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
-  await expectStays(page, 'House of the Rising Sun', '3 / 4');
+    await swipe(page, [200, 350], [10, -250]);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
+    await expectStays(page, 'House of the Rising Sun', '3 / 4');
+  });
 });

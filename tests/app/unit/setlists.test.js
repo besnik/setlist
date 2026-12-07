@@ -1,15 +1,17 @@
 // Setlists in the domain (product spec setlists.md): the name rules, the check of a
 // record read from storage, the order of the Setlists screen, the count labels and
-// the operations on a setlist's songs (domain/setlists.js).
+// the operations on a setlist's songs, the play queue and the song play mode shows
+// after a delete (domain/setlists.js).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs, setlistCountLabel,
-  setlistExport, setlistIsFull, setlistsExport, setlistNameErrors, setlistSongs, setlistSongsError, sortSetlists, validateSetlist, withSongMembership,
+  setlistExport, setlistIsFull, setlistsExport, setlistNameErrors, setlistSongs, setlistSongsError, songAfterDelete, sortSetlists, validateSetlist, withSongMembership,
 } from '../../../app/src/domain/setlists.js';
 import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
+import { validateSong } from '../../../app/src/domain/song-fields.js';
 
 const record = (changes = {}) => ({
   id: '3f2a91c4-0000-4000-8000-000000000000', name: 'Friday gig', songIds: ['a', 'b'],
@@ -102,6 +104,29 @@ test('setlistSongs gives the songs in the setlist order and leaves out unknown i
   const songs = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c', title: 'C' }];
   const titles = setlistSongs(record({ songIds: ['c', 'gone', 'a'] }), /** @type {any} */ (songs)).map((song) => song.title);
   assert.deepEqual(titles, ['C', 'A']);
+});
+
+// Rule (play-mode.md, The play queue): a damaged song record is left out of the queue,
+// as on the Setlist screen — the repository drops it (validateSong), so its id has no song.
+test('a damaged song is left out of the play queue', () => {
+  const time = '2026-12-01T10:00:00.000Z';
+  const song = (id) => ({ id, title: id, artist: '', key: '', format: 'plain', text: 'C', createdAt: time, updatedAt: time });
+  const stored = [song('first'), { id: 'damaged', title: 42 }, song('third')];
+  const songs = stored.map(validateSong).filter((valid) => valid !== null);
+  const queue = setlistSongs(record({ songIds: ['first', 'damaged', 'third'] }), songs);
+  assert.deepEqual(queue.map((valid) => valid.id), ['first', 'third']);
+});
+
+// Rule (play-mode.md, Edit the current song): after Delete song, play mode shows the song
+// that came after the deleted one; at the last song the one before it; at the only song
+// none (play mode ends at the Setlist screen).
+test('songAfterDelete gives the next song, else the one before, else none', () => {
+  const ids = ['a', 'b', 'c'];
+  assert.equal(songAfterDelete(ids, 0), 'b');
+  assert.equal(songAfterDelete(ids, 1), 'c');
+  assert.equal(songAfterDelete(ids, 2), 'b');
+  assert.equal(songAfterDelete(['only'], 0), null);
+  assert.deepEqual(ids, ['a', 'b', 'c']);
 });
 
 // Rules (Order and remove): Move up / down swap with the neighbour, not past the ends;
