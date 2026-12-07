@@ -69,7 +69,7 @@ for (const [name, close] of [
 }
 
 // Rule (Open and close): opened directly by its address, × shows the Songs screen —
-// the app does not go back to the previous website.
+// the app does not go back to the previous website; an unknown song's address shows the Songs screen.
 test('the close button after a direct address stays in the app', async ({ page }) => {
   await page.goto('about:blank');
   await page.goto('./#/song/sample-amazing-grace');
@@ -78,6 +78,13 @@ test('the close button after a direct address stays in the app', async ({ page }
   await expect(songsHeading(page)).toBeVisible();
   expect(new URL(page.url()).pathname).toBe('/setlist/app/');
   expect(await hash(page)).toBe('');
+
+  // The router follows routes.js missingTo (its table: routes.test.js).
+  await test.step('the address of an unknown song shows the Songs screen', async () => {
+    await page.goto('./#/song/no-such-song');
+    await expect.poll(() => hash(page)).toBe('');
+    await expect(songsHeading(page)).toBeVisible();
+  });
 });
 
 // Rules (Content; UX self-check): on a 320 px phone the bar sits at the top, the

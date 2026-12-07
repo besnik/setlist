@@ -133,7 +133,7 @@ function idOf(route) {
 
 /** @param {Closing | undefined} closing @param {Route} route @param {Route['screen'] | null} from @returns {Target} */
 function follow(closing, route, from) {
-  if (closing === undefined) return { hash: '' };
+  if (closing === undefined) return { hash: '' }; // no table row (the Songs and the Setlists screen): the Songs screen
   const back = from !== null && (closing.backFrom === 'any' || closing.backFrom.includes(from));
   return back ? BACK : { hash: closing.to(route) };
 }
