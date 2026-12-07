@@ -1,7 +1,7 @@
 # M11 close — Bringing songs in
 
 - **Description:** Close of M11: end-of-milestone architecture check, statuses, compaction of the M11 parts of songs.md and the M11 milestone file.
-- **PR:** see the M11 close row in [README.md](../README.md)
+- **PR:** [#165](https://github.com/besnik/setlist/pull/165)
 - **Date:** 2026-12-07
 
 ## Lead runs
