@@ -9,13 +9,14 @@
 // insertFromDrop (any way of pasting, also a phone keyboard's clipboard suggestion),
 // with the value and the selection remembered on `beforeinput`. Every other input
 // in a field, and a tap on a radio choice, is a change by hand: the field no longer counts as filled by autofill,
-// and Undo paste is no longer offered (one step, until the next change). Fields are
+// and Undo paste is no longer offered (one step, until the next change). A field
+// filled from the text is marked "from text" until it is changed by hand or undone. Fields are
 // filled by setting their values, which fires no event, so a filled field is not a
 // change by hand.
 
-import { autofill, pasteIsWholeText } from '../domain/song-autofill.js';
+import { AUTOFILL_FIELDS, autofill, pasteIsWholeText } from '../domain/song-autofill.js';
 import { START_BLOCK_IDS, TYPED_STATUS, autofillStatus, blockClass, showsPasteArea, startBlockParts } from './components/start-block.js';
-import { FIELD_IDS } from './views/song-form-view.js';
+import { FIELD_IDS, fromTextId } from './views/song-form-view.js';
 import { delegate } from './events.js';
 import { html, render } from './html.js';
 
@@ -29,8 +30,8 @@ const FIELD_OF_ID = new Map(Object.entries(FIELD_IDS).map(([field, id]) => [id, 
 
 /**
  * @typedef {object} SongStart
- * @property {() => { status: string, undo: boolean }} view what the block shows now,
- *   for a redraw of the whole form
+ * @property {() => { status: string, undo: boolean, filled: AutofillField[] }} view what
+ *   the block shows now and the fields marked "from text", for a redraw of the whole form
  * @property {() => boolean} sourceFromAutofill whether Source holds what autofill put
  *   there (the date of import at Save)
  * @property {() => void} stop removes the listeners
@@ -154,6 +155,19 @@ export function startSongStart(root, readFields) {
     for (const part of /** @type {const} */ (['head', 'tail', 'foot'])) {
       render(/** @type {HTMLElement} */ (root.querySelector(`#${START_BLOCK_IDS[part]}`)), html`${parts[part]}`);
     }
+    for (const field of AUTOFILL_FIELDS) markField(field, filled.has(field));
+  }
+
+  // Shows or hides a field's "from text" mark (song-form-view.js): the wrapper's
+  // class, the mark itself and the field's description for a screen reader.
+  function markField(field, on) {
+    const element = root.querySelector(`#${FIELD_IDS[field]}`);
+    const mark = root.querySelector(`#${fromTextId(FIELD_IDS[field])}`);
+    if (!element || !mark) return;
+    element.closest('.song-form__field')?.classList.toggle('song-form__field--filled', on);
+    mark.hidden = !on;
+    const ids = (element.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id && id !== mark.id);
+    element.setAttribute('aria-describedby', (on ? [mark.id, ...ids] : ids).join(' '));
   }
 
   root.addEventListener('beforeinput', rememberText);
@@ -161,7 +175,7 @@ export function startSongStart(root, readFields) {
   root.addEventListener('click', onClick);
   const stopClicks = delegate(root, 'click', { 'undo-paste': undo });
   return {
-    view: () => ({ status, undo: beforePaste !== null }),
+    view: () => ({ status, undo: beforePaste !== null, filled: [...filled] }),
     sourceFromAutofill: () => filled.has('source'),
     stop() {
       root.removeEventListener('beforeinput', rememberText);

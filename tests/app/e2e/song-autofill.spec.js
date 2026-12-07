@@ -96,6 +96,43 @@ test('the contract example pasted into the empty Text fills the form', async ({ 
   expect(added).toMatchObject({ artist: 'Traditional', key: 'G', format: 'chordpro', notation: 'international', text: example, importedAt: await today(page) });
 });
 
+const fromText = (page, id) => page.locator(`#${id}-from-text`);
+const marks = (page) => page.locator('.song-form__from-text:visible');
+
+// Rule (Autofill): the fields filled from the text are marked "from text" (also for a
+// screen reader) until they are changed by hand; a failed Save keeps the marks; Undo
+// paste removes them.
+test('the filled fields are marked "from text" until changed by hand', async ({ page }) => {
+  await openNewForm(page);
+  await expect(marks(page)).toHaveCount(0);
+  await paste(page, 'Text', OTHER);
+  await expect(marks(page)).toHaveCount(4);
+  await expect(field(page, 'Title')).toHaveAccessibleDescription('from text');
+  await expect(page.getByRole('radiogroup', { name: 'Notation' })).toHaveAccessibleDescription('from text');
+  await expect(fromText(page, 'song-artist')).toBeHidden();
+
+  await field(page, 'Title').fill('Typed');
+  await expect(fromText(page, 'song-title')).toBeHidden();
+  await expect(field(page, 'Title')).toHaveAccessibleDescription('');
+  await radio(page, 'German — H, B').click();
+  await expect(fromText(page, 'song-notation')).toBeHidden();
+  await expect(marks(page)).toHaveCount(2);
+
+  await field(page, 'Title').fill('');
+  await save(page).click();
+  await expect(page.getByText('Enter a title.')).toBeVisible();
+  await expect(fromText(page, 'song-key')).toBeVisible();
+  await expect(field(page, 'Title')).toHaveAccessibleDescription('Enter a title.');
+});
+
+test('Undo paste removes the marks', async ({ page }) => {
+  await openNewForm(page);
+  await paste(page, 'Text', OTHER);
+  await undoButton(page).click();
+  await expect(marks(page)).toHaveCount(0);
+  await expect(field(page, 'Title')).toHaveAccessibleDescription('');
+});
+
 // Rule (Autofill): a dropped text runs autofill as a paste does.
 test('a text dropped into the empty Text fills the form', async ({ page }) => {
   await openNewForm(page);
@@ -257,6 +294,7 @@ test('the edit form only pastes', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Edit song' })).toBeVisible();
   await expect(pasteHeading(page)).toHaveCount(0);
   await expect(status(page)).toHaveCount(0);
+  await expect(marks(page)).toHaveCount(0);
   await paste(page, 'Text', OTHER, { select: 'all' });
   await expect(field(page, 'Title')).toHaveValue('Amazing Grace');
   await expect(field(page, 'Key')).not.toHaveValue('D');

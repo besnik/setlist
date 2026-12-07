@@ -61,10 +61,24 @@ test('the parts are those of the whole block', () => {
   assert.match(String(parts.tail), /Undo paste/);
 });
 
+// Rule (Autofill): the add form marks the fields filled from the text "from text"; the
+// mark of every other field is there but hidden; the edit form has no marks.
+test('the fields filled from the text are marked "from text"', () => {
+  const view = (state) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failure: null, ...state }));
+  const add = view({ start: { status: '', undo: true, filled: ['title', 'format'] } });
+  assert.match(add, /<input class="text-field" id="song-title"[^>]*aria-describedby="song-title-from-text"/);
+  assert.match(add, /<p class="song-form__from-text" id="song-title-from-text" >from text<\/p>/);
+  assert.match(add, /<p class="song-form__from-text" id="song-artist-from-text" hidden>from text<\/p>/);
+  assert.match(add, /id="song-format" role="radiogroup" aria-labelledby="song-format-label"\s+aria-describedby="song-format-from-text"/);
+  assert.equal((add.match(/song-form__field--filled/g) ?? []).length, 2);
+  assert.equal((add.match(/class="song-form__from-text"/g) ?? []).length, 6);
+  assert.doesNotMatch(view({}), /from-text|field--filled/);
+});
+
 // Rule (Start block): the block begins the add form only, above the Title field.
 test('the block is in the add form only, above the Title', () => {
   const view = (state) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failure: null, ...state }));
-  const add = view({ start: { status: '', undo: false } });
+  const add = view({ start: { status: '', undo: false, filled: [] } });
   assert.ok(add.indexOf('id="start-block"') < add.indexOf('for="song-title"'));
   assert.ok(add.indexOf('class="song-form"') < add.indexOf('id="start-block"'));
   assert.doesNotMatch(view({}), /start-block/);

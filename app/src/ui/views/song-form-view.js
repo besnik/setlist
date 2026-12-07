@@ -25,8 +25,9 @@ import { startBlock } from '../components/start-block.js';
  * @property {import('../../domain/song-fields.js').FieldError[]} errors the problems the last Save found
  * @property {'save' | 'delete' | null} failure what the storage could not do last (Save
  *   or Delete); null when nothing failed
- * @property {{ status: string, undo: boolean } | null} [start] the start block's status
- *   and whether it offers Undo paste (the add form); null or left out: no start block
+ * @property {{ status: string, undo: boolean, filled: readonly string[] } | null} [start] the
+ *   start block's status, whether it offers Undo paste and the fields filled from the
+ *   pasted text, marked "from text" (the add form); null or left out: no start block
  */
 
 /** The id of the delete question's dialog, so the screen can open it. */
@@ -83,6 +84,8 @@ const NOTATION_HELP = html`
 /** @param {SongFormState} state */
 export function songFormView({ heading, song, fields, errors, failure, start = null }) {
   const messageOf = (field) => errors.find((error) => error.field === field)?.message;
+  // The add form marks the fields filled from a pasted text; the edit form has no marks.
+  const markOf = (field) => (start ? start.filled.includes(field) : null);
   return html`
     <div class="form-bar">
       <button class="pill-button pill-button--plain" type="button" data-action="cancel">Cancel</button>
@@ -92,13 +95,13 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
     ${failure && failureMessage(`${FAILURES[failure]} The device's storage is full or not available. Your text is still here — copy it somewhere safe.`, 'song-form__failure')}
     <div class="song-form">
       ${start && startBlock({ text: fields.text, ...start })}
-      ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title') })}
-      ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist') })}
-      ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), asWritten: true, placeholder: 'e.g. Am' })}
-      ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), help: FORMAT_HELP })}
-      ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), help: NOTATION_HELP })}
+      ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title'), mark: markOf('title') })}
+      ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist'), mark: markOf('artist') })}
+      ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), mark: markOf('key'), asWritten: true, placeholder: 'e.g. Am' })}
+      ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), mark: markOf('format'), help: FORMAT_HELP })}
+      ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), mark: markOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
-      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
+      ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), mark: markOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
       ${lineField({ field: 'video', label: 'Video', value: fields.video, message: messageOf('video'), asWritten: true, inputMode: 'url', hint: 'Optional, a YouTube link, e.g. https://youtu.be/…' })}
       ${song && html`<p class="song-form__id-line">${idLine(song)}</p>`}
       ${song && deleteSong(song)}
@@ -162,19 +165,20 @@ export function idLine({ id, createdAt, updatedAt }) {
 // hint below them that is always there: nothing appears or moves on focus. The video
 // offers the keyboard for web addresses (inputmode="url"); a plain text input, not
 // type="url", so the browser does not check or change what is typed.
-function lineField({ field, label, value, message, asWritten = false, inputMode = 'text', placeholder = '', hint = '' }) {
+function lineField({ field, label, value, message, mark = null, asWritten = false, inputMode = 'text', placeholder = '', hint = '' }) {
   const id = FIELD_IDS[field];
   const invalid = message ? 'true' : 'false';
-  const describedBy = [hint && `${id}-hint`, message && `${id}-message`].filter(Boolean).join(' ');
+  const describedBy = [mark && fromTextId(id), hint && `${id}-hint`, message && `${id}-message`].filter(Boolean).join(' ');
   // Two templates, because an attribute value cannot be left out (html.js): an empty
   // spellcheck="" would turn spell-checking on.
   const input = asWritten
     ? html`<input class="text-field" id="${id}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="${inputMode}" placeholder="${placeholder}" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`
     : html`<input class="text-field" id="${id}" type="text" autocomplete="off" value="${value}" aria-invalid="${invalid}" aria-describedby="${describedBy}">`;
   return html`
-    <div class="song-form__field song-form__field--${field}">
+    <div class="${fieldClass(mark, `song-form__field--${field}`)}">
       <label class="field-label" for="${id}">${label}</label>
       ${input}
+      ${fromText(id, mark)}
       ${hint && html`<p class="song-form__hint" id="${id}-hint">${hint}</p>`}
       ${fieldMessage(id, message)}
     </div>
@@ -200,16 +204,17 @@ ${value}</textarea>
 }
 
 /** Radio choices (one per row) under a label with its help button. */
-function radioField({ field, label, choices, value, message, help }) {
+function radioField({ field, label, choices, value, message, mark = null, help }) {
   const id = FIELD_IDS[field];
+  const describedBy = [mark && fromTextId(id), message && `${id}-message`].filter(Boolean).join(' ');
   return html`
-    <div class="song-form__field">
+    <div class="${fieldClass(mark)}">
       <div class="song-form__label-row">
         <span class="field-label" id="${id}-label">${label}</span>
         ${helpButton({ id: `${id}-help`, title: label, content: help })}
       </div>
       <div class="song-form__choices" id="${id}" role="radiogroup" aria-labelledby="${id}-label"
-        aria-describedby="${message ? `${id}-message` : ''}">
+        aria-describedby="${describedBy}">
         ${choices.map((choice) => html`
           <label class="radio-choice">
             <input type="radio" name="${field}" value="${choice.value}" ${choice.value === value && 'checked'}>
@@ -217,9 +222,32 @@ function radioField({ field, label, choices, value, message, help }) {
           </label>
         `)}
       </div>
+      ${fromText(id, mark)}
       ${fieldMessage(id, message)}
     </div>
   `;
+}
+
+/** The id of a field's "from text" mark. */
+export function fromTextId(id) {
+  return `${id}-from-text`;
+}
+
+/** The class of a field's wrapper; a field filled from the pasted text is marked. */
+function fieldClass(mark, extra = '') {
+  return ['song-form__field', extra, mark && 'song-form__field--filled'].filter(Boolean).join(' ');
+}
+
+/**
+ * The "from text" mark below a field of the add form (M11): there for every field
+ * autofill can fill, hidden while the field is not filled from the pasted text, so the
+ * screen can show and hide it in place (ui/song-start.js). Nothing in the edit form.
+ * @param {string} id
+ * @param {boolean | null} mark
+ */
+function fromText(id, mark) {
+  if (mark === null) return '';
+  return html`<p class="song-form__from-text" id="${fromTextId(id)}" ${!mark && 'hidden'}>from text</p>`;
 }
 
 /** The message below a field, or nothing. */

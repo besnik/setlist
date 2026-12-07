@@ -130,9 +130,9 @@
 .start-block__heading {
   margin: 0;
   font-family: var(--font-body);
-  font-size: var(--text-row-size);
-  font-weight: var(--text-row-weight);
-  line-height: var(--text-row-leading);
+  font-size: var(--text-heading-size);
+  font-weight: var(--text-heading-weight);
+  line-height: var(--text-heading-leading);
 }
 
 .start-block__text,
@@ -199,4 +199,30 @@
 /* The block's own spacing decides the gap before the Title label. */
 .start-block + .song-form__field {
   margin-top: 0;
+}
+
+/* A field filled from the pasted text (songs.md, Autofill): tinted with an accent
+   border, the chosen radio row tinted, and the "from text" mark below the field. */
+.song-form__field--filled .text-field {
+  border-color: var(--color-accent);
+  background: var(--color-tint);
+}
+
+.song-form__field--filled .radio-choice:has(input:checked) {
+  margin-left: calc(-1 * var(--space-2));
+  padding-left: var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--color-tint);
+}
+
+.song-form__from-text {
+  margin: var(--space-1) 0 0;
+  color: var(--color-chord);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-small-leading);
+}
+
+.song-form__from-text[hidden] {
+  display: none;
 }

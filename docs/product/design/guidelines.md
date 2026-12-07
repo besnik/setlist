@@ -84,6 +84,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 | Step | Font | Size | Weight | Line height | Use |
 |---|---|---|---|---|---|
 | `title` | display | 28 px | 700 | 1.15 | Screen heading ("Songs") |
+| `heading` | body | 20 px | 600 | 1.25 | Heading of a block inside a screen ("Paste a song" of the New song form, M11) |
 | `row` | body | 17 px | 600 | 1.25 | Row title (song title) |
 | `body` | body | 16 px | 400 | 1.45 | Body text, search input, empty state |
 | `small` | body | 14 px | 400 | 1.35 | Secondary text (artist, song count) |
@@ -120,7 +121,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 |---|---|---|
 | Bricolage Grotesque | 700 | `title` |
 | DM Sans | 400 | `body`, `small` |
-| DM Sans | 600 | `row` |
+| DM Sans | 600 | `heading`, `row` |
 | JetBrains Mono | 700 | `chip`, chord lines of the song sheet (from M3) |
 | JetBrains Mono | 400 | Lyric lines of the song sheet (from M3) |
 
