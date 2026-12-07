@@ -388,9 +388,12 @@ Songs come mostly from outside the app (a website, a photo, a PDF); the user get
 
 **Start block** *(T-092, T-094)*
 
-- Rule: the New song form (`#/new`) starts with a block of two steps, above the Title field, in this order:
-  1. *Prepare the song* — the text "Don't have the song in ChordPro yet?" and a link-styled button **AI prompt** that opens the *AI prompt* window.
-  2. **Paste from clipboard** — a button, and below it a muted hint "Pastes the song text and fills in the fields."
+Pasting is the main way to a new song, so the empty form opens with it (variant C of a clickable prototype, chosen by the CEO, 2026-12-07; rejected: A — a card with two numbered steps *Prepare the song* and *Paste*, B — a compact row of two buttons; both made pasting look like one option among the fields).
+
+- Rule: the New song form (`#/new`) starts with the start block, above the Title field. It has two states, by the Text field:
+  - **Paste area** — while the Text field is empty (or holds only spaces and line breaks): the heading "Paste a song", the text "Copy a ChordPro text, then paste it here. The fields fill in by themselves.", the button **Paste from clipboard**, the status line (empty until there is a message), and a link-styled button **No ChordPro yet? Use the AI prompt** that opens the *AI prompt* window. Below the area a muted line "or fill in the song by hand".
+  - **Result line** — once the Text field has text: one line with the status (*Autofill*) and on its right one link-styled button: **Undo paste** right after a paste that ran autofill (see *Undo paste*), otherwise **Paste again** (*Paste from clipboard*, which then asks *Replace the text?*). A text typed by hand shows the status "Song text in the form.".
+- Rule: the block switches to the result line as soon as the Text field has text, by a paste or by typing, and back to the paste area when the Text field is emptied.
 - Rule: the block is only in the New song form: not in the edit form, not on the Songs screen, not in a More menu (CEO, 2026-12-07). Paste from clipboard and the AI prompt have no other entry.
 - Rule: the block is part of the form, not a field: it adds nothing to the song and does not count as an unsaved change.
 
@@ -417,11 +420,17 @@ Songs come mostly from outside the app (a website, a photo, a PDF); the user get
 - Rule: autofill runs when a text is pasted into the Text field and the pasted text becomes the **whole** text: the field was empty (or held only spaces and line breaks), or all of its text was selected and the paste replaced it. Any way of pasting counts — the paste command or shortcut, the keyboard's clipboard suggestion on a phone, dropping a text into the field — and *Paste from clipboard*. It runs once, on the paste; typing runs nothing, and a paste into a part of a text (at the cursor or over a part of it) only pastes, as in any text field. So a second song text pasted over the whole first one fills the fields again.
 - Rule: autofill fills a field from the header of the pasted text (or selects the format) only when the field is **empty** or **was filled by autofill** and the user has not changed it since. A field the user typed in, and a format or a notation the user chose by hand, never change. The defaults of the add form (`plain`, `german`) count as not chosen by hand.
 - Rule: given a field that autofill can fill but the header has no value for it, then the field stays as it is.
-- Rule: after a paste that runs autofill, a muted status line in the start block says what happened:
+- Rule: after a paste that runs autofill, the status of the start block's result line says what happened:
   - "Text pasted. Filled in: Title, Artist, Key, Notation, Source, Format." — the fields that changed, in the form's order (only those);
   - "Text pasted. Nothing to fill in." — when no field changed.
-  It replaces the hint under *Paste from clipboard* until the form closes, and is read out by a screen reader (polite: the line is in the page from the start and only its text changes, so the first message is heard too). After a paste in the Text field the focus stays there.
-- Rule: there is no separate undo. The filled fields are ordinary fields: the user corrects or empties them, or taps Cancel. The device's undo in the Text field works as for any paste.
+  It is read out by a screen reader (polite: one status element is kept in the page through both states of the block and only its text changes, so the first message is heard too). After a paste in the Text field the focus stays there; after *Paste from clipboard* it goes to the Title field (the button is gone with the paste area).
+- Rule: the filled fields are ordinary fields: the user corrects or empties them, or taps Cancel.
+
+**Undo paste** *(T-097)*
+
+- Rule: right after a paste that ran autofill, the result line offers **Undo paste**. Tapping it puts the whole form back as it was just before the paste: the Text, every field autofill changed, the format and the notation, and which fields count as filled by autofill. With an empty Text the block shows the paste area again; the focus goes to *Paste from clipboard* (or, after Undo of a text that replaced an earlier one, to *Paste again*).
+- Rule: *Undo paste* is offered only until the next change of the form: once the user types in any field or chooses a radio, it becomes *Paste again* (an undo then would throw away what was typed). There is one step of undo, not a history.
+- Rule: the device's own undo in the Text field works as for any paste; it changes only the Text, not the filled fields.
 - Rule: fields filled by autofill, and the pasted text, are unsaved changes like typed ones (*Unsaved changes*): Cancel after a paste asks *Discard changes?*.
 - Rule: given Source was filled by autofill and still holds a value at Save, then the song's date of import is the day of saving (a source typed by hand still sets no date, *Song form*).
 - Rule: the edit form has no autofill: a paste there only pastes.
@@ -429,12 +438,13 @@ Songs come mostly from outside the app (a website, a photo, a PDF); the user get
 **Paste from clipboard** *(T-092)*
 
 - Rule: when the user taps *Paste from clipboard*, the app reads the text of the clipboard (the browser may show its own Paste bubble or ask for permission first; the app reads only after the tap, never on its own).
-- Rule: given the Text field is empty (or holds only spaces and line breaks), then the clipboard text is put into it and autofill runs as for a paste. The focus stays on the button.
-- Rule: given the Text field has text, then the app asks first: title "Replace the text?", text "The song text you have will be replaced by the pasted one.", buttons Cancel and Replace. Replace puts the clipboard text in place of the text and autofill runs as for a paste into an empty field; Cancel (or Escape, a tap outside, Back) leaves the form as it was. Either way the focus returns to *Paste from clipboard*.
+- Rule: *Paste from clipboard* (in the paste area) and *Paste again* (in the result line) do the same.
+- Rule: given the Text field is empty (or holds only spaces and line breaks), then the clipboard text is put into it and autofill runs as for a paste.
+- Rule: given the Text field has text, then the app asks first: title "Replace the text?", text "The song text you have will be replaced by the pasted one.", buttons Cancel and Replace. Replace puts the clipboard text in place of the text and autofill runs as for a paste into an empty field; Cancel (or Escape, a tap outside, Back) leaves the form as it was. With Cancel the focus returns to *Paste again*; with Replace it goes to the Title field.
 - Rule: the clipboard text is put in exactly as read (the rules of *Song form* for the text hold: nothing is cleaned or cut).
-- Rule: given the clipboard is empty or holds only spaces and line breaks, then nothing changes and the status line reads "The clipboard is empty. Copy the song text first."
-- Rule: given the browser does not give the text (permission refused, the API missing, any error — also when the user dismisses the iPhone's Paste bubble, which the app cannot tell from a refusal), then nothing changes and the status line reads "The clipboard was not pasted. Tap again, or paste the text into the Text field." (calm on purpose: often the user only changed their mind).
-- Rule: the messages of the status line are muted text, not errors of a field; they do not block Save.
+- Rule: given the clipboard is empty or holds only spaces and line breaks, then nothing changes and the status reads "The clipboard is empty. Copy the song text first."
+- Rule: given the browser does not give the text (permission refused, the API missing, any error — also when the user dismisses the iPhone's Paste bubble, which the app cannot tell from a refusal), then nothing changes and the status reads "The clipboard was not pasted. Tap again, or paste the text into the Text field." (calm on purpose: often the user only changed their mind).
+- Rule: the messages of the status are muted text, not errors of a field; they do not block Save.
 
 **AI prompt** *(T-094)*
 
@@ -700,7 +710,7 @@ The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/st
 
 ### Start block of the New song form (M11)
 
-A browse screen, as the rest of the form. Phone, 320 px wide (288 px column):
+A browse screen, as the rest of the form. Based on variant C of the clickable prototype (CEO, 2026-12-07). Phone, 320 px wide (288 px column):
 
 ```
 ┌────────────────────────────────┐
@@ -708,32 +718,41 @@ A browse screen, as the rest of the form. Phone, 320 px wide (288 px column):
 │ │Cancel│              │ Save │ │
 │ └──────┘              └──────┘ │
 ├────────────────────────────────┤
-│ ┌────────────────────────────┐ │  start block: a card (surface, radius
-│ │ 1.  Prepare the song       │ │  card, padding space-4); step number
-│ │     Don't have the song in │ │  muted in a narrow margin, like the
-│ │     ChordPro yet?          │ │  section marks of a song
-│ │     AI prompt              │ │  link-styled button: accent, underlined,
-│ │                            │ │  44 px target
-│ │ 2.  ┌────────────────────┐ │ │
-│ │     │Paste from clipboard│ │ │  plain pill, full width of the step
-│ │     └────────────────────┘ │ │
-│ │     Pastes the song text   │ │  hint / status line: small, muted,
-│ │     and fills in the       │ │  wraps; after a paste the status
-│ │     fields.                │ │  ("Text pasted. Filled in: …")
-│ └────────────────────────────┘ │
-│                                │
+│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │  paste area (Text empty): surface,
+│        Paste a song            │  2 px dashed --color-line border,
+│ │ Copy a ChordPro text, then │ │  radius 18 px, centered content
+│   paste it here. The fields    │
+│ │ fill in by themselves.     │ │  text: small, muted
+│  ┌──────────────────────────┐  │
+│ ││   Paste from clipboard   │││  accent pill, full width
+│  └──────────────────────────┘  │
+│ │ (status: messages only)    │ │  small, muted
+│   No ChordPro yet? Use the AI  │  link-styled button
+│ │ prompt                     │ │
+│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
+│   or fill in the song by hand  │  small, muted, centered
 │ Title                          │  the form's fields as before
 │ ┌────────────────────────────┐ │
+
+after a paste (Text not empty):
+├────────────────────────────────┤
+│ ┌────────────────────────────┐ │  result line: surface card,
+│ │ Text pasted. Filled   Undo │ │  radius card; status left (small,
+│ │ in: Title, Artist,    paste│ │  muted, wraps), link right
+│ │ Key, Format, …             │ │
+│ └────────────────────────────┘ │
+│ Title                          │
 ```
 
-- **Card:** `--color-surface` background with a 1 px `--color-line` border (the fields are surface too, the border tells the card from the page), `--radius-card`, padding `--space-4`, `--space-5` below it before the Title label. Not sticky: it scrolls with the form.
-- **Steps:** each step is a row: the number (`1.`, `2.`; `small`, 600, `--color-muted`) in a margin of `--space-6`, the content to its right. `--space-4` between the steps. Step 1: the heading "Prepare the song" (`body`, 600, ink), then the question (`small`, muted) and the *AI prompt* button. Step 2 has no heading: the button says it.
-- **AI prompt button:** a `<button>` that looks like a link — `body`, `--color-accent` text, underlined, no background, at least 44 px high with the text on the left edge. Keyboard focus: the 2 px accent outline.
-- **Paste from clipboard:** a plain pill at the full width of the step (not accent: Save stays the one accent action of the bar).
-- **Hint and status line:** one place under the button, `small`, `--color-muted`, `--space-1` above, wraps; `aria-live="polite"`. The hint before a paste, the status after it; the clipboard messages there too (muted, not danger: they are not errors of the song).
+- **Paste area:** `--color-surface` background, a 2 px dashed `--color-line` border (it reads as a place to drop something), radius 18 px, padding `--space-5` `--space-4`, content centered; `--space-5` below it, then the line "or fill in the song by hand" (`small`, muted, centered) and `--space-3` before the Title label. Not sticky: it scrolls with the form.
+- **Heading** "Paste a song": the `row` step (17 px, 600), ink; the text below it `small`, muted.
+- **Paste from clipboard:** an **accent** pill at the full width of the area, `--space-3` above and `--space-1` below. It is the main action of an empty form; Save in the bar is the main action once the form has a song (CEO's choice of variant C).
+- **AI prompt button:** a `<button>` that looks like a link — `body`, `--color-accent` text, underlined, no background, at least 44 px high, centered. Keyboard focus: the 2 px accent outline.
+- **Status:** `small`, `--color-muted`, wraps; one element with `aria-live="polite"`, kept when the block changes state (under the button in the paste area, empty until a message; the left part of the result line). The clipboard messages are muted too, not danger: they are not errors of the song.
+- **Result line:** a card (`--color-surface`, `--radius-card`, padding `--space-2` `--space-4`), the status on the left, the link (*Undo paste* or *Paste again*, `small` link style, 44 px target) on the right, `--space-5` below it.
 - **Replace the text?:** the dialog component, buttons Cancel (pill) and Replace (danger pill), the safe one first with the focus — as *Discard changes?*.
 - **AI prompt window:** the dialog component (a bottom sheet below 600 px, a centered card from 600 px). Title "AI prompt"; the instruction text (`body`); the prompt in a read-only text area — the mono font at the `small` step, `--color-bg` background (as the examples of the help), 1 px `--color-line` border, `--radius-card`, wrapping lines (it is prose, not a song), about 10 lines high and scrolling inside; under it the copy failure message when there is one (`small`, muted). Buttons at the end, right-aligned: Close (pill, the focus on open) and Copy to clipboard (accent pill); "Copied" takes the place of the button's text without changing its width (the button keeps the width of the longer text).
-- **Self-check:** 320 px: the steps' content is 288 − 2 × 16 (padding) − 24 (margin) = 232 px wide; the hint wraps to three lines and *Paste from clipboard* (about 175 px at 17 px 600 plus 2 × 16 px padding ≈ 207 px) fits on one line. The dialog's buttons — Close ≈ 85 px and Copy to clipboard ≈ 180 px plus an 8 px gap ≈ 273 px — fit the 288 px content of the bottom sheet; if a longer translation does not, they wrap to two rows (the guidelines' stacked form is not needed for two buttons). Landscape phone (640 × 360): the card takes about 200 px, so the Title field is below the first screen; accepted — the start block is what a new song begins with. Every target ≥ 44 px; the muted texts use the contrast of `--color-muted` already checked for both themes.
+- **Self-check:** 320 px: the area's content is 288 − 2 × 16 (padding) − 4 (border) = 252 px wide; *Paste from clipboard* (about 175 px at 17 px 600 plus 2 × 16 px padding ≈ 207 px) fits on one line; the text and the AI prompt link wrap to two lines each. The result line: the link takes about 80 px, so the status wraps in about 172 px to three lines for the longest "Filled in" list — accepted, the card grows. The dialog's buttons — Close ≈ 85 px and Copy to clipboard ≈ 180 px plus an 8 px gap ≈ 273 px — fit the 288 px content of the bottom sheet; if a longer translation does not, they wrap to two rows. Landscape phone (640 × 360): the paste area takes about 260 px, so the Title field is below the first screen; accepted — pasting is what a new song begins with, and after a paste the result line is short. Every target ≥ 44 px; the muted texts use the contrast of `--color-muted` already checked for both themes.
 
 ### Columns on a wide screen (T-093)
 
@@ -945,8 +964,8 @@ Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
 Bringing songs in (M11):
 - `domain/song-header.js` (new, pure, T-096): `readSongHeader(text)` → `{ title?, artist?, key?, notation?, source? }` by the rules of *Header of a ChordPro text*, and `detectFormat(text)` → `'chordpro'` or `null`. It reuses the directive pattern of `domain/chordpro.js` (exported from there, so there is one rule of what a directive line is) and `isChord` of `domain/chord-name.js` (one chord pattern). Unit-tested with the example of the contract, `{t}`, letter case, the first occurrence, empty values, unknown `x_notation`, `[Verse 1]`-only texts, `\r\n`. The contract itself is [ChordPro for Setlist](../chordpro-contract.md); its version changes with any change of the header.
 - `domain/song-autofill.js` (new, pure, T-097): from the form's current values, the set of fields autofill filled earlier, the fields the user changed by hand and the header, it returns the new values, the new set of filled fields and the list of changed fields for the status line. No DOM; unit-tested with every rule of *Autofill*. The screen only collects the values and applies the result.
-- `ui/screens/song-form-screen.js` and `ui/views/song-form-view.js`: the start block in the add form only; a paste in the Text field is recognized by the `input` event with `inputType` `insertFromPaste` or `insertFromDrop` (also what a phone keyboard's clipboard suggestion sends), not only by the `paste` event; autofill runs when the text before the paste, without its selected part, was empty or only spaces (remember the value and the selection on `beforeinput`); tracking "changed by hand" per field (`input` and `change` events); the status line; the date of import at Save when Source came from autofill. If the screen grows past one job, the block's wiring goes to `ui/song-start.js` (new, next to `ui/transpose.js`): the clipboard reading, the Replace question, the AI prompt window and its copy.
-- `ui/components/start-block.js` (new, pure): the card with the two steps and the status line. `ui/components/ai-prompt-dialog.js` (new, pure): the content of the AI prompt window. The prompt text in one module (e.g. `domain/ai-prompt.js`, a constant): a unit test checks that it equals the code block of *The AI prompt* in `docs/product/chordpro-contract.md`, so the app and the contract cannot drift.
+- `ui/screens/song-form-screen.js` and `ui/views/song-form-view.js`: the start block in the add form only; a paste in the Text field is recognized by the `input` event with `inputType` `insertFromPaste` or `insertFromDrop` (also what a phone keyboard's clipboard suggestion sends), not only by the `paste` event; autofill runs when the text before the paste, without its selected part, was empty or only spaces (remember the value and the selection on `beforeinput`); tracking "changed by hand" per field (`input` and `change` events); the snapshot of the form before a paste for *Undo paste* (dropped at the next change); the state of the start block; the date of import at Save when Source came from autofill. If the screen grows past one job, the block's wiring goes to `ui/song-start.js` (new, next to `ui/transpose.js`): the clipboard reading, the Replace question, the AI prompt window and its copy.
+- `ui/components/start-block.js` (new, pure): the paste area and the result line, with the one status element. `ui/components/ai-prompt-dialog.js` (new, pure): the content of the AI prompt window. The prompt text in one module (e.g. `domain/ai-prompt.js`, a constant): a unit test checks that it equals the code block of *The AI prompt* in `docs/product/chordpro-contract.md`, so the app and the contract cannot drift.
 - Clipboard: `navigator.clipboard.readText()` and `writeText()` only inside the tap's handler (a user gesture; iPhone shows its Paste bubble, Firefox its paste menu, Chrome may ask once); the page is served over HTTPS (a secure context), so the API exists where the browser has it. Every failure (missing API, a refused permission, a rejected promise) goes to the one message of the spec. E2e: Playwright grants `clipboard-read` / `clipboard-write` in Chromium; the refusal and the missing API are tested by replacing `navigator.clipboard` in the page.
 - `app/sw.js`: the new files in `FILES` and `VERSION` bumped by each task that changes app files. No change of the Content Security Policy, the stored data or the Setlist file (the date of import already exists).
 - No new dependency, no ADR: the format stays ADR P-0008 (the `x_` directives are text in a `chordpro` song, kept as written and not shown); the contract document records the header.
