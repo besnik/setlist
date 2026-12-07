@@ -31,7 +31,6 @@ import { delegate, onKeys } from '../events.js';
 import { sendFile } from '../files.js';
 import { render } from '../html.js';
 import { READ_FAILURE } from '../library-message.js';
-import { SETLISTS_HASH } from '../routes.js';
 import { exportSetlistsCount, exportSetlistsFailure, exportSetlistsView } from '../views/export-setlists-view.js';
 
 /** @typedef {import('../views/export-setlists-view.js').ExportSetlistRow} ExportSetlistRow */
@@ -53,7 +52,7 @@ export function createExportSetlistsScreen() {
       render(root, exportSetlistsView({ rows, checked }));
       window.scrollTo(0, 0);
 
-      const close = navigation.from === 'setlists' ? navigation.back : () => navigation.replace(SETLISTS_HASH);
+      const { close } = navigation;
       const part = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
       const exportButton = /** @type {HTMLButtonElement} */ (root.querySelector('[data-action="export"]'));
 

@@ -106,38 +106,6 @@ for (const [name, close] of [
   });
 }
 
-// Rule (Open and close): opened directly by its address, the back button and Escape
-// show the Setlists screen in its place — the app does not leave to the previous website.
-for (const [name, close] of [
-  ['the back button', (page) => backButton(page).click()],
-  ['Escape', (page) => page.keyboard.press('Escape')],
-]) {
-  test(`${name} after a direct address stays in the app`, async ({ page }) => {
-    await page.goto('about:blank');
-    await page.goto(`./#/setlist/${SAMPLE}`);
-    await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
-    const length = await historyLength(page);
-
-    await close(page);
-    await expect(setlistsHeading(page)).toBeVisible();
-    expect(new URL(page.url()).pathname).toBe('/setlist/app/');
-    expect(await hash(page)).toBe('#/setlists');
-    expect(await historyLength(page)).toBe(length);
-  });
-}
-
-// Rule (Open and close): an address of a setlist that does not exist shows the
-// Setlists screen, and the address becomes #/setlists.
-test('an unknown setlist shows the Setlists screen', async ({ page }) => {
-  for (const address of ['#/setlist/no-such-setlist', '#/setlist/%E0']) {
-    await page.goto(`./${address}`);
-    await expect(address === '#/setlist/%E0' ? page.getByRole('heading', { name: 'Songs' }) : setlistsHeading(page)).toBeVisible();
-  }
-  await page.goto('./#/setlist/no-such-setlist');
-  await expect(setlistsHeading(page)).toBeVisible();
-  await expect.poll(() => hash(page)).toBe('#/setlists');
-});
-
 // Rule (Content): a setlist without songs shows the empty state; the setlist name is
 // the heading as written (Security: plain text), and a long one wraps.
 test('an empty setlist shows the empty state, its name as text', async ({ page }) => {

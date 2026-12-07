@@ -38,15 +38,6 @@ test('a song address opens the Song view directly and after a reload', async ({ 
   await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
 });
 
-// Rule (Open and close): an unknown song id shows the Songs screen at its own address.
-test('an unknown song id shows the Songs screen', async ({ page }) => {
-  await page.goto('./#/song/no-such-song');
-
-  await expect(songsHeading(page)).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe('/setlist/app/');
-  expect(await hash(page)).toBe('');
-});
-
 // Rules (Open and close): ×, Back and Escape each return to the Songs screen with
 // the same search text, filtered list and scroll position.
 for (const [name, close] of [

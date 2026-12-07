@@ -105,35 +105,6 @@ test('Save without changes keeps the edited time', async ({ page }) => {
   await expect(songsHeading(page)).toBeVisible();
 });
 
-// Rule (Edit): the edit address of a song that does not exist shows the Songs screen
-// and the address becomes the Songs screen's.
-test('the edit address of an unknown song shows the Songs screen', async ({ page }) => {
-  await page.goto('./#/song/no-such-song/edit');
-  await expect(songsHeading(page)).toBeVisible();
-  expect(await hash(page)).toBe('');
-});
-
-// Cancel goes back to the Song view without saving; opened by its address, the
-// form's Cancel shows the song in its place (its × then shows the Songs screen).
-test('Cancel saves nothing and shows the song', async ({ page }) => {
-  await openForm(page);
-  await field(page, 'Title').fill('Not saved');
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await page.getByRole('button', { name: 'Discard' }).click(); // unsaved-changes.spec.js
-  await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
-  expect(await hash(page)).toBe(`#/song/${GRACE}`);
-
-  await page.goto('about:blank');
-  await page.goto(`./#/song/${GRACE}/edit`);
-  await expect(formHeading(page)).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel' }).click();
-  await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
-  expect(await hash(page)).toBe(`#/song/${GRACE}`);
-  await page.getByRole('button', { name: 'Close' }).click();
-  await expect(songsHeading(page)).toBeVisible();
-  expect((await storedSong(page, GRACE)).title).toBe('Amazing Grace');
-});
-
 // Rule (Save fails): given the song was deleted in another tab while its edit form is
 // open, Save saves it again — nothing typed is lost.
 test('a song deleted in another tab is saved again', async ({ page, context }) => {

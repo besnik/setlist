@@ -16,7 +16,7 @@
 // from it, else in place of this address. The browser's Back needs no code. Leaving
 // for the Setlists screen (deleted, gone) goes back to the setlist's entry too when it
 // was opened from it: that entry then loads nothing and becomes the Setlists screen
-// (router.js, `missing`), so the deleted setlist's address is not shown again.
+// (routes.js, `missingTo`), so the deleted setlist's address is not shown again.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { deleteSetlist, getSetlist, renameSetlist, setSetlistSongs } from '../../data/setlist-repository.js';
@@ -26,7 +26,6 @@ import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
-import { SETLISTS_HASH, setlistHash } from '../routes.js';
 import { nameDialogIds, nameFailure, nameMessage } from '../components/name-dialog.js';
 import {
   DELETE_SETLIST_DIALOG_ID, RENAME_DIALOG_ID, deleteQuestion, editFailure, editHeaderLine, editSongList, setlistEditView,
@@ -38,8 +37,6 @@ import {
 /** @returns {import('../router.js').Screen} */
 export function createSetlistEditScreen() {
   return {
-    missing: SETLISTS_HASH,
-
     // null for an unknown id: the router shows the Setlists screen
     async load({ id }) {
       const [setlist, { songs }] = await Promise.all([getSetlist(id), listSongs()]);
@@ -55,9 +52,7 @@ export function createSetlistEditScreen() {
       render(root, setlistEditView({ setlist, songs, failed: false }));
       window.scrollTo(0, 0);
 
-      const fromSetlist = navigation.from === 'setlist';
-      const close = fromSetlist ? navigation.back : () => navigation.replace(setlistHash(setlist.id));
-      const toSetlists = fromSetlist ? navigation.back : () => navigation.replace(SETLISTS_HASH);
+      const { close, closeGone: toSetlists } = navigation;
       const part = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
       // Runs the change after the one being saved. A bug in one is logged and does not

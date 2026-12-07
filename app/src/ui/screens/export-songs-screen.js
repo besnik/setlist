@@ -51,7 +51,7 @@ export function createExportSongsScreen() {
       render(root, exportSongsView({ songs, shown: songs, checked, notation }));
       window.scrollTo(0, 0);
 
-      const close = navigation.from === 'songs' ? navigation.back : navigation.home;
+      const { close } = navigation;
       const part = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
       const exportButton = /** @type {HTMLButtonElement} */ (root.querySelector('[data-action="export"]'));
 

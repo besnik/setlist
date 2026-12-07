@@ -27,7 +27,6 @@ import { applySelection, sameSongs, setlistSongs, setlistSongsError } from '../.
 import { sortSongs } from '../../domain/songs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
-import { SETLISTS_HASH, setlistHash } from '../routes.js';
 import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
@@ -36,8 +35,6 @@ import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from 
 /** @returns {import('../router.js').Screen} */
 export function createSongPickerScreen() {
   return {
-    missing: SETLISTS_HASH,
-
     // null for an unknown id: the router shows the Setlists screen
     async load({ id }) {
       const [setlist, { songs }, notation] = await Promise.all([getSetlist(id), listSongs(), getChordNotation()]);
@@ -57,9 +54,7 @@ export function createSongPickerScreen() {
       render(root, songPickerView({ setlist, songs, shown: songs, checked, notation }));
       window.scrollTo(0, 0);
 
-      const fromSetlist = navigation.from === 'setlist';
-      const close = fromSetlist ? navigation.back : () => navigation.replace(setlistHash(setlist.id));
-      const toSetlists = fromSetlist ? navigation.back : () => navigation.replace(SETLISTS_HASH);
+      const { close } = navigation;
       const part = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
       // The message at the top; seen, the focus stays where it is.
@@ -104,7 +99,7 @@ export function createSongPickerScreen() {
           saving = false;
         }
         if (!shown) return;
-        if (saved === null) toSetlists();
+        if (saved === null) navigation.closeGone();
         else close();
       };
 

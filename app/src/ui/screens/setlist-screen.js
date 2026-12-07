@@ -2,7 +2,7 @@
 // songs, shows the setlist's songs in order, and starts play mode from the Play pill (at
 // the first song) or from a row (at that song): links to the play address as a new
 // history entry, so closing play mode goes back here (ui/screens/play-screen.js). An unknown
-// setlist shows the Setlists screen (the router replaces the address with `missing`).
+// setlist shows the Setlists screen (the router replaces the address with routes.js `missingTo`).
 // The back button and Escape show the Setlists screen: back in the history when the
 // setlist was opened from it, else in place of this address, so the app never leaves
 // to the previous website. The browser's Back needs no code. Add songs and Edit (links)
@@ -25,7 +25,6 @@ import { closeDialogs } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { setlistMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
-import { SETLISTS_HASH } from '../routes.js';
 import { setlistView } from '../views/setlist-view.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
@@ -36,8 +35,6 @@ export function createSetlistScreen() {
   let last = { id: '', scroll: 0 }; // the setlist shown last and where it was scrolled
 
   return {
-    missing: SETLISTS_HASH,
-
     // null for an unknown id: the router shows the Setlists screen
     async load({ id }) {
       const [setlist, { songs }, resume, notation] = await Promise.all([getSetlist(id), listSongs(), getResume(id), getChordNotation()]);
@@ -52,10 +49,9 @@ export function createSetlistScreen() {
       if (marked) marked.scrollIntoView({ block: 'center' });
       else window.scrollTo(0, last.id === data.setlist.id ? last.scroll : 0);
 
-      const close = navigation.from === 'setlists' ? navigation.back : () => navigation.replace(SETLISTS_HASH);
       const stops = [
-        delegate(root, 'click', { back: close, ...setlistMenuActions(data.setlist.id, navigation) }),
-        onKeys(document, { Escape: close }),
+        delegate(root, 'click', { back: navigation.close, ...setlistMenuActions(data.setlist.id, navigation) }),
+        onKeys(document, { Escape: navigation.close }),
       ];
       return () => {
         last = { id: data.setlist.id, scroll: window.scrollY };

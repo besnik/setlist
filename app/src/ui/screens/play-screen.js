@@ -47,7 +47,7 @@ import { stageSong } from '../components/stage-song.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
-import { editSongHash, playSetlistHash, setlistHash } from '../routes.js';
+import { editSongHash, missingTo, playSetlistHash, setlistHash } from '../routes.js';
 import { startSongPart, startStage } from '../stage.js';
 import { onSwipe } from '../swipe.js';
 import { startTranspose } from '../transpose.js';
@@ -77,7 +77,7 @@ export function createPlayScreen() {
     missing(route) {
       const at = lastAt(route);
       const neighbour = at && (at.ids[at.index + 1] ?? at.ids[at.index - 1]);
-      return neighbour ? playSetlistHash(route.id, neighbour) : setlistHash(route.id);
+      return neighbour ? playSetlistHash(route.id, neighbour) : missingTo(route);
     },
 
     // null when the setlist does not exist or the song is not in its queue
@@ -101,7 +101,6 @@ export function createPlayScreen() {
       window.scrollTo(0, 0);
       const stage = startStage(root, data.fontSize, data.columns);
 
-      const close = navigation.from === 'setlist' ? navigation.back : () => navigation.replace(setlistHash(id));
       let shown = true;
       const part = startSongPart(root, {
         song: queue[index],
@@ -144,11 +143,11 @@ export function createPlayScreen() {
 
       const stops = [
         delegate(root, 'click', {
-          'close-stage': close,
+          'close-stage': navigation.close,
           'previous-song': move(-1),
           'next-song': move(1),
         }),
-        onKeys(document, { Escape: close, ArrowLeft: move(-1), ArrowRight: move(1) }),
+        onKeys(document, { Escape: navigation.close, ArrowLeft: move(-1), ArrowRight: move(1) }),
         onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .transpose-panel' }),
         startTranspose(root, part),
         startVideo(root, part.song),
