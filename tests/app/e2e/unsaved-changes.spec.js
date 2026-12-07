@@ -38,6 +38,8 @@ const WAYS_OUT = [
   ['Back', (page) => page.goBack()],
 ];
 
+const wayOut = (name) => WAYS_OUT.find(([way]) => way === name)[1];
+
 // Rule: given no unsaved changes, leaving asks nothing — also after typing and
 // removing the same text.
 test('without changes, Cancel leaves the form without asking', async ({ page }) => {
@@ -56,7 +58,7 @@ test('with changes, Cancel asks: Keep editing stays, Discard leaves', async ({ p
   await openNewForm(page);
   await field(page, 'Title').fill('Draft');
   await field(page, 'Text').fill('[G]la la');
-  await leaveAndAsk(page, WAYS_OUT[0][1]);
+  await leaveAndAsk(page, wayOut('Cancel'));
 });
 
 // Rule: the same for Back, which the router answers by putting the history entry back.
@@ -64,7 +66,7 @@ test('with changes, Back asks: Keep editing stays, Discard leaves', async ({ pag
   await openNewForm(page);
   await field(page, 'Title').fill('Draft');
   await field(page, 'Text').fill('[G]la la');
-  await leaveAndAsk(page, WAYS_OUT[2][1]);
+  await leaveAndAsk(page, wayOut('Back'));
 });
 
 // Leaves the form with changes: the question shows, Keep editing keeps everything, leaving

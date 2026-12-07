@@ -160,7 +160,7 @@ test('a form that changed nothing after cleaning is the same as the song it open
   const opened = fieldsOf(song);
   assert.equal(opened.source, '');
   assert.equal(opened.text, 'Am\nla la');
-  assert.equal(sameFields(cleanFields({ ...opened, title: 'Song  ', key: ' Am\t' }), opened), true);
+  assert.equal(sameFields(cleanFields({ ...opened, title: 'Song  ', key: ' Am\t', video: ' \t' }), opened), true);
   assert.equal(sameFields(cleanFields({ ...opened, title: 'Song 2' }), opened), false);
   assert.equal(sameFields({ ...opened, notation: 'international' }, opened), false);
   assert.equal(sameFields({ ...opened, text: `${opened.text}\n` }, opened), false);
