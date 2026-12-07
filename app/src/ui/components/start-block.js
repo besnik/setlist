@@ -2,9 +2,10 @@
 // (M11)": Start block, Autofill, Undo paste; UX "Start block of the New song form"):
 // two states by the Text field. While it is empty, the paste area — the heading
 // "Paste a song", its text, Paste from clipboard, the status, and below the area the
-// line "or fill in the song by hand"; once it has text, the result line — the status
-// and one link: Undo paste right after a paste that ran autofill, else Paste again.
-// The AI prompt comes with T-094.
+// line "or fill in the song by hand", and the link to the AI prompt window under the
+// status; once it has text, the result line — the status and one link: Undo paste
+// right after a paste that ran autofill, else Paste again. The block holds its two
+// dialogs: the question Replace the text? and the AI prompt window.
 //
 // The status is one element with aria-live="polite", kept in the page through both
 // states, so a screen reader hears its first message too: the screen changes only its
@@ -12,6 +13,7 @@
 // the screen's part is in ui/song-start.js.
 
 import { html } from '../html.js';
+import { aiPromptButton, aiPromptDialog } from './ai-prompt-dialog.js';
 import { dialog } from './dialog.js';
 
 /**
@@ -77,6 +79,7 @@ export function startBlock(state) {
       </div>
       <div class="start-block__part" id="${START_BLOCK_IDS.foot}">${parts.foot}</div>
       ${replaceDialog()}
+      ${aiPromptDialog()}
     </div>
   `;
 }
@@ -126,7 +129,7 @@ export function startBlockParts({ text, undo }) {
         <p class="start-block__text">Copy a ChordPro text, then paste it here. The fields fill in by themselves.</p>
         <button class="pill-button pill-button--accent start-block__paste" type="button" data-action="paste-clipboard">Paste from clipboard</button>
       `,
-      tail: '',
+      tail: aiPromptButton(),
       foot: html`<p class="start-block__by-hand">or fill in the song by hand</p>`,
     };
   }

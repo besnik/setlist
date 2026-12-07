@@ -13,6 +13,9 @@
 // with more than two answers): the buttons stack in the given order, the recommended
 // one first and the safe one last; the last button is the safe choice (marked, so
 // ui/dialogs.js finds it). The whole dialog scrolls, the buttons with its content.
+// A button with an action (e.g. Copy to clipboard in the AI prompt window) does not
+// answer the question: it carries data-action for the screen and the dialog stays open.
+//
 // Its title gets the focus (autofocus; it is at the top, so the dialog opens at its
 // top): a focus on the safe button would scroll the dialog to its end — WebKit does
 // so even after opening and with preventScroll — and browsers do not all honor an
@@ -22,8 +25,11 @@ import { html } from '../html.js';
 
 /**
  * @typedef {object} DialogButton
- * @property {string} label e.g. 'Cancel'
- * @property {string} value what the question resolves with, e.g. 'cancel'
+ * @property {string | ReturnType<typeof html>} label e.g. 'Cancel'
+ * @property {string} [value] what the question resolves with, e.g. 'cancel'; not with action
+ * @property {string} [action] the button does not answer the question: the screen does
+ *   this action (data-action) and the dialog stays open; never the safe choice (not first)
+ * @property {string} [className] a class added to the button, with action
  * @property {'plain' | 'accent' | 'danger'} [variant] the pill button's look; 'plain' by default
  * @property {boolean} [submit] Enter in a text field of the dialog chooses this button
  */
@@ -50,7 +56,8 @@ export function dialog({ id, title, content, buttons, focusContent = false, stac
 }
 
 /** @param {DialogButton} button @param {boolean} focused @param {boolean} safe marked as the safe choice */
-function dialogButton({ label, value, variant = 'plain', submit = false }, focused, safe) {
+function dialogButton({ label, value, variant = 'plain', submit = false, action, className = '' }, focused, safe) {
+  if (action) return html`<button class="pill-button pill-button--${variant} ${className}" type="button" data-action="${action}">${label}</button>`;
   // One template each, because a value in a tag can only be one bare attribute name (html.js).
   if (submit) return html`<button class="pill-button pill-button--${variant}" type="button" value="${value}" data-dialog-choice data-dialog-submit ${focused && 'autofocus'}>${label}</button>`;
   if (safe) return html`<button class="pill-button pill-button--${variant}" type="button" value="${value}" data-dialog-choice data-dialog-safe ${focused && 'autofocus'}>${label}</button>`;
