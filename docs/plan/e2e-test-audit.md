@@ -2,7 +2,7 @@
 
 An analysis of every end-to-end test in [`tests/app/e2e/`](../../tests/app/e2e/) against the golden principle *A lean test base* ([golden-principles.md](../harness/golden-principles.md), rule 11) and [testing.md](../harness/testing.md#which-kind-of-test): **one e2e test per user flow (its happy path); variants of logic only in unit tests.**
 
-Status: **proposed** — nothing in the tests is changed yet. The CEO decides the [open questions](#open-questions); the [implementation](#implementation) then gets task rows.
+Status: **approved** — the CEO approved the proposal and the recommendations of Q1–Q7 (2026-12-07). The [implementation](#implementation) is tasks T-107–T-115 in [improvements.md](improvements.md); nothing in the tests is changed by this file.
 
 ## Summary
 
@@ -783,7 +783,7 @@ The WebKit-only download names (a space becomes `_`) and the share menu turned o
 
 ## Open questions
 
-Each with a recommendation; the CEO decides.
+Each with a recommendation. **Decided:** the CEO approved every recommendation below (2026-12-07).
 
 ### Q1. One layout sweep instead of a 320 px test per screen
 
@@ -822,17 +822,17 @@ With ~105 tests, running every test in WebKit in CI costs about 1.5 min. **Recom
 
 After the CEO's decisions, one PR per area. Each PR removes an e2e test only in the same PR where its replacement (host step, unit test or sweep) lands, and runs the whole suite on Chromium; WebKit runs in CI. Reviews by the [table](../harness/operating-model.md#reviews): changes of tests are a risky area (CI), so each PR gets a light QA run that checks the decisions of this file against the diff.
 
-| # | PR | Files | Difficulty |
-|---|---|---|---|
-| 1 | Spell out the principle (Q6) — `update-harness`, harness-only | `docs/harness/testing.md`, golden principle 11 if needed, `ceo-guide.md` | `standard` — text only, decided in Q6 |
-| 2 | Where a screen closes to (Q3): one pure function in `ui/routes.js`, 9 screens call it, a table-driven unit test; remove the direct-address and unknown-record e2e tests | `routes.js`, 9 screens, `routes.test.js`, 9 e2e files | `hard` — refactoring of a shared contract |
-| 3 | Layout sweep (Q1): new `layout.spec.js`; remove the 22 per-screen 320 px tests and the exact-pixel tests | new spec, ~22 e2e files | `hard` — a new shared test across all screens, WebKit-sensitive pixels |
-| 4 | Songs: `add-song`, `edit-song`, `delete-song`, `song-view`, `songs`, `unsaved-changes`, `song-video`, `smoke`; the "nothing changed" unit case | 8 e2e files, 1–2 unit files | `standard` — merges and deletions by this file |
-| 5 | Setlists: `setlist`, `setlists`, `edit-setlist`, `song-picker`, `add-to-setlist`; the queue and "nothing changed" unit cases | 5 e2e files, `setlists.test.js` | `standard` — merges and deletions by this file |
-| 6 | Play mode: `play-setlist`, `play-edit` (a pure function for the song after a delete), `play-swipe`, `continue`, `wake-lock`, `logging`, `video-play-mode`; the play bar unit test | 7 e2e files, play screen, 2 unit tests | `hard` — moves logic out of `play-screen.js` |
-| 7 | Import and export: `import`, `import-conflicts`, `backup`, `export-songs`, `export-setlists`, `export-song-setlist`; the share-error decision out of `ui/files.js` | 6 e2e files, `files.js`, 3 unit files | `hard` — stored data and a refactoring of `files.js` |
-| 8 | Song display: `chord-notation`, `chord-notation-setting`, `german-spelled-names`, `chordpro-sheet`, `columns`, `transpose`, `unreadable-chords`, `font-size`, `slovak-songs`, `video-block` | 10 e2e files, `columns.test.js`, `song-form-view.test.js` | `standard` — the unit tests mostly exist |
-| 9 | Shell and settings: `app-shell`, `install` (→ `manifest.test.js`), `csp`, `settings`, `reset-data`, `ai-prompt`, `paste-from-clipboard`, `song-autofill` | 8 e2e files, 1 new unit file | `standard` — security files only lose a duplicate; light QA |
+| # | Task | PR | Files | Difficulty |
+|---|---|---|---|---|
+| 1 | T-107 | Spell out the principle (Q6) — `update-harness`, harness-only | `docs/harness/testing.md`, golden principle 11 if needed, `ceo-guide.md` | `standard` — text only, decided in Q6 |
+| 2 | T-108 | Where a screen closes to (Q3): one pure function in `ui/routes.js`, 9 screens call it, a table-driven unit test; remove the direct-address and unknown-record e2e tests | `routes.js`, 9 screens, `routes.test.js`, 9 e2e files | `hard` — refactoring of a shared contract |
+| 3 | T-109 | Layout sweep (Q1): new `layout.spec.js`; remove the 22 per-screen 320 px tests and the exact-pixel tests | new spec, ~22 e2e files | `hard` — a new shared test across all screens, WebKit-sensitive pixels |
+| 4 | T-110 | Songs: `add-song`, `edit-song`, `delete-song`, `song-view`, `songs`, `unsaved-changes`, `song-video`, `smoke`; the "nothing changed" unit case | 8 e2e files, 1–2 unit files | `standard` — merges and deletions by this file |
+| 5 | T-111 | Setlists: `setlist`, `setlists`, `edit-setlist`, `song-picker`, `add-to-setlist`; the queue and "nothing changed" unit cases | 5 e2e files, `setlists.test.js` | `standard` — merges and deletions by this file |
+| 6 | T-112 | Play mode: `play-setlist`, `play-edit` (a pure function for the song after a delete), `play-swipe`, `continue`, `wake-lock`, `logging`, `video-play-mode`; the play bar unit test | 7 e2e files, play screen, 2 unit tests | `hard` — moves logic out of `play-screen.js` |
+| 7 | T-113 | Import and export: `import`, `import-conflicts`, `backup`, `export-songs`, `export-setlists`, `export-song-setlist`; the share-error decision out of `ui/files.js` | 6 e2e files, `files.js`, 3 unit files | `hard` — stored data and a refactoring of `files.js` |
+| 8 | T-114 | Song display: `chord-notation`, `chord-notation-setting`, `german-spelled-names`, `chordpro-sheet`, `columns`, `transpose`, `unreadable-chords`, `font-size`, `slovak-songs`, `video-block` | 10 e2e files, `columns.test.js`, `song-form-view.test.js` | `standard` — the unit tests mostly exist |
+| 9 | T-115 | Shell and settings: `app-shell`, `install` (→ `manifest.test.js`), `csp`, `settings`, `reset-data`, `ai-prompt`, `paste-from-clipboard`, `song-autofill` | 8 e2e files, 1 new unit file | `standard` — security files only lose a duplicate; light QA |
 
 Order: 1 first (the rule), then 2 and 3 (they remove tests from many files and would conflict with the area PRs), then 4–9 in any order. The tables of this file are the checklist of each PR; when the last PR is merged, this file gets a line that the audit is done.
 
