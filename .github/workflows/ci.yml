@@ -15,9 +15,21 @@ on:
 permissions:
   contents: read
 
+# A newer push to the same pull request cancels the older run; deploy runs are
+# never cancelled (their group is unique).
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
+  # One job per browser, in parallel; the chromium job also runs the check and
+  # the unit tests.
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -46,9 +58,13 @@ jobs:
       - if: steps.changes.outputs.full == 'true'
         run: npm ci
       - if: steps.changes.outputs.full == 'true'
-        run: npx playwright install --with-deps chromium webkit
-      - run: npm run check
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+      - if: matrix.browser == 'chromium'
+        run: npm run check
         env:
           CHECK_VERSION_BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || 'HEAD^' }}
+      - if: matrix.browser == 'chromium' && steps.changes.outputs.full == 'true'
+        run: npm run test:unit
+      # GitHub runners for public repositories have 4 vCPUs; Playwright uses half by default.
       - if: steps.changes.outputs.full == 'true'
-        run: npm test
+        run: npx playwright test --project=${{ matrix.browser }} --workers=4
