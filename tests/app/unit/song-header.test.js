@@ -94,7 +94,7 @@ test('Windows and old Mac line breaks are read', () => {
 
 // Rule: the format is chordpro for a chord in square brackets or a header directive.
 test('a chord in square brackets makes the text ChordPro', () => {
-  for (const chord of ['G', 'Am7', 'F#m/C#', '(D)', 'H7', 'Bb', 'Ami']) {
+  for (const chord of ['G', 'Am7', 'F#m/C#', '(D)', 'H7', 'Bb', 'Ami', 'Es', 'Fismi7']) {
     assert.equal(format('Lyrics', `a [${chord}]word`), 'chordpro', chord);
   }
 });

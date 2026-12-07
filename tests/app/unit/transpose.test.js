@@ -125,7 +125,7 @@ test('ambiguous chords stay as written', () => {
 
 // Rule: words outside the pattern stay as written (CM7, C6/9, German spelled names until T-089).
 test('words outside the chord pattern stay as written', () => {
-  for (const word of ['CM7', 'C6/9', 'Es', 'Fis', '|', 'x2', 'N.C.', 'Capo']) assert.equal(transposeChord(word, by(2)), word);
+  for (const word of ['CM7', 'C6/9', 'es', 'fis', 'Eis', '|', 'x2', 'N.C.', 'Capo']) assert.equal(transposeChord(word, by(2)), word);
 });
 
 // Rule: in a plain song a moved chord keeps its column; the spaces after it take the difference.
@@ -203,4 +203,39 @@ test('a song without a key or chord uses sharps', () => {
 
 test('the first chord fallback skips ambiguous chords', () => {
   assert.equal(transpositionOf(song({ text: 'H F' }), 5)?.flats, true);
+});
+
+// Rule (M10, T-089): German spelled names move like letter names; the moved chord is
+// written with letter names in the song's notation.
+test('German spelled names move and are written with letter names', () => {
+  assert.equal(transposeChord('Es', by(2)), 'F');
+  assert.equal(transposeChord('Fis', by(1)), 'G');
+  assert.equal(transposeChord('Fismi7', by(2)), 'G#mi7');
+  assert.equal(transposeChord('Gis/Dis', by(2, 'Es')), 'Bb/F');
+  assert.equal(transposeChord('(As)', by(1, 'F')), '(A)');
+  assert.equal(transposeChord('Cis7', by(10, 'Es', 'german')), 'H7');
+  assert.equal(transposeChord('Des', by(9, 'Es', 'german')), 'B');
+  assert.equal(newKey('Es', by(2, 'Es')), 'F');
+  assert.equal(newKey('Fism', by(1, 'Fism', 'german')), 'Gm');
+});
+
+test('a spelled key or first chord decides sharps or flats', () => {
+  assert.equal(by(1, 'Es').flats, false); // E
+  assert.equal(by(2, 'Es').flats, true); // F
+  assert.equal(transpositionOf(song({ text: 'Des  Ges\nla la' }), 2)?.flats, true); // Eb
+});
+
+test('a plain chord line with spelled names keeps the columns', () => {
+  assert.equal(transposeChordLine('Es    Fis   B', by(2)), 'F     G#    C#');
+  assert.equal(transposeChordLine('Es ist ein Ros', by(2)), 'Es ist ein Ros');
+});
+
+// Rule (accepted false positive): a lyric line Des moves with the transposition.
+test('a lyric line made only of a spelled name moves', () => {
+  assert.equal(transposeChordLine('Des', by(2, 'Es')), 'Eb');
+});
+
+test('chordpro: spelled names in brackets move', () => {
+  const [line] = transposeChordProBlocks(parseChordPro('[Es]Hello [Fis]world'), by(2, 'C'));
+  assert.deepEqual(/** @type {any} */ (line).pieces.map((/** @type {any} */ piece) => piece.chord), ['F', 'G#']);
 });
