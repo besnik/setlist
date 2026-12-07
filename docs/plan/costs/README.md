@@ -47,6 +47,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-088 — Chord notation in the display](details/t-088-chord-notation-display.md) | Part of M10: chords and keys shown in the chosen notation on every screen, after the transposition; ambiguous chords and `unknown` songs as written | big (task PR) | [#168](https://github.com/besnik/setlist/pull/168) | 46,632 | 0:49 | 0 | 0 / 2 |
 | [M10 close](details/m10-close.md) | Architecture check, statuses, compaction of the M10 spec and milestone notes | big (close PR) | [#170](https://github.com/besnik/setlist/pull/170) | 89,435 | 1:28 | 0 | 0 / 2 (milestone check: 1 cleanup task proposed, 1 tech-debt entry) |
 | [T-108 — Where a screen closes to](details/t-108-close-target-routes.md) | One function in `routes.js` for where a screen closes to and which screen a missing record shows; 18 e2e tests to one unit test (M12, audit Q3) | small (task PR) | [#177](https://github.com/besnik/setlist/pull/177) | 48,088 | 1:25 | 0 | 0 / 2 |
+| [T-109 — Layout sweep](details/t-109-layout-sweep.md) | One layout sweep at 320 px and on a wide screen replaces 26 per-screen size tests; found and fixed the Export setlists bar bug (T-117) (M12, audit Q1) | small (task PR) | [#178](https://github.com/besnik/setlist/pull/178) | 50,037 | 0:57 | 0 | 0 / 4 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
