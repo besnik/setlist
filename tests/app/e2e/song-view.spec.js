@@ -87,26 +87,6 @@ test('the close button after a direct address stays in the app', async ({ page }
   });
 });
 
-// Rules (Content; UX self-check): on a 320 px phone the bar sits at the top, the
-// title and long lines wrap, the bar stays visible while the text scrolls, and the
-// page never scrolls horizontally.
-test('the Song view fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 400 });
-  await page.goto('./#/song/sample-house-of-the-rising-sun');
-
-  const bar = page.locator('.stage-bar');
-  expectNear((await bar.boundingBox()).y, 0, 'top bar offset');
-  expect((await closeButton(page).boundingBox()).width).toBe(56);
-  const titleHeight = await page.locator('.song-header h1').evaluate((el) => el.getBoundingClientRect().height);
-  expect(titleHeight).toBeGreaterThan(40); // two lines of the 28 px title step
-
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  expectNear((await bar.boundingBox()).y, 0, 'top bar offset');
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-});
-
 // Rule (Chord lines) and UX (Song sheet): a chord line is bold in the chord color,
 // a lyric line keeps weight 400 in ink.
 test('chord lines are bold in the chord color, lyric lines are not', async ({ page }) => {

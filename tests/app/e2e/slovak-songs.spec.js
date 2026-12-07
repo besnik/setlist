@@ -1,13 +1,11 @@
 // The Slovak sample songs (product spec songs.md, "Sample songs"): Tancuj, tancuj,
 // vykrúcaj (`chordpro`, numbered verses, a chorus and its reference) and Tichá noc
-// (`plain`); no horizontal scroll on a 320 px phone at 32 px.
+// (`plain`). Both at the largest text on a 320 px phone: layout.spec.js.
 
 import { test, expect } from '@playwright/test';
 
 const TANCUJ = './#/song/sample-tancuj-tancuj-vykrucaj';
 const TICHA_NOC = './#/song/sample-ticha-noc';
-const larger = (page) => page.getByRole('button', { name: 'Larger text' });
-const overflow = (page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 // Rules (`chordpro`): verses 1., 2., the chorus mark R:, and the later repeat as a reference.
 test('Tancuj, tancuj shows its verse numbers, the chorus and its reference', async ({ page }) => {
@@ -20,17 +18,6 @@ test('Tancuj, tancuj shows its verse numbers, the chorus and its reference', asy
   await expect(page.getByText('Trá-la-la-la,').first()).toBeVisible();
   await expect(page.locator('.chordpro-section--chorus')).toHaveCount(1);
 });
-
-// Rule (Song view): the page never scrolls horizontally on a 320 px phone at 32 px.
-for (const [name, address] of [['Tancuj, tancuj', TANCUJ], ['Tichá noc', TICHA_NOC]]) {
-  test(`${name} fits a 320 px phone at 32 px`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 640 });
-    await page.goto(address);
-    for (let i = 0; i < 8; i += 1) await larger(page).click();
-    await expect(page.locator('.song-sheet')).toHaveCSS('font-size', '32px');
-    expect(await overflow(page)).toBe(0);
-  });
-}
 
 // Rule (`plain`): Tichá noc is shown as chord lines and lyrics, with Slovak letters.
 test('Tichá noc shows chord lines and its Slovak words', async ({ page }) => {

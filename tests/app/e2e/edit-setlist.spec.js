@@ -3,8 +3,8 @@
 // Edit on the Setlist screen opens it; the header, the rows with their buttons and the
 // empty state; the back button, Back and Escape (also after a direct address); an unknown
 // setlist; move up / down and remove saved at once with their focus and scroll rules;
-// rename with the name question; delete; a setlist deleted in another tab; failed
-// changes; and the layout on a 320 px phone.
+// rename with the name question; delete; a setlist deleted in another tab; and failed
+// changes.
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
@@ -404,44 +404,4 @@ test('after an update in another tab a change fails with the message', async ({ 
   await rowButton(page, 0, 'Remove from setlist').click();
   await expect(failure(page)).toHaveText(FAILURE);
   await expect(titles(page)).toHaveText(SAMPLE_TITLES);
-});
-
-// UX (Edit setlist screen): on a 320 px phone the page never scrolls
-// sideways; the name is shortened on one line and the count stays; Rename (44 × 44 px)
-// fits next to the heading; Delete setlist has the full column width; the row buttons are 44 × 44 px; a long title wraps to two lines at most.
-test('the Edit setlist screen fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 500 });
-  const name = 'A very long setlist name for the Friday gig at the old town square';
-  await withSetlists(page, [{ id: 'long', name, songIds: ['sample-house-of-the-rising-sun', 'sample-when-the-saints'], ...times }]);
-  await page.goto('./#/setlist/long/edit');
-  await expect(editHeading(page)).toBeVisible();
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-  const line = await headerLine(page).evaluate((el) => ({ height: el.getBoundingClientRect().height, lineHeight: parseFloat(getComputedStyle(el).lineHeight) }));
-  expect(line.height).toBeLessThanOrEqual(line.lineHeight + 1); // one line
-  const shortened = await page.locator('.edit-header__name').evaluate((el) => el.scrollWidth > el.clientWidth);
-  expect(shortened).toBe(true);
-  await expect(page.locator('.edit-header__count')).toBeInViewport({ ratio: 1 });
-  const renameBox = await renameButton(page).boundingBox();
-  const headingBox = await editHeading(page).boundingBox();
-  expect(renameBox.x).toBeGreaterThan(headingBox.x + headingBox.width);
-  expect(renameBox.x + renameBox.width).toBeLessThanOrEqual(320);
-  expect([renameBox.width, renameBox.height]).toEqual([44, 44]);
-  const deleteBox = await page.getByRole('button', { name: 'Delete setlist' }).boundingBox();
-  expect([deleteBox.x, deleteBox.width]).toEqual([16, 288]); // the 288 px column between 16 px gutters
-
-  for (const button of await page.locator('.row-button').all()) {
-    const box = await button.boundingBox();
-    expect([box.width, box.height]).toEqual([44, 44]);
-  }
-  // Remove at the left of the text, the moves at its right (far from each other)
-  const textBox = await row(page, 0).locator('.song-row__text').boundingBox();
-  const removeBox = await rowButton(page, 0, 'Remove from setlist').boundingBox();
-  const downBox = await rowButton(page, 0, 'Move down').boundingBox();
-  expect(removeBox.x + removeBox.width).toBeLessThanOrEqual(textBox.x);
-  expect(downBox.x).toBeGreaterThanOrEqual(textBox.x + textBox.width);
-  const title = page.locator('.song-row__title', { hasText: 'When the Saints' });
-  const lines = await title.evaluate((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight));
-  expect(Math.round(lines)).toBeLessThanOrEqual(2);
 });

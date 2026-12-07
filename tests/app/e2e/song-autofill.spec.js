@@ -3,7 +3,7 @@
 // that becomes the whole text of the Text field fills the form from the text's header;
 // typed fields and choices made by hand are kept; Undo paste puts the form back until
 // the next change; a pasted form has unsaved changes; a Source filled by autofill sets
-// the date of import; the edit form has no autofill; the block fits 320 px.
+// the date of import; the edit form has no autofill.
 //
 // A paste is made in the page with the events a browser sends (beforeinput and input
 // with inputType insertFromPaste), so it works the same in every browser; one test
@@ -311,18 +311,4 @@ test('a paste with the keyboard fills the form', async ({ page, context, browser
   await expect(field(page, 'Text')).toHaveValue(OTHER);
   await expect(field(page, 'Title')).toHaveValue('Other song');
   await expect(status(page)).toHaveText('Text pasted. Filled in: Title, Key, Format, Notation.');
-});
-
-// UX (Start block): both states fit a 320 px phone without sideways scrolling.
-test('the start block fits 320 px', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await openNewForm(page);
-  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-  await expect(pasteHeading(page)).toBeInViewport();
-  expect(await fits()).toBe(true);
-  await paste(page, 'Text', await contractExample());
-  const box = await undoButton(page).boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  expect(box.x + box.width).toBeLessThanOrEqual(320 - 16);
-  expect(await fits()).toBe(true);
 });

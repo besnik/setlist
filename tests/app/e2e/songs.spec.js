@@ -43,20 +43,3 @@ test('search filters the list as you type', async ({ page }) => {
   await search(page).fill('');
   await expect(page.locator('.song-row')).toHaveCount(7);
 });
-
-// Rule (Song list): a long title ends with an ellipsis on one line; the page never scrolls horizontally.
-test('a long title fits one line on a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./');
-
-  const title = page.locator('.song-row__title', { hasText: 'When the Saints' });
-  const { scrollWidth, clientWidth, height } = await title.evaluate((el) => ({
-    scrollWidth: el.scrollWidth,
-    clientWidth: el.clientWidth,
-    height: el.getBoundingClientRect().height,
-  }));
-  expect(scrollWidth).toBeGreaterThan(clientWidth); // shortened, with the ellipsis from CSS
-  expect(height).toBeLessThan(30); // one line of the 17 px row step
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-});

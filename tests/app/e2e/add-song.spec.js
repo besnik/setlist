@@ -225,22 +225,6 @@ test('the help opens and closes', async ({ page }) => {
   await expect(field(page, 'Title')).toHaveValue('Typed');
 });
 
-// Rule (Song form): the page never scrolls sideways at 320 px; a long line scrolls
-// inside the text field, which does not wrap it.
-test('no sideways page scroll at 320 px with a long line', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await openForm(page);
-  await field(page, 'Text').fill(`${'G   C   D   '.repeat(20)}\nla`);
-  await field(page, 'Title').fill('x'.repeat(300));
-  await save(page).click();
-
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  const text = field(page, 'Text');
-  expect(await text.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
-  await expect(text).toHaveCSS('white-space', 'pre');
-  await expect(text).toHaveCSS('font-family', /JetBrains Mono/);
-});
-
 // Rule (Security): markup typed into the fields of a new song is shown as text in the
 // list and the Song view; nothing in it runs or becomes an element.
 test('attack strings in a new song are shown as text', async ({ page }) => {

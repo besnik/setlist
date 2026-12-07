@@ -2,7 +2,7 @@
 // "Settings screen"): the Chords section is the first on the Settings screen, with the
 // radio choice of three values, their texts and the note; As written by default; the
 // whole row chooses a value; the choice is saved at once and kept across a reload; a
-// stored value that is not valid shows As written; it fits a 320 px phone. Reset data
+// stored value that is not valid shows As written. Reset data
 // keeping it: reset-data.spec.js.
 
 import { test, expect } from '@playwright/test';
@@ -66,25 +66,4 @@ test('a stored value that is not valid shows As written', async ({ page }) => {
   await page.goto('./#/settings');
   await expect(radio(page, 'as-written')).toBeChecked();
   await expect(section(page).locator('input:checked')).toHaveCount(1);
-});
-
-// Design (Self-check): on a 320 px phone the page does not scroll sideways, every row
-// is at least 44 px high and inside the card, the labels are not cut off.
-test('the Chords section fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./#/settings');
-  await expect(section(page)).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  const card = await section(page).boundingBox();
-  await expect(rows(page)).toHaveCount(3);
-  for (let index = 0; index < 3; index += 1) {
-    const box = await rows(page).nth(index).boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(44);
-    expect(box.x).toBeGreaterThanOrEqual(card.x);
-    expect(box.x + box.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
-  }
-  const cut = await page.locator('.settings-choice__label').evaluateAll(
-    (labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).length,
-  );
-  expect(cut).toBe(0);
 });

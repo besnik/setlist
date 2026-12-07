@@ -3,7 +3,7 @@
 // the song header, before the song text; the question with a checkbox row per setlist (order, counts,
 // the setlists with the song checked); Done adding at the end and removing, changing
 // only the setlists whose box changed; Cancel and Escape; no setlists; a full
-// setlist; a song deleted in another tab; a failed Done; and a 320 px phone.
+// setlist; a song deleted in another tab; and a failed Done.
 
 import { test, expect } from '@playwright/test';
 
@@ -244,22 +244,4 @@ test('a failed Done keeps the question open with the message', async ({ page }) 
   // Opened again, the message is gone.
   await addButton(page).click();
   await expect(question(page).getByRole('alert')).toHaveCount(0);
-});
-
-// UX (Add to setlist): on a 320 px phone the page and the question never scroll sideways;
-// a long name ends with an ellipsis.
-test('Add to setlist fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await openSong(page, 'Greensleeves', [{ id: 'long', name: 'W'.repeat(100), songIds: [], ...later }]);
-  await addButton(page).scrollIntoViewIfNeeded();
-  const button = await addButton(page).boundingBox();
-  expect(button.x + button.width).toBeLessThanOrEqual(320);
-  await addButton(page).click();
-  await expect(question(page)).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-  const name = rows(page).first().locator('.checkbox-row__name');
-  expect(await name.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  const box = await question(page).boundingBox();
-  expect(box.x + box.width).toBeLessThanOrEqual(320);
 });

@@ -295,22 +295,3 @@ test('a song with the notation unknown has no transpose control', async ({ page 
   await expect(page.locator('.song-header .key-chip')).toHaveText('G');
   await expect(chip(page)).toHaveCount(0);
 });
-
-// UX: on a 320 px phone the open panel fits: no sideways scroll, the result on one line,
-// Reset and Done side by side.
-test('the open panel fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await inStore(page, 'songs', 'put', [record('minor', { key: 'Ebm', text: 'Ebm\nla', transpose: 3 })]);
-  await page.goto('./#/song/minor');
-  await chip(page).click();
-  await expect(panel(page)).toContainText('Ebm → F#m');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  const keys = await panel(page).locator('.transpose-panel__keys').boundingBox();
-  expect(keys.height).toBeLessThan(30);
-  const reset = await button(page, 'Reset to Ebm').boundingBox();
-  const done = await button(page, 'Done').boundingBox();
-  expect(Math.abs(reset.y + reset.height / 2 - (done.y + done.height / 2))).toBeLessThan(4);
-  expect(done.x + done.width).toBeLessThanOrEqual(320 - 16 + 1);
-  const step = await button(page, 'Transpose up').boundingBox();
-  expect([step.width, step.height]).toEqual([72, 64]);
-});

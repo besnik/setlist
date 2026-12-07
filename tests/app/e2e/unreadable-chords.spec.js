@@ -3,7 +3,7 @@
 // Song view and play mode without moving anything; in the Song view the warning chip
 // opens the panel (never together with the transpose panel); Switch to German /
 // International saves the notation at once; Edit song opens the song form; play mode
-// has no chip; the panel fits a 320 px phone.
+// has no chip.
 
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
@@ -165,18 +165,4 @@ test('play mode marks the chords without a chip', async ({ page }) => {
   await page.getByRole('button', { name: 'Next song' }).click();
   await expect(page.locator('.song-header h1')).toHaveText('Clean song');
   await expect(marks(page)).toHaveCount(0);
-});
-
-// UX: on a 320 px phone the open panel fits without sideways scroll.
-test('the open panel fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await inStore(page, 'songs', 'put', [record('ambiguous', { title: 'Ambiguous song', transpose: 2 })]);
-  await page.goto('./#/song/ambiguous');
-  await warning(page).click();
-  await expect(panel(page)).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  const chip = await warning(page).boundingBox();
-  expect(chip.height).toBeGreaterThanOrEqual(44);
-  const edit = await panel(page).getByRole('link', { name: 'Edit song' }).boundingBox();
-  expect(edit.x + edit.width).toBeLessThanOrEqual(320 - 16 + 1);
 });

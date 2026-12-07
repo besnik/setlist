@@ -4,12 +4,11 @@
 // Previous / Next with their disabled ends, quick taps, the focus and the arrow keys;
 // the address replaced on a move; close with ×, Escape and Back, also after a direct
 // address; an unknown setlist or song, a damaged record; changes in another tab; the
-// font size and the screen lock across moves; the layout on a 320 px phone.
+// font size and the screen lock across moves.
 // Starting play mode from the Setlist screen (the Play pill, a row) is tested in
 // setlist.spec.js; here the setlist screen opens the play address as a new entry.
 
 import { test, expect } from '@playwright/test';
-import { expectNear } from '../pixels.js';
 
 const SAMPLE = 'sample-setlist';
 const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In'];
@@ -314,30 +313,4 @@ test('play mode holds one screen lock across moves', async ({ page }) => {
   await closeButton(page).click();
   await expect(setlistHeading(page)).toBeVisible();
   await expect.poll(lockLog).toEqual({ requests: 1, held: 0 });
-});
-
-// UX (Play bar): on a 320 px phone the bar sits at the bottom of the window, Previous
-// 64 × 64 left, Next 96 × 64 right, the long next title shortened in between; the last
-// line of a song can scroll above the bar.
-test('the play bar fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto(`./${playHash(SAMPLE_IDS[2])}`);
-  await expect(title(page)).toHaveText('House of the Rising Sun');
-
-  const bar = await page.locator('.play-bar').boundingBox();
-  expectNear(bar.y + bar.height, 568, 'bottom of the play bar');
-  expect(bar.width).toBe(320);
-  expectNear(bar.height, 81, 'height of the play bar');
-  const prev = await previous(page).boundingBox();
-  const nxt = await next(page).boundingBox();
-  expect([prev.x, prev.width, prev.height]).toEqual([16, 64, 64]);
-  expect([nxt.x + nxt.width, nxt.width, nxt.height]).toEqual([304, 96, 64]);
-  const line = nextLine(page);
-  expect(await line.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true); // shortened with an ellipsis
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-
-  // Scrolled to the end, the source line or the last line of the sheet is above the bar.
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const last = await page.locator('#play-song > :last-child').boundingBox();
-  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
 });

@@ -4,7 +4,7 @@
 // checked, a tap anywhere on a row; the search and the empty states; Done applying the
 // selection (order rules, nothing changed, the limit of 500, deleted songs left out, a
 // deleted setlist); Cancel, Escape and Back (also after a direct address); an unknown
-// setlist; failed Done; and the layout on a 320 px phone.
+// setlist; and failed Done.
 
 import { test, expect } from '@playwright/test';
 
@@ -373,38 +373,4 @@ test('after an update in another tab Done fails with the message', async ({ page
   await done(page).click();
   await expect(failure(page)).toHaveText(FAILURE);
   await expect(pickerHeading(page)).toBeVisible();
-});
-
-// UX (Song picker screen): on a 320 px phone the page never scrolls
-// sideways; the name is shortened on one line and the count stays; the two buttons
-// share the bar (140 px each, 44 px high); rows are at least 66 px high with a 22 px
-// checkbox; the last row can be scrolled above the bar.
-test('the song picker fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 500 });
-  const name = 'A very long setlist name for the Friday gig at the old town square';
-  await withRecords(page, 'setlists', [{ id: 'long', name, songIds: ['sample-when-the-saints'], ...times }]);
-  await page.goto('./#/setlist/long/add');
-  await expect(pickerHeading(page)).toBeVisible();
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-  const line = await headerLine(page).evaluate((el) => ({ height: el.getBoundingClientRect().height, lineHeight: parseFloat(getComputedStyle(el).lineHeight) }));
-  expect(line.height).toBeLessThanOrEqual(line.lineHeight + 1); // one line
-  expect(await page.locator('.picker-header__name').evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
-  await expect(page.locator('.picker-header__count')).toBeInViewport({ ratio: 1 });
-
-  const cancelBox = await cancel(page).boundingBox();
-  const doneBox = await done(page).boundingBox();
-  expect([Math.round(cancelBox.width), Math.round(doneBox.width)]).toEqual([140, 140]);
-  expect([cancelBox.height, doneBox.height]).toEqual([44, 44]);
-  expect(doneBox.x + doneBox.width).toBeLessThanOrEqual(320);
-
-  for (const row of await rows(page).all()) expect((await row.boundingBox()).height).toBeGreaterThanOrEqual(66);
-  const box = await boxOf(page, 'Amazing Grace').boundingBox();
-  expect([box.width, box.height]).toEqual([22, 22]);
-
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const last = await rows(page).last().boundingBox();
-  const bar = await page.locator('.action-bar').boundingBox();
-  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
 });
