@@ -1305,12 +1305,14 @@ a.empty-state--action {
   margin-bottom: var(--space-3);
 }
 
-/* Bottom action bar (components/action-bar.js; the song picker and Export songs):
+/* Bottom action bar (components/action-bar.js; the song picker, Export songs and
+   Export setlists):
    fixed at the bottom of the window; the background spans the window, the two
    buttons share the column.
    The screen makes room for it below its content (base padding + bar). */
 #app[data-screen="choose-songs"],
-#app[data-screen="export-songs"] {
+#app[data-screen="export-songs"],
+#app[data-screen="export-setlists"] {
   padding-bottom: calc(var(--touch-min) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom) + var(--space-5));
 }
 

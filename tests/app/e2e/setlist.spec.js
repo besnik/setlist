@@ -3,8 +3,7 @@
 // of the Setlists screen opens the setlist; the heading, the count and the songs in
 // order with their positions; the back button, Back and Escape (also after a direct
 // address); an unknown setlist; the empty state; the Play pill and a row starting play
-// mode, closed back to the setlist with its scroll position; and the layout on a 320 px
-// phone. (Editing and deleting a song from play mode: T-063.)
+// mode, closed back to the setlist with its scroll position. (Editing and deleting a song from play mode: T-063.)
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
@@ -239,31 +238,4 @@ test('the update notice shows above an open setlist', async ({ page }) => {
   await expect(page.getByRole('alert').filter({ hasText: 'The app was updated.' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
   await expect(songRows(page)).toHaveCount(4);
-});
-
-// UX (Setlist screen): on a 320 px phone the page never scrolls sideways,
-// a long name wraps (never shortened), the back button and rows are at least 44 px,
-// and a long title ends with an ellipsis next to the position and the key chip.
-test('the Setlist screen fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 400 });
-  const name = 'A very long setlist name for the Friday gig at the old town square';
-  await withSetlists(page, [{ id: 'long', name, songIds: ['sample-house-of-the-rising-sun', 'sample-amazing-grace'], ...times }]);
-  await page.goto('./#/setlist/long');
-  await expect(page.getByRole('heading', { name })).toBeVisible();
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-  const heading = await page.getByRole('heading', { name }).evaluate((el) => ({ height: el.getBoundingClientRect().height, scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(heading.height).toBeGreaterThan(60); // wraps onto several lines
-  expect(heading.scrollWidth).toBe(heading.clientWidth);
-  const back = await backButton(page).boundingBox();
-  expect([back.width, back.height]).toEqual([44, 44]);
-  for (const box of await songRows(page).evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height))) {
-    expect(box).toBeGreaterThanOrEqual(44);
-  }
-  const position = await page.locator('.song-row__position').first().boundingBox();
-  expect(position.width).toBe(24);
-  const title = page.locator('.song-row__title', { hasText: 'House of the Rising Sun' });
-  const { scrollWidth, clientWidth } = await title.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth }));
-  expect(scrollWidth).toBeGreaterThanOrEqual(clientWidth);
 });

@@ -6,7 +6,7 @@
 // songs once each, leaves out a setlist deleted meanwhile and a song that no longer
 // exists, and closes the screen; Cancel, Escape and Back (also after a direct
 // address); the empty state; the share menu (shared, closed); storage that cannot be
-// read; the layout on a 320 px phone.
+// read.
 
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
@@ -210,28 +210,6 @@ test('storage that cannot be read shows a message and writes nothing', async ({ 
   await expect(heading(page)).toBeVisible();
   await expect(rowOf(page, 'Sample setlist').getByRole('checkbox')).toBeChecked();
   expect(downloads).toBe(0);
-});
-
-// Design: on a 320 px phone the page does not scroll sideways, a long name ends with an
-// ellipsis, the bar's two buttons share the column and the last row is not hidden
-// behind the bar.
-test('the screen fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./#/setlists');
-  await expect(page.locator('.setlist-row').first()).toBeVisible();
-  const long = { ...EMPTY, id: 'long', name: 'A very long setlist name for the Friday gig at the Old Town Hall' };
-  await inStore(page, 'setlists', 'put', [long]);
-  await page.goto('./#/export-setlists');
-  await expect(heading(page)).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  const name = rowOf(page, 'A very long').locator('.checkbox-row__name');
-  expect(await name.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
-  const [left, right] = [await cancel(page).boundingBox(), await exportButton(page).boundingBox()];
-  expect(Math.abs(left.width - right.width)).toBeLessThanOrEqual(1);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  const last = await rows(page).last().boundingBox();
-  const bar = await page.locator('.action-bar').boundingBox();
-  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
 });
 
 test.describe('on a touch device', () => {

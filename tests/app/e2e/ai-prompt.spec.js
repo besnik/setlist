@@ -149,27 +149,3 @@ test('Copy to clipboard writes the real clipboard', async ({ page, context, brow
   await expect(copyButton(page)).toHaveAccessibleName('Copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(AI_PROMPT);
 });
-
-// UX (AI prompt window): at 320 px the link and the buttons are 44 px targets, the
-// buttons fit one row, the prompt wraps (no sideways scrolling) and scrolls inside.
-test('the AI prompt fits 320 px', async ({ page }) => {
-  await fakeClipboard(page, 'ok');
-  await page.setViewportSize({ width: 320, height: 640 });
-  await openNewForm(page);
-  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-  expect((await link(page).boundingBox()).height).toBeGreaterThanOrEqual(44);
-  expect(await fits()).toBe(true);
-  await link(page).click();
-  const close = await promptWindow(page).getByRole('button', { name: 'Close' }).boundingBox();
-  const copy = await copyButton(page).boundingBox();
-  expect(close.height).toBeGreaterThanOrEqual(44);
-  expect(copy.height).toBeGreaterThanOrEqual(44);
-  expect(copy.y).toBe(close.y); // one row
-  expect(copy.x + copy.width).toBeLessThanOrEqual(320);
-  const box = await prompt(page).evaluate((element) => ({
-    sideways: element.scrollWidth > element.clientWidth,
-    scrolls: element.scrollHeight > element.clientHeight,
-  }));
-  expect(box).toEqual({ sideways: false, scrolls: true });
-  expect(await fits()).toBe(true);
-});

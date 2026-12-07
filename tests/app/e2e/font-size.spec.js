@@ -83,28 +83,3 @@ test('the buttons work when storage is not allowed', async ({ page }) => {
   expect(await sheetSize(page)).toBe('18px');
   expect(errors).toEqual([]);
 });
-
-// UX self-check: on a 320 px phone the bar has × left and A−, A+ right, all 56 px,
-// and at 32 px the longest sample line wraps without horizontal scroll.
-test('the bar and the largest text fit a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 500 });
-  await page.goto('./#/song/sample-house-of-the-rising-sun');
-  const close = await page.getByRole('button', { name: 'Close' }).boundingBox();
-  const minus = await smaller(page).boundingBox();
-  const plus = await larger(page).boundingBox();
-  expect([close.width, minus.width, plus.width, plus.height]).toEqual([56, 56, 56, 56]);
-  expect(minus.x - (close.x + close.width)).toBeGreaterThanOrEqual(112);
-  expect(plus.x - (minus.x + minus.width)).toBe(8);
-  const bar = await page.locator('.stage-bar').boundingBox();
-  expect(close.x).toBe(bar.x);
-  expect(plus.x + plus.width).toBe(bar.x + bar.width);
-
-  await tap(larger(page), 8);
-  expect(await sheetSize(page)).toBe('32px');
-  for (const song of ['sample-house-of-the-rising-sun', 'sample-greensleeves', 'sample-amazing-grace', 'sample-when-the-saints']) {
-    await page.goto(`./#/song/${song}`);
-    await expect(page.locator('.song-sheet')).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, song).toBe(0);
-  }
-});

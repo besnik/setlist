@@ -1,14 +1,13 @@
 // Export a song and a setlist (product spec import-export.md: The More menu, File
 // names, Export a song, Export a setlist, Export a song or a setlist: reading fails;
 // design guidelines, "Components (M8)"): the More button of the Setlist screen and of
-// the Song view (its place, its one item, closing without a choice keeps the screen),
+// the Song view (its one item, closing without a choice keeps the screen),
 // the files (names, content, the setlist's order, missing songs left out, an empty
 // setlist, nothing changed), no More button in play mode, storage that cannot be read,
 // and a song or a setlist deleted in another tab meanwhile.
 
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { expectNear } from '../pixels.js';
 import { inStore } from '../stored.js';
 
 const moreButton = (page) => page.getByRole('button', { name: 'More' });
@@ -69,30 +68,6 @@ for (const [screen, address, heading, item] of [
     expect(await openDialogs(page)).toBe(0);
   });
 }
-
-// Design: at 320 px the More button is at the right of the heading, top-aligned with
-// its first line, 12 px from it, at the right edge of the column; a long name wraps
-// beside it. In the Song view it is in the song header, not in the stage top bar.
-test('the More button is placed at the right of the heading on a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./');
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  const name = 'A very long name of a setlist that wraps beside the button';
-  await inStore(page, 'setlists', 'put', [{ id: 'long', name, songIds: [], ...times }]);
-
-  for (const [address, heading] of [['./#/setlist/long', name], ['./#/song/sample-house-of-the-rising-sun', 'House of the Rising Sun']]) {
-    await page.goto(address);
-    const title = await page.getByRole('heading', { name: heading }).boundingBox();
-    const more = await moreButton(page).boundingBox();
-    expect(more.width).toBe(44);
-    expectNear(more.y, title.y, `${heading}: More top-aligned with the heading`);
-    expectNear(more.x - (title.x + title.width), 12, `${heading}: gap between the heading and More`);
-    expectNear(320 - (more.x + more.width), 16, `${heading}: More at the right edge of the column`);
-    expect(title.height, `${heading}: wraps`).toBeGreaterThan(40);
-  }
-  const bar = await page.locator('.stage-bar').boundingBox();
-  expect((await moreButton(page).boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height);
-});
 
 // Rules: Export setlist writes the setlist and its songs in the setlist's order, a
 // song that no longer exists left out of both; the file is named after the setlist

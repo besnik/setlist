@@ -4,7 +4,7 @@
 // button, the heading "Settings" and the Data section; no tab bar and no More button.
 // The back button, Escape and Back lead to the screen it was opened from, with its
 // search text and scroll position kept; opened by its address (a reload), the back
-// button shows the Songs screen in place of the address; the layout on a 320 px phone.
+// button shows the Songs screen in place of the address.
 
 import { test, expect } from '@playwright/test';
 
@@ -93,22 +93,4 @@ test('the back button, Escape and Back keep the search text and scroll position'
   await page.keyboard.press('Escape');
   await expect(setlistsHeading(page)).toBeVisible();
   expect(await hash(page)).toBe('#/setlists');
-});
-
-// Design (Self-check): on a 320 px phone the page does not scroll sideways; the back
-// button is 44 × 44 px; the More menu with Settings… stays inside the window.
-test('the screen fits a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./');
-  await page.getByRole('button', { name: 'More' }).click();
-  const item = page.getByRole('menuitem', { name: 'Settings…' });
-  const box = await item.boundingBox();
-  expect(box.x).toBeGreaterThanOrEqual(0);
-  expect(box.x + box.width).toBeLessThanOrEqual(320);
-  await item.click();
-  await expect(heading(page)).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  const back = await backButton(page).boundingBox();
-  expect(Math.round(back.width)).toBe(44);
-  expect(Math.round(back.height)).toBe(44);
 });

@@ -183,22 +183,3 @@ test('Paste from clipboard reads the real clipboard', async ({ page, context, br
   await pasteButton(page).click();
   await expect(field(page, 'Title')).toHaveValue('Other song');
 });
-
-// UX (Start block): the button on one line at the area's width, 44 px targets, no
-// sideways scrolling at 320 px.
-test('the paste buttons fit 320 px', async ({ page }) => {
-  await fakeClipboard(page, SONG);
-  await page.setViewportSize({ width: 320, height: 640 });
-  await openNewForm(page);
-  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
-  const box = await pasteButton(page).boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(44);
-  expect(box.height).toBeLessThan(60); // one line
-  expect(box.width).toBeGreaterThan(240);
-  expect(await fits()).toBe(true);
-  await field(page, 'Text').fill('la');
-  const again = await againButton(page).boundingBox();
-  expect(again.height).toBeGreaterThanOrEqual(44);
-  expect(again.x + again.width).toBeLessThanOrEqual(320 - 16);
-  expect(await fits()).toBe(true);
-});

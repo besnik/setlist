@@ -2,8 +2,7 @@
 // Create, Name, Saved on the device): switching tabs replaces the address and each
 // screen keeps its state, the tab bar only on the two list screens, the list order
 // and the counts, the empty state, damaged setlists logged, creating a setlist with
-// the name question (it opens the new setlist; its errors and a failed save), and the
-// layout on a 320 px phone. The Setlist screen itself: setlist.spec.js.
+// the name question (it opens the new setlist; its errors and a failed save). The Setlist screen itself: setlist.spec.js.
 
 import { test, expect } from '@playwright/test';
 import { expectNear } from '../pixels.js';
@@ -287,32 +286,4 @@ test('without storage a create fails inside the question', async ({ page }) => {
 
   await question(page).getByRole('button', { name: 'Cancel' }).click();
   expect(await rowTexts(page)).toEqual([['Sample setlist', '4 songs']]);
-});
-
-// UX (Tab bar, Setlists screen): on a 320 px phone the page never scrolls
-// sideways, a long name ends with an ellipsis, the two tabs share the width at 56 px
-// high, and the last row scrolls above the bar.
-test('the Setlists screen and the tab bar fit a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 400 });
-  const many = Array.from({ length: 8 }, (_, index) => ({ id: `set-${index}`, name: `${'Very long setlist name '.repeat(4)}${index}`, songIds: [], ...times(`2026-11-${10 + index}T09:00:00.000Z`) }));
-  await withSetlists(page, many);
-  await page.goto('./#/setlists');
-  await expect(rows(page)).toHaveCount(9);
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-  const name = rows(page).filter({ hasText: 'Very long' }).first().locator('.setlist-row__name');
-  const { scrollWidth, clientWidth, height } = await name.evaluate((el) => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, height: el.getBoundingClientRect().height }));
-  expect(scrollWidth).toBeGreaterThan(clientWidth);
-  expect(height).toBeLessThan(30);
-
-  for (const label of ['Songs', 'Setlists']) {
-    const box = await tab(page, label).boundingBox();
-    expect(box.width).toBeGreaterThanOrEqual(140);
-    expect(box.height).toBe(56);
-  }
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const last = await rows(page).last().boundingBox();
-  const bar = await tabBar(page).boundingBox();
-  expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
 });

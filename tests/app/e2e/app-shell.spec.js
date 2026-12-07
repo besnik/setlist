@@ -1,5 +1,5 @@
-// App shell (product spec app-shell.md): theme, fonts, screen sizes and the
-// content column.
+// App shell (product spec app-shell.md): theme and fonts. Screen sizes and the
+// content column: layout.spec.js.
 
 import { test, expect } from '@playwright/test';
 
@@ -34,39 +34,6 @@ test('fonts and all assets come from the app', async ({ page, baseURL }) => {
 
   expect(loaded).toContain('Bricolage Grotesque 700');
   expect(foreign).toEqual([]);
-});
-
-// Rule (Screen sizes): works from a 320 px phone; the page never scrolls horizontally.
-test('a 320 px wide phone has no horizontal scroll', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./');
-  await page.evaluate(() => {
-    document.getElementById('app').insertAdjacentHTML('beforeend', `<p>${'Supercalifragilistic'.repeat(10)}</p>`);
-  });
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  expect(overflow).toBe(0);
-});
-
-// Rule (Screen sizes): on wide screens the content stays in one centered column (720 px).
-test('a wide screen shows one centered 720 px column', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto('./');
-
-  const box = await page.locator('#app').boundingBox();
-  expect(box.width).toBe(720);
-  expect(box.x).toBe((1280 - 720) / 2);
-});
-
-// Rule (UX, Column): side gutter --gutter is 16 px below 600 px and 24 px from 600 px.
-test('the side gutter is 16 px on phones and 24 px from 600 px', async ({ page }) => {
-  const gutter = () => page.locator('#app').evaluate((app) => getComputedStyle(app).paddingLeft);
-  await page.setViewportSize({ width: 599, height: 800 });
-  await page.goto('./');
-  expect(await gutter()).toBe('16px');
-
-  await page.setViewportSize({ width: 600, height: 800 });
-  expect(await gutter()).toBe('24px');
 });
 
 // Rule (design guidelines, Fonts): every font file covers Latin Extended letters such as č, ľ, ň.

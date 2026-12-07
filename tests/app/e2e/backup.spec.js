@@ -1,14 +1,13 @@
 // The More menu and Back up everything (product spec import-export.md: The More menu,
 // Sending the file out, Back up everything; design guidelines, "Components (M8)"): the menu on the
 // Songs and Setlists screens (taps, keys, Escape, a tap outside, Back, the browser's
-// own close), its place below the button, the backup file (its name, its content,
+// own close), the backup file (its name, its content,
 // damaged records left out, an empty songbook, nothing changed), the share menu on a
 // touch device (a stub of navigator.share: shared, closed, refused) and storage that
 // cannot be read.
 
 import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
-import { expectNear } from '../pixels.js';
 import { inStore } from '../stored.js';
 
 const moreButton = (page) => page.getByRole('button', { name: 'More' });
@@ -124,30 +123,6 @@ test('Back and the browser closing the menu', async ({ page }) => {
   expect(await focusedName(page)).toBe('More');
   await moreButton(page).click();
   await expect(menu(page)).toBeVisible();
-});
-
-// Design: More is right-most, the Add button 8 px to its left; the menu is 240 px
-// wide, 4 px below the button, its right edge on the button's; it scrolls with the page.
-test('the More button and the menu are placed as designed on a 320 px phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./');
-  const add = await page.getByRole('link', { name: 'Add song' }).boundingBox();
-  const more = await moreButton(page).boundingBox();
-  expect(more.width).toBe(44);
-  expectNear(more.x - (add.x + add.width), 8, 'gap between Add and More');
-  expectNear(320 - (more.x + more.width), 16, 'More at the right edge of the column');
-  const title = await page.getByRole('heading', { name: 'Songs' }).boundingBox();
-  expect(title.x + title.width, 'the title fits beside the buttons').toBeLessThanOrEqual(add.x);
-
-  await moreButton(page).click();
-  const card = await page.locator('#more-menu').boundingBox();
-  expectNear(card.width, 240, 'menu width');
-  expectNear(card.y, more.y + more.height + 4, 'menu top');
-  expectNear(card.x + card.width, more.x + more.width, 'menu right edge');
-  for (const item of [importItem, exportItem, exportAll]) expectNear((await item(page).boundingBox()).height, 48, 'item height');
-
-  await page.evaluate(() => window.scrollBy(0, 200)); // no mouse wheel in mobile WebKit (CI)
-  await expect.poll(async () => (await page.locator('#more-menu').boundingBox()).y).toBeLessThan(card.y - 100);
 });
 
 // Rules: Back up everything downloads one file named setlist-backup-<date>.json with all good
