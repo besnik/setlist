@@ -45,13 +45,13 @@ test.beforeEach(async ({ page }) => {
   await inStore(page, 'setlists', 'put', [SETLIST]);
 });
 
-// Rules (Settings, Play mode): the section comes before Data, with the checkbox row and
+// Rules (Settings, Play mode): the section comes after Chords and before Data, with the checkbox row and
 // its text; the setting is off by default; the whole row toggles it; it is saved at once
 // and survives a reload.
 test('the Play mode section has the setting, off by default, kept after a reload', async ({ page }) => {
   await page.goto('./#/settings');
   const headings = page.getByRole('heading', { level: 2 });
-  await expect(headings).toHaveText(['Play mode', 'Data']);
+  await expect(headings).toHaveText(['Chords', 'Play mode', 'Data']);
   await expect(setting(page)).not.toBeChecked();
   await expect(page.locator('#settings-play-mode')).toContainText(
     'Songs with a YouTube link show the video at the end of the song, as in the Song view.',
