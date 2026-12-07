@@ -48,8 +48,6 @@ test.beforeEach(async ({ page }) => {
 // closes it without a choice, and the menu opens again. (The keys inside the menu:
 // menu.test.js; the other screens' items: menu.test.js.)
 test('the More menu on the Songs screen opens and closes without doing anything', async ({ page }) => {
-  await page.goto('./#/setlists');
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   const url = page.url();
@@ -88,12 +86,20 @@ test('the More menu on the Songs screen opens and closes without doing anything'
     await expect(menu(page)).toBeVisible();
   });
 
+  // From the Songs screen to the Setlists screen by a change of the address's hash, so
+  // Back and Forward stay in one page as in the app. (Back and Forward across two page
+  // loads failed in WebKit: the Songs screen did not show after Forward.)
   await test.step('Back closes the menu and goes back', async () => {
-    await page.goBack();
+    await page.keyboard.press('Escape');
+    await page.goto('./#/setlists');
     await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+    await moreButton(page).click();
+    await expect(menu(page)).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
     expect(await openDialogs(page)).toBe(0);
     await page.goForward();
-    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
     expect(await openDialogs(page)).toBe(0);
   });
 });
