@@ -38,7 +38,7 @@ Approved with the spec PR (CEO, 2026-12-07); each task in its own session and PR
 
 ## End-of-milestone architecture check
 
-As for every milestone (see the [close-milestone](../../../.claude/skills/close-milestone/SKILL.md) skill).
+Engineering lead, 2026-12-07: the structure holds — `domain/chord-notation.js` is pure, `chordDisplay` is the one place that composes transposition and conversion and every display path goes through it, screens read the setting and pass it down, and the keyed preference helper removed ~60 duplicated lines. `ARCHITECTURE.md` fixed in the close PR (the converter respells spelled names; `readableChord` is the shared ambiguity rule). New tech debt: three transposer functions no longer used by the app — a cleanup task proposed to the CEO. To watch: the long domain bullet of `ARCHITECTURE.md` and `settings-view.js`.
 
 ## Out of scope
 
