@@ -102,11 +102,13 @@ function songLines(text) {
 
 /**
  * The directive on the line, or null when the line is not one. The name ignores
- * letter case; the value is trimmed, and an empty value counts as none.
+ * letter case (it is given in lower case); the value is trimmed, and an empty value
+ * counts as none. The one rule of what a directive line is, shared with the reader
+ * of the song header (domain/song-header.js).
  * @param {string} line
  * @returns {{ name: string, value: string } | null}
  */
-function parseDirective(line) {
+export function parseDirective(line) {
   const match = DIRECTIVE.exec(line.trim());
   if (!match) return null;
   return { name: match[1].toLowerCase(), value: (match[2] ?? '').trim() };
