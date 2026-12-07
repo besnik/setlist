@@ -22,6 +22,8 @@ Option 4. It is part of the `new-feature` skill (step 3) and is optional — use
 
 **Amended (CEO, 2026-12-06):** by default the GM builds the prototype in the task session — option 1, but still outside the repository: 1–3 variants in one clickable page, a private link the CEO can open on a phone, and a screenshot per variant. A separate session from a kickoff prompt (option 4) is used only when the CEO asks for it. Why: the round trip through a separate session and an intake package was hard to follow, and deciding works best on a clickable prototype within the task (T-098).
 
+**Amended (CEO, 2026-12-07):** every extension of the UI (a new screen, a new element or a change of layout) gets a clickable prototype with 2–3 variants, not only an unclear one. In a milestone it is built in the session of the task that builds that UI, when it fits, not in the milestone's planning session. Why: the variants then show the real current screen, and the planning session stays short.
+
 - Prototype code is a reference for behavior and look only and is never copied into the app.
 - Everything that matters from the prototype ends up in the spec, because the prototype files are not kept.
 
