@@ -62,7 +62,8 @@ jobs:
       - run: npm run check
         env:
           CHECK_VERSION_BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || 'HEAD^' }}
-      # The unit tests need no dependencies (node --test).
+      # This job runs no npm ci: the check and the unit tests (node --test) import
+      # only node: modules. A dependency there would need npm ci here.
       - if: steps.changes.outputs.full == 'true'
         run: npm run test:unit
 
