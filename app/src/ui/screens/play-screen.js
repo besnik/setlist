@@ -35,8 +35,9 @@
 //   screen remembers the place it showed last (its address, the queue's song ids and
 //   the index), so a deleted song (Delete in the form goes back too) gives way to the
 //   song after it in the remembered queue, else the one before it, else the Setlist
-//   screen (songAfterDelete in domain/setlists.js); the address is replaced, so Back still leaves play mode. After a reload
-//   nothing is remembered: the rule for a song not in the queue applies.
+//   screen (songAfterDelete in domain/setlists.js); the address is replaced, so Back
+//   still leaves play mode. After a reload nothing is remembered: the rule for a song
+//   not in the queue applies.
 
 import { getChordNotation, getColumns, getFontSize, getPlayVideo, setResume } from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';

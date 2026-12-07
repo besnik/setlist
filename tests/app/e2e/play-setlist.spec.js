@@ -46,7 +46,7 @@ test('a play address shows that song at its place, also after a reload', async (
 
   await expect(title(page)).toHaveText('House of the Rising Sun');
   await expect(page.locator('.song-header__artist')).toHaveText('Traditional');
-  await expect(page.locator('.song-header .key-chip')).toHaveText('Am▾') // the Transpose button (T-100);
+  await expect(page.locator('.song-header .key-chip')).toHaveText('Am▾'); // the Transpose button (T-100)
   await expect(page.locator('.song-sheet')).toBeVisible();
   await expect(count(page)).toHaveText('3 / 4');
   await expect(nextLine(page)).toHaveText('Next: When the Saints Go Marching In');
@@ -65,7 +65,7 @@ test('a play address shows that song at its place, also after a reload', async (
 // a button that becomes disabled keeps the keyboard focus. × after several moves goes
 // back to the Setlist screen it was started from.
 test('Next and Previous move through the setlist and stop at its ends', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 400 });
+  await page.setViewportSize({ width: 320, height: 400 }); // short, so the song scrolls
   await playFromSetlist(page);
   const entries = await historyLength(page);
 

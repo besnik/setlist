@@ -2,9 +2,9 @@
 // its name, the check of a record read from storage, the order of the Setlists
 // screen, the count labels, and the pure operations on a setlist's songs (move,
 // remove, apply the picker's selection, a song's membership, what an export of the
-// setlist holds, the song play mode shows after a delete). Pure logic, no browser APIs. A setlist holds only song ids; its
-// songs are looked up in the library when shown, and an id with no song is left out
-// (setlistSongs).
+// setlist holds, the song play mode shows after a delete). Pure logic, no browser
+// APIs. A setlist holds only song ids; its songs are looked up in the library when
+// shown, and an id with no song is left out (setlistSongs).
 
 import { cleanLine, isDateTime } from './song-fields.js';
 
