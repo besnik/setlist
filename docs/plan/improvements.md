@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-106 | change | Clean up the transposer (no change of behavior; tech debt of the M10 close, [tech-debt.md](tech-debt.md)): remove `transposeChordLine`, `transposeChordProBlocks` (`domain/transpose.js`) and `mapChordLine` (`domain/chords.js`), which the app no longer calls since M10 (the sheets use `chordDisplay` with `chordLineParts` / `mapChordProChords`); move their column, tab and spelled-name test cases in `tests/app/unit/transpose.test.js` and `chord-notation.test.js` onto `chordLineParts` / `chordDisplay`; make the `display` parameter of `transposeChip` and `transposePanel` required, so no caller ignores the chord notation setting. The tech-debt row is removed in the same PR. Service worker `VERSION` bumped (app code changes) | hard — refactoring of a shared domain contract and its tests | [Chord notation](../product/specs/songs.md#chord-notation-m10) | M10 | approved | — |
 
 ## Closed
 
