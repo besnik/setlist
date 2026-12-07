@@ -116,8 +116,8 @@ test('cancelling the question changes nothing', async ({ page }) => {
 
 // Rules (Reset data): Reset deletes every song and setlist (damaged ones too) and saves
 // the samples as on the first start (the same ids, added and changed now); play mode's
-// places are forgotten, so no Continue; the font size, the columns and Show videos in
-// play mode stay; the Songs screen shows with an empty search, scrolled to the top, in
+// places are forgotten, so no Continue; the font size, the columns, Show videos in
+// play mode and the chord notation stay; the Songs screen shows with an empty search, scrolled to the top, in
 // place of Settings (one entry back).
 test('Reset brings back the sample data and keeps the font size', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 500 });
@@ -128,6 +128,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await page.evaluate(() => localStorage.setItem('setlist.fontSize', '24'));
   await page.evaluate(() => localStorage.setItem('setlist.columns', 'columns'));
   await page.evaluate(() => localStorage.setItem('setlist.playVideo', 'true'));
+  await page.evaluate(() => localStorage.setItem('setlist.chordNotation', 'german'));
 
   // Play the sample setlist and leave it on its second song: Continue shows.
   await page.goto(`./#/play/setlist/sample-setlist/${SAMPLE_SONG_IDS[1]}`);
@@ -166,6 +167,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   expect(await page.evaluate(() => localStorage.getItem('setlist.fontSize'))).toBe('24');
   expect(await page.evaluate(() => localStorage.getItem('setlist.columns'))).toBe('columns');
   expect(await page.evaluate(() => localStorage.getItem('setlist.playVideo'))).toBe('true');
+  expect(await page.evaluate(() => localStorage.getItem('setlist.chordNotation'))).toBe('german');
 
   // The Setlists screen shows the sample setlist only; it has no Continue.
   await page.getByRole('link', { name: 'Setlists' }).click();
