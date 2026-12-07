@@ -17,6 +17,32 @@ E2e tests are slow and break easily, so they stay few; unit tests carry the deta
 - Before adding an e2e test, ask: *could a unit test catch this?* If yes, write the unit test. If the logic sits inside UI code where a unit test cannot reach it, that is a structure problem — move the logic out (golden principle *Keep the structure clean as you go*) rather than test it through the browser.
 - An e2e test may check a few things along its flow; it does not loop over many inputs.
 
+### What stays e2e besides a happy path
+
+Only what a unit test cannot reach stays e2e. Besides the happy path of a flow, these are legitimate e2e tests:
+
+- **Security and escaping** (CSP, user text shown as text, never as HTML).
+- **Offline and updates** (the service worker, the app shell without a network, an update).
+- **Stored data in a real IndexedDB** (a save survives a reload, a failed save, storage missing or blocked).
+- **Browser APIs** (clipboard, share, wake lock, `beforeunload`, downloads).
+- **Browser layout** a unit test cannot measure (see the layout sweep below).
+- **A bug a unit test cannot catch** (last table above).
+
+A check outside this list is a unit test.
+
+### One e2e test per shared mechanism, not per screen
+
+A mechanism that many screens share is tested once, in the screen where it is simplest, not again in every screen that uses it: closing a dialog, the ways of leaving a screen (× and Escape), *Save fails*, *without storage*, *changed in another tab*, the More menu, sharing a file. The other screens call the same code; where they must pass the right arguments (e.g. where × leads), a unit test of the shared function covers it.
+
+### Screen sizes
+
+- **One layout sweep** (`tests/app/e2e/layout.spec.js`) opens every screen at 320 px and on a wide screen and checks that nothing overflows and the touch targets are large enough.
+- A screen's own e2e test does not repeat a size check, and an e2e test does not check exact design pixels (a CSS value is not a behavior). A new screen is added to the sweep.
+
+### Merged checks
+
+When one flow test checks several things, wrap each in `test.step('what is checked', …)`. The test stays one flow (one browser start, one page), and a failure still names the check that broke.
+
 ## Pixel checks in e2e tests
 
 A test must not fail because a browser rounds a number differently. Pick the check by who decides the value:
