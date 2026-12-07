@@ -58,3 +58,18 @@ test('lower-case words are never chords', () => {
 test('a lyric line of chord-like words only is a chord line', () => {
   chordLines(['A', 'Hm', 'E A']);
 });
+
+// Rule (M10, T-089): chord-line detection knows German spelled names; a line with
+// any other word stays a lyric line.
+test('German spelled names make a chord line', () => {
+  chordLines(['Es  B  Fis', 'Cis7 Fismi7 | Gis/Dis', '(As)  Des  Ges', 'Asus4  As']);
+});
+
+test('lines with spelled names and other words are lyric lines', () => {
+  lyricLines(['Es ist ein Ros', 'As I was walking', 'Des Menschen Sohn', 'Ais is a name', 'es fis gis', 'ES', 'Fis,']);
+});
+
+// Rule (accepted false positive): a lyric line of spelled names only is a chord line.
+test('a lyric line As or Es is a chord line', () => {
+  chordLines(['As', 'Es', 'Des']);
+});

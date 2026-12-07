@@ -23,7 +23,7 @@ test('in a german song a chord with B#, Bb or Hb as root or bass is unreadable',
 // Rule: in a chordpro song, brackets that are neither a chord nor a bar mark.
 test('chordpro brackets that are neither a chord nor a bar mark are unreadable', () => {
   const chordpro = { format: 'chordpro' };
-  assert.deepEqual(marked(chordpro, ['CM7', 'C6/9', 'Intro', 'Fis', 'G', 'Am7', '|', 'x2', 'N.C.', '%']), ['CM7', 'C6/9', 'Intro', 'Fis']);
+  assert.deepEqual(marked(chordpro, ['CM7', 'C6/9', 'Intro', 'fis', 'Fis', 'Es7', 'G', 'Am7', '|', 'x2', 'N.C.', '%']), ['CM7', 'C6/9', 'Intro', 'fis']);
   assert.deepEqual(marked(chordpro, ['H7']), ['H7']);
 });
 
@@ -93,4 +93,14 @@ test('the switch is offered only when the other notation fixes everything', () =
   // CM7 is unreadable in any notation.
   assert.equal(unreadableReport(song({ format: 'chordpro', text: '[H7]la [CM7]' })).fix, null);
   assert.equal(unreadableReport(song({ text: 'G C' })).fix, null);
+});
+
+// Rule (M10, T-089): German spelled names are not ambiguous in either notation.
+test('German spelled names are never unreadable', () => {
+  const words = ['Es', 'Fis', 'Gis/Dis', '(As)', 'Cis7'];
+  for (const notation of ['international', 'german']) {
+    assert.deepEqual(marked({ notation }, words), [], notation);
+    assert.deepEqual(marked({ notation, format: 'chordpro' }, words), [], notation);
+  }
+  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[Fis]la [Es]la', key: 'Es' })).count, 0);
 });

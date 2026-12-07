@@ -1,8 +1,8 @@
 // Chord notation in the display (product spec songs.md, "Chord notation (M10)"): the
 // converter of domain/chord-notation.js — one chord, the key, a `plain` chord line
 // keeping its columns, the chords of a `chordpro` song — and what the Song view, play
-// mode and the lists show with each setting, also after a transposition. Letter names
-// only (German spelled names come in T-089). Screens and Back from Settings are in
+// mode and the lists show with each setting, also after a transposition, and German
+// spelled names (T-089). Screens and Back from Settings are in
 // e2e/chord-notation.spec.js.
 
 import { test } from 'node:test';
@@ -151,4 +151,47 @@ test('the lists show the key chip in the chosen notation', () => {
   assert.equal(chip.exec(String(exportSongList(listed, listed, new Set(), 'international')))?.[1], 'Bm');
   const international = [song({ key: 'Bb', notation: 'international' })];
   assert.equal(chip.exec(String(songList(international, international, 'german')))?.[1], 'B');
+});
+
+// Rule (T-089): German spelled names are shown as written with As written and in songs
+// with the notation unknown; with International or German they are written with b and
+// #, the rest stays; nothing else applies to them (Ais stays A# with German).
+test('German spelled names are written with b and # with International or German', () => {
+  const examples = { Es: 'Eb', As: 'Ab', Des: 'Db', Ges: 'Gb', Cis: 'C#', Fis: 'F#', Gis: 'G#', Dis: 'D#', Ais: 'A#', Fismi7: 'F#mi7', 'Gis/Dis': 'G#/D#', '(As)': '(Ab)', Esmaj7: 'Ebmaj7' };
+  for (const [word, shown] of Object.entries(examples)) {
+    for (const chosen of /** @type {const} */ (['international', 'german'])) {
+      assert.equal(convertChord(word, 'german', chosen), shown, `${word} german → ${chosen}`);
+      assert.equal(convertChord(word, 'international', chosen), shown, `${word} international → ${chosen}`);
+    }
+  }
+  assert.equal(convertChord('H/Fis', 'german', 'german'), 'H/F#');
+  assert.equal(convertChord('H/Fis', 'german', 'international'), 'B/F#');
+  assert.equal(convertChord('B/Fis', 'international', 'german'), 'H/F#');
+  assert.equal(convertChord('B/Fis', 'german', 'international'), 'Bb/F#');
+});
+
+test('German spelled names are shown as written with As written or in a song with the notation unknown', () => {
+  for (const word of ['Es', 'Fismi7', 'Gis/Dis', '(As)']) {
+    for (const notation of ['international', 'german', 'unknown']) assert.equal(convertChord(word, notation, 'as-written'), word);
+    for (const chosen of /** @type {const} */ (['international', 'german'])) assert.equal(convertChord(word, 'unknown', chosen), word);
+  }
+});
+
+test('a chord line with spelled names keeps its columns, the key chip converts them', () => {
+  assert.equal(line('Es    Fis   B', 'german', 'international'), 'Eb    F#    Bb');
+  assert.equal(line('Es    Fis   B', 'german', 'german'), 'Eb    F#    B');
+  assert.equal(line('Es    Fis   B', 'german', 'as-written'), 'Es    Fis   B');
+  assert.equal(shownKey({ key: 'Es', notation: 'international' }, 'german'), 'Eb');
+  assert.equal(shownKey({ key: 'Fism', notation: 'german' }, 'as-written'), 'Fism');
+});
+
+test('a transposed song with spelled names: moved first, then converted', () => {
+  const display = chordDisplay(song({ key: 'Es', text: 'Es  B\nla', transpose: 2 }), 'international');
+  assert.equal(display.chord('Es'), 'F');
+  assert.equal(display.chord('B'), 'C');
+  assert.equal(display.key, 'Eb');
+  assert.equal(display.newKey, 'F');
+  const asWritten = chordDisplay(song({ key: 'Es', text: 'Es  B\nla', transpose: 2 }), 'as-written');
+  assert.equal(asWritten.key, 'Es');
+  assert.equal(asWritten.chord('Fis'), 'Ab'); // F major is written with flats
 });
