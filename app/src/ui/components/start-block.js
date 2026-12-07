@@ -1,10 +1,10 @@
 // The start block of the New song form (product spec songs.md, "Bringing songs in
 // (M11)": Start block, Autofill, Undo paste; UX "Start block of the New song form"):
 // two states by the Text field. While it is empty, the paste area — the heading
-// "Paste a song", its text, the status, and below the area the line "or fill in the
-// song by hand"; once it has text, the result line — the status and, right after a
-// paste that ran autofill, Undo paste. Paste from clipboard and the AI prompt come
-// with T-092 and T-094.
+// "Paste a song", its text, Paste from clipboard, the status, and below the area the
+// line "or fill in the song by hand"; once it has text, the result line — the status
+// and one link: Undo paste right after a paste that ran autofill, else Paste again.
+// The AI prompt comes with T-094.
 //
 // The status is one element with aria-live="polite", kept in the page through both
 // states, so a screen reader hears its first message too: the screen changes only its
@@ -12,6 +12,7 @@
 // the screen's part is in ui/song-start.js.
 
 import { html } from '../html.js';
+import { dialog } from './dialog.js';
 
 /**
  * @typedef {object} StartBlockState
@@ -27,10 +28,17 @@ export const START_BLOCK_IDS = Object.freeze({
   head: 'start-block-head',
   tail: 'start-block-tail',
   foot: 'start-block-foot',
+  replace: 'replace-text-dialog',
 });
 
 /** The status after a text typed by hand into the empty Text field. */
 export const TYPED_STATUS = 'Song text in the form.';
+
+/** The statuses of Paste from clipboard when nothing is pasted (calm, not errors). */
+export const CLIPBOARD_STATUS = Object.freeze({
+  empty: 'The clipboard is empty. Copy the song text first.',
+  failed: 'The clipboard was not pasted. Tap again, or paste the text into the Text field.',
+});
 
 // The labels of the fields autofill fills (domain/song-autofill.js), as in the form.
 const LABELS = Object.freeze({ title: 'Title', artist: 'Artist', key: 'Key', format: 'Format', notation: 'Notation', source: 'Source' });
@@ -68,6 +76,7 @@ export function startBlock(state) {
         <div class="start-block__part" id="${START_BLOCK_IDS.tail}">${parts.tail}</div>
       </div>
       <div class="start-block__part" id="${START_BLOCK_IDS.foot}">${parts.foot}</div>
+      ${replaceDialog()}
     </div>
   `;
 }
@@ -81,6 +90,31 @@ export function blockClass({ text }) {
 }
 
 /**
+ * Which parts the block shows for its state: the screen redraws them only when this changes.
+ * @param {Pick<StartBlockState, 'text' | 'undo'>} state
+ * @returns {'paste' | 'undo' | 'again'}
+ */
+export function partsKey({ text, undo }) {
+  return showsPasteArea(text) ? 'paste' : undo ? 'undo' : 'again';
+}
+
+/**
+ * The question before Paste again replaces the Text (the dialog component; Cancel,
+ * the safe choice, first with the focus).
+ */
+function replaceDialog() {
+  return dialog({
+    id: START_BLOCK_IDS.replace,
+    title: 'Replace the text?',
+    content: html`<p>The song text you have will be replaced by the pasted one.</p>`,
+    buttons: [
+      { label: 'Cancel', value: 'cancel' },
+      { label: 'Replace', value: 'replace', variant: 'danger' },
+    ],
+  });
+}
+
+/**
  * The parts around the status, so the screen can redraw them and keep the status element.
  * @param {StartBlockState} state
  */
@@ -90,6 +124,7 @@ export function startBlockParts({ text, undo }) {
       head: html`
         <h2 class="start-block__heading">Paste a song</h2>
         <p class="start-block__text">Copy a ChordPro text, then paste it here. The fields fill in by themselves.</p>
+        <button class="pill-button pill-button--accent start-block__paste" type="button" data-action="paste-clipboard">Paste from clipboard</button>
       `,
       tail: '',
       foot: html`<p class="start-block__by-hand">or fill in the song by hand</p>`,
@@ -97,7 +132,9 @@ export function startBlockParts({ text, undo }) {
   }
   return {
     head: '',
-    tail: undo ? html`<button class="start-block__link" type="button" data-action="undo-paste">Undo paste</button>` : '',
+    tail: undo
+      ? html`<button class="start-block__link" type="button" data-action="undo-paste">Undo paste</button>`
+      : html`<button class="start-block__link" type="button" data-action="paste-clipboard" aria-haspopup="dialog" aria-controls="${START_BLOCK_IDS.replace}">Paste again</button>`,
     foot: '',
   };
 }
