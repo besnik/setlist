@@ -78,9 +78,9 @@ test('a song with a video shows the box and the link, and loads nothing from You
 
   await page.goto('./#/song/nosource');
   await expect(block(page)).toBeVisible();
-  const afterSheet = await page.evaluate(() => document.querySelector('.song-sheet').nextElementSibling === null
-    && document.querySelector('#song-part').nextElementSibling.matches('.video-block'));
-  expect(afterSheet).toBe(true);
+  // Polled: the screen of the previous song may still be there for a moment.
+  await expect.poll(() => page.evaluate(() => document.querySelector('.song-sheet').nextElementSibling === null
+    && document.querySelector('#song-part').nextElementSibling.matches('.video-block'))).toBe(true);
   expect(youtube).toEqual([]);
 });
 
