@@ -46,7 +46,7 @@ A bug an agent found on its own (not reported by the CEO) goes to the CEO as a p
 
 ## 5. Reproduce with a failing test
 
-Write the test that shows the bug **before** the fix — a unit test if the cause is in logic, an end-to-end test if it is in the UI. Run it and see it fail for the reported reason. The test stays in the repository as a regression test.
+Write the test that shows the bug **before** the fix — a unit test whenever a unit test can catch it; an end-to-end test only when it cannot (the cause is in the UI, the wiring between parts or the browser) — [which kind of test](../../../docs/harness/testing.md#which-kind-of-test). Run it and see it fail for the reported reason. The test stays in the repository as a regression test.
 
 If it cannot be reproduced: 🛑 tell the CEO what was tried and ask for more detail; do not fix blindly.
 

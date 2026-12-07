@@ -58,7 +58,7 @@ Planned skills (when there is code): `implement-task`, `cleanup` — see `docs/p
 
 ## Reviews and model tiers
 
-Tests and the check command run on every change. An independent review by a lead runs only where it pays off ([details](operating-model.md#reviews)):
+Tests and the check command run on every change. The test base stays lean: one end-to-end test per user flow, all variants of logic in fast unit tests; an end-to-end test for a bug only when a unit test cannot catch it ([details](testing.md#which-kind-of-test)). An independent review by a lead runs only where it pays off ([details](operating-model.md#reviews)):
 
 - **Spec PR:** light QA of the spec.
 - **Small task:** no lead; the GM answers the structure questions in the PR. If it touches a risky area (security, stored data, offline, dev server, CI, deployment): light QA.

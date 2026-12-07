@@ -14,7 +14,7 @@ Start by reading `AGENTS.md`, `ARCHITECTURE.md` and `docs/harness/golden-princip
 - Draft ADRs for technical decisions (skill `new-adr`, status `proposed`).
 - Record shortcuts in `docs/plan/tech-debt.md`.
 - Run the end-of-milestone review (step 1 of the GM's `close-milestone` skill, [Reviews](../../docs/harness/operating-model.md#reviews)): the structure questions over the whole codebase. Report findings with a recommendation: fix now, or a tech-debt entry and a cleanup task for the CEO. A cleanup task is built in the next milestone: give it no trigger such as "with the next new rule" (home: [Findings](../../docs/harness/operating-model.md#reviews)).
-- Add happy-path tests for the task's spec rules to the repository (golden principle *A lean test base in the repository*), and keep the test commands in `ARCHITECTURE.md` true. Make the tests QA added for bugs pass. No tests for timing edge cases (golden principle *A lean test base in the repository*).
+- Add tests for the task's spec rules to the repository (golden principle *A lean test base in the repository*): **one e2e test per new user flow** (its happy path, none for a new variant of an existing flow) and **unit tests for the variants of the logic** — never more e2e tests for variants; keep logic out of UI code so a unit test can reach it ([which kind of test](../../docs/harness/testing.md#which-kind-of-test)), and keep the test commands in `ARCHITECTURE.md` true. Make the tests QA added for bugs pass. No tests for timing edge cases (golden principle *A lean test base in the repository*).
 
 ## Rules
 - **Simplicity first** (golden principles). If extra complexity seems justified, explain why it is needed now and let the GM decide.
