@@ -1,7 +1,7 @@
 # M10 close — Chord notation
 
 - **Description:** Close of M10: end-of-milestone architecture check, statuses, compaction of the M10 parts of songs.md, settings.md and the M10 milestone file.
-- **PR:** M10 close
+- **PR:** [#170](https://github.com/besnik/setlist/pull/170)
 - **Date:** 2026-12-07
 
 ## Lead runs
