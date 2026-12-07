@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.07.1';
+const VERSION = '2026.12.07.2';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -42,6 +42,7 @@ const FILES = [
   'src/domain/library-file.js',
   'src/domain/resume.js',
   'src/domain/setlists.js',
+  'src/domain/song-autofill.js',
   'src/domain/song-fields.js',
   'src/domain/song-header.js',
   'src/domain/song-search.js',
@@ -60,6 +61,7 @@ const FILES = [
   'src/ui/menu.js',
   'src/ui/routes.js',
   'src/ui/router.js',
+  'src/ui/song-start.js',
   'src/ui/stage.js',
   'src/ui/tabs.js',
   'src/ui/transpose.js',
@@ -87,6 +89,7 @@ const FILES = [
   'src/ui/components/stage-bar.js',
   'src/ui/components/stage-button.js',
   'src/ui/components/stage-song.js',
+  'src/ui/components/start-block.js',
   'src/ui/components/tab-bar.js',
   'src/ui/components/transpose-panel.js',
   'src/ui/components/unreadable-panel.js',

@@ -43,11 +43,13 @@ export async function getSong(id) {
 /**
  * Saves a new song with a random id; its added and edited times are now.
  * @param {import('../domain/song-fields.js').SongFields} fields cleaned and without errors (songFieldErrors)
+ * @param {{ importedAt?: string }} [options] the date of import, 'YYYY-MM-DD' (a source
+ *   filled from a pasted text, songs.md "Undo paste"); none by default
  * @returns {Promise<import('../domain/songs.js').Song>}
  */
-export async function addSong(fields) {
+export async function addSong(fields, { importedAt } = {}) {
   const now = new Date().toISOString();
-  return save({ id: crypto.randomUUID(), createdAt: now, updatedAt: now }, fields);
+  return save({ id: crypto.randomUUID(), createdAt: now, updatedAt: now, importedAt }, fields);
 }
 
 /**
