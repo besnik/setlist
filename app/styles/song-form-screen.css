@@ -149,9 +149,16 @@
   margin-top: var(--space-1);
 }
 
-/* Empty until there is a message: then it takes no room. */
+/* Paste from clipboard: the main action of an empty form, the full width of the area. */
+.start-block__paste {
+  display: flex;
+  width: 100%;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+/* Empty until there is a message (under the button): then it takes no room. */
 .start-block--paste .start-block__status:not(:empty) {
-  margin-top: var(--space-3);
+  margin-top: var(--space-1);
 }
 
 .start-block__by-hand {

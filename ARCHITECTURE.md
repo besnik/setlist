@@ -84,7 +84,9 @@ app/src/ui/
                       that becomes the whole text of the Text field (input events insertFromPaste /
                       insertFromDrop, the selection remembered on beforeinput) fills the form from
                       its header (domain/song-autofill.js); tracks the fields filled by autofill and
-                      those changed by hand, the status and the one step of Undo paste
+                      those changed by hand, the status and the one step of Undo paste; Paste from
+                      clipboard and Paste again read navigator.clipboard on the tap (after the
+                      question Replace the text? when the form has text)
   swipe.js            a finger or pen moved sideways and lifted (pointer events): 60 px and more
                       sideways than up or down, a second finger cancels; the screen gives its
                       area `touch-action: pan-y pinch-zoom` (play mode: Next and Previous)

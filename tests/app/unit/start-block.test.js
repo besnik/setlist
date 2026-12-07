@@ -1,10 +1,11 @@
 // Start block of the New song form (product spec songs.md, "Bringing songs in (M11)":
-// Start block, Autofill, Undo paste; UX "Start block of the New song form"): the two
-// states, the one status element, the status texts and the add form only.
+// Start block, Autofill, Undo paste, Paste from clipboard; UX "Start block of the New
+// song form"): the two states, the one status element, the status texts, the Replace
+// question and the add form only.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { autofillStatus, startBlock, startBlockParts } from '../../../app/src/ui/components/start-block.js';
+import { CLIPBOARD_STATUS, autofillStatus, partsKey, startBlock, startBlockParts } from '../../../app/src/ui/components/start-block.js';
 import { songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
 const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '' };
@@ -18,8 +19,40 @@ test('an empty text shows the paste area', () => {
     assert.match(markup, /<h2 class="start-block__heading">Paste a song<\/h2>/);
     assert.match(markup, /Copy a ChordPro text, then paste it here\. The fields fill in by themselves\./);
     assert.match(markup, /or fill in the song by hand/);
-    assert.doesNotMatch(markup, /Undo paste/);
+    assert.match(markup, /<button class="pill-button pill-button--accent start-block__paste" type="button" data-action="paste-clipboard">Paste from clipboard<\/button>/);
+    assert.doesNotMatch(markup, /Undo paste|Paste again/);
   }
+});
+
+// Rules (Start block, Paste from clipboard): the result line offers Paste again when
+// it does not offer Undo paste; it opens the Replace question.
+test('the result line offers Paste again without Undo paste', () => {
+  const markup = block({ text: 'la', status: 'Song text in the form.' });
+  assert.match(markup, /<button class="start-block__link" type="button" data-action="paste-clipboard" aria-haspopup="dialog" aria-controls="replace-text-dialog">Paste again<\/button>/);
+  assert.doesNotMatch(markup, /Undo paste|Paste from clipboard/);
+  assert.doesNotMatch(block({ text: 'la', undo: true }), /Paste again/);
+});
+
+// Rule (Paste from clipboard): the question, Cancel (the safe choice) first.
+test('the block holds the Replace the text? question', () => {
+  const markup = block({});
+  assert.match(markup, /<dialog[^>]*id="replace-text-dialog"/);
+  assert.match(markup, /Replace the text\?/);
+  assert.match(markup, /The song text you have will be replaced by the pasted one\./);
+  assert.ok(markup.indexOf('>Cancel<') < markup.indexOf('>Replace<'));
+});
+
+// Rule (Paste from clipboard): the messages when nothing is pasted.
+test('the clipboard messages', () => {
+  assert.equal(CLIPBOARD_STATUS.empty, 'The clipboard is empty. Copy the song text first.');
+  assert.equal(CLIPBOARD_STATUS.failed, 'The clipboard was not pasted. Tap again, or paste the text into the Text field.');
+});
+
+// The parts change only with the state of the block and its link.
+test('the parts key follows the state and the link', () => {
+  assert.equal(partsKey({ text: ' \n', undo: true }), 'paste');
+  assert.equal(partsKey({ text: 'la', undo: true }), 'undo');
+  assert.equal(partsKey({ text: 'la', undo: false }), 'again');
 });
 
 // Rules (Start block, Undo paste): a text shows the result line, Undo paste only when offered.

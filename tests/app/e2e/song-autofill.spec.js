@@ -211,7 +211,7 @@ test('Undo paste puts the form back', async ({ page }) => {
   await expect(radio(page, 'German — H, B')).toBeChecked();
   await expect(pasteHeading(page)).toBeVisible();
   await expect(status(page)).toHaveText('');
-  await expect(field(page, 'Text')).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Paste from clipboard' })).toBeFocused();
 
   // The filled fields came back as not filled: a new text fills the empty ones again.
   await paste(page, 'Text', OTHER);
