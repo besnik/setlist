@@ -146,7 +146,6 @@ test('a selection that changes nothing is the same as the stored songs', () => {
   const stored = ['a', 'b', 'c'];
   assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b', 'c'])), true);
   assert.equal(sameSongs(stored, applySelection(stored, ['a', 'c', 'b'])), true); // b unchecked and checked again keeps its place
-  assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b', 'c'])), true); // x was checked and unchecked: not in the list
   assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b'])), false);
   assert.equal(sameSongs(stored, applySelection(stored, ['a', 'b', 'c', 'x'])), false);
 });
