@@ -43,6 +43,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-097 — Autofill of the New song form](details/t-097-song-form-autofill.md) | Part of M11: a pasted ChordPro text fills the New song form (never what the user typed); the start block with its status and Undo paste; date of import from an autofilled source | small (task PR) | [#161](https://github.com/besnik/setlist/pull/161) | 52,906 | 1:26 | 0 | 0 / 7 |
 | [T-094 — AI prompt](details/t-094-ai-prompt.md) | Part of M11: the AI prompt window in the New song form — the contract's prompt to copy into an AI chat, Copy to clipboard | small (task PR) | [#163](https://github.com/besnik/setlist/pull/163) | 38,317 | 2:25 | 0 | 0 / 2 |
 | [M11 close](details/m11-close.md) | Architecture check, statuses, compaction of the M11 spec and milestone notes | big (close PR) | [#165](https://github.com/besnik/setlist/pull/165) | 112,666 | 1:41 | 0 | 0 / 3 (milestone check: 0 new cleanup tasks, 1 cleanup folded into T-088) |
+| [M10 spec — Chord notation](details/m10-spec.md)* | Spec of the chord notation setting (display only, `B`/`H`, ambiguous and `unknown` as written) and German spelled names as chords, tasks T-091, T-088, T-089 | big (spec PR) | [#166](https://github.com/besnik/setlist/pull/166) | 62,871 | 1:25 | 0 | 1 / 7 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
