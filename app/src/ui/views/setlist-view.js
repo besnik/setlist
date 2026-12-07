@@ -9,6 +9,7 @@
 // view: state in, HTML out.
 
 import { html } from '../html.js';
+import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
 import { PLAY_ICON } from '../components/play-icon.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
 import { backButton } from '../components/back-button.js';
@@ -19,11 +20,12 @@ import { songCountLabel } from '../../domain/songs.js';
 
 /**
  * The whole screen.
- * @param {{ setlist: import('../../domain/setlists.js').Setlist, songs: import('../../domain/songs.js').Song[], continueId?: string | null }} state
+ * @param {{ setlist: import('../../domain/setlists.js').Setlist, songs: import('../../domain/songs.js').Song[], continueId?: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation }} state
  *   songs: the setlist's songs that exist, in its order;
- *   continueId: the song to continue with (domain/resume.js), none by default
+ *   continueId: the song to continue with (domain/resume.js), none by default;
+ *   notation: the Chord notation setting of the key chips (As written when not given)
  */
-export function setlistView({ setlist, songs, continueId = null }) {
+export function setlistView({ setlist, songs, continueId = null, notation = DEFAULT_CHORD_NOTATION }) {
   return html`
     ${backButton('Back to setlists')}
     <header class="setlist-header">
@@ -42,7 +44,7 @@ export function setlistView({ setlist, songs, continueId = null }) {
     </div>
     ${songs.length === 0
       ? html`<a class="empty-state empty-state--action" href="${chooseSongsHash(setlist.id)}" tabindex="-1">No songs yet. Tap Add songs to choose some.</a>`
-      : html`<ol class="song-list">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }))}</ol>`}
+      : html`<ol class="song-list">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }, notation))}</ol>`}
     ${moreMenu(SETLIST_MENU_ITEMS)}
   `;
 }

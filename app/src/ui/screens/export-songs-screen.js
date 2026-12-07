@@ -20,6 +20,7 @@
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { readLibrary } from '../../data/library-repository.js';
+import { getChordNotation } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { songsFileName } from '../../domain/export-file-names.js';
 import { writeLibraryFile } from '../../domain/library-file.js';
@@ -37,17 +38,17 @@ import { exportCount, exportFailure, exportSongList, exportSongsView } from '../
 export function createExportSongsScreen() {
   return {
     async load() {
-      const { songs } = await listSongs();
-      return sortSongs(songs);
+      const [{ songs }, notation] = await Promise.all([listSongs(), getChordNotation()]);
+      return { songs: sortSongs(songs), notation };
     },
 
-    show(root, /** @type {Song[]} */ songs, navigation) {
+    show(root, /** @type {{ songs: Song[], notation: import('../../domain/chord-notation.js').ChordNotation }} */ { songs, notation }, navigation) {
       const checked = new Set();
       let query = EMPTY_QUERY;
       let shown = true;
       let sending = false; // an Export is being read and sent; another Export meanwhile is ignored
 
-      render(root, exportSongsView({ songs, shown: songs, checked }));
+      render(root, exportSongsView({ songs, shown: songs, checked, notation }));
       window.scrollTo(0, 0);
 
       const close = navigation.from === 'songs' ? navigation.back : navigation.home;
@@ -62,7 +63,7 @@ export function createExportSongsScreen() {
 
       const search = (_event, input) => {
         query = { ...query, text: input.value };
-        render(part('export-song-list'), exportSongList(songs, searchSongs(songs, query), checked));
+        render(part('export-song-list'), exportSongList(songs, searchSongs(songs, query), checked, notation));
       };
 
       const toggle = (_event, box) => {

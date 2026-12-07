@@ -5,10 +5,12 @@
 // domain/chordpro.js; every text goes through the escaping `html` template.
 // The reader's blocks are grouped into the blocks a column never splits (songs.md,
 // Columns on a wide screen), each an element of its own.
-// A transposed song (songs.md, Transpose) shows the chords as moved by
-// domain/transpose.js; the sheet does not transpose by itself.
+// Each chord is shown as the caller's `chord` gives it: moved by the song's
+// transposition (songs.md, Transpose) and in the chosen chord notation (songs.md,
+// Chord notation, M10), composed by domain/chord-notation.js (chordDisplay). The sheet
+// changes nothing by itself.
 // Chords the app cannot read (songs.md, T-101) are wrapped in a mark (unreadableChord);
-// domain/unreadable-chords.js decides which.
+// domain/unreadable-chords.js decides which, on the chord as written.
 // A component, because the Song view and play mode (M7) show the same sheet.
 //
 // Layout (components.css): a line is a block of words separated by real spaces,
@@ -19,9 +21,8 @@
 // pulled into the margin, so it sits level with that line's lyrics.
 
 import { html } from '../html.js';
-import { parseChordPro } from '../../domain/chordpro.js';
+import { mapChordProChords, parseChordPro } from '../../domain/chordpro.js';
 import { groupBlocks } from '../../domain/columns.js';
-import { transposeChordProBlocks } from '../../domain/transpose.js';
 import { unreadableChord } from './unreadable-panel.js';
 
 // The margin is at least as wide as two mark characters ('1.', 'R:').
@@ -36,12 +37,12 @@ const MIN_MARK_CHARS = 2;
 /**
  * @param {string} text the song text, as written
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
- * @param {import('../../domain/transpose.js').Transposition | null} [transposition] how the chords move; none: as written
- * @param {(word: string) => boolean} [unreadable] true for a chord to mark (domain/unreadable-chords.js); none: nothing
+ * @param {(word: string) => string} [chord] a chord as shown (domain/chord-notation.js, chordDisplay); none: as written
+ * @param {(word: string) => boolean} [unreadable] true for a chord to mark, as written (domain/unreadable-chords.js); none: nothing
  */
-export function chordproSheet(text, fontSize, transposition = null, unreadable = () => false) {
-  const parsed = parseChordPro(text);
-  const blocks = markChords(transposition ? transposeChordProBlocks(parsed, transposition) : parsed, unreadable);
+export function chordproSheet(text, fontSize, chord = (word) => word, unreadable = () => false) {
+  // Marked on the chords as written; an unreadable chord is never changed.
+  const blocks = mapChordProChords(markChords(parseChordPro(text), unreadable), chord);
   const markChars = longestMark(blocks);
   // A song with sections has the margin: every line starts right of it.
   const marked = markChars > 0 ? 'chordpro-sheet--marked' : '';

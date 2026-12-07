@@ -1,7 +1,9 @@
 // ChordPro reader (product spec songs.md, "Song format (M4)", `chordpro` format):
 // turns the text of a `chordpro` song into blocks for its sheet — lines of chord and
 // text pieces, verses and the chorus as sections with their marks, chorus references,
-// comments and empty lines. Hidden directives and `#` lines leave no block.
+// comments and empty lines. Hidden directives and `#` lines leave no block. Also
+// changes the chords of the blocks (mapChordProChords), for the transposer and the
+// chord notation.
 // Pure logic, no browser APIs; knows nothing of HTML (the sheet escapes the text).
 
 import { splitLines } from './songs.js';
@@ -142,4 +144,20 @@ function parseLine(line) {
   if (pieces[0].text === '' && pieces.length > 1) pieces.shift();
   if (pieces.every((piece) => piece.chord === '' && piece.text.trim() === '')) return { type: 'empty' };
   return { type: 'line', pieces };
+}
+
+/**
+ * The blocks with the chord of every piece changed by `change` (e.g. moved by the
+ * transposer, or converted to the chosen chord notation); text, comments and chorus
+ * marks stay as written. Pieces without a chord stay as they are.
+ * @param {Block[]} blocks
+ * @param {(chord: string) => string} change
+ * @returns {Block[]}
+ */
+export function mapChordProChords(blocks, change) {
+  return blocks.map((block) => {
+    if (block.type === 'section') return { ...block, lines: /** @type {SectionLine[]} */ (mapChordProChords(block.lines, change)) };
+    if (block.type !== 'line') return block;
+    return { ...block, pieces: block.pieces.map((piece) => (piece.chord === '' ? piece : { ...piece, chord: change(piece.chord) })) };
+  });
 }

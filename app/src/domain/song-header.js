@@ -1,5 +1,5 @@
-// Header of a ChordPro text (product spec songs.md, "Bringing songs in (M11)",
-// Header of a ChordPro text; the contract docs/product/chordpro-contract.md):
+// Header of a ChordPro text (product spec songs.md, "Bringing songs in (M11)"; the
+// contract docs/product/chordpro-contract.md):
 // reads the fields of the New song form from the header directives of a text, and
 // tells whether a text is ChordPro. Used by the autofill of the song form (T-097).
 // Reuses the one directive rule (domain/chordpro.js) and the one chord pattern
@@ -7,7 +7,7 @@
 
 import { isChord } from './chord-name.js';
 import { parseDirective } from './chordpro.js';
-import { splitLines } from './songs.js';
+import { NOTATIONS, splitLines } from './songs.js';
 
 /**
  * The fields read from the header. A field is present only when its directive
@@ -28,8 +28,6 @@ const HEADER_DIRECTIVES = new Map([
   ['x_notation', 'notation'],
   ['x_source', 'source'],
 ]);
-
-const NOTATIONS = new Set(['german', 'international', 'unknown']);
 
 // Text in square brackets on one line, without brackets inside.
 const BRACKETED = /\[([^[\]\r\n]*)\]/g;
@@ -94,5 +92,5 @@ function headerValue(field, value) {
   if (value === '') return null;
   if (field !== 'notation') return value;
   const notation = value.toLowerCase();
-  return NOTATIONS.has(notation) ? notation : null;
+  return NOTATIONS.includes(/** @type {import('./songs.js').Notation} */ (notation)) ? notation : null;
 }

@@ -5,7 +5,8 @@
 // The list sits in its own element, so typing re-renders only the list and the
 // search field keeps its focus and cursor. The app version is filled in below the
 // list once the service worker has answered. Each row is a link to the song's
-// Song view (router.js). A pure view: state in, HTML out.
+// Song view (router.js). Keys are shown in the chosen chord notation (songs.md, Chord
+// notation, M10). A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { NEW_SONG_HASH } from '../routes.js';
@@ -15,14 +16,15 @@ import { PLUS_ICON } from '../components/plus-icon.js';
 import { SONGS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
+import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
 
 /**
  * The whole screen.
- * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null }} state
+ * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation }} state
  *   songs: all songs (for the count); shown: the songs that match the query, in list order;
- *   version: the app version once known, else null
+ *   version: the app version once known, else null; notation: the Chord notation setting (As written when not given)
  */
-export function songsView({ songs, shown, query, version }) {
+export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION }) {
   return html`
     <header class="page-header">
       <div class="page-header__text">
@@ -36,7 +38,7 @@ export function songsView({ songs, shown, query, version }) {
     </header>
     ${moreMenu(SONGS_MENU_ITEMS)}
     ${searchField(query.text)}
-    <div id="song-list">${songList(songs, shown)}</div>
+    <div id="song-list">${songList(songs, shown, notation)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
     ${tabBar('songs')}
   `;
@@ -56,9 +58,10 @@ export function versionLine(version) {
  * while a search text is typed), "No songs found." when no song matches the search.
  * @param {import('../../domain/songs.js').Song[]} songs all songs
  * @param {import('../../domain/songs.js').Song[]} shown the songs that match the search
+ * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting; As written when not given
  */
-export function songList(songs, shown) {
+export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION) {
   if (songs.length === 0) return html`<p class="empty-state">No songs yet. Tap + to add one.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
-  return html`<ul class="song-list">${shown.map((song) => songRow(song))}</ul>`;
+  return html`<ul class="song-list">${shown.map((song) => songRow(song, {}, notation))}</ul>`;
 }

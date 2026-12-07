@@ -8,6 +8,7 @@
 // A pure view: state in, HTML out.
 
 import { html } from '../html.js';
+import { DEFAULT_CHORD_NOTATION, shownKey } from '../../domain/chord-notation.js';
 import { actionBar } from '../components/action-bar.js';
 import { artistName } from '../components/artist-name.js';
 import { checkboxRow } from '../components/checkbox-row.js';
@@ -23,13 +24,14 @@ import { searchField } from '../components/search-field.js';
  * @property {Song[]} songs all songs, in list order
  * @property {Song[]} shown the songs that match the search, in list order
  * @property {Set<string>} checked the ids of the checked songs
+ * @property {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting of the key chips; As written when not given
  */
 
 /**
  * The whole screen; the search field starts empty.
  * @param {SongPickerState} state
  */
-export function songPickerView({ setlist, songs, shown, checked }) {
+export function songPickerView({ setlist, songs, shown, checked, notation = DEFAULT_CHORD_NOTATION }) {
   return html`
     <div id="picker-failure"></div>
     <header class="picker-header">
@@ -37,7 +39,7 @@ export function songPickerView({ setlist, songs, shown, checked }) {
       <p class="picker-header__line" id="picker-header-line">${pickerHeaderLine(setlist, checked.size)}</p>
     </header>
     ${searchField('')}
-    <div id="picker-song-list">${pickerSongList(songs, shown, checked)}</div>
+    <div id="picker-song-list">${pickerSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
       { label: 'Cancel', action: 'cancel', variant: 'plain' },
       { label: 'Done', action: 'done', variant: 'accent' },
@@ -62,8 +64,9 @@ export function pickerHeaderLine(setlist, count) {
  * @param {Song[]} songs all songs
  * @param {Song[]} shown the songs that match the search
  * @param {Set<string>} checked the ids of the checked songs
+ * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting of the key chips; As written when not given
  */
-export function pickerSongList(songs, shown, checked) {
+export function pickerSongList(songs, shown, checked, notation = DEFAULT_CHORD_NOTATION) {
   if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
   return html`<ul class="song-list">${shown.map((song) => checkboxRow({
@@ -75,7 +78,7 @@ export function pickerSongList(songs, shown, checked) {
         <div class="song-row__title">${song.title}</div>
         <div class="song-row__artist">${artistName(song.artist)}</div>
       </div>
-      ${keyChip(song.key)}
+      ${keyChip(shownKey(song, notation))}
     `,
   }))}</ul>`;
 }
