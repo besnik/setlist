@@ -25,6 +25,7 @@ You can write in Slovak; these are example openers.
 |---|---|
 | New feature or milestone | "Use the `new-feature` skill: chcem …" |
 | Want to try ideas first | "Use the `new-feature` skill: chcem …, najprv prototyp." — the GM builds clickable variants in the same session, sends a private link (opens on a phone too) and screenshots; you pick one |
+| New screen, new element or changed layout | No need to ask: the GM always builds a clickable prototype with 2–3 variants and you pick one. In a milestone it is built in the session of the task that builds that UI (opener e.g. „Pokračuj v M7: začni T-120.“), not while planning the milestone — the task says *prototype first* |
 | Prefer to build the prototype yourself | Add "prototyp urobím sám v samostatnej session" — the GM writes a kickoff prompt; when done, upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
 | Continue unfinished work | "Pokračuj tam, kde sme skončili." — the agent checks open PRs and in-progress tasks |
 | Small change outside milestones (UX, behavior, polish) | "Chcem …" — the GM routes it on its own; add *as an improvement* (or *ako improvement, mimo milestone*) to force this path: the GM plans it in small mode, records the task in `improvements.md` and does it in one PR. If it is too big, the GM says so and proposes a milestone instead |
