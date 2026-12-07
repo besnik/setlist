@@ -74,7 +74,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 
 - Rule: chord lines are shown bold in the chord color; all other lines are shown as lyrics.
 - Rule: a line is a chord line when it contains at least one chord and every word on it is a chord or a bar mark. Words are separated by one or more spaces or tabs; spaces at the start and end of the line are ignored. An empty line, or a line of only spaces, is not a chord line.
-- Rule: a chord is, in this order: a root `A`–`H` (`H` is the Central European name of B; `B` is also accepted); optionally `#` or `b`; any sequence (also none) of the qualities and extensions below, e.g. `m7`, `mi7`, `m7b5`, `7sus4`, `maj7`; optionally a slash and a bass note, which is a root with an optional `#` or `b` (`/G#`, `/Bb`, `/H`). Examples that are chords: `C`, `Am`, `Ami`, `Hmi`, `F#m`, `Bb`, `G7`, `Cmaj7`, `Dsus4`, `Asus2`, `Gadd9`, `Bdim`, `Caug`, `C+`, `Em7b5`, `E7/G#`, `D/F#`, `C/H`.
+- Rule: a chord is, in this order: a root `A`–`H` (`H` is the Central European name of B; `B` is also accepted); optionally `#` or `b` (or, from M10, a German spelled name such as `Es` or `Fis` in place of the root and its sign, see *Chord notation*); any sequence (also none) of the qualities and extensions below, e.g. `m7`, `mi7`, `m7b5`, `7sus4`, `maj7`; optionally a slash and a bass note, which is a root with an optional `#` or `b` (`/G#`, `/Bb`, `/H`). Examples that are chords: `C`, `Am`, `Ami`, `Hmi`, `F#m`, `Bb`, `G7`, `Cmaj7`, `Dsus4`, `Asus2`, `Gadd9`, `Bdim`, `Caug`, `C+`, `Em7b5`, `E7/G#`, `D/F#`, `C/H`.
   - Qualities and extensions: `m`, `mi`, `min`, `maj`, `dim`, `aug`, `sus`, `add`, `+`, the numbers `2`, `4`, `5`, `6`, `7`, `9`, `11`, `13`, and `#` or `b` directly before a number (`7b9`, `7#5`).
   - Not chords (rare, accepted): `CM7` (capital `M` for major) and `C6/9` (a slash followed by a number). A line containing them is shown as a lyric line.
 - Rule: bar marks are `|`, `||`, the repeat signs `|:` and `:|`, `%` (repeat the previous bar), `/`, `-`, a repeat count (`x2`, `2x`, `x3`, …) and `N.C.` (no chord). A line with bar marks only is not a chord line.
@@ -141,7 +141,7 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 - Rule (**with the chord notation of M10**): transposing works in the song's own notation; the display conversion of the *Chord notation* setting ([M10](../../plan/milestones/M10-chord-notation.md)) is applied afterwards to the transposed text, the key chip and the panel (the result and the Reset label).
 - Rule: ambiguous chords are shown as written, not moved: `H` in an `international` song; `Bb` or `Hb` in a `german` song (as in the chord notation of M10).
 - Rule: in a `plain` song a moved chord keeps the column where it starts, so it stays above its syllable; when it gets longer or shorter, the spaces after it take the difference, and at least one space stays between two chords (then the rest of the chord line moves right).
-- Rule: German spelled names (`Es`, `Fis`) are not chords until T-089 ([M10](../../plan/milestones/M10-chord-notation.md)); until then they are shown as written. Once they are chords they move like the others, and the moved chord is written with letter names (`Es` +2 → `F`).
+- Rule *(M10)*: German spelled names (`Es`, `Fis`) are chords (see *Chord notation*) and move like the others; the moved chord is written with letter names (`Es` +2 → `F`).
 - Rule: with columns on a wide screen, the longest line is measured on the transposed text.
 
 **Chords the app cannot read** *(T-101)*
@@ -150,7 +150,7 @@ The musician sees which chords the app cannot move, before playing a transposed 
 
 - Rule: an **unreadable chord** is a chord that transposing leaves as written (see *What transposing changes*):
   - an **ambiguous** chord: in an `international` song, a chord whose root or bass note is `H` (also `H#`, `Hb`), e.g. `H`, `H7`, `Hm`, `E/H`; in a `german` song, a chord whose root or bass note is `B#`, `Bb` or `Hb`, e.g. `Bb`, `B#m`, `Hb7`, `F/Bb`;
-  - in a `chordpro` song, the content of square brackets that is neither a chord of the pattern nor a bar mark (see *Chord lines*), e.g. `[CM7]`, `[C6/9]`, `[Intro]`, `[Fis]` (German spelled names until T-089).
+  - in a `chordpro` song, the content of square brackets that is neither a chord of the pattern nor a bar mark (see *Chord lines*), e.g. `[CM7]`, `[C6/9]`, `[Intro]`. (German spelled names such as `[Fis]` are chords from M10, see *Chord notation*.)
 - Rule: a chord in parentheses counts by its content: `(H7)` in an `international` song is unreadable, `(D)` is not. Bar marks (`|`, `x2`, `N.C.`, …) are never unreadable.
 - Rule: in a `plain` song only words of chord lines can be unreadable (a word outside the pattern makes its line a lyric line, see *Chord lines*, so there is nothing to mark).
 - Rule: given a song with the notation `unknown`, then nothing is marked and there is no warning chip: the app does not read such a song at all.
@@ -211,13 +211,13 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
 - Rule: given a song whose format is missing or unknown, then it is shown as `plain` (nothing is lost: `plain` shows every line as written).
 - Rule: given a song whose notation is missing or not one of the known values, then it counts as `unknown` (CEO, 2026-11-28: the app admits it does not know rather than guess `international`; a later notation setting or transposition does not convert such a song).
 - Rule: the key is written in the song's notation (`H` in a `german` song).
-- Rule: the notation does not change what is shown: chords are shown as written. It is stored so that transposition (T-098) and a notation setting (after the MVP) know what `B` means.
+- Rule: the notation tells the app what `B` means: transposition (T-098) moves the chords in it, and the *Chord notation* setting (M10) converts the chords of a song to the chosen notation for display (see *Chord notation*). With the setting *As written* (the default) chords are shown as written.
 
 **`plain` format**
 
 - Rule: shown in the monospaced font with the chord lines detected as in the Song view (*Chord lines*).
 - Rule: a long line wraps; a wrapped chord line may no longer align with its lyrics (accepted; such a song can be written in `chordpro`).
-- Rule: chord-line detection knows the letter names `A`–`H` with `#` or `b` (so `H`, `B`, `F#`, `Bb` in both notations), not the German spelled names such as `Es`, `As`, `Fis`, `Cis` (rare in guitar songbooks; a line with them is shown as lyrics). The sample songs use only letter names.
+- Rule: chord-line detection knows the letter names `A`–`H` with `#` or `b` (so `H`, `B`, `F#`, `Bb` in both notations) and, from M10, the German spelled names `Es`, `As`, `Des`, `Ges`, `Cis`, `Fis`, `Gis`, `Dis`, `Ais` (see *Chord notation*). The sample songs use only letter names.
 
 **`chordpro` format** — a subset of the open [ChordPro](https://www.chordpro.org) format.
 
@@ -250,6 +250,45 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
 - Rule: a long source wraps; it never widens the page.
 - Rule: the date of import is stored but not shown.
 - Rule: given a song without a source, then there is no source line.
+
+### Chord notation *(M10)*
+
+The musician reads chords in the notation they are used to, whatever notation a song was written in: a Slovak player sees `H` and `B`, an English one `B` and `Bb`. Scope and the CEO's agreements: [M10](../../plan/milestones/M10-chord-notation.md) (CEO, 2026-12-02). The setting itself is on the Settings screen ([settings.md — Chord notation](settings.md#chord-notation-m10)).
+
+**What is converted**
+
+- Rule: the *Chord notation* setting has three values: **As written** (the default), **International** and **German**. It only changes what is shown: the stored text, key, notation and transposition of a song never change, and the song form shows them as written.
+- Rule: given *As written*, then every song is shown exactly as before M10, except that German spelled names are chords (see *German spelled names*): `Es` is shown as `Es`.
+- Rule: given *German*, when a song with the notation `international` is shown, then the letter `B` of its chords becomes `H` and the flat `Bb` becomes `B`, at the root and at the bass note of a slash chord; the rest of the chord stays. Examples: `B` → `H`, `Bm7` → `Hm7`, `B#` → `H#`, `Bb` → `B`, `Bbmaj7` → `Bmaj7`, `F/Bb` → `F/B`, `E/B` → `E/H`, `(Bb)` → `(B)`.
+- Rule: given *International*, when a song with the notation `german` is shown, then `H` becomes `B` and `B` becomes `Bb`, at the root and at the bass note; the rest stays. Examples: `H` → `B`, `Hmi` → `Bmi`, `H#` → `B#`, `B` → `Bb`, `B7` → `Bb7`, `Bmaj7` → `Bbmaj7`, `G/H` → `G/B`, `(B)` → `(Bb)`.
+- Rule: given a song whose notation is the chosen one (an `international` song with *International*, a `german` song with *German*), then its letter names are shown as written; only German spelled names are converted (see below).
+- Rule: nothing else is re-spelled: the other letters and their `#` and `b` stay as written (`A#`, `Db`, `F#`, `Ab` in both notations). Only the letters `B` and `H` change, because only they mean different notes in the two notations.
+- Rule: **ambiguous chords are shown as written** (CEO, 2026-12-02): the converter does not guess. These are the chords that transposing leaves as written ([Chords the app cannot read](#song-view-m3)): `H` with any accidental (`H`, `H7`, `Hb`, `E/H`) in an `international` song; `B#`, `Bb`, `Hb` (`Bb7`, `F/Bb`) in a `german` song. A slash chord with one ambiguous note is shown whole as written.
+- Rule: given a song with the notation `unknown`, then it is shown as written whatever the setting: nobody knows what its `B` means (ADR P-0008). Its German spelled names are chords (shown as written).
+- Rule: words that are not chords of the pattern (*Chord lines*) are shown as written: lyrics, bar marks, directives, comments (`{c: Capo 2}`), and in a `chordpro` song the brackets with an unreadable content (`[CM7]`, `[Intro]`).
+- Rule: the same conversion applies to the key: given the key can be read as a chord in the song's notation (see *Transpose*), then it is converted as a chord (`Hm` → `Bm`, `Bb` → `B`); otherwise it is shown as written (`G dur`, `H` in an `international` song).
+
+**Where**
+
+- Rule: every place that shows a song's chords or key follows the setting: the song text in the Song view and in play mode (both formats), the key chip in the Song view and play mode, and the key chip of every list — the Songs screen, the Setlist screen, *Choose songs* and *Export songs…*.
+- Rule: the transpose panel follows the setting too: the result ("Hm → Dm") and the Reset label ("Reset to Hm").
+- Rule: these stay as written: the song form (the text and the key as stored), the list of the unreadable chords panel (its items are the chords the app cannot read, so it cannot convert them), exported files and the backup, and the search (which does not search keys).
+- Rule (**with transposition**): transposing works in the song's own notation; the conversion is applied afterwards to its result (CEO, 2026-12-02; see *Transpose*). Example: a `german` song in `C` with `C F G` +3 is in `Eb` and shows `Eb Ab B` (German, as written by the transposer); with *International* it shows `Eb Ab Bb`, and the key chip `C → Eb`.
+- Rule: in a `plain` song a converted chord keeps the column where it starts, so it stays above its syllable; when it gets longer (`B` → `Bb`) or shorter (`Bb` → `B`), the spaces after it take the difference and at least one space stays between two chords (then the rest of the chord line moves right) — the same rule as for transposing. In a `chordpro` song the chord row makes room as for any chord.
+- Rule: with columns on a wide screen, the longest line is measured on the converted text.
+- Rule: the marks of unreadable chords stay where they are: an ambiguous chord is not converted, so it is marked as written.
+- Rule: a change of the setting shows on the next screen that is opened; a screen open in another tab shows the new setting when it loads again (the app has no sync between tabs).
+
+**German spelled names**
+
+- Rule: the German spelled names `Es`, `As`, `Des`, `Ges` (E flat, A flat, D flat, G flat) and `Cis`, `Fis`, `Gis`, `Dis`, `Ais` (C sharp, F sharp, G sharp, D sharp, A sharp) are roots of chords, whatever the setting and the song's notation. They can stand where a letter name with its `#` or `b` stands: as the root and as the bass note, with the same qualities and extensions, in parentheses. Examples that are chords: `Es`, `Fis`, `Fism`, `Fismi7`, `Cis7`, `Esmaj7`, `Gis/Dis`, `H/Fis`, `(As)`.
+- Rule: letter case matters as for letter names: only the upper-case first letter (`Es`, `Fis`); `es`, `fis`, `ES` are not chords. Lowercase minor chords of some German songbooks (`fis` for F sharp minor) are lyrics.
+- Rule: chord-line detection knows them: a line made only of chords and bar marks, some of them spelled names, is a chord line (`Es  B  Fis`). A line with any other word stays a lyric line (`Es ist ein Ros`, `As I was walking`).
+- Rule (accepted false positive): a lyric line made only of words that are spelled names or chords, such as a line `As` or `Es`, is shown as a chord line, as `A` or `E A` already is.
+- Rule: in a `chordpro` song `[Fis]` is a chord (it is no longer an unreadable chord); a pasted text with such brackets counts as ChordPro for autofill ([Bringing songs in](#bringing-songs-in-m11)) as one with `[F#]`.
+- Rule: shown as written with *As written* (and in songs with the notation `unknown`); with *International* or *German*, they are written with `b` and `#`: `Es` → `Eb`, `As` → `Ab`, `Des` → `Db`, `Ges` → `Gb`, `Cis` → `C#`, `Fis` → `F#`, `Gis` → `G#`, `Dis` → `D#`, `Ais` → `A#`; the rest of the chord stays (`Fismi7` → `F#mi7`, `Gis/Dis` → `G#/D#`). No other conversion applies to them (`Ais` stays `A#` also with *German*).
+- Rule: they are transposed like letter names; a moved chord is written with letter names in the song's notation (`Es` +2 → `F`, `Fis` +1 → `G`).
+- Rule: they are not ambiguous in either notation (`Es` is E flat in both).
 
 ### Manage songs *(M5)*
 
@@ -329,7 +368,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   - "**International** — `B` is B, `Bb` is B flat. Used in English songbooks."
   - "**German** — `H` is B, `B` is B flat. Used in Slovak, Czech and German songbooks."
   - "**Not sure** — choose this when you do not know. Chords are always shown as written."
-  - "The notation tells the app what `B` means when it transposes the song." *(T-098; was: "The app shows chords as written. The notation tells later features (such as transposing) what `B` means.")*
+  - "The notation tells the app what `B` means when it transposes the song or shows its chords in the notation chosen in Settings." *(M10; was: "The notation tells the app what `B` means when it transposes the song.")*
 - Rule: the help is plain text and examples written by us; the "?" button with its explanation is one component that takes its title and content from the screen that uses it.
 
 **Edit**
@@ -965,6 +1004,16 @@ Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
 - `styles/components.css`: the block (box, button, offline text, link). README: one line in the privacy notes that playing a video loads it from YouTube.
 - No new dependency; no YouTube script in the page (a plain `<iframe>`, not the IFrame Player API).
 
+Chord notation (M10):
+- No ADR and no new dependency: [ADR P-0008](../decisions/P-0008-song-format.md) already stores the text as written and foresees "a later display setting" that reads the notation.
+- `domain/chord-name.js` (T-089): the spelled names widen the **one chord pattern** — `parseChord` and `isChord` (CEO to confirm in the spec PR; the alternative, only the chord-line detection of `domain/chords.js`, would leave two patterns and keep `[Fis]` unreadable). The spelled name goes before the letter in the pattern (`As` before `A`, so that `Asus4` still reads as `A` + `sus4` by backtracking). A `NoteName` keeps how it was written, so `formatChord(parseChord(word))` is still the word as written. `domain/chords.js`, `domain/unreadable-chords.js` and the format detection of autofill (`domain/song-header.js`) follow without their own change; one more case in `song-header.test.js` (`[Es]` makes a text ChordPro). `domain/transpose.js`: `noteOf` knows the spelled names (not ambiguous in either notation); the moved name is written with letter names (`nameOf`, unchanged).
+- `domain/chord-notation.js` (new, pure, T-088): the three values of the setting (`'written'`, `'international'`, `'german'`, the default and the check) and the converter: one chord, the key, one `plain` chord line, the chords of a `chordpro` song — by the song's notation and the chosen value. It uses `readableChord` of `domain/transpose.js` for what is ambiguous (one rule) and `parseChord` / `formatChord` (one pattern); no second table of note names. The column rule of a `plain` chord line is shared with `transposeChordLine` (one helper that maps the chords of a line keeping their columns, used by both), not copied. Unit-tested with every example of the spec, also after a transposition.
+- One place composes what is shown: transposition first, then the conversion (a function in the domain that the sheets, the key chip and the transpose panel call), so no screen orders the two steps on its own.
+- `data/settings-repository.js` (T-091): `getChordNotation` / `setChordNotation` under the key `setlist.chordNotation`, in memory when storage refuses; one keyed preference helper serves the font size, the columns, *Show videos in play mode* and the notation (the four copies of get/set become one helper with a key, a check and a default; M9 architecture check).
+- `ui/screens/settings-screen.js` (T-091): the *Chords* section with the radio choice. The screens that show chords or keys (`songs-screen.js`, `setlist-screen.js`, `song-picker-screen.js`, `export-songs-screen.js`, `song-screen.js`, `play-screen.js`) read the setting once when they load and pass it down; components (`key-chip.js`, `song-row.js`, `stage-song.js`, `transpose-panel.js`, the sheets) get the shown text and never read the setting themselves.
+- Cleanup from the M11 check (T-088): `domain/song-header.js` imports `NOTATIONS` from `domain/songs.js` instead of its own set; its doubled first comment line is tidied.
+- `app/sw.js`: the new file goes into `FILES` and `VERSION` is bumped in every task that changes app files.
+
 Bringing songs in (M11): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
 ## Out of scope
@@ -978,7 +1027,8 @@ Bringing songs in (M11): the header reader, the autofill, the start block, the c
 - Video (T-095): other video sites; more than one video per song; a start time, a loop, a slower speed or any control of the video from the app (YouTube's own controls or *Open in YouTube*); a picture of the video before the tap; remembering an open player; a mini player that stays on screen while scrolling; a mark of songs with a video in the lists; searching by the video; a `{x_video}` directive in ChordPro (the video is a field of the song, in the Setlist file, whatever the format; CEO, 2026-12-06).
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
 - Bringing songs in (M11): converting "chords over lyrics" (or any other text) to ChordPro, fetching songs from websites, reading a photo or a PDF in the app (the AI chat or the private scripts do it); calling an AI from the app; a Web Share Target, a link that carries a song, `.cho` and `.txt` files; reading the header on import of a Setlist file or in the edit form; a `{x_video}` directive; other header directives (`{subtitle}`, `{capo}`, `{composer}`, …) as fields; a translation of the AI prompt; a preview of the song in the form.
-- Song format (M4): converting between formats (see *Bringing songs in* above); a notation setting that shows `H` / `B` the user's way (after the MVP); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, header directives other than those of *Bringing songs in* (M11) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
+- Chord notation (M10): rewriting the stored text, key or notation into the chosen notation (also on export); a notation per song or per setlist other than the song's own; converting songs with the notation `unknown` or guessing their notation; re-spelling `#` and `b` (`A#` → `Bb`); the rarer spelled names `Eis`, `His`, `Ces`, `Fes`, `Hes` and double ones (`Eses`, `Fisis`); lowercase minor chords (`fis`, `a`); the setting in exported files or the backup; a setting per screen (Song view vs. play mode).
+- Song format (M4): converting between formats (see *Bringing songs in* above); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, header directives other than those of *Bringing songs in* (M11) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions
 

@@ -12,10 +12,22 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 - Rule: **Settings…** is the last item of the More menu on the Songs screen and on the Setlists screen (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
-- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Play mode** (T-095) and **Data** (the danger action stays last).
+- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Chords** (M10), **Play mode** (T-095) and **Data** (the danger action stays last).
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
-- Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (The first one is *Show videos in play mode*, T-095; the rule holds for the later ones too, e.g. *Chord notation* in [M10](../../plan/milestones/M10-chord-notation.md).)
+- Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (*Show videos in play mode*, T-095, and *Chord notation*, M10.)
+
+### Chord notation *(M10)*
+
+Which letters the musician reads for B and B flat, whatever notation a song was written in. What the setting converts and where: [songs.md — Chord notation](songs.md#chord-notation-m10). Scope and the CEO's agreements: [M10](../../plan/milestones/M10-chord-notation.md).
+
+- Rule: the *Chords* section has one setting, **Chord notation**, a radio choice with three values, in this order:
+  - **As written** — "Chords as typed in each song." (the default);
+  - **International — B, Bb** — "Songs in German notation show H as B and B as Bb.";
+  - **German — H, B** — "Songs in International notation show B as H and Bb as B."
+- Rule: below the choice a muted text reads: "Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written."
+- Rule: the setting is saved as soon as a value is chosen (no Save); the next screen that shows a song or a list shows the chords in the new notation.
+- Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the three, then *As written* is used; given the browser does not allow storing it, then the choice still works for as long as the app stays open.
 
 ### Play mode *(T-095)*
 
@@ -38,7 +50,7 @@ Start again from the sample data, as on the very first start (CEO, 2026-12-05: o
   - every stored song and every stored setlist is deleted — also songs and setlists the app cannot read (damaged records, which the lists leave out),
   - the seven sample songs ([songs.md — Sample songs](songs.md#sample-songs)) and the sample setlist ([setlists.md — Sample setlist](setlists.md#sample-setlist)) are saved again, exactly as on the very first start: the same ids (so their addresses are the same as before), the same texts, added and last changed at the moment of the reset.
 - Rule: the reset also forgets every place remembered by play mode, so no setlist shows **Continue** (see [play-mode.md — Continue](play-mode.md#continue)). Those places belong to the songs and setlists, not to the device; without this, the new sample setlist could show Continue at a song the user never played in it.
-- Rule: the reset does not change the preferences of the device: the font size of the song text, the choice of one column or columns and *Show videos in play mode* stay as they were (and so will the *Chord notation* of [M10](../../plan/milestones/M10-chord-notation.md)).
+- Rule: the reset does not change the preferences of the device: the font size of the song text, the choice of one column or columns, *Show videos in play mode* and the *Chord notation* (M10) stay as they were.
 - Rule: after a reset the Songs screen shows, with the sample songs, an empty search field and scrolled to the top. The Setlists screen then shows the sample setlist. An address of a deleted song or setlist (e.g. reached by Back) shows the Songs or the Setlists screen, as after any delete.
 - Rule: given the reset cannot be saved (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then nothing is changed — no song, setlist or remembered place — the question closes and a message shows: title "Reset data", text "Could not reset the data. The device's storage is full or not available. Nothing was changed.", one button, Close. The Settings screen stays.
 - Rule: a reset never asks for a file and never writes one.
@@ -55,6 +67,26 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │← │                           │
 │ └──┘                           │
 │ Settings                       │  page header (title only, no count line)
+│                                │
+│ Chords                         │  section heading (M10)
+│ ┌────────────────────────────┐ │
+│ │ Chord notation             │ │  group label (legend): row, ink
+│ │ ◉ As written               │ │  radio choice (guidelines), each row
+│ │   Chords as typed in each  │ │  ≥ 44 px, whole row is the target;
+│ │   song.                    │ │  text below each label: small, muted,
+│ │ ○ International — B, Bb    │ │  aligned with the label
+│ │   Songs in German notation │ │
+│ │   show H as B and B as Bb. │ │
+│ │ ○ German — H, B            │ │
+│ │   Songs in International   │ │
+│ │   notation show B as H and │ │
+│ │   Bb as B.                 │ │
+│ │ Songs keep their own       │ │  note: small, muted, below the choice
+│ │ notation; only the display │ │
+│ │ changes. Songs with        │ │
+│ │ notation Not sure are      │ │
+│ │ always shown as written.   │ │
+│ └────────────────────────────┘ │
 │                                │
 │ Play mode                      │  section heading (T-095)
 │ ┌────────────────────────────┐ │
@@ -81,6 +113,8 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 - **Back button and header:** as on the Edit setlist screen. No More button, no tab bar.
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
 - **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
+- **Chord notation** (M10): the radio choice of the guidelines, as the Notation field of the song form (the same labels "International — B, Bb" and "German — H, B", so the two read as one vocabulary); a `fieldset` with the legend "Chord notation" (`row`, ink). Each label in `body`, its text below in `small` muted, starting after the radio; the whole row (label and text) is the target. The note below the last row in `small` muted. No new component, token or text style.
+- **Self-check (Chord notation):** the longest label, "International — B, Bb", is about 22 characters in `body`; it fits one line of the 288 px column inside the card after the radio (about 240 px), and wraps when it does not (never cut off). Every row stays ≥ 44 px, also when its text wraps to three lines on 320 px. In landscape the screen scrolls as a whole. The radios use `accent-color`, readable in both themes as in the song form.
 - **Reset data…** is a danger **outline** pill, not a filled danger button: the filled danger button is kept for the final step in the question (as Delete song → Delete).
 
 ### Reset question and failure message
@@ -116,13 +150,16 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 
 The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the wiring of the list screens' `forget()` are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of the modules it names.
 
+Chord notation (M10): see the *Chord notation* notes in [songs.md](songs.md#notes-for-design--engineering).
+
 Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-for-design--engineering).
 
 ## Out of scope
 
 - A "delete everything and leave the app empty" action (CEO, 2026-12-05: one reset, back to the sample data).
 - Typing a word to confirm the reset, an undo or a trash.
-- Resetting the preferences of the device (font size, later the chord notation).
+- Resetting the preferences of the device (font size, columns, Show videos in play mode, chord notation).
 - A backup button inside the reset question (the text points to *Back up everything*).
 - Telling other open tabs about a reset: they show their old data until they load a screen again (the app has no sync between tabs).
-- Theme and accent colour settings, the app version on the Settings screen (ideas in the [inbox](../../plan/inbox.md)); *Chord notation* comes in [M10](../../plan/milestones/M10-chord-notation.md).
+- Theme and accent colour settings, the app version on the Settings screen (ideas in the [inbox](../../plan/inbox.md)).
+- An example or preview of chords next to *Chord notation* (the labels name the letters, as in the song form).
