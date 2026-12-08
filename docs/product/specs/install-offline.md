@@ -33,7 +33,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: the downloaded version is used from the next start of the app: after every window and tab of the app has been closed and the app is opened again. A reload alone keeps the current version, and so does an open browser tab of the app while the installed app restarts.
 - Rule: given the download of a new version fails or is incomplete (for example the network drops), then the app keeps working in its current version and tries again on a later start.
 - Rule: given there is no network, then the app starts in the version it already has.
-- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. It may move to the Settings screen later (an idea in the inbox).
+- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. *(M13: it moves to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m13); the Songs screen then shows no version.)*
 
 ### Permanent identity
 

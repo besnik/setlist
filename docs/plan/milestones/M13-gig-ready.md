@@ -1,7 +1,7 @@
 # M13 — Gig-ready
 
 - **Status:** not started — outline agreed in chat with the CEO (2026-12-08); spec and tasks wait for the CEO's approval (merging the spec PR). More tasks will be added by the CEO.
-- **Spec:** [app-shell.md — Unexpected errors](../../product/specs/app-shell.md#unexpected-errors-m13) and [import-export.md — Backup reminder](../../product/specs/import-export.md#backup-reminder-m13), [settings.md — Theme](../../product/specs/settings.md#theme-m13) and [songs.md — Print a song](../../product/specs/songs.md#print-a-song-m13). No ADR: no new dependency and no new layer; [ADR P-0007](../../product/decisions/P-0007-error-handling-and-logging.md) said that showing errors to the user needs its own spec, and this is it.
+- **Spec:** [app-shell.md — Unexpected errors](../../product/specs/app-shell.md#unexpected-errors-m13) and [import-export.md — Backup reminder](../../product/specs/import-export.md#backup-reminder-m13), [settings.md — Theme](../../product/specs/settings.md#theme-m13) and [songs.md — Print a song](../../product/specs/songs.md#print-a-song-m13) and [settings.md — About and feedback](../../product/specs/settings.md#about-and-feedback-m13). No ADR: no new dependency and no new layer; [ADR P-0007](../../product/decisions/P-0007-error-handling-and-logging.md) said that showing errors to the user needs its own spec, and this is it.
 
 ## Goal
 
@@ -17,14 +17,16 @@ The app can be trusted on a gig and at home: when something unexpected breaks, t
 - **Backup reminder:** a reminder when the songs changed and the last backup is 30 days old or older.
 - **Theme:** Automatic, Light or Dark in the Settings screen (the app only follows the system today).
 - **Print a song:** a *Print song* item in the Song view's More menu and a print layout.
-- More tasks of the CEO (the inbox idea *Play mode in a short landscape window* and the app version on the Settings screen are candidates).
+- **About and feedback:** an About screen (a short text, the version, links to the homepage and the documentation once they exist) and a simple way to write to the author by e-mail, for a musician who does not know GitHub.
+- More tasks of the CEO (the inbox idea *Play mode in a short landscape window* is a candidate).
 - Not in scope: sending logs anywhere, automatic or cloud backup, sync ([inbox](../inbox.md)).
 
 ## Key decisions
 
 - Big mode (CEO, 2026-12-08): the spec is one PR, each task another.
-- **T-120, T-121 and T-123 start with a clickable prototype of 2–3 variants** in the session of the task (CEO, 2026-12-08); the spec leaves the look open and names the candidate variants. The chosen look goes into the spec's UX section in the task's PR.
+- **T-120, T-121, T-123 and T-124 start with a clickable prototype of 2–3 variants** in the session of the task (CEO, 2026-12-08); the spec leaves the look open and names the candidate variants. The chosen look goes into the spec's UX section in the task's PR.
 - Added by the CEO in chat (2026-12-08): the theme choice (T-122) and printing a song (T-123).
+- Added by the CEO in chat (2026-12-08): About and feedback (T-124). The contact is an e-mail address, not GitHub; the address is a placeholder for now (CEO, 2026-12-08). One task, not two (CEO, 2026-12-08); the version moves from the Songs screen to About.
 - The theme choice has **no prototype** (GM, 2026-12-08): it is one more radio choice of the Settings screen, in the same look as Chord notation, so it has no real variants. The print layout has a prototype of 2–3 layouts.
 - The backup reminder shows when the data changed since the last backup **and** the last backup is 30 days old or older (CEO, 2026-12-08).
 
@@ -38,3 +40,4 @@ One PR each. Statuses: `proposed` until the CEO approves the spec PR.
 | T-121 | Backup reminder: remember when the backup was last sent and when the data first changed after it (a device preference, set by the repositories' writes), a pure rule `domain/backup-reminder.js` (30 days, data changed) and the reminder on the Songs screen or in its More menu. A clickable prototype of 2–3 variants first | hard — a shared contract (every write of songs and setlists marks the change), a new stored preference, an open design choice (where it shows) | [Backup reminder](../../product/specs/import-export.md#backup-reminder-m13) | proposed | — |
 | T-122 | Theme setting (Automatic / Light / Dark) in the Settings screen: a `data-theme` choice that wins over the system setting in `tokens.css`, a first picture without a flash, the browser's theme color, and a device preference | hard — the colors of every screen depend on it (a shared contract), the start-up order of the app (no flash under the CSP, which forbids inline scripts) and the theme-color meta | [Theme](../../product/specs/settings.md#theme-m13) | proposed | — |
 | T-123 | Print a song: a *Print song* item in the Song view's More menu and a print stylesheet (`app/styles/print.css`: black on white, only the song, no chrome, sections not split). A clickable prototype of 2–3 print layouts first | standard — one additive stylesheet and one menu item; the layout is chosen by the CEO in the prototype before any code | [Print a song](../../product/specs/songs.md#print-a-song-m13) | proposed | — |
+| T-124 | About and feedback: *About Setlist* row in Settings, the About screen `#/about` (a short text, the version moved from the Songs screen, links to the homepage and the documentation shown only when they exist) and *Help and feedback* (three e-mail rows with a prefilled subject and the version, the address as text with *Copy address*, a placeholder address). A clickable prototype of 2–3 layouts first | hard — a new screen and address (routing is a shared contract), the version moves out of the Songs screen, an open design choice | [About and feedback](../../product/specs/settings.md#about-and-feedback-m13) | proposed | — |
