@@ -23,8 +23,8 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 ### Theme
 
-- Rule: the app follows the system setting: light colors when the system is light, dark colors when it is dark, and it switches when the system setting changes.
-- Rule: there is no theme switch in the app.
+- Rule: by default the app follows the system setting: light colors when the system is light, dark colors when it is dark, and it switches when the system setting changes.
+- Rule *(M13)*: the user can choose Light or Dark instead in Settings ([settings.md — Theme](settings.md#theme-m13)); the choice then wins over the system setting on every screen.
 
 ### Screen sizes
 

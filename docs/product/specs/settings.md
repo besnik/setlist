@@ -12,7 +12,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 - Rule: **Settings…** is the last item of the More menu on the Songs screen and on the Setlists screen (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
-- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Chords** (M10), **Play mode** (T-095) and **Data** (the danger action stays last).
+- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Chords** (M10), **Play mode** (T-095), **Theme** (M13) and **Data** (the danger action stays last).
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
 - Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (*Show videos in play mode*, T-095, and *Chord notation*, M10.)
@@ -34,6 +34,22 @@ Which letters the musician reads for B and B flat, whatever notation a song was 
 - Rule: the *Play mode* section has one setting, a checkbox row **Show videos in play mode**, with a muted text below its label: "Songs with a YouTube link show the video at the end of the song, as in the Song view." Default: off (on stage a video distracts and there is often no network; at home the Song view shows it).
 - Rule: given it is on, then play mode shows the video block of a song with a video ([play-mode.md](play-mode.md#content)); given it is off, it shows nothing of the video. The Song view always shows the video block; the setting does not change it.
 - Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not valid, then it is off; given the browser does not allow storing it, then the checkbox still works for as long as the app stays open.
+
+### Theme *(M13)*
+
+Which colors the app uses. The colors of both themes are in the [design guidelines](../design/guidelines.md); the app has followed the system setting since M1 ([app-shell.md — Theme](app-shell.md#theme)).
+
+- Rule: the *Theme* section has one setting, **Theme**, a radio choice with three values, in this order:
+  - **Automatic** — "Follows the system setting." (the default);
+  - **Light** — "Light colors, also when the system is dark.";
+  - **Dark** — "Dark colors, also when the system is light.".
+- Rule: the setting is saved as soon as a value is chosen (no Save), and the whole app takes the new colors at once, also the screens below it and the one Back returns to; no reload is needed.
+- Rule: given *Automatic*, then the app follows the system setting and switches with it while it is open (as before M13).
+- Rule: given *Light* or *Dark*, then a change of the system setting changes nothing in the app.
+- Rule: the colors of the browser's own bar (the theme color of the web page) follow the app's theme, not the system's.
+- Rule: given a stored *Light* or *Dark*, then the very first picture of the app on every start already has these colors (no flash of the other theme).
+- Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the three, then *Automatic* is used; given the browser does not allow storage, the choice is kept while the app is open.
+- Rule: a printed song is always dark on white, whichever theme is chosen ([songs.md — Print a song](songs.md#print-a-song-m13)).
 
 ### Reset data *(M9)*
 
@@ -98,6 +114,20 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │   in the Song view.        │ │
 │ └────────────────────────────┘ │
 │                                │
+│ Theme                          │  section heading (M13)
+│ ┌────────────────────────────┐ │
+│ │ Theme                      │ │  group label (legend), radio choice as
+│ │ ◉ Automatic                │ │  Chord notation; text below each label:
+│ │   Follows the system       │ │  small, muted
+│ │   setting.                 │ │
+│ │ ○ Light                    │ │
+│ │   Light colors, also when  │ │
+│ │   the system is dark.      │ │
+│ │ ○ Dark                     │ │
+│ │   Dark colors, also when   │ │
+│ │   the system is light.     │ │
+│ └────────────────────────────┘ │
+│                                │
 │ Data                           │  section heading (an existing text step)
 │ ┌────────────────────────────┐ │
 │ │ Delete all songs and       │ │  section card (surface, card radius)
@@ -114,6 +144,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 - **Back button and header:** as on the Edit setlist screen. No More button, no tab bar.
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
 - **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
+- **Theme** (M13): the same radio choice and the same rows as Chord notation, with its own section heading; no sample of the colors beside it (the whole screen is the sample). The choice is too small to have real design variants, so it gets no prototype (GM, 2026-12-08).
 - **Chord notation** (M10): the radio choice of the guidelines, as the Notation field of the song form (the same labels "International — B, Bb" and "German — H, B", so the two read as one vocabulary); a `fieldset` with the legend "Chord notation" (`row`, ink). Each label in `body` (wraps, never cut off), its text below in `small` muted, starting after the radio; the whole row (label and text) is the target, at least `--touch-min` high. The note below the last row in `small` muted. No new component, token or text style.
 - **Reset data…** is a danger **outline** pill, not a filled danger button: the filled danger button is kept for the final step in the question (as Delete song → Delete).
 
@@ -152,14 +183,16 @@ The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the w
 
 Chord notation (M10): the setting is a keyed preference of `settings-repository.js`; see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the *Chord notation* note in [songs.md](songs.md#notes-for-design--engineering).
 
+Theme (M13, T-122): the preference `theme` (`auto` | `light` | `dark`) is read and written by `data/settings-repository.js` like the other device preferences. The page gets `data-theme="light"` or `"dark"` on `<html>` when the user chose one, and none for *Automatic*; `app/styles/tokens.css` repeats the dark values once for `[data-theme="dark"]` and keeps the `prefers-color-scheme: dark` block for `:root:not([data-theme])` (and sets `color-scheme` to match). The Content-Security-Policy forbids inline scripts, so the first picture without a flash needs a small external script in `<head>` (a non-module file that reads the stored value and sets the attribute) or an equivalent that the task decides; the `theme-color` meta is updated from the same place. Where the code goes is decided in the task's plan: a new module `ui/theme.js` (apply the choice) is expected, and the layer rule and rule 5 of `npm run check` must still hold.
+
 Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-for-design--engineering).
 
 ## Out of scope
 
 - A "delete everything and leave the app empty" action (CEO, 2026-12-05: one reset, back to the sample data).
 - Typing a word to confirm the reset, an undo or a trash.
-- Resetting the preferences of the device (font size, columns, Show videos in play mode, chord notation).
+- Resetting the preferences of the device (font size, columns, Show videos in play mode, chord notation, theme).
 - A backup button inside the reset question (the text points to *Back up everything*).
 - Telling other open tabs about a reset: they show their old data until they load a screen again (the app has no sync between tabs).
-- Theme and accent colour settings, the app version on the Settings screen (ideas in the [inbox](../../plan/inbox.md)).
+- An accent colour setting, a schedule (dark in the evening) and more than two themes; the app version on the Settings screen (ideas in the [inbox](../../plan/inbox.md)).
 - An example or preview of chords next to *Chord notation* (the labels name the letters, as in the song form).
