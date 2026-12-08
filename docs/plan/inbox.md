@@ -28,4 +28,3 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - ARCHITECTURE.md routing and closing-rule bullets grow with every screen (QA, T-087): consider a table of screens with their address and closing rule.
 - Flaky e2e tests seen on Chromium with 2 workers during T-114, each once and not reproduced in repeats: `edit-setlist.spec.js` "a change keeps the scroll position" (`scrollY` was 0 after `scrollIntoView`) and `video-block.spec.js` host test. Watch them in CI; if they repeat, fix the cause (no retries, no skip).
 
-- A community link in the app's About screen (a Facebook group for the SK/CZ community), once stage 3 of the publication plan starts (CEO, 2026-12-08).
