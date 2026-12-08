@@ -199,12 +199,12 @@ At home the musician plays along with a recording of the song without leaving th
 The song on paper (or as a PDF made by the system's print dialog), with its chords and lyrics, for a musician who plays from paper or hands a song to a friend. It prints one song; a setlist is not printed.
 
 - Rule: the More menu of the Song view has an item **Print song** ([import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it closes the menu and opens the system's print dialog for the song. The browser's own print command (Ctrl+P) on the Song view prints the same.
-- Rule: the page holds the song as the Song view shows it now: the title, the artist, the key chip's text (the transposed key, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m10)), the chord color as bold or underlined text that is also readable in black and white.
+- Rule: the page holds the song as the Song view shows it now: the title, the artist, the key as plain text (the transposed key, as the key chip shows it, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m10)), chords bold (the chord color is not used), so they are readable in black and white (the look is chosen in the prototype).
 - Rule: the page never holds the buttons and bars of the app, the video block, the warning of unreadable chords, any notice or reminder, or the update notice.
 - Rule: a printed song is always dark on white, in whichever theme the app is shown ([settings.md — Theme](settings.md#theme-m13)).
 - Rule: the font size of the screen (A− / A+) and the columns of a wide screen do not change the print: the size and the layout of the paper are fixed by the print design, and a long line wraps like on the screen.
-- Rule: a section of the song (a verse, a chorus) is not split between two pages when it fits on one page; a longer song continues on the next page.
-- Rule: play mode, the Setlist screen and the other screens have no print item. A song cannot be printed from a screen where it is not open.
+- Rule: a section of the song (a verse, a chorus) is not split between two pages when it fits on one page; a longer song continues on the next page. How sections fall on pages is checked by hand on a real print preview (the CEO, T-123); an e2e test checks the print styles (what is hidden, black on white).
+- Rule: play mode, the Setlist screen and the other screens have no print item. Given Ctrl+P on another screen, then the browser prints that screen as it shows (the app does not change it).
 - Rule: printing works offline and needs no network; nothing is sent anywhere by the app.
 
 ### Song format *(M4)*

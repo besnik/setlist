@@ -46,9 +46,9 @@ What the user sees when the app hits an error that nothing handles (a bug). Erro
 - Rule: given an error nothing caught (a thrown error or a rejected promise) happens while the app is open, then a message tells the user that something went wrong and that reloading the app helps. It names no technical detail (no error text, no file name).
 - Rule: the message comes with a way to reload the app in one tap. It does not reload the app by itself, so text in an open form stays on screen to be copied.
 - Rule: the screen below the message is not closed, changed or locked by it: no data is deleted and play mode stays where it is.
-- Rule: given the message is already shown and more errors happen, then it is not shown again and nothing piles up.
-- Rule: given the notice *The app was updated.* ([install-offline.md](install-offline.md)) is shown, then no error message is added to it: the update is the cause, and its own button reloads the app.
-- Rule: the message needs no network and nothing is sent anywhere; the log stays on the device. It shows at every screen size (320 px and up), in portrait and landscape, above the bottom tab bar's area and without covering the play bar's actions.
+- Rule: the message shows once per start of the app (a page load): given it is already shown and more errors happen, then it is not shown again and nothing piles up. Given the user reloads and the error happens again, then it shows again.
+- Rule: only one of the two notices shows at a time, and the update notice wins: given *The app was updated.* ([install-offline.md](install-offline.md)) is shown, then no error message is added to it (the update is the cause, and its own button reloads the app); given the error message is shown and the update notice then appears, then the update notice takes its place.
+- Rule: the message needs no network and nothing is sent anywhere; the log stays on the device. It shows at every screen size (320 px and up), in portrait and landscape, and never covers the actions of the screen below it (the tab bar, the play bar). Its place (the top of the window, as the update notice, or elsewhere) is chosen in the prototype of T-120.
 - Rule: a bug that is not an uncaught error (a screen that shows nothing) is not detected.
 
 ## UX and visual design

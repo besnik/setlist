@@ -71,10 +71,10 @@ A reminder so the songbook does not live on one device for months without a back
 - Rule: the app also remembers whether songs or setlists changed since then: adding, editing and deleting a song or a setlist, changing the songs of a setlist, a song's transposition and notation, and an import. The sample data of the first start is not a change. An import that saved something is a change; one that was cancelled, failed or saved nothing is not.
 - Rule: the reference time is the last backup. Given there has been none, it is the time of the first change of the data (kept while later changes follow), so a user who only looks around is not reminded. Given the user changes the data, backs up and changes it again, the reference is the time of that backup.
 - Rule: the reminder shows when the data changed since the last backup **and** 30 days or more have passed since the reference time (CEO, 2026-12-08). Given nothing changed, it does not show, however old the backup is.
-- Rule: the reminder says how long ago the last backup was ("Last backup: 42 days ago", "Last backup: 1 day ago") or, given there has been none, that there is no backup yet ("No backup yet"). The days are whole days by the device's clock; given the clock is before the last backup, no reminder shows.
+- Rule: the reminder says how long ago the last backup was ("Last backup: 42 days ago", "Last backup: 1 day ago") or, given there has been none, that there is no backup yet ("No backup yet"). The days are whole days by the device's clock; given the clock is before the reference time (the last backup or the first change), no reminder shows.
 - Rule: the reminder disappears as soon as **Back up everything** has sent the file out.
 - Rule: the reminder never interrupts: it does not show in play mode, in a form or in a question.
-- Rule: both values belong to the device, as the font size: kept across restarts and updates, not in exported files or the backup. *Reset data…* forgets them, as the data are the samples again ([settings.md](settings.md)).
+- Rule: both values belong to the device, as the font size: kept across restarts and updates, not in exported files or the backup. *Reset data…* forgets them, as the data are the samples again ([settings.md](settings.md)): then there is no backup and no change, so no reminder shows until the data change again.
 - Rule: no network and no clock service: it works offline and uses the device's clock.
 
 ### Export songs
