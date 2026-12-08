@@ -63,6 +63,20 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 - Rule: given the device has no songs and no setlists, then the file is still written (an empty backup).
 - Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and a message shows: "Could not read your songs. The device's storage is not available."
 
+### Backup reminder *(M13)*
+
+A reminder so the songbook does not live on one device for months without a backup. It only reminds; it never backs up by itself and sends nothing anywhere.
+
+- Rule: the app remembers when **Back up everything** last sent the file out. It is saved after the file was shared or downloaded, not when the share menu was closed without a choice and not when the data could not be read.
+- Rule: the app also remembers whether songs or setlists changed since then: adding, editing and deleting a song or a setlist, changing the songs of a setlist, a song's transposition and notation, and an import. The sample data of the first start is not a change.
+- Rule: the reference time is the last backup. Given there has been none, it is the time of the first change of the data, so a user who only looks around is not reminded.
+- Rule: the reminder shows when the data changed since the last backup **and** 30 days or more have passed since the reference time (CEO, 2026-12-08). Given nothing changed, it does not show, however old the backup is.
+- Rule: the reminder says how long ago the last backup was ("Last backup: 42 days ago", "Last backup: 1 day ago") or, given there has been none, that there is no backup yet ("No backup yet"). The days are whole days by the device's clock; given the clock is before the last backup, no reminder shows.
+- Rule: the reminder disappears as soon as **Back up everything** has sent the file out.
+- Rule: the reminder never interrupts: it does not show in play mode, in a form or in a question.
+- Rule: both values belong to the device, as the font size: kept across restarts and updates, not in exported files or the backup. *Reset data…* forgets them, as the data are the samples again ([settings.md](settings.md)).
+- Rule: no network and no clock service: it works offline and uses the device's clock.
+
 ### Export songs
 
 - Rule: Export songs… (Songs screen) opens a screen to choose songs for an export, address `#/export`: the heading "Export songs", below it the number of checked songs ("0 selected", "3 selected"), the search field and all songs with a checkbox. It looks and works like [Choose songs](setlists.md#choose-songs-song-picker) of a setlist (sorting, the search, tapping a row, a checked song filtered out stays checked), but it is its own screen: the two may change apart later (CEO, 2026-11-30). No song is checked when it opens; the search text starts empty.
@@ -318,17 +332,28 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
+### Backup reminder: notes *(M13, T-121)*
+
+- **The rule is pure:** `domain/backup-reminder.js` — `backupReminder({ lastBackupAt, changedSince, firstChangeAt, now })` → `{ due, days }` (days: whole days since the last backup, `null` when there has been none), unit-tested with the 30-day edge, a clock before the backup and a missing backup.
+- **Two preferences** in the data layer next to the other device preferences (`data/settings-repository.js` or a small `data/backup-state.js` if that file gets a second job): the time of the last backup and the time of the first change since it (`null` when nothing changed).
+- **One place marks a change:** every write of songs and setlists in `data/` (song and setlist repositories, the import's transaction) calls the same function, so a new write cannot forget it. The check (`npm run check`) or a unit test makes sure the repositories use it.
+- **The time of the backup is saved by `ui/library-actions.js`** after `sendFile` returned `shared` or `downloaded` (not `closed`).
+- Reset data forgets both ([settings.md](settings.md)).
+- Read when the Songs screen shows and after a backup; the reminder is part of the Songs screen (or its More menu), not a separate screen.
+
 ## Out of scope
 
 - A choice per song in the conflict question (later, if needed — [inbox](../../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
 - Importing `.cho` or `.txt` files (one song comes in as a ChordPro text pasted into the New song form, [songs.md — Bringing songs in](songs.md#bringing-songs-in-m11), M11; fetching songs from websites belongs to the private scripts).
 - Reading the header of a song's text (`{title}`, `{x_notation}` …) on import: the Setlist file has these as fields ([ChordPro for Setlist](../chordpro-contract.md#two-ways-into-the-app)).
-- Automatic or cloud backup, a reminder to back up, sync between devices.
+- Automatic or cloud backup, sync between devices.
+- A setting for the 30 days, or snoozing the reminder for a chosen time.
 - Preferences (font size) in the backup.
 - Exporting from play mode.
 - Exporting one song as a ChordPro or text file for other apps — later if needed ([inbox](../../plan/inbox.md); CEO, 2026-11-30).
 
 ## Open questions
 
-None. iPhone sharing is checked later by the CEO on a real device (see *Sending the file out*).
+- **Where the reminder shows and how** (M13, T-121): candidate variants for the prototype: **A** a line in the More menu of the Songs screen above *Back up everything* ("Last backup: 42 days ago", with a dot on the More button when it is due) — calm, never in the way (recommended); **B** a notice bar at the top of the Songs screen with a *Back up* button, dismissed until the next start of the app; **C** both (the line always, the bar when due). Decided in the prototype of T-121; the chosen look goes into *UX and visual design*.
+- iPhone sharing is checked later by the CEO on a real device (see *Sending the file out*).
