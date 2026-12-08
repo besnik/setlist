@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-120 | change | Video block: a light **Video** title above the box, a larger gap between the song (or its source line) and the block, and **Open in YouTube** moves from a text link under the box into a small muted ↗ icon at the right end of the title row (name "Open in YouTube", 44 px tap area). Reason: the visible link under the box was easy to hit by accident while playing and leaves the app; the way out stays for videos that cannot be embedded. Chosen from a prototype of four variants (CEO, 2026-12-08). Changes `ui/components/video-block.js` and `styles/components.css`, the unit and e2e tests of the video block, the service worker `VERSION`; no ADR change (P-0011 keeps the link) | standard — one component and its CSS, the design is chosen | [Video block (T-095)](../product/specs/songs.md#video-block-t-095) | M12 | approved | — |
 
 ## Closed
 
