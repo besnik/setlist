@@ -67,6 +67,8 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ### Version line
 
+*(M13: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m13); the sketch below shows the Songs screen as it was built in M2 and changes with T-124.)*
+
 ```
 │  ...                               │
 │  Wonderwall · Oasis           [F#m]│
@@ -86,4 +88,4 @@ The service worker, the version and the check rules are described in [ARCHITECTU
 
 ## Open questions
 
-None. Decided by the CEO on 2026-11-26: the version line is shown below the song list; updates arrive silently from the next start (no "Reload" notice); the provisional "S" icon is accepted until the logo is chosen.
+None. Decided by the CEO on 2026-11-26: the version line is shown below the song list (M13: on the About screen instead); updates arrive silently from the next start (no "Reload" notice); the provisional "S" icon is accepted until the logo is chosen.

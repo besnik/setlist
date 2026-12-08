@@ -31,7 +31,7 @@ Tokens are CSS custom properties defined once in the app's styles. Colors, type,
 
 ### Color
 
-Provisional — taken from the prototype. The CEO decided to keep them through the MVP and to choose the brand colors later, together with a logo. The theme follows the system (`prefers-color-scheme`); the page declares `color-scheme: light dark` so native controls (scrollbars, the search field) match.
+Provisional — taken from the prototype. The CEO decided to keep them through the MVP and to choose the brand colors later, together with a logo. By default the theme follows the system (`prefers-color-scheme`); from M13 the user can choose Light or Dark in Settings, which wins over the system, and the `theme-color` follows the app's theme ([settings.md — Theme](../specs/settings.md#theme-m13); the guidelines are updated by T-122); the page declares `color-scheme: light dark` so native controls (scrollbars, the search field) match.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|

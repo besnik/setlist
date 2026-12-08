@@ -46,8 +46,8 @@ Which colors the app uses. The colors of both themes are in the [design guidelin
 - Rule: the setting is saved as soon as a value is chosen (no Save), and the whole app takes the new colors at once, also the screens below it and the one Back returns to; no reload is needed.
 - Rule: given *Automatic*, then the app follows the system setting and switches with it while it is open (as before M13).
 - Rule: given *Light* or *Dark*, then a change of the system setting changes nothing in the app.
-- Rule: the colors of the browser's own bar (the theme color of the web page) follow the app's theme, not the system's.
-- Rule: given a stored *Light* or *Dark*, then the very first picture of the app on every start already has these colors (no flash of the other theme).
+- Rule: the colors of the browser's own bar (the theme color of the web page) follow the app's theme, not the system's: also when *Automatic* is on and the system setting changes while the app is open.
+- Rule: given a stored *Light* or *Dark*, then the very first picture of the app on every start already has these colors (no flash of the other theme), without an inline script (the Content-Security-Policy forbids it). Given the code that sets the first colors cannot run, then the app still starts, in the system's colors, and applies the stored choice as soon as the app's code runs. Checked by a test that reads the colors before the app's own code has run (T-122).
 - Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the three, then *Automatic* is used; given the browser does not allow storage, the choice is kept while the app is open.
 - Rule: a printed song is always dark on white, whichever theme is chosen ([songs.md — Print a song](songs.md#print-a-song-m13)).
 
