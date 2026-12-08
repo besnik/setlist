@@ -1,6 +1,7 @@
 // The video block of a song (product spec songs.md, "Video" in the Song view and
-// "Video block (T-095)"; ADR P-0011): a 16:9 box that is one play button, and below it
-// the link Open in YouTube. Nothing is loaded from YouTube until the button is tapped;
+// "Video block (T-095)"; ADR P-0011): a light "Video" title above a 16:9 box that is one
+// play button, and at the right end of the title row a small muted icon link, Open in
+// YouTube (T-120). Nothing is loaded from YouTube until the button is tapped;
 // then the box holds the player (videoPlayer). Offline the button is disabled and says
 // why. Built only from the video id read by domain/youtube.js, never from the stored
 // text, so nothing the user typed reaches an address or an attribute (only the song
@@ -14,6 +15,10 @@ import { youtubeEmbedUrl, youtubeVideoId, youtubeWatchUrl } from '../../domain/y
 /** The id of the box, which ui/video.js fills with the button or the player. */
 export const VIDEO_BOX_ID = 'video-box';
 
+// The ↗ of the link: 18 px, 2 px stroke, in the muted color; the link has the name.
+const EXTERNAL_ICON = html`<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13L13 5M6.5 5H13v6.5"/></svg>`;
+
 const OFFLINE_TEXT_ID = 'video-offline';
 
 /**
@@ -26,8 +31,11 @@ export function videoBlock(song, online = true) {
   if (!id) return '';
   return html`
     <div class="video-block">
+      <div class="video-block__head">
+        <span class="video-block__title">Video</span>
+        <a class="video-block__link" href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer" aria-label="Open in YouTube">${EXTERNAL_ICON}</a>
+      </div>
       <div class="video-block__box" id="${VIDEO_BOX_ID}">${videoButton(song.title, online)}</div>
-      <a class="video-block__link" href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer">Open in YouTube<span aria-hidden="true"> ↗</span></a>
     </div>
   `;
 }

@@ -379,12 +379,30 @@
 }
 
 /* The video block (songs.md, "Video block (T-095)"): below the source line, as wide as
-   the song column but at most 640 px, left-aligned; the 16:9 box is one play button,
-   later the player at the same size; the link below it. It does not follow the font
+   the song column but at most 640 px, left-aligned; a light "Video" title row with the
+   Open in YouTube icon at its right end, then the 16:9 box, one play button, later the
+   player at the same size (T-120). It does not follow the font
    size and is never part of the columns. */
 .video-block {
-  margin-top: var(--space-5);
+  margin-top: var(--space-6);
   max-width: 640px;
+}
+
+/* The title row stays about 20 px high; the icon's 44 px tap area reaches over the row's
+   right edge and empty space (negative margin), so the icon sits on the box's edge. */
+.video-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--text-small-size) * var(--text-small-leading));
+  margin-bottom: var(--space-1);
+}
+
+.video-block__title {
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: var(--text-small-leading);
 }
 
 .video-block__box {
@@ -446,16 +464,22 @@
   border: 0;
 }
 
-/* At least --touch-min high, 8 px below the box. */
+/* The icon link: 18 px icon in a --touch-min square tap area. */
 .video-block__link {
   display: inline-flex;
   align-items: center;
-  min-height: var(--touch-min);
-  margin-top: var(--space-2);
-  color: var(--color-accent);
-  font-size: var(--text-small-size);
-  line-height: var(--text-small-leading);
-  text-decoration: underline;
+  justify-content: flex-end;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: calc((var(--touch-min) - 1.35 * var(--text-small-size)) / -2) 0;
+  padding-right: 0;
+  color: var(--color-muted);
+}
+
+.video-block__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+  border-radius: var(--radius-card);
 }
 
 /* Plain sheet (ui/components/plain-sheet.js), in the Song view and later play mode:
