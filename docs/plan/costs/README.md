@@ -86,3 +86,4 @@ What a whole session cost (the main session and its leads together), at list pri
 - **What drove cost:** one or two sentences in the feature file, so they can be turned into harness improvements.
 - **At a cost review:** add the sessions since the last review to *Session costs* — for a task session, put its difficulty mark (`hard` / `standard`) into *Note* — then check whether the marks were right ([task difficulty](../../harness/operating-model.md#task-difficulty)) and propose harness changes.
 - Never write numbers that were not measured.
+| [M13 spec — Gig-ready](details/m13-spec.md) | Spec and tasks T-120–T-124: message on an unexpected error, backup reminder, theme setting, print a song, About and feedback | big (spec PR) | [#190](https://github.com/besnik/setlist/pull/190) | 37,615 | 0:25 | 3 | 0 / 12 |

@@ -1,6 +1,6 @@
 # M13 — Gig-ready
 
-- **Status:** not started — outline agreed in chat with the CEO (2026-12-08); spec and tasks wait for the CEO's approval (merging the spec PR). More tasks will be added by the CEO.
+- **Status:** not started — outline agreed in chat with the CEO (2026-12-08); spec and tasks wait for the CEO's approval (merging the spec PR [#190](https://github.com/besnik/setlist/pull/190)). More tasks will be added by the CEO.
 - **Spec:**
   - [app-shell.md — Unexpected errors](../../product/specs/app-shell.md#unexpected-errors-m13)
   - [import-export.md — Backup reminder](../../product/specs/import-export.md#backup-reminder-m13)
