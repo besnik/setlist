@@ -1,4 +1,4 @@
-# M303 — Live room
+# M300 — Live room
 
 - **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M204](M204-terms-and-privacy.md) first (the terms and the contact to report content) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
 - **Spec:** none yet.

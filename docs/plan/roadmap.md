@@ -8,7 +8,7 @@ The roadmap is arranged by **phase** — who the app is for at that point (CEO, 
 
 **Milestone IDs:** `M` and three digits — the first digit is the phase, the last two the order inside it ([rules](README.md#milestones)). `M101` is the first milestone of phase 1. The milestones done before the phases (the *MVP* is M001–M008) form phase 0.
 
-Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [costs](costs/README.md)): M13 → M101, M14 → M102, M15 → M103, M20 → M104, M16 → M202, M17 → M203, M18 → M204, M30 → M301, M31 → M302, M19 → M303; and the phase 0 milestones M0–M12 → M000–M012. Comments in `app/` still cite the old names (M3, M5, …) until their files change anyway.
+Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [costs](costs/README.md)): M13 → M101, M14 → M102, M15 → M103, M20 → M104, M16 → M202, M17 → M203, M18 → M204, M30 → M310, M31 → M311, M19 → M300; and the phase 0 milestones M0–M12 → M000–M012. M301–M303 were used for a few hours on the same day and are not given to other milestones: the live room is M300 and the translations are M310 and M311 (the gap leaves room for more milestones in between). Comments in `app/` still cite the old names (M3, M5, …) until their files change anyway.
 
 | Phase | For | Condition to move on |
 |---|---|---|
@@ -61,9 +61,9 @@ The own domain comes before this phase ([M103](milestones/M103-deploy-and-enviro
 
 | Milestone | Goal | Status |
 |---|---|---|
-| [M301 — The app in Slovak and Czech](milestones/M301-slovak-and-czech.md) | The whole app in Slovak and Czech (English stays the default); a *Language* choice in Settings; all texts first moved into one place; done last, before the app is shared with people | not started |
-| [M302 — Guide and landing page in Slovak and Czech](milestones/M302-guide-and-landing-translations.md) | The guide and the landing page translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | not started |
-| [M303 — Live room](milestones/M303-live-room.md) | A band shares a setlist through a temporary room with a code, without accounts, and the followers move along when the leader switches songs; needs a small server of ours | not started |
+| [M300 — Live room](milestones/M300-live-room.md) | A band shares a setlist through a temporary room with a code, without accounts, and the followers move along when the leader switches songs; needs a small server of ours | not started |
+| [M310 — The app in Slovak and Czech](milestones/M310-slovak-and-czech.md) | The whole app in Slovak and Czech (English stays the default); a *Language* choice in Settings; all texts first moved into one place; done last, before the app is shared with people | not started |
+| [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide and the landing page translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | not started |
 
 ### Phase 4 — Future
 
