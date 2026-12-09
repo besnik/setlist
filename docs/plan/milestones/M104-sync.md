@@ -1,6 +1,6 @@
-# M20 — Sync between devices
+# M104 — Sync between devices
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). Far ahead (CEO, 2026-12-09: numbered M20 on purpose, so the milestones before it can be added in between): it waits for the app's own, official domain. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
+- **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 1** (the CEO's own use; [roadmap](../roadmap.md#phases)): it comes after [M103](M103-deploy-and-environments.md), which gives the app a stable address for the sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
 - **Spec:** none yet.
 - **ADR:** needed, decided by the CEO. Sync moves two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device) and may need a new dependency or new addresses in the Content-Security-Policy.
 
@@ -13,7 +13,7 @@ The songs and setlists of one musician are the same on all of their devices (lap
 Agreed in chat (CEO, 2026-12-09):
 
 - **Devices:** Windows (Chrome, Edge), Android (Chrome) and iPhone and iPad (Safari). Safari's limits on a home screen app and on stored sign-ins must be checked on a real device.
-- **Depends on the own domain:** signing in with Google from a published app most likely needs the app's own domain and a privacy page, so the inbox decision on the domain ([own domain](../inbox.md)) comes first (CEO, 2026-12-09).
+- **Own domain (CEO, 2026-12-09):** not required for phase 1 — the app can sign in from its `pages.dev` address. The analysis checks what Google requires (a privacy page, a verification of the app, a limit of test users, how long a sign-in lasts in the testing mode). Once sync works, moving to an own domain later is easy: the user signs in again and the songs come back from their own cloud.
 - **Cloud:** Google Drive is the first provider, in the hidden folder of the app (`appDataFolder`), signed in from the browser without a server of ours. It is only **one of many**: OneDrive and Dropbox may follow, as demand shows (CEO, 2026-12-09). Adding another provider later must not change the merge, the data model or the Sync screen, so the code is built for it from the first task (see *Providers are replaceable* below).
 - **When:** only a **Sync now** button. No sync in the background, none after every change, none at start-up; they may become later tasks.
 - **First step of the old inbox idea dropped (GM, to be confirmed in the analysis):** a backup written into a folder of the user's cloud works only in Chrome and Edge on a computer, so it would not serve the phone. The M8 backup file moved by hand stays as it is.

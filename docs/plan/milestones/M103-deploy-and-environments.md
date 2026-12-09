@@ -1,4 +1,4 @@
-# M15 — Deploy and environments
+# M103 — Deploy and environments
 
 - **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis, the ADR, the spec and the tasks are made when the milestone starts.
 - **Spec:** none yet.
@@ -12,13 +12,13 @@ The app is published from two separate places, a **test** app and a **prod** app
 
 Agreed in chat (CEO, 2026-12-09):
 
-- **Hosting:** Cloudflare Pages, free. Two projects of the app (test and prod), each on its own free `*.pages.dev` address, so they have different origins (the path is not part of an origin: two folders on one `github.io` host would share the same IndexedDB). The landing page is a third project in another repository ([M17](M17-landing-page.md)).
+- **Hosting:** Cloudflare Pages, free. Two projects of the app (test and prod), each on its own free `*.pages.dev` address, so they have different origins (the path is not part of an origin: two folders on one `github.io` host would share the same IndexedDB). The landing page is a third project in another repository ([M203](M203-landing-page.md)).
 - **Test:** deployed automatically after every merge to `main`. **Prod:** published by a manually started workflow, from a commit that already ran on the test app.
 - **CI stays the gate:** the existing `deploy.yml` keeps running the check and all tests first, then uploads the result with `wrangler` (direct upload). The Cloudflare token is a GitHub secret, never in the repository.
 - **The test app is visibly a test:** a fixed, undismissable strip with `TEST`, the version and the short commit; another icon colour and theme colour; the manifest name `Setlist TEST` and another manifest `id`; a `[TEST]` title prefix; the strip is smaller or hidden in play mode. One small script writes a `config.js` and swaps the manifest and icons at deploy time; the prod build has none of it, and a unit test checks that.
 - **The test app is not indexed:** `robots.txt` and an `X-Robots-Tag: noindex` header (`_headers`). `_headers` also keeps `sw.js` from being cached for long.
 - **Paths:** the app moves from `/setlist/app/` to the root of its address, so `manifest.webmanifest`, `sw.js` and the links are checked for absolute paths.
-- **The old address** (`besnik.github.io/setlist/`) is replaced by one page saying the app has moved. Early users move their data with the M8 backup; the backup reminder of [M13](M13-gig-ready.md) helps.
+- **The old address** (`besnik.github.io/setlist/`) is replaced by one page saying the app has moved. Early users move their data with the M8 backup; the backup reminder of [M101](M101-gig-ready.md) helps.
 - **The own domain comes later** — before stage 3 of the publication (the Slovak and Czech community, [inbox](../inbox.md)): `app.` for prod and `staging.` for test. Moving from `pages.dev` to the domain changes the origin, so the early users move their data once more with the backup. A domain costs about 10–15 € a year; buying it is the CEO's decision.
 
 ## Questions for the analysis

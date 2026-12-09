@@ -17,10 +17,10 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
   | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything**, **Settings…** |
   | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…**, **Settings…** |
   | Setlist | to the right of the setlist's name | **Export setlist** |
-  | Song view | to the right of the song's title (song header) | **Export song**, **Print song** *(M13)* |
+  | Song view | to the right of the song's title (song header) | **Export song**, **Print song** *(M101)* |
 
   Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… is the last item of both list menus and opens the Settings screen ([settings.md](settings.md); CEO, 2026-11-30). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M11) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m11); CEO, 2026-12-07).
-- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export) or opens another screen (Settings…); the other items send the file out at once (**Print song**, M13, opens the system's print dialog, see [songs.md — Print a song](songs.md#print-a-song-m13)).
+- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export) or opens another screen (Settings…); the other items send the file out at once (**Print song**, M101, opens the system's print dialog, see [songs.md — Print a song](songs.md#print-a-song-m101)).
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
 
@@ -63,7 +63,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 - Rule: given the device has no songs and no setlists, then the file is still written (an empty backup).
 - Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and a message shows: "Could not read your songs. The device's storage is not available."
 
-### Backup reminder *(M13)*
+### Backup reminder *(M101)*
 
 A reminder so the songbook does not live on one device for months without a backup. It only reminds; it never backs up by itself and sends nothing anywhere.
 
@@ -332,7 +332,7 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
-### Backup reminder: notes *(M13, T-122)*
+### Backup reminder: notes *(M101, T-122)*
 
 - **The rule is pure:** `domain/backup-reminder.js` — `backupReminder({ lastBackupAt, changedSince, firstChangeAt, now })` → `{ due, days }` (days: whole days since the last backup, `null` when there has been none), unit-tested with the 30-day edge, a clock before the backup and a missing backup.
 - **Two preferences** in the data layer next to the other device preferences (`data/settings-repository.js` or a small `data/backup-state.js` if that file gets a second job): the time of the last backup and the time of the first change since it (`null` when nothing changed).
@@ -355,5 +355,5 @@ The layers and modules of import and export, sending a file out and the transact
 
 ## Open questions
 
-- **Where the reminder shows and how** (M13, T-122): candidate variants for the prototype: **A** a line in the More menu of the Songs screen above *Back up everything* ("Last backup: 42 days ago", with a dot on the More button when it is due) — calm, never in the way (recommended); **B** a notice bar at the top of the Songs screen with a *Back up* button, dismissed until the next start of the app; **C** both (the line always, the bar when due). Decided in the prototype of T-122; the chosen look goes into *UX and visual design*.
+- **Where the reminder shows and how** (M101, T-122): candidate variants for the prototype: **A** a line in the More menu of the Songs screen above *Back up everything* ("Last backup: 42 days ago", with a dot on the More button when it is due) — calm, never in the way (recommended); **B** a notice bar at the top of the Songs screen with a *Back up* button, dismissed until the next start of the app; **C** both (the line always, the bar when due). Decided in the prototype of T-122; the chosen look goes into *UX and visual design*.
 - iPhone sharing is checked later by the CEO on a real device (see *Sending the file out*).

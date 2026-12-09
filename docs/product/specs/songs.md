@@ -194,14 +194,14 @@ At home the musician plays along with a recording of the song without leaving th
 - Rule: when the Song view is closed, the screen turns off again after the device's usual time.
 - Rule: given the user switched to another app and comes back to the Song view, then the screen stays on again.
 - Rule: given the browser does not support it, then the Song view works as usual and shows no message.
-### Print a song *(M13)*
+### Print a song *(M101)*
 
 The song on paper (or as a PDF made by the system's print dialog), with its chords and lyrics, for a musician who plays from paper or hands a song to a friend. It prints one song; a setlist is not printed.
 
 - Rule: the More menu of the Song view has an item **Print song** ([import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it closes the menu and opens the system's print dialog for the song. The browser's own print command (Ctrl+P) on the Song view prints the same.
 - Rule: the page holds the song as the Song view shows it now: the title, the artist, the key as plain text (the transposed key, as the key chip shows it, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m10)), chords bold (the chord color is not used), so they are readable in black and white (the look is chosen in the prototype).
 - Rule: the page never holds the buttons and bars of the app, the video block, the warning of unreadable chords, any notice or reminder, or the update notice.
-- Rule: a printed song is always dark on white, in whichever theme the app is shown ([settings.md — Theme](settings.md#theme-m13)).
+- Rule: a printed song is always dark on white, in whichever theme the app is shown ([settings.md — Theme](settings.md#theme-m101)).
 - Rule: the font size of the screen (A− / A+) and the columns of a wide screen do not change the print: the size and the layout of the paper are fixed by the print design, and a long line wraps like on the screen.
 - Rule: a section of the song (a verse, a chorus) is not split between two pages when it fits on one page; a longer song continues on the next page. How sections fall on pages is checked by hand on a real print preview (the CEO, T-124); an e2e test checks the print styles (what is hidden, black on white).
 - Rule: play mode, the Setlist screen and the other screens have no print item. Given Ctrl+P on another screen, then the browser prints that screen as it shows (the app does not change it).
@@ -1011,7 +1011,7 @@ Chord notation (M10): the chord pattern with the German spelled names, the conve
 
 Bringing songs in (M11): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
-### Print a song: notes *(M13, T-124)*
+### Print a song: notes *(M101, T-124)*
 
 - **A print stylesheet:** a new `app/styles/print.css` loaded with `media="print"` (listed in the service worker's files and known to rule 5 of `npm run check`), which hides everything but the song part of the Song view and sets black on white; no new dependency. The colors of the print are its own values, not the theme tokens.
 - **The menu item** is added to the Song view's More menu in `ui/library-actions.js` (or the module that builds that menu) and calls `window.print()` after the menu has closed; the item holds no print logic.
@@ -1022,7 +1022,7 @@ Bringing songs in (M11): the header reader, the autofill, the start block, the c
 
 - Manage songs (M5): import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
-- Print (M13): printing a setlist or several songs at once, a print preview of our own, settings for the paper (size, margins, columns, chords on or off) and the font size of the print — the system's print dialog has the paper settings.
+- Print (M101): printing a setlist or several songs at once, a print preview of our own, settings for the paper (size, margins, columns, chords on or off) and the font size of the print — the system's print dialog has the paper settings.
 - Filters, tags, sorting options, favorites.
 - In the Song view: previous / next song (that is play mode), a display of the current font size.
 - Transpose (T-098): picking a target key from a list or a grid; a different key per setlist; a capo suggestion; rewriting the text in the new key; transposing songs with the notation `unknown`; showing the transposition in lists.
@@ -1035,5 +1035,5 @@ Bringing songs in (M11): the header reader, the autofill, the start block, the c
 
 ## Open questions
 
-- **Print layout** (M13, T-124): the candidate variants for the prototype: **A** the song as on the screen, one column, 12 pt, the title, the artist and the key as a heading (recommended: nothing to learn, the same as the screen); **B** compact: a smaller size, so that a song fits one page, with two columns for a long song; **C** big print for a music stand: 16 pt, one section per block, a page may hold half a song. Chords in the print: bold in black (recommended), or underlined. Decided in the prototype of T-124.
+- **Print layout** (M101, T-124): the candidate variants for the prototype: **A** the song as on the screen, one column, 12 pt, the title, the artist and the key as a heading (recommended: nothing to learn, the same as the screen); **B** compact: a smaller size, so that a song fits one page, with two columns for a long song; **C** big print for a music stand: 16 pt, one section per block, a page may hold half a song. Chords in the print: bold in black (recommended), or underlined. Decided in the prototype of T-124.
 - The Slovak words of *Tichá noc* were decided by the CEO on 2026-11-27: both Slovak songs count as folk songs and are used as found. One of the sources checked names Ladislav Hohoš as the author of the words (the others give no author); this is noted in the T-037 PR.

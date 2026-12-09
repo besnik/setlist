@@ -1,9 +1,9 @@
-# M30 — The app in Slovak and Czech
+# M301 — The app in Slovak and Czech
 
 - **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis, the ADR, the spec and the tasks are made when the milestone starts.
 - **Spec:** none yet. It adds a *Language* choice to [settings.md](../../product/specs/settings.md).
 - **ADR:** needed, decided by the CEO: how the texts are translated (a small system of our own or a library — a new dependency is a CEO decision) and where the language is kept.
-- **Order:** numbered M30 by the CEO (2026-12-09): the translations are the last thing before the app is shared with people, so they come after the milestones that add texts (M13 and M15–M20). The guide and the landing page are translated in [M31](M31-guide-and-landing-translations.md).
+- **Order:** **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): the translations come after the milestones that add texts, so the texts are translated once. The guide and the landing page are translated in [M302](M302-guide-and-landing-translations.md).
 
 ## Goal
 
@@ -19,7 +19,7 @@ Agreed in chat (CEO, 2026-12-09):
 - **Plurals:** Slovak and Czech have three forms (1; 2–4; 5 and more), not two. `Intl.PluralRules` knows both languages, so no library is needed. Messages such as "3 songs" are checked in all three languages.
 - **A check in `npm run check`:** every key exists in every language, and no text of the UI is left outside the dictionaries; a unit test for the plural forms.
 - **The translations** are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague for Czech (an action for the CEO). The wording follows the vocabulary musicians use (`sloha`, `refrén`, `akord`, `predohra`, `setlist`).
-- **The guide, the legal pages and the landing page** are translated in [M31](M31-guide-and-landing-translations.md), not here; they follow the language of the app once their translations exist.
+- **The guide, the legal pages and the landing page** are translated in [M302](M302-guide-and-landing-translations.md), not here; they follow the language of the app once their translations exist.
 - **Chord notation:** Slovak and Czech musicians mostly write `H` for B (the German notation of [M10](M10-chord-notation.md)). Should the language set the default notation (a question for the analysis, not a change of the *Chord notation* setting).
 - **The service worker** includes the language files in its list, so the translations work offline.
 - **The English texts are final first:** the app is translated when its texts stop changing, so no text is translated twice.
@@ -30,11 +30,11 @@ Agreed in chat (CEO, 2026-12-09):
 - Does a change of language apply at once, or after a reload?
 - What is the language of a new song's sample text, the AI prompt of [M11](M11-bringing-songs-in.md) and the sample songs?
 - Should the date and the number formats follow the language (`Intl`)?
-- What does the *About* screen of [M13](M13-gig-ready.md) say, and in which languages is the contact text?
+- What does the *About* screen of [M101](M101-gig-ready.md) say, and in which languages is the contact text?
 
 ## Depends on
 
-- [M13](M13-gig-ready.md) and the other milestones that add texts come first, so the texts are translated once.
+- [M101](M101-gig-ready.md) and the other milestones that add texts come first, so the texts are translated once.
 
 ## Tasks
 
