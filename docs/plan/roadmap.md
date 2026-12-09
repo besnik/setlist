@@ -18,6 +18,8 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M11 — Bringing songs in](milestones/M11-bringing-songs-in.md) | An easy way to create a new song: an AI prompt, Paste from clipboard and autofill of the New song form; built before M10 | done |
 | [M12 — Lean and fast tests](milestones/M12-lean-and-fast-tests.md) | One e2e test per user flow by the e2e test audit (405 → about 105 tests) and a faster CI | done |
 | [M13 — Gig-ready](milestones/M13-gig-ready.md) | The app tells the musician when something unexpected breaks, and reminds to back up the songbook | not started |
+| [M14 — Tech debt cleanup](milestones/M14-tech-debt.md) | Replace the *Leave guard* timer code of the router with a simpler design; look at *Outdated storage* after M13 and at the other debts | not started |
+| [M20 — Sync between devices](milestones/M20-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button; far ahead, needs the app's own domain | not started |
 
 Statuses: `not started` · `in-progress` · `done`.
 
