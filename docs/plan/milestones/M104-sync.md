@@ -1,0 +1,56 @@
+# M104 — Sync between devices
+
+- **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 1** (the CEO's own use; [roadmap](../roadmap.md#phases)): it comes after [M103](M103-deploy-and-environments.md), which gives the app a stable address for the sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
+- **Spec:** none yet.
+- **ADR:** needed, decided by the CEO. Sync moves two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device) and may need a new dependency or new addresses in the Content-Security-Policy.
+
+## Goal
+
+The songs and setlists of one musician are the same on all of their devices (laptop, tablet, phone), without a server of ours and without accounts in the app.
+
+## Outline
+
+Agreed in chat (CEO, 2026-12-09):
+
+- **Devices:** Windows (Chrome, Edge), Android (Chrome) and iPhone and iPad (Safari). Safari's limits on a home screen app and on stored sign-ins must be checked on a real device.
+- **Own domain (CEO, 2026-12-09):** not required for phase 1 — the app can sign in from its `pages.dev` address. The analysis checks what Google requires (a privacy page, a verification of the app, a limit of test users, how long a sign-in lasts in the testing mode). Once sync works, moving to an own domain later is easy: the user signs in again and the songs come back from their own cloud.
+- **Cloud:** Google Drive is the first provider, in the hidden folder of the app (`appDataFolder`), signed in from the browser without a server of ours. It is only **one of many**: OneDrive and Dropbox may follow, as demand shows (CEO, 2026-12-09). Adding another provider later must not change the merge, the data model or the Sync screen, so the code is built for it from the first task (see *Providers are replaceable* below).
+- **When:** only a **Sync now** button. No sync in the background, none after every change, none at start-up; they may become later tasks.
+- **First step of the old inbox idea dropped (GM, to be confirmed in the analysis):** a backup written into a folder of the user's cloud works only in Chrome and Edge on a computer, so it would not serve the phone. The M8 backup file moved by hand stays as it is.
+- **Analysis first, after the milestone starts** (CEO, 2026-12-09): one run of the Engineering lead on the sign-in (OAuth in a browser app, token storage, how long it lasts, what Google requires for a published app), the limits of the browsers, the Content-Security-Policy and the model of a conflict. Its result is the ADR for the CEO to decide.
+
+## Providers are replaceable
+
+Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider contract, and Google Drive is its first implementation:
+
+- **One sync format, owned by the app:** the file that holds the library (songs, setlists, times of change, marks of deleted records) is the same whichever cloud stores it. The merge is a pure function that knows nothing about any cloud.
+- **One narrow connector contract:** connect (sign in), disconnect, read the one sync file, write it (with a check that it did not change meanwhile), and a readable error. A connector knows only its own cloud's sign-in and file API.
+- **A registry of providers:** the Sync section lists the available providers from one place; the user connects one provider at a time (several at once only if demand shows). Adding OneDrive or Dropbox means one new connector, its sign-in registration and its addresses in the Content-Security-Policy — no change elsewhere.
+- **No Google wording or Google types outside the Google connector** (the UI says "your cloud", the provider's name comes from the registry).
+- Each provider's own limits (sign-in lifetime, file size, rate limits, store review) are checked when that provider is added, not in this milestone.
+
+## Questions for the analysis
+
+- What is the smallest connector contract that Google Drive, OneDrive and Dropbox can all satisfy (all three offer sign-in with PKCE for browser apps; verify), and what does the first connector prove about it?
+
+- Which sign-in works in a PWA on all three systems, and where is the token kept safely?
+- Does the app need its own domain and a privacy page before Google lets it ask for the sign-in ([inbox](../inbox.md): own domain)?
+- What does the data model need for a merge: a time of the last change and a mark of a deleted song or setlist on every record (a new version of the database, [ADR P-0009](../../product/decisions/P-0009-song-storage.md))?
+- How are two changes of the same song resolved (the newer wins, or the user is asked, as in the import of M8)?
+- What does the user see: connect, Sync now, the last sync, an error, offline, disconnect?
+- What does *Reset data* do to the connection, and does the backup (M8) stay the way to keep a copy?
+
+## Likely tasks (not tasks yet)
+
+1. Analysis and the ADR.
+2. The data model: the time of the last change and the mark of a deleted record.
+3. The merge of two libraries as a pure, unit-tested function.
+4. The provider contract and the registry, then the Google Drive connector as its first implementation: the sign-in, read and write of one file.
+5. The *Sync* section in Settings: connect, Sync now, the status, disconnect (a clickable prototype of 2–3 variants first).
+
+## Tasks
+
+None yet. IDs are given when the CEO approves the spec.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|

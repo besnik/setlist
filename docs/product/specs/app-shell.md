@@ -24,7 +24,7 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 ### Theme
 
 - Rule: by default the app follows the system setting: light colors when the system is light, dark colors when it is dark, and it switches when the system setting changes.
-- Rule *(M13)*: the user can choose Light or Dark instead in Settings ([settings.md — Theme](settings.md#theme-m13)); the choice then wins over the system setting on every screen.
+- Rule *(M101)*: the user can choose Light or Dark instead in Settings ([settings.md — Theme](settings.md#theme-m101)); the choice then wins over the system setting on every screen.
 
 ### Screen sizes
 
@@ -39,7 +39,7 @@ The Songs and Setlists screens have a bottom tab bar Songs / Setlists; see [setl
 
 See [install-offline.md](install-offline.md).
 
-### Unexpected errors *(M13)*
+### Unexpected errors *(M101)*
 
 What the user sees when the app hits an error that nothing handles (a bug). Errors the screens expect (a failed save, a file that cannot be read) keep their own messages. Logging is unchanged ([ADR P-0007](../decisions/P-0007-error-handling-and-logging.md)).
 
@@ -79,7 +79,7 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 
 ## Notes for Design / Engineering
 
-### Unexpected errors: notes *(M13, T-121)*
+### Unexpected errors: notes *(M101, T-121)*
 
 - **The boundary exists:** `logUncaughtErrors()` in `ui/log.js` (ADR P-0007). It keeps its one job, logging; it gets an optional callback called after the error is logged, and `main.js` passes the function that shows the message. `ui/log.js` does not import the notice.
 - **New module `ui/error-notice.js`** shows the message once. It shares the notice bar with `ui/update-notice.js` (`.notice-bar`, `app/styles/components.css`): both build the same bar, so the shared part moves into one small function when the second user appears. Only one bar shows at a time, and the update notice wins.
@@ -95,5 +95,5 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 
 ## Open questions
 
-- **Look and behavior of the error message** (M13, T-121): where it shows, whether it can be dismissed, its wording. Candidate variants for the prototype: **A** the notice bar at the top, as *The app was updated.* (recommended: the component and its look already exist); **B** the notice bar with *Copy log* next to *Reload* (the log is copied to the clipboard for a bug report, nothing is sent); **C** a dialog over the screen. Decided in the prototype of T-121; the chosen look goes into *UX and visual design*.
+- **Look and behavior of the error message** (M101, T-121): where it shows, whether it can be dismissed, its wording. Candidate variants for the prototype: **A** the notice bar at the top, as *The app was updated.* (recommended: the component and its look already exist); **B** the notice bar with *Copy log* next to *Reload* (the log is copied to the clipboard for a bug report, nothing is sent); **C** a dialog over the screen. Decided in the prototype of T-121; the chosen look goes into *UX and visual design*.
 
