@@ -18,7 +18,7 @@ There are two kinds of screens with different rules:
 
 | | Browse screens | Stage screens |
 |---|---|---|
-| Examples | Song list, setlists, editing a song or setlist | Song view (M3), play mode (M7) |
+| Examples | Song list, setlists, editing a song or setlist | Song view (M003), play mode (M007) |
 | Used | Before and between gigs, full attention | While playing, one hand, a glance |
 | Density | May be denser: several rows per screen, secondary text in `--color-muted` | Content first, controls few and large |
 | Touch targets | At least `--touch-min` (44 px) | Every key control (font size, previous / next, close) at least `--touch-stage` (56 px), reachable with one tap of one finger; previous / next 64 px high |
@@ -27,7 +27,7 @@ There are two kinds of screens with different rules:
 
 ## Tokens (provisional)
 
-Tokens are CSS custom properties defined once in the app's styles. Colors, type, spacing and radius in components use tokens; small fixed sizes (1–2 px borders, a component's height) may be raw values. A token that no M1 screen uses (marked *from M3/M5*) is added to the CSS only when its screen is built.
+Tokens are CSS custom properties defined once in the app's styles. Colors, type, spacing and radius in components use tokens; small fixed sizes (1–2 px borders, a component's height) may be raw values. A token that no M001 screen uses (marked *from M003/M005*) is added to the CSS only when its screen is built.
 
 ### Color
 
@@ -41,11 +41,11 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-muted` | `#677081` | `#9aa1ad` | Secondary text (artist, count, hints, placeholder) |
 | `--color-line` | `#e1e4e9` | `#2a2f38` | Borders and dividers (decorative only) |
 | `--color-accent` | `#e8501f` | `#ff7a4d` | Focus ring; later primary actions (next, save) |
-| `--color-chord` | `#c2410c` | `#ffa27d` | Key chip text; chord lines of the song sheet (from M3) |
+| `--color-chord` | `#c2410c` | `#ffa27d` | Key chip text; chord lines of the song sheet (from M003) |
 | `--color-tint` | `#fdece5` | `#2a1a14` | Key chip background |
-| `--color-danger` | `#c8372a` | `#ff6b5e` | Destructive actions, error messages (from M5) |
-| `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M5); darker than the accent in light, so white text reads |
-| `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M5) |
+| `--color-danger` | `#c8372a` | `#ff6b5e` | Destructive actions, error messages (from M005) |
+| `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M005); darker than the accent in light, so white text reads |
+| `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M005) |
 | `--color-warn` | `#a15c07` | `#f5b83d` | Warnings that are not errors: the warning chip and the ring of an unreadable chord (from T-101) |
 | `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord and of the open warning chip (from T-101) |
 
@@ -67,7 +67,7 @@ Approximate WCAG contrast ratios:
 | chord on warn-tint | 4.7 | 8.0 |
 
 - Light `--color-muted` and the light key chip sit right at 4.5 : 1. Do not use them on anything darker than `--color-bg`, or below 13 px.
-- White text on the light accent is about 3.8 : 1, which is enough only for large or bold text: so filled accent buttons (Save, Add in M5; next in M7) use `--color-accent-fill` with `--color-on-accent` text (5.2 : 1 light). In the dark theme the text on accent and danger is dark (`--color-on-accent`), because white on the light dark-theme accent is too faint.
+- White text on the light accent is about 3.8 : 1, which is enough only for large or bold text: so filled accent buttons (Save, Add in M005; next in M007) use `--color-accent-fill` with `--color-on-accent` text (5.2 : 1 light). In the dark theme the text on accent and danger is dark (`--color-on-accent`), because white on the light dark-theme accent is too faint.
 
 ### Typography
 
@@ -77,21 +77,21 @@ Fonts are self-hosted (see *Fonts*). Each stack falls back to system fonts.
 |---|---|
 | `--font-display` | `"Bricolage Grotesque", system-ui, sans-serif` — screen headings |
 | `--font-body` | `"DM Sans", system-ui, sans-serif` — all UI text |
-| `--font-mono` | `"JetBrains Mono", ui-monospace, monospace` — key chips; the song sheet (from M3) |
+| `--font-mono` | `"JetBrains Mono", ui-monospace, monospace` — key chips; the song sheet (from M003) |
 
 Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--text-title-size`, `--text-title-weight`, `--text-title-leading`.
 
 | Step | Font | Size | Weight | Line height | Use |
 |---|---|---|---|---|---|
 | `title` | display | 28 px | 700 | 1.15 | Screen heading ("Songs") |
-| `heading` | body | 20 px | 600 | 1.25 | Heading of a block inside a screen ("Paste a song" of the New song form, M11) |
+| `heading` | body | 20 px | 600 | 1.25 | Heading of a block inside a screen ("Paste a song" of the New song form, M011) |
 | `row` | body | 17 px | 600 | 1.25 | Row title (song title) |
 | `body` | body | 16 px | 400 | 1.45 | Body text, search input, empty state |
 | `small` | body | 14 px | 400 | 1.35 | Secondary text (artist, song count) |
 | `chip` | mono | 13 px | 700 | 1 | Key chip |
 
 - Inputs are 16 px or larger, otherwise iPhone Safari zooms in on focus.
-- Stage screens: the song sheet uses `--font-mono` at the size the user chooses (`--sheet-size`, 12–32 px in steps of 2, default 16 px), line height 1.5; lyric lines 400 in `--color-ink`, chord lines 700 in `--color-chord` (from M3; layout in [songs.md](../specs/songs.md#song-view-screen-m3)).
+- Stage screens: the song sheet uses `--font-mono` at the size the user chooses (`--sheet-size`, 12–32 px in steps of 2, default 16 px), line height 1.5; lyric lines 400 in `--color-ink`, chord lines 700 in `--color-chord` (from M003; layout in [songs.md](../specs/songs.md#song-view-screen-m003)).
 
 ### Spacing, shape, sizes
 
@@ -105,31 +105,31 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 | `--space-6` | 32 px | Empty state padding |
 | `--radius-chip` | 8 px | Key chip |
 | `--radius-card` | 14 px | Rows, cards, search field, empty state |
-| `--radius-dialog` | 20 px | Dialogs (from M5) |
-| `--radius-pill` | 999 px | Pill buttons (from M5) |
+| `--radius-dialog` | 20 px | Dialogs (from M005) |
+| `--radius-pill` | 999 px | Pill buttons (from M005) |
 | `--touch-min` | 44 px | Minimum touch target on browse screens |
-| `--touch-stage` | 56 px | Minimum key control on stage screens (from M3) |
+| `--touch-stage` | 56 px | Minimum key control on stage screens (from M003) |
 | `--content-max` | 720 px | Max width of the content column |
 | `--gutter` | 16 px (< 600 px), 24 px (≥ 600 px) | Space between the column and the screen edge |
 
 ## Fonts
 
 - Served by the app as **WOFF2** files from `app/assets/fonts/` (how they were made: its README) and loaded with `@font-face` (`font-display: swap`). Nothing comes from Google Fonts or another site.
-- Only the files that screens use, with no italics. In M1 there are four, from M3 five:
+- Only the files that screens use, with no italics. In M001 there are four, from M003 five:
 
 | Family | Weight | Used for |
 |---|---|---|
 | Bricolage Grotesque | 700 | `title` |
 | DM Sans | 400 | `body`, `small` |
 | DM Sans | 600 | `heading`, `row` |
-| JetBrains Mono | 700 | `chip`, chord lines of the song sheet (from M3) |
-| JetBrains Mono | 400 | Lyric lines of the song sheet (from M3) |
+| JetBrains Mono | 700 | `chip`, chord lines of the song sheet (from M003) |
+| JetBrains Mono | 400 | Lyric lines of the song sheet (from M003) |
 
-- From M3: JetBrains Mono 400 for the lyric lines of the song sheet (a fifth file). Add a file only when a screen needs it.
+- From M003: JetBrains Mono 400 for the lyric lines of the song sheet (a fifth file). Add a file only when a screen needs it.
 - The fonts are under the SIL Open Font License: its license file ships next to the font files.
 - Subset: Latin and Latin Extended (Central European letters such as č, ľ, ň). Glyphs a font does not have fall back to the system font.
 
-## Components (M1)
+## Components (M001)
 
 ### Page header
 
@@ -145,7 +145,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
   - **Empty:** shows the placeholder.
   - **Filled:** shows the text and the browser's built-in clear button, if the browser has one.
   - **Focus:** the border turns `--color-accent` and a 2 px `--color-accent` outline (offset 0) is added around it.
-- No icon and no custom clear button in M1.
+- No icon and no custom clear button in M001.
 
 ### Song row
 
@@ -164,9 +164,9 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
   - Both stay on one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
 - **Key chip:** `chip` in `--color-chord` on `--color-tint`, padding `--space-1` `--space-2`, `--radius-chip`. It is left out when the song has no key.
 - **Marked row** (the song a setlist is continued with): `--color-tint` background, also on hover and when pressed, and a 4 px `--color-accent` edge drawn inside the left side (`box-shadow: inset`); `aria-current="true"`. Nothing else in the row changes.
-- **States in M1:** only the default state; rows are not interactive.
-- **From M3:** the whole row is a link that opens the Song view (no underline, colors as above).
-- **From M6:** in a setlist the row starts with the song's position: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text.
+- **States in M001:** only the default state; rows are not interactive.
+- **From M003:** the whole row is a link that opens the Song view (no underline, colors as above).
+- **From M006:** in a setlist the row starts with the song's position: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text.
   - Pointer cursor. Hover (mouse) and pressed: background `--color-line`.
   - Keyboard focus: 2 px `--color-accent` outline, offset 2 px.
 
@@ -180,14 +180,14 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 
 Specified with their milestone; the look comes from the [prototype reference](prototype-reference.md):
 
-- **Tab bar** (M6): see *Components (M6)* below.
-- **Stage top bar and stage button** (M3, Edit from M5): see *Components (M7)* below.
-- **Play bar** (M7): see *Components (M7)* below.
-- **Dialogs and forms** (M5): see *Components (M5)* below.
+- **Tab bar** (M006): see *Components (M006)* below.
+- **Stage top bar and stage button** (M003, Edit from M005): see *Components (M007)* below.
+- **Play bar** (M007): see *Components (M007)* below.
+- **Dialogs and forms** (M005): see *Components (M005)* below.
 
-## Components (M5)
+## Components (M005)
 
-Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m5-1)); shared, so later forms (setlists, M6) reuse them.
+Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1)); shared, so later forms (setlists, M006) reuse them.
 
 ### Pill button
 
@@ -233,7 +233,7 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m5-1)); s
 
 - A box in the flow of a screen: `--color-surface`, a 4 px `--color-danger` bar on the left, `--radius-card`, padding `--space-3` `--space-4`, `body` text in ink.
 
-## Components (M6)
+## Components (M006)
 
 Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-visual-design)).
 
@@ -259,9 +259,9 @@ Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-vis
 
 - Fixed at the bottom of the window (the song picker, Export songs): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap. A button may be disabled (the pill's disabled state: faded to 40 %), e.g. Export with no song checked.
 
-## Components (M7)
+## Components (M007)
 
-Used first by the Song view ([songs.md](../specs/songs.md#song-view-screen-m3)), moved here when play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, sheet and source line stay specified in [songs.md](../specs/songs.md#song-view-screen-m3) and are shared by play mode.
+Used first by the Song view ([songs.md](../specs/songs.md#song-view-screen-m003)), moved here when play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)) became their second screen. The song header, sheet and source line stay specified in [songs.md](../specs/songs.md#song-view-screen-m003) and are shared by play mode.
 
 ### Stage top bar
 
@@ -288,7 +288,7 @@ Used by play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)), 
 - States: pressed — Previous `--color-line`, Next 85 % brightness; keyboard focus — the 2 px accent outline, offset 2 px; disabled (no song in that direction) — faded to 40 %, a tap does nothing, and the button keeps the keyboard focus (`aria-disabled`, not `disabled`).
 - **Position block:** centered, takes the remaining width. Line 1: the position (`3 / 12`) in the `row` step, ink, tabular figures. Line 2: "Next: <title>" or the end label ("End of setlist") in `small`, `--color-muted`, one line with an ellipsis.
 
-## Components (M8)
+## Components (M008)
 
 Used by the Songs and Setlists screens, the Setlist screen and the Song view ([import-export.md](../specs/import-export.md#ux-and-visual-design)).
 

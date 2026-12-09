@@ -210,7 +210,7 @@ test('the first chord fallback skips ambiguous chords', () => {
   assert.equal(transpositionOf(song({ text: 'H F' }), 5)?.flats, true);
 });
 
-// Rule (M10, T-089): German spelled names move like letter names; the moved chord is
+// Rule (M010, T-089): German spelled names move like letter names; the moved chord is
 // written with letter names in the song's notation.
 test('German spelled names move and are written with letter names', () => {
   assert.equal(transposeChord('Es', by(2)), 'F');

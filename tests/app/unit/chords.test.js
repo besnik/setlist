@@ -1,4 +1,4 @@
-// Chord lines (product spec songs.md, "Song view (M3)", Chord lines): every example
+// Chord lines (product spec songs.md, "Song view (M003)", Chord lines): every example
 // and counter-example of the rules for isChordLine.
 
 import { test } from 'node:test';
@@ -17,7 +17,7 @@ test('every chord example of the spec is a chord', () => {
   ]);
 });
 
-// Rule: not chords in M3 — capital M for major, a slash followed by a number.
+// Rule: not chords in M003 — capital M for major, a slash followed by a number.
 test('CM7 and C6/9 are not chords', () => {
   lyricLines(['CM7', 'C6/9', 'Am CM7', 'G C6/9']);
 });
@@ -59,7 +59,7 @@ test('a lyric line of chord-like words only is a chord line', () => {
   chordLines(['A', 'Hm', 'E A']);
 });
 
-// Rule (M10, T-089): chord-line detection knows German spelled names; a line with
+// Rule (M010, T-089): chord-line detection knows German spelled names; a line with
 // any other word stays a lyric line.
 test('German spelled names make a chord line', () => {
   chordLines(['Es  B  Fis', 'Cis7 Fismi7 | Gis/Dis', '(As)  Des  Ges', 'Asus4  As']);

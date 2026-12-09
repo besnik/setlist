@@ -4,7 +4,7 @@
 
 ## Purpose
 
-Move songs and setlists in and out of the app as files: back up the whole songbook and restore it (on the same or another device), and share a song, chosen songs or a setlist with another musician. The data live only on the device ([songs.md — Saved on the device](songs.md#manage-songs-m5)); clearing the browser's data, or Safari removing the data of a website not used for a while, would erase everything — a backup file is the protection. Scope and the CEO's agreements: [M8](../../plan/milestones/M8-import-export.md). File format: [ADR P-0010](../decisions/P-0010-setlist-file.md).
+Move songs and setlists in and out of the app as files: back up the whole songbook and restore it (on the same or another device), and share a song, chosen songs or a setlist with another musician. The data live only on the device ([songs.md — Saved on the device](songs.md#manage-songs-m005)); clearing the browser's data, or Safari removing the data of a website not used for a while, would erase everything — a backup file is the protection. Scope and the CEO's agreements: [M008](../../plan/milestones/M008-import-export.md). File format: [ADR P-0010](../decisions/P-0010-setlist-file.md).
 
 ## Behavior
 
@@ -19,7 +19,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
   | Setlist | to the right of the setlist's name | **Export setlist** |
   | Song view | to the right of the song's title (song header) | **Export song**, **Print song** *(M101)* |
 
-  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… is the last item of both list menus and opens the Settings screen ([settings.md](settings.md); CEO, 2026-11-30). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M11) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m11); CEO, 2026-12-07).
+  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… is the last item of both list menus and opens the Settings screen ([settings.md](settings.md); CEO, 2026-11-30). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M011) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m011); CEO, 2026-12-07).
 - Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export) or opens another screen (Settings…); the other items send the file out at once (**Print song**, M101, opens the system's print dialog, see [songs.md — Print a song](songs.md#print-a-song-m101)).
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
@@ -59,7 +59,7 @@ What every export writes and the import reads. Details of the format: [ADR P-001
 
 ### Back up everything
 
-- Rule: Back up everything is the backup of the songbook. It writes one file with all songs and all setlists of the device (named as in *File names*) and sends it out (see *Sending the file out*). Damaged records that the app leaves out ([songs.md](songs.md#manage-songs-m5), [setlists.md](setlists.md#saved-on-the-device)) are not in the file.
+- Rule: Back up everything is the backup of the songbook. It writes one file with all songs and all setlists of the device (named as in *File names*) and sends it out (see *Sending the file out*). Damaged records that the app leaves out ([songs.md](songs.md#manage-songs-m005), [setlists.md](setlists.md#saved-on-the-device)) are not in the file.
 - Rule: given the device has no songs and no setlists, then the file is still written (an empty backup).
 - Rule: given the data cannot be read (storage not allowed, or the app was updated in another tab), then nothing is written and a message shows: "Could not read your songs. The device's storage is not available."
 
@@ -132,9 +132,9 @@ A reminder so the songbook does not live on one device for months without a back
   | More than 5000 songs or 1000 setlists | "The file holds too many songs: 6200, at most 5000." (or "too many setlists: …, at most 1000.") |
   | No song and no setlist in it can be read | "The file has no songs or setlists." |
 
-- Rule: every song and setlist in the file is checked exactly as a record read from storage ([songs.md — Saved on the device](songs.md#manage-songs-m5), [setlists.md — Saved on the device](setlists.md#saved-on-the-device)): the same types, maximum lengths and allowed values. In addition, the one-line fields (title, artist, key, source, setlist name) are cleaned as the song form cleans them ([Song form](songs.md#manage-songs-m5)), and a song whose title is empty after cleaning is damaged. The text is kept exactly as in the file.
+- Rule: every song and setlist in the file is checked exactly as a record read from storage ([songs.md — Saved on the device](songs.md#manage-songs-m005), [setlists.md — Saved on the device](setlists.md#saved-on-the-device)): the same types, maximum lengths and allowed values. In addition, the one-line fields (title, artist, key, source, setlist name) are cleaned as the song form cleans them ([Song form](songs.md#manage-songs-m005)), and a song whose title is empty after cleaning is damaged. The text is kept exactly as in the file.
 - Rule: a damaged song or setlist is left out of the import (the rest is imported) and counted in the result. A song or setlist whose id is in the file twice: the first one counts, the next ones are damaged (a damaged record does not count as the first: given the first record with an id is damaged, the next good one with that id is imported).
-- Rule: fields the app does not know are ignored. A missing or bad transposition counts as 0 (T-098). A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m4) (`plain`, `unknown`).
+- Rule: fields the app does not know are ignored. A missing or bad transposition counts as 0 (T-098). A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m004) (`plain`, `unknown`).
 - Rule: a setlist is checked on the ids as they are in the file (so 501 ids, or an id twice, make it damaged); only then are ids left out that name neither a song of the file nor a song on the device. Damaged songs of the file count as not in the file.
 
 #### Is it the same song?
@@ -154,7 +154,7 @@ A reminder so the songbook does not live on one device for months without a back
 - Rule: given several songs on the device have the same name as a song of the file (case D), then the one edited last is "yours" for the choice below.
 - Rule: the songs of the file are also matched with each other, in the order of the file: a song with the same content as an earlier song of the file counts as that song (checked before the cases above; case A for the result, "already" — it is not added twice); two songs of the file with the same name and other content are both imported, each by the cases above (two versions in one file are no conflict).
 - Rule: a song on the device is replaced at most once in one import: given a second song of the file would replace the same song (Replace mine), then that second song is kept as both (see *Keep both*).
-- Rule: given a song is stored on the device but damaged (left out of the app, [songs.md](songs.md#manage-songs-m5)) and a song of the file has its id, then the stored record is never changed: the song of the file is added with a new random id, as in case E (the setlists of the file then point to it). It is still matched by its content and name (cases C and D); only its id is new. The same for a damaged stored setlist.
+- Rule: given a song is stored on the device but damaged (left out of the app, [songs.md](songs.md#manage-songs-m005)) and a song of the file has its id, then the stored record is never changed: the song of the file is added with a new random id, as in case E (the setlists of the file then point to it). It is still matched by its content and name (cases C and D); only its id is new. The same for a damaged stored setlist.
 - Rule: setlists follow the same idea, where the content of a setlist is its name and its songs in order (after the songs of the file are matched, see *Setlists of the file*, as if their conflicts were skipped — so which setlists differ does not depend on the choice), and its name compares as a song's title:
   - the same id and the same content — skipped;
   - the same id, other content — **conflict**;
@@ -221,7 +221,7 @@ A reminder so the songbook does not live on one device for months without a back
 
 ## UX and visual design
 
-The list screens and the Setlist screen are browse screens, the Song view a stage screen ([guidelines](../design/guidelines.md#principles)). Sizes, colors and states of the More button, the menu and the dialog with stacked buttons are in the [design guidelines — Components (M8)](../design/guidelines.md#components-m8); the code holds the exact values.
+The list screens and the Setlist screen are browse screens, the Song view a stage screen ([guidelines](../design/guidelines.md#principles)). Sizes, colors and states of the More button, the menu and the dialog with stacked buttons are in the [design guidelines — Components (M008)](../design/guidelines.md#components-m008); the code holds the exact values.
 
 ### Page header with More
 
@@ -345,7 +345,7 @@ The layers and modules of import and export, sending a file out and the transact
 
 - A choice per song in the conflict question (later, if needed — [inbox](../../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
-- Importing `.cho` or `.txt` files (one song comes in as a ChordPro text pasted into the New song form, [songs.md — Bringing songs in](songs.md#bringing-songs-in-m11), M11; fetching songs from websites belongs to the private scripts).
+- Importing `.cho` or `.txt` files (one song comes in as a ChordPro text pasted into the New song form, [songs.md — Bringing songs in](songs.md#bringing-songs-in-m011), M011; fetching songs from websites belongs to the private scripts).
 - Reading the header of a song's text (`{title}`, `{x_notation}` …) on import: the Setlist file has these as fields ([ChordPro for Setlist](../chordpro-contract.md#two-ways-into-the-app)).
 - Automatic or cloud backup, sync between devices.
 - A setting for the 30 days, or snoozing the reminder for a chosen time.

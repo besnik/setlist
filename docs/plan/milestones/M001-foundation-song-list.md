@@ -1,4 +1,4 @@
-# M1 — Foundation and song list
+# M001 — Foundation and song list
 
 - **Status:** done
 - **Specs:** [app-shell.md](../../product/specs/app-shell.md), [songs.md](../../product/specs/songs.md)
@@ -30,4 +30,4 @@ Open `https://besnik.github.io/setlist/app/` on the phone, the tablet and the la
 
 ## Out of scope
 
-Install and offline (M2), opening a song (M3), editing and saving songs (M5), navigation (M6).
+Install and offline (M002), opening a song (M003), editing and saving songs (M005), navigation (M006).

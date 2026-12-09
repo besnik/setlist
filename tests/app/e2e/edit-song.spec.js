@@ -1,4 +1,4 @@
-// Edit a song (product spec songs.md, "Manage songs (M5)": Edit, Song form, Save
+// Edit a song (product spec songs.md, "Manage songs (M005)": Edit, Song form, Save
 // fails): the Edit button in the Song view opens the form filled with the song, Save
 // keeps the changes after a reload and goes back to the Song view. What is shared with
 // the add form (× after Save, Save fails, a song deleted in another tab) is tested once:

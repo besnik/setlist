@@ -73,7 +73,7 @@ test('the empty states: no match, and no songs at all', () => {
   assert.match(String(songList([], [])), /<p class="empty-state">No songs yet\. Tap \+ to add one\.<\/p>/);
 });
 
-// Routing (Song view, M3): getSong returns a copy of one song, or null for an unknown id
+// Routing (Song view, M003): getSong returns a copy of one song, or null for an unknown id
 // (here without storage, from the sample songs in memory).
 test('getSong returns a copy of the song or null', async () => {
   const song = await getSong('sample-amazing-grace');

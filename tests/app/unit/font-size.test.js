@@ -1,4 +1,4 @@
-// Font size (product spec songs.md, "Song view (M3)", Font size): the valid sizes,
+// Font size (product spec songs.md, "Song view (M003)", Font size): the valid sizes,
 // one step smaller or larger within the limits, and the settings repository that
 // remembers the size, validates what it reads and never throws without storage.
 

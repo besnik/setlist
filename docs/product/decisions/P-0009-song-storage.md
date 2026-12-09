@@ -7,13 +7,13 @@
 
 ## Context
 
-From M5 on, the musician's own songs are saved on the device: add, edit, delete, and everything is still there after closing the app ([M5 scope](../../plan/milestones/M5-manage-songs.md), spec [songs.md — Manage songs](../specs/songs.md#manage-songs-m5)). There is no backend ([ADR P-0004](P-0004-tech-stack-and-architecture.md)) and no runtime dependency.
+From M005 on, the musician's own songs are saved on the device: add, edit, delete, and everything is still there after closing the app ([M005 scope](../../plan/milestones/M005-manage-songs.md), spec [songs.md — Manage songs](../specs/songs.md#manage-songs-m005)). There is no backend ([ADR P-0004](P-0004-tech-stack-and-architecture.md)) and no runtime dependency.
 
 Forces:
 
 - A song text may be up to 50 000 characters; a songbook may hold hundreds of songs (several MB).
 - Saving must never lose text silently: a failure must reach the form as an error.
-- The data must be ready for import and later sync (M8 and after): random ids, `createdAt` / `updatedAt`, a version number so a later change of the song's shape can upgrade old records.
+- The data must be ready for import and later sync (M008 and after): random ids, `createdAt` / `updatedAt`, a version number so a later change of the song's shape can upgrade old records.
 - A new app version can change the shape of the data while an old tab is still open (e.g. after a reload that bypassed the service worker).
 - The browser may clear site data under storage pressure unless the site has persistent storage.
 - Supported browsers: current Chrome, Edge and Safari on iPhone ([ARCHITECTURE.md](../../../ARCHITECTURE.md)).
@@ -30,8 +30,8 @@ Forces:
 **Option 2 — IndexedDB used directly**, wrapped in one module of the data layer:
 
 - `data/database.js` opens the database `setlist` and owns its version and upgrades; it is the only code that touches IndexedDB. `data/song-repository.js` reads and writes songs through it.
-- One object store `songs`, key `id`. A record has exactly the shape of the `Song` type (the M8 export reuses it).
-- **The data version is the IndexedDB database version** (1 in M5). A later change of the song's shape raises it and upgrades the old records in `onupgradeneeded`, in one transaction.
+- One object store `songs`, key `id`. A record has exactly the shape of the `Song` type (the M008 export reuses it).
+- **The data version is the IndexedDB database version** (1 in M005). A later change of the song's shape raises it and upgrades the old records in `onupgradeneeded`, in one transaction.
 - **Sample songs** are written in the upgrade from no database (the very first start) and in no other case; after that they are ordinary records.
 - A new song gets the id `crypto.randomUUID()`; the sample songs keep their ids (`sample-…`), so their addresses stay valid.
 - On `versionchange` (a newer app version opened the database) the module closes the database and tells the app, which shows "The app was updated — reload".
@@ -44,4 +44,4 @@ Forces:
 - A data upgrade has one place to live; the versioning needs no field on each record.
 - Our own wrapper (promises over IndexedDB requests) must be tested in real browsers: e2e in Chromium and WebKit; no fake IndexedDB in Node (no new dependency).
 - `localStorage` stays for small preferences only (font size).
-- Data stays per origin and per browser: on iPhone, Safari and the home-screen app keep separate data ([install-offline.md](../specs/install-offline.md#good-to-know-affects-m5-and-m8)); a backup comes with M8.
+- Data stays per origin and per browser: on iPhone, Safari and the home-screen app keep separate data ([install-offline.md](../specs/install-offline.md#good-to-know-affects-m005-and-m008)); a backup comes with M008.

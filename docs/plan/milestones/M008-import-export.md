@@ -1,4 +1,4 @@
-# M8 — Import and export
+# M008 — Import and export
 
 - **Status:** done — spec and tasks approved with the spec PR [#108](https://github.com/besnik/setlist/pull/108) (CEO, 2026-11-30); T-070–T-073, T-075, T-076 and T-079 done, T-074 and T-077 rejected
 
@@ -12,7 +12,7 @@ Export one song and send it to a friend, who imports it. Export a backup on the 
 
 ## Scope
 
-Spec: [import-export.md](../../product/specs/import-export.md); file format: [ADR P-0010](../../product/decisions/P-0010-setlist-file.md); components: [design guidelines — Components (M8)](../../product/design/guidelines.md#components-m8). No new dependency; the database stays version 2.
+Spec: [import-export.md](../../product/specs/import-export.md); file format: [ADR P-0010](../../product/decisions/P-0010-setlist-file.md); components: [design guidelines — Components (M008)](../../product/design/guidelines.md#components-m008). No new dependency; the database stays version 2.
 
 - **The More menu (⋯)**, one pattern at the right of a screen's heading: on the Songs and Setlists screens Import file…, Export songs…, Export all (a Settings item joins it later); on the Setlist screen Export setlist; in the Song view Export song.
 - **One file format** for everything: our own JSON (a setlist carries its songs); preferences are not in it.
@@ -22,7 +22,7 @@ Spec: [import-export.md](../../product/specs/import-export.md); file format: [AD
 
 ## Key decisions
 
-The CEO's agreements in chat (2026-11-30), all spec rules now: backup and restore first; one JSON format, a setlist carries its songs; no preferences in the file; the import merges (no "delete everything and restore"); the matching cases A–E with "same content" as the natural key and one choice for all conflicts, Keep both with " (2)" as the recommended choice; the question comes before anything is saved, the result after; the More menu (variant A of three: menu, settings screen, third tab); iPhone is tested later by the CEO; detecting the format of a pasted text is an improvement (T-078), not part of M8; a simpler set of exports for the MVP (CEO, after reviewing the spec PR): no text export of a song (T-077 rejected); *Export songs…* stays as its own screen, separate from the setlist's song picker, because the two flows may change apart (T-074, the shared-picker refactoring, rejected); one More-menu pattern on every screen that exports (CEO, after T-072): Export setlist in the Setlist screen's menu (not on Edit setlist), Export song in the Song view's menu (not a pill), every export named *Export …* — *Back up all* becomes *Export all*, and it stays on the list screens only. No prototype: the only uncertainty (sharing on iPhone) is tested on a device later.
+The CEO's agreements in chat (2026-11-30), all spec rules now: backup and restore first; one JSON format, a setlist carries its songs; no preferences in the file; the import merges (no "delete everything and restore"); the matching cases A–E with "same content" as the natural key and one choice for all conflicts, Keep both with " (2)" as the recommended choice; the question comes before anything is saved, the result after; the More menu (variant A of three: menu, settings screen, third tab); iPhone is tested later by the CEO; detecting the format of a pasted text is an improvement (T-078), not part of M008; a simpler set of exports for the MVP (CEO, after reviewing the spec PR): no text export of a song (T-077 rejected); *Export songs…* stays as its own screen, separate from the setlist's song picker, because the two flows may change apart (T-074, the shared-picker refactoring, rejected); one More-menu pattern on every screen that exports (CEO, after T-072): Export setlist in the Setlist screen's menu (not on Edit setlist), Export song in the Song view's menu (not a pill), every export named *Export …* — *Back up all* becomes *Export all*, and it stays on the list screens only. No prototype: the only uncertainty (sharing on iPhone) is tested on a device later.
 
 ## Tasks
 
@@ -40,11 +40,11 @@ Approved with the spec PR [#108](https://github.com/besnik/setlist/pull/108) (CE
 | T-076 | Export setlist and Export song through a More button on the Setlist screen and in the Song view (the menu component now takes its items per screen); the read failure; *Back up all* renamed *Export all*. E2e, the CSP test | hard — the menu component became a contract for several screens | [Export a song](../../product/specs/import-export.md#export-a-song), [Export a setlist](../../product/specs/import-export.md#export-a-setlist) | done | [#119](https://github.com/besnik/setlist/pull/119) |
 | T-077 | Export a song as a `.cho` or `.txt` file — **rejected** (CEO, 2026-11-30): a simpler set of exports for the MVP; the idea is in the inbox | standard — a small pure writer and one question | — | rejected | — |
 
-Related: T-064 (the Play button removed from the Songs screen, an improvement done during M8) is in [improvements.md](../improvements.md).
+Related: T-064 (the Play button removed from the Songs screen, an improvement done during M008) is in [improvements.md](../improvements.md).
 
 ## End-of-milestone architecture check
 
-Engineering lead, 2026-11-30: the structure holds; no new tech debt and no cleanup task (small duplications of 2–5 lines left until a third use). Stale and missing lines of `ARCHITECTURE.md` (the import plan in the domain list, `previewImport`, sending a file out, the expected file and share errors, the CSP) fixed in the close PR; test techniques moved to `docs/harness/testing.md`. For the next work: T-078 should reuse the chord recognizer of `domain/chords.js` (the ChordPro reader takes any `[…]`), and the M9 spec decides whether the website root becomes a signpost page.
+Engineering lead, 2026-11-30: the structure holds; no new tech debt and no cleanup task (small duplications of 2–5 lines left until a third use). Stale and missing lines of `ARCHITECTURE.md` (the import plan in the domain list, `previewImport`, sending a file out, the expected file and share errors, the CSP) fixed in the close PR; test techniques moved to `docs/harness/testing.md`. For the next work: T-078 should reuse the chord recognizer of `domain/chords.js` (the ChordPro reader takes any `[…]`), and the M009 spec decides whether the website root becomes a signpost page.
 
 ## Out of scope
 

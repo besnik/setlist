@@ -1,4 +1,4 @@
-// Columns on a wide screen (product spec songs.md, "Song view (M3)", Columns on a wide
+// Columns on a wide screen (product spec songs.md, "Song view (M003)", Columns on a wide
 // screen): the choice and its check, the toggle, how many columns fit, and the settings
 // repository that remembers the choice, validates what it reads and never throws
 // without storage.

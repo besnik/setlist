@@ -1,4 +1,4 @@
-# M12 — Lean and fast tests
+# M012 — Lean and fast tests
 
 - **Status:** done — the e2e test audit and its open questions Q1–Q7 approved by the CEO in chat (2026-12-07), with PR [#175](https://github.com/besnik/setlist/pull/175); T-116 added by the CEO in chat (2026-12-07); all tasks done the same day.
 - **Rule:** [Which kind of test](../../harness/testing.md#which-kind-of-test). The audit (a decision for each of the 405 old e2e tests) is in PR [#175](https://github.com/besnik/setlist/pull/175) and the git history.

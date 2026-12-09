@@ -1,14 +1,14 @@
 # Roadmap
 
-The **MVP** is milestones M1–M8: the first version the owner can really use at home and on a gig. Each milestone delivers one feature the CEO can try before the next one starts. Specs and tasks are written for the next milestone only (golden principle *Functionality first*).
+The **MVP** is milestones M001–M008: the first version the owner can really use at home and on a gig. Each milestone delivers one feature the CEO can try before the next one starts. Specs and tasks are written for the next milestone only (golden principle *Functionality first*).
 
 ## Phases
 
 The roadmap is arranged by **phase** — who the app is for at that point (CEO, 2026-12-09). The app is made first for the CEO and offered as a free product later; paid features are a far future and only for what would cost the CEO money to give away.
 
-**Milestone IDs:** `M` and three digits. The **first digit is the phase**, the **last two** order the milestone inside it (`M101` is the first milestone of phase 1; gaps are allowed, so a milestone can be added between two others). The milestones M0–M12 were done before this convention and keep their numbers (the *MVP*: M1–M8).
+**Milestone IDs:** `M` and three digits — the first digit is the phase, the last two the order inside it ([rules](README.md#milestones)). `M101` is the first milestone of phase 1. The milestones done before the phases (the *MVP* is M001–M008) form phase 0.
 
-Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [costs](costs/README.md)): M13 → M101, M14 → M102, M15 → M103, M20 → M104, M16 → M202, M17 → M203, M18 → M204, M30 → M301, M31 → M302, M19 → M303.
+Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [costs](costs/README.md)): M13 → M101, M14 → M102, M15 → M103, M20 → M104, M16 → M202, M17 → M203, M18 → M204, M30 → M301, M31 → M302, M19 → M303; and the phase 0 milestones M0–M12 → M000–M012. Comments in `app/` still cite the old names (M3, M5, …) until their files change anyway.
 
 | Phase | For | Condition to move on |
 |---|---|---|
@@ -23,19 +23,19 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 
 | Milestone | Goal | Status |
 |---|---|---|
-| [M0 — Harness](milestones/M0-harness.md) | Rules, roles and knowledge base for agentic development | done |
-| [M1 — Foundation and song list](milestones/M1-foundation-song-list.md) | Project skeleton, deployment, design foundation; list and search of sample songs | done |
-| [M2 — Install and offline](milestones/M2-install-offline.md) | Installable PWA that works without a network | done |
-| [M3 — Song view](milestones/M3-song-view.md) | Read a song full screen with highlighted chords and adjustable font size | done |
-| [M4 — Song format](milestones/M4-song-format.md) | Decide and build the song format (ChordPro / plain text, B vs. H) | done |
-| [M5 — Manage songs](milestones/M5-manage-songs.md) | Add, edit and delete songs; data saved on the device | done |
-| [M6 — Setlists](milestones/M6-setlists.md) | Build and order setlists; bottom navigation | done |
-| [M7 — Play mode](milestones/M7-play-mode.md) | Play a setlist song by song, one tap per action | done |
-| [M8 — Import and export](milestones/M8-import-export.md) | Share songs and setlists as files; back up and restore all data | done |
-| [M9 — Settings and data](milestones/M9-settings-data.md) | The Settings screen; reset the data to the sample songs and setlist | done |
-| [M10 — Chord notation](milestones/M10-chord-notation.md) | Show chords as written, international or German (a setting); German spelled names (`Es`, `Fis`) recognized as chords | done |
-| [M11 — Bringing songs in](milestones/M11-bringing-songs-in.md) | An easy way to create a new song: an AI prompt, Paste from clipboard and autofill of the New song form; built before M10 | done |
-| [M12 — Lean and fast tests](milestones/M12-lean-and-fast-tests.md) | One e2e test per user flow by the e2e test audit (405 → about 105 tests) and a faster CI | done |
+| [M000 — Harness](milestones/M000-harness.md) | Rules, roles and knowledge base for agentic development | done |
+| [M001 — Foundation and song list](milestones/M001-foundation-song-list.md) | Project skeleton, deployment, design foundation; list and search of sample songs | done |
+| [M002 — Install and offline](milestones/M002-install-offline.md) | Installable PWA that works without a network | done |
+| [M003 — Song view](milestones/M003-song-view.md) | Read a song full screen with highlighted chords and adjustable font size | done |
+| [M004 — Song format](milestones/M004-song-format.md) | Decide and build the song format (ChordPro / plain text, B vs. H) | done |
+| [M005 — Manage songs](milestones/M005-manage-songs.md) | Add, edit and delete songs; data saved on the device | done |
+| [M006 — Setlists](milestones/M006-setlists.md) | Build and order setlists; bottom navigation | done |
+| [M007 — Play mode](milestones/M007-play-mode.md) | Play a setlist song by song, one tap per action | done |
+| [M008 — Import and export](milestones/M008-import-export.md) | Share songs and setlists as files; back up and restore all data | done |
+| [M009 — Settings and data](milestones/M009-settings-data.md) | The Settings screen; reset the data to the sample songs and setlist | done |
+| [M010 — Chord notation](milestones/M010-chord-notation.md) | Show chords as written, international or German (a setting); German spelled names (`Es`, `Fis`) recognized as chords | done |
+| [M011 — Bringing songs in](milestones/M011-bringing-songs-in.md) | An easy way to create a new song: an AI prompt, Paste from clipboard and autofill of the New song form; built before M010 | done |
+| [M012 — Lean and fast tests](milestones/M012-lean-and-fast-tests.md) | One e2e test per user flow by the e2e test audit (405 → about 105 tests) and a faster CI | done |
 
 ### Phase 1 — Me
 

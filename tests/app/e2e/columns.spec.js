@@ -1,4 +1,4 @@
-// Columns on a wide screen (product spec songs.md, "Song view (M3)", Columns on a wide
+// Columns on a wide screen (product spec songs.md, "Song view (M003)", Columns on a wide
 // screen, and the UX "Columns on a wide screen (T-093)"; play-mode.md, Font size and
 // screen lock): the Columns toggle shows only when two columns of the song fit; it
 // switches between one column and columns, the choice is remembered and shared with

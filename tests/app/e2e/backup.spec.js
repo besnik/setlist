@@ -1,5 +1,5 @@
 // The More menu and Back up everything (product spec import-export.md: The More menu,
-// Sending the file out, Back up everything; design guidelines, "Components (M8)"): the
+// Sending the file out, Back up everything; design guidelines, "Components (M008)"): the
 // menu on the Songs screen (taps, Escape, a tap outside, Back, the browser's own close),
 // the backup file (its name, its content, damaged records left out, nothing changed)
 // and the share menu on a touch device (a stub of navigator.share: shared, closed).

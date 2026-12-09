@@ -1,6 +1,6 @@
 # T-116 — Faster CI
 
-- **Description:** M12: the e2e tests in two parallel jobs (Chromium, WebKit) with 4 workers in the Playwright Docker image, its version read from `package.json`; a newer push cancels the older pull request run; the flaky AI prompt copy test fixed (an installed clock kept running in real time).
+- **Description:** M012: the e2e tests in two parallel jobs (Chromium, WebKit) with 4 workers in the Playwright Docker image, its version read from `package.json`; a newer push cancels the older pull request run; the flaky AI prompt copy test fixed (an installed clock kept running in real time).
 - **PR:** [#179](https://github.com/besnik/setlist/pull/179)
 - **Date:** 2026-12-07
 

@@ -1,4 +1,4 @@
-# M3 spec — Song view
+# M003 spec — Song view
 
 - **Description:** Spec of the song view (songs.md: open and close, content, provisional chord lines, font size, screen stays on), its stage design, tasks T-024–T-027.
 - **PR:** [#36](https://github.com/besnik/setlist/pull/36)

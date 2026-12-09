@@ -1,4 +1,4 @@
-// Song view (product spec songs.md, "Song view (M3)": Open and close, Content, and
+// Song view (product spec songs.md, "Song view (M003)": Open and close, Content, and
 // the Song view screen UX): opening from the list and by address, closing with ×, and
 // the Songs screen state kept on return. Back and Escape are the same mechanism
 // (routes.test.js, unsaved-changes.spec.js); markup is in song-view.test.js.

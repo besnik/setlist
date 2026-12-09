@@ -18,7 +18,7 @@ Agreed in chat (CEO, 2026-12-09):
 - **The test app is visibly a test:** a fixed, undismissable strip with `TEST`, the version and the short commit; another icon colour and theme colour; the manifest name `Setlist TEST` and another manifest `id`; a `[TEST]` title prefix; the strip is smaller or hidden in play mode. One small script writes a `config.js` and swaps the manifest and icons at deploy time; the prod build has none of it, and a unit test checks that.
 - **The test app is not indexed:** `robots.txt` and an `X-Robots-Tag: noindex` header (`_headers`). `_headers` also keeps `sw.js` from being cached for long.
 - **Paths:** the app moves from `/setlist/app/` to the root of its address, so `manifest.webmanifest`, `sw.js` and the links are checked for absolute paths.
-- **The old address** (`besnik.github.io/setlist/`) is replaced by one page saying the app has moved. Early users move their data with the M8 backup; the backup reminder of [M101](M101-gig-ready.md) helps.
+- **The old address** (`besnik.github.io/setlist/`) is replaced by one page saying the app has moved. Early users move their data with the M008 backup; the backup reminder of [M101](M101-gig-ready.md) helps.
 - **The own domain comes later** — before stage 3 of the publication (the Slovak and Czech community, [inbox](../inbox.md)): `app.` for prod and `staging.` for test. Moving from `pages.dev` to the domain changes the origin, so the early users move their data once more with the backup. A domain costs about 10–15 € a year; buying it is the CEO's decision.
 
 ## Questions for the analysis

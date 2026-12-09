@@ -37,7 +37,7 @@ test('a chord is minor after m, mi or min, but not maj', () => {
   for (const word of ['A', 'Cmaj7', 'A7', 'Asus4', 'Adim', 'Aadd9']) assert.equal(isMinor(/** @type {any} */ (parseChord(word))), false, word);
 });
 
-// Rule (M10, T-089): German spelled names stand for a root and its accidental, as
+// Rule (M010, T-089): German spelled names stand for a root and its accidental, as
 // the root and the bass note, and keep how they were written.
 test('German spelled names are read as their letter and accidental', () => {
   assert.deepEqual(parseChord('Fismi7'), {

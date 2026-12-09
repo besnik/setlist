@@ -1,4 +1,4 @@
-// The app was updated in another tab (product spec songs.md, "Manage songs (M5)"):
+// The app was updated in another tab (product spec songs.md, "Manage songs (M005)"):
 // when a newer app version opens the database with a higher version in another tab,
 // this tab lets go of the storage and shows the notice bar with Reload; an open form
 // keeps its text, and a Save there fails with the message of "Save fails". A tab of

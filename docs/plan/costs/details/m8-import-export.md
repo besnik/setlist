@@ -1,7 +1,7 @@
-# M8 — Import and export
+# M008 — Import and export
 
-- **Description:** Tasks of M8 (rows for tasks whose PRs used leads). T-064, a change asked before the M8 spec, T-070, T-071, T-073, T-079, T-075, T-076 and the M8 close.
-- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070), [#113](https://github.com/besnik/setlist/pull/113) (T-071), [#116](https://github.com/besnik/setlist/pull/116) (T-073), [#117](https://github.com/besnik/setlist/pull/117) (T-079), [#118](https://github.com/besnik/setlist/pull/118) (T-075), [#119](https://github.com/besnik/setlist/pull/119) (T-076), M8 close
+- **Description:** Tasks of M008 (rows for tasks whose PRs used leads). T-064, a change asked before the M008 spec, T-070, T-071, T-073, T-079, T-075, T-076 and the M008 close.
+- **PRs:** [#99](https://github.com/besnik/setlist/pull/99) (T-064), [#110](https://github.com/besnik/setlist/pull/110) (T-070), [#113](https://github.com/besnik/setlist/pull/113) (T-071), [#116](https://github.com/besnik/setlist/pull/116) (T-073), [#117](https://github.com/besnik/setlist/pull/117) (T-079), [#118](https://github.com/besnik/setlist/pull/118) (T-075), [#119](https://github.com/besnik/setlist/pull/119) (T-076), M008 close
 - **Date:** 2026-11-30
 
 ## Lead runs
@@ -22,5 +22,5 @@
 | T-075 QA with structure questions | qa-lead | standard | 44,590 | 1:46 | 8 | 0 blocking, 3 other (done: a comment wrapped, `READ_FAILURE` moved to `ui/library-message.js`; accepted: no e2e of a close while the songs are read — timing, not a spec rule) |
 | T-076 implementation and tests | GM | n/a | n/a | n/a | n/a | not measured |
 | T-076 QA with structure questions | qa-lead | standard | 35,727 | 3:34 | 8 | 0 blocking, 3 other (done: the T-076 row, a comment on the `isConnected` check, two header comments wrapped); `library-actions.js` to split when it nears ~250 lines |
-| M8 close: end-of-milestone architecture check | engineering-lead | strong | 66,700 | 1:40 | 17 | structure holds; 5 stale or missing lines of ARCHITECTURE.md (fixed in the close PR), 0 tech debt, 0 cleanup tasks; notes for T-078 and the M9 spec |
-| M8 close: light QA of the compaction | qa-lead | standard | 47,938 | 0:42 | 10 | 0 blocking, 2 other (both accepted, no change needed) |
+| M008 close: end-of-milestone architecture check | engineering-lead | strong | 66,700 | 1:40 | 17 | structure holds; 5 stale or missing lines of ARCHITECTURE.md (fixed in the close PR), 0 tech debt, 0 cleanup tasks; notes for T-078 and the M009 spec |
+| M008 close: light QA of the compaction | qa-lead | standard | 47,938 | 0:42 | 10 | 0 blocking, 2 other (both accepted, no change needed) |

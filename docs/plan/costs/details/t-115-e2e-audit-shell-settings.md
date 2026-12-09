@@ -1,6 +1,6 @@
 # T-115 — E2e audit, shell and settings
 
-- **Description:** M12: the e2e audit applied to `app-shell`, `install`, `csp`, `settings`, `reset-data`, `ai-prompt`, `paste-from-clipboard` and `song-autofill`: 8 files from 55 tests to 18; the manifest and iPhone tag checks became `tests/app/unit/manifest.test.js`.
+- **Description:** M012: the e2e audit applied to `app-shell`, `install`, `csp`, `settings`, `reset-data`, `ai-prompt`, `paste-from-clipboard` and `song-autofill`: 8 files from 55 tests to 18; the manifest and iPhone tag checks became `tests/app/unit/manifest.test.js`.
 - **PR:** [#186](https://github.com/besnik/setlist/pull/186)
 - **Date:** 2026-12-07
 

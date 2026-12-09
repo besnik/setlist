@@ -1,4 +1,4 @@
-# M2 — Install and offline
+# M002 — Install and offline
 
 - **Status:** done
 - **Spec:** [install-offline.md](../../product/specs/install-offline.md)

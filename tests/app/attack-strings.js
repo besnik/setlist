@@ -1,5 +1,5 @@
 // Known attack strings for every field of a song (product spec songs.md, "Manage songs
-// (M5)", Security), shared by the attack strings sweep (e2e/attack-strings.spec.js) and
+// (M005)", Security), shared by the attack strings sweep (e2e/attack-strings.spec.js) and
 // the unit test of validateSong (unit/song-fields.test.js). Each payload would show a
 // browser dialog or add an element if it ever reached the page as HTML; each value fits
 // its field's maximum length, so a save keeps it exactly as written.

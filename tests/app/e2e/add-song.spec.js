@@ -1,4 +1,4 @@
-// Add a song (product spec songs.md, "Manage songs (M5)": Add, Song form, Help next
+// Add a song (product spec songs.md, "Manage songs (M005)": Add, Song form, Help next
 // to a field, Save fails; UX "Song form screen"): the Add button opens the empty form,
 // Save keeps the song after a reload and puts its Song view in the form's place in the
 // history, a failed save keeps everything typed, and the help opens and closes. Field

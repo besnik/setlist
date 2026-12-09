@@ -1,6 +1,6 @@
 # T-094 — AI prompt in the New song form
 
-- **Description:** Part of M11 (Bringing songs in): the link *No ChordPro yet? Use the AI prompt* in the paste area of the start block opens the AI prompt window — the instruction, the prompt of the ChordPro contract (`domain/ai-prompt.js`, a unit test keeps it equal to the contract) in a read-only box, Close and Copy to clipboard ("Copied" for 2 s; on failure the message and the whole prompt selected). The dialog component got a button kind that does not close the dialog. Unit and e2e tests.
+- **Description:** Part of M011 (Bringing songs in): the link *No ChordPro yet? Use the AI prompt* in the paste area of the start block opens the AI prompt window — the instruction, the prompt of the ChordPro contract (`domain/ai-prompt.js`, a unit test keeps it equal to the contract) in a read-only box, Close and Copy to clipboard ("Copied" for 2 s; on failure the message and the whole prompt selected). The dialog component got a button kind that does not close the dialog. Unit and e2e tests.
 - **PR:** [#163](https://github.com/besnik/setlist/pull/163)
 - **Date:** 2026-12-07
 

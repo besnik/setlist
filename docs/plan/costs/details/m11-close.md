@@ -1,6 +1,6 @@
-# M11 close — Bringing songs in
+# M011 close — Bringing songs in
 
-- **Description:** Close of M11: end-of-milestone architecture check, statuses, compaction of the M11 parts of songs.md and the M11 milestone file.
+- **Description:** Close of M011: end-of-milestone architecture check, statuses, compaction of the M011 parts of songs.md and the M011 milestone file.
 - **PR:** [#165](https://github.com/besnik/setlist/pull/165)
 - **Date:** 2026-12-07
 
@@ -15,4 +15,4 @@
 
 ## What drove cost
 
-- Four tasks with well-kept notes: ARCHITECTURE.md already described most of M11, so the compaction was mostly removing the spec's values and its Notes block.
+- Four tasks with well-kept notes: ARCHITECTURE.md already described most of M011, so the compaction was mostly removing the spec's values and its Notes block.

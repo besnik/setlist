@@ -1,6 +1,6 @@
-# M9 close — Settings and data
+# M009 close — Settings and data
 
-- **Description:** Close of M9: end-of-milestone architecture check, statuses, compaction of settings.md and the M9 milestone file.
+- **Description:** Close of M009: end-of-milestone architecture check, statuses, compaction of settings.md and the M009 milestone file.
 - **PR:** [#140](https://github.com/besnik/setlist/pull/140)
 - **Date:** 2026-12-05
 

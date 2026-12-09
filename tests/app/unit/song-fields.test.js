@@ -1,4 +1,4 @@
-// The rules of a song's fields (product spec songs.md, "Manage songs (M5)": Song form,
+// The rules of a song's fields (product spec songs.md, "Manage songs (M005)": Song form,
 // Saved on the device, Security): cleaning one-line fields, the errors that stop a
 // save, and the check of a record read from storage (domain/song-fields.js).
 

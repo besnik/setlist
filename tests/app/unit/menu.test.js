@@ -1,4 +1,4 @@
-// Menu (design guidelines, "Components (M8)"; product spec import-export.md, The More
+// Menu (design guidelines, "Components (M008)"; product spec import-export.md, The More
 // menu): the pure markup of a menu and of the More button, and where the keys move
 // the focus (ui/menu.js).
 

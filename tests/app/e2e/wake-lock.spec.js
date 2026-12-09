@@ -1,4 +1,4 @@
-// Screen stays on (product spec songs.md, "Song view (M3)", Screen stays on;
+// Screen stays on (product spec songs.md, "Song view (M003)", Screen stays on;
 // play-mode.md, Font size and screen lock): the Song view and play mode hold a screen
 // wake lock while shown — play mode one lock across moves — release it on close and
 // ask again when the page becomes visible; an unexpected failure is logged as a

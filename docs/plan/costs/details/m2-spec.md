@@ -1,4 +1,4 @@
-# M2 spec — Install and offline
+# M002 spec — Install and offline
 
 - **Description:** Spec of install, offline and updates (install-offline.md), provisional icon, tasks T-021–T-023.
 - **PR:** [#30](https://github.com/besnik/setlist/pull/30)

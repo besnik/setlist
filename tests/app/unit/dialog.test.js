@@ -1,4 +1,4 @@
-// Dialog and help button (design guidelines, "Components (M5)"; product spec
+// Dialog and help button (design guidelines, "Components (M005)"; product spec
 // songs.md, "Help next to a field"): the pure markup — title, content and buttons,
 // the safe choice first with the focus, and every given text escaped.
 

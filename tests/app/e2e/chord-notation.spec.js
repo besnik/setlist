@@ -1,4 +1,4 @@
-// Chord notation in the display (product spec songs.md, "Chord notation (M10)"): with
+// Chord notation in the display (product spec songs.md, "Chord notation (M010)"): with
 // the setting chosen, the song text of both formats, the key chip and the transpose
 // panel of the Song view and play mode, and the key chip of every list (Songs, Setlist,
 // Choose songs, Export songs) show the chords in that notation; a transposed song is

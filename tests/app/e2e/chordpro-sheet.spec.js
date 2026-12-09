@@ -1,5 +1,5 @@
-// ChordPro sheet (product spec songs.md, "Song format (M4)", `chordpro` format, and
-// the UX "Song sheet by format and source line (M4)") with the sample song
+// ChordPro sheet (product spec songs.md, "Song format (M004)", `chordpro` format, and
+// the UX "Song sheet by format and source line (M004)") with the sample song
 // A od Prešova: chords above their syllables also after a line wraps, no horizontal
 // scroll, a word with a chord inside kept whole, section marks in the margin. Styles are
 // markup classes (unit/chordpro-sheet.test.js); the font size: font-size.spec.js.

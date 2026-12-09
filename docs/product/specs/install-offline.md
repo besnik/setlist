@@ -46,7 +46,7 @@ These values are hard to change after the first users install the app: browsers 
 | Start address (`start_url`) | `./` | `https://besnik.github.io/setlist/app/` |
 | Offline worker | `app/sw.js` | controls only `/setlist/app/` |
 
-### Good to know (affects M5 and M8)
+### Good to know (affects M005 and M008)
 
 - On iPhone, the app on the home screen keeps its own data, separate from Safari: songs saved in Safari are not visible in the installed app and the other way round. Removing the app from the home screen deletes its data.
 - Safari may delete the data of a website that is not added to the home screen after about seven days without use. Installed apps are not affected.
@@ -67,7 +67,7 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ### Version line
 
-*(M101: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m101); the sketch below shows the Songs screen as it was built in M2 and changes with T-125.)*
+*(M101: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m101); the sketch below shows the Songs screen as it was built in M002 and changes with T-125.)*
 
 ```
 │  ...                               │

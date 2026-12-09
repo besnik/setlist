@@ -1,4 +1,4 @@
-# M7 spec — Play mode
+# M007 spec — Play mode
 
 - **Description:** The play mode spec (start from a setlist or the song list, the play queue and its addresses, previous / next, swipe, close, font size and screen lock, edit and delete of the current song), its design (the play bar, Play buttons), tasks T-058–T-063.
 - **PR:** [#89](https://github.com/besnik/setlist/pull/89)

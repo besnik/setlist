@@ -26,7 +26,7 @@ test('the back button, the heading and the count', () => {
 
 // Rule (Content): the songs in the given order, each with its position, title, artist
 // ("Unknown artist" when empty) and the key chip only when it has a key; each row
-// links to play mode at that song (M7).
+// links to play mode at that song (M007).
 test('the rows show position, title, artist and key, and link to play mode at the song', () => {
   const songs = [song('x/1', 'Zebra', 'Band', 'Em'), song('a', 'Alpha'), song('m', 'Middle', '', 'C')];
   const markup = String(setlistView({ setlist: setlist('Gig'), songs }));

@@ -1,4 +1,4 @@
-// Font size (product spec songs.md, "Song view (M3)", Font size, and the Song view
+// Font size (product spec songs.md, "Song view (M003)", Font size, and the Song view
 // screen UX): A− and A+ change the song text in steps of 2 px from 12 to 32 px, are
 // disabled at the limits, and the size is kept across songs and a reload. A stored size
 // that is not valid and a missing storage: unit/font-size.test.js.

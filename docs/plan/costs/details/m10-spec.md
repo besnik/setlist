@@ -1,4 +1,4 @@
-# M10 spec — Chord notation
+# M010 spec — Chord notation
 
 - **Description:** Spec of the chord notation display setting (As written / International / German, only `B` and `H` converted, ambiguous and `unknown` as written, after transposition) and of German spelled names as chords (one chord pattern); the *Chords* section on the Settings screen; tasks T-091, T-088, T-089. No prototype (one existing component).
 - **PR:** [#166](https://github.com/besnik/setlist/pull/166)
@@ -14,5 +14,5 @@
 
 ## What drove cost
 
-- The outline was already agreed, and the chord model and transposer existed, so the spec was mostly rules for the converter and rewriting older lines that M10 makes stale.
+- The outline was already agreed, and the chord model and transposer existed, so the spec was mostly rules for the converter and rewriting older lines that M010 makes stale.
 - The blocking QA finding was one of those older lines (list key chips "as written"): rewriting stale rules needs a search for every mention, not only the ones the milestone lists.

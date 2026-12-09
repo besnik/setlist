@@ -1,5 +1,5 @@
 // Play bar (product spec play-mode.md, Previous and next; design guidelines,
-// "Components (M7)", Play bar): the pure markup — Previous, the position with the next
+// "Components (M007)", Play bar): the pure markup — Previous, the position with the next
 // title or the end label, Next; the buttons with no song in their direction disabled by
 // aria-disabled (also both for a queue of one song), and the next title shown as text.
 

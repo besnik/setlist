@@ -1,6 +1,6 @@
 # T-113 — E2e audit, import and export
 
-- **Description:** The e2e audit (M12) applied to `import`, `import-conflicts`, `backup`, `export-songs`, `export-setlists` and `export-song-setlist`: the six files go from 65 tests to 11. What a failed share menu leads to moves out of `sendFile` into `afterShareError` (`ui/files.js`), unit-tested in the new `files.test.js`; an empty setlist in a file and a plan made again after a change in another tab are unit cases.
+- **Description:** The e2e audit (M012) applied to `import`, `import-conflicts`, `backup`, `export-songs`, `export-setlists` and `export-song-setlist`: the six files go from 65 tests to 11. What a failed share menu leads to moves out of `sendFile` into `afterShareError` (`ui/files.js`), unit-tested in the new `files.test.js`; an empty setlist in a file and a plan made again after a change in another tab are unit cases.
 - **PR:** [#184](https://github.com/besnik/setlist/pull/184)
 - **Date:** 2026-12-07
 
