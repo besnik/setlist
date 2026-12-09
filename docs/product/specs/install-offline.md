@@ -33,7 +33,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: the downloaded version is used from the next start of the app: after every window and tab of the app has been closed and the app is opened again. A reload alone keeps the current version, and so does an open browser tab of the app while the installed app restarts.
 - Rule: given the download of a new version fails or is incomplete (for example the network drops), then the app keeps working in its current version and tries again on a later start.
 - Rule: given there is no network, then the app starts in the version it already has.
-- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. It may move to the Settings screen later (an idea in the inbox).
+- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. *(M13: it moves to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m13); the Songs screen then shows no version.)*
 
 ### Permanent identity
 
@@ -67,6 +67,8 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ### Version line
 
+*(M13: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m13); the sketch below shows the Songs screen as it was built in M2 and changes with T-125.)*
+
 ```
 │  ...                               │
 │  Wonderwall · Oasis           [F#m]│
@@ -86,4 +88,4 @@ The service worker, the version and the check rules are described in [ARCHITECTU
 
 ## Open questions
 
-None. Decided by the CEO on 2026-11-26: the version line is shown below the song list; updates arrive silently from the next start (no "Reload" notice); the provisional "S" icon is accepted until the logo is chosen.
+None. Decided by the CEO on 2026-11-26: the version line is shown below the song list (M13: on the About screen instead); updates arrive silently from the next start (no "Reload" notice); the provisional "S" icon is accepted until the logo is chosen.
