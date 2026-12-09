@@ -17,7 +17,7 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M10 — Chord notation](milestones/M10-chord-notation.md) | Show chords as written, international or German (a setting); German spelled names (`Es`, `Fis`) recognized as chords | done |
 | [M11 — Bringing songs in](milestones/M11-bringing-songs-in.md) | An easy way to create a new song: an AI prompt, Paste from clipboard and autofill of the New song form; built before M10 | done |
 | [M12 — Lean and fast tests](milestones/M12-lean-and-fast-tests.md) | One e2e test per user flow by the e2e test audit (405 → about 105 tests) and a faster CI | done |
-| [M14 — Sync between devices](milestones/M14-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button | not started |
+| [M20 — Sync between devices](milestones/M20-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button; far ahead, needs the app's own domain | not started |
 
 Statuses: `not started` · `in-progress` · `done`.
 
