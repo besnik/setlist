@@ -8,17 +8,17 @@ The CEO likes the layout and the design: minimal, clean, very readable on stage.
 
 | Prototype behavior | Milestone |
 |---|---|
-| Song list sorted by title, search by title and artist (the key was dropped from the search in M8, CEO decision) | M1 |
-| Light and dark theme following the system | M1 |
-| Installable, works offline | M2 *(not in the prototype)* |
-| Full-screen song view, chord lines detected and highlighted, font size A−/A+ remembered | M3 |
-| Chord detection understands H and `mi` (`Ami`), extensions, slash chords, bar marks (`|`, `/`, `-`, `x2`, `N.C.`) | M3 (provisional), M4 (format) |
-| Add, edit, delete a song (title, artist, key, text); title required; trailing whitespace trimmed | M5 |
-| Data saved on the device; sample songs and one setlist on first start | M5, M6 |
-| Setlists ("playlists" in the prototype): create, rename, delete, add songs (checkbox picker), reorder with up/down, remove; deleting a song removes it from all setlists | M6 |
-| Bottom navigation: Songs / Setlists | M6 |
-| Play mode: previous / next with big buttons, swipe, keyboard arrows; position `3 / 12` and "next: …"; Escape closes; edit the current song from play mode | M7 |
-| Playing from the song list plays the (filtered) list in order | M7 (removed by T-064: only a setlist is played) |
+| Song list sorted by title, search by title and artist (the key was dropped from the search in M008, CEO decision) | M001 |
+| Light and dark theme following the system | M001 |
+| Installable, works offline | M002 *(not in the prototype)* |
+| Full-screen song view, chord lines detected and highlighted, font size A−/A+ remembered | M003 |
+| Chord detection understands H and `mi` (`Ami`), extensions, slash chords, bar marks (`|`, `/`, `-`, `x2`, `N.C.`) | M003 (provisional), M004 (format) |
+| Add, edit, delete a song (title, artist, key, text); title required; trailing whitespace trimmed | M005 |
+| Data saved on the device; sample songs and one setlist on first start | M005, M006 |
+| Setlists ("playlists" in the prototype): create, rename, delete, add songs (checkbox picker), reorder with up/down, remove; deleting a song removes it from all setlists | M006 |
+| Bottom navigation: Songs / Setlists | M006 |
+| Play mode: previous / next with big buttons, swipe, keyboard arrows; position `3 / 12` and "next: …"; Escape closes; edit the current song from play mode | M007 |
+| Playing from the song list plays the (filtered) list in order | M007 (removed by T-064: only a setlist is played) |
 
 ## Look
 

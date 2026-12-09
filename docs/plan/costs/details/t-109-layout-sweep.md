@@ -1,6 +1,6 @@
 # T-109 — Layout sweep
 
-- **Description:** Q1 of the e2e test audit (M12): one `layout.spec.js` checks every screen, dialog and panel on a 320 px phone and the centered column on a wide screen; 26 per-screen size and exact-pixel tests removed. The sweep found a bug on the Export setlists screen (T-117), fixed in the same PR.
+- **Description:** Q1 of the e2e test audit (M012): one `layout.spec.js` checks every screen, dialog and panel on a 320 px phone and the centered column on a wide screen; 26 per-screen size and exact-pixel tests removed. The sweep found a bug on the Export setlists screen (T-117), fixed in the same PR.
 - **PR:** [#178](https://github.com/besnik/setlist/pull/178)
 - **Date:** 2026-12-07
 

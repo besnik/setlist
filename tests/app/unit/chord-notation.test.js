@@ -1,4 +1,4 @@
-// Chord notation in the display (product spec songs.md, "Chord notation (M10)"): the
+// Chord notation in the display (product spec songs.md, "Chord notation (M010)"): the
 // converter of domain/chord-notation.js — one chord, the key, a `plain` chord line
 // keeping its columns, the chords of a `chordpro` song — and what the Song view, play
 // mode and the lists show with each setting, also after a transposition, and German

@@ -1,6 +1,6 @@
 # T-108 — Where a screen closes to
 
-- **Description:** Q3 of the e2e test audit (M12): one pure decision in `ui/routes.js` (`closeTo`, `goneTo`, `missingTo`) for where the close or back button, Cancel, Escape and a gone record lead and which screen a missing record shows; the router follows it (`navigation.close`, `navigation.closeGone`); 9 screens rewired; a table-driven unit test replaces 18 e2e tests. No change of behavior.
+- **Description:** Q3 of the e2e test audit (M012): one pure decision in `ui/routes.js` (`closeTo`, `goneTo`, `missingTo`) for where the close or back button, Cancel, Escape and a gone record lead and which screen a missing record shows; the router follows it (`navigation.close`, `navigation.closeGone`); 9 screens rewired; a table-driven unit test replaces 18 e2e tests. No change of behavior.
 - **PR:** [#177](https://github.com/besnik/setlist/pull/177)
 - **Date:** 2026-12-07
 

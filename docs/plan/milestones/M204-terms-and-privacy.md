@@ -17,7 +17,7 @@ Agreed in chat (CEO, 2026-12-09):
 - **Privacy notice** — a short page: today the app keeps all data on the device and collects nothing; the hosting provider may log IP addresses; later the notice grows with each feature that sends data away (the room, sync — see below).
 - **Languages:** Slovak and English (to be confirmed): information for Slovak users is expected in Slovak, so the Slovak text is made here and not left to the translations. A Czech version is made in [M302](M302-guide-and-landing-translations.md) if the analysis says it is needed (Czech consumer law may need its own check).
 - **Where they live (CEO, 2026-12-09):** in the app, as static pages next to the guide ([M202](M202-user-guide.md)): they change with the features, work offline and sit on the app's own domain. They are linked from *Settings*, from the footer of the landing page ([M203](M203-landing-page.md)) and, when it comes, from the Google sign-in registration of [M104](M104-sync.md). The page that Google checks (the homepage) links to them.
-- **Prevention in the app and the guide:** a plain line in the guide: *before a gig open the setlist and check it; keep a backup (the M8 export) or a paper copy*. It lowers real damage more than any clause.
+- **Prevention in the app and the guide:** a plain line in the guide: *before a gig open the setlist and check it; keep a backup (the M008 export) or a paper copy*. It lowers real damage more than any clause.
 - **Later features extend the notice:** a temporary room with a code (what goes to the server, how long it stays, when it is deleted) and sync through the user's cloud (what the app reads and writes there) add their own lines when they are built.
 
 ## Questions for the analysis

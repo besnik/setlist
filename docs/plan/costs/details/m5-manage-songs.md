@@ -1,7 +1,7 @@
-# M5 — Manage songs
+# M005 — Manage songs
 
-- **Description:** Implementation of the manage songs tasks T-039–T-049 and the M5 close (rows for tasks whose PRs used leads).
-- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), [#71](https://github.com/besnik/setlist/pull/71) (T-046), [#73](https://github.com/besnik/setlist/pull/73) (T-047), [#74](https://github.com/besnik/setlist/pull/74) (T-048), M5 close
+- **Description:** Implementation of the manage songs tasks T-039–T-049 and the M005 close (rows for tasks whose PRs used leads).
+- **PRs:** [#64](https://github.com/besnik/setlist/pull/64) (T-039), [#65](https://github.com/besnik/setlist/pull/65) (T-040), [#66](https://github.com/besnik/setlist/pull/66) (T-041), [#67](https://github.com/besnik/setlist/pull/67) (T-042), [#70](https://github.com/besnik/setlist/pull/70) (T-045), [#71](https://github.com/besnik/setlist/pull/71) (T-046), [#73](https://github.com/besnik/setlist/pull/73) (T-047), [#74](https://github.com/besnik/setlist/pull/74) (T-048), M005 close
 - **Date:** 2026-11-28
 
 ## Lead runs
@@ -24,8 +24,8 @@
 | T-047 light QA | qa-lead | standard | 25,911 | 0:28 | 6 | 1 blocking (fixed: element check on every screen, not only the last), 2 other (accepted) |
 | T-048 fix and test | GM | n/a | n/a | n/a | n/a | not measured |
 | T-048 light QA | qa-lead | standard | 23,200 | 0:25 | 3 | 0 blocking, 3 other (accepted; WebKit checked in CI) |
-| M5 close: architecture check | engineering-lead | strong | 71,446 | 1:55 | 13 | 0 new cleanup tasks; 3 docs fixes, 1 tech-debt entry, 5 notes for the M6 spec, leave-guard estimate |
-| M5 close: light QA of the compaction | qa-lead | standard | 54,922 | 0:34 | 8 | 0 blocking, 2 other (accepted) |
+| M005 close: architecture check | engineering-lead | strong | 71,446 | 1:55 | 13 | 0 new cleanup tasks; 3 docs fixes, 1 tech-debt entry, 5 notes for the M006 spec, leave-guard estimate |
+| M005 close: light QA of the compaction | qa-lead | standard | 54,922 | 0:34 | 8 | 0 blocking, 2 other (accepted) |
 | **Total** | | | **405,249** | **8:31** | **58** | |
 
 ## What drove cost
@@ -38,4 +38,4 @@
 - T-046: a small change in a risky area (offline and updates, stored data), so one light QA run; the GM implemented it.
 - T-047: tests only, but in a risky area (security and escaping), so one light QA run; the GM wrote the tests.
 - T-048: a small fix of the shared dialogs (a flaky CI test), so one light QA run; the GM found the cause and fixed it.
-- M5 close: a short brief (M5 files, look ahead to M6, the CEO's leave-guard question) kept the architecture check small.
+- M005 close: a short brief (M005 files, look ahead to M006, the CEO's leave-guard question) kept the architecture check small.

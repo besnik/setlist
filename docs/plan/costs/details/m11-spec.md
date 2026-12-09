@@ -1,6 +1,6 @@
-# M11 spec — Bringing songs in
+# M011 spec — Bringing songs in
 
-- **Description:** Spec of M11 (start block of the New song form, reader of the ChordPro header, autofill, Paste from clipboard, AI prompt) and the standalone contract [ChordPro for Setlist](../../../product/chordpro-contract.md) for whoever makes songs for the app (an AI chat, the CEO's private scripts); tasks T-096, T-097, T-092, T-094 approved with the PR.
+- **Description:** Spec of M011 (start block of the New song form, reader of the ChordPro header, autofill, Paste from clipboard, AI prompt) and the standalone contract [ChordPro for Setlist](../../../product/chordpro-contract.md) for whoever makes songs for the app (an AI chat, the CEO's private scripts); tasks T-096, T-097, T-092, T-094 approved with the PR.
 - **PR:** [#158](https://github.com/besnik/setlist/pull/158)
 - **Date:** 2026-12-07
 
@@ -15,5 +15,5 @@
 
 ## What drove cost
 
-- The outline of M11 was agreed before, so the spec went to the three open choices (where the contract lives, when autofill runs, where the start block is) in one question.
+- The outline of M011 was agreed before, so the spec went to the three open choices (where the contract lives, when autofill runs, where the start block is) in one question.
 - The blocking QA finding: "paste into the empty field" alone could not refresh a field after a second paste; the rule became "the paste becomes the whole text".

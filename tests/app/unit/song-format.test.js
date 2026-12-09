@@ -1,4 +1,4 @@
-// Song header (product spec songs.md, "Song format (M4)", Song header): the format
+// Song header (product spec songs.md, "Song format (M004)", Song header): the format
 // and notation fallbacks, line ends in every format, and the header of the sample songs.
 
 import { test } from 'node:test';
@@ -16,7 +16,7 @@ test('a missing or unknown format counts as plain', () => {
   for (const unknown of [undefined, null, '', 'ChordPro', 'tabs', 1]) assert.equal(songFormat(unknown), 'plain', String(unknown));
 });
 
-// Rule: a missing or unknown notation counts as `unknown` (changed in M5).
+// Rule: a missing or unknown notation counts as `unknown` (changed in M005).
 test('a missing or unknown notation counts as unknown', () => {
   assert.equal(songNotation('international'), 'international');
   assert.equal(songNotation('german'), 'german');

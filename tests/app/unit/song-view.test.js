@@ -1,4 +1,4 @@
-// Song view (product spec songs.md, "Song view (M3)", Content): the pure view of
+// Song view (product spec songs.md, "Song view (M003)", Content): the pure view of
 // one song — fallbacks, escaping, the text as written, chord lines, the close button and
 // the font size buttons.
 
@@ -21,7 +21,7 @@ test('the Song view shows fallbacks and escapes song data', () => {
   assert.match(String(songView({ ...song, key: 'Am' }, 16)), /<span class="key-chip">Am<\/span>/);
 });
 
-// Rule (Manage songs (M5), Edit): the Edit button next to the close button opens the
+// Rule (Manage songs (M005), Edit): the Edit button next to the close button opens the
 // song's edit form, with the id encoded.
 test('the Edit button links to the edit form', () => {
   assert.match(String(songView(song, 16)),

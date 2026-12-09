@@ -1,4 +1,4 @@
-// Delete a song (product spec songs.md, "Manage songs (M5)": Delete, Save fails,
+// Delete a song (product spec songs.md, "Manage songs (M005)": Delete, Save fails,
 // Saved on the device): Delete song at the end of the edit form asks first; Delete
 // removes the song for good (also a sample song, also after a reload) and shows the
 // Songs screen, and the song's addresses then show the Songs screen too. Closing the

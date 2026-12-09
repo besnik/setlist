@@ -17,9 +17,9 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 - Rule: a long title or artist is shortened with an ellipsis on one line; the page never scrolls horizontally.
 - Rule: the heading shows the number of songs, e.g. "4 songs" (singular "1 song"). It is the total number of songs and does not change while searching.
 - Rule: given the first start of the app, when the Songs screen opens, then it shows the sample songs (see *Sample songs*).
-- Rule: tapping a row opens the song in the *Song view* (M3).
-- Rule: the Songs screen has an Add button (+) that opens the song form (see *Manage songs*, M5).
-- Rule: the Songs screen has no Play button; only a setlist is played (see [play-mode.md](play-mode.md#start-m7); CEO, 2026-11-30).
+- Rule: tapping a row opens the song in the *Song view* (M003).
+- Rule: the Songs screen has an Add button (+) that opens the song form (see *Manage songs*, M005).
+- Rule: the Songs screen has no Play button; only a setlist is played (see [play-mode.md](play-mode.md#start-m007); CEO, 2026-11-30).
 
 ### Search
 
@@ -46,7 +46,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 - Rule: the three Slovak songs are written from at least two public sources each, checked against each other, and only in a version that is free to use (a folk song, or words whose author died more than 70 years ago or is unknown and old). The sample songs have no source (CEO, 2026-11-27, for *A od Prešova*), so the source line is tested with test songs.
 - Rule: the sample songs are saved as songs on the very first start; from then on they are ordinary songs that can be edited and deleted (see *Manage songs*).
 
-### Song view *(M3)*
+### Song view *(M003)*
 
 A stage screen: one song full screen, read while playing. The controls follow the *one tap on stage* principle (see [design guidelines](../design/guidelines.md#principles)).
 
@@ -58,9 +58,9 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard. All of them return to the Songs screen.
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
-- Rule *(M6)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
-- Rule *(M6)*: the Song view has an Add to setlist button in the song header, below the artist and the key (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
-- Rule *(M8)*: the Song view has a More button (⋯) at the right of the song header with *Export song* ([import-export.md](import-export.md#the-more-menu)).
+- Rule *(M006)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
+- Rule *(M006)*: the Song view has an Add to setlist button in the song header, below the artist and the key (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
+- Rule *(M008)*: the Song view has a More button (⋯) at the right of the song header with *Export song* ([import-export.md](import-export.md#the-more-menu)).
 
 **Content**
 
@@ -117,7 +117,7 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 - Rule: the panel is closed whenever a song opens (also after moving to another song in play mode); it is not remembered.
 - Rule: the transposition is remembered with the song (see *Song format*): it stays across closing the song, restarts of the app and updates, it is the same in play mode, and it is in exported files and the backup ([import-export.md](import-export.md#the-setlist-file)). Given another player gets the song, Reset brings back the key as written.
 - Rule: the transposition never changes the stored text, key or notation. The song form shows and saves the text and the key as written; saving the form keeps the transposition.
-- Rule: every list keeps the key **as written**, without the transposition, in its key chip — the Songs screen, the Setlist screen, *Choose songs*, *Export songs…* (CEO, 2026-12-06: the musician sees where a song was moved when it opens). Only the Song view and play mode show the transposition. The *Chord notation* setting (M10) applies to the lists too (see *Chord notation*).
+- Rule: every list keeps the key **as written**, without the transposition, in its key chip — the Songs screen, the Setlist screen, *Choose songs*, *Export songs…* (CEO, 2026-12-06: the musician sees where a song was moved when it opens). Only the Song view and play mode show the transposition. The *Chord notation* setting (M010) applies to the lists too (see *Chord notation*).
 - Rule: given a song with the notation `unknown`, then the key chip stays a plain chip (no ▾) and there is no Transpose pill: the app does not know what `B` means (ADR P-0008). A stored transposition of such a song is kept but not used; it is used again when the notation is set.
 - Rule: a tap that leaves the transposition as it was saves nothing (Reset is disabled at 0, so every enabled tap is a change); a saved change updates the time of the song's last edit.
 - Rule: given saving the transposition fails, then the failure message of *Save fails* shows and the song stays as it was before the tap.
@@ -138,8 +138,8 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 - Rule (**sharps or flats**): a note with two names (`A#` / `Bb`, `C#` / `Db`, `D#` / `Eb`, `F#` / `Gb`, `G#` / `Ab`) is written the way the new key is written: with flats in the keys F, Bb, Eb, Ab, Db and Dm, Gm, Cm, Fm, Bbm, Ebm; with sharps in all other keys of the table (C, G, D, A, E, B, F# and Am, Em, Bm, F#m, C#m, G#m). Example: a song in `G` +3 is in `Bb` and shows `Bb Eb F`; +4 is in `B` and shows `B E F#`. All moved chords of the song follow the same choice.
 - Rule: given a song without a key (or with a key that cannot be read as a chord), then its **first chord** stands for the key: in a `plain` song the first chord of the first chord line, in a `chordpro` song the first bracket that matches the chord pattern; a slash chord counts by its root, and it is minor by the rule above. Given the song has no chord, nothing moves.
 - Rule (**notation**): a `german` song stays German: the note B is always `H` and B flat is always `B`, in every key (`E A H` +1 → `F B C`; in a sharp key such as `H` major the note B flat is still `B`, never `A#`); the sharps or flats choice applies to the other four pairs, written with `#` or `b` (`C#`, `Eb`, `F#`, `Ab`). An `international` song writes B as `B` and B flat as `Bb` or `A#` by the choice. The key chip and the panel use the same names as the text.
-- Rule (**with the chord notation of M10**): transposing works in the song's own notation; the display conversion of the *Chord notation* setting ([M10](../../plan/milestones/M10-chord-notation.md)) is applied afterwards to the transposed text, the key chip and the panel (the result and the Reset label).
-- Rule: ambiguous chords are shown as written, not moved: `H` in an `international` song; `Bb` or `Hb` in a `german` song (as in the chord notation of M10).
+- Rule (**with the chord notation of M010**): transposing works in the song's own notation; the display conversion of the *Chord notation* setting ([M010](../../plan/milestones/M010-chord-notation.md)) is applied afterwards to the transposed text, the key chip and the panel (the result and the Reset label).
+- Rule: ambiguous chords are shown as written, not moved: `H` in an `international` song; `Bb` or `Hb` in a `german` song (as in the chord notation of M010).
 - Rule: in a `plain` song a moved chord keeps the column where it starts, so it stays above its syllable; when it gets longer or shorter, the spaces after it take the difference, and at least one space stays between two chords (then the rest of the chord line moves right).
 - Rule: German spelled names (`Es`, `Fis`) are chords (see *Chord notation*) and move like the others; the moved chord is written with letter names (`Es` +2 → `F`).
 - Rule: with columns on a wide screen, the longest line is measured on the transposed text.
@@ -199,7 +199,7 @@ At home the musician plays along with a recording of the song without leaving th
 The song on paper (or as a PDF made by the system's print dialog), with its chords and lyrics, for a musician who plays from paper or hands a song to a friend. It prints one song; a setlist is not printed.
 
 - Rule: the More menu of the Song view has an item **Print song** ([import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it closes the menu and opens the system's print dialog for the song. The browser's own print command (Ctrl+P) on the Song view prints the same.
-- Rule: the page holds the song as the Song view shows it now: the title, the artist, the key as plain text (the transposed key, as the key chip shows it, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m10)), chords bold (the chord color is not used), so they are readable in black and white (the look is chosen in the prototype).
+- Rule: the page holds the song as the Song view shows it now: the title, the artist, the key as plain text (the transposed key, as the key chip shows it, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m010)), chords bold (the chord color is not used), so they are readable in black and white (the look is chosen in the prototype).
 - Rule: the page never holds the buttons and bars of the app, the video block, the warning of unreadable chords, any notice or reminder, or the update notice.
 - Rule: a printed song is always dark on white, in whichever theme the app is shown ([settings.md — Theme](settings.md#theme-m101)).
 - Rule: the font size of the screen (A− / A+) and the columns of a wide screen do not change the print: the size and the layout of the paper are fixed by the print design, and a long line wraps like on the screen.
@@ -207,9 +207,9 @@ The song on paper (or as a PDF made by the system's print dialog), with its chor
 - Rule: play mode, the Setlist screen and the other screens have no print item. Given Ctrl+P on another screen, then the browser prints that screen as it shows (the app does not change it).
 - Rule: printing works offline and needs no network; nothing is sent anywhere by the app.
 
-### Song format *(M4)*
+### Song format *(M004)*
 
-How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*), or the New song form selects it from a pasted ChordPro text (*Bringing songs in*, M11); import and export of songs: [import-export.md](import-export.md).
+How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-format.md). The user chooses the format by hand when entering a song (*Manage songs*), or the New song form selects it from a pasted ChordPro text (*Bringing songs in*, M011); import and export of songs: [import-export.md](import-export.md).
 
 **Song header**
 
@@ -224,7 +224,7 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
 - Rule: given a song whose format is missing or unknown, then it is shown as `plain` (nothing is lost: `plain` shows every line as written).
 - Rule: given a song whose notation is missing or not one of the known values, then it counts as `unknown` (CEO, 2026-11-28: the app admits it does not know rather than guess `international`; a later notation setting or transposition does not convert such a song).
 - Rule: the key is written in the song's notation (`H` in a `german` song).
-- Rule: the notation tells the app what `B` means: transposition (T-098) moves the chords in it, and the *Chord notation* setting (M10) converts the chords of a song to the chosen notation for display (see *Chord notation*). With the setting *As written* (the default) chords are shown as written.
+- Rule: the notation tells the app what `B` means: transposition (T-098) moves the chords in it, and the *Chord notation* setting (M010) converts the chords of a song to the chosen notation for display (see *Chord notation*). With the setting *As written* (the default) chords are shown as written.
 
 **`plain` format**
 
@@ -264,9 +264,9 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
 - Rule: the date of import is stored but not shown.
 - Rule: given a song without a source, then there is no source line.
 
-### Chord notation *(M10)*
+### Chord notation *(M010)*
 
-The musician reads chords in the notation they are used to, whatever notation a song was written in: a Slovak player sees `H` and `B`, an English one `B` and `Bb`. Scope and the CEO's agreements: [M10](../../plan/milestones/M10-chord-notation.md) (CEO, 2026-12-02). The setting itself is on the Settings screen ([settings.md — Chord notation](settings.md#chord-notation-m10)).
+The musician reads chords in the notation they are used to, whatever notation a song was written in: a Slovak player sees `H` and `B`, an English one `B` and `Bb`. Scope and the CEO's agreements: [M010](../../plan/milestones/M010-chord-notation.md) (CEO, 2026-12-02). The setting itself is on the Settings screen ([settings.md — Chord notation](settings.md#chord-notation-m010)).
 
 **What is converted**
 
@@ -276,7 +276,7 @@ The musician reads chords in the notation they are used to, whatever notation a 
 - Rule: given *International*, when a song with the notation `german` is shown, then `H` becomes `B` and `B` becomes `Bb`, at the root and at the bass note; the rest stays. Examples: `H` → `B`, `Hmi` → `Bmi`, `H#` → `B#`, `B` → `Bb`, `B7` → `Bb7`, `Bmaj7` → `Bbmaj7`, `G/H` → `G/B`, `(B)` → `(Bb)`.
 - Rule: given a song whose notation is the chosen one (an `international` song with *International*, a `german` song with *German*), then its letter names are shown as written; only German spelled names are converted (see below).
 - Rule: nothing else is re-spelled: the other letters and their `#` and `b` stay as written (`A#`, `Db`, `F#`, `Ab` in both notations). Only the letters `B` and `H` change, because only they mean different notes in the two notations.
-- Rule: **ambiguous chords are shown as written** (CEO, 2026-12-02): the converter does not guess. These are the chords that transposing leaves as written ([Chords the app cannot read](#song-view-m3)): `H` with any accidental (`H`, `H7`, `Hb`, `E/H`) in an `international` song; `B#`, `Bb`, `Hb` (`Bb7`, `F/Bb`) in a `german` song. A slash chord with one ambiguous note is shown whole as written.
+- Rule: **ambiguous chords are shown as written** (CEO, 2026-12-02): the converter does not guess. These are the chords that transposing leaves as written ([Chords the app cannot read](#song-view-m003)): `H` with any accidental (`H`, `H7`, `Hb`, `E/H`) in an `international` song; `B#`, `Bb`, `Hb` (`Bb7`, `F/Bb`) in a `german` song. A slash chord with one ambiguous note is shown whole as written.
 - Rule: given a song with the notation `unknown`, then it is shown as written whatever the setting: nobody knows what its `B` means (ADR P-0008). Its German spelled names are chords, also shown as written (although `Es` is not ambiguous, a song the app does not read is never converted, so it looks the same as with *As written*).
 - Rule: words that are not chords of the pattern (*Chord lines*) are shown as written: lyrics, bar marks, directives, comments (`{c: Capo 2}`), and in a `chordpro` song the brackets with an unreadable content (`[CM7]`, `[Intro]`).
 - Rule: the same conversion applies to the key: given the key can be read as a chord in the song's notation (see *Transpose*), then it is converted as a chord (`Hm` → `Bm`, `Bb` → `B`); otherwise it is shown as written (`G dur`, `H` in an `international` song).
@@ -298,20 +298,20 @@ The musician reads chords in the notation they are used to, whatever notation a 
 - Rule: letter case matters as for letter names: only the upper-case first letter (`Es`, `Fis`); `es`, `fis`, `ES` are not chords. Lowercase minor chords of some German songbooks (`fis` for F sharp minor) are lyrics.
 - Rule: chord-line detection knows them: a line made only of chords and bar marks, some of them spelled names, is a chord line (`Es  B  Fis`). A line with any other word stays a lyric line (`Es ist ein Ros`, `As I was walking`).
 - Rule (accepted false positive): a lyric line made only of words that are spelled names or chords, such as a line `As` or `Es`, is shown as a chord line, as `A` or `E A` already is; like any chord line it is also transposed and converted (a lyric line `Des` in a song transposed +2 shows `Eb`). Such a song can be written in `chordpro`.
-- Rule: in a `chordpro` song `[Fis]` is a chord, not an unreadable one; a pasted text with such brackets counts as ChordPro for autofill ([Bringing songs in](#bringing-songs-in-m11)) as one with `[F#]`.
+- Rule: in a `chordpro` song `[Fis]` is a chord, not an unreadable one; a pasted text with such brackets counts as ChordPro for autofill ([Bringing songs in](#bringing-songs-in-m011)) as one with `[F#]`.
 - Rule: shown as written with *As written* (and in songs with the notation `unknown`); with *International* or *German*, they are written with `b` and `#`: `Es` → `Eb`, `As` → `Ab`, `Des` → `Db`, `Ges` → `Gb`, `Cis` → `C#`, `Fis` → `F#`, `Gis` → `G#`, `Dis` → `D#`, `Ais` → `A#`; the rest of the chord stays (`Fismi7` → `F#mi7`, `Gis/Dis` → `G#/D#`). No other conversion applies to them (`Ais` stays `A#` also with *German*).
 - Rule: they are transposed like letter names; a moved chord is written with letter names in the song's notation (`Es` +2 → `F`, `Fis` +1 → `G`).
 - Rule: they are not ambiguous in either notation (`Es` is E flat in both).
 
-### Manage songs *(M5)*
+### Manage songs *(M005)*
 
-The musician's own songbook: type in or paste a song, save it, edit it, delete it — and after closing the app everything is still there. Decision on the storage: [ADR P-0009](../decisions/P-0009-song-storage.md). Scope and the CEO's agreements: [M5](../../plan/milestones/M5-manage-songs.md).
+The musician's own songbook: type in or paste a song, save it, edit it, delete it — and after closing the app everything is still there. Decision on the storage: [ADR P-0009](../decisions/P-0009-song-storage.md). Scope and the CEO's agreements: [M005](../../plan/milestones/M005-manage-songs.md).
 
 **Saved on the device**
 
 - Rule: songs are saved on the device, in the browser's storage of the app. Given the user added, edited or deleted songs, when the app is closed and opened again (also after an update of the app), then the songs are exactly as the user left them.
 - Rule: songs never leave the device; nothing is sent anywhere. *(T-095)* The one exception: when the user taps a song's video to play it, the player is loaded from YouTube, which then learns the video and the app's address — not the song or anything else stored ([ADR P-0011](../decisions/P-0011-embedded-video.md)).
-- Rule: given the very first start (nothing stored yet), then the seven sample songs are saved as songs. From then on they are ordinary songs: they can be edited and deleted, and they never come back by themselves — not after the user deleted them, not after an update. They come back only when the user resets the data (*Reset data…* in [Settings](settings.md#reset-data-m9)) or when the browser's data of the app is cleared; the app then starts again as on the very first start.
+- Rule: given the very first start (nothing stored yet), then the seven sample songs are saved as songs. From then on they are ordinary songs: they can be edited and deleted, and they never come back by themselves — not after the user deleted them, not after an update. They come back only when the user resets the data (*Reset data…* in [Settings](settings.md#reset-data-m009)) or when the browser's data of the app is cleared; the app then starts again as on the very first start.
 - Rule: every song has an id made at random when it is added (it never changes, and songs from two devices never get the same id), and it remembers when it was added and when it was last edited. The sample songs keep their ids, so their addresses stay the same.
 - Rule: when a song is saved, the app asks the browser to keep its data for good (persistent storage), so the browser does not delete it when the device runs low on space. Whatever the browser answers, nothing is shown.
 - Rule: given the browser does not allow storage at all (e.g. some private modes), then the Songs screen shows the sample songs and reading works as before; saving or deleting shows the failure message (see *Save fails*).
@@ -332,8 +332,8 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   | Title | one line | yes | 200 characters | |
   | Artist | one line | no | 200 characters | empty shows "Unknown artist" as before |
   | Key | one line | no | 20 characters | e.g. `Am` (shown muted in the empty field); written in the song's notation; not checked against the chord pattern |
-  | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand, or selected by autofill in the New song form (M11) |
-  | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand, or selected by autofill in the New song form (M11) |
+  | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand, or selected by autofill in the New song form (M011) |
+  | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand, or selected by autofill in the New song form (M011) |
   | Text | many lines | no | 50 000 characters | lyrics with chords; a song may have no text yet |
   | Source | one line | no | 100 characters | plain text, e.g. `akordy.sk`; a muted hint below the field: "Optional, e.g. the name of a website"; empty means no source |
   | Video *(T-095)* | one line | no | 300 characters | a YouTube link (see *Video link*); a muted hint below the field: "Optional, a YouTube link, e.g. https://youtu.be/…"; empty means no video |
@@ -345,7 +345,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: the format (two values) and the notation (three values) are radio choices; only those values can be chosen and saved. Given a song with the notation `unknown` (e.g. imported), then the edit form has "Not sure" selected.
 - Rule: the text field uses the monospaced font and does not wrap lines (a long line scrolls sideways inside the field), so a line of chords stays above its lyrics while typing. The page itself never scrolls sideways.
 - Rule: the form does not correct, capitalize or spell-check what is typed in the text, key, source and video (`Ami` stays `Ami`). The video field offers the keyboard for web addresses where the device has one.
-- Rule: a source typed by hand does not set the date of import (a source filled from the `{x_source}` of a pasted text sets it, *Autofill*, M11; a song imported from a Setlist file keeps the date of the file, see [import-export.md](import-export.md#import)); editing a song keeps its date of import unchanged.
+- Rule: a source typed by hand does not set the date of import (a source filled from the `{x_source}` of a pasted text sets it, *Autofill*, M011; a song imported from a Setlist file keeps the date of the file, see [import-export.md](import-export.md#import)); editing a song keeps its date of import unchanged.
 - Rule: two songs may have the same title and artist (versions of one song, a song from a friend); nothing warns about it.
 
 **Video link** *(T-095)*
@@ -399,7 +399,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 - Rule: the bottom of the edit form has a Delete song button in the danger color. Tapping it asks: title "Delete “<song title>”?", text "This cannot be undone.", buttons Cancel and Delete.
 - Rule: Delete removes the song from the device and shows the Songs screen. Cancel (or Escape, or a tap outside the question) closes the question and leaves the form as it was.
-- Rule *(M6)*: a deleted song is removed from all setlists too (see [setlists.md](setlists.md#deleting-a-song)).
+- Rule *(M006)*: a deleted song is removed from all setlists too (see [setlists.md](setlists.md#deleting-a-song)).
 - Rule: after a delete, the song is gone everywhere: an address of it (Song view or edit form, e.g. by Back) shows the Songs screen. There is no trash and no undo.
 - Rule: given there are no songs at all, then the Songs screen shows "0 songs" and, instead of the list, the empty state "No songs yet. Tap + to add one." (also while a search text is typed).
 
@@ -432,11 +432,11 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 **Good to know**
 
-- Rule: the songs live only on this device and in this browser; *Back up everything* in the More menu of the Songs screen ([import-export.md](import-export.md#back-up-everything), M8) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m5-and-m8)). The README says so; the app shows nothing about it.
+- Rule: the songs live only on this device and in this browser; *Back up everything* in the More menu of the Songs screen ([import-export.md](import-export.md#back-up-everything), M008) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). The README says so; the app shows nothing about it.
 
-### Bringing songs in *(M11)*
+### Bringing songs in *(M011)*
 
-Songs come mostly from outside the app (a website, a photo, a PDF); the user gets them into a ChordPro text with an AI chat or with scripts, and the New song form fills itself in from that text. Scope and the CEO's agreements: [M11](../../plan/milestones/M11-bringing-songs-in.md). The header that fills the fields is a contract with whoever makes the songs: [ChordPro for Setlist](../chordpro-contract.md). The app does not convert "chords over lyrics" to ChordPro and does not fetch songs from websites (golden principle *The app shows and plays*); it only reads the text it is given.
+Songs come mostly from outside the app (a website, a photo, a PDF); the user gets them into a ChordPro text with an AI chat or with scripts, and the New song form fills itself in from that text. Scope and the CEO's agreements: [M011](../../plan/milestones/M011-bringing-songs-in.md). The header that fills the fields is a contract with whoever makes the songs: [ChordPro for Setlist](../chordpro-contract.md). The app does not convert "chords over lyrics" to ChordPro and does not fetch songs from websites (golden principle *The app shows and plays*); it only reads the text it is given.
 
 **Start block** *(T-092, T-094)*
 
@@ -516,7 +516,7 @@ Pasting is the main way to a new song, so the empty form opens with it (variant 
 
 A browse screen. Tokens and components: [design guidelines](../design/guidelines.md). The page and column come from the [app shell](app-shell.md#ux-and-visual-design).
 
-### Songs screen (M1)
+### Songs screen (M001)
 
 Phone, 320 px wide (288 px column):
 
@@ -576,7 +576,7 @@ No match:
 
 The exact values (spacing, sizes, row states) live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
 
-### Song view screen (M3)
+### Song view screen (M003)
 
 A stage screen ([guidelines](../design/guidelines.md#principles)): content first, few large controls, no tab bar. Phone, 320 px wide (288 px column):
 
@@ -603,16 +603,16 @@ A stage screen ([guidelines](../design/guidelines.md#principles)): content first
 ```
 
 - **Page:** the same column, gutters and background as every screen ([app shell](app-shell.md#ux-and-visual-design)), but the bar sits at the very top of the screen from the start. The Songs screen is replaced, not covered.
-- **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m7) (also used by play mode). Left: the close button (and Edit from M5). Right: A− and A+.
+- **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m007) (also used by play mode). Left: the close button (and Edit from M005). Right: A− and A+.
 - **Song header:** the title wraps (never shortened); below it the artist (small, muted) and the key chip. The header scrolls with the text.
 - **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color. An empty line keeps its height (a gap between verses).
 - **Landscape phone and tablet / desktop:** the same layout; in the 720 px column the bar spans the column only.
 
 The exact values (sizes, paddings, line height, states) live in `app/styles/components.css` and `app/styles/song-screen.css`; the tokens in the [design guidelines](../design/guidelines.md).
 
-### Song sheet by format and source line (M4)
+### Song sheet by format and source line (M004)
 
-The Song view screen stays as in M3 (bar, header, sheet); only the sheet changes with the song's format, and the source line is added at the end.
+The Song view screen stays as in M003 (bar, header, sheet); only the sheet changes with the song's format, and the source line is added at the end.
 
 `chordpro` sheet, phone 320 px wide (288 px column), 16 px:
 
@@ -652,9 +652,9 @@ The Song view screen stays as in M3 (bar, header, sheet); only the sheet changes
 
 The exact values (sizes, gaps, line heights, custom properties) live in `app/styles/components.css` and `app/styles/song-screen.css`.
 
-### Manage songs (M5)
+### Manage songs (M005)
 
-The song form is a **browse screen** (full attention, before or between gigs): touch targets ≥ `--touch-min` (44 px), the usual type scale. New shared components (pill button, round add button, text field, radio choice, help button, dialog, notice bar) are in the [design guidelines](../design/guidelines.md#components-m5).
+The song form is a **browse screen** (full attention, before or between gigs): touch targets ≥ `--touch-min` (44 px), the usual type scale. New shared components (pill button, round add button, text field, radio choice, help button, dialog, notice bar) are in the [design guidelines](../design/guidelines.md#components-m005).
 
 **Songs screen: Add button and empty songbook**
 
@@ -759,9 +759,9 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 - **Landscape phone** (640 × 360): the same layout; with the keyboard open little of the form shows. The sticky bar should keep Save and Cancel visible while the keyboard is open — best effort: iPhone Safari moves the visible area with the keyboard, so the CEO checks it on a phone. A dialog never fills the whole screen; its content scrolls inside.
 - **Tablet / desktop:** the same layout in the wide column; the dialogs are centered cards (see the guidelines).
 
-The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/components.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m5).
+The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/components.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m005).
 
-### Start block of the New song form (M11)
+### Start block of the New song form (M011)
 
 A browse screen, as the rest of the form. Based on variant C of the clickable prototype (CEO, 2026-12-07). Phone, 320 px wide (288 px column):
 
@@ -842,7 +842,7 @@ Laptop or tablet in landscape, 1280 px wide, columns chosen, 16 px:
 - **Columns:** each as wide as the song's longest line (with the section margin of a `chordpro` song); the gap between columns 48 px (`--space-6` + `--space-4`) with a 1 px `--color-line` rule in its middle. The columns start at the left gutter; the space left over stays on the right.
 - **Phone:** a phone in portrait never fits two columns of a real song, so it shows no Columns button and nothing changes. A phone in landscape may show it for a song with short lines.
 
-**Self-check:** 320 px phone: no two columns of 160 px fit with the gap for any line longer than ~10 characters, so the button is hidden and the M3 layout holds. Tablet portrait 768 px (720 px wide minus gutters): two columns only for lines up to ~336 px (about 40 characters at 16 px). Laptop 1280 px at 32 px: the longest line doubles in width, so most songs fall back to one column and the button hides. The stage buttons keep 56 px and the bar keeps 73 px in every case; the extra button and separator take 56 + 17 px on the right only on a wide screen, where there is room.
+**Self-check:** 320 px phone: no two columns of 160 px fit with the gap for any line longer than ~10 characters, so the button is hidden and the M003 layout holds. Tablet portrait 768 px (720 px wide minus gutters): two columns only for lines up to ~336 px (about 40 characters at 16 px). Laptop 1280 px at 32 px: the longest line doubles in width, so most songs fall back to one column and the button hides. The stage buttons keep 56 px and the bar keeps 73 px in every case; the extra button and separator take 56 + 17 px on the right only on a wide screen, where there is room.
 
 ### Transpose panel (T-098)
 
@@ -874,7 +874,7 @@ Phone, 320 px wide (288 px column), panel open, song transposed +3:
 └────────────────────────────────┘
 ```
 
-- **Key chip as a button:** the key chip's look (mono 700, chord color on tint), at least 44 px high, with ▾ (closed) or ▴ (open) after the key; name "Transpose" (tooltip), `aria-expanded`. Transposed: "<original> → <new>", the original in a lighter weight, and a 1 px outline in `--color-chord`. Songs without a key: a plain pill "Transpose" (or "+3") in its place. In lists the chip stays the plain key chip with the key as written, without the transposition (in the chosen chord notation, M10).
+- **Key chip as a button:** the key chip's look (mono 700, chord color on tint), at least 44 px high, with ▾ (closed) or ▴ (open) after the key; name "Transpose" (tooltip), `aria-expanded`. Transposed: "<original> → <new>", the original in a lighter weight, and a 1 px outline in `--color-chord`. Songs without a key: a plain pill "Transpose" (or "+3") in its place. In lists the chip stays the plain key chip with the key as written, without the transposition (in the chosen chord notation, M010).
 - **Panel:** `--color-surface`, 1 px `--color-line`, radius 16 px, padding 12 px, the full column width, between the artist row and *Add to setlist*. A row of −1, the result and +1 (8 px gaps); below it Reset left and Done right (12 px above).
 - **−1 / +1:** rounded squares 72 × 64 px, radius 16 px, `--color-bg` with a 1 px line, bold 22 px ink text; tooltips "Transpose down", "Transpose up". Larger than `--touch-stage`.
 - **Result:** the keys in mono 700 17 px, the original muted and regular, the new key in `--color-chord`; below it "+3 semitones" or "original key" in body 12 px muted. One line each, never wrapping.
@@ -962,13 +962,13 @@ After the tap: the YouTube player fills the box exactly (same size, same corner 
 
 ## Notes for Design / Engineering
 
-Song list (M1): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
+Song list (M001): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-Song view (M3): routing, the screens, the settings repository and the screen lock are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
+Song view (M003): routing, the screens, the settings repository and the screen lock are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-Song format (M4): the code (`Song` type in `domain/songs.js`, the readers in `domain/`, the sheets in `ui/components/`) is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
+Song format (M004): the code (`Song` type in `domain/songs.js`, the readers in `domain/`, the sheets in `ui/components/`) is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-Manage songs (M5): storage, the song repository, the field rules (`domain/song-fields.js`), the routes, the router's history state and leave guard, the dialogs and the Content Security Policy are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the decision on the storage is [ADR P-0009](../decisions/P-0009-song-storage.md).
+Manage songs (M005): storage, the song repository, the field rules (`domain/song-fields.js`), the routes, the router's history state and leave guard, the dialogs and the Content Security Policy are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the decision on the storage is [ADR P-0009](../decisions/P-0009-song-storage.md).
 
 Columns on a wide screen (T-093):
 - `domain/columns.js` (new, pure): the stored choice (`'one'` / `'columns'`, its check and default) and the number of columns from the available width, the longest line's width, the gap and the number of blocks. Unit-tested.
@@ -980,7 +980,7 @@ Columns on a wide screen (T-093):
 - The columns are CSS multi-column layout (`column-count`, balanced, `break-inside: avoid` on the blocks); the count is set by `ui/stage.js` from the measurement, so it follows the longest line and the number of blocks, not a fixed width. No new dependency, no ADR.
 
 Transpose (T-098):
-- `domain/chord-name.js` (new, pure): reads a chord into root, accidental, rest and bass (the pattern of `domain/chords.js`, which then uses it, so there is one chord pattern), and writes it back, in both notations. Shared with M10 (T-088 converts the names with it); whichever task comes first builds it.
+- `domain/chord-name.js` (new, pure): reads a chord into root, accidental, rest and bass (the pattern of `domain/chords.js`, which then uses it, so there is one chord pattern), and writes it back, in both notations. Shared with M010 (T-088 converts the names with it); whichever task comes first builds it.
 - `domain/transpose.js` (new, pure): the key table (sharps or flats), the new key, transposing one chord, one `plain` chord line (keeping the columns) and the chords of a `chordpro` song. Unit-tested with the examples of the spec.
 - `domain/songs.js` and `domain/song-fields.js`: the `transpose` field (whole number −11…+11, default 0, a bad value counts as 0 — not a damaged song; stored and written into files only when it is not 0), `songTranspose` and `stepTranspose`. `data/song-repository.js`: `setSongTranspose(id, shift)` saves it and the time of the last edit in one transaction; `updateSong` (the song form) keeps it.
 - `domain/library-file-records.js`, `domain/import-plan.js`: the field in the file and in the *same content* compare (see [import-export.md](import-export.md)). The file format does not change its version: an older app ignores the unknown field.
@@ -1007,9 +1007,9 @@ Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
 - `styles/components.css`: the block (box, button, offline text, link). README: one line in the privacy notes that playing a video loads it from YouTube.
 - No new dependency; no YouTube script in the page (a plain `<iframe>`, not the IFrame Player API).
 
-Chord notation (M10): the chord pattern with the German spelled names, the converter and `chordDisplay` (transposition first, then the conversion; unreadable chords marked as written), the keyed preference of `settings-repository.js` and the rule that screens read the setting and pass it down are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/chord-name.js`, `domain/chord-notation.js` and the sheets. No ADR: [ADR P-0008](../decisions/P-0008-song-format.md) stores the text as written.
+Chord notation (M010): the chord pattern with the German spelled names, the converter and `chordDisplay` (transposition first, then the conversion; unreadable chords marked as written), the keyed preference of `settings-repository.js` and the rule that screens read the setting and pass it down are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/chord-name.js`, `domain/chord-notation.js` and the sheets. No ADR: [ADR P-0008](../decisions/P-0008-song-format.md) stores the text as written.
 
-Bringing songs in (M11): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
+Bringing songs in (M011): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
 ### Print a song: notes *(M101, T-124)*
 
@@ -1020,7 +1020,7 @@ Bringing songs in (M11): the header reader, the autofill, the start block, the c
 
 ## Out of scope
 
-- Manage songs (M5): import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
+- Manage songs (M005): import, export and backup are in [import-export.md](import-export.md); cleaning up text pasted from a website (an importer for that website, after the MVP); a preview of the song while typing; tags and categories; sync; a trash or undo for deleted songs; warning about songs with the same title; showing the id or dates anywhere but the edit form; a message in the app about iPhone keeping separate data.
 - Categories or tags of songs (an idea in the inbox).
 - Print (M101): printing a setlist or several songs at once, a print preview of our own, settings for the paper (size, margins, columns, chords on or off) and the font size of the print — the system's print dialog has the paper settings.
 - Filters, tags, sorting options, favorites.
@@ -1029,9 +1029,9 @@ Bringing songs in (M11): the header reader, the autofill, the start block, the c
 - Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CM7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
 - Video (T-095): other video sites; more than one video per song; a start time, a loop, a slower speed or any control of the video from the app (YouTube's own controls or *Open in YouTube*); a picture of the video before the tap; remembering an open player; a mini player that stays on screen while scrolling; a mark of songs with a video in the lists; searching by the video; a `{x_video}` directive in ChordPro (the video is a field of the song, in the Setlist file, whatever the format; CEO, 2026-12-06).
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
-- Bringing songs in (M11): converting "chords over lyrics" (or any other text) to ChordPro, fetching songs from websites, reading a photo or a PDF in the app (the AI chat or the private scripts do it); calling an AI from the app; a Web Share Target, a link that carries a song, `.cho` and `.txt` files; reading the header on import of a Setlist file or in the edit form; a `{x_video}` directive; other header directives (`{subtitle}`, `{capo}`, `{composer}`, …) as fields; a translation of the AI prompt; a preview of the song in the form.
-- Chord notation (M10): rewriting the stored text, key or notation into the chosen notation (also on export); a notation per song or per setlist other than the song's own; converting songs with the notation `unknown` or guessing their notation; re-spelling `#` and `b` (`A#` → `Bb`); the rarer spelled names `Eis`, `His`, `Ces`, `Fes`, `Hes` and double ones (`Eses`, `Fisis`); lowercase minor chords (`fis`, `a`); the setting in exported files or the backup; a setting per screen (Song view vs. play mode).
-- Song format (M4): converting between formats (see *Bringing songs in* above); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, header directives other than those of *Bringing songs in* (M11) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
+- Bringing songs in (M011): converting "chords over lyrics" (or any other text) to ChordPro, fetching songs from websites, reading a photo or a PDF in the app (the AI chat or the private scripts do it); calling an AI from the app; a Web Share Target, a link that carries a song, `.cho` and `.txt` files; reading the header on import of a Setlist file or in the edit form; a `{x_video}` directive; other header directives (`{subtitle}`, `{capo}`, `{composer}`, …) as fields; a translation of the AI prompt; a preview of the song in the form.
+- Chord notation (M010): rewriting the stored text, key or notation into the chosen notation (also on export); a notation per song or per setlist other than the song's own; converting songs with the notation `unknown` or guessing their notation; re-spelling `#` and `b` (`A#` → `Bb`); the rarer spelled names `Eis`, `His`, `Ces`, `Fes`, `Hes` and double ones (`Eses`, `Fisis`); lowercase minor chords (`fis`, `a`); the setting in exported files or the backup; a setting per screen (Song view vs. play mode).
+- Song format (M004): converting between formats (see *Bringing songs in* above); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, header directives other than those of *Bringing songs in* (M011) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions
 

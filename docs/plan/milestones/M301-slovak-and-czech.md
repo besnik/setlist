@@ -20,7 +20,7 @@ Agreed in chat (CEO, 2026-12-09):
 - **A check in `npm run check`:** every key exists in every language, and no text of the UI is left outside the dictionaries; a unit test for the plural forms.
 - **The translations** are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague for Czech (an action for the CEO). The wording follows the vocabulary musicians use (`sloha`, `refrén`, `akord`, `predohra`, `setlist`).
 - **The guide, the legal pages and the landing page** are translated in [M302](M302-guide-and-landing-translations.md), not here; they follow the language of the app once their translations exist.
-- **Chord notation:** Slovak and Czech musicians mostly write `H` for B (the German notation of [M10](M10-chord-notation.md)). Should the language set the default notation (a question for the analysis, not a change of the *Chord notation* setting).
+- **Chord notation:** Slovak and Czech musicians mostly write `H` for B (the German notation of [M010](M010-chord-notation.md)). Should the language set the default notation (a question for the analysis, not a change of the *Chord notation* setting).
 - **The service worker** includes the language files in its list, so the translations work offline.
 - **The English texts are final first:** the app is translated when its texts stop changing, so no text is translated twice.
 
@@ -28,7 +28,7 @@ Agreed in chat (CEO, 2026-12-09):
 
 - How are the texts of `domain/` and `data/` handled: the layers return a key and values, and the UI translates (keeps the layers free of language)?
 - Does a change of language apply at once, or after a reload?
-- What is the language of a new song's sample text, the AI prompt of [M11](M11-bringing-songs-in.md) and the sample songs?
+- What is the language of a new song's sample text, the AI prompt of [M011](M011-bringing-songs-in.md) and the sample songs?
 - Should the date and the number formats follow the language (`Intl`)?
 - What does the *About* screen of [M101](M101-gig-ready.md) say, and in which languages is the contact text?
 

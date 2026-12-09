@@ -1,4 +1,4 @@
-// Autofill of the New song form (product spec songs.md, "Bringing songs in (M11)":
+// Autofill of the New song form (product spec songs.md, "Bringing songs in (M011)":
 // Start block, Autofill, Undo paste; UX "Start block of the New song form"): a paste
 // that becomes the whole text of the Text field fills the form from the text's header;
 // typed fields and choices made by hand are kept; Undo paste puts the form back until

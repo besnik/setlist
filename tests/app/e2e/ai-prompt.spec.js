@@ -1,5 +1,5 @@
 // The AI prompt in the New song form (product spec songs.md, "Bringing songs in
-// (M11)": Start block, AI prompt; UX "Start block of the New song form", AI prompt
+// (M011)": Start block, AI prompt; UX "Start block of the New song form", AI prompt
 // window): the link in the paste area opens the window with the prompt; Copy to
 // clipboard writes it and reads "Copied" for 2 s; Close closes it.
 //

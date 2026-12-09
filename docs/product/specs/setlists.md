@@ -6,11 +6,11 @@
 
 ## Purpose
 
-A setlist is the songs of one gig or rehearsal, in the order they are played. The musician builds it before the gig, puts the songs in the right order and plays them song by song in play mode (M7, [play-mode.md](play-mode.md)). Scope and the CEO's agreements: [M6](../../plan/milestones/M6-setlists.md).
+A setlist is the songs of one gig or rehearsal, in the order they are played. The musician builds it before the gig, puts the songs in the right order and plays them song by song in play mode (M007, [play-mode.md](play-mode.md)). Scope and the CEO's agreements: [M006](../../plan/milestones/M006-setlists.md).
 
 ## Behavior
 
-### Navigation *(M6)*
+### Navigation *(M006)*
 
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active.
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
@@ -36,7 +36,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 
 **Name** (for create and rename)
 
-- Rule: a setlist has one field, the name: required, at most 100 characters (counted as in the song form). It is cleaned when saved like the one-line fields of a song (see [Song form](songs.md#manage-songs-m5): spaces at the ends removed, a tab or line break inside becomes one space, invisible control characters removed).
+- Rule: a setlist has one field, the name: required, at most 100 characters (counted as in the song form). It is cleaned when saved like the one-line fields of a song (see [Song form](songs.md#manage-songs-m005): spaces at the ends removed, a tab or line break inside becomes one space, invisible control characters removed).
 - Rule: given the name is empty or only spaces, when the user taps Create or Save, then nothing is saved, the question stays open, the message "Enter a name." shows below the field and the field gets the focus.
 - Rule: given the name is longer than 100 characters (after cleaning), then nothing is saved and the field shows "Too long: 130 characters, at most 100." (with the field's number). Typing is never cut off.
 - Rule: two setlists may have the same name; nothing warns about it.
@@ -57,9 +57,9 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key chip when the song has a key, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
 - Rule: given the setlist has no songs, then instead of the list the empty state reads "No songs yet. Tap Add songs to choose some." Tapping the empty state does the same as Add songs: it opens *Choose songs*. For the keyboard the Add songs button is the only tab stop (the empty state is not one).
-- Rule *(M7)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m7)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
+- Rule *(M007)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m007)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
 - Rule *(Continue)*: given play mode left a place in this setlist (see [Continue](play-mode.md#continue)), then the first pill reads **Continue** and leads to that song, that song's row is marked, and the list opens scrolled so that row is in view, in place of the scroll position kept for closing play mode. Without such a place the pill reads Play and the scroll position is the one kept (see above).
-- Rule: below the heading are the buttons Play (or Continue; not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m7)), Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
+- Rule: below the heading are the buttons Play (or Continue; not shown when the setlist is empty, see [play-mode.md](play-mode.md#start-m007)), Add songs (opens the song picker, see *Choose songs*) and Edit (opens *Edit setlist*). The screen itself has no buttons that change the setlist, so a tap on stage can only play a song.
 
 ### Edit setlist
 
@@ -114,17 +114,17 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ### Deleting a song
 
-- Rule: given a song is in setlists, when the song is deleted (see [Delete](songs.md#manage-songs-m5)), then it is gone from all setlists: their lists and song counts no longer contain it, and the positions of the songs below it update. This does not count as a change of those setlists (their order on the Setlists screen stays).
+- Rule: given a song is in setlists, when the song is deleted (see [Delete](songs.md#manage-songs-m005)), then it is gone from all setlists: their lists and song counts no longer contain it, and the positions of the songs below it update. This does not count as a change of those setlists (their order on the Setlists screen stays).
 - Rule: the delete question of a song does not change; it does not mention setlists.
 
 ### Sample setlist
 
-- Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m9) saves it again, together with the sample songs.
+- Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m009) saves it again, together with the sample songs.
 - Rule: given the app was used before setlists existed (songs are stored), when the updated app starts, then no sample setlist is added (the sample songs may already be deleted or changed); the Setlists screen shows "No setlists yet. Tap + to add one." The songs stay exactly as they were.
 
 ### Saved on the device
 
-- Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m5)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good.
+- Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m005)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good.
 - Rule: every setlist has an id made at random when it is created (it never changes) and remembers when it was created and when it was last changed.
 - Rule: a setlist holds at most 500 songs. Why: every stored setlist is checked against fixed limits, so a damaged record or a huge imported file ([import-export.md](import-export.md)) cannot slow down or freeze the app; the setlist screens draw all rows at once. A real gig has far fewer songs, so the limit is generous on purpose.
 - Rule: given the browser does not allow storage at all, then the Setlists screen shows the sample setlist and opening it and its songs works; every change (create, rename, delete, move, remove, choose songs, add to setlist) shows the failure message of that screen (see *Save fails*).
@@ -139,7 +139,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 **The app was updated in another tab**
 
-- Rule: the same as for songs ([The app was updated in another tab](songs.md#manage-songs-m5)): the notice bar with Reload shows, and changes fail with the message above. Changes of setlists in another tab of the same version need nothing: each screen reads the setlists when it opens.
+- Rule: the same as for songs ([The app was updated in another tab](songs.md#manage-songs-m005)): the notice bar with Reload shows, and changes fail with the message above. Changes of setlists in another tab of the same version need nothing: each screen reads the setlists when it opens.
 
 **Security**
 
@@ -147,7 +147,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ## UX and visual design
 
-Browse screens ([guidelines](../design/guidelines.md#principles)): full attention, before or between gigs; the usual touch targets and type scale. The page and column come from the [app shell](app-shell.md#ux-and-visual-design). The shared components (tab bar, back button, checkbox row, row buttons, bottom action bar) and their values are in the [design guidelines](../design/guidelines.md#components-m6); the screens' values are in `app/styles/` (one file per screen).
+Browse screens ([guidelines](../design/guidelines.md#principles)): full attention, before or between gigs; the usual touch targets and type scale. The page and column come from the [app shell](app-shell.md#ux-and-visual-design). The shared components (tab bar, back button, checkbox row, row buttons, bottom action bar) and their values are in the [design guidelines](../design/guidelines.md#components-m006); the screens' values are in `app/styles/` (one file per screen).
 
 ### Tab bar
 
@@ -207,7 +207,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 ```
 
 - **No tab bar.** The back button sits at the top left in the flow of the page (it scrolls with it), like the heading.
-- **More button (M8):** the More button (⋯) at the right of the name, with *Export setlist* ([import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)).
+- **More button (M008):** the More button (⋯) at the right of the name, with *Export setlist* ([import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)).
 - **Song row:** the song row of the Songs screen with the position in front (muted, right-aligned, just `10`, no dot).
 - **Continue (play-mode.md):** the Play pill reads "Continue" (same accent pill and ▶). The row to continue with has the tint of a checked row (`--color-tint`) and a 4 px `--color-accent` edge inside its left side, so it stands out while scrolling without a text label; it also has `aria-current="true"`. It is scrolled to the middle of the window.
 - **No failure message:** the screen makes no changes, so nothing on it can fail (changes fail on *Edit setlist* and in the song picker, which show the message).

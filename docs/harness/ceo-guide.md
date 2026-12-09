@@ -7,7 +7,7 @@ Kept up to date by the GM whenever the way we work changes.
 
 | What | Where |
 |---|---|
-| Overall progress | [docs/plan/roadmap.md](../plan/roadmap.md) |
+| Overall progress | [docs/plan/roadmap.md](../plan/roadmap.md) — milestones grouped in phases; a milestone ID is `M` + the phase digit + two digits of order (`M101` = the first of phase 1) |
 | Current tasks | [docs/plan/milestones/](../plan/milestones/) |
 | Small changes outside milestones | [docs/plan/improvements.md](../plan/improvements.md) — open tasks on top, the archive of closed ones below |
 | What the app does | [docs/product/specs/](../product/specs/) |
@@ -25,14 +25,14 @@ You can write in Slovak; these are example openers.
 |---|---|
 | New feature or milestone | "Use the `new-feature` skill: chcem …" |
 | Want to try ideas first | "Use the `new-feature` skill: chcem …, najprv prototyp." — the GM builds clickable variants in the same session, sends a private link (opens on a phone too) and screenshots; you pick one |
-| New screen, new element or changed layout | No need to ask: the GM always builds a clickable prototype with 2–3 variants and you pick one. In a milestone it is built in the session of the task that builds that UI (opener e.g. „Pokračuj v M7: začni T-120.“), not while planning the milestone — the task says *prototype first* |
+| New screen, new element or changed layout | No need to ask: the GM always builds a clickable prototype with 2–3 variants and you pick one. In a milestone it is built in the session of the task that builds that UI (opener e.g. „Pokračuj v M007: začni T-120.“), not while planning the milestone — the task says *prototype first* |
 | Prefer to build the prototype yourself | Add "prototyp urobím sám v samostatnej session" — the GM writes a kickoff prompt; when done, upload `intake.md` + `final.html` (or a zip) and write "Use the `new-feature` skill: intake prototypu …" |
 | Continue unfinished work | "Pokračuj tam, kde sme skončili." — the agent checks open PRs and in-progress tasks |
 | Small change outside milestones (UX, behavior, polish) | "Chcem …" — the GM routes it on its own; add *as an improvement* (or *ako improvement, mimo milestone*) to force this path: the GM plans it in small mode, records the task in `improvements.md` and does it in one PR. If it is too big, the GM says so and proposes a milestone instead |
 | Bug in the app | "Našiel som chybu: … (čo som robil, čo som čakal, čo sa stalo)" — skill `fix-bug`: if the app breaks its spec, your report is the approval and the GM fixes it right away (failing test first) and records it in `improvements.md`; it stops and asks only if the spec must change, the fix is hard, or there are several ways to fix it. If the app does what the spec says and you want it different, it is a change: the GM says so and plans it with `new-feature` as an improvement |
 | Technical decision needed | "Priprav ADR na …" (skill `new-adr`) |
 | Idea for later | "Zapíš do inboxu: …" |
-| Milestone finished (all its PRs merged) | "Uzavri M<číslo>." (skill `close-milestone`) |
+| Milestone finished (all its PRs merged) | "Uzavri M<ID>." (e.g. "Uzavri M101.") (skill `close-milestone`) |
 | Try a pull request before merging | In a **local** session in the `setlist` folder: "Ukáž mi PR <číslo>." (skill `preview-pr`) |
 | Change to how we work, or feedback that should become a rule | "Uprav harness: …" (skill `update-harness`) |
 

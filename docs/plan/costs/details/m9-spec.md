@@ -1,4 +1,4 @@
-# M9 spec — Settings and data
+# M009 spec — Settings and data
 
 - **Description:** The Settings spec (`settings.md`: the Settings screen at `#/settings` from the More menu of the Songs and Setlists screens; Reset data… back to the sample songs and the sample setlist, forgetting play mode's places, keeping the font size), the edits in import-export.md, songs.md, setlists.md, play-mode.md, tasks T-087 and T-090.
 - **PR:** [#137](https://github.com/besnik/setlist/pull/137)

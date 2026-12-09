@@ -1,6 +1,6 @@
 # T-088 — Chord notation in the display
 
-- **Description:** Part of M10: the chord notation converter (`domain/chord-notation.js`), shown in the song text of both formats, the key chip and the transpose panel of the Song view and play mode, and the key chip of every list; the conversion after the transposition; one column helper shared with the transposer.
+- **Description:** Part of M010: the chord notation converter (`domain/chord-notation.js`), shown in the song text of both formats, the key chip and the transpose panel of the Song view and play mode, and the key chip of every list; the conversion after the transposition; one column helper shared with the transposer.
 - **PR:** [#168](https://github.com/besnik/setlist/pull/168)
 - **Date:** 2026-12-07
 

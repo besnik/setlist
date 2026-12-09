@@ -1,5 +1,5 @@
-// ChordPro sheet (product spec songs.md, "Song format (M4)", `chordpro` format, and
-// the UX "Song sheet by format and source line (M4)"): the markup of the component —
+// ChordPro sheet (product spec songs.md, "Song format (M004)", `chordpro` format, and
+// the UX "Song sheet by format and source line (M004)"): the markup of the component —
 // words of pieces, section marks and the margin, comments, chorus references,
 // escaping, and the choice of the sheet by format in the Song view.
 

@@ -64,7 +64,7 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 | Need | Go to |
 |---|---|
 | What the app does (source of truth) | [docs/product/specs/](docs/product/specs/) |
-| What we are doing now | [docs/plan/](docs/plan/) — roadmap, milestones, tasks; small changes outside milestones in [improvements.md](docs/plan/improvements.md) |
+| What we are doing now | [docs/plan/](docs/plan/) — roadmap by phase, milestones (ID `M` + phase digit + two-digit order, e.g. `M101`: [rules](docs/plan/README.md#milestones)), tasks; small changes outside milestones in [improvements.md](docs/plan/improvements.md) |
 | Known shortcuts and debt | [docs/plan/tech-debt.md](docs/plan/tech-debt.md) |
 | What each feature cost (tokens, time) | [docs/plan/costs/](docs/plan/costs/) |
 | Architecture principles | [ARCHITECTURE.md](ARCHITECTURE.md) |
@@ -109,7 +109,7 @@ Always cover these four things, but choose short Slovak headings that fit the co
    - Say **what it is** in one short Slovak sentence (the task ID plus what it delivers, in plain words — the CEO should not need to look it up), e.g. *T-034 — čítačka formátu ChordPro: z textu piesne urobí bloky (slohy, refrén, akordy) + unit testy.*
    - Recommend the **model** for that session: the tier and its alias from [.claude/models.md](.claude/models.md), chosen strictly by its *Main session (GM)* list — for a task, by its `hard` / `standard` mark — e.g. *štandardný (`sonnet`)* or *silný (`opus`)*, with a few words why if it is not obvious.
    - Recommend a **new session** (for a new task or topic: a long session makes every message more expensive, and the repository holds the state) or **this session** (only for review comments on its own open PR or a short follow-up).
-   - Give a ready-to-paste opener, e.g. *„Pokračuj v M1: začni T-015.“*
+   - Give a ready-to-paste opener, e.g. *„Pokračuj v M001: začni T-015.“*
 
 ## Environment notes
 

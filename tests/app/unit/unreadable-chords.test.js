@@ -95,7 +95,7 @@ test('the switch is offered only when the other notation fixes everything', () =
   assert.equal(unreadableReport(song({ text: 'G C' })).fix, null);
 });
 
-// Rule (M10, T-089): German spelled names are not ambiguous in either notation.
+// Rule (M010, T-089): German spelled names are not ambiguous in either notation.
 test('German spelled names are never unreadable', () => {
   const words = ['Es', 'Fis', 'Gis/Dis', '(As)', 'Cis7'];
   for (const notation of ['international', 'german']) {

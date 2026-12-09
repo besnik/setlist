@@ -1,7 +1,7 @@
 # ChordPro for Setlist — the song contract
 
-- **Contract version:** 1 (M11, 2026-12)
-- **Status:** approved (the CEO, with the M11 spec)
+- **Contract version:** 1 (M011, 2026-12)
+- **Status:** approved (the CEO, with the M011 spec)
 
 This document says which ChordPro text Setlist reads and what it does with each part. It is written for **anyone who makes songs for Setlist**: a person, an AI chat with the [AI prompt](#the-ai-prompt), or a script — above all the owner's private scripts that turn a song from a website, a photo or a PDF into ChordPro. It is self-contained: read it without the rest of this repository.
 

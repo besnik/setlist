@@ -1,4 +1,4 @@
-// Unsaved changes (product spec songs.md, "Manage songs (M5)": Unsaved changes): with
+// Unsaved changes (product spec songs.md, "Manage songs (M005)": Unsaved changes): with
 // changes, leaving the song form by Cancel, Escape, Back (also the Android back
 // gesture, which is the same history step), a typed address or a reload asks first;
 // Keep editing keeps the form and its address, Discard goes where the user was going.

@@ -1,4 +1,4 @@
-// Content Security Policy (product spec songs.md, "Manage songs (M5)", Security;
+// Content Security Policy (product spec songs.md, "Manage songs (M005)", Security;
 // ARCHITECTURE.md, "Security"): the policy in index.html lets the app work as before —
 // every screen, the fonts and the service worker — and stops a script
 // that an attack would put into the page.

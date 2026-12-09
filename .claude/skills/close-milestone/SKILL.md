@@ -1,6 +1,6 @@
 ---
 name: close-milestone
-description: Close a milestone after its last task is merged — architecture review, statuses, carry-over of open tasks, and compaction of the milestone's planning notes in the spec and the milestone file. Use when the CEO asks to close a milestone ("uzavri M5"), and to compact milestones that were closed before this skill existed ("uprac uzavreté milestony").
+description: Close a milestone after its last task is merged — architecture review, statuses, carry-over of open tasks, and compaction of the milestone's planning notes in the spec and the milestone file. Use when the CEO asks to close a milestone ("uzavri M005"), and to compact milestones that were closed before this skill existed ("uprac uzavreté milestony").
 ---
 
 # Close a milestone
@@ -53,7 +53,7 @@ A line can mix them: keep the rule, drop the value. When unsure, keep it.
 
 For the sections of this milestone in its spec file(s):
 
-- **Behavior rules stay** — they are the acceptance criteria and the tests name them. Only remove wording tied to the time of building ("in M4", "until M5" once M5 is done) and merge rules that say the same thing.
+- **Behavior rules stay** — they are the acceptance criteria and the tests name them. Only remove wording tied to the time of building ("in M004", "until M005" once M005 is done) and merge rules that say the same thing.
 - **UX and visual design:** keep the sketch and the principles a later designer needs (what looks like what, what must never happen, CEO choices). Remove exact values that live in the code (sizes, custom properties, line heights, formulas) and the **self-check** tables — they verified the design before it was built; the tests check it now. Add one line saying where the values live.
 - **Notes for Design / Engineering:** remove the milestone's block. First move anything still true and not found elsewhere into `ARCHITECTURE.md` or a comment in the code. Leave at most one line pointing to the code or `ARCHITECTURE.md`.
 - Out of scope and open questions: remove items the milestone settled; keep the rest.

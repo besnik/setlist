@@ -12,7 +12,7 @@ A friend who opens the app for the first time finds it useful at once, not empty
 
 From the [inbox](../inbox.md) (CEO, 2026-12-02), made a milestone by the CEO (2026-12-09):
 
-- **Starter pack of songs:** free content — folk songs, carols, the CEO's own songs — in the format of the M8 export. To analyze: the sources, the licenses, and how it is delivered (an import file the user chooses, or a part of the app). The sample songs of the app stay as they are.
+- **Starter pack of songs:** free content — folk songs, carols, the CEO's own songs — in the format of the M008 export. To analyze: the sources, the licenses, and how it is delivered (an import file the user chooses, or a part of the app). The sample songs of the app stay as they are.
 - **Content strategy:** how people get their songs in phase 2 (friends) and phase 3 (the Facebook group), and what the public app and the community may do without breaking copyright. This also feeds the terms ([M204](M204-terms-and-privacy.md)).
 - **A private importer** of single songs (a separate private repository, not part of the app): the app only reads its output (golden principle *The app shows and plays*). An analysis of 3–4 Slovak and Czech chord websites first (`robots.txt`, terms of use, structure, quality). No bulk download, no links stored (ADR P-0008). The analysis is the part of this milestone that may come first; the importer itself is not built in this repository.
 

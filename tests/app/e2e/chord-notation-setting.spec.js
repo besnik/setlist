@@ -1,4 +1,4 @@
-// Chord notation setting (product spec settings.md, "Chord notation (M10)"; UX
+// Chord notation setting (product spec settings.md, "Chord notation (M010)"; UX
 // "Settings screen"): the Chords section is the first on the Settings screen, with the
 // radio choice of three values, their texts and the note; As written by default; the
 // whole row chooses a value; the choice is saved at once and kept across a reload; a

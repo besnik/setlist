@@ -1,4 +1,4 @@
-// ChordPro reader (product spec songs.md, "Song format (M4)", `chordpro` format):
+// ChordPro reader (product spec songs.md, "Song format (M004)", `chordpro` format):
 // every rule of the format for parseChordPro — chords and pieces, empty lines,
 // directives, sections and their marks, chorus references, comments, `#` lines.
 

@@ -1,6 +1,6 @@
 # T-097 — Autofill of the New song form
 
-- **Description:** Part of M11 (Bringing songs in): `domain/song-autofill.js` (pure) decides which fields a pasted ChordPro text fills — empty ones and those autofill filled before, never one changed by hand; `ui/components/start-block.js` (pure) — the paste area and the result line with one polite status and Undo paste; `ui/song-start.js` — a paste that becomes the whole text (`insertFromPaste` / `insertFromDrop`), the filled and by-hand fields, the one step of undo. A Source filled by autofill sets the date of import at Save. Unit and e2e tests.
+- **Description:** Part of M011 (Bringing songs in): `domain/song-autofill.js` (pure) decides which fields a pasted ChordPro text fills — empty ones and those autofill filled before, never one changed by hand; `ui/components/start-block.js` (pure) — the paste area and the result line with one polite status and Undo paste; `ui/song-start.js` — a paste that becomes the whole text (`insertFromPaste` / `insertFromDrop`), the filled and by-hand fields, the one step of undo. A Source filled by autofill sets the date of import at Save. Unit and e2e tests.
 - **PR:** [#161](https://github.com/besnik/setlist/pull/161)
 - **Date:** 2026-12-07
 

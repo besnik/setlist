@@ -1,6 +1,6 @@
-# M12 close — Lean and fast tests
+# M012 close — Lean and fast tests
 
-- **Description:** Close of M12: end-of-milestone architecture check, statuses, compaction of the M12 milestone file and removal of the done e2e test audit.
+- **Description:** Close of M012: end-of-milestone architecture check, statuses, compaction of the M012 milestone file and removal of the done e2e test audit.
 - **PR:** [#187](https://github.com/besnik/setlist/pull/187)
 - **Date:** 2026-12-07
 
@@ -15,4 +15,4 @@
 
 ## What drove cost
 
-- No spec to compact (M12 changed no behavior); most of the work was removing the 838-line audit after checking that testing.md and the milestone file hold its rules.
+- No spec to compact (M012 changed no behavior); most of the work was removing the 838-line audit after checking that testing.md and the milestone file hold its rules.

@@ -1,4 +1,4 @@
-// Leave guard (product spec songs.md, "Manage songs (M5)", Unsaved changes; spec
+// Leave guard (product spec songs.md, "Manage songs (M005)", Unsaved changes; spec
 // notes, router): the router tells how far the history moved from the shown entry,
 // so it can put the entry back while the screen asks and repeat the move on Discard.
 

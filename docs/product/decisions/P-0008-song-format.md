@@ -7,7 +7,7 @@
 
 ## Context
 
-From M5 on, the user's own songs are saved on the device, so the shape of a song must be decided before then (M4). Until now the song text used a provisional "chords over lyrics" form (M3).
+From M005 on, the user's own songs are saved on the device, so the shape of a song must be decided before then (M004). Until now the song text used a provisional "chords over lyrics" form (M003).
 
 Forces:
 
@@ -34,11 +34,11 @@ For the chord notation:
 
 - A song keeps its text **as written**, together with header fields stored next to the text (not as directives inside it):
   - `format`: `plain` ("chords over lyrics") or `chordpro` (chords in square brackets). The MVP has exactly these two.
-  - `notation`: `international` (`B` = B, `Bb` = B flat) or `german` (`H` = B, `B` = B flat). Amended in M5 (CEO, 2026-11-28): a third value `unknown` for a song whose notation nobody knows (an import without it, a value from a newer app); a missing or unrecognized notation counts as `unknown`, not `international`, and a later display setting or transposition does not convert such a song.
+  - `notation`: `international` (`B` = B, `Bb` = B flat) or `german` (`H` = B, `B` = B flat). Amended in M005 (CEO, 2026-11-28): a third value `unknown` for a song whose notation nobody knows (an import without it, a value from a newer app); a missing or unrecognized notation counts as `unknown`, not `international`, and a later display setting or transposition does not convert such a song.
   - Optional source fields: `source` (the website's name as plain text, e.g. `akordy.sk`) and `importedAt` (the date of import). The source is never a link: no address is stored or shown, so a malformed or harmful link cannot get in (CEO, 2026-11-27). *(Note, 2026-12-06: this is about the source of the song; the optional YouTube video of a song is a separate field, decided in [P-0011](P-0011-embedded-video.md).)*
-- Each format has its own renderer in the Song view: `plain` in the monospaced font with chord-line detection (from M3), `chordpro` in the body font with every chord above its syllable.
+- Each format has its own renderer in the Song view: `plain` in the monospaced font with chord-line detection (from M003), `chordpro` in the body font with every chord above its syllable.
 - The notation does not change what is shown in the MVP (chords are shown as written); it is stored so that a display setting and transposition after the MVP know what `B` means.
-- Detecting the format of a pasted text, import and export belong to a later milestone (import / export), not M4. In M4 the songs are prepared by hand.
+- Detecting the format of a pasted text, import and export belong to a later milestone (import / export), not M004. In M004 the songs are prepared by hand.
 
 ## Consequences
 
@@ -46,4 +46,4 @@ For the chord notation:
 - Two renderers instead of one; shared parts (the chord pattern, the sheet styling, the font size) are reused.
 - `plain` songs still lose chord alignment when a line wraps on a narrow phone; users who need wrapping use `chordpro`. A converter from `plain` to `chordpro` may come with import / export.
 - Export to ChordPro later writes the header fields as directives (`{title: …}`, `{artist: …}`, `{key: …}`).
-- The song model grows by `format`, `notation` and two optional source fields (spec [songs.md](../specs/songs.md#song-format-m4)).
+- The song model grows by `format`, `notation` and two optional source fields (spec [songs.md](../specs/songs.md#song-format-m004)).

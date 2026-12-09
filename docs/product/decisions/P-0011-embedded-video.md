@@ -11,7 +11,7 @@ At home, the musician practices a song by playing along with a recording of it. 
 
 Forces:
 
-- The app is offline-first, and until now it never sent anything anywhere: songs never leave the device ([songs.md](../specs/songs.md#manage-songs-m5)).
+- The app is offline-first, and until now it never sent anything anywhere: songs never leave the device ([songs.md](../specs/songs.md#manage-songs-m005)).
 - [ADR P-0008](P-0008-song-format.md) stores no address of the song's source and shows no link to it, so a malformed or harmful link cannot get in.
 - The Content Security Policy runs only the app's own scripts and forbids frames from other sites.
 - A song is opened often just to read the chords; loading a video player every time would cost data, battery and privacy.

@@ -1,4 +1,4 @@
-// Song form view (product spec songs.md, "Manage songs (M5)": Song form, Help next
+// Song form view (product spec songs.md, "Manage songs (M005)": Song form, Help next
 // to a field, Save fails, Security): the pure markup of the add form — fields in
 // order with their values escaped, the radio states, the messages, the help texts,
 // the text kept as written (also a leading empty line) and no cut-off of typing.

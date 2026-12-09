@@ -1,4 +1,4 @@
-// Chord notation setting (product spec settings.md, "Chord notation (M10)"): the three
+// Chord notation setting (product spec settings.md, "Chord notation (M010)"): the three
 // values and their check (domain/chord-notation.js), and the settings repository that
 // remembers the choice on the device, reads As written when nothing valid is stored,
 // keeps it in memory without storage and never hides an unexpected error.
@@ -75,7 +75,7 @@ test('an unexpected storage error is not hidden', async () => {
   await assert.rejects(repository.setChordNotation('german'), TypeError);
 });
 
-// The one keyed helper (M9 architecture check): each preference keeps its own key and
+// The one keyed helper (M009 architecture check): each preference keeps its own key and
 // its own value in memory; setting one changes no other.
 test('each preference keeps its own key and value', async () => {
   const repository = await freshRepository();

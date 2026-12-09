@@ -1,4 +1,4 @@
-// Attack strings sweep (product spec songs.md, "Manage songs (M5)", Security): known
+// Attack strings sweep (product spec songs.md, "Manage songs (M005)", Security): known
 // attack strings saved into every field — title, artist, key, source and the text in
 // `plain` and `chordpro` — show as typed on every screen that shows them: the Songs
 // screen, the Song view, the edit form, the delete question and the id line; imported

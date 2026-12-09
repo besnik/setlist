@@ -1,4 +1,4 @@
-// The AI prompt (product spec songs.md, "Bringing songs in (M11)": AI prompt; UX
+// The AI prompt (product spec songs.md, "Bringing songs in (M011)": AI prompt; UX
 // "Start block of the New song form", AI prompt window): the prompt equals the code
 // block of "The AI prompt" in the contract, and the window's markup.
 

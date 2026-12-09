@@ -1,5 +1,5 @@
 // Paste from clipboard in the New song form (product spec songs.md, "Bringing songs in
-// (M11)": Start block, Paste from clipboard, Undo paste; UX "Start block of the New
+// (M011)": Start block, Paste from clipboard, Undo paste; UX "Start block of the New
 // song form"): the button reads the clipboard on the tap and pastes its text as the
 // whole text, so the form fills itself; Paste again asks Replace the text? first. The
 // messages of an empty or refused clipboard are in tests/app/unit/start-block.test.js.

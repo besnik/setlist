@@ -1,4 +1,4 @@
-// Header of a ChordPro text (product spec songs.md, "Bringing songs in (M11)",
+// Header of a ChordPro text (product spec songs.md, "Bringing songs in (M011)",
 // Header of a ChordPro text; docs/product/chordpro-contract.md): every rule for
 // readSongHeader and detectFormat, and the example of the contract.
 
