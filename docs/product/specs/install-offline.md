@@ -67,7 +67,7 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ### Version line
 
-*(M13: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m13); the sketch below shows the Songs screen as it was built in M2 and changes with T-124.)*
+*(M13: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m13); the sketch below shows the Songs screen as it was built in M2 and changes with T-125.)*
 
 ```
 │  ...                               │

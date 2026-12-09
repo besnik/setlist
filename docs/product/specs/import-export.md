@@ -332,7 +332,7 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
-### Backup reminder: notes *(M13, T-121)*
+### Backup reminder: notes *(M13, T-122)*
 
 - **The rule is pure:** `domain/backup-reminder.js` — `backupReminder({ lastBackupAt, changedSince, firstChangeAt, now })` → `{ due, days }` (days: whole days since the last backup, `null` when there has been none), unit-tested with the 30-day edge, a clock before the backup and a missing backup.
 - **Two preferences** in the data layer next to the other device preferences (`data/settings-repository.js` or a small `data/backup-state.js` if that file gets a second job): the time of the last backup and the time of the first change since it (`null` when nothing changed).
@@ -355,5 +355,5 @@ The layers and modules of import and export, sending a file out and the transact
 
 ## Open questions
 
-- **Where the reminder shows and how** (M13, T-121): candidate variants for the prototype: **A** a line in the More menu of the Songs screen above *Back up everything* ("Last backup: 42 days ago", with a dot on the More button when it is due) — calm, never in the way (recommended); **B** a notice bar at the top of the Songs screen with a *Back up* button, dismissed until the next start of the app; **C** both (the line always, the bar when due). Decided in the prototype of T-121; the chosen look goes into *UX and visual design*.
+- **Where the reminder shows and how** (M13, T-122): candidate variants for the prototype: **A** a line in the More menu of the Songs screen above *Back up everything* ("Last backup: 42 days ago", with a dot on the More button when it is due) — calm, never in the way (recommended); **B** a notice bar at the top of the Songs screen with a *Back up* button, dismissed until the next start of the app; **C** both (the line always, the bar when due). Decided in the prototype of T-122; the chosen look goes into *UX and visual design*.
 - iPhone sharing is checked later by the CEO on a real device (see *Sending the file out*).

@@ -1,6 +1,6 @@
 # M13 spec — Gig-ready
 
-- **Description:** Spec and tasks T-120–T-124: a message on an unexpected error, the backup reminder, the theme setting, printing a song, About and feedback.
+- **Description:** Spec and tasks T-121–T-125: a message on an unexpected error, the backup reminder, the theme setting, printing a song, About and feedback.
 - **PR:** [#190](https://github.com/besnik/setlist/pull/190)
 - **Date:** 2026-12-08
 
