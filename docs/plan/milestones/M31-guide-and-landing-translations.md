@@ -1,0 +1,40 @@
+# M31 — Guide and landing page in Slovak and Czech
+
+- **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis and the tasks are made when the milestone starts.
+- **Spec:** none yet. It is the translation of texts; the guide's spec (if any) gets a language section.
+- **ADR:** none expected.
+- **Order:** numbered M31 by the CEO (2026-12-09), after [M30](M30-slovak-and-czech.md): the translations are the last thing before the app is shared with people. The guide and the landing page are written in English first ([M16](M16-user-guide.md), [M17](M17-landing-page.md)).
+
+## Goal
+
+The guide and the landing page can be read in Slovak and Czech, so the first users — Slovak and Czech colleagues — meet the app in their own language.
+
+## Outline
+
+Agreed in chat (CEO, 2026-12-09):
+
+- **Only text is translated.** English is final first, so nothing is translated twice; the structure was prepared for more languages in M16 and M17 (the `lang` attribute, no hard-coded absolute links, texts apart from the layout).
+- **The landing page:** English stays at the root (`/`); Slovak at `/sk/` and Czech at `/cs/`, with a visible language switch and `hreflang` links for search engines. No automatic redirect by the browser's language (it annoys users and confuses search engines).
+- **The guide in the app:** one file per language (`guide.html`, `guide.sk.html`, `guide.cs.html`), chosen by the language of the app ([M30](M30-slovak-and-czech.md)); all of them are in the service worker's file list, so they open offline.
+- **The legal pages** ([M18](M18-terms-and-privacy.md)): Slovak and English are planned there from the start; the Czech version, if needed, is made here — a question for the analysis (Czech consumer law may need its own check by a lawyer).
+- **The translations** are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague for Czech (an action for the CEO).
+- **A check:** the language files of the guide have the same headings, and every page has its `lang` and its `hreflang` pair.
+- **Three copies of the text must be kept in step.** A change of the English text of the guide or the landing page afterwards means a change of the two translations; keep both short.
+
+## Questions for the analysis
+
+- Which language does the root of the landing page show by default (English, or Slovak because of the first users)?
+- Is the Czech version of the legal texts needed, and who checks it?
+- Is the Czech landing page needed at the start, or does Slovak come first?
+
+## Depends on
+
+- [M16](M16-user-guide.md), [M17](M17-landing-page.md) and [M18](M18-terms-and-privacy.md): the English texts are final.
+- [M30](M30-slovak-and-czech.md): the language of the app chooses the guide.
+
+## Tasks
+
+None yet. IDs are given when the CEO approves the spec.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
