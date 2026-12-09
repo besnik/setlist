@@ -19,7 +19,8 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M12 — Lean and fast tests](milestones/M12-lean-and-fast-tests.md) | One e2e test per user flow by the e2e test audit (405 → about 105 tests) and a faster CI | done |
 | [M13 — Gig-ready](milestones/M13-gig-ready.md) | The app tells the musician when something unexpected breaks, and reminds to back up the songbook | not started |
 | [M14 — Tech debt cleanup](milestones/M14-tech-debt.md) | Replace the *Leave guard* timer code of the router with a simpler design; look at *Outdated storage* after M13 and at the other debts | not started |
-| [M19 — Terms of use and privacy](milestones/M19-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
+| [M18 — Terms of use and privacy](milestones/M18-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
+| [M19 — Live room](milestones/M19-live-room.md) | A band shares a setlist through a temporary room with a code, without accounts, and the followers move along when the leader switches songs; needs a small server of ours | not started |
 | [M20 — Sync between devices](milestones/M20-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button; far ahead, needs the app's own domain | not started |
 
 Statuses: `not started` · `in-progress` · `done`.

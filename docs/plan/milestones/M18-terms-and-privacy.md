@@ -1,6 +1,6 @@
-# M19 — Terms of use and privacy
+# M18 — Terms of use and privacy
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis, the spec and the tasks are made when the milestone starts.
+- **Status:** not started — only the outline is written (CEO, 2026-12-09). Numbered before M19 on purpose: the terms and the report contact must exist before the room puts content on a server. The analysis, the spec and the tasks are made when the milestone starts.
 - **Spec:** none yet.
 - **ADR:** none expected. The CEO decides the wording and who checks it (a lawyer or not).
 - **Not legal advice:** the texts are drafts written by agents. Their final wording is the CEO's decision, ideally after a check by a lawyer who knows Slovak law.
