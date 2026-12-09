@@ -32,7 +32,7 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum):
 
 ## Depends on
 
-- The app's own domain and hosting on Cloudflare (the milestone that prepares the publication; not yet in the roadmap).
+- [M15](M15-deploy-and-environments.md): the app's own address and hosting on Cloudflare.
 - [M18](M18-terms-and-privacy.md): the terms, the privacy notice and the contact to report content come first.
 
 ## Tasks
