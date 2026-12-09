@@ -14,12 +14,24 @@ Agreed in chat (CEO, 2026-12-09):
 
 - **Devices:** Windows (Chrome, Edge), Android (Chrome) and iPhone and iPad (Safari). Safari's limits on a home screen app and on stored sign-ins must be checked on a real device.
 - **Depends on the own domain:** signing in with Google from a published app most likely needs the app's own domain and a privacy page, so the inbox decision on the domain ([own domain](../inbox.md)) comes first (CEO, 2026-12-09).
-- **Cloud:** Google Drive, in the hidden folder of the app (`appDataFolder`), signed in from the browser without a server of ours. Other services (OneDrive, Dropbox) come later, if ever.
+- **Cloud:** Google Drive is the first provider, in the hidden folder of the app (`appDataFolder`), signed in from the browser without a server of ours. It is only **one of many**: OneDrive and Dropbox may follow, as demand shows (CEO, 2026-12-09). Adding another provider later must not change the merge, the data model or the Sync screen, so the code is built for it from the first task (see *Providers are replaceable* below).
 - **When:** only a **Sync now** button. No sync in the background, none after every change, none at start-up; they may become later tasks.
 - **First step of the old inbox idea dropped (GM, to be confirmed in the analysis):** a backup written into a folder of the user's cloud works only in Chrome and Edge on a computer, so it would not serve the phone. The M8 backup file moved by hand stays as it is.
 - **Analysis first, after the milestone starts** (CEO, 2026-12-09): one run of the Engineering lead on the sign-in (OAuth in a browser app, token storage, how long it lasts, what Google requires for a published app), the limits of the browsers, the Content-Security-Policy and the model of a conflict. Its result is the ADR for the CEO to decide.
 
+## Providers are replaceable
+
+Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider contract, and Google Drive is its first implementation:
+
+- **One sync format, owned by the app:** the file that holds the library (songs, setlists, times of change, marks of deleted records) is the same whichever cloud stores it. The merge is a pure function that knows nothing about any cloud.
+- **One narrow connector contract:** connect (sign in), disconnect, read the one sync file, write it (with a check that it did not change meanwhile), and a readable error. A connector knows only its own cloud's sign-in and file API.
+- **A registry of providers:** the Sync section lists the available providers from one place; the user connects one provider at a time (several at once only if demand shows). Adding OneDrive or Dropbox means one new connector, its sign-in registration and its addresses in the Content-Security-Policy — no change elsewhere.
+- **No Google wording or Google types outside the Google connector** (the UI says "your cloud", the provider's name comes from the registry).
+- Each provider's own limits (sign-in lifetime, file size, rate limits, store review) are checked when that provider is added, not in this milestone.
+
 ## Questions for the analysis
+
+- What is the smallest connector contract that Google Drive, OneDrive and Dropbox can all satisfy (all three offer sign-in with PKCE for browser apps; verify), and what does the first connector prove about it?
 
 - Which sign-in works in a PWA on all three systems, and where is the token kept safely?
 - Does the app need its own domain and a privacy page before Google lets it ask for the sign-in ([inbox](../inbox.md): own domain)?
@@ -33,7 +45,7 @@ Agreed in chat (CEO, 2026-12-09):
 1. Analysis and the ADR.
 2. The data model: the time of the last change and the mark of a deleted record.
 3. The merge of two libraries as a pure, unit-tested function.
-4. The cloud connector: the sign-in, read and write of one file.
+4. The provider contract and the registry, then the Google Drive connector as its first implementation: the sign-in, read and write of one file.
 5. The *Sync* section in Settings: connect, Sync now, the status, disconnect (a clickable prototype of 2–3 variants first).
 
 ## Tasks
