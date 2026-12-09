@@ -25,6 +25,7 @@ The **MVP** is milestones M1–M8: the first version the owner can really use at
 | [M18 — Terms of use and privacy](milestones/M18-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
 | [M19 — Live room](milestones/M19-live-room.md) | A band shares a setlist through a temporary room with a code, without accounts, and the followers move along when the leader switches songs; needs a small server of ours | not started |
 | [M20 — Sync between devices](milestones/M20-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button; far ahead, needs the app's own domain | not started |
+| [M22 — Slovak and Czech](milestones/M22-slovak-and-czech.md) | The whole app, the guide and the legal pages in Slovak and Czech (English stays the default); a *Language* choice in Settings; all texts first moved into one place | not started |
 
 Statuses: `not started` · `in-progress` · `done`.
 

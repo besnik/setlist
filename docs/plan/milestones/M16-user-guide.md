@@ -16,7 +16,7 @@ Agreed in chat (CEO, 2026-12-09):
 - **Offline:** the guide is in the service worker's file list, so it opens at a gig without a signal. It must not be answered as the start page (the service worker maps `./` to `index.html`) and must not need the app's JavaScript, so it works even when the app fails. A risky area (offline and updates): light QA.
 - **Public and indexable on prod:** it is plain static HTML with a good `<title>`, a description and headings; the test app is `noindex` ([M15](M15-deploy-and-environments.md)). The landing page ([M17](M17-landing-page.md)) links to it. No second copy on the landing page: two copies drift apart.
 - **First content:** install on the home screen (Android, iPhone), the backup and restore of [M8](M8-import-export.md), a checklist before a gig (open the setlist, check it, keep a backup or a paper copy), and what the app does not do. Chapters for sync ([M20](M20-sync.md), including connecting Google Drive) and the room ([M19](M19-live-room.md)) come with those features.
-- **Languages:** Slovak and English (one page each with a link between them, or one page with a switch — decided in the analysis).
+- **Languages:** Slovak and English first (one page each with a link between them, or one page with a switch — decided in the analysis); Czech comes with [M22](M22-slovak-and-czech.md), and the guide then follows the language of the app.
 - **Entrance:** a link in *Settings*. Its look reuses the styles of the app.
 - **A rule to add after this milestone** (via `update-harness`, not before the file exists): a change that users can see updates the guide in the same pull request; *Definition of done* in [AGENTS.md](../../../AGENTS.md) and [ceo-guide.md](../../harness/ceo-guide.md) are updated with it.
 
