@@ -1,0 +1,40 @@
+# M19 — Terms of use and privacy
+
+- **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis, the spec and the tasks are made when the milestone starts.
+- **Spec:** none yet.
+- **ADR:** none expected. The CEO decides the wording and who checks it (a lawyer or not).
+- **Not legal advice:** the texts are drafts written by agents. Their final wording is the CEO's decision, ideally after a check by a lawyer who knows Slovak law.
+
+## Goal
+
+Before the app is shown to the public, users can read in plain language what the app is, what it does with their data, and what is and is not the owner's responsibility — in particular for the content they put in, and for a gig where the app does not work.
+
+## Outline
+
+Agreed in chat (CEO, 2026-12-09):
+
+- **Terms of use** — a short page: the app is provided *as is*, without a warranty; the user is responsible for the content (songs, lyrics, chords, videos) and for having the rights to it; no liability for damage or lost gig caused by the app, **to the extent the law allows**; a contact and a way to report a problem content; the governing law (Slovakia).
+- **Privacy notice** — a short page: today the app keeps all data on the device and collects nothing; the hosting provider may log IP addresses; later the notice grows with each feature that sends data away (the room, sync — see below).
+- **Languages:** Slovak and English (to be confirmed).
+- **Where they live:** as static pages of the landing site, linked from its footer, from *Settings* in the app and, when it comes, from the Google sign-in registration of [M20](M20-sync.md).
+- **Prevention in the app and the guide:** a plain line in the guide: *before a gig open the setlist and check it; keep a backup (the M8 export) or a paper copy*. It lowers real damage more than any clause.
+- **Later features extend the notice:** a temporary room with a code (what goes to the server, how long it stays, when it is deleted) and sync through the user's cloud (what the app reads and writes there) add their own lines when they are built.
+
+## Questions for the analysis
+
+- Who is the operator named in the texts, and what must be public about a private person who runs a free app? Is a business registration needed?
+- Do the rules of the CEO's employer on side activities and conflicts of interest apply (a question for the CEO, outside the repository)?
+- Which exclusions of liability does the law not allow (for example for intent), so that the text does not claim more than it may?
+- Does the app need a note about copyright of songs, and a contact to report content, before the temporary room exists?
+- Is a lawyer's check needed before the public stage (stage 3 in [inbox](../inbox.md): the Slovak and Czech community)?
+
+## Depends on
+
+- The app's own domain and the landing site (the milestone that prepares the publication; not yet in the roadmap): the pages live there and need a stable address.
+
+## Tasks
+
+None yet. IDs are given when the CEO approves the spec.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
