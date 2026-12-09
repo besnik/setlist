@@ -13,7 +13,7 @@ Pay back the two debts that carry the most risk, and look at the others, so the 
 Agreed in chat (CEO, 2026-12-09):
 
 - **Leave guard** (`ui/router.js`): Back and a typed address with unsaved changes are caught by putting the history entry back, with a retry on a timer. It is the hardest timing code of the app, about 70 lines of the router and half of the e2e tests of the forms. The simpler design: ask only on Cancel, Escape and closing the tab; Back leaves the form, and a draft kept in memory is offered when the form is opened again. It replaces a finished, tested mechanism and changes what the user sees, so it needs a spec and the CEO's decision.
-- **Outdated storage** (`data/database.js`, `ui/router.js`): after the notice *The app was updated.*, opening another screen fails and the old screen stays. The unexpected-error message of M13 ([T-121](M13-gig-ready.md)) and its rule that the update notice wins may close most of it, so this milestone starts by checking what is left.
+- **Outdated storage** (`data/database.js`, `ui/router.js`): after the notice *The app was updated.*, opening another screen fails and the old screen stays. The unexpected-error message of M13 (T-121 in M13) and its rule that the update notice wins may close most of it, so this milestone starts by checking what is left.
 - **The other rows** of [tech-debt.md](../tech-debt.md) are read at the start of the milestone; each is picked (with a reason) or left in the list.
 
 ## Questions
