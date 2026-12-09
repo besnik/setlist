@@ -177,11 +177,11 @@ At home the musician plays along with a recording of the song without leaving th
 
 - Rule: given a song whose *Video* field holds a YouTube link the app can read (see *Video link*), then the end of the Song view shows the **video block**, below the source line (below the song text when the song has no source). The source belongs to the text; the video is a separate piece of information after it (CEO, 2026-12-06).
 - Rule: given the *Video* field is empty, or holds a text that is not a YouTube link the app can read (e.g. from a file), then the Song view shows nothing of the video: no block, no link, no message.
-- Rule: the video block is a box in the 16:9 shape with a play button "Play video", and below the box the link **Open in YouTube**.
+- Rule: the video block is a title row and below it a box in the 16:9 shape with a play button "Play video". The title row holds the light title **Video** and, at its right end, the **Open in YouTube** icon link (a small ↗ icon, no text: the visible text link under the box was easy to hit by accident while playing; CEO, 2026-12-08).
 - Rule: when a song opens, nothing is loaded from YouTube: no player, no picture of the video. Only a tap on the play button loads the player in place of the box, at the same size, and starts the video where the browser allows it; where it does not (often on iPhone), the user taps the player's own play button once more.
 - Rule: the player plays inline, inside the app, also on iPhone in the app added to the home screen (`playsinline=1`): it does not leave the app and goes to full screen only when the user taps the player's full screen button. The player's own controls (pause, seek, volume, full screen) are YouTube's; the app adds none.
-- Rule: **Open in YouTube** opens the video on YouTube in a new tab or in the YouTube app (`https://www.youtube.com/watch?v=<video id>`, `target="_blank"`, `rel="noopener noreferrer"`). It is always shown with the block, also when the player is loaded: some videos cannot be played embedded (the owner forbids it), and YouTube itself can slow a video down.
-- Rule: given the device is offline when the song opens or goes offline before the tap, then the box shows "The video needs an internet connection." and the play button is disabled (shown faded, a tap does nothing). When the device is online again, the button works again without reopening the song. A player that is already loaded stays as it is when the connection drops (YouTube shows its own message). The browser can count a network without internet (e.g. a hotel login page) as online; then the player shows YouTube's or the browser's own error, and *Open in YouTube* is the way out (accepted).
+- Rule: **Open in YouTube** (the icon link in the title row; its accessible name is "Open in YouTube") opens the video on YouTube in a new tab or in the YouTube app (`https://www.youtube.com/watch?v=<video id>`, `target="_blank"`, `rel="noopener noreferrer"`). It is always shown with the block, also when the player is loaded: some videos cannot be played embedded (the owner forbids it), and YouTube itself can slow a video down.
+- Rule: given the device is offline when the song opens or goes offline before the tap, then the box shows "The video needs an internet connection." and the play button is disabled (shown faded, a tap does nothing). When the device is online again, the button works again without reopening the song. A player that is already loaded stays as it is when the connection drops (YouTube shows its own message). The browser can count a network without internet (e.g. a hotel login page) as online; then the player shows YouTube's or the browser's own error, and the *Open in YouTube* icon is the way out (accepted).
 - Rule: the player is never remembered: closing the song, opening another song, saving the song form or reloading shows the box again, and a playing video stops when the Song view closes.
 - Rule: transposing the song or switching its notation in the Song view leaves a loaded player alone: a playing video goes on.
 - Rule: the video block does not change with the font size (A− / A+) and is not part of the columns on a wide screen: it stays below the source line, at most 640 px wide.
@@ -925,9 +925,9 @@ Phone, 320 px wide (288 px column), song transposed +2, panel open:
 
 **Self-check:** contrast — warn on bg 4.7 (light) / 10.7 (dark), warn on warn-tint 4.7 / 8.8, chord on warn-tint 4.7 / 8.0, so the chip, its open state and a marked chord meet 4.5 : 1 at 13 px bold and up. 320 px: the artist row holds the artist, a transposed key chip ("E → F# ▾", ≈ 100 px) and the warning chip (≈ 62 px) only with a short artist; otherwise the chips wrap to the next line (allowed, as a long key already does). Panel inner width 262 px: "Switch to International" (body 15 px 600 ≈ 170 px + 32 px padding) and "Edit song" (≈ 105 px) do not fit side by side, so Edit song wraps below it (allowed); "Switch to German" (≈ 160 px) and Edit song fit in one row only from ≈ 275 px, so on a 320 px phone they also wrap. A list of many chords wraps onto more lines; the panel grows, the song text is pushed down (the user opened it). At 12–32 px font size the ring stays 1 px and the tint follows the chord's box. Landscape and tablet: the panel spans the 720 px column (or the wide page with columns). The stage top bar does not change.
 
-### Video block (T-095)
+### Video block (T-095, T-120)
 
-At the end of the Song view (and of play mode when *Show videos in play mode* is on), below the source line. Built from existing tokens; no new color or text style.
+At the end of the Song view (and of play mode when *Show videos in play mode* is on), below the source line. Built from existing tokens; no new color or text style. Based on a prototype of four variants (today's text link; title without a link; **title with a small ↗ icon**; divider with title and text link), chosen by the CEO on 2026-12-08: the title and the larger gap tell the video apart from the song text, and the icon keeps the way out to YouTube without a text that invites leaving the app. Rejected: no link at all (a video that forbids embedding would have no way out) and the divider with the text link under the box (the longest block, the same accidental tap).
 
 Phone, 320 px wide (288 px column):
 
@@ -935,7 +935,9 @@ Phone, 320 px wide (288 px column):
 │ Repeat 2×                      │  end of the song sheet
 │                                │  24 px (--space-5)
 │ Source: akordy.sk              │  source line (as today)
-│                                │  24 px (--space-5)
+│                                │  32 px (--space-6)
+│ Video                       ↗  │  title row: "Video" small, weight 600, --color-muted;
+│                                │  ↗ icon 18 px, --color-muted, in a 44 × 44 px tap area
 │ ┌────────────────────────────┐ │
 │ │                            │ │  box: 16:9 (288 × 162), --color-surface,
 │ │           ┌────┐           │ │  1 px --color-line, --radius-card
@@ -944,31 +946,19 @@ Phone, 320 px wide (288 px column):
 │ │         Play video         │ │  small, muted
 │ │                            │ │
 │ └────────────────────────────┘ │
-│ Open in YouTube ↗              │  small, --color-accent, underlined link;
-│                                │  tap area at least --touch-min high
 └────────────────────────────────┘
 ```
 
-Offline, before the tap:
+Offline, before the tap: as before (play button at 50 %, "The video needs an internet connection." in the box); the title row and the icon link stay.
 
-```
-│ ┌────────────────────────────┐ │
-│ │           ┌────┐           │ │  play button at 50 % (disabled)
-│ │           │ ▶  │           │ │
-│ │           └────┘           │ │
-│ │ The video needs an         │ │  small, muted, centered, wraps
-│ │ internet connection.       │ │
-│ └────────────────────────────┘ │
-│ Open in YouTube ↗              │
-```
-
-After the tap: the YouTube player fills the box exactly (same size, same corner radius); the link stays below it.
+After the tap: the YouTube player fills the box exactly (same size, same corner radius); the title row stays above it.
 
 - **Width:** the width of the song column, at most 640 px, aligned left with the song text; the height always follows 16:9 (CSS `aspect-ratio: 16 / 9`), so a page never scrolls sideways and the box never jumps when the player loads. On a wide screen with columns the block stays below the source line, under the first column's left edge, not spread across the columns.
-- **Tap target:** the whole box is the play button (one button, its name "Play video: <song title>"), so the musician does not have to aim at the round icon. The link is a separate target below the box, with at least 8 px between them.
-- **Focus:** the box shows the app's focus ring; after the tap the focus moves into the player (its title "Video: <song title>").
+- **Title row:** the title "Video" is plain text (not a heading of the page's outline); the icon link is at its right end. The 44 × 44 px tap area (`--touch-min`) extends over the row's right edge and its empty space (negative margin), so the visible row stays about 20 px high and the icon sits on the right edge of the box. The icon has no tooltip text and no visible label; its name for screen readers is "Open in YouTube". The title row is 4 px above the box.
+- **Tap target:** the whole box is the play button (one button, its name "Play video: <song title>"). The icon link is a separate target above the box's right corner, so a tap in the box never hits it.
+- **Focus:** the box and the icon link show the app's focus ring; after the tap the focus moves into the player (its title "Video: <song title>").
 - **No picture of the video** on the box (a thumbnail would be loaded from YouTube when the song opens; see the rules).
-- **Self-check:** at 320 px the box is 288 × 162 px with the 56 px button and two lines of text inside — it fits; in landscape on a phone (568–932 × 320–430 px) the box is at most 640 px wide (360 px high) and scrolls with the page like the source line, so it never covers the song; the font size (12–32 px) changes nothing in the block; the link is at least 44 px high (`--touch-min`).
+- **Self-check:** at 320 px the box is 288 × 162 px with the 56 px button and two lines of text inside — it fits; in landscape on a phone (568–932 × 320–430 px) the box is at most 640 px wide (360 px high) and scrolls with the page like the source line, so it never covers the song; the font size (12–32 px) changes nothing in the block; muted text on the page background has contrast 4.5 : 1 (light) / 7.3 : 1 (dark) at the small size, and the icon is at least 3 : 1 as a graphic; the icon's tap area is 44 × 44 px (`--touch-min`).
 
 ## Notes for Design / Engineering
 
