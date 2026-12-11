@@ -45,7 +45,7 @@ test.beforeEach(async ({ page }) => {
   await inStore(page, 'setlists', 'put', [SETLIST]);
 });
 
-// Rules (Settings, Play mode): the section comes after Chords and before Data, with the
+// Rules (Settings, Play mode): the section comes after Chords and before Theme, with the
 // checkbox row and its text, off by default; a tap on the row's text turns it on and it
 // is saved at once. Rules (Content): on, a song with a video shows the block at its end,
 // below the source line, and nothing is loaded before the tap; a move shows the next
@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 test('on, play mode shows the video block and a move shows the box again', async ({ page }) => {
   await test.step('the Play mode section has the setting, off by default', async () => {
     await page.goto('./#/settings');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Data']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Data']);
     await expect(setting(page)).not.toBeChecked();
     await expect(page.locator('#settings-play-mode')).toContainText(
       'Songs with a YouTube link show the video at the end of the song, as in the Song view.',

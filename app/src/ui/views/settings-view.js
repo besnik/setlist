@@ -2,8 +2,9 @@
 // UX "Settings screen" and "Reset question and failure message"): the back button,
 // the header "Settings" and the settings grouped in sections, each with a section
 // heading and a card: Chords (M10) with the radio choice Chord notation, Play mode
-// (T-095) with the checkbox row Show videos in play mode, then Data: a short text and
-// Reset data…, with its question and its failure message. No tab bar, no More button,
+// (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
+// choice Theme, then Data: a short text and Reset data…, with its question and its
+// failure message. No tab bar, no More button,
 // no Save or Cancel (a setting is saved as soon as it is changed). A pure view: HTML out.
 
 import { html } from '../html.js';
@@ -21,6 +22,9 @@ export const PLAY_VIDEO_ACTION = 'toggle-play-video';
 /** The action of the Chord notation radios (their `change` event); a radio's value is the notation. */
 export const CHORD_NOTATION_ACTION = 'choose-chord-notation';
 
+/** The action of the Theme radios (their `change` event); a radio's value is the theme. */
+export const THEME_ACTION = 'choose-theme';
+
 /**
  * The values of Chord notation in order, with their labels and texts (settings.md).
  * @type {{ value: import('../../domain/chord-notation.js').ChordNotation, label: string, text: string }[]}
@@ -32,11 +36,21 @@ const CHORD_NOTATION_CHOICES = [
 ];
 
 /**
- * The whole screen.
- * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean }} settings
- *   the device's preferences shown
+ * The values of Theme in order, with their labels and texts (settings.md).
+ * @type {{ value: import('../../domain/theme.js').Theme, label: string, text: string }[]}
  */
-export function settingsView({ chordNotation, playVideo }) {
+const THEME_CHOICES = [
+  { value: 'auto', label: 'Automatic', text: 'Follows the system setting.' },
+  { value: 'light', label: 'Light', text: 'Light colors, also when the system is dark.' },
+  { value: 'dark', label: 'Dark', text: 'Dark colors, also when the system is light.' },
+];
+
+/**
+ * The whole screen.
+ * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
+ *   theme: import('../../domain/theme.js').Theme }} settings the device's preferences shown
+ */
+export function settingsView({ chordNotation, playVideo, theme }) {
   return html`
     ${backButton('Back')}
     <header class="page-header settings-header">
@@ -46,23 +60,35 @@ export function settingsView({ chordNotation, playVideo }) {
     </header>
     ${section('chords', 'Chords', chordsContent(chordNotation))}
     ${section('play-mode', 'Play mode', playModeContent(playVideo))}
+    ${section('theme', 'Theme', radioChoice({ name: 'theme', legend: 'Theme', action: THEME_ACTION, choices: THEME_CHOICES, value: theme }))}
     ${section('data', 'Data', dataContent())}
     ${resetQuestion()}
     ${resetFailure()}
   `;
 }
 
-// The Chords section: the radio choice Chord notation in a fieldset, each value's text
-// below its label (the whole row is the label, so the whole row chooses it), and the
-// note below the choice.
+// The Chords section: the radio choice Chord notation and the note below it.
 function chordsContent(chordNotation) {
   return html`
+    ${radioChoice({ name: 'chord-notation', legend: 'Chord notation', action: CHORD_NOTATION_ACTION, choices: CHORD_NOTATION_CHOICES, value: chordNotation })}
+    <p class="settings-choice__note">Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written.</p>
+  `;
+}
+
+/**
+ * A radio choice of one setting in a fieldset with its legend, each value's text below
+ * its label (the whole row is the label, so the whole row chooses it).
+ * @param {{ name: string, legend: string, action: string, value: string,
+ *   choices: { value: string, label: string, text: string }[] }} options
+ */
+function radioChoice({ name, legend, action, choices, value }) {
+  return html`
     <fieldset class="settings-choice">
-      <legend class="settings-option__label">Chord notation</legend>
-      ${CHORD_NOTATION_CHOICES.map((choice) => html`
+      <legend class="settings-option__label">${legend}</legend>
+      ${choices.map((choice) => html`
         <label class="radio-choice settings-choice__row">
-          <input type="radio" name="chord-notation" value="${choice.value}" data-action="${CHORD_NOTATION_ACTION}"
-            ${choice.value === chordNotation && 'checked'}>
+          <input type="radio" name="${name}" value="${choice.value}" data-action="${action}"
+            ${choice.value === value && 'checked'}>
           <span class="settings-choice__text">
             <span class="settings-choice__label">${choice.label}</span>
             <span class="settings-option__text">${choice.text}</span>
@@ -70,7 +96,6 @@ function chordsContent(chordNotation) {
         </label>
       `)}
     </fieldset>
-    <p class="settings-choice__note">Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written.</p>
   `;
 }
 
