@@ -1,0 +1,28 @@
+// The first picture of the app in the chosen theme (product spec settings.md, "Theme
+// (M101)"; ARCHITECTURE.md, "Theme"). A standalone classic script outside the layers,
+// loaded by index.html in <head> before the stylesheets: it runs before the first
+// picture, where the app's modules (src/main.js) run only after it. The
+// Content-Security-Policy forbids inline scripts, so it is a file. It imports nothing
+// and nothing imports it.
+//
+// It reads the stored choice (the key of data/settings-repository.js) and, for Light
+// or Dark, sets data-theme on <html> (styles/tokens.css) and lets only that theme's
+// <meta name="theme-color"> apply. The same as applyTheme in src/ui/theme.js, which
+// applies the stored choice again once the app runs, so when this script cannot run
+// the app still starts in the system's colors and then takes the choice.
+
+(() => {
+  let theme = null;
+  try {
+    theme = window.localStorage?.getItem('setlist.theme') ?? null;
+  } catch (error) {
+    // Storage refused (blocked site data): the system's colors, as with Automatic. Any
+    // other error is a bug and is not hidden; the app still starts and applies the choice.
+    if (error?.name !== 'SecurityError') throw error;
+  }
+  if (theme !== 'light' && theme !== 'dark') return;
+  document.documentElement.dataset.theme = theme;
+  for (const meta of document.querySelectorAll('meta[name="theme-color"][data-scheme]')) {
+    meta.media = meta.dataset.scheme === theme ? 'all' : 'not all';
+  }
+})();

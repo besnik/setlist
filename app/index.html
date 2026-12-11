@@ -13,9 +13,13 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
-    <!-- The browser's own bar matches --color-bg; a meta tag cannot use var(), so keep in sync with styles/tokens.css. -->
-    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+    <!-- The browser's own bar matches --color-bg; a meta tag cannot use var(), so keep in sync with styles/tokens.css.
+         A theme chosen in Settings changes the media of the two (theme-start.js, src/ui/theme.js). -->
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" data-scheme="light">
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" data-scheme="dark">
+    <!-- The chosen theme before the first picture (settings.md, Theme): a classic script that
+         blocks, so it runs before the page is drawn; a file, because the CSP forbids inline scripts. -->
+    <script src="theme-start.js"></script>
     <title>Setlist</title>
     <!-- Install (product spec install-offline.md): the manifest for browsers, the tags for the iPhone home screen. -->
     <link rel="manifest" href="manifest.webmanifest">

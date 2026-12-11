@@ -35,7 +35,7 @@
   display: none;
 }
 
-/* The Chords section (M10): the radio choice Chord notation (components.css) in a
+/* The radio choices of the Chords (M10) and the Theme (M101) sections (components.css) in a
    fieldset without its frame; the legend in ink at the row step. Each row's label in
    body ink and its text below in small muted text (.settings-option__text); both wrap
    and start after the radio, which sits by the label's first line. The whole row is

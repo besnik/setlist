@@ -1,7 +1,9 @@
 /* Design tokens (docs/product/design/guidelines.md). Components use these custom properties
    for colors, type, spacing and radius. Only tokens a screen uses are defined;
    the rest are added with the screen that needs them. Light values are the default;
-   dark values follow the system setting and switch without a reload. */
+   dark values follow the system setting and switch without a reload, unless the user
+   chose Light or Dark in Settings (data-theme on <html>, set by theme-start.js and
+   src/ui/theme.js; settings.md, "Theme (M101)"), which wins over the system. */
 
 :root {
   color-scheme: light dark;
@@ -69,8 +71,34 @@
   }
 }
 
+/* Light chosen in Settings (M101): the light values above, also when the system is dark. */
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+/* Dark: chosen in Settings (M101), or Automatic (no data-theme) with a dark system.
+   The same values twice — CSS cannot share them between a selector and a media query;
+   tests/app/unit/theme-color.test.js checks that the two lists are equal. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0e1013;
+  --color-surface: #171a1f;
+  --color-ink: #eceef2;
+  --color-muted: #9aa1ad;
+  --color-line: #2a2f38;
+  --color-accent: #ff7a4d;
+  --color-chord: #ffa27d;
+  --color-tint: #2a1a14;
+  --color-danger: #ff6b5e;
+  --color-accent-fill: #ff7a4d;
+  --color-on-accent: #0e1013;
+  --color-warn: #f5b83d;
+  --color-warn-tint: #2a2210;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
+    color-scheme: dark;
     --color-bg: #0e1013;
     --color-surface: #171a1f;
     --color-ink: #eceef2;

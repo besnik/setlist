@@ -4,7 +4,8 @@
 // catches are logged (ui/log.js, ARCHITECTURE.md "Errors and logging") and a message
 // tells the user (ui/error-notice.js). When a newer app version takes over the storage
 // in another tab, a notice asks to reload (ui/update-notice.js); it takes the place of
-// the error message.
+// the error message. The chosen theme is applied before the first screen (ui/theme.js;
+// theme-start.js has already done so for the first picture when it could run).
 
 import { appVersion, registerServiceWorker } from './data/app-version.js';
 import { onOutdated } from './data/database.js';
@@ -22,6 +23,7 @@ import { createSongFormScreen } from './ui/screens/song-form-screen.js';
 import { createSongPickerScreen } from './ui/screens/song-picker-screen.js';
 import { createSongScreen } from './ui/screens/song-screen.js';
 import { createSongsScreen } from './ui/screens/songs-screen.js';
+import { startTheme } from './ui/theme.js';
 import { showUpdateNotice } from './ui/update-notice.js';
 
 logUncaughtErrors(showErrorNotice);
@@ -30,6 +32,8 @@ onOutdated(() => {
   closeErrorNotice();
   showUpdateNotice();
 });
+
+await startTheme();
 
 const songsScreen = createSongsScreen();
 const setlistsScreen = createSetlistsScreen();

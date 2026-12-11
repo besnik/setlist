@@ -26,7 +26,7 @@ test('a choice is saved at once and kept after a reload', async ({ page }) => {
   await page.goto('./#/settings');
 
   await test.step('the section shows the three values, As written chosen', async () => {
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Data']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Data']);
     await expect(section(page).locator('legend')).toHaveText('Chord notation');
     await expect(rows(page)).toHaveCount(3);
     for (const [index, [label, text]] of CHOICES.entries()) {

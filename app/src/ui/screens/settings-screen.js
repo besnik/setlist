@@ -3,7 +3,9 @@
 // preferences it shows. Chord notation (Chords, M10) is saved as soon as a value is
 // chosen (setChordNotation); every screen shown after it reads it (T-088). Show videos
 // in play mode (Play mode, T-095) is saved as soon as the box is changed
-// (setPlayVideo); play mode reads it each time a setlist is played.
+// (setPlayVideo); play mode reads it each time a setlist is played. Theme (M101) is
+// saved and put on the page as soon as a value is chosen (setTheme, applyTheme): the
+// whole app takes the new colors at once.
 // The back button and Escape close it: back in the history when it was opened from
 // the Songs or the Setlists screen (that screen then shows its search text and scroll
 // position as they were), else the Songs screen in place of this address, so the app
@@ -19,11 +21,12 @@
 
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { forgetBackupState, forgetResumes, getChordNotation, getPlayVideo, setChordNotation, setPlayVideo } from '../../data/settings-repository.js';
+import { forgetBackupState, forgetResumes, getChordNotation, getPlayVideo, getTheme, setChordNotation, setPlayVideo, setTheme } from '../../data/settings-repository.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
-import { CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, settingsView } from '../views/settings-view.js';
+import { applyTheme } from '../theme.js';
+import { CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, THEME_ACTION, settingsView } from '../views/settings-view.js';
 
 /**
  * @param {{ onReset?: () => void }} [options] onReset: called after a saved reset, e.g.
@@ -33,7 +36,7 @@ import { CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILUR
 export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
     async load() {
-      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo() };
+      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme() };
     },
 
     show(root, /** @type {Parameters<typeof settingsView>[0]} */ settings, navigation) {
@@ -70,6 +73,10 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
         delegate(root, 'change', {
           [CHORD_NOTATION_ACTION]: (_event, radio) => setChordNotation(radio.value),
           [PLAY_VIDEO_ACTION]: (_event, box) => setPlayVideo(box.checked),
+          [THEME_ACTION]: (_event, radio) => {
+            applyTheme(radio.value);
+            return setTheme(radio.value);
+          },
         }),
         onKeys(document, { Escape: navigation.close }),
       ];

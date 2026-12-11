@@ -2,6 +2,7 @@
 // size of the song text (songs.md, "Song view (M3)", Font size), the choice of one
 // column or columns (songs.md, Columns on a wide screen), Show videos in play mode
 // (settings.md, Play mode; T-095), the chord notation (settings.md, Chord notation; M10),
+// the theme (settings.md, Theme; M101; its key is read by theme-start.js too),
 // the place where a setlist was left in play mode (play-mode.md, "Continue") and the
 // state of the backup reminder (import-export.md, "Backup reminder"; M101); Reset data
 // forgets the last two (settings.md).
@@ -13,6 +14,7 @@
 import { DEFAULT_CHORD_NOTATION, isChordNotation } from '../domain/chord-notation.js';
 import { DEFAULT_COLUMNS, isColumnsChoice } from '../domain/columns.js';
 import { DEFAULT_FONT_SIZE, isFontSize } from '../domain/font-size.js';
+import { DEFAULT_THEME, isTheme } from '../domain/theme.js';
 import { readResumes, withResume } from '../domain/resume.js';
 import { NO_BACKUP_STATE, afterBackup, readBackupState, withChange, withSnooze } from '../domain/backup-reminder.js';
 
@@ -72,6 +74,9 @@ const playVideo = preference('setlist.playVideo', (stored) => stored === 'true')
 
 const chordNotation = preference('setlist.chordNotation', (stored) => (isChordNotation(stored) ? stored : DEFAULT_CHORD_NOTATION));
 
+// The key is read by app/theme-start.js as well (the first picture): keep the two in sync.
+const theme = preference('setlist.theme', (stored) => (isTheme(stored) ? stored : DEFAULT_THEME));
+
 /**
  * The chosen font size in px, or the default when none is stored or it is not valid.
  * @returns {Promise<number>}
@@ -125,6 +130,19 @@ export const getChordNotation = () => chordNotation.get();
  * @returns {Promise<void>}
  */
 export const setChordNotation = (notation) => chordNotation.set(notation);
+
+/**
+ * The theme (Theme, M101); Automatic when nothing is stored or the stored text is not valid.
+ * @returns {Promise<import('../domain/theme.js').Theme>}
+ */
+export const getTheme = () => theme.get();
+
+/**
+ * Remembers the theme on the device (in memory only when storage fails).
+ * @param {import('../domain/theme.js').Theme} value
+ * @returns {Promise<void>}
+ */
+export const setTheme = (value) => theme.set(value);
 
 /**
  * A stored text shared by every tab of the app, read afresh each time (another tab
