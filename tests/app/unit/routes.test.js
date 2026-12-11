@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { ABOUT_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -140,10 +140,17 @@ test('#/settings is the Settings screen', () => {
   for (const hash of ['#/settings/', '#settings', '#/Settings', '#/setting']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
 });
 
+// Rule (settings.md, About and feedback, M101): the About screen has its own address, #/about.
+test('#/about is the About screen', () => {
+  assert.equal(ABOUT_HASH, '#/about');
+  assert.deepEqual(routeOf('#/about'), { screen: 'about' });
+  for (const hash of ['#/about/', '#about', '#/About']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+});
+
 // Where a screen closes to (e2e test audit Q3; songs.md "Song view (M003)" Open and
 // close, "Manage songs (M005)" Edit and Add; setlists.md Setlist, Edit setlist, Choose
 // songs; play-mode.md Close; import-export.md Export songs and Export setlists;
-// settings.md Settings screen and Reset data): back in the history when the screen was
+// settings.md Settings screen, About and feedback, and Reset data): back in the history when the screen was
 // opened from the screen it closes to, else that screen in place of its address, so
 // the app never leaves to the previous website. `null`: the app started with it (a
 // direct address or a reload of it).
@@ -185,6 +192,9 @@ test('a screen closes back to where it was opened from, or by its address to its
     [{ screen: 'settings' }, 'songs', BACK],
     [{ screen: 'settings' }, 'setlists', BACK],
     [{ screen: 'settings' }, null, at(SONGS_HASH)],
+    [{ screen: 'about' }, 'songs', BACK],
+    [{ screen: 'about' }, 'setlists', BACK],
+    [{ screen: 'about' }, null, at(SONGS_HASH)],
     [{ screen: 'songs' }, null, at('')], // no close: the Songs screen
   ];
   for (const [route, from, target] of cases) {

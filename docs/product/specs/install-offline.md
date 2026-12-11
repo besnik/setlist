@@ -33,7 +33,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: the downloaded version is used from the next start of the app: after every window and tab of the app has been closed and the app is opened again. A reload alone keeps the current version, and so does an open browser tab of the app while the installed app restarts.
 - Rule: given the download of a new version fails or is incomplete (for example the network drops), then the app keeps working in its current version and tries again on a later start.
 - Rule: given there is no network, then the app starts in the version it already has.
-- Rule: the bottom of the Songs screen shows the app version in small muted text, e.g. `Version 2026.11.30`, so the user can see that an update has arrived. *(M101: it moves to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m101); the Songs screen then shows no version.)*
+- Rule: the About screen shows the app version, e.g. `Version 2026.11.30`, so the user can see that an update has arrived ([settings.md — About and feedback](settings.md#about-and-feedback-m101); M101, T-125). Until M101 it was shown at the bottom of the Songs screen; the Songs screen no longer shows it.
 
 ### Permanent identity
 
@@ -65,17 +65,9 @@ Tokens: [design guidelines](../design/guidelines.md).
 
 The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/index.html` and `app/assets/icons/`.
 
-### Version line
+### Version
 
-*(M101: the version moved to the About screen, [settings.md — About and feedback](settings.md#about-and-feedback-m101); the sketch below shows the Songs screen as it was built in M002 and changes with T-125.)*
-
-```
-│  ...                               │
-│  Wonderwall · Oasis           [F#m]│
-│                                    │
-│          Version 2026.11.30        │   ← small, muted, centered, below the list
-└────────────────────────────────────┘
-```
+The version is a chip on the card of the About screen (M101); its look is in [settings.md — About screen](settings.md#about-screen-m101). Until M101 it was a small muted line below the song list.
 
 ## Notes for Design / Engineering
 
@@ -88,4 +80,4 @@ The service worker, the version and the check rules are described in [ARCHITECTU
 
 ## Open questions
 
-None. Decided by the CEO on 2026-11-26: the version line is shown below the song list (M101: on the About screen instead); updates arrive silently from the next start (no "Reload" notice); the provisional "S" icon is accepted until the logo is chosen.
+None. Decided by the CEO on 2026-11-26: the version line is shown below the song list (since M101 on the About screen); updates arrive silently from the next start (no "Reload" notice); the provisional "S" icon is accepted until the logo is chosen.

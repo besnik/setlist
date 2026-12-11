@@ -38,14 +38,14 @@ test('the More button opens the More menu, which starts with Import file… on t
   assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
   assert.match(parts, /value="import-file" data-menu-item autofocus>Import file…</);
   assert.deepEqual(itemsOf(parts), [
-    ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['back-up', 'Back up everything'], ['settings', 'Settings…'],
+    ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['back-up', 'Back up everything'], ['settings', 'Settings…'], ['about', 'About Setlist'],
   ]);
 });
 
 // Rule (import-export.md, The More menu): each list screen exports what it lists.
 test('the More menu of the Setlists screen offers Export setlists… and no backup', () => {
   assert.deepEqual(itemsOf(String(moreMenu(SETLISTS_MENU_ITEMS))), [
-    ['import-file', 'Import file…'], ['export-setlists', 'Export setlists…'], ['settings', 'Settings…'],
+    ['import-file', 'Import file…'], ['export-setlists', 'Export setlists…'], ['settings', 'Settings…'], ['about', 'About Setlist'],
   ]);
 });
 

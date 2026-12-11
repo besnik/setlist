@@ -4,8 +4,7 @@
 // next to the header), the backup reminder when it is due (import-export.md, "Backup
 // reminder"; M101), the search field, then the list or an empty state, and the tab bar.
 // The list sits in its own element, so typing re-renders only the list and the
-// search field keeps its focus and cursor. The app version is filled in below the
-// list once the service worker has answered. Each row is a link to the song's
+// search field keeps its focus and cursor. Each row is a link to the song's
 // Song view (router.js). Keys are shown in the chosen chord notation (songs.md, Chord
 // notation, M10). A pure view: state in, HTML out.
 
@@ -25,12 +24,12 @@ export const BACKUP_REMINDER_ID = 'backup-reminder';
 
 /**
  * The whole screen.
- * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation, reminder?: { due: boolean, days: number | null } }} state
+ * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, notation?: import('../../domain/chord-notation.js').ChordNotation, reminder?: { due: boolean, days: number | null } }} state
  *   songs: all songs (for the count); shown: the songs that match the query, in list order;
- *   version: the app version once known, else null; notation: the Chord notation setting (As written when not given);
+ *   notation: the Chord notation setting (As written when not given);
  *   reminder: the backup reminder (domain/backup-reminder.js), shown when due (none when not given)
  */
-export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION, reminder }) {
+export function songsView({ songs, shown, query, notation = DEFAULT_CHORD_NOTATION, reminder }) {
   return html`
     <header class="page-header">
       <div class="page-header__text">
@@ -46,7 +45,6 @@ export function songsView({ songs, shown, query, version, notation = DEFAULT_CHO
     <div id="${BACKUP_REMINDER_ID}">${reminder?.due ? backupReminder(reminder.days) : ''}</div>
     ${searchField(query.text)}
     <div id="song-list">${songList(songs, shown, notation)}</div>
-    <div id="app-version">${version ? versionLine(version) : ''}</div>
     ${tabBar('songs')}
   `;
 }
@@ -65,14 +63,6 @@ export function backupReminder(days) {
         <button class="pill-button pill-button--accent-outline" type="button" data-action="backup-now">Back up</button>
       </div>
     </section>`;
-}
-
-/**
- * The version line below the list (product spec install-offline.md, "Updates").
- * @param {string} version
- */
-export function versionLine(version) {
-  return html`<p class="version-line">Version ${version}</p>`;
 }
 
 /**

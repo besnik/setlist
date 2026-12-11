@@ -7,7 +7,7 @@
 // that song (product spec play-mode.md, The play queue), `#/export` the Export songs
 // screen and `#/export-setlists` the Export setlists screen (product spec
 // import-export.md, Export songs and Export setlists), `#/settings` the Settings
-// screen (product spec settings.md); any other address is the
+// screen and `#/about` the About screen (product spec settings.md); any other address is the
 // Songs screen. Song and setlist ids are encoded in the address, so any id stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
 //
@@ -20,7 +20,7 @@
 // leaves to the previous website.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -41,6 +41,9 @@ export const EXPORT_SETLISTS_HASH = '#/export-setlists';
 /** The address hash of the Settings screen. */
 export const SETTINGS_HASH = '#/settings';
 
+/** The address hash of the About screen. */
+export const ABOUT_HASH = '#/about';
+
 const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
 const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit|\/add)?$/;
 const SETLIST_SCREENS = { '': 'setlist', '/edit': 'edit-setlist', '/add': 'choose-songs' };
@@ -57,6 +60,7 @@ export function routeOf(hash) {
   if (hash === EXPORT_SONGS_HASH) return { screen: 'export-songs' };
   if (hash === EXPORT_SETLISTS_HASH) return { screen: 'export-setlists' };
   if (hash === SETTINGS_HASH) return { screen: 'settings' };
+  if (hash === ABOUT_HASH) return { screen: 'about' };
   const play = PLAY_SETLIST_HASH.exec(hash);
   if (play !== null) return playSetlistRoute(play[1], play[2]);
   const setlist = SETLIST_HASH.exec(hash);
@@ -111,6 +115,7 @@ const CLOSE = {
   'export-songs': { backFrom: ['songs'], to: () => '' },
   'export-setlists': { backFrom: ['setlists'], to: () => SETLISTS_HASH },
   settings: { backFrom: ['songs', 'setlists'], to: () => SONGS_HASH },
+  about: { backFrom: ['songs', 'setlists'], to: () => SONGS_HASH },
 };
 
 /**

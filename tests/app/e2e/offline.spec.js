@@ -56,8 +56,14 @@ test.skip(({ browserName }) => browserName !== 'chromium', 'offline and updates 
 async function firstVisit(page, server) {
   await page.goto(server.start);
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await page.reload(); // the version line shows once the worker is active
-  await expect(page.locator('.version-line')).toHaveText(`Version ${VERSION}`);
+  await page.reload(); // the version shows once the worker is active
+  await expectVersion(page, VERSION);
+}
+
+/** Opens the About screen, where the version shows (settings.md, About and feedback), and checks it. */
+async function expectVersion(page, version) {
+  await page.evaluate(() => { location.hash = '#/about'; });
+  await expect(page.locator('.about-card__version')).toHaveText(`Version ${version}`);
 }
 
 /** Closes every page of the app and opens it again: the next start. */
@@ -105,7 +111,7 @@ test('works offline after the first visit', async ({ context, page, server }) =>
     await document.fonts.ready;
     return [...document.fonts].filter((font) => font.status === 'loaded').map((font) => font.family);
   })).toContain('Bricolage Grotesque');
-  await expect(offline.locator('.version-line')).toHaveText(`Version ${VERSION}`);
+  await expectVersion(offline, VERSION);
   expect(failed, 'every file comes from the stored app').toEqual([]);
 });
 
@@ -116,11 +122,11 @@ test('a new version is used after all pages are closed and the app opened again'
   server.version = '2099.01.01';
 
   expect(await checkForUpdate(page)).toBe(true);
-  await page.reload();
-  await expect(page.locator('.version-line')).toHaveText(`Version ${VERSION}`);
+  await page.goto(server.start); // a reload of the Songs screen
+  await expectVersion(page, VERSION);
 
   const restarted = await restart(context, server);
-  await expect(restarted.locator('.version-line')).toHaveText('Version 2099.01.01');
+  await expectVersion(restarted, '2099.01.01');
   expect(await restarted.evaluate(() => caches.keys())).toEqual(['setlist-2099.01.01']);
 });
 
@@ -136,15 +142,17 @@ test('a failed update keeps the current version', async ({ context, page, server
 
   const restarted = await restart(context, server);
   await expect(restarted.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  await expect(restarted.locator('.version-line')).toHaveText(`Version ${VERSION}`);
+  await expectVersion(restarted, VERSION);
   expect(await restarted.evaluate(() => caches.keys())).toEqual([`setlist-${VERSION}`]);
 });
 
 // Rule (Development): the dev server runs the app without a worker, so a reload shows
-// edited files, and the version line is not shown.
+// edited files, and the About screen shows no version.
 test('the dev server runs without a service worker', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
-  await expect(page.locator('.version-line')).toHaveCount(0);
+  await page.goto('./#/about');
+  await expect(page.getByRole('heading', { name: 'Setlist', level: 1 })).toBeVisible();
+  await expect(page.locator('.about-card__version')).toHaveCount(0);
 });

@@ -12,6 +12,7 @@ import { onOutdated } from './data/database.js';
 import { closeErrorNotice, showErrorNotice } from './ui/error-notice.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
+import { createAboutScreen } from './ui/screens/about-screen.js';
 import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
 import { createExportSongsScreen } from './ui/screens/export-songs-screen.js';
 import { createPlayScreen } from './ui/screens/play-screen.js';
@@ -52,12 +53,12 @@ await startRouter(document.getElementById('app'), {
   'export-setlists': createExportSetlistsScreen(),
   // After Reset data the list screens forget their search text and scroll position.
   settings: createSettingsScreen({ onReset: () => { songsScreen.forget(); setlistsScreen.forget(); } }),
+  about: createAboutScreen(),
 });
 
 // After the first screen, so neither delays it. A failure here never breaks the app:
 // without a worker it only does not work offline.
 registerServiceWorker().catch((error) => log.warn('Service worker not registered', error));
 appVersion().then((version) => {
-  songsScreen.setVersion(version);
   log.info(`Started, version ${version ?? 'unknown (no service worker)'}`);
 });

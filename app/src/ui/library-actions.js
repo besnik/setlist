@@ -14,7 +14,8 @@
 // which chooses the songs and sends the file out. Export setlists…: opens the Export
 // setlists screen (ui/screens/export-setlists-screen.js), the same for setlists.
 //
-// Settings…: opens the Settings screen (ui/screens/settings-screen.js).
+// Settings…: opens the Settings screen (ui/screens/settings-screen.js). About Setlist:
+// opens the About screen (ui/screens/about-screen.js).
 //
 // Print song: opens the system's print dialog; the print layout is styles/print.css.
 //
@@ -38,7 +39,7 @@ import { importFile } from './import-flow.js';
 import { READ_FAILURE, showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
-import { EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, SETLISTS_HASH, SETTINGS_HASH } from './routes.js';
+import { ABOUT_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, SETLISTS_HASH, SETTINGS_HASH } from './routes.js';
 
 /** @typedef {(button: HTMLElement) => Promise<unknown> | void} ItemAction what a menu item does; `button` is the More button */
 
@@ -60,6 +61,7 @@ export function moreMenuActions(navigation, { onBackedUp = () => {} } = {}) {
       if (await backUpEverything(button)) onBackedUp();
     },
     settings: () => navigation.open(SETTINGS_HASH),
+    about: () => navigation.open(ABOUT_HASH),
   });
 }
 

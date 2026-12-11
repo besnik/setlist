@@ -10,9 +10,9 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 ### Settings screen *(M009)*
 
-- Rule: **Settings…** is the last item of the More menu on the Songs screen and on the Setlists screen (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
+- Rule: **Settings…** is the last item but one of the More menu on the Songs screen and on the Setlists screen, before **About Setlist** (M101; see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
-- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Chords** (M010), **Play mode** (T-095), **Theme** (M101), **About** (M101) and **Data** (the danger action stays last).
+- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Chords** (M010), **Play mode** (T-095), **Theme** (M101) and **Data** (the danger action stays last).
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
 - Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (*Show videos in play mode*, T-095, and *Chord notation*, M010.)
@@ -53,17 +53,20 @@ Which colors the app uses. The colors of both themes are in the [design guidelin
 
 ### About and feedback *(M101)*
 
-A place for who makes Setlist, which version this is and where to turn with a problem, a question or an idea. Musicians do not use GitHub, so the contact is an e-mail address.
+A place for who makes Setlist, which version this is and how to write to the author with a problem, a question or an idea. Musicians do not use GitHub, so the contact is an e-mail address. The look was chosen in a prototype (CEO, 2026-12-11; see the UX section).
 
-- Rule: the *About* section of the Settings screen has one row, **About Setlist**, a link row with an arrow. Choosing it opens the About screen, address `#/about`. Given that address is opened or reloaded, then the About screen shows.
-- Rule: the About screen has a back button at the top left, as the Settings screen; the back button, Escape, the browser's Back button and the Android back gesture lead to the screen it was opened from (Settings). Given it was opened by its address, then the back button shows Settings. It has no tab bar.
-- Rule: the screen shows, from the top: the heading "About Setlist"; a short text (what Setlist is, that it is free and open source under the MIT license, that it has no accounts and no tracking, and that the songs stay on the device); the **version** of the app, e.g. `Version 2026.11.30`; the links; and the block **Help and feedback**.
+- Rule: **About Setlist** is the last item of the More menu on the Songs screen and on the Setlists screen, after Settings… (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the About screen, address `#/about`, as a new history entry. Given that address is opened or reloaded, then the About screen shows. The Setlist screen and the Song view have no About item. The Settings screen has no About row (CEO, 2026-12-11: About is a menu item, not hidden in Settings).
+- Rule: the About screen has a back button at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen it was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were), as for the Settings screen. Given it was opened by its address, then the back button shows the Songs screen. It has no tab bar and no More button.
+- Rule: the screen shows, from the top:
+  - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage." and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
+  - **Help and feedback** (a section heading and a card): the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
+  - **Links** (a section heading and a card): the rows **Homepage**, **Documentation** and **Source code** (the public repository on GitHub), each shown only when its page exists; given none exists, then the whole section is not shown;
+  - a short muted text: "Free and open source under the MIT license. No account and no tracking: your songs stay on this device."
 - Rule: the version moves here from the bottom of the Songs screen ([install-offline.md](install-offline.md#updates)): the Songs screen no longer shows it.
-- Rule: the **Homepage** and **Documentation** links open the page in the browser (a new tab). A link shows only when that page exists: until it does, the screen does not show it (no dead link). Each shows a muted note, "Needs an internet connection".
-- Rule: **Help and feedback** has three rows, each opening a new e-mail to the contact address in the user's mail app (`mailto:`): **Report a problem**, **Ask a question**, **Suggest a feature**. Each has its own subject ("Setlist: problem", "Setlist: question", "Setlist: idea"). The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given it is empty, the word "unknown"). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending.
-- Rule: below the rows the address is shown as text with a button **Copy address**, for a phone with no mail app set up. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then the button's place shows "Could not copy. Select the address and copy it." and the address stays selectable.
+- Rule: the **address link** opens a new e-mail to the contact address in the user's mail app (`mailto:`) with the subject "Setlist feedback". The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given the version or the user agent is not known, the word "unknown" in its place). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending. One address, not a row per kind of message (CEO, 2026-12-11: one author, one address; the line and the address are one block, without a separate *Send feedback* row).
+- Rule: **Copy address** copies the address. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then a line below shows "Could not copy. Select the address and copy it." and the address is selected, to copy by hand.
+- Rule: the **Homepage**, **Documentation** and **Source code** rows open the page in the browser (a new tab). A row shows only when that page exists: until it does, the screen does not show it (no dead link). Each shows a muted note, "Needs an internet connection". Today only Source code exists (the homepage only redirects to the app, the user guide comes later), so the section shows one row (CEO, 2026-12-11: keep the Links section).
 - Rule: the app sends nothing by itself. Nothing is stored about a message, and the screen works offline (only the e-mail itself needs a network, which the mail app handles).
-- Rule: the back button leads to the Settings screen (a step back, not a new Settings entry); Back from Settings then leads where Settings was opened from, as before.
 - Rule: the contact address is **a placeholder until the CEO decides** (`feedback@example.com`); it is kept in one constant in the code (and the same address in the README); the first release to friends waits until it is replaced (M101 note). The CEO replaces it before the first release to friends.
 
 ### Reset data *(M009)*
@@ -143,11 +146,6 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │   the system is light.     │ │
 │ └────────────────────────────┘ │
 │                                │
-│ About                          │  section heading (M101)
-│ ┌────────────────────────────┐ │
-│ │ About Setlist            › │ │  link row, ≥ 44 px, whole row opens #/about
-│ └────────────────────────────┘ │
-│                                │
 │ Data                           │  section heading (an existing text step)
 │ ┌────────────────────────────┐ │
 │ │ Delete all songs and       │ │  section card (surface, card radius)
@@ -164,10 +162,58 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 - **Back button and header:** as on the Edit setlist screen. No More button, no tab bar.
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
 - **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
-- **About and feedback** (M101): the look of the About screen is chosen in a prototype of 2–3 layouts (T-125); candidate variants in the open questions below.
 - **Theme** (M101): the same radio choice and the same rows as Chord notation, with its own section heading; no sample of the colors beside it (the whole screen is the sample). The choice is too small to have real design variants, so it gets no prototype (GM, 2026-12-08).
 - **Chord notation** (M010): the radio choice of the guidelines, as the Notation field of the song form (the same labels "International — B, Bb" and "German — H, B", so the two read as one vocabulary); a `fieldset` with the legend "Chord notation" (`row`, ink). Each label in `body` (wraps, never cut off), its text below in `small` muted, starting after the radio; the whole row (label and text) is the target, at least `--touch-min` high. The note below the last row in `small` muted. No new component, token or text style.
 - **Reset data…** is a danger **outline** pill, not a filled danger button: the filled danger button is kept for the final step in the question (as Delete song → Delete).
+
+### About screen *(M101)*
+
+Chosen by the CEO from a clickable prototype of three layouts (2026-12-11): the **business card** layout (variant B). Rejected: **A**, a plain page in the look of the Settings screen (text, version, links and feedback as section cards), and **C**, feedback first with the text and the version at the bottom. The prototype had three feedback rows (problem, question, idea) and a separate "Or write to" address; the CEO merged them into one block — the line, the address as a link, Copy address — kept the Links section, and moved the entry from a Settings row to the More menu.
+
+```
+┌────────────────────────────────┐
+│ ┌──┐                           │  back button (round), in the flow
+│ │← │                           │
+│ └──┘                           │
+│ ┌────────────────────────────┐ │
+│ │          ┌────┐            │ │  card (surface, card radius), centered:
+│ │          │ S  │            │ │  app icon 72 px, radius 16 px
+│ │          └────┘            │ │
+│ │          Setlist           │ │  h1, title step (display font)
+│ │ Your songs and setlists,   │ │  body, muted
+│ │   ready for the stage.     │ │
+│ │     ┌──────────────────┐   │ │
+│ │     │Version 2026.11.30│   │ │  chip: tint background, chord color, mono
+│ │     └──────────────────┘   │ │
+│ └────────────────────────────┘ │
+│                                │
+│ Help and feedback              │  section heading (as in Settings)
+│ ┌────────────────────────────┐ │
+│ │ A problem, a question or   │ │  body, ink
+│ │ an idea:                   │ │
+│ │ feedback@example.com       │ │  mailto link: accent, semibold, underlined;
+│ │ ┌──────────────┐           │ │  wraps anywhere
+│ │ │ Copy address │           │ │  plain pill with a line border
+│ │ └──────────────┘           │ │
+│ └────────────────────────────┘ │
+│                                │
+│ Links                          │  only the pages that exist
+│ ┌────────────────────────────┐ │  (Homepage, Documentation later)
+│ │ Source code             ↗  │ │  link row: row step ink, small muted note,
+│ │ Needs an internet connect. │ │  "opens outside" icon; whole row ≥ 44 px
+│ └────────────────────────────┘ │
+│                                │
+│  Free and open source under    │  small, muted, centered
+│  the MIT license. No account   │
+│  and no tracking: your songs   │
+│  stay on this device.          │
+└────────────────────────────────┘
+```
+
+- **Link row** (new shared component, design guidelines): a whole-row link to a page, at least `--touch-min` high; the label in `row` ink, an optional text below in `small` muted, the "opens outside" icon at the end in muted; rows in one card divided by a `--color-line` line.
+- **Copy address** is a plain pill with a 1 px `--color-line` border on `--color-bg`, so it shows on the surface card.
+- The version chip reuses the colors of the key chip (tint, chord color, mono).
+- On a 320 px phone the page never scrolls sideways; the address wraps.
 
 ### Reset question and failure message
 
@@ -196,7 +242,7 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 
 ### Menu item
 
-- **Settings…** is the last item of the More menu of the Songs and the Setlists screen, in the same style as the other items (no separator line, no icon).
+- **Settings…** and then **About Setlist** are the last items of the More menu of the Songs and the Setlists screen, in the same style as the other items (no separator line, no icon).
 
 ## Notes for Design / Engineering
 
@@ -204,7 +250,7 @@ The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the w
 
 Chord notation (M010): the setting is a keyed preference of `settings-repository.js`; see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the *Chord notation* note in [songs.md](songs.md#notes-for-design--engineering).
 
-About (M101, T-125): a new screen module `ui/screens/about-screen.js` built like the Settings screen (the page header with the back button, section cards, the shared link row), a new address `#/about` in `ui/router.js` and `ui/routes.js` (where Back and Escape lead: Settings; a reload shows About), and the screen list in ARCHITECTURE.md. The version comes from `data/app-version.js`, as on the Songs screen today; the version line is removed there. The mailto addresses are built by one pure function in `domain/` (`feedback-mail.js`: the subject, the body with the version and the browser, URL-encoded; unit-tested) from the address kept in one constant; the links to the homepage and the documentation are two constants, empty until the page exists, and an empty one is not shown. The copy button follows the AI prompt's Copy to clipboard (`ui/ai-prompt.js`). Links open with `target="_blank" rel="noopener noreferrer"`; the CSP is not affected (no request is made by the page).
+About (M101, T-125): a screen module `ui/screens/about-screen.js` with its pure view `ui/views/about-view.js` and stylesheet `styles/about-screen.css`, a new address `#/about` in `ui/routes.js` (closing as the Settings screen: back to the Songs or the Setlists screen, else the Songs screen), the item in the More menus, and the screen list in ARCHITECTURE.md. The screen asks `data/app-version.js` for the version each time it is shown; the Songs screen no longer shows it. The mailto address is built by one pure function in `domain/feedback-mail.js` (the subject, the body with the version and the browser, URL-encoded; unit-tested) from the address kept in one constant there; the links to the homepage, the documentation and the source code are constants there too, the first two empty until the page exists, and an empty one is not shown. The copy button follows the AI prompt's Copy to clipboard (`ui/ai-prompt.js`). Links open with `target="_blank" rel="noopener noreferrer"`; the CSP is not affected (no request is made by the page).
 
 Theme (M101, T-123): the preference `theme` (`auto` | `light` | `dark`, values in `domain/theme.js`) is read and written by `data/settings-repository.js` like the other device preferences. The page gets `data-theme="light"` or `"dark"` on `<html>` when the user chose one, and none for *Automatic*; `app/styles/tokens.css` repeats the dark values once for `[data-theme="dark"]` and keeps the `prefers-color-scheme: dark` block for `:root:not([data-theme])`. The first picture comes from `app/theme-start.js`, a classic script in `<head>` outside the layers (the CSP forbids inline scripts); `ui/theme.js` applies the choice when it changes and again at start-up. The `theme-color` metas follow by their media. Details: [ARCHITECTURE.md — Theme](../../../ARCHITECTURE.md#theme).
 
@@ -223,5 +269,4 @@ Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-fo
 
 ## Open questions
 
-- **Look of the About screen** (M101, T-125): candidate variants for the prototype: **A** a plain page: the text, the version, the links as rows, then the three feedback rows as a card (recommended: the same look as the Settings screen); **B** a short "business card" first (the name, the one-line pitch, the version), the links and feedback below; **C** feedback first (the three rows at the top, the "about" text and the version at the bottom), for the musician who came to ask something. The words of the texts are decided in the prototype.
 - **The contact address** is a placeholder (`feedback@example.com`, CEO, 2026-12-08); the real one (a new address for Setlist, later one on the app's own domain, see the inbox) is the CEO's decision before the first release to friends.
