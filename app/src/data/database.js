@@ -6,6 +6,11 @@
 // promises, and gives the repositories the fallback for refused storage
 // (readOrSamples) and the request to keep the data (askToKeepData).
 //
+// Every saved write of songs and setlists (put, remove, and change() with a write)
+// tells the backup reminder that the data changed (markDataChanged; import-export.md,
+// "Backup reminder"): one place, so a new write cannot forget it. The samples of the
+// first start are not a change; Reset data forgets the mark after its write.
+//
 // Expected failures reach callers by their error.name (ADR P-0007), listed in
 // STORAGE_FAILURES: storage refused or not there (StorageUnavailableError, made here
 // when the database cannot be opened; SecurityError), storage full
@@ -13,6 +18,7 @@
 // it in another tab, or already holds data of a newer version when this app version
 // opens it (InvalidStateError). Anything else is a bug and is not hidden.
 
+import { markDataChanged } from './settings-repository.js';
 import { SAMPLE_SETLISTS } from './sample-setlists.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 
@@ -77,7 +83,8 @@ export async function get(store, key) {
 
 /**
  * Writes a record (adds it or replaces the one with its key). Resolves when the
- * write is on the device, so a failure (e.g. storage full) reaches the caller.
+ * write is on the device, so a failure (e.g. storage full) reaches the caller; marks
+ * the data changed.
  * @param {string} store
  * @param {object} record
  * @returns {Promise<void>}
@@ -85,11 +92,13 @@ export async function get(store, key) {
 export async function put(store, record) {
   const transaction = (await database()).transaction(store, 'readwrite');
   transaction.objectStore(store).put(record);
-  return transactionDone(transaction);
+  await transactionDone(transaction);
+  markDataChanged();
 }
 
 /**
- * Removes the record with this key (nothing happens when there is none).
+ * Removes the record with this key (nothing happens when there is none); marks the
+ * data changed.
  * @param {string} store
  * @param {IDBValidKey} key
  * @returns {Promise<void>}
@@ -97,7 +106,8 @@ export async function put(store, record) {
 export async function remove(store, key) {
   const transaction = (await database()).transaction(store, 'readwrite');
   transaction.objectStore(store).delete(key);
-  return transactionDone(transaction);
+  await transactionDone(transaction);
+  markDataChanged();
 }
 
 /**
@@ -107,7 +117,7 @@ export async function remove(store, key) {
  * else, or the transaction ends early (IndexedDB commits a transaction with no
  * pending requests). A failure of `work` or of a write aborts the transaction and
  * rejects; otherwise it resolves with the result of `work` once the writes are on
- * the device.
+ * the device, and marks the data changed when `work` wrote anything.
  * @template T
  * @param {string[]} stores
  * @param {(requests: TransactionRequests) => Promise<T>} work
@@ -115,14 +125,15 @@ export async function remove(store, key) {
  */
 export async function change(stores, work) {
   const transaction = (await database()).transaction(stores, 'readwrite');
+  let wrote = false;
   /** @type {TransactionRequests} */
   const requests = {
     get: (store, key) => requestResult(transaction.objectStore(store).get(key)),
     getAll: (store) => requestResult(transaction.objectStore(store).getAll()),
     getAllKeys: (store) => requestResult(transaction.objectStore(store).getAllKeys()),
-    put: (store, record) => { transaction.objectStore(store).put(record); },
-    remove: (store, key) => { transaction.objectStore(store).delete(key); },
-    clear: (store) => { transaction.objectStore(store).clear(); },
+    put: (store, record) => { transaction.objectStore(store).put(record); wrote = true; },
+    remove: (store, key) => { transaction.objectStore(store).delete(key); wrote = true; },
+    clear: (store) => { transaction.objectStore(store).clear(); wrote = true; },
   };
   const run = async () => {
     try {
@@ -134,6 +145,7 @@ export async function change(stores, work) {
   };
   // Both settle; the first failure wins (a failed write rejects both).
   const [result] = await Promise.all([run(), transactionDone(transaction)]);
+  if (wrote) markDataChanged();
   return result;
 }
 

@@ -18,12 +18,15 @@
 //
 // Back up everything, Export setlist, Export song: read the stored data when the item
 // is chosen (damaged records are left out), write the file — the backup also when it is
-// empty — and send it out. Storage that cannot be read writes nothing and shows a
-// message. A setlist or a song deleted in another tab meanwhile writes nothing; the
+// empty — and send it out. Once the backup was shared or downloaded (not when the share
+// menu was closed without a choice), its time is saved for the backup reminder
+// (import-export.md, "Backup reminder"; setBackedUp). Storage that cannot be read
+// writes nothing and shows a message. A setlist or a song deleted in another tab meanwhile writes nothing; the
 // screen then goes where it goes for an unknown one (the Setlists or the Songs screen).
 
 import { STORAGE_FAILURES } from '../data/database.js';
 import { readLibrary } from '../data/library-repository.js';
+import { setBackedUp } from '../data/settings-repository.js';
 import { writeLibraryFile } from '../domain/library-file.js';
 import { backupFileName, setlistFileName, songFileName } from '../domain/export-file-names.js';
 import { setlistExport, sortSetlists } from '../domain/setlists.js';
@@ -42,14 +45,18 @@ import { EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, SETLISTS_HASH, SETTINGS_HASH }
  * for the screen's `delegate(root, 'click', …)`.
  * @param {import('./router.js').Navigation} navigation the screen's; an import shows
  *   the screen again through it
+ * @param {{ onBackedUp?: () => void }} [options] onBackedUp: called after Back up
+ *   everything sent the file out (the Songs screen hides its backup reminder)
  * @returns {Record<string, import('./events.js').Action>}
  */
-export function moreMenuActions(navigation) {
+export function moreMenuActions(navigation, { onBackedUp = () => {} } = {}) {
   return moreButtonAction({
     'import-file': (button) => importFile(button, navigation),
     'export-songs': () => navigation.open(EXPORT_SONGS_HASH),
     'export-setlists': () => navigation.open(EXPORT_SETLISTS_HASH),
-    'back-up': backUpEverything,
+    'back-up': async (button) => {
+      if (await backUpEverything(button)) onBackedUp();
+    },
     settings: () => navigation.open(SETTINGS_HASH),
   });
 }
@@ -98,13 +105,21 @@ function moreButtonAction(items) {
   };
 }
 
-/** Back up everything: every song and setlist into one file, sent out. */
-async function backUpEverything(button) {
+/**
+ * Back up everything: every song and setlist into one file, sent out; once it was
+ * shared or downloaded, the time of the backup is saved. Also the Back up button of
+ * the backup reminder (Songs screen).
+ * @param {HTMLElement} button the tapped button; it gets the focus back after a message
+ * @returns {Promise<boolean>} whether the file was sent out
+ */
+export async function backUpEverything(button) {
   const library = await readForExport('Back up everything', button);
-  if (!library) return;
+  if (!library) return false;
   const now = new Date();
   const text = writeLibraryFile({ songs: sortSongs(library.songs), setlists: sortSetlists(library.setlists) }, now.toISOString());
-  await sendFile(backupFileName(now), text);
+  if ((await sendFile(backupFileName(now), text)) === 'closed') return false;
+  await setBackedUp();
+  return true;
 }
 
 /**

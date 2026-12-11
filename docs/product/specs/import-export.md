@@ -72,9 +72,12 @@ A reminder so the songbook does not live on one device for months without a back
 - Rule: the reference time is the last backup. Given there has been none, it is the time of the first change of the data (kept while later changes follow), so a user who only looks around is not reminded. Given the user changes the data, backs up and changes it again, the reference is the time of that backup.
 - Rule: the reminder shows when the data changed since the last backup **and** 30 days or more have passed since the reference time (CEO, 2026-12-08). Given nothing changed, it does not show, however old the backup is.
 - Rule: the reminder says how long ago the last backup was ("Last backup: 42 days ago", "Last backup: 1 day ago") or, given there has been none, that there is no backup yet ("No backup yet"). The days are whole days by the device's clock; given the clock is before the reference time (the last backup or the first change), no reminder shows.
-- Rule: the reminder disappears as soon as **Back up everything** has sent the file out.
+- Rule: the reminder is a card on the Songs screen, between the page header and the search field (CEO, 2026-12-11, from the prototype): the title says how long ago the last backup was (as above), one line below it says "Back up to keep a copy of your songs off this device.", and two buttons: **Not now** and **Back up**. It shows only on the Songs screen, not on the Setlists screen or anywhere else.
+- Rule: **Back up** on the card does what **Back up everything** does (the same file, the same share menu or download, the same message when the data cannot be read). Given the share menu was closed without a choice, the card stays.
+- Rule: the reminder disappears as soon as **Back up everything** has sent the file out — from the card or from the More menu of the Songs or the Setlists screen.
+- Rule: **Not now** takes the card away and puts the reminder off for **7 days** (CEO, 2026-12-11): it shows again when 7 days have passed since Not now and the reminder is still due. A backup ends the delay: after it, the 30 days count from the backup. Given the clock is before the time of Not now, the delay no longer counts. The 7 days are fixed; there is no setting.
 - Rule: the reminder never interrupts: it does not show in play mode, in a form or in a question.
-- Rule: both values belong to the device, as the font size: kept across restarts and updates, not in exported files or the backup. *Reset data…* forgets them, as the data are the samples again ([settings.md](settings.md)): then there is no backup and no change, so no reminder shows until the data change again.
+- Rule: the values (the last backup, the first change since it, the last Not now) belong to the device, as the font size: kept across restarts and updates, not in exported files or the backup. *Reset data…* forgets them, as the data are the samples again ([settings.md](settings.md)): then there is no backup and no change, so no reminder shows until the data change again.
 - Rule: no network and no clock service: it works offline and uses the device's clock.
 
 ### Export songs
@@ -319,6 +322,27 @@ Song view:
 - **Song view:** the More button at the right of the song header, beside the title, artist and key; it scrolls with the header (not in the sticky stage top bar, which stays as it is). *Add to setlist* stays alone below the header. Why not at the top (CEO, 2026-12-01, T-082 rejected): the stage top bar holds only the controls of the screen — × and Edit one tap away, A− and A+ always visible while the text scrolls, the same bar as in play mode; ⋯ acts on the song, so it sits with the song's title. Swapping it with A− / A+ would hide them when scrolled, a fifth stage button does not fit a 320 px phone, and moving Edit into the menu would make it two taps.
 - **Edit setlist:** unchanged — Rename and Delete setlist, no Export.
 
+### Backup reminder card *(M101, T-122)*
+
+Songs screen, when the reminder is due:
+
+```
+┌────────────────────────────────┐
+│ Songs              ┌──┐ ┌──┐   │
+│ 12 songs           │+ │ │⋯ │   │
+│                    └──┘ └──┘   │
+│ ┃ Last backup: 42 days ago     │  title (body, semibold, ink)
+│ ┃ Back up to keep a copy of    │  one line (small, muted)
+│ ┃ your songs off this device.  │
+│ ┃          Not now  (Back up)  │  plain pill without fill · accent outline pill
+│ ┌────────────────────────────┐ │
+│ │ Search title, artist       │ │
+```
+
+- The [reminder card](../design/guidelines.md#reminder-card) of the guidelines: `--color-surface`, a 4 px accent bar on the left, `--radius-card`; the buttons right-aligned. It is in the flow of the page and scrolls with it; it covers nothing.
+- After Not now the focus goes to the search field; after Back up it stays where the share menu or download left it (the search field when the card is gone).
+- Chosen by the CEO from a clickable prototype of three variants (2026-12-11): **A** a line in the More menu above *Back up everything* with a dot on the More button, **B** the card on the Songs screen, **C** both. B was chosen: it is seen without opening anything, and Back up is one tap away. A was rejected as too easy to miss. The prototype's *Not now* hid the card until the next start; a start of an installed app is not predictable (it can run in the background for days or be closed by the phone), so Not now puts the reminder off for a fixed 7 days instead. A bar at the top was not tried: the top is the update notice's.
+
 ### Questions and messages
 
 All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
@@ -334,12 +358,12 @@ The layers and modules of import and export, sending a file out and the transact
 
 ### Backup reminder: notes *(M101, T-122)*
 
-- **The rule is pure:** `domain/backup-reminder.js` — `backupReminder({ lastBackupAt, changedSince, firstChangeAt, now })` → `{ due, days }` (days: whole days since the last backup, `null` when there has been none), unit-tested with the 30-day edge, a clock before the backup and a missing backup.
-- **Two preferences** in the data layer next to the other device preferences (`data/settings-repository.js` or a small `data/backup-state.js` if that file gets a second job): the time of the last backup and the time of the first change since it (`null` when nothing changed).
-- **One place marks a change:** every write of songs and setlists in `data/` (song and setlist repositories, the import's transaction) calls the same function, so a new write cannot forget it. The check (`npm run check`) or a unit test makes sure the repositories use it.
-- **The time of the backup is saved by `ui/library-actions.js`** after `sendFile` returned `shared` or `downloaded` (not `closed`).
-- Reset data forgets both ([settings.md](settings.md)).
-- Read when the Songs screen shows and after a backup; the reminder is part of the Songs screen (or its More menu), not a separate screen.
+- **The rule is pure:** `domain/backup-reminder.js` — the state `{ lastBackupAt, changedAt, snoozedAt }` (milliseconds or null), `readBackupState(text)`, `withChange`, `afterBackup`, `withSnooze`, `backupReminder(state, now)` → `{ due, days }` (days: whole 24-hour days since the last backup, `null` when there has been none) and `backupReminderTitle(days)`; unit-tested with the 30-day and 7-day edges, a clock before the reference time and a missing backup.
+- **Stored** in `data/settings-repository.js` under one key, `setlist.backup` (JSON), read afresh each time, as the places of play mode, so a backup in another tab counts at once: `getBackupState`, `markDataChanged`, `setBackedUp`, `setBackupSnoozed`, `forgetBackupState`.
+- **One place marks a change:** `data/database.js` calls `markDataChanged()` after every saved write — `put`, `remove`, and `change()` when its work wrote anything — so a new write of a repository cannot forget it. The samples of the first start are written by the upgrade, not by these, so they are no change. An import that saved nothing makes no write.
+- **The time of the backup is saved by `ui/library-actions.js`** (`backUpEverything`) after `sendFile` returned `shared` or `downloaded` (not `closed`); it is also the card's Back up.
+- **Reset data** writes (and so marks a change) and then forgets the state (`forgetBackupState`, Settings screen).
+- **Read when the Songs screen loads**, with the device's clock; Not now, Back up and a backup from the More menu take the card away in place, without loading the screen again.
 
 ## Out of scope
 
@@ -355,5 +379,4 @@ The layers and modules of import and export, sending a file out and the transact
 
 ## Open questions
 
-- **Where the reminder shows and how** (M101, T-122): candidate variants for the prototype: **A** a line in the More menu of the Songs screen above *Back up everything* ("Last backup: 42 days ago", with a dot on the More button when it is due) — calm, never in the way (recommended); **B** a notice bar at the top of the Songs screen with a *Back up* button, dismissed until the next start of the app; **C** both (the line always, the bar when due). Decided in the prototype of T-122; the chosen look goes into *UX and visual design*.
 - iPhone sharing is checked later by the CEO on a real device (see *Sending the file out*).

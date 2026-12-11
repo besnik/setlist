@@ -75,6 +75,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await page.evaluate(() => localStorage.setItem('setlist.columns', 'columns'));
   await page.evaluate(() => localStorage.setItem('setlist.playVideo', 'true'));
   await page.evaluate(() => localStorage.setItem('setlist.chordNotation', 'german'));
+  await page.evaluate(() => localStorage.setItem('setlist.backup', JSON.stringify({ lastBackupAt: Date.now() - 50 * 864e5, changedAt: Date.now() - 40 * 864e5, snoozedAt: null })));
 
   // Play the sample setlist and leave it on its second song: Continue shows.
   await page.goto(`./#/play/setlist/sample-setlist/${SAMPLE_SONG_IDS[1]}`);
@@ -117,6 +118,8 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
     expect(record.updatedAt).toBe(record.createdAt);
   }
   expect(await storedResume(page)).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).toBeNull();
+  await expect(page.getByRole('region', { name: 'Backup reminder' })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('setlist.fontSize'))).toBe('24');
   expect(await page.evaluate(() => localStorage.getItem('setlist.columns'))).toBe('columns');
   expect(await page.evaluate(() => localStorage.getItem('setlist.playVideo'))).toBe('true');

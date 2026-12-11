@@ -1,5 +1,6 @@
 /* The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-   (M5)"): the version line. The page header, the Add button, the search field, the
+   (M5)"; import-export.md, "Backup reminder"): the version line and the backup
+   reminder's card. The page header, the Add button, the search field, the
    song rows, the empty state and the tab bar are shared components (components.css). */
 
 /* Version line: the app version in small muted text below the song list (install-offline.md). */
@@ -10,4 +11,42 @@
   font-weight: var(--text-small-weight);
   line-height: var(--text-small-leading);
   text-align: center;
+}
+
+/* Reminder card (design guidelines, "Reminder card"; import-export.md, "Backup reminder"):
+   a surface card between the header and the search field, an accent bar on the left,
+   a title line, one muted line, and Not now (plain, no fill) and Back up (accent outline)
+   on the right. */
+.reminder-card {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: 4px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.reminder-card__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.reminder-card__text {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+.reminder-card__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Not now: a plain pill without its fill, so the card holds one button that stands out. */
+.reminder-card__later {
+  background: transparent;
 }

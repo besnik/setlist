@@ -13,6 +13,7 @@ const field = (page, label) => page.getByLabel(label, { exact: true });
 const songsHeading = (page) => page.getByRole('heading', { name: 'Songs' });
 const hash = (page) => page.evaluate(() => location.hash);
 const storedSongs = (page) => inStore(page, 'songs', 'getAll');
+const backupState = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('setlist.backup') ?? 'null'));
 
 // Opens the add form from the Songs screen.
 async function openForm(page) {
@@ -26,7 +27,8 @@ async function openForm(page) {
 // (`plain`, `german`); Save cleans the one-line fields, keeps the text exactly as
 // typed (empty lines at the start and the end too) and opens the new song's Song
 // view; after a reload the song is still there; the form is not left in the history, so
-// × in the Song view goes to the Songs screen.
+// × in the Song view goes to the Songs screen. The save is the first change for the backup
+// reminder (import-export.md, Backup reminder); the samples of the first start are none.
 test('a new song is saved and still there after a reload', async ({ page }) => {
   await openForm(page);
   expect(await hash(page)).toBe('#/new');
@@ -41,6 +43,7 @@ test('a new song is saved and still there after a reload', async ({ page }) => {
   await page.getByRole('radio', { name: 'Not sure — chords shown as written' }).check();
   await field(page, 'Text').fill('\n\n[Ami]la  la\t[H7]la\n\n');
   await field(page, 'Source').fill('akordy.sk');
+  expect(await backupState(page)).toBeNull();
   await save(page).click();
 
   await expect(page.getByRole('heading', { name: 'Moja pieseň' })).toBeVisible();
@@ -50,6 +53,7 @@ test('a new song is saved and still there after a reload', async ({ page }) => {
   expect(added).toMatchObject({ artist: 'Ja', key: 'Ami', format: 'chordpro', notation: 'unknown', text: '\n\n[Ami]la  la\t[H7]la\n\n', source: 'akordy.sk' });
   expect(added.updatedAt).toBe(added.createdAt);
   expect(added).not.toHaveProperty('importedAt');
+  expect((await backupState(page)).changedAt).toBeGreaterThanOrEqual(Date.parse(added.createdAt));
 
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Moja pieseň' })).toBeVisible();

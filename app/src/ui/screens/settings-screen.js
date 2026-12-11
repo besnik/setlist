@@ -11,14 +11,15 @@
 //
 // Reset data… asks first. Reset resets the stored songs and setlists
 // (resetLibrary); only when that is saved does it forget play mode's places
-// (forgetResumes) and the list screens' search text and scroll position (onReset),
+// (forgetResumes), the state of the backup reminder (forgetBackupState: no backup, no
+// change; import-export.md) and the list screens' search text and scroll position (onReset),
 // then show the Songs screen: back when it was opened from there (its entry loads the
 // fresh data, no new history entry), else in place of this address. When the reset
 // cannot be saved, nothing is forgotten and a message shows; the screen stays.
 
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { forgetResumes, getChordNotation, getPlayVideo, setChordNotation, setPlayVideo } from '../../data/settings-repository.js';
+import { forgetBackupState, forgetResumes, getChordNotation, getPlayVideo, setChordNotation, setPlayVideo } from '../../data/settings-repository.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -58,6 +59,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
           resetting = false;
         }
         await forgetResumes();
+        await forgetBackupState();
         onReset();
         if (!shown) return;
         navigation.closeGone();
