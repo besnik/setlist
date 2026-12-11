@@ -1,7 +1,7 @@
 # M101 close — Gig-ready
 
 - **Description:** Close of M101: end-of-milestone architecture check, statuses, compaction of the M101 spec sections and milestone notes.
-- **PR:** see the M101 close row in [the costs table](../README.md)
+- **PR:** [#201](https://github.com/besnik/setlist/pull/201)
 - **Date:** 2026-12-11
 
 ## Lead runs
