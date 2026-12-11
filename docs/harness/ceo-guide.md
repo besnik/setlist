@@ -66,7 +66,7 @@ Tests and the check command run on every change. The test base stays lean: one e
 - **End of a milestone:** the Engineering lead reviews the whole codebase; you get a list of proposed cleanup tasks to approve. An approved cleanup task is built in the next milestone; one that is still not done at its close moves on only once — after that you decide: build it or reject it. A light QA run checks that compacting the planning notes lost no rule.
 - **Full QA** only when you ask: "Urob plnú QA". You can ask for a structure review any time: "Pozri sa na architektúru …".
 
-Each PR says under *How it was verified* which review it got.
+Each PR says under *How it was verified* which review it got, and how many new end-to-end tests it adds with a reason for each — the count should match what the change adds (usually one per new flow), not a fixed limit; every review checks it.
 
 **Model tiers:** leads run on a fixed tier, set in [.claude/models.md](../../.claude/models.md) — the only file that names models. When you start a session, pick the model by the work: **strong** for a new feature, spec or milestone end, and for a task marked `hard`; **standard** for a task marked `standard` ("začni T-0NN"), PR comments and harness edits. Each task gets its mark when the spec is written — `hard` for a new component or module, a change of a shared contract, a refactoring, security-sensitive code or an open design choice — and the GM's next-step recommendation follows it. If a task in a standard session turns out hard anyway (a larger feature, many files, a refactoring), the GM hands the implementation to the Engineering lead on the strong tier — and tells you why and what it costs first.
 

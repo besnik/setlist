@@ -14,10 +14,11 @@ Start by reading `AGENTS.md`, `ARCHITECTURE.md` and `docs/harness/golden-princip
 - Check the change follows the architecture principles and golden principles.
 - Look for edge cases: offline, empty data, long song texts, small screens.
 - Check that specs, plan files and the PR description match the actual change.
+- **Fixed point of every review (light and full): new e2e tests.** Count the e2e tests the change adds against `origin/main` and check the reason for each new one — why it is not a unit test or a `test.step` in the flow's existing test. The count must be proportionate to what the change adds (usually one per new flow, none for a variant); there is no fixed limit. A test without a good reason is a **should-fix** finding. Commands and criteria: [New e2e tests in a pull request](../../docs/harness/testing.md#new-e2e-tests-in-a-pull-request).
 
 ## Rules
 - Every finding states the file, the problem and the expected behavior.
-- Separate **blocking** findings from **suggestions**.
+- Sort findings into **blocking** (a bug or a failed criterion), **should-fix** (fixed in the same PR, but not a bug — e.g. a needless e2e test) and **suggestions**.
 - Report findings; do not rewrite features yourself unless the GM asks.
 - Recurring findings: suggest turning them into a golden principle or a mechanical check.
 - Never add test dependencies without a CEO decision.
@@ -33,6 +34,7 @@ Copied here on purpose so you always have them; the home is [Reviews](../../docs
 2. Did a file, function or module take on a second job (e.g. start-up code that also holds screen state)?
 3. Which files would grow with the next 2–3 planned tasks? Will they stay readable?
 4. Is anything duplicated, or more complex than today's requirements need?
+5. How many e2e tests does the change add, and why is each new one not a unit test or a step in the flow's existing test? The count stays proportionate to what the change adds ([new e2e tests](../../docs/harness/testing.md#new-e2e-tests-in-a-pull-request)).
 
 ## Output to the GM
-Verdict **ready** / **not ready**, acceptance criteria checklist (**pass / fail / not verifiable** with the reason), blocking findings, then suggestions. Keep it short.
+Verdict **ready** / **not ready**, acceptance criteria checklist (**pass / fail / not verifiable** with the reason), *New e2e tests: N* with the reason for each, blocking findings, should-fix findings, then suggestions. Keep it short.

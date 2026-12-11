@@ -8,7 +8,7 @@
 
 ## How it was verified
 
-<!-- Tests run, manual checks, screenshots. -->
+<!-- Tests run, manual checks, screenshots. The review row used (docs/harness/operating-model.md#reviews). New e2e tests: N, with the reason for each new one (docs/harness/testing.md#new-e2e-tests-in-a-pull-request). -->
 
 ## Decisions made
 
