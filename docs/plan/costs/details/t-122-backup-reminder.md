@@ -1,7 +1,7 @@
 # T-122 — Backup reminder
 
 - **Description:** A card on the Songs screen when the songs changed and the last backup is 30 days old or older, with *Not now* (puts it off for 7 days) and *Back up*; every saved write marks the change in one place (`data/database.js`). Started with a clickable prototype of three variants.
-- **PR:** PR_LINK
+- **PR:** [#197](https://github.com/besnik/setlist/pull/197)
 - **Date:** 2026-12-11
 
 ## Lead runs
