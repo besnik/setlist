@@ -51,6 +51,9 @@ async function stored(page) {
   };
 }
 
+/** The stored state of the backup reminder, or null. */
+const backupState = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('setlist.backup') ?? 'null'));
+
 /** A stored sample song (the songs of a new install). */
 async function storedSong(page, id) {
   return (await inStore(page, 'songs', 'getAll')).find((record) => record.id === id);
@@ -68,6 +71,14 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   const grace = await storedSong(page, 'sample-amazing-grace');
+
+  // Backup reminder (import-export.md): an import that saved nothing is no change; one
+  // that saved something is.
+  await test.step('an import that saves nothing is no change of the data', async () => {
+    await importFile(page, setlistFile({ songs: [grace] }));
+    await message(page, 'Nothing to import').getByRole('button', { name: 'Close' }).click();
+    expect(await backupState(page)).toBeNull();
+  });
   const greensleeves = await storedSong(page, 'sample-greensleeves');
   const saints = await storedSong(page, 'sample-when-the-saints');
   const [sample] = await inStore(page, 'setlists', 'getAll');
@@ -120,6 +131,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
   expect(songs.find((record) => record.id === 'friend-1')).toEqual(added);
   expect(await storedSong(page, 'sample-amazing-grace')).toEqual(grace);
   expect(await storedSong(page, 'sample-when-the-saints')).toEqual(saints);
+  expect((await backupState(page)).changedAt).toEqual(expect.any(Number));
 
   await test.step('the setlists of the file point to their songs', async () => {
     const setlists = await inStore(page, 'setlists', 'getAll');

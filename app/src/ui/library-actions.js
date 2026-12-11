@@ -20,8 +20,8 @@
 // is chosen (damaged records are left out), write the file — the backup also when it is
 // empty — and send it out. Once the backup was shared or downloaded (not when the share
 // menu was closed without a choice), its time is saved for the backup reminder
-// (import-export.md, "Backup reminder"; setBackedUp). Storage that cannot be read writes nothing and shows a
-// message. A setlist or a song deleted in another tab meanwhile writes nothing; the
+// (import-export.md, "Backup reminder"; setBackedUp). Storage that cannot be read
+// writes nothing and shows a message. A setlist or a song deleted in another tab meanwhile writes nothing; the
 // screen then goes where it goes for an unknown one (the Setlists or the Songs screen).
 
 import { STORAGE_FAILURES } from '../data/database.js';

@@ -1,9 +1,11 @@
 // The backup reminder (product spec import-export.md, "Backup reminder (M101)"; design
 // guidelines, "Reminder card"): the card on the Songs screen when the data changed and
-// the last backup is 30 days old, Not now for 7 days, Back up from the card and from
-// the More menu, a change marked by a save (not by the samples of the first start), and
-// Reset data forgetting it. The rule's edges (30 and 7 days, the clock, no backup) are
-// unit tests (backup-reminder.test.js), the stored state too (backup-state-repository.test.js).
+// the last backup is 30 days old, Not now, and Back up from the card and from the More
+// menu through the share menu (closed without a choice: the card stays). Elsewhere: the
+// change marked by a save (add-song.spec.js) and by an import that saved something
+// (import.spec.js), Reset data forgetting it (reset-data.spec.js); the rule's edges (30
+// and 7 days, the clock, no backup) and the stored state are unit tests
+// (backup-reminder.test.js, backup-state-repository.test.js).
 
 import { test, expect } from '@playwright/test';
 
@@ -23,21 +25,6 @@ async function openWithState(page, { backupDaysAgo = null, changedDaysAgo = null
   await page.reload();
   await expect(page.locator('.song-row').first()).toBeVisible();
 }
-
-/** Starts Back up (from the card or the menu) and waits for the downloaded file. */
-async function downloadFrom(page, start) {
-  const downloading = page.waitForEvent('download');
-  await start();
-  await downloading;
-}
-
-// A browser that cannot share files: the backup is downloaded (as in backup.spec.js).
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    delete Navigator.prototype.share;
-    delete Navigator.prototype.canShare;
-  });
-});
 
 // Rules: changed and 42 days since the last backup → the card between the header and
 // the search field says so, with Not now and Back up; only on the Songs screen. Not now
@@ -61,69 +48,61 @@ test('the reminder shows when due, and Not now puts it off', async ({ page }) =>
   await expect(page.getByRole('searchbox')).toBeFocused();
   expect((await stored(page)).snoozedAt).toBeGreaterThan(Date.now() - DAY);
   await page.reload();
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.locator('.song-row').first()).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
 
-// Rules: no backup yet and the first change 35 days ago → "No backup yet". Back up on
-// the card sends the file out; the card goes and the backup's time is saved with no
-// change since, so it stays away after a restart.
-test('Back up on the card backs up and takes the card away', async ({ page }) => {
-  await openWithState(page, { changedDaysAgo: 35 });
-  await expect(card(page)).toContainText('No backup yet');
-  await downloadFrom(page, () => card(page).getByRole('button', { name: 'Back up' }).click());
-  await expect(card(page)).toHaveCount(0);
-  const state = await stored(page);
-  expect(state.changedAt).toBeNull();
-  expect(state.lastBackupAt).toBeGreaterThan(Date.now() - DAY);
-  await page.reload();
-  await expect(page.getByText('7 songs')).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
-});
+test.describe('on a touch device', () => {
+  test.use({ hasTouch: true });
 
-// Rule: the reminder disappears as soon as Back up everything (More menu) sent the file.
-test('Back up everything in the More menu takes the card away', async ({ page }) => {
-  await openWithState(page, { backupDaysAgo: 31, changedDaysAgo: 20 });
-  await expect(card(page)).toContainText('Last backup: 31 days ago');
-  await downloadFrom(page, async () => {
-    await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('menuitem', { name: 'Back up everything' }).click();
+  // Rules: Back up on the card does what Back up everything does; a share menu closed
+  // without a choice keeps the card and saves nothing. The reminder goes once the file
+  // was sent — from the card or from the More menu — and the backup's time is saved
+  // with no change since, so it stays away after a restart. No backup yet → "No backup yet".
+  test('Back up from the card or the menu takes the card away', async ({ page }) => {
+    // A stub of the share menu: it counts the shares, then does what window.shareOutcome
+    // says — share, or reject with that error's name (as in backup.spec.js).
+    await page.addInitScript(() => {
+      window.shares = 0;
+      window.shareOutcome = 'share';
+      navigator.canShare = ({ files }) => files.every((file) => file instanceof File);
+      navigator.share = async () => {
+        window.shares += 1;
+        if (window.shareOutcome !== 'share') throw new DOMException('stub', window.shareOutcome);
+      };
+    });
+    await openWithState(page, { changedDaysAgo: 35 });
+    await expect(card(page)).toContainText('No backup yet');
+    const before = await stored(page);
+
+    await test.step('the share menu closed without a choice: the card stays', async () => {
+      await page.evaluate(() => { window.shareOutcome = 'AbortError'; });
+      await card(page).getByRole('button', { name: 'Back up' }).click();
+      await expect.poll(() => page.evaluate(() => window.shares)).toBe(1);
+      await page.waitForTimeout(300); // a change of the card would come now
+      await expect(card(page)).toBeVisible();
+      expect(await stored(page)).toEqual(before);
+    });
+
+    await test.step('Back up everything in the More menu', async () => {
+      await page.evaluate(() => { window.shareOutcome = 'share'; });
+      await page.getByRole('button', { name: 'More' }).click();
+      await page.getByRole('menuitem', { name: 'Back up everything' }).click();
+      await expect(card(page)).toHaveCount(0);
+      const state = await stored(page);
+      expect(state.changedAt).toBeNull();
+      expect(state.lastBackupAt).toBeGreaterThan(Date.now() - DAY);
+      await page.reload();
+      await expect(page.locator('.song-row').first()).toBeVisible();
+      await expect(card(page)).toHaveCount(0);
+    });
+
+    await test.step('Back up on the card', async () => {
+      await openWithState(page, { backupDaysAgo: 31, changedDaysAgo: 20 });
+      await expect(card(page)).toContainText('Last backup: 31 days ago');
+      await card(page).getByRole('button', { name: 'Back up' }).click();
+      await expect(card(page)).toHaveCount(0);
+      expect((await stored(page)).changedAt).toBeNull();
+    });
   });
-  await expect(card(page)).toHaveCount(0);
-  expect((await stored(page)).changedAt).toBeNull();
-});
-
-// Rules: not due → no card (nothing changed, or the backup is recent). The samples of the
-// first start are no change; a saved song is, and the first change is kept.
-test('a save marks the change, the samples do not', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  expect(await stored(page)).toBeNull();
-  await expect(card(page)).toHaveCount(0);
-
-  await page.getByRole('link', { name: 'Add song' }).click();
-  await page.getByLabel('Title', { exact: true }).fill('Mine');
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('heading', { name: 'Mine' })).toBeVisible();
-  const first = (await stored(page)).changedAt;
-  expect(first).toBeGreaterThan(Date.now() - DAY);
-  expect((await stored(page)).lastBackupAt).toBeNull();
-
-  await openWithState(page, { backupDaysAgo: 3, changedDaysAgo: 1 });
-  await expect(card(page)).toHaveCount(0);
-  await openWithState(page, { backupDaysAgo: 90 });
-  await expect(card(page)).toHaveCount(0);
-});
-
-// Rule: Reset data forgets the state: no backup and no change, so no reminder.
-test('Reset data forgets the reminder', async ({ page }) => {
-  await openWithState(page, { backupDaysAgo: 42, changedDaysAgo: 40 });
-  await expect(card(page)).toBeVisible();
-  await page.goto('./#/settings');
-  await page.getByRole('button', { name: 'Reset data…' }).click();
-  await page.getByRole('dialog', { name: 'Reset data?' }).getByRole('button', { name: 'Reset' }).click();
-  await expect(songsHeading(page)).toBeVisible();
-  await expect(page.getByText('7 songs')).toBeVisible();
-  await expect(card(page)).toHaveCount(0);
-  expect(await stored(page)).toBeNull();
 });
