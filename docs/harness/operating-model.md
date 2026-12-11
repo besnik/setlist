@@ -142,9 +142,9 @@ Tests and the project's check command run on every change. A **review** is the i
 - **Risky areas:** security and escaping of user content, stored data and its migration, offline use and updates, the dev server, CI and deployment.
 - Model tiers are mapped to concrete models in one place: [.claude/models.md](../../.claude/models.md).
 
-**Light QA.** The GM's brief is short: the task, the spec section, the changed files, what to focus on. The QA lead checks the acceptance criteria against the code and runs the base tests; adds repository tests for uncovered spec rules and for bugs found (no throwaway scripts; a unit test unless only an e2e test can catch it — [which kind of test](testing.md#which-kind-of-test)); at most 2–3 screenshots and only if the look changed. Output: verdict, criteria checklist, findings — nothing else.
+**Light QA.** The GM's brief is short: the task, the spec section, the changed files, what to focus on. The QA lead checks the acceptance criteria against the code and runs the base tests; adds repository tests for uncovered spec rules and for bugs found (no throwaway scripts; a unit test unless only an e2e test can catch it — [which kind of test](testing.md#which-kind-of-test)); checks the [new e2e tests](testing.md#new-e2e-tests-in-a-pull-request) (count against `origin/main`, a reason for each; a needless one is a should-fix finding); at most 2–3 screenshots and only if the look changed. Output: verdict, criteria checklist, new e2e tests with reasons, findings — nothing else.
 
-**Full QA.** Many screen sizes, edge cases; only tests that found a bug stay in the repository.
+**Full QA.** Many screen sizes, edge cases; only tests that found a bug stay in the repository. The check of new e2e tests applies as in light QA.
 
 **Findings.** The GM fixes trivial findings itself (a line of CSS, a spec wording; no behavior change). Structure findings that are cheap to fix go into the same PR; bigger ones go into [tech-debt.md](../plan/tech-debt.md) and, as a proposal with a recommendation, to the CEO. Approved cleanup tasks from a milestone review go into the next milestone and are built there — no trigger such as "with the next new rule". A task that is not done moves on at most once; at the next milestone close it is done or the CEO rejects it (`close-milestone` skill).
 
@@ -156,3 +156,4 @@ Tests and QA check *what* the app does; these questions look at *how* the code i
 2. Did a file, function or module take on a second job (e.g. start-up code that also holds screen state)?
 3. Which files would grow with the next 2–3 planned tasks? Will they stay readable?
 4. Is anything duplicated, or more complex than today's requirements need?
+5. How many e2e tests does the change add, and why is each new one not a unit test or a step in the flow's existing test? The count stays proportionate to what the change adds ([new e2e tests](testing.md#new-e2e-tests-in-a-pull-request)).

@@ -34,6 +34,23 @@ A check outside this list is a unit test.
 
 A mechanism that many screens share is tested once, in the screen where it is simplest, not again in every screen that uses it: closing a dialog, the ways of leaving a screen (× and Escape), *Save fails*, *without storage*, *changed in another tab*, the More menu, sharing a file. The other screens call the same code; where they must pass the right arguments (e.g. where × leads), a unit test of the shared function covers it.
 
+### New e2e tests in a pull request
+
+Every review checks this — light and full QA, and the GM's structure questions for a small task without QA ([Reviews](operating-model.md#reviews)). In T-121 five new e2e tests went through a light QA where one was enough.
+
+1. **Count** the e2e tests the change adds against `origin/main`, and list them:
+
+   ```bash
+   P='^\s*test(\.(only|skip|fixme))?\('
+   echo "$(git grep -hE "$P" origin/main -- tests/app/e2e | wc -l) -> $(git grep -hE "$P" -- tests/app/e2e | wc -l)"
+   git diff origin/main -- tests/app/e2e | grep -E "^\+$P"
+   ```
+
+2. **Give a reason for each new test** by the table above: a new flow, or a case from *What stays e2e* — and why it cannot be a unit test, a `test.step` in the flow's existing test, or part of the one test of a shared mechanism.
+3. **Proportionate, not a fixed number.** The count matches what the change adds: usually one new e2e test per new flow, none for a new variant. A test without a good reason is merged into the flow's test, turned into a unit test or dropped — in QA a **should-fix** finding.
+
+The PR names the count and the reasons under *How it was verified* (`open-pr` skill).
+
 ### Screen sizes
 
 - **One layout sweep** (`tests/app/e2e/layout.spec.js`) opens every screen at 320 px and on a wide screen and checks that nothing overflows and the touch targets are large enough.

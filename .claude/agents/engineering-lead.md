@@ -34,6 +34,7 @@ Copied here on purpose so you always have them; the home is [Reviews](../../docs
 2. Did a file, function or module take on a second job (e.g. start-up code that also holds screen state)?
 3. Which files would grow with the next 2–3 planned tasks? Will they stay readable?
 4. Is anything duplicated, or more complex than today's requirements need?
+5. How many e2e tests does the change add, and why is each new one not a unit test or a step in the flow's existing test? The count stays proportionate to what the change adds ([new e2e tests](../../docs/harness/testing.md#new-e2e-tests-in-a-pull-request)).
 
 ## Output to the GM
 Summary of changes, how it was verified, decisions you made, open questions for the CEO (with options and a recommendation).
