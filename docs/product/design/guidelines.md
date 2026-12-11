@@ -235,6 +235,10 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 
 - A box in the flow of a screen: `--color-surface`, a 4 px `--color-danger` bar on the left, `--radius-card`, padding `--space-3` `--space-4`, `body` text in ink.
 
+### Reminder card
+
+- *(M101, the backup reminder of the Songs screen, [import-export.md](../specs/import-export.md#backup-reminder-card-m101-t-122))* A box in the flow of a screen that asks for an action that is not urgent: built like the failure message, with a 4 px `--color-accent` bar on the left (not danger: nothing failed), `--space-4` above it. A title in `body` semibold, one line in `small` muted, `--space-1` apart; below, `--space-3` apart, two pills right-aligned and `--space-2` apart: the putting-off one plain without its fill (*Not now*), the action an accent outline pill (*Back up*), so the card holds one button that stands out and never outshouts the screen's Add button.
+
 ## Components (M006)
 
 Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-visual-design)).
