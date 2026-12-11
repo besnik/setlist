@@ -13,7 +13,7 @@
    phone keyboard is open. Cancel left, Save right, the heading centered between them. */
 .form-bar {
   position: sticky;
-  top: 0;
+  top: var(--notice-height, 0px); /* below the notice bar when it shows */
   /* Above the fields: a focused field's outline would otherwise draw over the bar. */
   z-index: 1;
   display: flex;

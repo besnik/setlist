@@ -254,7 +254,7 @@
    scrolls under it unseen. Close on the left; the font size buttons on the right. */
 .stage-bar {
   position: sticky;
-  top: 0;
+  top: var(--notice-height, 0px); /* below the notice bar when it shows */
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -600,7 +600,8 @@
 /* ---- Components (M5): forms and dialogs (docs/product/design/guidelines.md, "Components (M5)") ---- */
 
 /* Pill button: 44 px high, one line. Variants: plain (Cancel, Close), accent (Save),
-   danger (Delete, Discard in a question), danger outline (Delete song). */
+   danger (Delete, Discard in a question), danger outline (Delete song), accent outline
+   (Reload in the notice bar). */
 .pill-button {
   display: inline-flex;
   flex-shrink: 0;
@@ -639,13 +640,21 @@
   color: var(--color-danger);
 }
 
+/* Accent outline: the one action of the notice bar (Reload), easy to find without
+   the weight of a filled button. */
+.pill-button--accent-outline {
+  border: 1px solid var(--color-accent-fill);
+  color: var(--color-accent-fill);
+}
+
 .pill-button--accent:active:not(:disabled),
 .pill-button--danger:active:not(:disabled),
 .add-button:active:not(:disabled) {
   filter: brightness(0.85);
 }
 
-.pill-button--danger-outline:active:not(:disabled) {
+.pill-button--danger-outline:active:not(:disabled),
+.pill-button--accent-outline:active:not(:disabled) {
   background: var(--color-line);
 }
 

@@ -23,14 +23,18 @@ export const log = {
  * Logs every error nothing else caught (a thrown error or a rejected promise) as
  * an error with the app's prefix. Replaces the browser's own report of it, so each
  * error is in the console once. Called once at start-up, before anything can fail.
+ * @param {() => void} [afterLog] called after each such error is logged, e.g. to tell
+ *   the user (main.js passes ui/error-notice.js); this module knows nothing of it
  */
-export function logUncaughtErrors() {
+export function logUncaughtErrors(afterLog = () => {}) {
   window.addEventListener('error', (event) => {
     event.preventDefault();
     log.error('Uncaught error', event.error ?? event.message);
+    afterLog();
   });
   window.addEventListener('unhandledrejection', (event) => {
     event.preventDefault();
     log.error('Unhandled promise rejection', event.reason);
+    afterLog();
   });
 }

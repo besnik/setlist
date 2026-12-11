@@ -196,7 +196,8 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 - **Accent:** `--color-accent-fill` background, `--color-on-accent` text (Save).
 - **Danger:** `--color-danger` background, `--color-on-accent` text (Delete and Discard in a question).
 - **Danger outline:** `--color-surface` background, `--color-danger` text and 1 px border (Delete song at the end of the edit form).
-- States: pressed — plain `--color-line`, accent and danger 85 % brightness (`filter: brightness(0.85)`); keyboard focus — 2 px `--color-accent` outline, offset 2 px; disabled — opacity 0.4.
+- **Accent outline:** `--color-surface` background, `--color-accent-fill` text and 1 px border (Reload in the notice bar, M101): easy to find, lighter than a filled button.
+- States: pressed — plain and the outlines `--color-line`, accent and danger 85 % brightness (`filter: brightness(0.85)`); keyboard focus — 2 px `--color-accent` outline, offset 2 px; disabled — opacity 0.4.
 
 ### Round add button
 
@@ -227,7 +228,8 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 
 ### Notice bar
 
-- Fixed at the top of the window, full width, above every screen: `--color-surface`, 1 px `--color-line` bottom border, padding `--space-2` `--gutter`, the text (`body`, ink) and one plain pill button on the right ("Reload").
+- Fixed at the top of the window, full width, above every screen: `--color-surface`, 1 px `--color-line` bottom border, padding `--space-2` `--gutter`, the text (`body`, ink) and one accent outline pill button on the right ("Reload").
+- It takes its own room (M101): the page moves down by the bar's height (`--notice-height`, also the `top` of the sticky bars of the Song view, play mode and the song form), so the bar covers no button of the screen.
 
 ### Failure message
 
