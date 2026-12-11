@@ -1,7 +1,7 @@
 # T-121 — Unexpected errors
 
 - **Description:** A dialog "Something went wrong" with Close and Reload when an error nothing caught happens, once per start; the update notice wins, moves the page down and gets an accent outline Reload. Started with a clickable prototype of three variants.
-- **PR:** see the row in [README.md](../README.md)
+- **PR:** [#195](https://github.com/besnik/setlist/pull/195)
 - **Date:** 2026-12-11
 
 ## Lead runs

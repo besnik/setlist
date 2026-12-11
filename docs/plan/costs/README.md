@@ -55,6 +55,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-116 — Faster CI](details/t-116-faster-ci.md) | E2e tests per browser in parallel in the Playwright image, cancel of outdated pull request runs, flaky AI prompt test fixed (M012) | small (task PR) | [#179](https://github.com/besnik/setlist/pull/179) | 25,382 | 0:46 | 0 | 0 / 3 |
 | [M012 close](details/m12-close.md) | Architecture check, statuses, compaction of the M012 milestone notes, removal of the done e2e test audit | big (close PR) | [#187](https://github.com/besnik/setlist/pull/187) | 83,260 | 1:04 | 0 | 0 / 3 (milestone check: 1 cleanup task proposed, 1 tech-debt entry) |
 | [M13 spec — Gig-ready](details/m13-spec.md) | Spec and tasks T-121–T-125: message on an unexpected error, backup reminder, theme setting, print a song, About and feedback | big (spec PR) | [#190](https://github.com/besnik/setlist/pull/190) | 37,615 | 0:25 | 3 | 0 / 12 |
+| [T-121 — Unexpected errors](details/t-121-unexpected-errors.md) | A dialog with Close and Reload for an error nothing caught; the update notice wins, moves the page down, outlined Reload; prototype of 3 variants first | big (task PR) | [#195](https://github.com/besnik/setlist/pull/195) | 34,855 | 0:27 | 2 | 0 / 6 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
