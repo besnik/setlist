@@ -106,13 +106,13 @@ test('the Add to setlist question with no setlists has only Close', () => {
 });
 
 // Rules (import-export.md, The More menu): the More button at the right of the title,
-// artist and key, in the song header (not in the stage top bar); its menu holds only
-// Export song.
-test('the More button is in the song header beside the title and its menu exports the song', () => {
+// artist and key, in the song header (not in the stage top bar); its menu holds Export
+// song and Print song (M101).
+test('the More button is in the song header beside the title and its menu exports and prints the song', () => {
   const markup = String(songView(song, 16));
   assert.match(markup, /<div class="song-header__top">\s*<div class="song-header__text">\s*<h1>[^]*?<\/div>\s*<\/div>\s*<button class="more-button"[^]*?<\/button>\s*<\/div>\s*<div class="song-actions">/);
   assert.equal(markup.match(/class="more-button"/g).length, 1);
-  assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-song']);
+  assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-song', 'print-song']);
 });
 
 // Rules (Columns on a wide screen, T-093): the Columns toggle and its separator come

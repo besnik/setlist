@@ -35,7 +35,10 @@ export const SETLISTS_MENU_ITEMS = Object.freeze([
 export const SETLIST_MENU_ITEMS = Object.freeze([{ label: 'Export setlist', value: 'export-setlist' }]);
 
 /** The items of the More menu of the Song view. @type {readonly MenuItem[]} */
-export const SONG_MENU_ITEMS = Object.freeze([{ label: 'Export song', value: 'export-song' }]);
+export const SONG_MENU_ITEMS = Object.freeze([
+  { label: 'Export song', value: 'export-song' },
+  { label: 'Print song', value: 'print-song' },
+]);
 
 // Three dots: 20 px in the text color of the button, hidden from screen readers (the button has the name).
 const MORE_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

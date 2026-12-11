@@ -11,7 +11,7 @@
 // `check`); a failed save keeps it open with its boxes and the message inside it. A
 // song deleted meanwhile changes nothing and shows the Songs screen. Damaged stored
 // setlists left out are logged as a count, as on the Setlists screen.
-// The More button's menu (Export song) is in ui/library-actions.js.
+// The More button's menu (Export song, Print song) is in ui/library-actions.js.
 // The key chip and the transpose panel (songs.md, Transpose) are in ui/transpose.js, the
 // warning chip and the unreadable chords panel (songs.md, T-101) in ui/unreadable.js; both
 // share the song part (ui/stage.js). The song saved with a new transposition or notation

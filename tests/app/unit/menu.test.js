@@ -51,7 +51,7 @@ test('the More menu of the Setlists screen offers Export setlists… and no back
 
 test('the More menu of the Setlist screen and of the Song view has one export each', () => {
   assert.deepEqual(itemsOf(String(moreMenu(SETLIST_MENU_ITEMS))), [['export-setlist', 'Export setlist']]);
-  assert.deepEqual(itemsOf(String(moreMenu(SONG_MENU_ITEMS))), [['export-song', 'Export song']]);
+  assert.deepEqual(itemsOf(String(moreMenu(SONG_MENU_ITEMS))), [['export-song', 'Export song'], ['print-song', 'Print song']]);
 });
 
 test('the arrows move to the next and the previous item, from the ends round to the other end', () => {
