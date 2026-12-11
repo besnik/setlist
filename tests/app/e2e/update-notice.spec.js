@@ -72,8 +72,10 @@ test('an error after the notice adds no error message', async ({ page }) => {
   await openNewerVersion(page);
   await expect(notice(page)).toBeVisible();
 
-  await throwError(page);
-  await page.waitForTimeout(200);
+  await Promise.all([
+    page.waitForEvent('console', (message) => message.text().startsWith('[setlist] Uncaught error')),
+    throwError(page),
+  ]);
   await expect(errorMessage(page)).toHaveCount(0);
   await expect(notice(page)).toHaveCount(1);
 });

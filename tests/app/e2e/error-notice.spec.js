@@ -7,6 +7,8 @@ import { test, expect } from '@playwright/test';
 
 const message = (page) => page.getByRole('dialog', { name: 'Something went wrong' });
 const throwError = (page) => page.evaluate(() => { setTimeout(() => { throw new Error('thrown on purpose'); }); });
+// Waits until the app has logged the error, so a message it would show is there by then.
+const logged = (page) => page.waitForEvent('console', (message) => message.text().startsWith('[setlist] Uncaught error'));
 const rejectPromise = (page) => page.evaluate(() => { Promise.reject(new Error('rejected on purpose')); });
 
 test('an uncaught error shows the message once; Close keeps the screen; Reload reloads', async ({ page }) => {
@@ -26,8 +28,7 @@ test('an uncaught error shows the message once; Close keeps the screen; Reload r
   await expect(message(page)).toHaveCount(0);
   await expect(page.getByText('7 songs')).toBeVisible();
   // Once per start: a later error shows nothing.
-  await throwError(page);
-  await page.waitForTimeout(200);
+  await Promise.all([logged(page), throwError(page)]);
   await expect(message(page)).toHaveCount(0);
 
   // After a reload the next error shows it again; its Reload reloads the app.
@@ -57,4 +58,17 @@ test('in play mode the message keeps the song, and its keys do not turn it', asy
   await expect(message(page)).toHaveCount(0);
   await expect(heading).toHaveText(first);
   await expect(page).toHaveURL(/#\/play/);
+});
+
+// Rule: Back closes the message as Close does (a change of address).
+test('Back closes the message', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('7 songs')).toBeVisible();
+  await page.evaluate(() => { location.hash = '#/setlists'; });
+  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+  await throwError(page);
+  await expect(message(page)).toBeVisible();
+  await page.goBack();
+  await expect(message(page)).toHaveCount(0);
+  await expect(page.getByText('7 songs')).toBeVisible();
 });

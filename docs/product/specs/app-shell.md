@@ -106,9 +106,9 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 ### Unexpected errors: notes *(M101, T-121)*
 
 - **The boundary:** `logUncaughtErrors(afterLog)` in `ui/log.js` (ADR P-0007) keeps its one job, logging, and calls `afterLog` after each error; `main.js` passes `showErrorNotice`. `ui/log.js` does not import the notice.
-- **`ui/error-notice.js`** shows the dialog once per start, with the shared dialog component (`components/dialog.js`, `ui/dialogs.js`), in its own holder at the end of `<body>`, so a screen's `closeDialogs()` does not close it. It shows nothing while the notice bar is there; `main.js` calls `closeErrorNotice()` before `showUpdateNotice()` on `onOutdated`.
+- **`ui/error-notice.js`** shows the dialog once per start, with the shared dialog component (`components/dialog.js`, `ui/dialogs.js`), in its own holder at the end of `<body>`, so a screen's `closeDialogs()` does not close it; a change of address (Back) closes it, as Close. It shows nothing while the notice bar is there; `main.js` calls `closeErrorNotice()` before `showUpdateNotice()` on `onOutdated`.
 - **The notice bar's room:** `ui/update-notice.js` sets `--notice-height` on the root (a ResizeObserver follows the bar); `body` gets that padding and the sticky `.stage-bar` and `.form-bar` that `top`.
-- Tests: `error-notice.spec.js` (once per start, Close, Reload, play mode keeps its song) and `update-notice.spec.js` (the page moves down, the update notice wins).
+- Tests: `error-notice.spec.js` (once per start, Close, Reload, Back, play mode keeps its song) and `update-notice.spec.js` (the page moves down, the update notice wins).
 
 ## Out of scope
 

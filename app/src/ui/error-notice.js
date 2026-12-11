@@ -7,7 +7,8 @@
 // when it appears.
 //
 // The dialog lives in its own holder at the end of <body>, outside the screens' root,
-// so a screen's closeDialogs() does not close it. Keys pressed in it stay in it: the
+// so a screen's closeDialogs() does not close it; a change of address (Back) closes it
+// with Close, as Back closes the screens' dialogs. Keys pressed in it stay in it: the
 // screen below (play mode: the arrow keys) does not act on them.
 
 import { dialog } from './components/dialog.js';
@@ -34,7 +35,9 @@ export function showErrorNotice() {
   const element = /** @type {HTMLDialogElement} */ (holder.querySelector(`#${DIALOG_ID}`));
   element.addEventListener('keydown', (event) => event.stopPropagation());
   const own = holder;
+  window.addEventListener('hashchange', closeErrorNotice);
   openDialog(element).then((choice) => {
+    window.removeEventListener('hashchange', closeErrorNotice);
     own.remove();
     if (choice === 'reload') location.reload();
   });
