@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.11.3';
+const VERSION = '2026.12.11.4';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -134,6 +134,7 @@ const FILES = [
   'styles/export-songs-screen.css',
   'styles/fonts.css',
   'styles/play-screen.css',
+  'styles/print.css',
   'styles/setlist-edit-screen.css',
   'styles/setlist-screen.css',
   'styles/setlists-screen.css',

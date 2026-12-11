@@ -3,7 +3,7 @@
 // for the font size) above the song (components/stage-song.js: the header, the sheet chosen
 // by the song's format at the user's font size, the source line, all shared with play
 // mode). In the song header, the More button at the right of the title (its menu:
-// Export song), and below the artist and the key, the Add to setlist button;
+// Export song, Print song), and below the artist and the key, the Add to setlist button;
 // at the end, the place of its question (product spec setlists.md, Add to setlist
 // from a song), which the screen fills when the button is tapped. The song part is an
 // element of its own, rendered again after a transposition or a switch of the notation

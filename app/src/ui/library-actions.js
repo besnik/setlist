@@ -16,6 +16,8 @@
 //
 // Settings…: opens the Settings screen (ui/screens/settings-screen.js).
 //
+// Print song: opens the system's print dialog; the print layout is styles/print.css.
+//
 // Back up everything, Export setlist, Export song: read the stored data when the item
 // is chosen (damaged records are left out), write the file — the backup also when it is
 // empty — and send it out. Once the backup was shared or downloaded (not when the share
@@ -86,6 +88,9 @@ export function songMenuActions(songId, navigation) {
     'export-song': async (button) => {
       if ((await exportSong(songId, button)) === 'gone') navigation.home();
     },
+    // Print song (songs.md, Print a song): the system's print dialog, once the menu has
+    // closed; what the paper holds is styles/print.css, so Ctrl+P prints the same.
+    'print-song': () => window.print(),
   });
 }
 

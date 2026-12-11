@@ -1,0 +1,125 @@
+/* Print a song (product spec songs.md, "Print a song (M101)"; layout "B – compact",
+   chosen in the T-124 prototype): only the song of the Song view on the paper —
+   the title, the artist, the key as plain text and the sheet — dark on white in any
+   theme, 10 pt, in two columns that fill one after the other (a short song stays in
+   the first one), a block never split. The size and the layout are fixed: the font
+   size of the screen (A− / A+) and the columns of a wide screen do not change them.
+   Loaded with media="print"; its colors are its own, not the theme tokens.
+   Another screen prints as it shows (this file does nothing there). */
+
+@page {
+  size: A4;
+  margin: 15mm;
+}
+
+/* Dark on white in whichever theme the app is shown. */
+html:has(#app[data-screen="song"]),
+html:has(#app[data-screen="song"]) body {
+  background: #fff;
+  color: #000;
+}
+
+html:has(#app[data-screen="song"]) body {
+  padding-top: 0;
+}
+
+/* Nothing of the app but the song: the notice bar, the error dialog and any other
+   element of the page outside the screen, and inside it the stage bar, the video
+   block, the menu and the question. */
+html:has(#app[data-screen="song"]) body > :not(#app),
+#app[data-screen="song"] > :not(#song-part) {
+  display: none !important;
+}
+
+#app[data-screen="song"] {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The header: the title, then the artist and the key on one line. */
+#app[data-screen="song"] .song-header {
+  margin: 0 0 5mm;
+  break-after: avoid;
+}
+
+#app[data-screen="song"] .song-header h1 {
+  margin: 0;
+  color: #000;
+  font-size: 16pt;
+  line-height: 1.15;
+}
+
+#app[data-screen="song"] .song-header__meta {
+  display: block;
+  margin-top: 1mm;
+  color: #333;
+  font-size: 9.5pt;
+  line-height: 1.35;
+}
+
+#app[data-screen="song"] .song-header__artist {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* The key as plain text, as the key chip shows it (also "G → A" when transposed);
+   a song without a key shows no key (its Transpose pill is a button and hidden). */
+#app[data-screen="song"] .key-chip {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+#app[data-screen="song"] .key-chip::before {
+  content: " · Key: ";
+}
+
+#app[data-screen="song"] .song-header button:not(.key-chip),
+#app[data-screen="song"] .key-chip__arrow,
+#app[data-screen="song"] .song-header > :not(.song-header__top),
+#app[data-screen="song"] .song-source {
+  display: none !important;
+}
+
+/* The sheet: 10 pt whatever the screen's size, two columns filled one after the other,
+   a block (a verse, the chorus) never split when it fits on a page. !important wins
+   over the size, the width and the columns ui/stage.js sets on the screen. */
+#app[data-screen="song"] .song-sheet {
+  width: auto !important;
+  margin: 0;
+  color: #000;
+  font-size: 10pt !important;
+  line-height: 1.35;
+  column-count: 2 !important;
+  column-fill: auto;
+  column-gap: 8mm;
+  column-rule: 0.5pt solid #999;
+}
+
+#app[data-screen="song"] .sheet-block {
+  break-inside: avoid;
+}
+
+/* Chords bold in black (the chord color is not used); a mark of an unreadable chord
+   prints as a plain chord. */
+#app[data-screen="song"] .chord-line,
+#app[data-screen="song"] .chordpro-chord,
+#app[data-screen="song"] .unreadable-chord {
+  color: #000;
+  font-weight: 700;
+}
+
+#app[data-screen="song"] .unreadable-chord {
+  background: none;
+  box-shadow: none;
+}
+
+#app[data-screen="song"] .chordpro-comment,
+#app[data-screen="song"] .chordpro-mark__text {
+  color: #333;
+}

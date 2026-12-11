@@ -199,10 +199,11 @@ At home the musician plays along with a recording of the song without leaving th
 The song on paper (or as a PDF made by the system's print dialog), with its chords and lyrics, for a musician who plays from paper or hands a song to a friend. It prints one song; a setlist is not printed.
 
 - Rule: the More menu of the Song view has an item **Print song** ([import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it closes the menu and opens the system's print dialog for the song. The browser's own print command (Ctrl+P) on the Song view prints the same.
-- Rule: the page holds the song as the Song view shows it now: the title, the artist, the key as plain text (the transposed key, as the key chip shows it, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m010)), chords bold (the chord color is not used), so they are readable in black and white (the look is chosen in the prototype).
-- Rule: the page never holds the buttons and bars of the app, the video block, the warning of unreadable chords, any notice or reminder, or the update notice.
+- Rule: the page holds the song as the Song view shows it now: the title, the artist, the key as plain text (the transposed key, as the key chip shows it, left out when the song has none) and the song text with its chords — transposed and in the chosen chord notation ([settings.md](settings.md#chord-notation-m010)), chords bold in black (the chord color is not used, CEO, 2026-12-11), so they are readable in black and white. The title, then the artist and the key on one line: `Percy Montrose · Key: C → D` (the transposed key as the chip shows it; see *UX and visual design — Print a song*).
+- Rule: the page never holds the buttons and bars of the app, the video block, the source line, the warning of unreadable chords (an unreadable chord prints as a plain chord), any notice or reminder, or the update notice.
 - Rule: a printed song is always dark on white, in whichever theme the app is shown ([settings.md — Theme](settings.md#theme-m101)).
-- Rule: the font size of the screen (A− / A+) and the columns of a wide screen do not change the print: the size and the layout of the paper are fixed by the print design, and a long line wraps like on the screen.
+- Rule: the print is compact, so that as much of the song as possible fits on one A4 sheet (CEO, 2026-12-11): the song text in 10 pt, in **two columns that fill one after the other** — a short song stays in the first column (the second stays empty), a longer one goes on in the second column and then on the next page.
+- Rule: the font size of the screen (A− / A+) and the columns of a wide screen do not change the print: the size and the layout of the paper are fixed by the print design, and a long line wraps like on the screen (a column holds about 40 characters of a `plain` song).
 - Rule: a section of the song (a verse, a chorus) is not split between two pages when it fits on one page; a longer song continues on the next page. How sections fall on pages is checked by hand on a real print preview (the CEO, T-124); an e2e test checks the print styles (what is hidden, black on white).
 - Rule: play mode, the Setlist screen and the other screens have no print item. Given Ctrl+P on another screen, then the browser prints that screen as it shows (the app does not change it).
 - Rule: printing works offline and needs no network; nothing is sent anywhere by the app.
@@ -960,6 +961,31 @@ After the tap: the YouTube player fills the box exactly (same size, same corner 
 - **No picture of the video** on the box (a thumbnail would be loaded from YouTube when the song opens; see the rules).
 - **Self-check:** at 320 px the box is 288 × 162 px with the 56 px button and two lines of text inside — it fits; in landscape on a phone (568–932 × 320–430 px) the box is at most 640 px wide (360 px high) and scrolls with the page like the source line, so it never covers the song; the font size (12–32 px) changes nothing in the block; muted text on the page background has contrast 4.5 : 1 (light) / 7.3 : 1 (dark) at the small size, and the icon is at least 3 : 1 as a graphic; the icon's tap area is 44 × 44 px (`--touch-min`).
 
+### Print a song (M101, T-124)
+
+The paper of *Print song* ([Print a song](#print-a-song-m101)); `styles/print.css`. Based on a clickable prototype of three layouts, chosen by the CEO on 2026-12-11: **B, compact** — "when printing you mostly want as much of the song as possible on one A4". Rejected: **A**, the song as on the screen in one column at 12 pt (a long song took three pages where B takes one), and **C**, big print for a music stand at 16 pt with a line between sections (four pages for the same song). Following the columns of the screen in the print was asked about and left out: at 12 pt two columns of a usual line do not fit the width of an A4 page, so it would almost never change anything (CEO, 2026-12-11). Chords underlined as well as bold: rejected (noisy above the words).
+
+A4 portrait, margins 15 mm (the system's dialog can change the paper):
+
+```
+┌──────────────────────────────────────────┐
+│ Oh My Darling, Clementine                │  title: the title font, 16 pt, black
+│ Percy Montrose · Key: C → D              │  artist · key: 9.5 pt, #333; 5 mm below
+│                                          │
+│ D                  │ D                   │  sheet: 10 pt, line height 1.35, black;
+│ In a cavern, ...   │ Oh my darling, ...  │  chords bold in black
+│ ...                │ ...                 │  two columns, gap 8 mm, a 0.5 pt grey rule
+│                    │                     │  between them; the first column fills to
+│ D                  │ D                   │  the end of the page, then the second;
+│ Oh my darling, ... │ How I missed her... │  a block (verse, chorus) never split
+└──────────────────────────────────────────┘
+```
+
+- **Colors:** its own values, not the theme tokens: black text and chords, `#333` for the artist line, comments and section marks, white paper — the same in the light and the dark theme.
+- **Header:** the title, then one line with the artist and `· Key: ` and the key as the chip shows it (`C`, or `C → D` when transposed); a song without a key shows only the artist. The header is never alone at the end of a page.
+- **Not printed:** the stage bar, the More button, Add to setlist, the warning chip and its panel, the transpose panel, the source line, the video block, the menu and dialogs, the notice bar and the error dialog. An unreadable chord loses its warning mark.
+- **Self-check:** checked on print previews of Chromium (PDF): the long test song (five verses, each followed by the chorus) fits one A4 page in two columns, a short song stays in the first column with the rule not drawn; the transposed key prints as `C → D`. How sections fall on pages in other browsers and on phones: checked by the CEO on real devices.
+
 ## Notes for Design / Engineering
 
 Song list (M001): the `Song` type, the fixed sort order and the accent-insensitive search are in `domain/songs.js`; the song repository is described in [ARCHITECTURE.md](../../../ARCHITECTURE.md).
@@ -1014,9 +1040,9 @@ Bringing songs in (M011): the header reader, the autofill, the start block, the 
 ### Print a song: notes *(M101, T-124)*
 
 - **A print stylesheet:** a new `app/styles/print.css` loaded with `media="print"` (listed in the service worker's files and known to rule 5 of `npm run check`), which hides everything but the song part of the Song view and sets black on white; no new dependency. The colors of the print are its own values, not the theme tokens.
-- **The menu item** is added to the Song view's More menu in `ui/library-actions.js` (or the module that builds that menu) and calls `window.print()` after the menu has closed; the item holds no print logic.
+- **The menu item** is in `SONG_MENU_ITEMS` (`ui/components/menu.js`); its action in `ui/library-actions.js` calls `window.print()` after the menu has closed and holds no print logic.
+- **Two columns without a script:** `column-count: 2` with `column-fill: auto` fills the first column down to the end of the page before the second, so a short song stays in one column and no measuring is needed; `break-inside: avoid` on each block keeps a section whole. `!important` wins over the size, the width and the columns `ui/stage.js` sets on the sheet. The rules apply only on the Song view (`#app[data-screen="song"]`), so another screen prints as it shows.
 - **To check:** `window.print()` in an installed app on Android and iPhone (a system print dialog or a share sheet); the CEO tests it on real devices, as the sharing of files.
-- **The look is chosen in a prototype** of 2–3 print layouts (T-124); the chosen look goes into *UX and visual design*.
 
 ## Out of scope
 
@@ -1035,5 +1061,4 @@ Bringing songs in (M011): the header reader, the autofill, the start block, the 
 
 ## Open questions
 
-- **Print layout** (M101, T-124): the candidate variants for the prototype: **A** the song as on the screen, one column, 12 pt, the title, the artist and the key as a heading (recommended: nothing to learn, the same as the screen); **B** compact: a smaller size, so that a song fits one page, with two columns for a long song; **C** big print for a music stand: 16 pt, one section per block, a page may hold half a song. Chords in the print: bold in black (recommended), or underlined. Decided in the prototype of T-124.
 - The Slovak words of *Tichá noc* were decided by the CEO on 2026-11-27: both Slovak songs count as folk songs and are used as found. One of the sources checked names Ladislav Hohoš as the author of the words (the others give no author); this is noted in the T-037 PR.
