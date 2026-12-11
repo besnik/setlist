@@ -1,7 +1,8 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
 // (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu):
 // page header with the song count, the Add button and the More button (its menu
-// next to the header), the search field, then the list or an empty state, and the tab bar.
+// next to the header), the backup reminder when it is due (import-export.md, "Backup
+// reminder"; M101), the search field, then the list or an empty state, and the tab bar.
 // The list sits in its own element, so typing re-renders only the list and the
 // search field keeps its focus and cursor. The app version is filled in below the
 // list once the service worker has answered. Each row is a link to the song's
@@ -17,14 +18,19 @@ import { SONGS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
 import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
+import { backupReminderTitle } from '../../domain/backup-reminder.js';
+
+/** The place of the backup reminder in the screen (emptied when it goes away). */
+export const BACKUP_REMINDER_ID = 'backup-reminder';
 
 /**
  * The whole screen.
- * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation }} state
+ * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation, reminder?: { due: boolean, days: number | null } }} state
  *   songs: all songs (for the count); shown: the songs that match the query, in list order;
- *   version: the app version once known, else null; notation: the Chord notation setting (As written when not given)
+ *   version: the app version once known, else null; notation: the Chord notation setting (As written when not given);
+ *   reminder: the backup reminder (domain/backup-reminder.js), shown when due (none when not given)
  */
-export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION }) {
+export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION, reminder }) {
   return html`
     <header class="page-header">
       <div class="page-header__text">
@@ -37,6 +43,7 @@ export function songsView({ songs, shown, query, version, notation = DEFAULT_CHO
       </div>
     </header>
     ${moreMenu(SONGS_MENU_ITEMS)}
+    <div id="${BACKUP_REMINDER_ID}">${reminder?.due ? backupReminder(reminder.days) : ''}</div>
     ${searchField(query.text)}
     <div id="song-list">${songList(songs, shown, notation)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
@@ -44,6 +51,21 @@ export function songsView({ songs, shown, query, version, notation = DEFAULT_CHO
   `;
 }
 
+/**
+ * The backup reminder card: how long ago the last backup was, a line why, Not now and
+ * Back up (design guidelines, "Reminder card").
+ * @param {number | null} days whole days since the last backup; null when none
+ */
+export function backupReminder(days) {
+  return html`<section class="reminder-card" aria-label="Backup reminder">
+      <p class="reminder-card__title">${backupReminderTitle(days)}</p>
+      <p class="reminder-card__text">Back up to keep a copy of your songs off this device.</p>
+      <div class="reminder-card__buttons">
+        <button class="pill-button pill-button--plain reminder-card__later" type="button" data-action="backup-later">Not now</button>
+        <button class="pill-button pill-button--accent-outline" type="button" data-action="backup-now">Back up</button>
+      </div>
+    </section>`;
+}
 
 /**
  * The version line below the list (product spec install-offline.md, "Updates").

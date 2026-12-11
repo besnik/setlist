@@ -1,9 +1,10 @@
 // Settings repository: the device's preferences (ARCHITECTURE.md, data layer): the font
 // size of the song text (songs.md, "Song view (M3)", Font size), the choice of one
 // column or columns (songs.md, Columns on a wide screen), Show videos in play mode
-// (settings.md, Play mode; T-095), the chord notation (settings.md, Chord notation; M10)
-// and the place where a setlist was left in play mode (play-mode.md, "Continue"), which
-// Reset data forgets (settings.md).
+// (settings.md, Play mode; T-095), the chord notation (settings.md, Chord notation; M10),
+// the place where a setlist was left in play mode (play-mode.md, "Continue") and the
+// state of the backup reminder (import-export.md, "Backup reminder"; M101); Reset data
+// forgets the last two (settings.md).
 // Preferences live in localStorage — enough for a few small values; songs get their
 // own storage (M5). What is read is validated. When the browser does not allow
 // storage (e.g. private mode) or storage is full, the value is kept in memory while
@@ -13,8 +14,10 @@ import { DEFAULT_CHORD_NOTATION, isChordNotation } from '../domain/chord-notatio
 import { DEFAULT_COLUMNS, isColumnsChoice } from '../domain/columns.js';
 import { DEFAULT_FONT_SIZE, isFontSize } from '../domain/font-size.js';
 import { readResumes, withResume } from '../domain/resume.js';
+import { NO_BACKUP_STATE, afterBackup, readBackupState, withChange, withSnooze } from '../domain/backup-reminder.js';
 
 const RESUME_KEY = 'setlist.resume';
+const BACKUP_KEY = 'setlist.backup';
 
 // The errors of a browser that does not allow storage or whose storage is full.
 const STORAGE_REFUSED = new Set(['SecurityError', 'QuotaExceededError']);
@@ -123,36 +126,68 @@ export const getChordNotation = () => chordNotation.get();
  */
 export const setChordNotation = (notation) => chordNotation.set(notation);
 
-/** @type {import('../domain/resume.js').Resume[] | null} the places as last set in this run; they win over storage, which may have refused them */
-let resumesInMemory = null;
-
-// The places as they are now: stored text read afresh (another tab may have changed it),
-// or what this run set when storage refuses.
-function currentResumes() {
-  const now = Date.now();
-  if (resumesInMemory !== null) return readResumes(JSON.stringify(resumesInMemory), now);
-  let stored = null;
-  try {
-    stored = globalThis.localStorage?.getItem(RESUME_KEY) ?? null;
-  } catch (error) {
-    rethrowUnlessRefused(error); // refused: no place
-  }
-  return readResumes(stored, now);
+/**
+ * A stored text shared by every tab of the app, read afresh each time (another tab
+ * may have changed it). When storage refuses, the text this run wrote is kept in
+ * memory while the app is open and wins over storage; once storage takes a write
+ * again, storage is the one truth again.
+ * @param {string} key the localStorage key
+ */
+function sharedText(key) {
+  /** @type {string | null} */
+  let inMemory = null;
+  return {
+    /** @returns {string | null} null: none stored, or storage refused */
+    read() {
+      if (inMemory !== null) return inMemory;
+      try {
+        return globalThis.localStorage?.getItem(key) ?? null; // none in very old browsers
+      } catch (error) {
+        rethrowUnlessRefused(error); // refused: none
+        return null;
+      }
+    },
+    /** @param {string} text */
+    write(text) {
+      try {
+        const storage = globalThis.localStorage; // blocked site data: this read itself throws
+        if (!storage) { // none in very old browsers
+          inMemory = text;
+          return;
+        }
+        storage.setItem(key, text);
+        inMemory = null;
+      } catch (error) {
+        rethrowUnlessRefused(error);
+        inMemory = text; // refused: kept in memory while the app is open
+      }
+    },
+    /**
+     * Removes the stored text; never throws when storage is refused.
+     * @param {string} empty the text that means nothing stored, kept in memory when
+     *   storage refuses (a stored text may then remain, so memory wins with it)
+     */
+    remove(empty) {
+      inMemory = null;
+      try {
+        globalThis.localStorage?.removeItem(key);
+      } catch (error) {
+        rethrowUnlessRefused(error);
+        inMemory = empty;
+      }
+    },
+  };
 }
 
-function saveResumes(resumes) {
-  try {
-    const storage = globalThis.localStorage; // blocked site data: this read itself throws
-    if (!storage) { // none in very old browsers
-      resumesInMemory = resumes;
-      return;
-    }
-    storage.setItem(RESUME_KEY, JSON.stringify(resumes));
-    resumesInMemory = null; // storage took it: it is the one truth again
-  } catch (error) {
-    rethrowUnlessRefused(error);
-    resumesInMemory = resumes; // refused: kept in memory while the app is open
-  }
+const resumes = sharedText(RESUME_KEY);
+
+// The places as they are now (expired ones dropped).
+function currentResumes() {
+  return readResumes(resumes.read(), Date.now());
+}
+
+function saveResumes(list) {
+  resumes.write(JSON.stringify(list));
 }
 
 /**
@@ -183,11 +218,56 @@ export async function setResume(setlistId, songId) {
  * @returns {Promise<void>}
  */
 export async function forgetResumes() {
-  resumesInMemory = null;
-  try {
-    globalThis.localStorage?.removeItem(RESUME_KEY);
-  } catch (error) {
-    rethrowUnlessRefused(error);
-    resumesInMemory = []; // refused: a stored place may remain, so memory wins with none
-  }
+  resumes.remove('[]');
+}
+
+const backup = sharedText(BACKUP_KEY);
+
+// The backup state as it is now (domain/backup-reminder.js).
+const currentBackup = () => readBackupState(backup.read());
+const saveBackup = (state) => backup.write(JSON.stringify(state));
+
+/**
+ * The state of the backup reminder (import-export.md, "Backup reminder"): the last
+ * backup, the first change since it and the last Not now.
+ * @returns {Promise<import('../domain/backup-reminder.js').BackupState>}
+ */
+export async function getBackupState() {
+  return currentBackup();
+}
+
+/**
+ * Remembers that the songs or setlists changed just now (kept as the first change
+ * since the last backup). Called by data/database.js after every saved write, so no
+ * write can forget it. Never throws when storage is refused.
+ */
+export function markDataChanged() {
+  const state = currentBackup();
+  const changed = withChange(state, Date.now());
+  if (changed !== state) saveBackup(changed);
+}
+
+/**
+ * Remembers that Back up everything sent the file out just now.
+ * @returns {Promise<void>}
+ */
+export async function setBackedUp() {
+  saveBackup(afterBackup(Date.now()));
+}
+
+/**
+ * Remembers Not now of the backup reminder, just now.
+ * @returns {Promise<void>}
+ */
+export async function setBackupSnoozed() {
+  saveBackup(withSnooze(currentBackup(), Date.now()));
+}
+
+/**
+ * Forgets the backup state (Reset data, settings.md): no backup and no change.
+ * Never throws when storage is refused.
+ * @returns {Promise<void>}
+ */
+export async function forgetBackupState() {
+  backup.remove(JSON.stringify(NO_BACKUP_STATE));
 }
