@@ -1,7 +1,7 @@
 # T-125 — About and feedback
 
 - **Description:** *About Setlist* in the More menus opens the About screen `#/about` in the business card layout chosen in a prototype of three layouts: the icon, the name, one line and the version (moved from the Songs screen); Help and feedback (one line, the placeholder address as a mailto link with the version and the browser, Copy address); Links (Source code now, Homepage and Documentation once they exist); a note on license and privacy.
-- **PR:** *(filled in when opened)*
+- **PR:** [#200](https://github.com/besnik/setlist/pull/200)
 - **Date:** 2026-12-11
 
 ## Lead runs
