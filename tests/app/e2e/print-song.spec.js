@@ -54,7 +54,8 @@ test('Print song closes the menu and opens the print dialog', async ({ page }) =
 // Rules: the paper holds the title, the artist, the key (transposed, as the chip shows
 // it) and the sheet, never the bars and buttons, the video block, the warning of
 // unreadable chords, the source line or the update notice; dark on white in the dark
-// theme, chords bold in black; the screen's font size (A+) and columns change nothing.
+// theme, chords bold in black, an unreadable chord without its mark; the screen's font
+// size (A+) and columns change nothing; another screen prints as it shows.
 test('the print holds only the song, dark on white at a fixed size', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('setlist.theme', 'dark'));
   await openSong(page);
@@ -83,13 +84,13 @@ test('the print holds only the song, dark on white at a fixed size', async ({ pa
   expect(await style(sheet, 'fontSize')).toBe('13.3333px'); // 10 pt, whatever A+ set
   expect(await style(sheet, 'columnCount')).toBe('2');
   expect(await style(app.locator('.sheet-block').first(), 'breakInside')).toBe('avoid');
-});
+  const unreadable = app.locator('.unreadable-chord');
+  expect(await style(unreadable, 'boxShadow')).toBe('none');
+  expect(await style(unreadable, 'color')).toBe(BLACK);
 
-// Rule: another screen prints as it shows: the app does not change it.
-test('the Songs screen prints as it shows', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  await page.emulateMedia({ media: 'print' });
+  // Rule: another screen prints as it shows: the app does not change it.
+  await page.goto('./#/');
+  await expect(page.getByText('8 songs')).toBeVisible();
   await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
   await expect(page.getByRole('navigation')).toBeVisible();
 });
