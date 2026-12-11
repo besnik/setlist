@@ -81,7 +81,7 @@ test('the print holds only the song, dark on white at a fixed size', async ({ pa
   expect(await style(chord, 'color')).toBe(BLACK);
   expect(await style(chord, 'fontWeight')).toBe('700');
   const sheet = app.locator('.song-sheet');
-  expect(await style(sheet, 'fontSize')).toBe('13.3333px'); // 10 pt, whatever A+ set
+  expect(parseFloat(await style(sheet, 'fontSize'))).toBeCloseTo(40 / 3, 3); // 10 pt (13.33 px), whatever A+ set; browsers round it differently
   expect(await style(sheet, 'columnCount')).toBe('2');
   expect(await style(app.locator('.sheet-block').first(), 'breakInside')).toBe('avoid');
   const unreadable = app.locator('.unreadable-chord');
