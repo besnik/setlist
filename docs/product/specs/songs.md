@@ -755,7 +755,7 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 - **Delete song:** a danger outline pill at full column width, with extra space above it, at the very end of the form, so it is far from the fields and from Save (which is in the bar at the top).
 - **Delete question and Discard question:** the dialog component. Delete: title "Delete “Amazing Grace”?" (the title wraps, never shortened), text "This cannot be undone.", buttons Cancel (pill) and Delete (danger pill). Discard: title "Discard changes?", buttons Keep editing (pill) and Discard (danger pill). The safe choice comes first and gets the focus when the question opens.
 - **Help:** the dialog component with the help title, the text and the examples (mono, on the page background, kept as written and scrolling sideways inside if needed), and one Close button (pill).
-- **The app was updated:** the notice bar at the top of the window, above every screen.
+- **The app was updated:** the notice bar at the top of the window, above every screen; the page moves down below it, so Save and Cancel stay reachable (M101).
 - **Landscape phone** (640 × 360): the same layout; with the keyboard open little of the form shows. The sticky bar should keep Save and Cancel visible while the keyboard is open — best effort: iPhone Safari moves the visible area with the keyboard, so the CEO checks it on a phone. A dialog never fills the whole screen; its content scrolls inside.
 - **Tablet / desktop:** the same layout in the wide column; the dialogs are centered cards (see the guidelines).
 

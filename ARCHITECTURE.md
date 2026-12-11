@@ -101,7 +101,10 @@ app/src/ui/
                       needs a secure context, so on a phone it works on the deployed site,
                       not through the dev server's LAN address; Chrome / Edge, Safari on
                       iPhone from iOS 16.4 (in a home-screen app from iOS 18.4)
-  update-notice.js    the notice bar "The app was updated." with Reload (main.js wires it to onOutdated)
+  update-notice.js    the notice bar "The app was updated." with Reload (main.js wires it to onOutdated);
+                      the page moves down by its height (--notice-height)
+  error-notice.js     the dialog "Something went wrong" with Close and Reload, once per start
+                      (main.js passes it to logUncaughtErrors; closed when the update notice shows)
   menu.js             opens a menu (components/menu.js) below its button as a modal <dialog> with a
                       clear backdrop (a tap outside does nothing else), its keys, and resolves with
                       the chosen item or null; placed in the page, so it scrolls with it
@@ -177,7 +180,7 @@ Decision: [ADR P-0007](docs/product/decisions/P-0007-error-handling-and-logging.
 
 - **Catch only the expected case**, named by `error.name`, type or code: the browser refused the screen lock (`NotAllowedError`), the share menu refused or closed (`NotAllowedError`, `AbortError`), the clipboard refused (`NotAllowedError`; any other failure of the clipboard shows the same message and is logged as *warn*), a chosen file that cannot be read (`NotReadableError`, `NotFoundError`, `SecurityError`), storage is not allowed or full (`SecurityError`, `QuotaExceededError`), a broken escape in an address (`URIError`). Anything else is rethrown or logged.
 - **`ui/log.js`** is the only code in `app/` that writes to the console: `log.error`, `log.warn`, `log.info`, each prefixed with `[setlist]`. *error* — a bug or a failure that breaks the app; *warn* — a feature does not work, the app does; *info* — one line at start-up with the version. No song texts or other user data in the log.
-- **One boundary:** `logUncaughtErrors()` (called first in `main.js`) logs every error and rejected promise nothing else caught, once, as *error*. The user sees no message (that would be a spec change); the log stays on the device — nothing is sent anywhere.
+- **One boundary:** `logUncaughtErrors(afterLog)` (called first in `main.js`) logs every error and rejected promise nothing else caught, once, as *error*, then calls `afterLog`: `ui/error-notice.js` tells the user once per start (app-shell.md, *Unexpected errors*, M101). The log stays on the device — nothing is sent anywhere.
 - `tools/` are command-line scripts: they write to the console directly, and the dev server answers an unexpected error with 500 and logs it instead of hiding it behind 404.
 - The service worker (`sw.js`) logs nothing today; when it needs to, it gets its own small log with the same levels (it cannot import `ui/`) and the check an exception for it.
 - `npm run check` enforces it: no `catch` without its error, no empty `catch` block or `.catch()` handler in `app/` and `tools/`, and no console use in `app/` outside `ui/log.js`. It catches only these plain forms; a handler that ignores its error in another way is for review.

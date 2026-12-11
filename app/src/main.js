@@ -1,12 +1,14 @@
 // Start-up of the app: wires the layers together. The router shows the screen the
 // address names (ui/router.js, ui/screens/); the service worker stores the app for
 // offline use and tells its version (install-offline.md). Errors nothing else
-// catches are logged (ui/log.js, ARCHITECTURE.md "Errors and logging"). When a newer
-// app version takes over the storage in another tab, a notice asks to reload
-// (ui/update-notice.js).
+// catches are logged (ui/log.js, ARCHITECTURE.md "Errors and logging") and a message
+// tells the user (ui/error-notice.js). When a newer app version takes over the storage
+// in another tab, a notice asks to reload (ui/update-notice.js); it takes the place of
+// the error message.
 
 import { appVersion, registerServiceWorker } from './data/app-version.js';
 import { onOutdated } from './data/database.js';
+import { closeErrorNotice, showErrorNotice } from './ui/error-notice.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
 import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
@@ -22,9 +24,12 @@ import { createSongScreen } from './ui/screens/song-screen.js';
 import { createSongsScreen } from './ui/screens/songs-screen.js';
 import { showUpdateNotice } from './ui/update-notice.js';
 
-logUncaughtErrors();
+logUncaughtErrors(showErrorNotice);
 // A newer app version opened the storage in another tab: ask the user to reload.
-onOutdated(showUpdateNotice);
+onOutdated(() => {
+  closeErrorNotice();
+  showUpdateNotice();
+});
 
 const songsScreen = createSongsScreen();
 const setlistsScreen = createSetlistsScreen();

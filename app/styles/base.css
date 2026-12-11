@@ -24,6 +24,8 @@ body {
   line-height: var(--text-body-leading);
   /* Long words (URLs, chord runs) wrap instead of widening the page. */
   overflow-wrap: break-word;
+  /* Room for the notice bar (ui/update-notice.js sets its height; 0 without it). */
+  padding-top: var(--notice-height, 0px);
 }
 
 /* The single content column: at most 720 px including the gutters, centered. */

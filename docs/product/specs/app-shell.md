@@ -2,7 +2,7 @@
 
 - **Status:** approved
 
-<!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. -->
+<!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. Unexpected errors (M101): based on the prototype of T-121, see its UX section. -->
 
 ## Purpose
 
@@ -44,11 +44,14 @@ See [install-offline.md](install-offline.md).
 What the user sees when the app hits an error that nothing handles (a bug). Errors the screens expect (a failed save, a file that cannot be read) keep their own messages. Logging is unchanged ([ADR P-0007](../decisions/P-0007-error-handling-and-logging.md)).
 
 - Rule: given an error nothing caught (a thrown error or a rejected promise) happens while the app is open, then a message tells the user that something went wrong and that reloading the app helps. It names no technical detail (no error text, no file name).
-- Rule: the message comes with a way to reload the app in one tap. It does not reload the app by itself, so text in an open form stays on screen to be copied.
-- Rule: the screen below the message is not closed, changed or locked by it: no data is deleted and play mode stays where it is.
+- Rule: the message is a dialog over the screen: title "Something went wrong", text "Reloading the app usually fixes it. Nothing was deleted. Text you typed stays on screen if you close this.", buttons Close and Reload.
+- Rule: when Reload is tapped, the app reloads. It does not reload by itself, so text in an open form stays on screen to be copied.
+- Rule: when Close is tapped (or Escape, Back, a tap outside), the dialog closes and the screen below is as it was.
+- Rule: the screen below the message is not closed or changed by it: no data is deleted and play mode stays at its song; keys pressed while the message is open (the arrow keys of play mode) do not reach the screen.
 - Rule: the message shows once per start of the app (a page load): given it is already shown and more errors happen, then it is not shown again and nothing piles up. Given the user reloads and the error happens again, then it shows again.
 - Rule: only one of the two notices shows at a time, and the update notice wins: given *The app was updated.* ([install-offline.md](install-offline.md)) is shown, then no error message is added to it (the update is the cause, and its own button reloads the app); given the error message is shown and the update notice then appears, then the update notice takes its place.
-- Rule: the message needs no network and nothing is sent anywhere; the log stays on the device. It shows at every screen size (320 px and up), in portrait and landscape, and never covers the actions of the screen below it (the tab bar, the play bar). Its place (the top of the window, as the update notice, or elsewhere) is chosen in the prototype of T-121.
+- Rule: the message needs no network and nothing is sent anywhere; the log stays on the device. It shows at every screen size (320 px and up), in portrait and landscape. It covers the screen while open, and one tap (Close) gives the screen back.
+- Rule: the update notice (a bar at the top) takes its own room: the screen moves down below it, so the bar covers none of the screen's buttons. It has only Reload (no Later): after the update the tab can neither read nor save, so only a reload makes it work again.
 - Rule: a bug that is not an uncaught error (a screen that shows nothing) is not detected.
 
 ## UX and visual design
@@ -59,6 +62,27 @@ Tokens and components: [design guidelines](../design/guidelines.md).
 
 - Light and dark colors switch with the system setting right away, without a reload; the browser's own bar matches the page background in both themes.
 - Fonts are self-hosted (see the guidelines); the page is readable in the fallback fonts before they load.
+
+**Unexpected error message** *(M101, T-121)*
+
+```
+┌──────────────────────────┐
+│ Songs (dimmed)           │
+│ ...                      │
+├──────────────────────────┤
+│ Something went wrong     │  dialog title
+│ Reloading the app        │
+│ usually fixes it. Nothing│
+│ was deleted. Text you    │
+│ typed stays on screen if │
+│ you close this.          │
+│          (Close)(Reload) │  plain pill · accent pill
+└──────────────────────────┘
+```
+
+- The dialog component of the guidelines (a sheet from the bottom on a phone, a centered card from 600 px): Close (plain pill, the safe choice with the focus) and Reload (accent pill).
+- The update notice is the notice bar with Reload as an accent outline pill; the page moves down below it ([guidelines — Notice bar](../design/guidelines.md#notice-bar)).
+- Chosen by the CEO from a clickable prototype of three variants (2026-12-11): **A** the notice bar with Reload, **B** the notice bar with *Copy log* and Reload, **C** a dialog. C was chosen: it is clear that something happened, and Close gives the screen back in one tap. A and B were rejected: a bar is easy to miss for an error, and *Copy log* would need the log kept in memory for a rare case. Found in the prototype: the notice bar covered the Add and More buttons of the Songs screen; it now moves the page down. A *Later* button on the update notice was rejected: the tab cannot work without a reload.
 
 **Column**
 
@@ -81,9 +105,10 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 
 ### Unexpected errors: notes *(M101, T-121)*
 
-- **The boundary exists:** `logUncaughtErrors()` in `ui/log.js` (ADR P-0007). It keeps its one job, logging; it gets an optional callback called after the error is logged, and `main.js` passes the function that shows the message. `ui/log.js` does not import the notice.
-- **New module `ui/error-notice.js`** shows the message once. It shares the notice bar with `ui/update-notice.js` (`.notice-bar`, `app/styles/components.css`): both build the same bar, so the shared part moves into one small function when the second user appears. Only one bar shows at a time, and the update notice wins.
-- A test throws an error in a page and checks the message, that it is shown once, and that the update notice is not doubled. The e2e test follows [which kind of test](../../harness/testing.md#which-kind-of-test): one flow.
+- **The boundary:** `logUncaughtErrors(afterLog)` in `ui/log.js` (ADR P-0007) keeps its one job, logging, and calls `afterLog` after each error; `main.js` passes `showErrorNotice`. `ui/log.js` does not import the notice.
+- **`ui/error-notice.js`** shows the dialog once per start, with the shared dialog component (`components/dialog.js`, `ui/dialogs.js`), in its own holder at the end of `<body>`, so a screen's `closeDialogs()` does not close it. It shows nothing while the notice bar is there; `main.js` calls `closeErrorNotice()` before `showUpdateNotice()` on `onOutdated`.
+- **The notice bar's room:** `ui/update-notice.js` sets `--notice-height` on the root (a ResizeObserver follows the bar); `body` gets that padding and the sticky `.stage-bar` and `.form-bar` that `top`.
+- Tests: `error-notice.spec.js` (once per start, Close, Reload, play mode keeps its song) and `update-notice.spec.js` (the page moves down, the update notice wins).
 
 ## Out of scope
 
@@ -95,5 +120,5 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 
 ## Open questions
 
-- **Look and behavior of the error message** (M101, T-121): where it shows, whether it can be dismissed, its wording. Candidate variants for the prototype: **A** the notice bar at the top, as *The app was updated.* (recommended: the component and its look already exist); **B** the notice bar with *Copy log* next to *Reload* (the log is copied to the clipboard for a bug report, nothing is sent); **C** a dialog over the screen. Decided in the prototype of T-121; the chosen look goes into *UX and visual design*.
+None.
 
