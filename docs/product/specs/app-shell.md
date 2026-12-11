@@ -108,7 +108,7 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 - **The boundary:** `logUncaughtErrors(afterLog)` in `ui/log.js` (ADR P-0007) keeps its one job, logging, and calls `afterLog` after each error; `main.js` passes `showErrorNotice`. `ui/log.js` does not import the notice.
 - **`ui/error-notice.js`** shows the dialog once per start, with the shared dialog component (`components/dialog.js`, `ui/dialogs.js`), in its own holder at the end of `<body>`, so a screen's `closeDialogs()` does not close it; a change of address (Back) closes it, as Close. It shows nothing while the notice bar is there; `main.js` calls `closeErrorNotice()` before `showUpdateNotice()` on `onOutdated`.
 - **The notice bar's room:** `ui/update-notice.js` sets `--notice-height` on the root (a ResizeObserver follows the bar); `body` gets that padding and the sticky `.stage-bar` and `.form-bar` that `top`.
-- Tests: `error-notice.spec.js` (once per start, Close, Reload, Back, play mode keeps its song) and `update-notice.spec.js` (the page moves down, the update notice wins).
+- Tests ([which kind of test](../../harness/testing.md#which-kind-of-test)): one e2e flow `error-notice.spec.js` with steps (once per start, play mode keeps its song and keys, Close, Back, Reload); the update notice winning and the page moving down are checks in the existing tests of `update-notice.spec.js`, which got no new test. The logic is a flag and the wiring of browser events, so there is no unit to test apart from the page.
 
 ## Out of scope
 

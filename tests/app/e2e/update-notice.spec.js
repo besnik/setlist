@@ -31,15 +31,20 @@ async function openNewerVersion(page) {
   await other.close();
 }
 
-// Rule: the old tab lets go and shows the notice; Reload reloads the tab.
+// Rule: the old tab lets go and shows the notice, in place of an open error message;
+// Reload reloads the tab.
 test('the notice shows when another tab upgrades the data, and Reload reloads', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   await expect(notice(page)).toHaveCount(0);
+  // An error message is open: the notice takes its place (app-shell.md, Unexpected errors).
+  await throwError(page);
+  await expect(errorMessage(page)).toBeVisible();
 
   await openNewerVersion(page);
   await expect(notice(page)).toBeVisible();
   await expect(notice(page)).toHaveCount(1);
+  await expect(errorMessage(page)).toHaveCount(0);
   // The screen below stays as it was, moved down below the bar: its buttons are not covered.
   await expect(page.getByText('7 songs')).toBeVisible();
   const bar = await notice(page).boundingBox();
@@ -51,33 +56,6 @@ test('the notice shows when another tab upgrades the data, and Reload reloads', 
   // waitForFunction runs again after the reload destroys the page's context; a poll over
   // page.evaluate fails there with "Execution context was destroyed" (WebKit).
   await page.waitForFunction(() => window.beforeReload === undefined);
-});
-
-// Rules (app-shell.md, Unexpected errors): only one of the two shows, and the update
-// notice wins — it closes an open error message, and a later error adds none.
-test('the notice takes the place of the error message', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  await throwError(page);
-  await expect(errorMessage(page)).toBeVisible();
-
-  await openNewerVersion(page);
-  await expect(notice(page)).toBeVisible();
-  await expect(errorMessage(page)).toHaveCount(0);
-});
-
-test('an error after the notice adds no error message', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  await openNewerVersion(page);
-  await expect(notice(page)).toBeVisible();
-
-  await Promise.all([
-    page.waitForEvent('console', (message) => message.text().startsWith('[setlist] Uncaught error')),
-    throwError(page),
-  ]);
-  await expect(errorMessage(page)).toHaveCount(0);
-  await expect(notice(page)).toHaveCount(1);
 });
 
 // Rule: a tab of the old version that opens the storage only after the newer version
@@ -95,6 +73,13 @@ test('an old tab started after the upgrade shows the notice, not the sample song
   await expect(notice(page)).toBeVisible();
   await expect(page.getByText('7 songs')).toHaveCount(0);
   expect(messages.some((text) => text.includes('The app was updated in another tab'))).toBe(true);
+
+  // An error while the notice shows adds no error message (the notice wins).
+  await Promise.all([
+    page.waitForEvent('console', (message) => message.text().startsWith('[setlist] Uncaught error')),
+    throwError(page),
+  ]);
+  await expect(errorMessage(page)).toHaveCount(0);
 });
 
 // Rule: an open form keeps its text on screen, and Save fails with the form's message.
