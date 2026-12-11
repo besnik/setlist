@@ -340,9 +340,9 @@ Songs screen, when the reminder is due:
 │ │ Search title, artist       │ │
 ```
 
-- The [reminder card](../design/guidelines.md#reminder-card) of the guidelines: `--color-surface`, a 4 px accent bar on the left, `--radius-card`; the buttons right-aligned. It is in the flow of the page and scrolls with it; it covers nothing.
+- The [reminder card](../design/guidelines.md#reminder-card) of the guidelines. It is in the flow of the page and scrolls with it; it covers nothing.
 - After Not now the focus goes to the search field; after Back up it stays where the share menu or download left it (the search field when the card is gone).
-- Chosen by the CEO from a clickable prototype of three variants (2026-12-11): **A** a line in the More menu above *Back up everything* with a dot on the More button, **B** the card on the Songs screen, **C** both. B was chosen: it is seen without opening anything, and Back up is one tap away. A was rejected as too easy to miss. The prototype's *Not now* hid the card until the next start; a start of an installed app is not predictable (it can run in the background for days or be closed by the phone), so Not now puts the reminder off for a fixed 7 days instead. A bar at the top was not tried: the top is the update notice's.
+- Chosen by the CEO from a prototype (2026-12-11): the card, because it is seen without opening anything and Back up is one tap away. Rejected: a line in the More menu with a dot on the More button (too easy to miss). *Not now* puts the reminder off for a fixed 7 days, not until the next start: a start of an installed app is not predictable. Not a bar at the top: the top is the update notice's.
 
 ### Questions and messages
 
@@ -357,14 +357,7 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
-### Backup reminder: notes *(M101, T-122)*
-
-- **The rule is pure:** `domain/backup-reminder.js` — the state `{ lastBackupAt, changedAt, snoozedAt }` (milliseconds or null), `readBackupState(text)`, `withChange`, `afterBackup`, `withSnooze`, `backupReminder(state, now)` → `{ due, days }` (days: whole 24-hour days since the last backup, `null` when there has been none) and `backupReminderTitle(days)`; unit-tested with the 30-day and 7-day edges, a clock before the reference time and a missing backup.
-- **Stored** in `data/settings-repository.js` under one key, `setlist.backup` (JSON), read afresh each time, as the places of play mode, so a backup in another tab counts at once: `getBackupState`, `markDataChanged`, `setBackedUp`, `setBackupSnoozed`, `forgetBackupState`.
-- **One place marks a change:** `data/database.js` calls `markDataChanged()` after every saved write — `put`, `remove`, and `change()` when its work wrote anything — so a new write of a repository cannot forget it. The samples of the first start are written by the upgrade, not by these, so they are no change. An import that saved nothing makes no write.
-- **The time of the backup is saved by `ui/library-actions.js`** (`backUpEverything`) after `sendFile` returned `shared` or `downloaded` (not `closed`); it is also the card's Back up.
-- **Reset data** writes (and so marks a change) and then forgets the state (`forgetBackupState`, Settings screen).
-- **Read when the Songs screen loads**, with the device's clock; Not now, Back up and a backup from the More menu take the card away in place, without loading the screen again.
+Backup reminder (M101): the pure rule, the stored state, the one place that marks a change and where the time of a backup is saved are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/backup-reminder.js`, `data/database.js` and `ui/screens/songs-screen.js`.
 
 ## Out of scope
 
