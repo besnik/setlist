@@ -1,6 +1,6 @@
 // Feedback by e-mail (product spec settings.md, "About and feedback", M101): the
-// contact address, the pages the About screen links to, and the mailto address of
-// Send feedback — the subject, and a body that starts with an empty line for the
+// contact address, the pages the About screen links to, and the mailto address of the
+// contact address — the subject, and a body that starts with an empty line for the
 // user's text followed by one line with the app version and the browser (its user
 // agent text). The e-mail holds no songs, setlists or other data. Pure.
 
@@ -11,11 +11,14 @@ export const FEEDBACK_ADDRESS = 'feedback@example.com';
 export const HOMEPAGE_URL = '';
 export const DOCUMENTATION_URL = '';
 
-/** The subject of Send feedback. */
+/** The source code (the public repository). */
+export const SOURCE_CODE_URL = 'https://github.com/besnik/setlist';
+
+/** The subject of the e-mail. */
 export const FEEDBACK_SUBJECT = 'Setlist feedback';
 
 /**
- * The mailto address of Send feedback.
+ * The mailto address of the contact address, with the e-mail prefilled.
  * @param {{ version: string | null, userAgent: string }} about the app version (null
  *   when not known) and the browser's user agent text ('' when not known)
  * @returns {string}

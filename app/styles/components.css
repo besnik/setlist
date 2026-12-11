@@ -1469,8 +1469,9 @@ a.empty-state--action {
 
 /* ---- Components (M101) (docs/product/design/guidelines.md, "Link row") ---- */
 
-/* Link row: a link filling a row of a card, at least 44 px high; the label in ink at the
-   row step, an optional note below in small muted text, an icon at the end in muted.
+/* Link row: a link to a page filling a row of a card, at least 44 px high; the label in
+   ink at the row step, an optional note below in small muted text, the "opens outside"
+   icon at the end in muted.
    Rows in one list are divided by a line; the list sits flush in the card's padding. */
 .link-rows {
   margin: calc(-1 * var(--space-2)) 0;

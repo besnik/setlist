@@ -241,7 +241,7 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 
 ### Link row
 
-- *(M101, the About screen, [settings.md](../specs/settings.md#about-screen-m101))* A link that fills a whole row of a card, at least `--touch-min` high: the label in `row` ink, an optional note below in `small` muted (2 px apart), and a 20 px icon at the end in muted — a mail icon for an e-mail, an "opens outside" arrow for a page that opens in a new tab. Rows of one list are divided by a 1 px `--color-line` line; the list sits flush in the card's padding. A press dims the row.
+- *(M101, the About screen, [settings.md](../specs/settings.md#about-screen-m101))* A link to a web page that fills a whole row of a card, at least `--touch-min` high: the label in `row` ink, an optional note below in `small` muted (2 px apart), and a 20 px "opens outside" icon at the end in muted; the page opens in a new tab. Rows of one list are divided by a 1 px `--color-line` line; the list sits flush in the card's padding. A press dims the row.
 
 ## Components (M006)
 

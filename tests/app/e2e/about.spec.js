@@ -2,10 +2,11 @@
 // M101): About Setlist is the last item of the More menu of both list screens and opens
 // the screen at #/about as a new history entry; the back button, Escape and Back lead
 // to the screen it was opened from; opened by its address, back shows the Songs screen.
-// Send feedback is a mailto link with the subject, the version and the browser; Copy
+// The address is a mailto link with the subject, the version and the browser; Copy
 // address copies the address and reads "Copied" for 2 s, and when the clipboard
-// refuses, the failure message shows and the address is selected. The screen has no
-// tab bar and no More button and never scrolls sideways at 320 px. (The version itself:
+// refuses, the failure message shows and the address is selected. The Links section
+// shows the source code. The screen has no tab bar and no More button and never
+// scrolls sideways at 320 px. (The version itself:
 // offline.spec.js; the mailto text: tests/app/unit/feedback-mail.test.js.)
 
 import { test, expect } from '@playwright/test';
@@ -17,18 +18,18 @@ const backButton = (page) => page.getByRole('button', { name: 'Back', exact: tru
 const copyButton = (page) => page.locator('[data-action="copy-address"]');
 const status = (page) => page.getByRole('status');
 
-/** Replaces the page's clipboard before the app starts: written text stays in window.copied; `refuse` throws NotAllowedError. */
-async function fakeClipboard(page, { refuse = false } = {}) {
-  await page.addInitScript((refusing) => {
+/** Replaces the page's clipboard before the app starts: written text stays in window.copied; with window.refuseCopy it throws NotAllowedError. */
+async function fakeClipboard(page) {
+  await page.addInitScript(() => {
     window.copied = null;
     const clipboard = {
       writeText: async (text) => {
-        if (refusing) throw new DOMException('Denied', 'NotAllowedError');
+        if (window.refuseCopy) throw new DOMException('Denied', 'NotAllowedError');
         window.copied = text;
       },
     };
     Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => clipboard });
-  }, refuse);
+  });
 }
 
 // Opens About Setlist, the last item of the More menu of the shown list screen.
@@ -65,36 +66,36 @@ test('About Setlist in the More menu opens the About screen and closes back', as
   await backButton(page).click();
   await expect(page.getByRole('heading', { name: 'Setlists', exact: true })).toBeVisible();
   expect(await hash(page)).toBe('#/setlists');
+
+  await test.step('opened by its address (and reloaded), the back button shows the Songs screen', async () => {
+    const opened = await page.context().newPage(); // a new tab: no screen of the app before it
+    await opened.goto('./#/about');
+    await opened.reload();
+    await expect(heading(opened)).toBeVisible();
+    await backButton(opened).click();
+    await expect(opened.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
+    expect(await hash(opened)).toBe('#/');
+  });
 });
 
-// Rule: opened by its address, the back button shows the Songs screen in its place.
-test('opened by its address, the back button shows the Songs screen', async ({ page }) => {
-  await page.goto('./#/about');
-  await expect(heading(page)).toBeVisible();
-  await page.reload();
-  await expect(heading(page)).toBeVisible();
-  await backButton(page).click();
-  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-  expect(await hash(page)).toBe('#/');
-});
-
-// Rules: the card, Send feedback as a mailto link (subject, version line, browser),
-// the address, no Links section while no page exists, the note; no version line on the
-// Songs screen any more; no sideways scroll at 320 px.
-test('the screen shows Send feedback, the address and the note', async ({ page }) => {
+// Rules: the card, the address as a mailto link (subject, version line, browser), the
+// Links section with the source code, the note; no version on the Songs screen any
+// more; no sideways scroll at 320 px.
+test('the screen shows the address, the links and the note', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('./#/about');
   await expect(page.getByText('Your songs and setlists, ready for the stage.')).toBeVisible();
-  const send = page.getByRole('link', { name: /Send feedback/ });
-  await expect(send).toContainText('A problem, a question or an idea.');
-  const href = new URL(await send.getAttribute('href'));
+  await expect(page.getByText('A problem, a question or an idea:')).toBeVisible();
+  const address = page.getByRole('link', { name: 'feedback@example.com' });
+  const href = new URL(await address.getAttribute('href'));
   const userAgent = await page.evaluate(() => navigator.userAgent);
   expect(href.protocol).toBe('mailto:');
   expect(href.pathname).toBe('feedback@example.com');
   expect(href.searchParams.get('subject')).toBe('Setlist feedback');
   expect(href.searchParams.get('body')).toBe(`\n\nSetlist unknown · ${userAgent}`); // the dev server has no worker, so no version
-  await expect(page.getByText('feedback@example.com', { exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Links' })).toHaveCount(0);
+  const source = page.getByRole('link', { name: /Source code/ });
+  await expect(source).toHaveAttribute('href', 'https://github.com/besnik/setlist');
+  await expect(source).toHaveAttribute('target', '_blank');
   await expect(page.getByText('Free and open source under the MIT license.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 
@@ -103,8 +104,9 @@ test('the screen shows Send feedback, the address and the note', async ({ page }
   await expect(page.getByText(/^Version /)).toHaveCount(0);
 });
 
-// Rule: Copy address copies the address; the button reads "Copied" for 2 s at the same
-// width and a screen reader hears it.
+// Rules: Copy address copies the address; the button reads "Copied" for 2 s at the same
+// width and a screen reader hears it. When the clipboard refuses, the failure message
+// shows and the address is selected.
 test('Copy address copies the address and reads Copied for 2 seconds', async ({ page }) => {
   await fakeClipboard(page);
   // The 2 s are run by the test; the clock is paused before the click (see ai-prompt.spec.js).
@@ -125,14 +127,12 @@ test('Copy address copies the address and reads Copied for 2 seconds', async ({ 
   await page.clock.runFor(200);
   await expect(copyButton(page)).toHaveAccessibleName('Copy address');
   await expect(status(page)).toHaveText('');
-});
 
-// Rule: when the clipboard refuses, the failure message shows and the address is selected.
-test('a refused copy shows the message and selects the address', async ({ page }) => {
-  await fakeClipboard(page, { refuse: true });
-  await page.goto('./#/about');
-  await copyButton(page).click();
-  await expect(status(page)).toHaveText('Could not copy. Select the address and copy it.');
-  await expect(copyButton(page)).toHaveAccessibleName('Copy address');
-  expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('feedback@example.com');
+  await test.step('when the clipboard refuses, the message shows and the address is selected', async () => {
+    await page.evaluate(() => { window.refuseCopy = true; });
+    await copyButton(page).click();
+    await expect(status(page)).toHaveText('Could not copy. Select the address and copy it.');
+    await expect(copyButton(page)).toHaveAccessibleName('Copy address');
+    expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('feedback@example.com');
+  });
 });

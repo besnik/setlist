@@ -59,13 +59,13 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule: the About screen has a back button at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen it was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were), as for the Settings screen. Given it was opened by its address, then the back button shows the Songs screen. It has no tab bar and no More button.
 - Rule: the screen shows, from the top:
   - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage." and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
-  - **Help and feedback** (a section heading and a card): one row **Send feedback** with the text "A problem, a question or an idea.", then the line "Or write to", the address as text and the button **Copy address**;
-  - **Links** (a section heading and a card): the rows **Homepage** and **Documentation**; given neither page exists, then the whole section is not shown;
+  - **Help and feedback** (a section heading and a card): the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
+  - **Links** (a section heading and a card): the rows **Homepage**, **Documentation** and **Source code** (the public repository on GitHub), each shown only when its page exists; given none exists, then the whole section is not shown;
   - a short muted text: "Free and open source under the MIT license. No account and no tracking: your songs stay on this device."
 - Rule: the version moves here from the bottom of the Songs screen ([install-offline.md](install-offline.md#updates)): the Songs screen no longer shows it.
-- Rule: **Send feedback** opens a new e-mail to the contact address in the user's mail app (`mailto:`) with the subject "Setlist feedback". The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given the version or the user agent is not known, the word "unknown" in its place). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending. One row, not one per kind of message (CEO, 2026-12-11: one author, one address).
+- Rule: the **address link** opens a new e-mail to the contact address in the user's mail app (`mailto:`) with the subject "Setlist feedback". The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given the version or the user agent is not known, the word "unknown" in its place). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending. One address, not a row per kind of message (CEO, 2026-12-11: one author, one address; the line and the address are one block, without a separate *Send feedback* row).
 - Rule: **Copy address** copies the address. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then a line below shows "Could not copy. Select the address and copy it." and the address is selected, to copy by hand.
-- Rule: the **Homepage** and **Documentation** rows open the page in the browser (a new tab). A row shows only when that page exists: until it does, the screen does not show it (no dead link). Each shows a muted note, "Needs an internet connection".
+- Rule: the **Homepage**, **Documentation** and **Source code** rows open the page in the browser (a new tab). A row shows only when that page exists: until it does, the screen does not show it (no dead link). Each shows a muted note, "Needs an internet connection". Today only Source code exists (the homepage only redirects to the app, the user guide comes later), so the section shows one row (CEO, 2026-12-11: keep the Links section).
 - Rule: the app sends nothing by itself. Nothing is stored about a message, and the screen works offline (only the e-mail itself needs a network, which the mail app handles).
 - Rule: the contact address is **a placeholder until the CEO decides** (`feedback@example.com`); it is kept in one constant in the code (and the same address in the README); the first release to friends waits until it is replaced (M101 note). The CEO replaces it before the first release to friends.
 
@@ -168,7 +168,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 
 ### About screen *(M101)*
 
-Chosen by the CEO from a clickable prototype of three layouts (2026-12-11): the **business card** layout (variant B). Rejected: **A**, a plain page in the look of the Settings screen (text, version, links and feedback as section cards), and **C**, feedback first with the text and the version at the bottom. The prototype had three feedback rows (problem, question, idea); the CEO simplified them to one row, and moved the entry from a Settings row to the More menu.
+Chosen by the CEO from a clickable prototype of three layouts (2026-12-11): the **business card** layout (variant B). Rejected: **A**, a plain page in the look of the Settings screen (text, version, links and feedback as section cards), and **C**, feedback first with the text and the version at the bottom. The prototype had three feedback rows (problem, question, idea) and a separate "Or write to" address; the CEO merged them into one block — the line, the address as a link, Copy address — kept the Links section, and moved the entry from a Settings row to the More menu.
 
 ```
 ┌────────────────────────────────┐
@@ -189,24 +189,18 @@ Chosen by the CEO from a clickable prototype of three layouts (2026-12-11): the 
 │                                │
 │ Help and feedback              │  section heading (as in Settings)
 │ ┌────────────────────────────┐ │
-│ │ Send feedback           ✉  │ │  link row: row step ink, small muted text,
-│ │ A problem, a question or   │ │  mail icon at the end; whole row ≥ 44 px
-│ │ an idea.                   │ │
-│ │ ────────────────────────── │ │  line
-│ │ Or write to                │ │  small, muted
-│ │ feedback@example.com       │ │  body, ink, wraps anywhere
-│ │ ┌──────────────┐           │ │
+│ │ A problem, a question or   │ │  body, ink
+│ │ an idea:                   │ │
+│ │ feedback@example.com       │ │  mailto link: accent, semibold, underlined;
+│ │ ┌──────────────┐           │ │  wraps anywhere
 │ │ │ Copy address │           │ │  plain pill with a line border
 │ │ └──────────────┘           │ │
 │ └────────────────────────────┘ │
 │                                │
-│ Links                          │  only when a page exists
-│ ┌────────────────────────────┐ │
-│ │ Homepage                ↗  │ │  link row, "opens outside" icon
-│ │ Needs an internet connect. │ │
-│ │ ────────────────────────── │ │
-│ │ Documentation           ↗  │ │
-│ │ Needs an internet connect. │ │
+│ Links                          │  only the pages that exist
+│ ┌────────────────────────────┐ │  (Homepage, Documentation later)
+│ │ Source code             ↗  │ │  link row: row step ink, small muted note,
+│ │ Needs an internet connect. │ │  "opens outside" icon; whole row ≥ 44 px
 │ └────────────────────────────┘ │
 │                                │
 │  Free and open source under    │  small, muted, centered
@@ -216,7 +210,7 @@ Chosen by the CEO from a clickable prototype of three layouts (2026-12-11): the 
 └────────────────────────────────┘
 ```
 
-- **Link row** (new shared component, design guidelines): a whole-row link at least `--touch-min` high; the label in `row` ink, an optional text below in `small` muted, an icon at the end in muted; rows in one card divided by a `--color-line` line.
+- **Link row** (new shared component, design guidelines): a whole-row link to a page, at least `--touch-min` high; the label in `row` ink, an optional text below in `small` muted, the "opens outside" icon at the end in muted; rows in one card divided by a `--color-line` line.
 - **Copy address** is a plain pill with a 1 px `--color-line` border on `--color-bg`, so it shows on the surface card.
 - The version chip reuses the colors of the key chip (tint, chord color, mono).
 - On a 320 px phone the page never scrolls sideways; the address wraps.
@@ -256,7 +250,7 @@ The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the w
 
 Chord notation (M010): the setting is a keyed preference of `settings-repository.js`; see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the *Chord notation* note in [songs.md](songs.md#notes-for-design--engineering).
 
-About (M101, T-125): a screen module `ui/screens/about-screen.js` with its pure view `ui/views/about-view.js` and stylesheet `styles/about-screen.css`, a new address `#/about` in `ui/routes.js` (closing as the Settings screen: back to the Songs or the Setlists screen, else the Songs screen), the item in the More menus, and the screen list in ARCHITECTURE.md. The screen asks `data/app-version.js` for the version each time it is shown; the Songs screen no longer shows it. The mailto address is built by one pure function in `domain/feedback-mail.js` (the subject, the body with the version and the browser, URL-encoded; unit-tested) from the address kept in one constant there; the links to the homepage and the documentation are two constants, empty until the page exists, and an empty one is not shown. The copy button follows the AI prompt's Copy to clipboard (`ui/ai-prompt.js`). Links open with `target="_blank" rel="noopener noreferrer"`; the CSP is not affected (no request is made by the page).
+About (M101, T-125): a screen module `ui/screens/about-screen.js` with its pure view `ui/views/about-view.js` and stylesheet `styles/about-screen.css`, a new address `#/about` in `ui/routes.js` (closing as the Settings screen: back to the Songs or the Setlists screen, else the Songs screen), the item in the More menus, and the screen list in ARCHITECTURE.md. The screen asks `data/app-version.js` for the version each time it is shown; the Songs screen no longer shows it. The mailto address is built by one pure function in `domain/feedback-mail.js` (the subject, the body with the version and the browser, URL-encoded; unit-tested) from the address kept in one constant there; the links to the homepage, the documentation and the source code are constants there too, the first two empty until the page exists, and an empty one is not shown. The copy button follows the AI prompt's Copy to clipboard (`ui/ai-prompt.js`). Links open with `target="_blank" rel="noopener noreferrer"`; the CSP is not affected (no request is made by the page).
 
 Theme (M101, T-123): the preference `theme` (`auto` | `light` | `dark`, values in `domain/theme.js`) is read and written by `data/settings-repository.js` like the other device preferences. The page gets `data-theme="light"` or `"dark"` on `<html>` when the user chose one, and none for *Automatic*; `app/styles/tokens.css` repeats the dark values once for `[data-theme="dark"]` and keeps the `prefers-color-scheme: dark` block for `:root:not([data-theme])`. The first picture comes from `app/theme-start.js`, a classic script in `<head>` outside the layers (the CSP forbids inline scripts); `ui/theme.js` applies the choice when it changes and again at start-up. The `theme-color` metas follow by their media. Details: [ARCHITECTURE.md — Theme](../../../ARCHITECTURE.md#theme).
 
