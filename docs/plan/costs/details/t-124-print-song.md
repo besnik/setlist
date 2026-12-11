@@ -1,7 +1,7 @@
 # T-124 — Print a song
 
 - **Description:** *Print song* in the Song view's More menu and `app/styles/print.css`: only the song, dark on white, 10 pt in two columns filled one after the other (the compact layout chosen in a prototype of three layouts).
-- **PR:** see the row in [README.md](../README.md)
+- **PR:** [#199](https://github.com/besnik/setlist/pull/199)
 - **Date:** 2026-12-11
 
 ## Lead runs
