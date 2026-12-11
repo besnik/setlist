@@ -204,7 +204,7 @@ The song on paper (or as a PDF made by the system's print dialog), with its chor
 - Rule: a printed song is always dark on white, in whichever theme the app is shown ([settings.md — Theme](settings.md#theme-m101)).
 - Rule: the print is compact, so that as much of the song as possible fits on one A4 sheet (CEO, 2026-12-11): the song text in 10 pt, in **two columns that fill one after the other** — a short song stays in the first column (the second stays empty), a longer one goes on in the second column and then on the next page.
 - Rule: the font size of the screen (A− / A+) and the columns of a wide screen do not change the print: the size and the layout of the paper are fixed by the print design, and a long line wraps like on the screen (a column holds about 40 characters of a `plain` song).
-- Rule: a section of the song (a verse, a chorus) is not split between two pages when it fits on one page; a longer song continues on the next page. How sections fall on pages is checked by hand on a real print preview (the CEO, T-124); an e2e test checks the print styles (what is hidden, black on white).
+- Rule: a section of the song (a verse, a chorus) is not split between two pages when it fits on one page; a longer song continues on the next page. How sections fall on pages is checked by hand on a real print preview; an e2e test checks the print styles (what is hidden, black on white).
 - Rule: play mode, the Setlist screen and the other screens have no print item. Given Ctrl+P on another screen, then the browser prints that screen as it shows (the app does not change it).
 - Rule: printing works offline and needs no network; nothing is sent anywhere by the app.
 
@@ -963,28 +963,27 @@ After the tap: the YouTube player fills the box exactly (same size, same corner 
 
 ### Print a song (M101, T-124)
 
-The paper of *Print song* ([Print a song](#print-a-song-m101)); `styles/print.css`. Based on a clickable prototype of three layouts, chosen by the CEO on 2026-12-11: **B, compact** — "when printing you mostly want as much of the song as possible on one A4". Rejected: **A**, the song as on the screen in one column at 12 pt (a long song took three pages where B takes one), and **C**, big print for a music stand at 16 pt with a line between sections (four pages for the same song). Following the columns of the screen in the print was asked about and left out: at 12 pt two columns of a usual line do not fit the width of an A4 page, so it would almost never change anything (CEO, 2026-12-11). Chords underlined as well as bold: rejected (noisy above the words).
+The paper of *Print song* ([Print a song](#print-a-song-m101)). Chosen by the CEO from a prototype (2026-12-11): the **compact** layout — "when printing you mostly want as much of the song as possible on one A4". Rejected: the song as on the screen in one column (a long song took three pages where the compact one takes one) and big print for a music stand (four pages). Following the columns of the screen in the print was left out: two columns of a usual line at the screen's size do not fit an A4 page, so it would almost never change anything (CEO, 2026-12-11). Chords underlined as well as bold: rejected (noisy above the words).
 
-A4 portrait, margins 15 mm (the system's dialog can change the paper):
+A4 portrait (the system's dialog can change the paper):
 
 ```
 ┌──────────────────────────────────────────┐
-│ Oh My Darling, Clementine                │  title: the title font, 16 pt, black
-│ Percy Montrose · Key: C → D              │  artist · key: 9.5 pt, #333; 5 mm below
+│ Oh My Darling, Clementine                │  title: the title font, black
+│ Percy Montrose · Key: C → D              │  artist · key: smaller, dark grey
 │                                          │
-│ D                  │ D                   │  sheet: 10 pt, line height 1.35, black;
+│ D                  │ D                   │  sheet: 10 pt, black;
 │ In a cavern, ...   │ Oh my darling, ...  │  chords bold in black
-│ ...                │ ...                 │  two columns, gap 8 mm, a 0.5 pt grey rule
+│ ...                │ ...                 │  two columns, a thin grey rule
 │                    │                     │  between them; the first column fills to
 │ D                  │ D                   │  the end of the page, then the second;
 │ Oh my darling, ... │ How I missed her... │  a block (verse, chorus) never split
 └──────────────────────────────────────────┘
 ```
 
-- **Colors:** its own values, not the theme tokens: black text and chords, `#333` for the artist line, comments and section marks, white paper — the same in the light and the dark theme.
+- **Colors:** its own values, not the theme tokens: black text and chords, dark grey for the artist line, comments and section marks, white paper — the same in the light and the dark theme. The values live in `app/styles/print.css`.
 - **Header:** the title, then one line with the artist and `· Key: ` and the key as the chip shows it (`C`, or `C → D` when transposed); a song without a key shows only the artist. The header is never alone at the end of a page.
 - **Not printed:** the stage bar, the More button, Add to setlist, the warning chip and its panel, the transpose panel, the source line, the video block, the menu and dialogs, the notice bar and the error dialog. An unreadable chord loses its warning mark.
-- **Self-check:** checked on print previews of Chromium (PDF): the long test song (five verses, each followed by the chorus) fits one A4 page in two columns, a short song stays in the first column with the rule not drawn; the transposed key prints as `C → D`. How sections fall on pages in other browsers and on phones: checked by the CEO on real devices.
 
 ## Notes for Design / Engineering
 
@@ -1037,12 +1036,7 @@ Chord notation (M010): the chord pattern with the German spelled names, the conv
 
 Bringing songs in (M011): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
-### Print a song: notes *(M101, T-124)*
-
-- **A print stylesheet:** a new `app/styles/print.css` loaded with `media="print"` (listed in the service worker's files and known to rule 5 of `npm run check`), which hides everything but the song part of the Song view and sets black on white; no new dependency. The colors of the print are its own values, not the theme tokens.
-- **The menu item** is in `SONG_MENU_ITEMS` (`ui/components/menu.js`); its action in `ui/library-actions.js` calls `window.print()` after the menu has closed and holds no print logic.
-- **Two columns without a script:** `column-count: 2` with `column-fill: auto` fills the first column down to the end of the page before the second, so a short song stays in one column and no measuring is needed; `break-inside: avoid` on each block keeps a section whole. `!important` wins over the size, the width and the columns `ui/stage.js` sets on the sheet. The rules apply only on the Song view (`#app[data-screen="song"]`), so another screen prints as it shows.
-- **To check:** `window.print()` in an installed app on Android and iPhone (a system print dialog or a share sheet); the CEO tests it on real devices, as the sharing of files.
+Print a song (M101): the print stylesheet `app/styles/print.css` (its two columns without a script and why it uses `!important`) is described in its header comments and in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the menu item's action in `ui/library-actions.js` only calls `window.print()`.
 
 ## Out of scope
 
@@ -1061,4 +1055,5 @@ Bringing songs in (M011): the header reader, the autofill, the start block, the 
 
 ## Open questions
 
+- Printing from an installed app on Android and iPhone (`window.print()` opens a print dialog or a share sheet) is checked later by the CEO on real devices, as the sharing of files.
 - The Slovak words of *Tichá noc* were decided by the CEO on 2026-11-27: both Slovak songs count as folk songs and are used as found. One of the sources checked names Ladislav Hohoš as the author of the words (the others give no author); this is noted in the T-037 PR.

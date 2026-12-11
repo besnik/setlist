@@ -18,7 +18,7 @@ Agreed in chat (CEO, 2026-12-09):
 
 ## Questions
 
-- After M101, is *Outdated storage* still a problem, and what is left of it?
+- After M101, is *Outdated storage* still a problem, and what is left of it? (The M101 architecture review: still open — the router awaits a screen's load without a catch; the error message no longer shows over the update notice.)
 - Is the draft of the simpler *Leave guard* acceptable for the user (a form that comes back with its text), and where does it live (memory only, or the device's storage)?
 - Is the current mechanism still stable on current browsers, or has a flaky test or a bug shown up since the debt was written (the condition the debt itself names for replacing it)?
 
@@ -27,6 +27,7 @@ Agreed in chat (CEO, 2026-12-09):
 1. A look at the debt list after M101: what is closed, what is still open.
 2. *Outdated storage*: a message when a screen cannot load its data, if M101 left it open.
 3. *Leave guard*: the spec, then the simpler mechanism and the removal of the router's timer code and the e2e tests that it made unnecessary.
+4. Cleanup proposed by the M101 architecture review (standard — tests only, no app change): fold two e2e tests of M101 into their flow's test — *the screen shows the address, the links and the note* into the About flow (`about.spec.js`; the mailto and the view are unit-tested) and *Print song closes the menu and opens the print dialog* into the print test (`print-song.spec.js`), so M101's 10 new e2e tests become 8.
 
 ## Tasks
 

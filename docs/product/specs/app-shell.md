@@ -2,7 +2,7 @@
 
 - **Status:** approved
 
-<!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. Unexpected errors (M101): based on the prototype of T-121, see its UX section. -->
+<!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. -->
 
 ## Purpose
 
@@ -81,8 +81,8 @@ Tokens and components: [design guidelines](../design/guidelines.md).
 ```
 
 - The dialog component of the guidelines (a sheet from the bottom on a phone, a centered card from 600 px): Close (plain pill, the safe choice with the focus) and Reload (accent pill).
-- The update notice is the notice bar with Reload as an accent outline pill; the page moves down below it ([guidelines — Notice bar](../design/guidelines.md#notice-bar)).
-- Chosen by the CEO from a clickable prototype of three variants (2026-12-11): **A** the notice bar with Reload, **B** the notice bar with *Copy log* and Reload, **C** a dialog. C was chosen: it is clear that something happened, and Close gives the screen back in one tap. A and B were rejected: a bar is easy to miss for an error, and *Copy log* would need the log kept in memory for a rare case. Found in the prototype: the notice bar covered the Add and More buttons of the Songs screen; it now moves the page down. A *Later* button on the update notice was rejected: the tab cannot work without a reload.
+- The update notice is the [notice bar](../design/guidelines.md#notice-bar) with Reload; the page moves down below it.
+- Chosen by the CEO from a prototype (2026-12-11): a dialog, because it is clear that something happened and Close gives the screen back in one tap. Rejected: a notice bar for the error (easy to miss), a *Copy log* button (the log would have to be kept in memory for a rare case), a *Later* button on the update notice (the tab cannot work without a reload).
 
 **Column**
 
@@ -103,12 +103,7 @@ The exact values (column width, gutters, paddings, theme colors) live in `app/st
 
 ## Notes for Design / Engineering
 
-### Unexpected errors: notes *(M101, T-121)*
-
-- **The boundary:** `logUncaughtErrors(afterLog)` in `ui/log.js` (ADR P-0007) keeps its one job, logging, and calls `afterLog` after each error; `main.js` passes `showErrorNotice`. `ui/log.js` does not import the notice.
-- **`ui/error-notice.js`** shows the dialog once per start, with the shared dialog component (`components/dialog.js`, `ui/dialogs.js`), in its own holder at the end of `<body>`, so a screen's `closeDialogs()` does not close it; a change of address (Back) closes it, as Close. It shows nothing while the notice bar is there; `main.js` calls `closeErrorNotice()` before `showUpdateNotice()` on `onOutdated`.
-- **The notice bar's room:** `ui/update-notice.js` sets `--notice-height` on the root (a ResizeObserver follows the bar); `body` gets that padding and the sticky `.stage-bar` and `.form-bar` that `top`.
-- Tests ([which kind of test](../../harness/testing.md#which-kind-of-test)): one e2e flow `error-notice.spec.js` with steps (once per start, play mode keeps its song and keys, Close, Back, Reload); the update notice winning and the page moving down are checks in the existing tests of `update-notice.spec.js`, which got no new test. The logic is a flag and the wiring of browser events, so there is no unit to test apart from the page.
+Unexpected errors (M101): the boundary, the error dialog and the room of the notice bar are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `ui/error-notice.js` and `ui/update-notice.js`.
 
 ## Out of scope
 
