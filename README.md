@@ -32,7 +32,7 @@ Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and mos
 
 ## Contributing
 
-Ideas and feedback are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas and feedback are welcome: write to feedback@example.com (*placeholder until the real address is chosen*; in the app: **⋯ → About Setlist → Send feedback**), or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

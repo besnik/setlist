@@ -118,7 +118,8 @@ test('the service worker still installs', async ({ page }) => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();
   expect(await page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
-  await expect(page.locator('.version-line')).toHaveText(/^Version /);
+  await page.evaluate(() => { location.hash = '#/about'; }); // the version shows on the About screen
+  await expect(page.locator('.about-card__version')).toHaveText(/^Version /);
   expect(await violations()).toEqual([]);
 });
 

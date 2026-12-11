@@ -1,17 +1,7 @@
 /* The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-   (M5)"; import-export.md, "Backup reminder"): the version line and the backup
-   reminder's card. The page header, the Add button, the search field, the
-   song rows, the empty state and the tab bar are shared components (components.css). */
-
-/* Version line: the app version in small muted text below the song list (install-offline.md). */
-.version-line {
-  margin: var(--space-5) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small-size);
-  font-weight: var(--text-small-weight);
-  line-height: var(--text-small-leading);
-  text-align: center;
-}
+   (M5)"; import-export.md, "Backup reminder"): the backup reminder's card. The page
+   header, the Add button, the search field, the song rows, the empty state and the tab
+   bar are shared components (components.css). */
 
 /* Reminder card (design guidelines, "Reminder card"; import-export.md, "Backup reminder"):
    a surface card between the header and the search field, an accent bar on the left,

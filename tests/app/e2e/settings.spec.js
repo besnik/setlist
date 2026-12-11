@@ -1,5 +1,5 @@
 // Settings screen (product spec settings.md, "Settings screen"; UX "Settings screen"
-// and "Menu item"): Settings… is the last item of the More menu and opens the screen at
+// and "Menu item"): Settings… is the last item but one of the More menu and opens the screen at
 // #/settings as a new history entry; the back button, the heading "Settings" and the
 // Data section; no tab bar and no More button. The back button, Escape and Back lead to
 // the screen it was opened from, with its search text and scroll position kept.
@@ -21,6 +21,7 @@ async function openSettings(page) {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('menu', { name: 'More' })).toBeVisible();
   await page.keyboard.press('End');
+  await page.keyboard.press('ArrowUp'); // Settings… is the item before About Setlist
   await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeFocused();
   const scroll = await page.evaluate(() => window.scrollY);
   await page.keyboard.press('Enter');
@@ -28,7 +29,7 @@ async function openSettings(page) {
   return scroll;
 }
 
-// Rules (Settings screen; UX): Settings… is the last item of the More menu; it opens
+// Rules (Settings screen; UX): Settings… is the last item but one of the More menu; it opens
 // the screen at #/settings as a new history entry: the back button, the heading, the
 // Data section heading; no tab bar, no More button. The back button, Escape and the
 // browser's Back lead to the screen it was opened from, one entry back, with its search
@@ -49,7 +50,7 @@ test('Settings… on the Songs screen opens the Settings screen', async ({ page 
     () => page.goBack(),
   ];
   for (const [n, close] of closers.entries()) {
-    const scroll = await openSettings(page); // its last menu item is Settings…
+    const scroll = await openSettings(page); // Settings… is before About Setlist
     expect(scroll).toBeGreaterThan(0);
     if (n === 0) {
       await test.step('the screen has its back button and the Data section, and no tab bar or More button', async () => {

@@ -239,6 +239,10 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 
 - *(M101, the backup reminder of the Songs screen, [import-export.md](../specs/import-export.md#backup-reminder-card-m101-t-122))* A box in the flow of a screen that asks for an action that is not urgent: built like the failure message, with a 4 px `--color-accent` bar on the left (not danger: nothing failed), `--space-4` above it. A title in `body` semibold, one line in `small` muted, `--space-1` apart; below, `--space-3` apart, two pills right-aligned and `--space-2` apart: the putting-off one plain without its fill (*Not now*), the action an accent outline pill (*Back up*), so the card holds one button that stands out and never outshouts the screen's Add button.
 
+### Link row
+
+- *(M101, the About screen, [settings.md](../specs/settings.md#about-screen-m101))* A link that fills a whole row of a card, at least `--touch-min` high: the label in `row` ink, an optional note below in `small` muted (2 px apart), and a 20 px icon at the end in muted — a mail icon for an e-mail, an "opens outside" arrow for a page that opens in a new tab. Rows of one list are divided by a 1 px `--color-line` line; the list sits flush in the card's padding. A press dims the row.
+
 ## Components (M006)
 
 Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-visual-design)).

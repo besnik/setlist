@@ -68,6 +68,6 @@ test('the tab bar links both screens and marks the active tab', () => {
   assert.deepEqual(tabs(String(tabBar('songs'))), [['#/', true], ['#/setlists', false]]);
   assert.deepEqual(tabs(String(tabBar('setlists'))), [['#/', false], ['#/setlists', true]]);
   assert.match(String(tabBar('songs')), /<nav class="tab-bar" aria-label="Main">[\s\S]*>Songs<\/span>[\s\S]*>Setlists<\/span>/);
-  assert.deepEqual(tabs(String(songsView({ songs: [], shown: [], query: { text: '' }, version: null }))), [['#/', true], ['#/setlists', false]]);
+  assert.deepEqual(tabs(String(songsView({ songs: [], shown: [], query: { text: '' } }))), [['#/', true], ['#/setlists', false]]);
   assert.deepEqual(tabs(String(setlistsView({ rows: [] }))), [['#/', false], ['#/setlists', true]]);
 });

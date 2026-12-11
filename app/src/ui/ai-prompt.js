@@ -1,7 +1,7 @@
 // The AI prompt window's part of the New song form screen (product spec songs.md,
 // "Bringing songs in (M11)": AI prompt): the link in the paste area opens the window
 // (components/ai-prompt-dialog.js); Copy to clipboard writes the prompt with
-// navigator.clipboard.writeText inside the tap's handler, so the browser sees the
+// writeClipboard (ui/clipboard.js) inside the tap's handler, so the browser sees the
 // tap. After a copy the button reads "Copied" and a screen reader hears it, for
 // 2 seconds; after a failed one the status shows the failure message and the whole
 // prompt is selected, to copy by hand. Close, Escape, a tap outside and Back (the
@@ -10,11 +10,8 @@
 
 import { AI_PROMPT } from '../domain/ai-prompt.js';
 import { AI_PROMPT_IDS, ANNOUNCE_CLASS, COPIED_CLASS, COPY_STATUS } from './components/ai-prompt-dialog.js';
+import { COPIED_TIME, writeClipboard } from './clipboard.js';
 import { openDialog } from './dialogs.js';
-import { log } from './log.js';
-
-/** How long Copy to clipboard reads "Copied", in milliseconds. */
-export const COPIED_TIME = 2000;
 
 /**
  * The actions of the AI prompt for the start block's delegated clicks.
@@ -62,22 +59,4 @@ export function aiPromptActions(root) {
     actions: { 'open-ai-prompt': open, 'copy-ai-prompt': copy },
     stop: () => clearTimeout(copiedTimer),
   };
-}
-
-/**
- * Writes the text to the clipboard; false when the browser does not (the API missing,
- * a refused permission, any error). Called in a tap's handler before anything is awaited.
- * @param {string} text
- * @returns {Promise<boolean>}
- */
-async function writeClipboard(text) {
-  if (typeof navigator.clipboard?.writeText !== 'function') return false;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch (error) {
-    // Expected: the browser refused; the status says so. Anything else is logged too.
-    if (error?.name !== 'NotAllowedError') log.warn('Could not write the clipboard', error);
-    return false;
-  }
 }

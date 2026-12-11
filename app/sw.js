@@ -14,7 +14,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.11.4';
+const VERSION = '2026.12.11.5';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -38,6 +38,7 @@ const FILES = [
   'src/domain/columns.js',
   'src/domain/chords.js',
   'src/domain/export-file-names.js',
+  'src/domain/feedback-mail.js',
   'src/domain/font-size.js',
   'src/domain/import-plan.js',
   'src/domain/library-file-records.js',
@@ -55,6 +56,7 @@ const FILES = [
   'src/domain/unreadable-chords.js',
   'src/domain/youtube.js',
   'src/ui/ai-prompt.js',
+  'src/ui/clipboard.js',
   'src/ui/dialogs.js',
   'src/ui/events.js',
   'src/ui/files.js',
@@ -84,6 +86,7 @@ const FILES = [
   'src/ui/components/help-button.js',
   'src/ui/components/import-message.js',
   'src/ui/components/key-chip.js',
+  'src/ui/components/link-row.js',
   'src/ui/components/menu.js',
   'src/ui/components/failure-message.js',
   'src/ui/components/name-dialog.js',
@@ -102,6 +105,7 @@ const FILES = [
   'src/ui/components/transpose-panel.js',
   'src/ui/components/unreadable-panel.js',
   'src/ui/components/video-block.js',
+  'src/ui/screens/about-screen.js',
   'src/ui/screens/export-setlists-screen.js',
   'src/ui/screens/export-songs-screen.js',
   'src/ui/screens/play-screen.js',
@@ -113,6 +117,7 @@ const FILES = [
   'src/ui/screens/song-picker-screen.js',
   'src/ui/screens/song-screen.js',
   'src/ui/screens/songs-screen.js',
+  'src/ui/views/about-view.js',
   'src/ui/views/export-setlists-view.js',
   'src/ui/views/export-songs-view.js',
   'src/ui/views/play-view.js',
@@ -128,6 +133,7 @@ const FILES = [
   'src/ui/update-notice.js',
   'src/ui/wake-lock.js',
   'theme-start.js',
+  'styles/about-screen.css',
   'styles/base.css',
   'styles/components.css',
   'styles/export-setlists-screen.css',

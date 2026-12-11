@@ -56,7 +56,7 @@ test('the More menu on the Songs screen opens and closes without doing anything'
   await moreButton(page).click();
   await expect(menu(page)).toBeVisible();
   await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
-  await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Back up everything', 'Settings…']);
+  await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Back up everything', 'Settings…', 'About Setlist']);
   await expect(importItem(page)).toBeFocused();
 
   await page.keyboard.press('Escape');

@@ -7,8 +7,7 @@
 // loads (domain/backup-reminder.js); Not now saves the snooze and Back up sends the
 // backup, and both, like a backup from the More menu, take the card away. It keeps its state in
 // memory while the app is open — the search text, the scroll position (restored
-// when the screen shows again; forget() drops both, after Reset data) and the app
-// version shown below the list. The key chips follow the Chord notation setting
+// when the screen shows again; forget() drops both, after Reset data). The key chips follow the Chord notation setting
 // (songs.md, M10), read each time the screen loads. Damaged
 // stored songs the repository left out are logged as a count, without their content.
 
@@ -23,14 +22,13 @@ import { html, render } from '../html.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { tabActions } from '../tabs.js';
-import { BACKUP_REMINDER_ID, songList, songsView, versionLine } from '../views/songs-view.js';
+import { BACKUP_REMINDER_ID, songList, songsView } from '../views/songs-view.js';
 
-/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void }} */
+/** @returns {import('../router.js').Screen & { forget: () => void }} */
 export function createSongsScreen() {
   /** @type {import('../../domain/song-search.js').SongQuery} */
   let query = EMPTY_QUERY;
   let scroll = 0;
-  let version = null;
 
   return {
     async load() {
@@ -40,7 +38,7 @@ export function createSongsScreen() {
     },
 
     show(root, { songs, notation, reminder }, navigation) {
-      render(root, songsView({ songs, shown: searchSongs(songs, query), query, version, notation, reminder }));
+      render(root, songsView({ songs, shown: searchSongs(songs, query), query, notation, reminder }));
       // Takes the backup reminder away; the focus, when it was in the card, goes to the search field.
       const hideReminder = () => {
         const place = root.querySelector(`#${BACKUP_REMINDER_ID}`);
@@ -81,13 +79,6 @@ export function createSongsScreen() {
     forget() {
       query = EMPTY_QUERY;
       scroll = 0;
-    },
-
-    /** Shows the app version below the list once the service worker has answered. */
-    setVersion(found) {
-      version = found;
-      const line = document.getElementById('app-version'); // only while this screen is shown
-      if (version && line) render(line, versionLine(version));
     },
   };
 }
