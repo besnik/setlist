@@ -40,6 +40,9 @@
 // 15. Every link to a heading in a markdown file (`file.md#anchor`, or `#anchor` within
 //     the same file) points to a heading that exists, so a heading that is renamed or
 //     removed does not leave a dead link behind.
+// 16. No function in app/ and tools/ is longer than FUNCTION_LIMIT lines (its inner
+//     functions included), unless the line above it says why:
+//     `// check: long function — <reason>`.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -293,6 +296,163 @@ export function errorHandlingProblems(path, source) {
     problems.push(`${path}: writes to the console. Use log.error / log.warn / log.info from ${LOG} (ARCHITECTURE.md, "Errors and logging").`);
   }
   return problems;
+}
+
+// Rule 16: function length.
+
+export const FUNCTION_LIMIT = 200;
+const LONG_MARKER = /^\s*\/\/\s*check:\s*long function\b(?:\s*[—–-]\s*(.*))?$/;
+const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
+const NOT_A_METHOD = new Set(['if', 'for', 'while', 'switch', 'catch', 'with', 'function']);
+
+/**
+ * Blanks out comments, strings, template text and regular expressions of
+ * JavaScript, keeping line breaks and the code inside template `${…}`, so the
+ * braces left are the braces of the code. A small scanner instead of a parser
+ * (no dependency): a `/` is a regular expression unless it follows a value.
+ * @param {string} source
+ * @returns {string} code of the same length and lines
+ */
+export function maskCode(source) {
+  const out = source.split(''); // UTF-16 units, so indexes match source
+  const blank = (from, to) => { for (let i = from; i < to; i += 1) if (out[i] !== '\n') out[i] = ' '; };
+  const templates = []; // brace depth at which each open `${` closes
+  let depth = 0;
+  let i = 0;
+
+  // Skips a template literal's text from i (after ` or the } of a `${…}`), up to its end or the next `${`.
+  const templateText = () => {
+    const start = i;
+    while (i < source.length && source[i] !== '`' && !(source[i] === '$' && source[i + 1] === '{')) i += source[i] === '\\' ? 2 : 1;
+    if (source[i] === '`') { i += 1; blank(start, i); return; }
+    i += 2;
+    blank(start, i);
+    templates.push(depth);
+    depth += 1;
+  };
+  const previousWord = () => /(\w+|[^\s\w])?\s*$/.exec(out.slice(Math.max(0, i - 40), i).join(''))?.[1] ?? '';
+
+  while (i < source.length) {
+    const char = source[i];
+    const next = source[i + 1];
+    if (char === '/' && next === '/') {
+      const end = source.indexOf('\n', i);
+      blank(i, end === -1 ? source.length : end);
+      i = end === -1 ? source.length : end;
+    } else if (char === '/' && next === '*') {
+      const end = source.indexOf('*/', i + 2);
+      blank(i, end === -1 ? source.length : end + 2);
+      i = end === -1 ? source.length : end + 2;
+    } else if (char === '"' || char === "'") {
+      const start = i;
+      i += 1;
+      while (i < source.length && source[i] !== char && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1;
+      i += 1;
+      blank(start, i);
+    } else if (char === '`') {
+      i += 1;
+      blank(i - 1, i);
+      templateText();
+    // A / after a name, a number, ) ] or } is a division, so `if (x) /re/.test(y)` is misread (rare): keep such a regex in a constant.
+    } else if (char === '/' && (!/^[\w$)\]}]$/.test(previousWord().slice(-1)) || REGEX_AFTER_WORD.has(previousWord()))) {
+      const start = i;
+      let inClass = false;
+      i += 1;
+      while (i < source.length && source[i] !== '\n' && (inClass || source[i] !== '/')) {
+        if (source[i] === '\\') i += 1;
+        else if (source[i] === '[') inClass = true;
+        else if (source[i] === ']') inClass = false;
+        i += 1;
+      }
+      i += 1;
+      blank(start, i);
+    } else if (char === '{') {
+      depth += 1;
+      i += 1;
+    } else if (char === '}' && templates.at(-1) === depth - 1) {
+      templates.pop();
+      depth -= 1;
+      blank(i, i + 1);
+      i += 1;
+      templateText();
+    } else {
+      if (char === '}') depth -= 1;
+      i += 1;
+    }
+  }
+  return out.join('');
+}
+
+/**
+ * Lists the functions of a JavaScript file with their lines: declarations,
+ * methods and arrow functions with a block body. A function's lines run from the
+ * line of its name (or of `function`, or of the arrow's parameters) to its closing
+ * brace, so they include the functions inside it.
+ * @param {string} source
+ * @returns {{ name: string, line: number, lines: number }[]} line is 1-based
+ */
+export function functionsOf(source) {
+  const code = maskCode(source);
+  const lineAt = (index) => code.slice(0, index).split('\n').length;
+  const opens = [];
+  const functions = [];
+  for (let i = 0; i < code.length; i += 1) {
+    if (code[i] === '{') opens.push(i);
+    if (code[i] !== '}') continue;
+    const open = opens.pop();
+    const head = open === undefined ? null : functionHead(code, open);
+    if (head) functions.push({ name: head.name, line: lineAt(head.start), lines: lineAt(i) - lineAt(head.start) + 1 });
+  }
+  return functions.sort((a, b) => a.line - b.line);
+}
+
+/** The name and start of the function whose body opens at code[open], or null when the brace opens no function. */
+function functionHead(code, open) {
+  const before = code.slice(0, open).trimEnd();
+  if (before.endsWith('=>')) {
+    let end = before.length - 2;
+    while (/\s/.test(code[end - 1])) end -= 1;
+    const params = code[end - 1] === ')' ? matchingParen(code, end - 1) : end - /[\w$]*$/.exec(code.slice(0, end))[0].length;
+    const named = /(?:(?:const|let|var)\s+([\w$]+)\s*=|([\w$]+)\s*:|([\w$.]+)\s*=)\s*(?:async\s+)?$/.exec(code.slice(0, params));
+    const name = named ? named[1] ?? named[2] ?? named[3] : '(arrow function)';
+    return { name, start: named ? named.index + code.slice(named.index).search(/[\w$]/) : params };
+  }
+  if (!before.endsWith(')')) return null;
+  const paren = matchingParen(code, before.length - 1);
+  const named = /(?:\bfunction\b\s*\*?\s*([\w$]*)|([\w$]+))\s*$/.exec(code.slice(0, paren));
+  if (!named) return null;
+  if (named[2] !== undefined && NOT_A_METHOD.has(named[2])) return null;
+  return { name: named[1] || named[2] || '(function)', start: named.index };
+}
+
+/** The index of the ( that matches the ) at code[close]. */
+function matchingParen(code, close) {
+  let depth = 0;
+  for (let i = close; i >= 0; i -= 1) {
+    if (code[i] === ')') depth += 1;
+    if (code[i] === '(' && --depth === 0) return i;
+  }
+  return 0;
+}
+
+/**
+ * Checks rule 16: no function in app/ or tools/ is longer than FUNCTION_LIMIT
+ * lines, unless the line above it is a marker with a reason:
+ * `// check: long function — <reason>`.
+ * @param {string} path repository-relative path with forward slashes
+ * @param {string} source file content
+ * @returns {string[]} problem messages
+ */
+export function functionLengthProblems(path, source) {
+  if (!path.endsWith('.js') || !/^(app|tools)\//.test(path)) return [];
+  const lines = source.split('\n');
+  return functionsOf(source).filter((fn) => fn.lines > FUNCTION_LIMIT).flatMap((fn) => {
+    const marker = LONG_MARKER.exec(lines[fn.line - 2] ?? '');
+    if (marker?.[1]?.trim()) return [];
+    const where = `${path}:${fn.line}: function ${fn.name} has ${fn.lines} lines (limit ${FUNCTION_LIMIT}).`;
+    if (marker) return [`${where} Its marker gives no reason: write '// check: long function — <reason>'.`];
+    return [`${where} Split it by its jobs into shorter functions. Only when it does one job that reads better in one piece, put '// check: long function — <reason>' on the line above it and name the marker in the PR (see ARCHITECTURE.md, "Function length").`];
+  });
 }
 
 /** Whether an app file is documentation, which is published but not stored offline. */
@@ -665,7 +825,7 @@ function main() {
     const source = readFileSync(join(ROOT, path), 'utf8');
     const header = headerProblem(path, source);
     const references = path.endsWith('.js') ? importProblems(path, source, exists) : assetProblems(path, source, exists);
-    return [...(header ? [header] : []), ...references, ...rawHtmlProblems(path, source), ...pureViewProblems(path, source), ...mainProblems(path, source), ...errorHandlingProblems(path, source)];
+    return [...(header ? [header] : []), ...references, ...rawHtmlProblems(path, source), ...pureViewProblems(path, source), ...mainProblems(path, source), ...errorHandlingProblems(path, source), ...functionLengthProblems(path, source)];
   });
   problems.push(...offlineListProblems(offlineFilesOf(readFileSync(join(ROOT, WORKER), 'utf8')), appFiles()));
   problems.push(...statusCheck());

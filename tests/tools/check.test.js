@@ -3,7 +3,7 @@
 // files HTML and CSS load, HTML written into the page only by the renderer, the
 // offline file list of the service worker, a new version for every app change, and
 // statuses that agree across milestones, the roadmap, the ADRs and the specs, and
-// consistent task tables and links to existing headings.
+// consistent task tables, links to existing headings and functions of a limited length.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import {
   assetProblems, assetReferencesOf, errorHandlingProblems, headerProblem, importProblems, importsOf, offlineFilesOf, offlineListProblems,
   mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
   adrFileProblems, adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows, taskTableProblems,
-  headingAnchors, headingLinkProblems,
+  headingAnchors, headingLinkProblems, FUNCTION_LIMIT, functionLengthProblems, functionsOf, maskCode,
 } from '../../tools/check.js';
 
 const all = () => true;
@@ -179,6 +179,57 @@ test('only the app log writes to the console', () => {
   assert.deepEqual(errorHandlingProblems('app/src/ui/log.js', `console.warn(PREFIX, message);`), []);
   assert.match(errorHandlingProblems('app/src/main.js', `p.catch((error) => console.warn('x', error));`)[0], /writes to the console.*ui\/log\.js/);
   assert.deepEqual(errorHandlingProblems('tools/serve.js', `console.log('dev server');`), []);
+});
+
+// Rule 16: comments, strings, template text and regular expressions hide no braces;
+// the code inside a template's ${…} stays, and lines and positions do not move.
+test('code is masked before braces are counted', () => {
+  const source = "a('{', \"}\"); // {\nb(/[}{]\\//g, x / 2); /* { */\nc(`{ ${d({ e: 1 })} }`, '🎸{');";
+  const masked = maskCode(source);
+  assert.equal(masked.length, source.length);
+  assert.equal(masked.split('\n').length, 3);
+  assert.equal(masked.replace(/[^{}]/g, ''), '{}');
+  assert.match(masked, /x \/ 2/); // a division is code
+  assert.match(masked, /d\(\{ e: 1 \}\)/);
+});
+
+// Rule 16: declarations, methods and arrow functions with a block body are found,
+// with their name, first line and lines; a block of if or for is no function.
+test('functions and their lines are found', () => {
+  const source = [
+    'export async function load(a = () => 1) {', // 1
+    '  if (a) {',
+    '    const nested = (x) => {', // 3
+    '      return x;',
+    '    };',
+    '  }',
+    '}',
+    'const screen = {', // 8
+    '  show(root) {',
+    '    items.map((item) => {',
+    '      item.done = true;',
+    '    });',
+    '  },',
+    '};',
+  ].join('\n');
+  assert.deepEqual(functionsOf(source), [
+    { name: 'load', line: 1, lines: 7 },
+    { name: 'nested', line: 3, lines: 3 },
+    { name: 'show', line: 9, lines: 5 },
+    { name: '(arrow function)', line: 10, lines: 3 },
+  ]);
+});
+
+// Rule 16: a function longer than the limit is a problem unless the line above it
+// gives a reason; tests and other files are not measured.
+test('functions are not longer than the limit', () => {
+  const fn = (lines, above = '') => `// File.\n${above}${above && '\n'}function long() {\n${'  a();\n'.repeat(lines - 2)}}\n`;
+  assert.deepEqual(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT)), []);
+  assert.match(functionLengthProblems('tools/x.js', fn(FUNCTION_LIMIT + 1))[0], /^tools\/x\.js:2: function long has 201 lines \(limit 200\)\. Split it by its jobs/);
+  assert.deepEqual(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT + 1, '// check: long function — one table of cases')), []);
+  assert.match(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT + 1, '// check: long function'))[0], /:3: .*marker gives no reason/);
+  assert.match(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT + 1, '// check: long function — '))[0], /marker gives no reason/);
+  assert.deepEqual(functionLengthProblems('tests/app/e2e/x.spec.js', fn(FUNCTION_LIMIT + 1)), []);
 });
 
 // Rule 13: the status line is read without its explanation.
