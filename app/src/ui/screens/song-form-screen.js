@@ -229,8 +229,9 @@ function unsavedChanges(root, form, opened, shown) {
   return {
     finish,
     // Cancel and Escape: ask first when there are unsaved changes (Keep editing, also
-    // Escape, a tap outside and Back, is the safe choice), then close (routes.js
-    // closeTo: back, or opened by its address the song or the Songs screen).
+    // Escape and a tap outside, is the safe choice; Back leaves and keeps the draft),
+    // then close (routes.js closeTo: back, or opened by its address the song or the
+    // Songs screen).
     async cancel(close) {
       if (unsaved()) {
         const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DISCARD_DIALOG_ID)));
