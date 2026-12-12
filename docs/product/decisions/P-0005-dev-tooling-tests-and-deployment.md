@@ -5,7 +5,7 @@
 - **Decided by:** CEO (in chat while defining the MVP; confirmed by merging the MVP plan PR)
 - **Area:** product
 
-> Points 6 and 7 (deployment to GitHub Pages, the origin `besnik.github.io`) are replaced by [ADR P-0013](P-0013-test-and-prod-on-cloudflare-pages.md) (M103). The rest stays.
+> Points 6 and 7 (deployment to GitHub Pages, the origin `besnik.github.io`) are replaced by [ADR P-0013](P-0013-previews-and-prod-on-cloudflare-workers.md) (M103): GitHub Pages stays prod until the switch of M103. The rest stays.
 
 ## Context
 

@@ -2,15 +2,15 @@
 
 - **Status:** not started — spec, ADR and tasks proposed in the spec PR (2026-12-12); merging it approves them.
 - **Spec:** [environments.md](../../product/specs/environments.md) (new); address lines in [app-shell.md](../../product/specs/app-shell.md#start-and-address) and [install-offline.md](../../product/specs/install-offline.md).
-- **ADR:** [P-0013 — A test app and a prod app on Cloudflare Pages](../../product/decisions/P-0013-test-and-prod-on-cloudflare-pages.md) (proposed); it replaces points 6 and 7 of [P-0005](../../product/decisions/P-0005-dev-tooling-tests-and-deployment.md).
+- **ADR:** [P-0013 — Previews of branches and prod on Cloudflare Workers](../../product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md) (proposed); it replaces points 6 and 7 of [P-0005](../../product/decisions/P-0005-dev-tooling-tests-and-deployment.md).
 
 ## Goal
 
-The app is published from two separate places, a **test** app and a **prod** app, each with its own address and so its own stored data, so that trying a change never touches a musician's real songs. Both come from this repository.
+Every change can be tried on a phone before it is merged, in a preview with its own address and so its own stored data, so that trying a change never touches a musician's real songs. The new hosting runs next to GitHub Pages until the CEO switches prod to it. Everything is published from this repository.
 
 ## Outline
 
-Agreed in chat (CEO, 2026-12-09):
+Agreed in chat (CEO, 2026-12-09). **Reworked in chat on 2026-12-12** (see the analysis): Cloudflare Workers instead of Pages, a preview of every branch instead of a shared test app and a manual prod release, a parallel run next to GitHub Pages, and the prod app made findable by search engines. The first outline:
 
 - **Hosting:** Cloudflare Pages, free. Two projects of the app (test and prod), each on its own free `*.pages.dev` address, so they have different origins (the path is not part of an origin: two folders on one `github.io` host would share the same IndexedDB). The landing page is a third project in another repository ([M203](M203-landing-page.md)).
 - **Test:** deployed automatically after every merge to `main`. **Prod:** published by a manually started workflow, from a commit that already ran on the test app.
@@ -23,32 +23,47 @@ Agreed in chat (CEO, 2026-12-09):
 
 ## Analysis (GM, 2026-12-12)
 
-Answers to the questions of the outline:
+### Rework in chat (CEO, 2026-12-12)
 
-- **Free names:** `pages.dev` names are global. Taken: `setlist`, `setlist-app`, `setlistapp`. Free on 2026-12-12: `setlist-gig`, `setlist-gig-test`, `setlistgig`, `gig-setlist`, `setlist-songbook`, `setlist-test`. Recommended: `setlist-gig` (prod) and `setlist-gig-test` (test) — the CEO decides ([spec](../../product/specs/environments.md#open-questions)).
-- **Generated files and the service worker:** the outline's `config.js` is dropped. The test copy edits `index.html` and the manifest in place and puts test icons over the prod icons under the same names, so the service worker's file list and the version rule of `check` stay as they are; the edited files are cached like the originals. Only `_headers` is new, and Cloudflare does not serve it.
-- **Another manifest `id` for test:** not needed — the `id` resolves against the origin, so the two apps are already two identities.
-- **Approval for prod:** none, the manual start is the decision; the workflow refuses a commit that did not run on test (recommended, the CEO decides).
-- **Pull requests from forks:** no change needed — the deploy workflows never run for a pull request, and `ci.yml` uses no secret.
-- **A custom domain only on a production deployment:** every upload uses `--branch=main`, so it is the project's production deployment; each app being its own project lets both get a domain later.
-- **`sw.js` caching:** Cloudflare's default (`max-age=0, must-revalidate`) is enough; no `_headers` rule (T-130 checks it once on the deployed app).
-- **The old address:** not replaced by a *moved* page, which would hide the songs stored there before they are backed up; the last version stays until the CEO turns GitHub Pages off (recommended, the CEO decides).
-- **Only `main` is published** (QA, 2026-12-12): a manual start of the deploy from another branch publishes nothing, and *Publish to prod* accepts only a deploy from `main`.
-- **Paths:** the app goes to `/` and the e2e specs resolve their paths against Playwright's `baseURL`, so the base path is written in one place (T-129).
+- **Workers, not Pages:** Cloudflare develops static hosting in Workers now and recommends it for new projects; Workers have **Previews** (`wrangler preview`, Wrangler 4.135.0 or later): an isolated copy per branch at its own `workers.dev` address, `X-Robots-Tag: noindex` added by Cloudflare, 100 previews per Worker on the free plan. One Worker `setlist` instead of two Pages projects; its name is per account, not global, so the `pages.dev` name hunt is gone.
+- **GitHub keeps the build** (the CEO wants as much as possible in the public repository): GitHub Actions run the tests and upload the finished folder with `wrangler`; Cloudflare's own builds (Workers Builds) are not used.
+- **A preview of every pull request** replaces the shared test app after a merge and the manual *Publish to prod*: a change is tried before the merge; after the switch a merge is the release, a bad one is rolled back in Cloudflare's dashboard.
+- **Parallel run:** GitHub Pages stays the prod app; every merge also goes to the Worker's production (`setlist.skippovic.workers.dev`, `noindex` until the switch). The switch is a task of its own (T-133), started by the CEO, best with the own domain.
+- **Search engines:** the prod app gets a description and a canonical link (T-132); no `robots.txt` that blocks pages, because a blocked page's `noindex` is never seen.
+- **Account checked (2026-12-12, read-only):** `workers.dev` subdomain `skippovic`, no Worker `setlist` yet, no Pages projects.
+
+### Answers to the questions of the first outline
+
+- **Free names:** not a question any more (a Worker's name is per account).
+- **Generated files and the service worker:** the outline's `config.js` is dropped. The preview copy edits `index.html`, the manifest and `sw.js` (`VERSION` + commit, so every push updates the preview) in place and puts test icons over the prod icons under the same names, so the service worker's file list and the version rule of `check` stay as they are. Only `_headers` is new, and Cloudflare does not serve it.
+- **Another manifest `id`:** not needed — the `id` resolves against the origin, so every address is already its own app.
+- **Approval for prod:** none; the merge is the decision (the CEO, 2026-12-12).
+- **Pull requests from forks:** no preview, and the preview job never runs for them, so they never see the secrets.
+- **A custom domain only on a production deployment:** a Worker's custom domain points at its production; previews stay on `workers.dev`.
+- **`sw.js` caching:** T-130 checks the header of the deployed file once.
+- **The old address:** not replaced by a *moved* page; the last version stays until the CEO has moved the songbook and turns GitHub Pages off (T-133).
+- **Only `main` is published as prod** (QA, 2026-12-12): the Worker deploy job runs only for `refs/heads/main`.
+- **Paths:** the app goes to `/` on Cloudflare and in development; relative paths keep it working under `/setlist/app/` on GitHub Pages; the e2e specs resolve their paths against Playwright's `baseURL` (T-129).
 
 ## CEO actions before T-130
 
-1. Create a free Cloudflare account (if there is none).
-2. *Workers & Pages* → *Create* → *Pages* → *Upload assets* (direct upload): two projects with the chosen names (recommended `setlist-gig` and `setlist-gig-test`). Uploading any small file once is enough; T-130 replaces it.
-3. *My Profile* → *API Tokens* → *Create token* → custom: permission *Account → Cloudflare Pages → Edit*, only for this account.
-4. GitHub → repository *Settings* → *Secrets and variables* → *Actions*: secrets `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (from the Cloudflare dashboard's right column).
+1. Decide on the `workers.dev` subdomain of the account ([open question](../../product/specs/environments.md#open-questions)); change it in the dashboard if you want another one.
+2. *My Profile* → *API Tokens* → *Create token* → custom: permission *Account → Workers Scripts → Edit*, only for this account (T-130 says if Previews need one more permission).
+3. GitHub → repository *Settings* → *Secrets and variables* → *Actions*: secrets `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (from the Cloudflare dashboard).
+4. Optional: delete the `hello-world` Worker.
 
-After T-130 is merged and *Publish to prod* has run once: back up the songbook at the old address, restore it in the prod app, install the prod app, then turn GitHub Pages off (*Settings* → *Pages*).
+The Worker `setlist` is created by the first upload of T-130; nothing to create by hand.
+
+## CEO actions for the switch (T-133)
+
+Back up the songbook at the old address, restore it in the new prod app, install the new prod app, then turn GitHub Pages off (*Settings* → *Pages*). Buying the own domain, if it comes with the switch, is the CEO's decision.
 
 ## Tasks
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-129 | The app at the root of its address in development and tests: `tools/serve.js` serves `app/` at `/` (no more `/setlist/`), Playwright's `baseURL` is the root and the e2e specs use paths relative to it, so the base path is written only in `playwright.config.js` (`offline.spec.js` serves its own copy at `/` too); the `/setlist/` paths of `storage`, `reset-data`, `setlist-storage`, `song-view`, `smoke` and `offline` specs, `serve.test.js` (its `/setlist/` redirect cases go), `manifest.test.js`, the root-path message and comments of `tools/check.js`, `ARCHITECTURE.md` and the CEO guide follow. No change of the app itself | standard — a mechanical move; where the base path is written is set in the spec | [Two apps](../../product/specs/environments.md#two-apps-m103) | proposed | |
-| T-130 | Deploy to Cloudflare Pages: `tools/build.js` (prod = `app/` unchanged, test = the same plus `_headers` with `noindex`) with unit tests; `deploy.yml` uploads the test copy after CI; the deploy runs only from `main`; a new `publish-prod.yml` publishes a commit whose deploy from `main` succeeded; the first upload shows as *Production* in each project; the GitHub Pages deploy and `site/` removed; `ARCHITECTURE.md`, the CEO guide, the README link and the address lines of the specs updated. Needs the CEO actions above | hard — a new tool, the deploy workflows and a secret | [Two apps](../../product/specs/environments.md#two-apps-m103), [Publishing](../../product/specs/environments.md#publishing-m103), [The old address](../../product/specs/environments.md#the-old-address-m103) | proposed | |
-| T-131 | The marks of the test app, added by `tools/build.js test`: the strip with `TEST`, version and commit (smaller in play mode), the `[TEST] Setlist` title, the name `Setlist TEST`, the test colour for the browser bar and the icons (`deploy/test/icons/`); a new `VERSION` so installed test apps take the marks; unit tests that the prod copy has none of it — prototype first (2–3 variants of the strip) | hard — an open design choice, and it edits files the service worker caches | [The test app is marked](../../product/specs/environments.md#the-test-app-is-marked-m103) | proposed | |
+| T-129 | The app at the root of its address in development and tests: `tools/serve.js` serves `app/` at `/` (no more `/setlist/`), Playwright's `baseURL` is the root and the e2e specs use paths relative to it, so the base path is written only in `playwright.config.js` (`offline.spec.js` serves its own copy at `/` too); the `/setlist/` paths of `storage`, `reset-data`, `setlist-storage`, `song-view`, `smoke` and `offline` specs, `serve.test.js` (its `/setlist/` redirect cases go), `manifest.test.js`, the root-path message and comments of `tools/check.js`, `ARCHITECTURE.md` and the CEO guide follow. `site/` stays (GitHub Pages). No change of the app itself | standard — a mechanical move; where the base path is written is set in the spec | [Addresses](../../product/specs/environments.md#addresses-m103) | proposed | |
+| T-130 | Previews and the parallel deploy to Cloudflare Workers: `wrangler.jsonc`; `tools/build.js` (prod = `app/` unchanged, optional `_headers` with `noindex`; preview = the same plus `VERSION` with the commit and `_headers`) with unit tests; a preview job in `ci.yml` for pull requests of this repository after the full run, with the address in the run summary; a workflow that deletes the preview when the pull request closes; `deploy.yml` also deploys the Worker's production (`noindex`) from `main` only, GitHub Pages stays; `ARCHITECTURE.md` and the CEO guide (preview link, rollback). Needs the CEO actions above | hard — a new tool, workflows that hold a secret in pull request runs | [Addresses](../../product/specs/environments.md#addresses-m103), [Previews](../../product/specs/environments.md#previews-m103), [Publishing prod](../../product/specs/environments.md#publishing-prod-m103), [Search engines](../../product/specs/environments.md#search-engines-m103) | proposed | |
+| T-131 | The marks of a preview, added by `tools/build.js preview`: the strip with `TEST`, version and commit (smaller in play mode), the `[TEST] Setlist` title, the name `Setlist TEST`, the test colour for the browser bar and the icons (`deploy/preview/icons/`); unit tests that the prod copy has none of it — prototype first (2–3 variants of the strip) | hard — an open design choice, and it edits files the service worker caches | [A preview is marked](../../product/specs/environments.md#a-preview-is-marked-m103) | proposed | |
+| T-132 | The prod app for search engines: `<meta name="description">` and `<link rel="canonical">` to `https://besnik.github.io/setlist/app/` in `app/index.html`, a new `VERSION` | standard — two tags, rules set in the spec | [Search engines](../../product/specs/environments.md#search-engines-m103) | proposed | |
+| T-133 | The switch, when the CEO decides (best with the own domain): the Worker's production becomes prod — its `noindex` goes, the canonical link names the new address; the GitHub Pages deploy and `site/` removed; README, `ARCHITECTURE.md`, the CEO guide, the address lines of `app-shell.md` and `install-offline.md` and the inbox line on the domain updated | standard — the steps are set in the spec; deployment, so light QA | [The switch](../../product/specs/environments.md#the-switch-m103-when-the-ceo-decides) | proposed | |

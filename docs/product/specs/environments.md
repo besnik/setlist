@@ -1,53 +1,70 @@
-# Test and prod apps
+# Previews and prod
 
 - **Status:** draft
 
-<!-- Where the app is published and how the test app differs from prod (M103).
+<!-- Where the app is published, how a change is tried before it is merged, and how a preview differs from prod (M103).
      Start, address and title of the app: app-shell.md. Install, offline and updates: install-offline.md. -->
 
 ## Purpose
 
-The app is published twice from this repository: a **test** app, where every merged change appears first, and a **prod** app, which holds the musician's real songbook and changes only when the owner publishes a version that already ran on test. Trying a change can never touch the songs used on a gig. The test app is impossible to mistake for prod. Decision: [ADR P-0013](../decisions/P-0013-test-and-prod-on-cloudflare-pages.md).
+Every change can be tried on a phone **before it is merged**, in a **preview**: a copy of the app at an address of its own, so with its own songs. The **prod** app holds the musician's real songbook and changes only by a merge to `main`. A preview is impossible to mistake for prod. The new hosting runs **next to GitHub Pages** until the CEO switches prod over to it. Decision: [ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md).
 
 ## Behavior
 
-### Two apps *(M103)*
+### Addresses *(M103)*
 
-- Rule: the prod app opens at `https://<prod>.pages.dev/` and the test app at `https://<test>.pages.dev/` — the root of each address, not a folder. The two names are chosen by the CEO ([open questions](#open-questions)); this spec writes `<prod>` and `<test>`.
-- Rule: the two apps are separate apps on the device. Given songs, setlists or settings saved in one, then the other does not see them; each has its own offline copy and, when installed, its own icon on the home screen. Both can be installed on the same phone.
-- Rule: the prod app is exactly the app in the repository at the published commit: nothing is added or changed on the way, and it shows none of the test marks below.
-- Rule: both apps follow [Install and offline](install-offline.md) — install, offline use and updates work the same in each.
+- Rule: until the switch, the prod app stays at `https://besnik.github.io/setlist/app/` ([app-shell.md](app-shell.md#start-and-address)).
+- Rule: the same app is also published at `https://setlist.skippovic.workers.dev/` — the root of the address, not a folder. It is the future prod app; until the switch it is not the official address (see [Search engines](#search-engines-m103)).
+- Rule: the preview of a branch opens at its own `workers.dev` address made from the branch's name, e.g. `https://fix-sort-order-setlist.skippovic.workers.dev/` for `fix/sort-order` (the exact form is Cloudflare's; long names are shortened with a hash). The address stays the same for every new push to the branch.
+- Rule: every address is a separate app on the device. Given songs, setlists or settings saved in one, then no other sees them; each has its own offline copy and, when installed, its own icon on the home screen.
+- Rule: every app follows [Install and offline](install-offline.md) — install, offline use and updates work the same at each address.
+- Rule: the prod app is exactly the app in the repository at the merged commit: nothing is added or changed on the way, and it shows none of the preview marks below.
 
-### Publishing *(M103)*
+### Previews *(M103)*
 
-- Rule: given a change is merged to `main`, when the check and all tests pass, then the deploy workflow publishes it to the test app (as an update, by the rules of [Updates](install-offline.md#updates)); the prod app does not change.
+- Rule: given a pull request from a branch of this repository, when its full CI run passes (the check and all tests), then the pull request's code is published as the preview of its branch, and the run's summary links the preview address.
+- Rule: given a new push to the pull request, when its run passes, then the same address shows the new code — an installed preview or an open tab takes it as an update by the rules of [Updates](install-offline.md#updates), also when the app version did not change since the previous push.
+- Rule: given the check or a test fails, then the preview is not updated.
+- Rule: given a pull request that changes only markdown files, then there is no preview (nothing to try).
+- Rule: given the pull request is closed (merged or not), then its preview is deleted, and its address no longer opens the app.
+- Rule: a pull request from a fork gets no preview, and its run never sees the Cloudflare secrets.
+- Rule: a preview starts with the sample songs, like a first visit; songs are brought in by import or restore of a backup ([import-export.md](import-export.md)).
+
+### Publishing prod *(M103)*
+
+- Rule: given a change is merged to `main`, when the check and all tests pass, then the deploy workflow publishes it to GitHub Pages and to `setlist.skippovic.workers.dev` (as an update, by the rules of [Updates](install-offline.md#updates)).
 - Rule: given the check or a test fails after a merge, then nothing is published.
-- Rule: given the owner starts the workflow *Publish to prod* on GitHub, without a commit, then the newest commit of `main` is published to prod — only if that commit was published to the test app successfully.
-- Rule: given the owner starts *Publish to prod* with an older commit, when that commit was published to the test app successfully, then prod gets that version (a way back after a bad release).
-- Rule: given the commit was never published to the test app (or its deploy failed), then *Publish to prod* stops with a message that names the commit, and prod does not change.
-- Rule: only `main` is ever published: the deploy to test runs only for a commit of `main` (a manual start of it from another branch publishes nothing), and *Publish to prod* accepts only a commit whose deploy from `main` succeeded.
-- Rule: a pull request never publishes anything, and its run never sees the Cloudflare secrets (also a pull request from a fork).
+- Rule: only `main` is published as prod: a manual start of the deploy from another branch publishes nothing.
+- Rule: given a bad release, the CEO rolls the Worker back to its previous version in Cloudflare's dashboard (*Deployments*), with no new commit. During the parallel run GitHub Pages is fixed by a new merge (a revert) as today.
 
-### The test app is marked *(M103)*
+### Search engines *(M103)*
 
-- Rule: every screen of the test app shows a strip with the word `TEST`, the app version and the first 7 characters of the commit, e.g. `TEST · 2026.12.12.3 · fd0240d`.
+- Rule: the prod app can be found by search engines: no `robots.txt` rule and no `noindex` keeps it out.
+- Rule: `index.html` says what the app is in a `<meta name="description">` and names its official address in a `<link rel="canonical">` — `https://besnik.github.io/setlist/app/` until the switch.
+- Rule: until the switch, every file of `setlist.skippovic.workers.dev` is served with `X-Robots-Tag: noindex`, so the same app is not listed twice.
+- Rule: every file of a preview is served with `X-Robots-Tag: noindex` (Cloudflare adds it to `workers.dev` previews; the build adds it too, so a custom domain for previews later does not change that).
+- Rule: no address has a `robots.txt` that forbids pages: a crawler that may not fetch a page never sees its `noindex`.
+
+### A preview is marked *(M103)*
+
+- Rule: every screen of a preview shows a strip with the word `TEST`, the app version and the first 7 characters of the branch's commit, e.g. `TEST · 2026.12.12.3 · fd0240d`.
 - Rule: the strip cannot be closed, and it covers no control and no text of the screen — on every screen size, portrait and landscape.
 - Rule: in play mode the strip is smaller or reduced to a mark, so the song keeps its space, with no change of the app's code: CSS of the strip that reacts to the play screen being shown (`:has()` on its `.play-bar`, supported by Safari, Chrome and Firefox) (the look is chosen in [T-131](../../plan/milestones/M103-deploy-and-environments.md#tasks); see [UX](#ux-and-visual-design)).
-- Rule: the strip shows the version and the commit of the app in use: an installed test app that has not taken an update yet still shows its own version and commit (a publish without a change under `app/` brings no update, so the strip keeps the commit that brought the version).
-- Rule: the browser tab and the page title of the test app read `[TEST] Setlist`.
-- Rule: the installed test app is named `Setlist TEST` (also on the iPhone home screen) and has the Setlist icon in the test colour, so it differs from prod on the home screen and in the app switcher.
-- Rule: the browser's own bar (theme colour) of the test app has the test colour, in light and in dark.
-- Rule: the test app is not shown by search engines: every file of it is served with `X-Robots-Tag: noindex`. The prod app has no such header.
+- Rule: the strip shows the version and the commit of the app in use: an installed preview that has not taken an update yet still shows its own.
+- Rule: the browser tab and the page title of a preview read `[TEST] Setlist`.
+- Rule: an installed preview is named `Setlist TEST` (also on the iPhone home screen) and has the Setlist icon in the test colour, so it differs from prod on the home screen and in the app switcher.
+- Rule: the browser's own bar (theme colour) of a preview has the test colour, in light and in dark.
 
-### The old address *(M103)*
+### The switch *(M103, when the CEO decides)*
 
-- Rule: after the move, `https://besnik.github.io/setlist/app/` is no longer updated: it keeps its last version, so the songs stored there can still be backed up (More → *Back up*, [import-export.md](import-export.md)) and restored in the prod app.
-- Rule: `https://besnik.github.io/setlist/` (the redirect to the app) is no longer part of the repository; it keeps working until GitHub Pages is turned off.
-- Rule: the README links to the prod app.
+- Rule: after the switch, the prod app is the Worker's production — `setlist.skippovic.workers.dev`, or the own domain if it comes with the switch; its `noindex` goes and the canonical link names it.
+- Rule: a merge to `main` no longer publishes to GitHub Pages; `https://besnik.github.io/setlist/app/` keeps its last version, so the songs stored there can still be backed up (More → *Back up*, [import-export.md](import-export.md)) and restored in the new prod app.
+- Rule: `https://besnik.github.io/setlist/` (the redirect to the app) is no longer part of the repository; it keeps working until the CEO turns GitHub Pages off.
+- Rule: the README links to the new prod app.
 
 ## UX and visual design
 
-Tokens: [design guidelines](../design/guidelines.md). Only the test app changes; prod looks as today.
+Tokens: [design guidelines](../design/guidelines.md). Only previews change; prod looks as today.
 
 ### The strip *(look: prototype in T-131)*
 
@@ -70,7 +87,7 @@ The strip is a UI extension, so its look is chosen from a clickable prototype of
 
 ### Test colour
 
-- One colour for the strip, the icon's background and the theme colour of the test app, clearly unlike the accent colour of prod — e.g. an orange (amber) family. The exact value is chosen with the strip in T-131; light and dark themes may use two shades.
+- One colour for the strip, the icon's background and the theme colour of a preview, clearly unlike the accent colour of prod — e.g. an orange (amber) family. The exact value is chosen with the strip in T-131; light and dark themes may use two shades.
 - The test icons are the prod icons with the test colour as their background (the white "S" stays), in the same sizes and file names.
 
 ### Self-check
@@ -79,40 +96,41 @@ To be done in T-131 with the chosen variant: the strip covers no control at 320 
 
 ## Notes for Design / Engineering
 
-Working notes for M103; removed when the milestone closes.
+Working notes for M103; removed when the milestone closes. Checked against Cloudflare's documentation on 2026-12-12; the Cloudflare account has the `workers.dev` subdomain `skippovic` and no Worker named `setlist` yet.
 
-- **Build script `tools/build.js`** (one job: assemble the published folder of one environment). `node tools/build.js prod <out>` copies `app/` unchanged. `node tools/build.js test <out> --commit <sha>` copies `app/` and then:
-  - in `index.html`: the strip as static HTML before `<main id="app">` and its look in a `<style>` element (the Content-Security-Policy allows inline styles, not inline scripts — the strip needs no script); `<title>` `[TEST] Setlist`; `apple-mobile-web-app-title` `Setlist TEST`; the two `theme-color` values. The version is read from `app/sw.js` (`versionOf` in `tools/check.js`).
-  - in `manifest.webmanifest`: `name` and `short_name` `Setlist TEST`, `background_color` if the test colour needs it. **`id` stays `./`**: the manifest's `id` resolves against the origin, so the two apps are already two identities; another `id` would only be one more difference between test and prod.
-  - the icons: copies `deploy/test/icons/*.png` over `assets/icons/` under the same names, so the service worker's file list (`FILES` in `app/sw.js`) needs no change.
-  - writes `_headers` (`/*` → `X-Robots-Tag: noindex`). Cloudflare reads it and does not serve it.
-  - No new file is added under the app's own paths, so `sw.js` and the check's offline file list stay as they are; the edited `index.html` and manifest are cached by the service worker like the originals.
-- **T-131 changes `VERSION`** in `app/sw.js` although the app's own files do not change: otherwise an installed test app would take the marks only with the next app change. The check does not ask for it (no file under `app/` changes), so the task does it on purpose.
-- **Unit tests** `tests/tools/build.test.js`: the prod folder equals `app/` byte for byte; the test folder has the marks, the same set of files plus `_headers`, no `<script>` without `src`, and every file of `FILES` exists.
-- **Why no `config.js`** (the outline's idea): a file the app reads would put knowledge of environments into the app's code, and a test-only file would have to be in the service worker's file list of the test copy only. Static edits of the test copy do the same with less.
-- **Workflows:**
-  - `deploy.yml` (push to `main`, and a manual start): `ci.yml`, then `node tools/build.js test _site --commit $GITHUB_SHA`, then `npx --yes wrangler@<exact version> pages deploy _site --project-name=<test> --branch=main`. The GitHub Pages jobs and their permissions go. Concurrency as today (one deploy at a time, never cancelled).
-  - The deploy job of `deploy.yml` runs only when `github.ref == 'refs/heads/main'`, so a manual start from another branch publishes nothing.
-  - `publish-prod.yml` (manual start, input `commit`, empty = the head of `main`): resolves the commit; asks the GitHub API for a successful run of `deploy.yml` from `main` with that `head_sha` (`.../workflows/deploy.yml/runs?branch=main&head_sha=<sha>&status=success`, `permissions: actions: read`) and stops with a message if there is none; checks out the commit; `node tools/build.js prod _site`; uploads to the prod project with `--branch=main`. Its own concurrency group.
-  - `--branch=main` makes every upload the project's *production* deployment (the one a custom domain attaches to later) only when the project's production branch is `main` — the default of a direct-upload project; T-130 checks that the first upload of each project shows as *Production* in the dashboard.
-  - A rollback runs the `tools/build.js` of the old commit. That is fine: only commits that were deployed to test from T-130 on are accepted, and they all have the script.
-  - Secrets `CLOUDFLARE_API_TOKEN` (permission *Account → Cloudflare Pages → Edit* only) and `CLOUDFLARE_ACCOUNT_ID`, passed to `wrangler` as environment variables of the upload step only.
-- **Cache of `sw.js`:** Cloudflare Pages serves files with `max-age=0, must-revalidate` by default and browsers check the service worker script for updates anyway, so no `_headers` rule for `sw.js` is needed; T-130 checks the header of the deployed `sw.js` once.
-- **Paths (T-129):** the dev server serves `app/` at `/` (`tools/serve.js`); Playwright's `baseURL` is `http://localhost:<port>/`; e2e specs use relative paths against `baseURL` (`src/data/song-repository.js`, not `/setlist/app/src/…`), so the base path is written only in `playwright.config.js` — except `offline.spec.js`, which starts a server of its own and serves the app at `/` too. Files with `/setlist/` today: `storage.spec.js`, `reset-data.spec.js`, `setlist-storage.spec.js`, `song-view.spec.js` (asserts the pathname), `smoke.spec.js` (opens `/setlist/`, which goes), `offline.spec.js`, `tools/serve.js`, the comments of `tools/check.js`. Also `tests/tools/serve.test.js`, `tests/app/unit/manifest.test.js` (resolves against a root URL), the message of the root-path rule in `tools/check.js` (relative paths stay the rule: they work under any path), `ARCHITECTURE.md` (repository layout, *Offline and updates*, *Addresses*, commands), `docs/harness/ceo-guide.md` (`npm start` address). The serving of `site/` at `/setlist/` goes with it; `site/` itself is removed in T-130 with the GitHub Pages deploy that still uses it.
-- **Docs updated with the deploy (T-130):** the header comment of `deploy.yml`; `ARCHITECTURE.md` *Addresses* (the "path is permanent" line goes) and *Deployment*; `docs/harness/ceo-guide.md` *Trying the app on your phone* (test after a merge, *Publish to prod* when ready); README link; [app-shell.md](app-shell.md#start-and-address) and [install-offline.md](install-offline.md) addresses; the inbox line on the own domain.
-- **Risky areas:** offline and updates (T-131 edits cached files), CI and deployment (T-130), dev server (T-129) — each gets a light QA.
+- **`wrangler.jsonc`** at the repository root: `name` `setlist`, `compatibility_date`, `assets.directory` `_site` (the folder the build writes; ignored by git), `workers_dev` `true`, `preview_urls` `true`, an empty `previews` block. No `main`: the Worker has no code, it serves the folder.
+- **`wrangler`** by `npx --yes wrangler@<exact version>`, at least 4.135.0 (Worker Previews). Not in `package.json`.
+- **Build script `tools/build.js`** (one job: assemble the published folder). `node tools/build.js prod <out> [--noindex]` copies `app/` unchanged (`--noindex` adds a `_headers` with `/*` → `X-Robots-Tag: noindex`, for the Worker during the parallel run; Cloudflare reads `_headers` and does not serve it). `node tools/build.js preview <out> --commit <sha>` copies `app/` and then:
+  - in `sw.js`: `VERSION` gets the commit appended (`2026.12.12.3+fd0240d`), so every push to a pull request is a new version and the preview updates (the check's version rule asks for one change of `VERSION` per pull request, not per push).
+  - in `index.html` (T-131): the strip as static HTML before `<main id="app">` and its look in a `<style>` element (the Content-Security-Policy allows inline styles, not inline scripts — the strip needs no script); `<title>` `[TEST] Setlist`; `apple-mobile-web-app-title` `Setlist TEST`; the two `theme-color` values. The version is read from `app/sw.js` (`versionOf` in `tools/check.js`).
+  - in `manifest.webmanifest` (T-131): `name` and `short_name` `Setlist TEST`. **`id` stays `./`**: it resolves against the origin, so every address is already its own app.
+  - the icons (T-131): copies `deploy/preview/icons/*.png` over `assets/icons/` under the same names, so the service worker's file list (`FILES` in `app/sw.js`) needs no change.
+  - writes `_headers` with `noindex`.
+  - No new file under the app's own paths, so the offline file list stays as it is; the edited files are cached by the service worker like the originals.
+- **Unit tests** `tests/tools/build.test.js`: the prod folder equals `app/` byte for byte (plus `_headers` with `--noindex` only); the preview folder has a new `VERSION`, the marks, the same set of files plus `_headers`, no `<script>` without `src`, and every file of `FILES` exists.
+- **Why no `config.js`:** a file the app reads would put knowledge of environments into the app's code, and a preview-only file would have to be in the service worker's file list of the preview only. Static edits of the preview copy do the same with less.
+- **Previews in `ci.yml`:** a job after the e2e jobs, only when `github.event_name == 'pull_request'`, the run is full, and `github.event.pull_request.head.repo.full_name == github.repository` (no forks). It checks out the pull request's head commit, runs `node tools/build.js preview _site --commit <head sha>`, then `wrangler preview --name <name>`, where `<name>` is the branch with every character outside `a-z0-9-` turned into `-` (`fix/sort-order` → `fix-sort-order`). It writes the preview address from `wrangler`'s JSON output into the run's summary. Only this job gets the secrets. A newer push cancels an older run as today.
+- **Deleting a preview:** a small workflow on `pull_request` `closed` (same condition on forks) runs `wrangler preview delete --name <name> --skip-confirmation`; it needs no checkout of the pull request's code.
+- **`deploy.yml`:** after `ci.yml`, the GitHub Pages jobs stay as they are (during the parallel run) and a new job runs `node tools/build.js prod _site --noindex` and `wrangler deploy`. It runs only when `github.ref == 'refs/heads/main'`. Concurrency as today (one deploy at a time, never cancelled).
+- **Secrets:** `CLOUDFLARE_API_TOKEN` (an API token with *Account → Workers Scripts → Edit*, for this account only) and `CLOUDFLARE_ACCOUNT_ID`, passed to `wrangler` as environment variables of the upload steps only. T-130 checks whether Previews need one more permission and names it in the CEO actions if so.
+- **Cache of `sw.js`:** Cloudflare serves static assets so that browsers revalidate them; T-130 checks the header of the deployed `sw.js` once (browsers check the service worker script for updates anyway).
+- **Paths (T-129):** the dev server serves `app/` at `/` (`tools/serve.js`); Playwright's `baseURL` is `http://localhost:<port>/`; e2e specs use relative paths against `baseURL` (`src/data/song-repository.js`, not `/setlist/app/src/…`), so the base path is written only in `playwright.config.js` — except `offline.spec.js`, which starts a server of its own and serves the app at `/` too. Files with `/setlist/` today: `storage.spec.js`, `reset-data.spec.js`, `setlist-storage.spec.js`, `song-view.spec.js` (asserts the pathname), `smoke.spec.js` (opens `/setlist/`, which goes from the dev server), `offline.spec.js`, `tools/serve.js`, the comments of `tools/check.js`. Also `tests/tools/serve.test.js`, `tests/app/unit/manifest.test.js` (resolves against a root URL), the message of the root-path rule in `tools/check.js` (relative paths stay the rule: they work under any path — the app still runs under `/setlist/app/` on GitHub Pages), `ARCHITECTURE.md` (repository layout, *Offline and updates*, *Addresses*, commands), `docs/harness/ceo-guide.md` (`npm start` address). `site/` stays in the repository until the switch (the GitHub Pages deploy uses it); only the dev server stops serving it.
+- **Search engines (T-132):** `<meta name="description">` and `<link rel="canonical" href="https://besnik.github.io/setlist/app/">` in `app/index.html`. Rule 5 of the check already skips `rel="canonical"` (it loads nothing), so the absolute URL passes. A change under `app/`, so `VERSION` changes.
+- **Docs updated with the deploy (T-130):** the header comments of `deploy.yml` and `ci.yml`; `ARCHITECTURE.md` *Deployment* and *Addresses*; `docs/harness/ceo-guide.md` (*Trying the app on your phone*: the preview link of a pull request; *Rolling back*); the GitHub Pages deploy stays.
+- **Docs updated with the switch (T-133):** `ARCHITECTURE.md` (the "path is permanent" line goes), the CEO guide, the README link, [app-shell.md](app-shell.md#start-and-address) and [install-offline.md](install-offline.md) addresses, the canonical link, the inbox line on the own domain.
+- **Risky areas:** dev server (T-129), CI and deployment, secrets in a pull request run (T-130), offline and updates (T-130 edits `VERSION` of the preview, T-131 edits cached files), deployment (T-133) — each gets a light QA.
 
 ## Out of scope
 
-- The own domain (`app.` and `staging.`): later, before phase 3; buying it is the CEO's decision ([ADR P-0013](../decisions/P-0013-test-and-prod-on-cloudflare-pages.md), point 9).
-- Previews of pull requests (a test app per pull request).
-- An approval step for prod (a GitHub environment with reviewers): the manual start is enough for one developer.
+- The own domain: a separate decision of the CEO (about 10–15 € a year), best taken together with the switch so users move once ([ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md), point 10).
+- A shared test app after every merge, and a manual *Publish to prod*: the preview before the merge replaces both.
+- Previews locked behind a sign-in (Cloudflare Access): they show only sample songs; can be added if that changes.
+- Previews of pull requests from forks.
 - A page at the old address saying that the app has moved: only the CEO uses the old address, and the page would hide the songs stored there before they are backed up.
-- Moving the data automatically between the old and new address, or between test and prod: the backup (M008) does it.
-- The landing page ([M203](../../plan/milestones/M203-landing-page.md)), a project of its own in another repository.
+- Moving the data automatically between addresses: the backup (M008) does it.
+- Open Graph tags, a sitemap, Google Search Console: with the landing page ([M203](../../plan/milestones/M203-landing-page.md)), which is what people will search for; the app itself shows search engines only its start screen (the songs live in the browser).
 
 ## Open questions
 
-- **The names of the two Cloudflare Pages projects** — they are the addresses until the own domain comes, and `pages.dev` names are global. Taken (checked 2026-12-12): `setlist`, `setlist-app`, `setlistapp`. Free then: `setlist-gig`, `setlistgig`, `gig-setlist`, `setlist-songbook`, `setlist-test`. **Recommendation:** prod `setlist-gig`, test `setlist-gig-test` — short, says what it is for, and the test name is the prod name plus `-test`. Create both soon (the CEO's action) so the names are kept.
-- **The old address** — the outline said it would be replaced by a page saying the app has moved. **Recommendation:** leave the last version there (no new page), so the songs stored there can still be backed up; once the CEO has moved the songbook, the CEO turns GitHub Pages off in the repository's settings. If someone else uses the old address, a moved page can still be added then.
-- **An approval step for prod** — **Recommendation:** none; the manual start of *Publish to prod* is the decision (see *Out of scope*).
+- **The `workers.dev` subdomain of the account** — today `skippovic`; it is part of every address (`setlist.skippovic.workers.dev`) and, before the own domain, the address users install. It can be changed in Cloudflare's dashboard (the account's `workers.dev` subdomain setting under *Workers & Pages*), which changes the address of every Worker of the account. **Recommendation:** keep it if the own domain comes with the switch (then `workers.dev` is only for previews and the parallel run); otherwise change it once now, before T-130, to a neutral name.
+- **When the switch happens** (T-133) — **Recommendation:** together with the own domain, before other people start using the app (phase 2), so they install from the final address once.
