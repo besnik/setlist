@@ -75,7 +75,6 @@ export function createSongFormScreen() {
       let state = { heading: song ? 'Edit song' : 'New song', song, fields: draft ?? opened, errors: [], failure: null };
       let saving = false; // a second tap on Save (or Delete) while busy does not write twice
       let shown = true;
-      let done = false; // left by Save, Discard or Delete: no draft is kept
       // The start block of the add form (none in the edit form); started again when the
       // form drops its draft.
       const startOf = (fields) => (song ? null : startSongStart(root, () => readFields(root), fields.text));
@@ -86,25 +85,8 @@ export function createSongFormScreen() {
         render(root, songFormView({ ...state, start: start && start.view() }));
       };
 
-      // A field differs from what the form opened with (as typed, before cleaning).
-      const unsaved = () => !sameFields(readFields(root), opened);
-      // Leaves by the form's own choice: the draft goes.
-      const finish = () => {
-        done = true;
-        dropDraft(form);
-      };
-
-      // Cancel and Escape: ask first when there are unsaved changes (Keep editing, also
-      // Escape, a tap outside and Back, is the safe choice), then close (routes.js
-      // closeTo: back, or opened by its address the song or the Songs screen).
-      async function cancel() {
-        if (unsaved()) {
-          const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DISCARD_DIALOG_ID)));
-          if (choice !== 'discard' || !shown) return;
-        }
-        finish();
-        navigation.close();
-      }
+      const leave = unsavedChanges(root, form, opened, () => shown);
+      const cancel = () => leave.cancel(navigation.close);
 
       // The form opened with its draft: Continue editing (also Escape, a tap outside and
       // Back, which then leaves the form) keeps it; Discard shows the form as it opens
@@ -119,18 +101,29 @@ export function createSongFormScreen() {
         draw();
       }
 
-      // Reloading or closing the tab with unsaved changes: the browser's own question.
-      const onBeforeUnload = (event) => {
-        if (!unsaved()) return;
-        event.preventDefault(); // the browser asks "Leave site?"
-        event.returnValue = ''; // the same for browsers that only read this
-      };
-
       // Opened from this song's Song view or play mode (the only ways to the edit form
       // but a typed address): going back keeps the history as it was before Edit.
       const goesBack = song !== null && BACK_TO.has(navigation.from);
       // Shows the saved song.
       const showSaved = (id) => (goesBack ? navigation.back() : navigation.replace(songHash(id)));
+
+      // Saves or deletes the song (one at a time): `work` writes it and returns where the
+      // form goes next. Left during the write (e.g. Cancel), the write still happens, as
+      // it was tapped, and the draft goes (what it kept is written now); only the screen
+      // no longer changes. A failed write keeps the form with the failure message.
+      async function write(/** @type {'save' | 'delete'} */ failure, /** @type {() => Promise<() => void>} */ work) {
+        saving = true;
+        try {
+          const next = await work();
+          leave.finish();
+          if (shown) next();
+        } catch (error) {
+          if (!STORAGE_FAILURES.has(error?.name)) throw error;
+          if (shown) showFailure(failure);
+        } finally {
+          saving = false;
+        }
+      }
 
       async function save() {
         if (saving) return;
@@ -144,27 +137,12 @@ export function createSongFormScreen() {
           focusField(root, errors[0].field);
           return;
         }
-        saving = true;
-        try {
-          // Left during the save (e.g. Cancel): the song is still saved, as Save was
-          // tapped; only the screen no longer changes.
-          const id = !song ? (await addSong(fields, importedAt(fields))).id
+        await write('save', async () => {
+          const id = !song ? (await addSong(fields, importedAt(start, fields))).id
             : sameFields(fields, opened) ? song.id
             : (await updateSong(song.id, fields)).id;
-          finish(); // also when the form was left during the save: what it kept is saved now
-          if (shown) showSaved(id);
-        } catch (error) {
-          if (!STORAGE_FAILURES.has(error?.name)) throw error;
-          if (shown) showFailure('save');
-        } finally {
-          saving = false;
-        }
-      }
-
-      // A Source filled from the pasted text's header (and not changed by hand since)
-      // sets the date of import: the day of saving; a source typed by hand sets none.
-      function importedAt(fields) {
-        return start?.sourceFromAutofill() && fields.source !== '' ? { importedAt: localDate(new Date()) } : {};
+          return () => showSaved(id);
+        });
       }
 
       // Asks first; Delete removes the song. Opened from the song's Song view, the form
@@ -177,17 +155,10 @@ export function createSongFormScreen() {
         if (saving) return;
         const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DELETE_DIALOG_ID)), button);
         if (choice !== 'delete' || !shown) return;
-        saving = true;
-        try {
+        await write('delete', async () => {
           await deleteSong(song.id);
-          finish();
-          if (shown) (goesBack ? navigation.back() : navigation.home());
-        } catch (error) {
-          if (!STORAGE_FAILURES.has(error?.name)) throw error;
-          if (shown) showFailure('delete');
-        } finally {
-          saving = false;
-        }
+          return () => (goesBack ? navigation.back() : navigation.home());
+        });
       }
 
       // Draws the form again with what is typed and the failure message at its top,
@@ -203,7 +174,6 @@ export function createSongFormScreen() {
       draw();
       window.scrollTo(0, 0);
       if (draft) askAboutDraft();
-      window.addEventListener('beforeunload', onBeforeUnload);
       const stopKeys = onKeys(document, {
         // Without preventDefault, the browser closes the question this press opens.
         Escape: (event) => {
@@ -217,16 +187,11 @@ export function createSongFormScreen() {
         delete: remove,
         'open-help': (_event, button) => openDialog(document.getElementById(button.getAttribute('aria-controls')), button),
       });
-      // Another screen takes over (the form is still on the page): left any other way
-      // than Save, Discard or Delete, the fields are kept as the draft, or its draft
-      // goes when nothing is unsaved. An open dialog closes with its safe choice.
+      // Another screen takes over (the form is still on the page): the draft is kept or
+      // dropped (unsavedChanges), and an open dialog closes with its safe choice.
       return () => {
-        if (!done) {
-          if (unsaved()) keepDraft(form, opened, readFields(root));
-          else dropDraft(form);
-        }
+        leave.stop();
         shown = false;
-        window.removeEventListener('beforeunload', onBeforeUnload);
         closeDialogs(root);
         start?.stop();
         stop();
@@ -234,6 +199,67 @@ export function createSongFormScreen() {
       };
     },
   };
+}
+
+/**
+ * The unsaved changes of a form: it has them while a field differs from what it
+ * opened with (as typed, before cleaning). Asks before the tab is reloaded or
+ * closed with them (the browser's own question) until stop.
+ * @param {ParentNode} root
+ * @param {string} form the draft's form (song-draft.js)
+ * @param {SongFields} opened what the form opened with
+ * @param {() => boolean} shown whether the screen is still shown
+ * @returns {{ cancel: (close: () => void) => Promise<void>, finish: () => void, stop: () => void }}
+ */
+function unsavedChanges(root, form, opened, shown) {
+  let done = false; // left by Save, Discard or Delete: no draft is kept
+  const unsaved = () => !sameFields(readFields(root), opened);
+  const onBeforeUnload = (event) => {
+    if (!unsaved()) return;
+    event.preventDefault(); // the browser asks "Leave site?"
+    event.returnValue = ''; // the same for browsers that only read this
+  };
+  window.addEventListener('beforeunload', onBeforeUnload);
+
+  // Leaves by the form's own choice: the draft goes.
+  const finish = () => {
+    done = true;
+    dropDraft(form);
+  };
+  return {
+    finish,
+    // Cancel and Escape: ask first when there are unsaved changes (Keep editing, also
+    // Escape, a tap outside and Back, is the safe choice), then close (routes.js
+    // closeTo: back, or opened by its address the song or the Songs screen).
+    async cancel(close) {
+      if (unsaved()) {
+        const choice = await openDialog(/** @type {HTMLDialogElement} */ (document.getElementById(DISCARD_DIALOG_ID)));
+        if (choice !== 'discard' || !shown()) return;
+      }
+      finish();
+      close();
+    },
+    // The form is hidden: left any other way than Save, Discard or Delete, the fields
+    // are kept as the draft, or its draft goes when nothing is unsaved.
+    stop() {
+      if (!done) {
+        if (unsaved()) keepDraft(form, opened, readFields(root));
+        else dropDraft(form);
+      }
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    },
+  };
+}
+
+/**
+ * The date of import of a new song: a Source filled from the pasted text's header
+ * (and not changed by hand since) sets the day of saving; a source typed by hand sets none.
+ * @param {import('../song-start.js').SongStart | null} start the add form's start block
+ * @param {SongFields} fields the cleaned fields
+ * @returns {{ importedAt?: string }}
+ */
+function importedAt(start, fields) {
+  return start?.sourceFromAutofill() && fields.source !== '' ? { importedAt: localDate(new Date()) } : {};
 }
 
 /**

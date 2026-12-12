@@ -124,7 +124,7 @@ export function startSongStart(root, readFields, opensWith = '') {
     const fields = readFields();
     beforePaste = { fields: { ...fields, text: textBefore }, filled, status };
     const result = autofill({ fields, filled, byHand });
-    writeFields(result.fields, result.changed);
+    writeFields(root, result.fields, result.changed);
     filled = result.filled;
     status = autofillStatus(result.changed);
     update();
@@ -135,7 +135,7 @@ export function startSongStart(root, readFields, opensWith = '') {
     if (!beforePaste) return;
     const { fields, filled: filledBefore, status: statusBefore } = beforePaste;
     beforePaste = null;
-    writeFields(fields, Object.keys(fields));
+    writeFields(root, fields, Object.keys(fields));
     filled = filledBefore;
     status = statusBefore;
     update();
@@ -170,55 +170,10 @@ export function startSongStart(root, readFields, opensWith = '') {
     }
   }
 
-  /**
-   * Puts the values of the named fields into the form (no events fire).
-   * @param {SongFields} fields
-   * @param {readonly string[]} names
-   */
-  function writeFields(fields, names) {
-    for (const name of names) {
-      if (name === 'format' || name === 'notation') {
-        const radio = root.querySelector(`input[name="${name}"][value="${fields[name]}"]`);
-        if (radio instanceof HTMLInputElement) radio.checked = true;
-      } else {
-        /** @type {HTMLInputElement} */ (root.querySelector(`#${FIELD_IDS[name]}`)).value = fields[name];
-      }
-    }
-  }
-
-  // Shows the block's state: its class, the status text (the element stays, so a
-  // screen reader hears the change) and the parts around the status.
+  // Shows the block's state after a change (drawBlock).
   function update() {
     text = textArea().value;
-    const state = { text, status, undo: beforePaste !== null };
-    const block = root.querySelector(`#${START_BLOCK_IDS.block}`);
-    if (!block) return;
-    block.className = blockClass(state);
-    const statusElement = /** @type {HTMLElement} */ (root.querySelector(`#${START_BLOCK_IDS.status}`));
-    if (statusElement.textContent !== status) statusElement.textContent = status;
-    // The parts are drawn again only when they change, so typing redraws nothing and a
-    // focused button stays. A redraw of the whole form draws them from the same state.
-    const key = partsKey(state);
-    if (key !== drawnParts) {
-      const parts = startBlockParts(state);
-      for (const part of /** @type {const} */ (['head', 'tail', 'foot'])) {
-        render(/** @type {HTMLElement} */ (root.querySelector(`#${START_BLOCK_IDS[part]}`)), html`${parts[part]}`);
-      }
-      drawnParts = key;
-    }
-    for (const field of AUTOFILL_FIELDS) markField(field, filled.has(field));
-  }
-
-  // Shows or hides a field's "from text" mark (song-form-view.js): the wrapper's
-  // class, the mark itself and the field's description for a screen reader.
-  function markField(field, on) {
-    const element = root.querySelector(`#${FIELD_IDS[field]}`);
-    const mark = root.querySelector(`#${fromTextId(FIELD_IDS[field])}`);
-    if (!element || !mark) return;
-    element.closest('.song-form__field')?.classList.toggle('song-form__field--filled', on);
-    mark.hidden = !on;
-    const ids = (element.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id && id !== mark.id);
-    element.setAttribute('aria-describedby', (on ? [mark.id, ...ids] : ids).join(' '));
+    drawnParts = drawBlock(root, { text, status, undo: beforePaste !== null }, filled, drawnParts);
   }
 
   root.addEventListener('beforeinput', rememberText);
@@ -238,6 +193,69 @@ export function startSongStart(root, readFields, opensWith = '') {
       aiPrompt.stop();
     },
   };
+}
+
+/**
+ * Puts the values of the named fields into the form (no events fire).
+ * @param {HTMLElement} root
+ * @param {SongFields} fields
+ * @param {readonly string[]} names
+ */
+function writeFields(root, fields, names) {
+  for (const name of names) {
+    if (name === 'format' || name === 'notation') {
+      const radio = root.querySelector(`input[name="${name}"][value="${fields[name]}"]`);
+      if (radio instanceof HTMLInputElement) radio.checked = true;
+    } else {
+      /** @type {HTMLInputElement} */ (root.querySelector(`#${FIELD_IDS[name]}`)).value = fields[name];
+    }
+  }
+}
+
+/**
+ * Shows the block's state: its class, the status text (the element stays, so a
+ * screen reader hears the change), the parts around the status and the fields'
+ * "from text" marks.
+ * @param {HTMLElement} root
+ * @param {{ text: string, status: string, undo: boolean }} state
+ * @param {Set<AutofillField>} filled
+ * @param {string} drawnParts the parts drawn so far (partsKey)
+ * @returns {string} the parts drawn now
+ */
+function drawBlock(root, state, filled, drawnParts) {
+  const block = root.querySelector(`#${START_BLOCK_IDS.block}`);
+  if (!block) return drawnParts;
+  block.className = blockClass(state);
+  const statusElement = /** @type {HTMLElement} */ (root.querySelector(`#${START_BLOCK_IDS.status}`));
+  if (statusElement.textContent !== state.status) statusElement.textContent = state.status;
+  // The parts are drawn again only when they change, so typing redraws nothing and a
+  // focused button stays. A redraw of the whole form draws them from the same state.
+  const key = partsKey(state);
+  if (key !== drawnParts) {
+    const parts = startBlockParts(state);
+    for (const part of /** @type {const} */ (['head', 'tail', 'foot'])) {
+      render(/** @type {HTMLElement} */ (root.querySelector(`#${START_BLOCK_IDS[part]}`)), html`${parts[part]}`);
+    }
+  }
+  for (const field of AUTOFILL_FIELDS) markField(root, field, filled.has(field));
+  return key;
+}
+
+/**
+ * Shows or hides a field's "from text" mark (song-form-view.js): the wrapper's
+ * class, the mark itself and the field's description for a screen reader.
+ * @param {HTMLElement} root
+ * @param {AutofillField} field
+ * @param {boolean} on
+ */
+function markField(root, field, on) {
+  const element = root.querySelector(`#${FIELD_IDS[field]}`);
+  const mark = root.querySelector(`#${fromTextId(FIELD_IDS[field])}`);
+  if (!element || !mark) return;
+  element.closest('.song-form__field')?.classList.toggle('song-form__field--filled', on);
+  mark.hidden = !on;
+  const ids = (element.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id && id !== mark.id);
+  element.setAttribute('aria-describedby', (on ? [mark.id, ...ids] : ids).join(' '));
 }
 
 /**

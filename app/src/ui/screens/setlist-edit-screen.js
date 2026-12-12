@@ -139,44 +139,7 @@ export function createSetlistEditScreen() {
         );
       };
 
-      // Rename: the question checks the typed name and saves it before it closes; an
-      // invalid name or a failed save keeps it open with the message inside it.
-      const ids = nameDialogIds(RENAME_DIALOG_ID);
-      const field = /** @type {HTMLInputElement} */ (document.getElementById(ids.field));
-      const showProblem = (/** @type {string | null} */ message, failed) => {
-        field.setAttribute('aria-invalid', message ? 'true' : 'false');
-        render(part(ids.message), nameMessage(message));
-        render(part(ids.failure), nameFailure(failed));
-      };
-      let gone = false; // the setlist was not there when the name was saved
-
-      const saveName = async () => {
-        const name = cleanSetlistName(field.value);
-        const [error = null] = setlistNameErrors(name);
-        showProblem(error, false);
-        if (error) {
-          field.focus();
-          return false;
-        }
-        try {
-          const saved = await renameSetlist(setlist.id, name);
-          if (saved === null) gone = true;
-          else if (shown) showSaved(saved);
-          return true;
-        } catch (failure) {
-          if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
-          showProblem(null, true);
-          return false;
-        }
-      };
-
-      const rename = async (_event, button) => {
-        field.value = setlist.name;
-        gone = false;
-        showProblem(null, false);
-        await openDialog(/** @type {HTMLDialogElement} */ (part(RENAME_DIALOG_ID)), button, { check: () => enqueue(saveName) });
-        if (gone && shown) toSetlists();
-      };
+      const rename = renameAction({ part, setlist: () => setlist, enqueue, showSaved, shown: () => shown, toSetlists });
 
       // Delete setlist: asks first; Delete removes it and shows the Setlists screen.
       const removeSetlist = async (_event, button) => {
@@ -211,5 +174,56 @@ export function createSetlistEditScreen() {
         stops.forEach((stop) => stop());
       };
     },
+  };
+}
+
+/**
+ * The Rename action: the question checks the typed name and saves it before it
+ * closes; an invalid name or a failed save keeps it open with the message inside it.
+ * @param {object} screen
+ * @param {(id: string) => HTMLElement} screen.part an element of the screen by its id
+ * @param {() => Setlist} screen.setlist the setlist as saved now
+ * @param {(task: () => Promise<boolean>) => Promise<unknown>} screen.enqueue runs a change after the one being saved
+ * @param {(saved: Setlist) => void} screen.showSaved shows the setlist as saved
+ * @param {() => boolean} screen.shown whether the screen is still shown
+ * @param {() => void} screen.toSetlists leaves for the Setlists screen
+ * @returns {(event: Event, button: HTMLElement) => Promise<void>}
+ */
+function renameAction({ part, setlist, enqueue, showSaved, shown, toSetlists }) {
+  const ids = nameDialogIds(RENAME_DIALOG_ID);
+  const field = /** @type {HTMLInputElement} */ (part(ids.field));
+  const showProblem = (/** @type {string | null} */ message, failed) => {
+    field.setAttribute('aria-invalid', message ? 'true' : 'false');
+    render(part(ids.message), nameMessage(message));
+    render(part(ids.failure), nameFailure(failed));
+  };
+  let gone = false; // the setlist was not there when the name was saved
+
+  const saveName = async () => {
+    const name = cleanSetlistName(field.value);
+    const [error = null] = setlistNameErrors(name);
+    showProblem(error, false);
+    if (error) {
+      field.focus();
+      return false;
+    }
+    try {
+      const saved = await renameSetlist(setlist().id, name);
+      if (saved === null) gone = true;
+      else if (shown()) showSaved(saved);
+      return true;
+    } catch (failure) {
+      if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
+      showProblem(null, true);
+      return false;
+    }
+  };
+
+  return async (_event, button) => {
+    field.value = setlist().name;
+    gone = false;
+    showProblem(null, false);
+    await openDialog(/** @type {HTMLDialogElement} */ (part(RENAME_DIALOG_ID)), button, { check: () => enqueue(saveName) });
+    if (gone && shown()) toSetlists();
   };
 }

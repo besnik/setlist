@@ -240,6 +240,15 @@ Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#m
 
 Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) for what that means.
 
+## Function length
+
+Long functions are hard to change and hide duplicated code (golden principle 13, *Every file and function has one job*).
+
+- **No function in `app/` and `tools/` is longer than 150 lines**, counted from the line of its name to its closing brace, so the functions inside it count too (a screen factory's actions are inside it). Tests are not measured: an e2e test is one flow by rule and may be long.
+- **Above the limit, split it by its jobs** — a part with its own job becomes a function of the module that gets what it needs as arguments (e.g. `drawBlock` in `ui/song-start.js`, `renameAction` in `ui/screens/setlist-edit-screen.js`, `unsavedChanges` in `ui/screens/song-form-screen.js`). Behavior does not change.
+- **An exception** is a function that does one job that reads better in one piece (e.g. a table of cases): the line above it says why, `// check: long function — <reason>`. The GM (or the Engineering lead) decides whether a case is a real exception and names every new marker in its PR, so the CEO sees it; splitting stays the default.
+- `npm run check` enforces it with a small scanner, not a JavaScript parser (no dependency): it blanks out comments, strings, template text and regular expressions, then pairs the braces of declarations, methods and arrow functions with a block body. It treats a `/` as a regular expression unless it follows a value; code it misreads shows as a wrong length — rewrite the line more plainly.
+
 ## Parts and tests
 
 Each part of the app, its technology and how to run its tests (golden principle *A lean test base in the repository*).
@@ -252,4 +261,4 @@ Each part of the app, its technology and how to run its tests (golden principle 
 
 Rules for the e2e tests (pixel checks and their tolerance): [docs/harness/testing.md](docs/harness/testing.md).
 
-Other commands: `npm start` (dev server at `http://localhost:8080/setlist/app/`, with `site/` at `/setlist/`, also reachable from phones in the same network), `npm run check` (project rules: layer and part imports, pure views and components, `main.js` only wiring, files loaded by HTML and CSS, file header comments, HTML written into the page only by `ui/html.js`, no swallowed errors and console use only in `ui/log.js`, the offline file list and a new version for every app change, statuses that agree across milestones, the roadmap, the ADRs and the specs, and consistent task tables: valid statuses, a PR link on every done task, Kind `fix` or `change`, unique task IDs, and every link to a heading in a markdown file points to a heading that exists). First run `npm install` once (Node.js 22 or newer). In the agent environment, a script outside the repository (e.g. in the scratchpad) reaches the preinstalled Playwright with `NODE_PATH=$(npm root -g) node <script>`.
+Other commands: `npm start` (dev server at `http://localhost:8080/setlist/app/`, with `site/` at `/setlist/`, also reachable from phones in the same network), `npm run check` (project rules: layer and part imports, pure views and components, `main.js` only wiring, files loaded by HTML and CSS, file header comments, HTML written into the page only by `ui/html.js`, no swallowed errors and console use only in `ui/log.js`, no function longer than 150 lines without a reason, the offline file list and a new version for every app change, statuses that agree across milestones, the roadmap, the ADRs and the specs, and consistent task tables: valid statuses, a PR link on every done task, Kind `fix` or `change`, unique task IDs, and every link to a heading in a markdown file points to a heading that exists). First run `npm install` once (Node.js 22 or newer). In the agent environment, a script outside the repository (e.g. in the scratchpad) reaches the preinstalled Playwright with `NODE_PATH=$(npm root -g) node <script>`.
