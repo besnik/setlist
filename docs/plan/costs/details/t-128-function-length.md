@@ -1,6 +1,6 @@
 # T-128 — Function length
 
-- **Description:** A new rule of `npm run check`: no function in `app/` and `tools/` longer than 150 lines without a marker with a reason; a small scanner instead of a parser. Three functions split by their jobs (`startSongStart`, `createSetlistEditScreen`, `createSongFormScreen`).
+- **Description:** A new rule of `npm run check`: no function in `app/` and `tools/` longer than 200 lines without a marker with a reason; a small scanner instead of a parser. Three functions split by their jobs (`startSongStart`, `createSetlistEditScreen`, `createSongFormScreen`).
 - **PR:** [#205](https://github.com/besnik/setlist/pull/205)
 - **Date:** 2026-12-12
 

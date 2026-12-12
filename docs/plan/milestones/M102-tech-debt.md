@@ -38,7 +38,7 @@ So instead of a one-off look, a rule of `npm run check` keeps every function und
 ## Questions
 
 - Exceptions to the limit (CEO, 2026-12-12): allowed with a marker comment and a reason; the GM decides whether a case is a real exception (T-128).
-- The limit of the function length rule: recommended **150 lines** — it catches the real outliers today (two functions to split after T-126) without splitting screen factories that read well; 100 would split about seven functions, most of them only to meet the number; 300 (the CEO's first idea) catches nothing yet.
+- The limit of the function length rule: **200 lines** (CEO, 2026-12-12; recommended was 150) — it catches the real outliers today (two functions to split after T-126) without splitting screen factories that read well; 100 would split about seven functions, most of them only to meet the number; 300 (the CEO's first idea) catches nothing yet.
 - *Simpler leave*: one draft in the app, memory only — as the spec's rules recommended (T-126, 2026-12-12).
 - Is the current *Leave guard* still stable? No flaky test or bug of it since it was written (checked in the improvements and the log, 2026-12-12); it is replaced because it is the hardest code to change, as agreed in the outline.
 
@@ -50,7 +50,7 @@ So instead of a one-off look, a rule of `npm run check` keeps every function und
 - T-126 look (CEO, 2026-12-12, from a prototype of three variants — a notice box, marked fields, a question on opening): the form asks when it opens with a draft, *Unsaved changes* with Discard and Continue editing; Continue editing is the accent button, last on the right, and the safe choice. The dialog component gets `safeLast` for it.
 - T-126: `startRouter` went from 152 to about 60 lines (`router.js` 258 → 131).
 - T-126 QA: `createSongFormScreen` grew with the draft (now among the longest functions): T-128 measures it again and splits it if it is above the limit.
-- T-128 limit: **150 lines**, as recommended (the CEO started the task with it, 2026-12-12). The count needs no parser: a small scanner in `tools/check.js` blanks out comments, strings, template text and regular expressions and pairs the braces; it reads every `.js` file of the repository with balanced braces.
+- T-128 limit: **200 lines** (CEO, 2026-12-12, in review of the PR: 150 is borderline — the split screen factories stayed only 8–9 lines under it). The three splits stay: they serve the code, not only the number. The count needs no parser: a small scanner in `tools/check.js` blanks out comments, strings, template text and regular expressions and pairs the braces; it reads every `.js` file of the repository with balanced braces.
 - T-128 splits (GM), each by its jobs, no marker needed: `startSongStart` 181 → 136 (drawing into the form: `writeFields`, `drawBlock`, `markField`), `createSetlistEditScreen` 178 → 141 (`renameAction`), `createSongFormScreen` 177 → 142 (`unsavedChanges`: the Cancel question, the browser's question and the draft on leaving; Save and Delete share one `write` instead of two copies of the same try/catch; `importedAt`).
 
 ## Tasks

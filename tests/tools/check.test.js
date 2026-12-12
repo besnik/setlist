@@ -225,7 +225,7 @@ test('functions and their lines are found', () => {
 test('functions are not longer than the limit', () => {
   const fn = (lines, above = '') => `// File.\n${above}${above && '\n'}function long() {\n${'  a();\n'.repeat(lines - 2)}}\n`;
   assert.deepEqual(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT)), []);
-  assert.match(functionLengthProblems('tools/x.js', fn(FUNCTION_LIMIT + 1))[0], /^tools\/x\.js:2: function long has 151 lines \(limit 150\)\. Split it by its jobs/);
+  assert.match(functionLengthProblems('tools/x.js', fn(FUNCTION_LIMIT + 1))[0], /^tools\/x\.js:2: function long has 201 lines \(limit 200\)\. Split it by its jobs/);
   assert.deepEqual(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT + 1, '// check: long function — one table of cases')), []);
   assert.match(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT + 1, '// check: long function'))[0], /:3: .*marker gives no reason/);
   assert.match(functionLengthProblems('app/src/ui/x.js', fn(FUNCTION_LIMIT + 1, '// check: long function — '))[0], /marker gives no reason/);

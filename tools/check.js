@@ -300,7 +300,7 @@ export function errorHandlingProblems(path, source) {
 
 // Rule 16: function length.
 
-export const FUNCTION_LIMIT = 150;
+export const FUNCTION_LIMIT = 200;
 const LONG_MARKER = /^\s*\/\/\s*check:\s*long function\b(?:\s*[—–-]\s*(.*))?$/;
 const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
 const NOT_A_METHOD = new Set(['if', 'for', 'while', 'switch', 'catch', 'with', 'function']);
