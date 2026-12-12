@@ -353,6 +353,7 @@ export function maskCode(source) {
       i += 1;
       blank(i - 1, i);
       templateText();
+    // A / after a name, a number, ) ] or } is a division, so `if (x) /re/.test(y)` is misread (rare): keep such a regex in a constant.
     } else if (char === '/' && (!/^[\w$)\]}]$/.test(previousWord().slice(-1)) || REGEX_AFTER_WORD.has(previousWord()))) {
       const start = i;
       let inClass = false;
