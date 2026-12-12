@@ -1,7 +1,7 @@
 # M102 close — Tech debt cleanup
 
 - **Description:** Close of M102: end-of-milestone architecture check, statuses, compaction of the M102 spec section and milestone notes.
-- **PR:** PR_LINK
+- **PR:** [#206](https://github.com/besnik/setlist/pull/206)
 - **Date:** 2026-12-12
 
 ## Lead runs

@@ -63,7 +63,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-126 — Leaving by Back: a draft](details/t-126-leaving-by-back-draft.md) | Back leaves the song form at once and keeps a draft in memory; the same form asks *Unsaved changes* on opening; the router's leave guard timer code removed | big (task PR) | [#203](https://github.com/besnik/setlist/pull/203) | 51,386 | 2:02 | 2 | 2 / 4 |
 | [T-128 — Function length](details/t-128-function-length.md) | A check rule: no function longer than 200 lines without a reason; three long functions split by their jobs | big (task PR) | [#205](https://github.com/besnik/setlist/pull/205) | 36,852 | 0:37 | 0 | 0 / 2 |
 | [M101 close](details/m101-close.md) | Architecture check, statuses, compaction of the M101 spec sections and milestone notes | big (close PR) | [#201](https://github.com/besnik/setlist/pull/201) | 151,030 | 2:21 | 0 | 0 / 1 (milestone check: 1 cleanup task proposed, 0 tech-debt entries) |
-| [M102 close](details/m102-close.md) | Architecture check, statuses, compaction of the M102 spec section and milestone notes | big (close PR) | PR_LINK | 76,816 | 0:44 | 0 | 0 / 2 (milestone check: 0 cleanup tasks, 1 note for M103) |
+| [M102 close](details/m102-close.md) | Architecture check, statuses, compaction of the M102 spec section and milestone notes | big (close PR) | [#206](https://github.com/besnik/setlist/pull/206) | 76,816 | 0:44 | 0 | 0 / 2 (milestone check: 0 cleanup tasks, 1 note for M103) |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
