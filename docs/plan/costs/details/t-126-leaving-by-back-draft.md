@@ -1,7 +1,7 @@
 # T-126 — Leaving by Back: a draft
 
 - **Description:** Back, a typed address or a link leave the song form at once and keep its fields as a draft in memory; the same form opened again asks *Unsaved changes* (Discard, Continue editing) — the question chosen in a prototype of three variants. Cancel and Escape still ask *Discard changes?*. The router's put-back and retry code is removed (258 → 131 lines).
-- **PR:** see the M102 row
+- **PR:** [#203](https://github.com/besnik/setlist/pull/203)
 - **Date:** 2026-12-12
 
 ## Lead runs
