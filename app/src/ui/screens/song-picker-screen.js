@@ -14,7 +14,7 @@
 // Done, Cancel and Escape show the setlist: back in the history when the picker was
 // opened from it, else in place of this address, so the picker never stays in the
 // history. The browser's Back needs no code; nothing is saved then, without a question
-// (the picker has no leave guard). While a Done is saved, Cancel and Escape do nothing,
+// (the picker keeps no draft). While a Done is saved, Cancel and Escape do nothing,
 // so a Cancel never ends in a save. An unknown setlist shows the Setlists screen.
 
 import { STORAGE_FAILURES } from '../../data/database.js';

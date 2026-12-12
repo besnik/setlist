@@ -27,6 +27,19 @@ test('a dialog names its title and lists its buttons, the safe choice first with
   ]);
 });
 
+// Guidelines, Dialog: a safe choice that is also the recommended one (the question
+// about a draft, songs.md Simpler leave) is the last button, marked and focused.
+test('a dialog with the safe choice last marks and focuses the last button', () => {
+  const markup = String(dialog({ id: 'draft', title: 'Unsaved changes', safeLast: true, buttons: [
+    { label: 'Discard', value: 'discard' },
+    { label: 'Continue editing', value: 'continue', variant: 'accent' },
+  ] }));
+  assert.deepEqual(markup.match(/<button[^>]*>[^<]*<\/button>/g), [
+    '<button class="pill-button pill-button--plain" type="button" value="discard" data-dialog-choice >Discard</button>',
+    '<button class="pill-button pill-button--accent" type="button" value="continue" data-dialog-choice data-dialog-safe autofocus>Continue editing</button>',
+  ]);
+});
+
 test('a dialog without content has no content box', () => {
   const markup = String(dialog({ id: 'discard', title: 'Discard changes?', buttons: [{ label: 'Keep editing', value: 'keep' }] }));
   assert.doesNotMatch(markup, /dialog__content/);

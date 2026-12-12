@@ -6,7 +6,9 @@
 //
 // The first button is the safe choice: it gets the focus on open (unless the content
 // takes it, e.g. a text field), and Escape, a tap outside and Back count as choosing
-// it (ui/dialogs.js). Each button's value is what the question resolves with; the
+// it (ui/dialogs.js). A question whose safe choice is also the recommended one (the
+// accent button, e.g. Continue editing) puts it last, on the right (safeLast): it is
+// marked, so ui/dialogs.js finds it, and gets the focus the same way. Each button's value is what the question resolves with; the
 // submit button is the one Enter in a text field of the dialog chooses.
 //
 // A dialog with stacked buttons (guidelines, "Dialog with stacked buttons"; a question
@@ -35,16 +37,18 @@ import { html } from '../html.js';
  */
 
 /**
- * @param {{ id: string, title: string, content?: ReturnType<typeof html>, buttons: DialogButton[], focusContent?: boolean, stacked?: boolean }} dialog
+ * @param {{ id: string, title: string, content?: ReturnType<typeof html>, buttons: DialogButton[], focusContent?: boolean, stacked?: boolean, safeLast?: boolean }} dialog
  *   id: unique in the page (names the title for screen readers and links an opening
  *   button to it); content: the text below the title; buttons: the safe choice first
- *   (last when stacked); focusContent: an element of the content has autofocus, so the
- *   safe button has not; stacked: the buttons stack, full width
+ *   (last when stacked or safeLast); focusContent: an element of the content has
+ *   autofocus, so the safe button has not; stacked: the buttons stack, full width;
+ *   safeLast: the safe choice is the last button of the row (the recommended one)
  */
-export function dialog({ id, title, content, buttons, focusContent = false, stacked = false }) {
+export function dialog({ id, title, content, buttons, focusContent = false, stacked = false, safeLast = false }) {
   const titleId = `${id}-title`;
-  const safeIndex = stacked ? buttons.length - 1 : 0;
-  const markup = buttons.map((button, index) => dialogButton(button, index === safeIndex && !focusContent && !stacked, stacked && index === safeIndex));
+  const lastIsSafe = stacked || safeLast;
+  const safeIndex = lastIsSafe ? buttons.length - 1 : 0;
+  const markup = buttons.map((button, index) => dialogButton(button, index === safeIndex && !focusContent && !stacked, lastIsSafe && index === safeIndex));
   const heading = stacked
     ? html`<h2 class="dialog__title" id="${titleId}" tabindex="-1" autofocus>${title}</h2>`
     : html`<h2 class="dialog__title" id="${titleId}">${title}</h2>`;
