@@ -25,7 +25,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: given the app was opened once with a network and finished loading, when it is opened again without a network (airplane mode), then it starts and everything it offers works — the song list, search and the fonts — in the browser tab and in the installed app. Exception: in a Safari tab on iPhone (not on the home screen), Safari may delete the stored app after about seven days without use; then the next visit needs a network again.
 - Rule: everything the app needs to start is stored on the device on the first visit; there are no files that load only later and might be missing offline.
 - Rule: the very first visit needs a network; if there is none, the browser shows its own error.
-- Rule: offline support covers only the app (`/setlist/app/`); the root of the website (`/setlist/`) is not part of it.
+- Rule: offline support covers only the app (`/setlist/app/`); the root of the website (`/setlist/`) is not part of it. On Cloudflare (M103) the app is at the root of its address and offline support covers the whole address ([environments.md](environments.md#addresses-m103)).
 
 ### Updates
 
@@ -45,6 +45,8 @@ These values are hard to change after the first users install the app: browsers 
 | Scope (`scope`) | `./` | everything under `/setlist/app/` |
 | Start address (`start_url`) | `./` | `https://besnik.github.io/setlist/app/` |
 | Offline worker | `app/sw.js` | controls only `/setlist/app/` |
+
+On Cloudflare (M103) the same settings resolve to the root of the address, `https://setlist.halitestudios.workers.dev/` (or the own domain), and of each preview's address: a new origin, so a new app on the device. After the switch the app is installed once more from the new address and the songbook moves with the backup ([environments.md](environments.md#the-switch-m103-when-the-ceo-decides)).
 
 ### Good to know (affects M005 and M008)
 
