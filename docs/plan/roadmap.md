@@ -42,7 +42,7 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 | Milestone | Goal | Status |
 |---|---|---|
 | [M101 — Gig-ready](milestones/M101-gig-ready.md) | The app tells the musician when something unexpected breaks, reminds to back up the songbook, lets the user choose the theme, prints a song and has an About screen with feedback by e-mail | done |
-| [M102 — Tech debt cleanup](milestones/M102-tech-debt.md) | Replace the *Leave guard* timer code of the router with a simpler design (Back keeps a draft), look at the other debts, and a check that no function grows too long | in progress |
+| [M102 — Tech debt cleanup](milestones/M102-tech-debt.md) | Replace the *Leave guard* timer code of the router with a simpler design (Back keeps a draft), look at the other debts, and a check that no function grows too long | done |
 | [M103 — Deploy and environments](milestones/M103-deploy-and-environments.md) | A test app and a prod app, each on its own address, published from this repository through Cloudflare Pages; the test app is visibly marked; the own domain comes before the public stage | not started |
 | [M104 — Sync between devices](milestones/M104-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button; far ahead, needs the app's own domain | not started |
 
