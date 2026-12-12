@@ -1,6 +1,6 @@
 # Songs
 
-- **Status:** draft — *Unsaved changes* gets a simpler leave in M102 (T-126); the rest is approved
+- **Status:** approved
 
 <!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. -->
 
@@ -407,24 +407,23 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 **Unsaved changes**
 
 - Rule: the form has unsaved changes when any field differs from what the form showed when it opened (for the add form: empty fields, `plain`, `german`). Typing and then removing the same text leaves no changes.
-- Rule: given unsaved changes, when the user taps Cancel, presses Escape (with no question or help open), taps Back or uses the Android back gesture, then the app asks: title "Discard changes?", buttons Keep editing and Discard. Keep editing closes the question and the form stays exactly as it was (the address stays the form's). Discard leaves the form without saving, to where the user was going.
+- Rule: given unsaved changes, when the user taps Cancel or presses Escape (with no question or help open), then the app asks: title "Discard changes?", buttons Keep editing and Discard. Keep editing (also Escape, a tap outside or Back while it is open) closes the question and the form stays exactly as it was (the address stays the form's). Discard leaves the form without saving, as Cancel does.
 - Rule: given no unsaved changes, leaving the form asks nothing; Escape (with no question or help open) then does what Cancel does.
-- Rule: given a help or a question is open, when the user taps Back or uses the Android back gesture, then it closes and the screen then acts on Back as above (for a form with unsaved changes: the Discard question). Given the Discard question is open, Back counts as Keep editing.
 - Rule: given unsaved changes, when the user reloads the page or closes the tab or window, then the browser's own question ("Leave site?") is shown, where the browser offers one (Safari on iPhone does not — accepted).
 
-**Simpler leave: a draft in place of the question on Back** *(M102, T-126, planned — replaces the Back rules above when built)*
+**Leaving by Back: a draft** *(M102, T-126)*
 
-Why: asking on Back needs the router to put the history entry back and retry on a timer, because browsers report quick Backs late or drop them; it is the hardest timing code of the app ([tech-debt.md](../../plan/tech-debt.md)). The form keeps the changes instead of asking, so nothing is lost and Back simply goes back (CEO, M102 outline 2026-12-09).
+Why: asking on Back needed the router to put the history entry back and retry on a timer, because browsers report quick Backs late or drop them; it was the hardest timing code of the app. The form keeps the changes instead of asking, so nothing is lost and Back simply goes back (CEO, M102 outline 2026-12-09). Based on a throwaway prototype of three variants (T-126, CEO 2026-12-12); see *Draft question* in the UX part for the chosen look and the rejected variants.
 
-- Rule: Cancel and Escape do not change: given unsaved changes, they ask *Discard changes?* (Keep editing stays, Discard leaves without saving).
 - Rule: given unsaved changes, when the user taps Back, uses the Android back gesture, types another address or follows a link, then the form is left at once, without a question, to where the user was going, and its fields are kept as a **draft**. Nothing is saved to the song.
 - Rule: given a help or a question is open, then Back closes it and leaves the form the same way (the draft is kept).
 - Rule: there is at most one draft in the app: leaving another form by Back with unsaved changes replaces it.
-- Rule: given a draft of a form, when the same form is opened again (Edit of the same song, or New song for a draft of the add form), then the form shows the draft's fields in place of the stored song (or the empty fields) and tells the user that these are the unsaved changes from before, with a way to throw them away. The draft's fields count as unsaved changes: Cancel asks *Discard changes?* as above.
-- Rule: the draft is gone after Save, Discard, Delete, throwing it away from the form, or a form that is left with no unsaved changes; a draft of a song that no longer exists is gone too.
+- Rule: given a draft of a form, when the same form is opened again (Edit of the same song, or New song for a draft of the add form), then the form shows the draft's fields in place of the stored song (or the empty fields) and asks at once: title "Unsaved changes", text "You left this song with changes that are not saved yet." (the add form: "You left a new song that is not saved yet."), buttons Discard and Continue editing. Continue editing (also Escape, a tap outside) closes the question and the form keeps the draft's fields; Discard shows the stored song (or the empty add form) in the same form. Back while the question is open leaves the form; the draft is kept.
+- Rule: the draft's fields count as unsaved changes: Cancel asks *Discard changes?* as above.
+- Rule: the draft keeps the fields only: the add form's "from text" marks and the date of import that a Source filled from a pasted text sets are not kept (the Source is kept as typed). The start block shows the draft's text as a text typed by hand ("Song text in the form.", Paste again).
+- Rule: the draft is gone after Save, Discard (in either question), Delete, or a form that is left with no unsaved changes; a draft of a song that no longer exists, or that was changed since the draft was kept (e.g. by an import), is gone too.
 - Rule: the draft lives only while the tab is open (in memory): a reload or closing the tab loses it — the browser's own question before a reload or closing stays as above.
 - Rule: play mode → Edit → Back shows play mode with the same song (as Cancel); the draft is kept.
-- Open UX question: how the form shows that it holds a draft and how the user throws it away — prototype first in T-126 (2–3 variants; e.g. a notice bar at the top of the form with *Discard*, a line under the title, or a question when the form opens).
 
 **Save fails**
 
@@ -769,6 +768,7 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 - **Id line:** small, muted, wraps.
 - **Delete song:** a danger outline pill at full column width, with extra space above it, at the very end of the form, so it is far from the fields and from Save (which is in the bar at the top).
 - **Delete question and Discard question:** the dialog component. Delete: title "Delete “Amazing Grace”?" (the title wraps, never shortened), text "This cannot be undone.", buttons Cancel (pill) and Delete (danger pill). Discard: title "Discard changes?", buttons Keep editing (pill) and Discard (danger pill). The safe choice comes first and gets the focus when the question opens.
+- **Draft question** (M102): the dialog component, opened over the form as soon as it shows a draft. Title "Unsaved changes", the text below it, buttons Discard (pill) and Continue editing (accent pill), Continue editing last, on the right (CEO, 2026-12-12): it is both the recommended and the safe choice, so it gets the focus, and Escape, a tap outside and Back choose it. Prototype variants not chosen: a notice box at the top of the form with a Discard changes button (always visible, but one more element in the form), and the changed fields marked like "from text" with one line *Discard them* (shows what changed, but more code and visual noise); the question was chosen as the clearest — the user decides once, on opening.
 - **Help:** the dialog component with the help title, the text and the examples (mono, on the page background, kept as written and scrolling sideways inside if needed), and one Close button (pill).
 - **The app was updated:** the notice bar at the top of the window, above every screen; the page moves down below it, so Save and Cancel stay reachable (M101).
 - **Landscape phone** (640 × 360): the same layout; with the keyboard open little of the form shows. The sticky bar should keep Save and Cancel visible while the keyboard is open — best effort: iPhone Safari moves the visible area with the keyboard, so the CEO checks it on a phone. A dialog never fills the whole screen; its content scrolls inside.
@@ -1050,11 +1050,7 @@ Chord notation (M010): the chord pattern with the German spelled names, the conv
 
 Bringing songs in (M011): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
-Simpler leave (M102, T-126):
-- `ui/router.js`: the leave guard asks only through `navigation.leave` (Cancel, Escape); on any change of the address the screen is left. Removed: putting the entry back (`putBack`, `restoring`, `RETRY_MS`), the question on a hashchange and the `asking` state it needs; `moveTo` stays only if something else uses it. `beforeunload` stays. Expected: about 70 lines fewer.
-- The draft: a small module of its own (e.g. `ui/song-draft.js`, memory only: one `{ key, fields }`, where the key is the song's id or `new`), set by the song form when it is hidden with unsaved changes, read when the form is shown. The form's hide() must tell a Back from a Save or Discard (the router turns the guard off on those).
-- E2e (`unsaved-changes.spec.js`): the tests of the question on Back, the late close event and the two quick Backs go; one flow test is added: Back keeps a draft, opening the form again shows it. Cancel, the help and the browser question stay.
-- ARCHITECTURE.md: the router's leave guard paragraph is updated.
+Leaving by Back: a draft (M102, T-126): the router no longer stops a screen from being left; the song form keeps its draft in `ui/song-draft.js` when it is hidden, and asks on Cancel and Escape and in `beforeunload` itself — see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the two modules. A dialog may put its safe choice last (`safeLast`, the draft question).
 
 Print a song (M101): the print stylesheet `app/styles/print.css` (its two columns without a script and why it uses `!important`) is described in its header comments and in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the menu item's action in `ui/library-actions.js` only calls `window.print()`.
 
@@ -1075,6 +1071,5 @@ Print a song (M101): the print stylesheet `app/styles/print.css` (its two column
 
 ## Open questions
 
-- *Simpler leave* (M102): one draft in the app or one per song? Recommended: one — the simplest, and a musician edits one song at a time; a second form left by Back replaces it. Memory only or kept on the device? Recommended: memory only — a reload already asks the browser's question, and storage would add a stored record (a risky area) for a rare case.
 - Printing from an installed app on Android and iPhone (`window.print()` opens a print dialog or a share sheet) is checked later by the CEO on real devices, as the sharing of files.
 - The Slovak words of *Tichá noc* were decided by the CEO on 2026-11-27: both Slovak songs count as folk songs and are used as found. One of the sources checked names Ladislav Hohoš as the author of the words (the others give no author); this is noted in the T-037 PR.

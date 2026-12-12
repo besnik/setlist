@@ -54,21 +54,23 @@ const FIELD_OF_ID = new Map(Object.entries(FIELD_IDS).map(([field, id]) => [id, 
  * Starts the start block of the add form in root (it may be drawn later).
  * @param {HTMLElement} root
  * @param {() => SongFields} readFields the form's values now
+ * @param {string} [opensWith] the text the form opens with: empty, or a draft's text
+ *   (ui/song-draft.js), shown as a text typed by hand
  * @returns {SongStart}
  */
-export function startSongStart(root, readFields) {
+export function startSongStart(root, readFields, opensWith = '') {
   /** @type {Set<AutofillField>} fields filled by autofill and not changed by hand since */
   let filled = new Set();
   /** @type {Set<keyof SongFields>} fields changed by hand since the form opened */
   const byHand = new Set();
-  let status = '';
-  let text = ''; // the Text field's value the block last showed (the add form opens empty)
+  let text = opensWith; // the Text field's value the block last showed
+  let status = showsPasteArea(text) ? '' : TYPED_STATUS;
   /** @type {{ fields: SongFields, filled: Set<AutofillField>, status: string } | null} */
   let beforePaste = null; // the form just before the last paste, while Undo paste is offered
   /** @type {{ value: string, start: number, end: number } | null} */
   let beforeInput = null;
-  /** which parts of the block are drawn (partsKey): the add form opens with the paste area */
-  let drawnParts = 'paste';
+  /** which parts of the block are drawn (partsKey): an empty add form opens with the paste area */
+  let drawnParts = partsKey({ text, status, undo: false });
   let reading = false; // Paste from clipboard waits for the question or the clipboard
   let stopped = false;
 

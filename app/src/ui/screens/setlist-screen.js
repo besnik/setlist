@@ -8,7 +8,7 @@
 // to the previous website. The browser's Back needs no code. Add songs and Edit (links)
 // open the song picker and the Edit setlist screen as new history entries. The More
 // button's menu (Export setlist) is in ui/library-actions.js. The screen makes no
-// changes, so it has no failure message and no leave guard.
+// changes, so it has no failure message and nothing to keep on leave.
 // It keeps the scroll position of the setlist shown last while the app is open, so
 // closing play mode returns to the same place in the list; another setlist starts at the top.
 // Continue (play-mode.md): when play mode left a place in this setlist (data/settings-

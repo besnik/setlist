@@ -193,7 +193,7 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 
 - At least 44 px high (`--touch-min`), padding 0 `--space-4`, `--radius-pill`, text in the `row` step (17 px, 600), one line.
 - **Plain:** `--color-surface` background, `--color-ink` text, no border (Cancel, Keep editing, Close).
-- **Accent:** `--color-accent-fill` background, `--color-on-accent` text (Save).
+- **Accent:** `--color-accent-fill` background, `--color-on-accent` text (Save, Continue editing).
 - **Danger:** `--color-danger` background, `--color-on-accent` text (Delete and Discard in a question).
 - **Danger outline:** `--color-surface` background, `--color-danger` text and 1 px border (Delete song at the end of the edit form).
 - **Accent outline:** `--color-surface` background, `--color-accent-fill` text and 1 px border (Reload in the notice bar, M101): easy to find, lighter than a filled button.
@@ -223,7 +223,7 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 - The native `<dialog>`, opened as a modal. Backdrop: black at 40 % opacity (both themes).
 - **Below 600 px: a bottom sheet** — full screen width, at the bottom, `--radius-dialog` on the top corners only, padding `--space-5` `--space-4` plus the safe area at the bottom, at most 85 % of the screen height (its content scrolls inside).
 - **From 600 px: a centered card** — at most 420 px wide and 85 % of the screen height (its content scrolls inside), `--radius-dialog`, padding `--space-5`.
-- Background `--color-surface`. Title in the `row` step (wraps), `--space-3` below it; text in `body`; buttons at the end, right-aligned, `--space-2` apart, `--space-5` above them. The safe or first button gets the focus on open.
+- Background `--color-surface`. Title in the `row` step (wraps), `--space-3` below it; text in `body`; buttons at the end, right-aligned, `--space-2` apart, `--space-5` above them. The safe choice is the first button (plain), the other on the right; it gets the focus on open. When the safe choice is also the recommended one (Continue editing of the draft question, M102), it is the accent button, last, on the right, and still gets the focus.
 - Closes with its buttons, Escape, Back or a tap on the backdrop (all count as the safe choice). Focus returns to the button that opened it.
 
 ### Notice bar

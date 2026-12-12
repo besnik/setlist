@@ -5,6 +5,8 @@
 // radio choices with a help button next to their label. The edit form ends with the
 // id line (short id and dates; Edit) and the Delete song button with its question
 // (Delete). The add form begins with the start block (M11, ui/components/start-block.js).
+// The Discard question (Cancel, Escape with unsaved changes) and the question about a
+// draft (the form opened with its draft, ui/song-draft.js) are in every form.
 // A pure view: state in, HTML out; the screen
 // (ui/screens/song-form-screen.js) reads the fields, saves and deletes.
 //
@@ -35,6 +37,9 @@ export const DELETE_DIALOG_ID = 'delete-song-dialog';
 
 /** The id of the Discard question's dialog (unsaved changes), so the screen can open it. */
 export const DISCARD_DIALOG_ID = 'discard-changes-dialog';
+
+/** The id of the question about a draft (the form opened with its draft), so the screen can open it. */
+export const DRAFT_DIALOG_ID = 'draft-dialog';
 
 const FAILURES = Object.freeze({
   save: 'Could not save the song.',
@@ -114,7 +119,27 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
         { label: 'Discard', value: 'discard', variant: 'danger' },
       ],
     })}
+    ${draftQuestion(song)}
   `;
+}
+
+/**
+ * The question shown when the form opens with its draft (Simpler leave): Continue
+ * editing, the recommended and safe choice, is last, on the right; Discard shows the
+ * form as it opens without the draft.
+ * @param {import('../../domain/songs.js').Song | null} song
+ */
+function draftQuestion(song) {
+  return dialog({
+    id: DRAFT_DIALOG_ID,
+    title: 'Unsaved changes',
+    content: html`<p>${song ? 'You left this song with changes that are not saved yet.' : 'You left a new song that is not saved yet.'}</p>`,
+    buttons: [
+      { label: 'Discard', value: 'discard' },
+      { label: 'Continue editing', value: 'continue', variant: 'accent' },
+    ],
+    safeLast: true,
+  });
 }
 
 /**

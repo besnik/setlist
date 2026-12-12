@@ -1,7 +1,7 @@
 // The Edit setlist screen (product spec setlists.md: Edit setlist; Saved on the
 // device — Save fails; UX "Edit setlist screen"): loads one setlist and the songs and
 // changes the setlist. Every change is saved at once, so leaving never asks and the
-// screen has no leave guard:
+// screen keeps no draft:
 // - Move up, Move down and Remove (row buttons) save the new order; the list is drawn
 //   again in place, so the page keeps its scroll position, and the focus goes where
 //   the spec says (the moved song's button, the next row's Remove, or the back button). Taps that

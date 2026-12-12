@@ -1,6 +1,6 @@
 # M102 — Tech debt cleanup
 
-- **Status:** not started — spec and tasks proposed in the spec PR (2026-12-12); merging it approves them.
+- **Status:** in progress — T-126 in review.
 - **Spec:** [songs.md — Simpler leave](../../product/specs/songs.md#manage-songs-m005) (*Unsaved changes*); the other tasks change no behavior.
 - **Debt list:** [tech-debt.md](../tech-debt.md).
 - **ADR:** none: no new dependency and no new layer (the function length rule is one more rule of the check).
@@ -39,7 +39,7 @@ So instead of a one-off look, a rule of `npm run check` keeps every function und
 
 - Exceptions to the limit (CEO, 2026-12-12): allowed with a marker comment and a reason; the GM decides whether a case is a real exception (T-128).
 - The limit of the function length rule: recommended **150 lines** — it catches the real outliers today (two functions to split after T-126) without splitting screen factories that read well; 100 would split about seven functions, most of them only to meet the number; 300 (the CEO's first idea) catches nothing yet.
-- *Simpler leave*: one draft or one per song, memory or storage — see the [spec's open questions](../../product/specs/songs.md#open-questions).
+- *Simpler leave*: one draft in the app, memory only — as the spec's rules recommended (T-126, 2026-12-12).
 - Is the current *Leave guard* still stable? No flaky test or bug of it since it was written (checked in the improvements and the log, 2026-12-12); it is replaced because it is the hardest code to change, as agreed in the outline.
 
 ## Key decisions
@@ -47,11 +47,14 @@ So instead of a one-off look, a rule of `npm run check` keeps every function und
 - Big mode: the spec is one PR, each task another (GM, 2026-12-12).
 - T-126 starts with a clickable prototype of 2–3 variants of how the form shows a draft, in the task's session ([new-feature](../../../.claude/skills/new-feature/SKILL.md) 3a).
 - T-128 comes after T-126, so the router is measured after its timer code is gone.
+- T-126 look (CEO, 2026-12-12, from a prototype of three variants — a notice box, marked fields, a question on opening): the form asks when it opens with a draft, *Unsaved changes* with Discard and Continue editing; Continue editing is the accent button, last on the right, and the safe choice. The dialog component gets `safeLast` for it.
+- T-126: `startRouter` went from 152 to about 60 lines (`router.js` 258 → 131).
+- T-126 QA: `createSongFormScreen` grew with the draft (now among the longest functions): T-128 measures it again and splits it if it is above the limit.
 
 ## Tasks
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-126 | Simpler leave: Back, a typed address or a link leave the song form without a question and keep its changes as a draft in memory; the same form opened again shows the draft and offers to throw it away; Cancel and Escape still ask. Remove the router's put-back and retry code (`ui/router.js`, ~70 lines), add the draft module (e.g. `ui/song-draft.js`), update `ARCHITECTURE.md`; in `unsaved-changes.spec.js` the Back-question, late-close and quick-Backs tests go and one draft flow test comes — prototype first (2–3 variants) | hard — refactoring of the router (a shared contract) and an open UX choice | [Simpler leave](../../product/specs/songs.md#manage-songs-m005) | proposed | |
+| T-126 | Simpler leave: Back, a typed address or a link leave the song form without a question and keep its changes as a draft in memory; the same form opened again shows the draft and offers to throw it away; Cancel and Escape still ask. Remove the router's put-back and retry code (`ui/router.js`, ~70 lines), add the draft module (e.g. `ui/song-draft.js`), update `ARCHITECTURE.md`; in `unsaved-changes.spec.js` the Back-question, late-close and quick-Backs tests go and one draft flow test comes — prototype first (2–3 variants) | hard — refactoring of the router (a shared contract) and an open UX choice | [Leaving by Back: a draft](../../product/specs/songs.md#manage-songs-m005) | in-progress | [#203](https://github.com/besnik/setlist/pull/203) |
 | T-127 | Fold two e2e tests of M101 into their flow's test: *the screen shows the address, the links and the note* into the About flow (`about.spec.js`) and *Print song closes the menu and opens the print dialog* into the print test (`print-song.spec.js`), so M101's 10 e2e tests become 8. Tests only (commit type `test`) | standard — tests only, two files | [About and feedback](../../product/specs/settings.md#about-and-feedback-m101), [Print a song](../../product/specs/songs.md#print-a-song-m101) | proposed | |
 | T-128 | Function length: a new rule of `npm run check` (`tools/check.js`, unit tests in `tests/tools/`) — no function in `app/src` or `tools` is longer than the approved limit (recommended 150 lines, the function's inner functions included); the message names the file, the function and its length. **Exceptions** (CEO, 2026-12-12): a function that is longer for a good reason (one job that reads better in one piece, e.g. a table of cases) is marked by a comment on the line above it, `// check: long function — <reason>`; the rule accepts it only with a reason. The GM (or the Engineering lead) decides whether a case is a real exception, and every new marker is named in its PR, so the CEO sees it; splitting stays the default. Without a new dependency: if a reliable count needs a JavaScript parser, stop and ask (a dependency is a CEO decision). Split the functions above the limit by their jobs, behavior unchanged — today `startSongStart` (`ui/song-start.js`, which also pays the *New song form* row of tech-debt.md) and `createSetlistEditScreen` (`ui/screens/setlist-edit-screen.js`). The rule goes into `ARCHITECTURE.md` with the other check rules. After T-126 | hard — a new check rule and a refactoring of two modules | none (no behavior change); [ARCHITECTURE.md](../../../ARCHITECTURE.md) | proposed | |
