@@ -12,9 +12,9 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 ### Start and address
 
-- Rule: the app opens at `https://besnik.github.io/setlist/app/` and shows the Songs screen.
-- Rule: `https://besnik.github.io/setlist/` redirects to the app (until a signpost page exists).
-- Rule: the browser tab and the page title read "Setlist".
+- Rule: the app opens at `https://besnik.github.io/setlist/app/` and shows the Songs screen. From M103 it opens at the root of its own address, the prod app or the test app ([environments.md](environments.md#two-apps-m103)).
+- Rule: `https://besnik.github.io/setlist/` redirects to the app (until a signpost page exists). From M103 it is no longer part of the repository ([environments.md](environments.md#the-old-address-m103)).
+- Rule: the browser tab and the page title read "Setlist" (in the test app `[TEST] Setlist`, M103).
 - Rule: the app loads nothing from other websites (fonts and all assets come with the app).
 
 ### Language

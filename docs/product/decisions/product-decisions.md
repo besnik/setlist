@@ -41,3 +41,4 @@ Decisions of the other area: [harness-decisions.md](../../harness/decisions/harn
 | [P-0010](../../product/decisions/P-0010-setlist-file.md) | The Setlist file (import and export format) | accepted |
 | [P-0011](../../product/decisions/P-0011-embedded-video.md) | Embedded video of a song (YouTube, after a tap) | accepted |
 | [P-0012](../../product/decisions/P-0012-no-screen-reader-support.md) | No screen reader support | accepted |
+| [P-0013](../../product/decisions/P-0013-test-and-prod-on-cloudflare-pages.md) | A test app and a prod app on Cloudflare Pages | proposed |

@@ -5,6 +5,8 @@
 - **Decided by:** CEO (in chat while defining the MVP; confirmed by merging the MVP plan PR)
 - **Area:** product
 
+> Points 6 and 7 (deployment to GitHub Pages, the origin `besnik.github.io`) are replaced by [ADR P-0013](P-0013-test-and-prod-on-cloudflare-pages.md) (M103). The rest stays.
+
 ## Context
 
 The app itself needs no build ([ADR P-0004](P-0004-tech-stack-and-architecture.md)), but agents and the CEO need repeatable commands to run the app, test it and check the rules (golden principles *A lean test base in the repository* and *Machines check, humans steer*). The CEO works on Windows and tests on an Android phone and an iPhone; a PWA needs HTTPS, so testing on a phone needs a public deployment.

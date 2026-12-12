@@ -18,6 +18,7 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [setlists.md](setlists.md) | Navigation, setlists, choosing songs, sample setlist | approved |
 | [play-mode.md](play-mode.md) | Playing a setlist song by song | approved |
 | [import-export.md](import-export.md) | More menu, backup, export and import of songs and setlists | approved |
+| [environments.md](environments.md) | Test and prod apps: addresses, publishing, the marks of the test app | draft |
 | [settings.md](settings.md) | Settings screen, chord notation and play mode settings, reset data | approved |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).
