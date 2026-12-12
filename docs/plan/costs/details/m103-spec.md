@@ -1,7 +1,7 @@
 # M103 spec — Deploy and environments
 
 - **Description:** Analysis of the M103 outline, ADR P-0013 (test and prod apps on Cloudflare Pages), the spec `environments.md` (two apps, publishing, the marks of the test app, the old address) and tasks T-129–T-131.
-- **PR:** spec PR of M103
+- **PR:** [#207](https://github.com/besnik/setlist/pull/207)
 - **Date:** 2026-12-12
 
 ## Lead runs
