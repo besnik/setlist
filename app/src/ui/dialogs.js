@@ -1,9 +1,9 @@
 // Side effects of dialogs (design guidelines, "Components (M5)", Dialog): opens a
 // dialog built by ui/components/dialog.js as a modal and resolves with the value of
 // the chosen button. Escape and a tap outside the dialog count as the safe choice
-// (the first button, or the one marked safe in a dialog with stacked buttons, where
-// it is last). Focus returns to the element that had it before, usually the
-// button that opened the dialog.
+// (the first button, or the one marked safe in a dialog with stacked buttons or with
+// safeLast, where it is last). Focus returns to the element that had it before,
+// usually the button that opened the dialog.
 //
 // - One way to settle: every close made here (a button, a tap outside, Escape,
 //   closeDialogs) closes the dialog and settles its question in the same moment. The

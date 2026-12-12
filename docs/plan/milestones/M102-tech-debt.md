@@ -49,6 +49,7 @@ So instead of a one-off look, a rule of `npm run check` keeps every function und
 - T-128 comes after T-126, so the router is measured after its timer code is gone.
 - T-126 look (CEO, 2026-12-12, from a prototype of three variants — a notice box, marked fields, a question on opening): the form asks when it opens with a draft, *Unsaved changes* with Discard and Continue editing; Continue editing is the accent button, last on the right, and the safe choice. The dialog component gets `safeLast` for it.
 - T-126: `startRouter` went from 152 to about 60 lines (`router.js` 258 → 131).
+- T-126 QA: `createSongFormScreen` grew with the draft (now among the longest functions): T-128 measures it again and splits it if it is above the limit.
 
 ## Tasks
 

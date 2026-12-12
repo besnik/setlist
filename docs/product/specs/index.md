@@ -14,7 +14,7 @@ The **source of truth for what Setlist does.** One file per functional area, des
 |---|---|---|
 | [app-shell.md](app-shell.md) | Start, address, language, theme, screen sizes, navigation | approved |
 | [install-offline.md](install-offline.md) | Install as an app, offline use, updates | approved |
-| [songs.md](songs.md) | Song list, search, song view (transpose, video), song format, chord notation, managing songs, bringing songs in (autofill, Paste from clipboard, AI prompt) | draft |
+| [songs.md](songs.md) | Song list, search, song view (transpose, video), song format, chord notation, managing songs, bringing songs in (autofill, Paste from clipboard, AI prompt) | approved |
 | [setlists.md](setlists.md) | Navigation, setlists, choosing songs, sample setlist | approved |
 | [play-mode.md](play-mode.md) | Playing a setlist song by song | approved |
 | [import-export.md](import-export.md) | More menu, backup, export and import of songs and setlists | approved |
