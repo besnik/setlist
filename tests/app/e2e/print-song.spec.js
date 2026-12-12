@@ -37,28 +37,25 @@ async function openSong(page) {
 }
 
 // Rules: the More menu of the Song view has Export song and Print song; choosing Print
-// song closes the menu and opens the print dialog (once).
-test('Print song closes the menu and opens the print dialog', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.printCalls = 0;
-    window.print = () => { window.printCalls += 1; };
-  });
-  await openSong(page);
-  await page.getByRole('button', { name: 'More' }).click();
-  await expect(page.getByRole('menuitem')).toHaveText(['Export song', 'Print song']);
-  await page.getByRole('menuitem', { name: 'Print song' }).click();
-  await expect(page.getByRole('menu')).toBeHidden();
-  expect(await page.evaluate(() => window.printCalls)).toBe(1);
-});
-
-// Rules: the paper holds the title, the artist, the key (transposed, as the chip shows
+// song closes the menu and opens the print dialog (once). The paper holds the title, the artist, the key (transposed, as the chip shows
 // it) and the sheet, never the bars and buttons, the video block, the warning of
 // unreadable chords, the source line or the update notice; dark on white in the dark
 // theme, chords bold in black, an unreadable chord without its mark; the screen's font
 // size (A+) and columns change nothing; another screen prints as it shows.
 test('the print holds only the song, dark on white at a fixed size', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('setlist.theme', 'dark'));
+  await page.addInitScript(() => {
+    localStorage.setItem('setlist.theme', 'dark');
+    window.printCalls = 0;
+    window.print = () => { window.printCalls += 1; };
+  });
   await openSong(page);
+  await test.step('Print song closes the menu and opens the print dialog', async () => {
+    await page.getByRole('button', { name: 'More' }).click();
+    await expect(page.getByRole('menuitem')).toHaveText(['Export song', 'Print song']);
+    await page.getByRole('menuitem', { name: 'Print song' }).click();
+    await expect(page.getByRole('menu')).toBeHidden();
+    expect(await page.evaluate(() => window.printCalls)).toBe(1);
+  });
   await page.getByRole('button', { name: 'Larger text' }).click();
   await page.emulateMedia({ media: 'print' });
 

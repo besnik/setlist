@@ -42,7 +42,7 @@ async function openAbout(page) {
 
 // Rules: About Setlist opens the screen as a new history entry from both list screens;
 // the back button, Escape and Back lead to the screen it was opened from, its search
-// text kept; no tab bar, no More button.
+// text kept; no tab bar, no More button; the screen's content (last step).
 test('About Setlist in the More menu opens the About screen and closes back', async ({ page }) => {
   await page.goto('./');
   await page.getByRole('searchbox', { name: 'Search songs' }).fill('a');
@@ -75,33 +75,29 @@ test('About Setlist in the More menu opens the About screen and closes back', as
     await backButton(opened).click();
     await expect(opened.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
     expect(await hash(opened)).toBe('#/');
+    await expect(opened.getByText(/^Version /)).toHaveCount(0); // no version on the Songs screen any more
   });
-});
 
-// Rules: the card, the address as a mailto link (subject, version line, browser), the
-// Links section with the source code, the note; no version on the Songs screen any
-// more; no sideways scroll at 320 px.
-test('the screen shows the address, the links and the note', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto('./#/about');
-  await expect(page.getByText('Your songs and setlists, ready for the stage.')).toBeVisible();
-  await expect(page.getByText('A problem, a question or an idea:')).toBeVisible();
-  const address = page.getByRole('link', { name: 'feedback@example.com' });
-  const href = new URL(await address.getAttribute('href'));
-  const userAgent = await page.evaluate(() => navigator.userAgent);
-  expect(href.protocol).toBe('mailto:');
-  expect(href.pathname).toBe('feedback@example.com');
-  expect(href.searchParams.get('subject')).toBe('Setlist feedback');
-  expect(href.searchParams.get('body')).toBe(`\n\nSetlist unknown · ${userAgent}`); // the dev server has no worker, so no version
-  const source = page.getByRole('link', { name: /Source code/ });
-  await expect(source).toHaveAttribute('href', 'https://github.com/besnik/setlist');
-  await expect(source).toHaveAttribute('target', '_blank');
-  await expect(page.getByText('Free and open source under the MIT license.')).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-
-  await backButton(page).click();
-  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
-  await expect(page.getByText(/^Version /)).toHaveCount(0);
+  // The card, the address as a mailto link (subject, version line, browser), the Links
+  // section with the source code, the note; no sideways scroll at 320 px.
+  await test.step('the screen shows the address, the links and the note', async () => {
+    const narrow = await page.context().newPage();
+    await narrow.setViewportSize({ width: 320, height: 640 });
+    await narrow.goto('./#/about');
+    await expect(narrow.getByText('Your songs and setlists, ready for the stage.')).toBeVisible();
+    await expect(narrow.getByText('A problem, a question or an idea:')).toBeVisible();
+    const href = new URL(await narrow.getByRole('link', { name: 'feedback@example.com' }).getAttribute('href'));
+    const userAgent = await narrow.evaluate(() => navigator.userAgent);
+    expect(href.protocol).toBe('mailto:');
+    expect(href.pathname).toBe('feedback@example.com');
+    expect(href.searchParams.get('subject')).toBe('Setlist feedback');
+    expect(href.searchParams.get('body')).toBe(`\n\nSetlist unknown · ${userAgent}`); // the dev server has no worker, so no version
+    const source = narrow.getByRole('link', { name: /Source code/ });
+    await expect(source).toHaveAttribute('href', 'https://github.com/besnik/setlist');
+    await expect(source).toHaveAttribute('target', '_blank');
+    await expect(narrow.getByText('Free and open source under the MIT license.')).toBeVisible();
+    expect(await narrow.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
 });
 
 // Rules: Copy address copies the address; the button reads "Copied" for 2 s at the same
