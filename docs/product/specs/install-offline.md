@@ -46,7 +46,7 @@ These values are hard to change after the first users install the app: browsers 
 | Start address (`start_url`) | `./` | `https://besnik.github.io/setlist/app/` |
 | Offline worker | `app/sw.js` | controls only `/setlist/app/` |
 
-On Cloudflare (M103) the same settings resolve to the root of the address, `https://setlist.skippovic.workers.dev/` (or the own domain), and of each preview's address: a new origin, so a new app on the device. After the switch the app is installed once more from the new address and the songbook moves with the backup ([environments.md](environments.md#the-switch-m103-when-the-ceo-decides)).
+On Cloudflare (M103) the same settings resolve to the root of the address, `https://setlist.halitestudios.workers.dev/` (or the own domain), and of each preview's address: a new origin, so a new app on the device. After the switch the app is installed once more from the new address and the songbook moves with the backup ([environments.md](environments.md#the-switch-m103-when-the-ceo-decides)).
 
 ### Good to know (affects M005 and M008)
 

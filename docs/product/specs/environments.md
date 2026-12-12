@@ -14,8 +14,8 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 ### Addresses *(M103)*
 
 - Rule: until the switch, the prod app stays at `https://besnik.github.io/setlist/app/` ([app-shell.md](app-shell.md#start-and-address)).
-- Rule: the same app is also published at `https://setlist.skippovic.workers.dev/` — the root of the address, not a folder. It is the future prod app; until the switch it is not the official address (see [Search engines](#search-engines-m103)).
-- Rule: the preview of a branch opens at its own `workers.dev` address made from the branch's name, e.g. `https://pr-212-fix-sort-order-setlist.skippovic.workers.dev/` for pull request #212 from `fix/sort-order` (the exact form is Cloudflare's, confirmed in T-130). The address stays the same for every new push to the branch.
+- Rule: the same app is also published at `https://setlist.halitestudios.workers.dev/` — the root of the address, not a folder. It is the future prod app; until the switch it is not the official address (see [Search engines](#search-engines-m103)).
+- Rule: the preview of a branch opens at its own `workers.dev` address made from the branch's name, e.g. `https://pr-212-fix-sort-order-setlist.halitestudios.workers.dev/` for pull request #212 from `fix/sort-order` (the exact form is Cloudflare's, confirmed in T-130). The address stays the same for every new push to the branch.
 - Rule: every address is a separate app on the device. Given songs, setlists or settings saved in one, then no other sees them; each has its own offline copy and, when installed, its own icon on the home screen.
 - Rule: every app follows [Install and offline](install-offline.md) — install, offline use and updates work the same at each address.
 - Rule: the prod app is exactly the app in the repository at the merged commit: nothing is added or changed on the way, and it shows none of the preview marks below.
@@ -32,7 +32,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 ### Publishing prod *(M103)*
 
-- Rule: given a change is merged to `main`, when the check and all tests pass, then the deploy workflow publishes it to GitHub Pages and to `setlist.skippovic.workers.dev` (as an update, by the rules of [Updates](install-offline.md#updates)).
+- Rule: given a change is merged to `main`, when the check and all tests pass, then the deploy workflow publishes it to GitHub Pages and to `setlist.halitestudios.workers.dev` (as an update, by the rules of [Updates](install-offline.md#updates)).
 - Rule: given the check or a test fails after a merge, then nothing is published.
 - Rule: only `main` is published as prod: a manual start of the deploy from another branch publishes nothing.
 - Rule: given a bad release, the CEO rolls the Worker back to its previous version in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`, with no new commit. During the parallel run GitHub Pages is fixed by a new merge (a revert) as today.
@@ -41,7 +41,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 - Rule: the prod app can be found by search engines: no `robots.txt` rule and no `noindex` keeps it out.
 - Rule: `index.html` says what the app is in a `<meta name="description">` and names its official address in a `<link rel="canonical">` — `https://besnik.github.io/setlist/app/` until the switch.
-- Rule: until the switch, every file of `setlist.skippovic.workers.dev` is served with `X-Robots-Tag: noindex`, so the same app is not listed twice.
+- Rule: until the switch, every file of `setlist.halitestudios.workers.dev` is served with `X-Robots-Tag: noindex`, so the same app is not listed twice.
 - Rule: every file of a preview is served with `X-Robots-Tag: noindex` (Cloudflare adds it to `workers.dev` previews; the build adds it too, so a custom domain for previews later does not change that).
 - Rule: no address has a `robots.txt` that forbids pages: a crawler that may not fetch a page never sees its `noindex`.
 
@@ -57,7 +57,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 ### The switch *(M103, when the CEO decides)*
 
-- Rule: after the switch, the prod app is the Worker's production — `setlist.skippovic.workers.dev`, or the own domain if it comes with the switch; its `noindex` goes and the canonical link names it.
+- Rule: after the switch, the prod app is the Worker's production — `setlist.halitestudios.workers.dev`, or the own domain if it comes with the switch; its `noindex` goes and the canonical link names it.
 - Rule: a merge to `main` no longer publishes to GitHub Pages; `https://besnik.github.io/setlist/app/` keeps its last version, so the songs stored there can still be backed up (More → *Back up*, [import-export.md](import-export.md)) and restored in the new prod app.
 - Rule: `https://besnik.github.io/setlist/` (the redirect to the app) is no longer part of the repository; it keeps working until the CEO turns GitHub Pages off.
 - Rule: the README links to the new prod app.
@@ -96,7 +96,7 @@ To be done in T-131 with the chosen variant: the strip covers no control at 320 
 
 ## Notes for Design / Engineering
 
-Working notes for M103; removed when the milestone closes. Checked against Cloudflare's documentation on 2026-12-12; the Cloudflare account has the `workers.dev` subdomain `skippovic` and no Worker named `setlist` yet.
+Working notes for M103; removed when the milestone closes. Checked against Cloudflare's documentation on 2026-12-12; the Cloudflare account has the `workers.dev` subdomain `halitestudios` (chosen by the CEO on 2026-12-12 for the *Halite Studios* label of the owner's hobby apps) and no Worker named `setlist` yet.
 
 - **`wrangler.jsonc`** at the repository root: `name` `setlist`, `compatibility_date`, `assets.directory` `_site` (the folder the build writes; ignored by git), `workers_dev` `true`, `preview_urls` `true`, an empty `previews` block. No `main`: the Worker has no code, it serves the folder.
 - **`wrangler`** by `npx --yes wrangler@<exact version>`, at least 4.135.0 (Worker Previews). Not in `package.json`.
@@ -132,5 +132,4 @@ Working notes for M103; removed when the milestone closes. Checked against Cloud
 
 ## Open questions
 
-- **The `workers.dev` subdomain of the account** — today `skippovic`; it is part of every address (`setlist.skippovic.workers.dev`) and, before the own domain, the address users install. It can be changed in Cloudflare's dashboard (the account's `workers.dev` subdomain setting under *Workers & Pages*), which changes the address of every Worker of the account. **Recommendation:** keep it if the own domain comes with the switch (then `workers.dev` is only for previews and the parallel run); otherwise change it once now, before T-130, to a neutral name.
 - **When the switch happens** (T-133) — **Recommendation:** together with the own domain, before other people start using the app (phase 2), so they install from the final address once.

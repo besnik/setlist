@@ -28,9 +28,9 @@ Agreed in chat (CEO, 2026-12-09). **Reworked in chat on 2026-12-12** (see the an
 - **Workers, not Pages:** Cloudflare develops static hosting in Workers now and recommends it for new projects; Workers have **Previews** (`wrangler preview`, Wrangler 4.135.0 or later): an isolated copy per branch at its own `workers.dev` address, `X-Robots-Tag: noindex` added by Cloudflare, 100 previews per Worker on the free plan. One Worker `setlist` instead of two Pages projects; its name is per account, not global, so the `pages.dev` name hunt is gone.
 - **GitHub keeps the build** (the CEO wants as much as possible in the public repository): GitHub Actions run the tests and upload the finished folder with `wrangler`; Cloudflare's own builds (Workers Builds) are not used.
 - **A preview of every pull request** replaces the shared test app after a merge and the manual *Publish to prod*: a change is tried before the merge; after the switch a merge is the release, a bad one is rolled back in Cloudflare's dashboard.
-- **Parallel run:** GitHub Pages stays the prod app; every merge also goes to the Worker's production (`setlist.skippovic.workers.dev`, `noindex` until the switch). The switch is a task of its own (T-133), started by the CEO, best with the own domain.
+- **Parallel run:** GitHub Pages stays the prod app; every merge also goes to the Worker's production (`setlist.halitestudios.workers.dev`, `noindex` until the switch). The switch is a task of its own (T-133), started by the CEO, best with the own domain.
 - **Search engines:** the prod app gets a description and a canonical link (T-132); no `robots.txt` that blocks pages, because a blocked page's `noindex` is never seen.
-- **Account checked (2026-12-12, read-only):** `workers.dev` subdomain `skippovic`, no Worker `setlist` yet, no Pages projects.
+- **Account checked (2026-12-12, read-only):** `workers.dev` subdomain `halitestudios` (renamed by the CEO from the personal name, for the *Halite Studios* label), no Worker `setlist` yet, no Pages projects.
 
 ### Answers to the questions of the first outline
 
@@ -47,10 +47,9 @@ Agreed in chat (CEO, 2026-12-09). **Reworked in chat on 2026-12-12** (see the an
 
 ## CEO actions before T-130
 
-1. Decide on the `workers.dev` subdomain of the account ([open question](../../product/specs/environments.md#open-questions)); change it in the dashboard if you want another one.
-2. *My Profile* → *API Tokens* → *Create token* → custom: permission *Account → Workers Scripts → Edit*, only for this account (T-130 says if Previews need one more permission).
-3. GitHub → repository *Settings* → *Secrets and variables* → *Actions*: secrets `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (from the Cloudflare dashboard).
-4. Optional: delete the `hello-world` Worker.
+1. *My Profile* → *API Tokens* → *Create token* → custom: permission *Account → Workers Scripts → Edit*, only for this account (T-130 says if Previews need one more permission).
+2. GitHub → repository *Settings* → *Secrets and variables* → *Actions*: secrets `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID` (from the Cloudflare dashboard).
+3. Optional: delete the `hello-world` Worker.
 
 The Worker `setlist` is created by the first upload of T-130; nothing to create by hand.
 
