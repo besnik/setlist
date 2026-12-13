@@ -1,7 +1,7 @@
 # M104 spec — Sync
 
 - **Description:** Technical analysis of sync between devices (sign-in in a browser app, Google project types, conditional writes, previews), ADR P-0014 (proposed), the spec `sync.md` (draft) and tasks T-137–T-144.
-- **PR:** see the M104 spec row in the [costs table](../README.md)
+- **PR:** [#221](https://github.com/besnik/setlist/pull/221)
 - **Date:** 2026-12-13
 
 ## Lead runs
