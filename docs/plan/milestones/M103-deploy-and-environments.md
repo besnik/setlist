@@ -35,7 +35,7 @@ Agreed in chat (CEO, 2026-12-09). **Reworked in chat on 2026-12-12** (see the an
 ### Answers to the questions of the first outline
 
 - **Free names:** not a question any more (a Worker's name is per account).
-- **Generated files and the service worker:** the outline's `config.js` is dropped. The preview copy edits `index.html`, the manifest and `sw.js` (`VERSION` + commit, so every push updates the preview) in place and puts test icons over the prod icons under the same names, so the service worker's file list and the version rule of `check` stay as they are. Only `_headers` is new, and Cloudflare does not serve it.
+- **Generated files and the service worker:** the outline's `config.js` is dropped. The preview copy edits `index.html`, the manifest and `sw.js` (`VERSION` + commit, so every push updates the preview) in place and puts test icons over the prod icons under the same names (superseded on 2026-12-13: only `index.html` gets the strip `PR-<number>` and `sw.js` its `VERSION`, see T-131), so the service worker's file list and the version rule of `check` stay as they are. Only `_headers` is new, and Cloudflare does not serve it.
 - **Another manifest `id`:** not needed — the `id` resolves against the origin, so every address is already its own app.
 - **Approval for prod:** none; the merge is the decision (the CEO, 2026-12-12).
 - **Pull requests from forks:** no preview, and the preview job never runs for them, so they never see the secrets.
