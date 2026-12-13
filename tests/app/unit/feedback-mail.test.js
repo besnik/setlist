@@ -17,7 +17,7 @@ function readMailto(mailto) {
 
 // Rules: the contact address; the homepage and the
 // documentation do not exist yet, so the screen shows no link to them; the source code does.
-test('the contact address is the author's and only the source code page exists yet', () => {
+test('the contact address is the real address and only the source code page exists yet', () => {
   assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
   assert.equal(HOMEPAGE_URL, '');
   assert.equal(DOCUMENTATION_URL, '');
