@@ -94,6 +94,7 @@ jobs:
       - run: npx playwright test --project=${{ matrix.browser }} --workers=4
 
   preview:
+    name: Cloudflare preview
     needs: [check, e2e]
     if: >-
       github.event_name == 'pull_request'

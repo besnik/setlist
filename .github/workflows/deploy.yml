@@ -27,6 +27,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   build:
+    name: GitHub Pages build
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -42,6 +43,7 @@ jobs:
           path: _site
 
   deploy:
+    name: GitHub Pages deploy
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -55,6 +57,7 @@ jobs:
         uses: actions/deploy-pages@v5
 
   worker:
+    name: Cloudflare prod
     needs: test
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
