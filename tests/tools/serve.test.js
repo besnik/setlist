@@ -30,7 +30,7 @@ async function raw(target) {
 }
 
 // Rule: the app is served at the root with correct content types; a folder without
-// its slash redirects to the folder; site/ is not served (GitHub Pages only).
+// its slash redirects to the folder.
 test('serves the app at the root of the address', async () => {
   const page = await fetch(`${base}/`);
   assert.equal(page.status, 200);

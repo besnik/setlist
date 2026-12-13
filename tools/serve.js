@@ -1,7 +1,7 @@
 // Development server: serves the app (`app/`) at the root of its address, like
 // Cloudflare Workers do (environments.md, Addresses), with correct content types,
 // so path and scope bugs show up locally. No caching, so a reload always shows
-// the latest files. `site/` is published only to GitHub Pages and is not served.
+// the latest files.
 //
 // Usage: npm start            (port 8080, reachable from the home network)
 //        PORT=4173 npm start
