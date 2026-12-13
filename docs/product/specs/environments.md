@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Every change can be tried on a phone **before it is merged**, in a **preview**: a copy of the app at an address of its own, so with its own songs. The **prod** app holds the musician's real songbook and changes only by a merge to `main`. A preview is impossible to mistake for prod. Prod runs on Cloudflare Workers; GitHub Pages, the first hosting, was switched off on 2026-12-13. Decision: [ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md).
+Every change can be tried on a phone **before it is merged**, in a **preview**: a copy of the app at an address of its own, so with its own songs. The **prod** app holds the musician's real songbook and changes only by a merge to `main`. A preview is impossible to mistake for prod. Prod runs on Cloudflare Workers; GitHub Pages, the first hosting, is no longer published since 2026-12-13. Decision: [ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md).
 
 ## Behavior
 

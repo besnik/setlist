@@ -69,6 +69,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-130 — Cloudflare previews](details/t-130-cloudflare-previews.md) | A preview of every pull request on Cloudflare Workers (build script, preview name, CI job, deletion on close) and the Worker's production next to GitHub Pages | big (task PR) | [#211](https://github.com/besnik/setlist/pull/211) | 49,226 | 0:53 | 0 | 0 / 9 |
 | [T-131 — The strip of a preview](details/t-131-preview-strip.md) | A strip `Preview - GitHub PR-<number>` at the top of every preview, a link to the pull request; the other marks dropped from the spec | small (task PR) | [#212](https://github.com/besnik/setlist/pull/212) | 31,199 | 0:17 | 0 | 0 / 2 |
 | [T-133 — The switch of prod to Cloudflare](details/t-133-switch-prod.md) | Prod is the Worker; GitHub Pages jobs, `site/` and `--noindex` removed; docs updated | small (task PR) | [#214](https://github.com/besnik/setlist/pull/214) | 30,197 | 0:13 | 0 | 0 / 2 |
+| [M103 close](details/m103-close.md) | Architecture check, statuses, compaction of the M103 spec and milestone notes | big (close PR) | TBD | 126,171 | 2:17 | 0 | 0 / 1 (milestone check: 1 cleanup task proposed, 1 tech-debt entry, 2 questions for M104) |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
