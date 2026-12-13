@@ -1,7 +1,7 @@
 # T-133 — The switch of prod to Cloudflare
 
 - **Description:** prod is the Cloudflare Worker `setlist` (`setlist.halitestudios.workers.dev`, no own domain yet); the GitHub Pages jobs of `deploy.yml`, `site/` and its test, and `--noindex` of the prod build removed; the canonical link, README, specs, `ARCHITECTURE.md` and the CEO guide updated.
-- **PR:** [#PR](https://github.com/besnik/setlist/pull/PR)
+- **PR:** [#214](https://github.com/besnik/setlist/pull/214)
 - **Date:** 2026-12-13
 
 ## Lead runs
