@@ -1,7 +1,7 @@
 # M103 close — Deploy and environments
 
 - **Description:** Close of M103: end-of-milestone architecture check, statuses, compaction of the `environments.md` spec and the milestone notes.
-- **PR:** TBD
+- **PR:** [#217](https://github.com/besnik/setlist/pull/217)
 - **Date:** 2026-12-13
 
 ## Lead runs
