@@ -76,7 +76,7 @@ Needs [Node.js](https://nodejs.org) 22 or newer. In the repository folder, once:
 
 | Command | What it does |
 |---|---|
-| `npm start` | Runs the app at `http://localhost:8080/setlist/app/`; it also prints an address for your phone in the same Wi-Fi |
+| `npm start` | Runs the app at `http://localhost:8080/`; it also prints an address for your phone in the same Wi-Fi |
 | `npm test` | Runs all tests |
 | `npm run check` | Checks the project rules |
 

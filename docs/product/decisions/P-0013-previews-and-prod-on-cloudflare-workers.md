@@ -1,6 +1,6 @@
 # P-0013. Previews of branches and prod on Cloudflare Workers
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-12
 - **Decided by:** CEO (outline agreed in chat on 2026-12-09, reworked in chat on 2026-12-12: Workers instead of Pages, a preview of every branch, a parallel run next to GitHub Pages; the details are approved by merging the M103 spec PR)
 - **Area:** product

@@ -61,13 +61,13 @@ test('tapping a row opens the Song view', async ({ page }) => {
 
 // Rule (Open and close): opened directly by its address, × shows the Songs screen —
 // the app does not go back to the previous website; an unknown song's address shows the Songs screen.
-test('the close button after a direct address stays in the app', async ({ page }) => {
+test('the close button after a direct address stays in the app', async ({ page, baseURL }) => {
   await page.goto('about:blank');
   await page.goto('./#/song/sample-amazing-grace');
   await closeButton(page).click();
 
   await expect(songsHeading(page)).toBeVisible();
-  expect(new URL(page.url()).pathname).toBe('/setlist/app/');
+  expect(new URL(page.url()).pathname).toBe(new URL(baseURL).pathname);
   expect(await hash(page)).toBe('');
 
   // The router follows routes.js missingTo (its table: routes.test.js).

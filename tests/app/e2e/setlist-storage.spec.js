@@ -9,8 +9,9 @@
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
 
-const SETLISTS = '/setlist/app/src/data/setlist-repository.js';
-const SONGS = '/setlist/app/src/data/song-repository.js';
+// Relative to the app's address (Playwright's baseURL), resolved in the page.
+const SETLISTS = 'src/data/setlist-repository.js';
+const SONGS = 'src/data/song-repository.js';
 const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
 const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
 
@@ -18,7 +19,7 @@ const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09
 // of the error it rejected with as { failed: name }.
 function call(page, url, name, ...args) {
   return page.evaluate(
-    async ([module, fn, list]) => (await import(module))[fn](...list).then((value) => value ?? null, (error) => ({ failed: error.name })),
+    async ([module, fn, list]) => (await import(new URL(module, document.baseURI).href))[fn](...list).then((value) => value ?? null, (error) => ({ failed: error.name })),
     [url, name, args],
   );
 }

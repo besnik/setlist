@@ -10,7 +10,8 @@
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
 
-const LIBRARY = '/setlist/app/src/data/library-repository.js';
+// Relative to the app's address (Playwright's baseURL), resolved in the page.
+const LIBRARY = 'src/data/library-repository.js';
 const SAMPLE_SONG_IDS = [
   'sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints',
 ];
@@ -148,7 +149,7 @@ test('resetLibrary clears damaged records and is all or nothing', async ({ page 
   await expect(page.getByText('7 songs')).toBeVisible();
   const first = await stored(page);
   await storeMyData(page);
-  const reset = () => page.evaluate(async (url) => (await import(url)).resetLibrary().then(() => 'reset', (error) => error.name), LIBRARY);
+  const reset = () => page.evaluate(async (url) => (await import(new URL(url, document.baseURI).href)).resetLibrary().then(() => 'reset', (error) => error.name), LIBRARY);
 
   await fillStorage(page);
   const before = await stored(page);

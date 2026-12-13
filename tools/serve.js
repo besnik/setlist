@@ -1,7 +1,7 @@
-// Development server: serves the website under the same paths as production
-// (`/setlist/app/` ← `app/`, `/setlist/` ← `site/`) with correct content types,
+// Development server: serves the app (`app/`) at the root of its address, like
+// Cloudflare Workers do (environments.md, Addresses), with correct content types,
 // so path and scope bugs show up locally. No caching, so a reload always shows
-// the latest files.
+// the latest files. `site/` is published only to GitHub Pages and is not served.
 //
 // Usage: npm start            (port 8080, reachable from the home network)
 //        PORT=4173 npm start
@@ -13,14 +13,7 @@ import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const APP_PATH = '/setlist/app/';
-const SITE_PATH = '/setlist/';
-// URL path prefix → folder, like the deploy workflow assembles the site.
-// The longer prefix comes first, so /setlist/app/ is never looked up in site/.
-const MOUNTS = [
-  [APP_PATH, join(ROOT, 'app')],
-  [SITE_PATH, join(ROOT, 'site')],
-];
+const APP_DIR = join(ROOT, 'app');
 const PORT = Number(process.env.PORT) || 8080;
 
 const CONTENT_TYPES = {
@@ -36,15 +29,11 @@ const CONTENT_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-/** Maps a URL path to a file inside its mounted folder, or returns null when it is outside. */
+/** Maps a URL path to a file inside app/, or returns null when it is outside. */
 function fileFor(urlPath) {
-  // `${urlPath}/` also matches a mounted folder without its slash (`/setlist/app`).
-  const mount = MOUNTS.find(([prefix]) => `${urlPath}/`.startsWith(prefix));
-  if (!mount) return null;
-  const [prefix, dir] = mount;
-  const file = resolve(dir, decodeURIComponent(urlPath.slice(prefix.length)));
-  // Refuse `..` tricks: the file must stay inside its folder.
-  return file === dir || file.startsWith(dir + sep) ? file : null;
+  const file = resolve(APP_DIR, decodeURIComponent(urlPath.slice(1)));
+  // Refuse `..` tricks: the file must stay inside app/.
+  return file === APP_DIR || file.startsWith(APP_DIR + sep) ? file : null;
 }
 
 async function handle(req, res) {
@@ -57,16 +46,10 @@ async function handle(req, res) {
     return;
   }
 
-  // The server root leads to the website (site/ itself redirects to the app).
-  if (pathname === '/' || pathname === '/setlist') {
-    res.writeHead(302, { Location: SITE_PATH }).end();
-    return;
-  }
-
   try {
     let file = fileFor(pathname);
     if (file && (await stat(file)).isDirectory()) {
-      // Like GitHub Pages: a folder without its trailing slash redirects to the
+      // Like static hosting: a folder without its trailing slash redirects to the
       // folder, so relative URLs on its page resolve inside it.
       if (!pathname.endsWith('/')) {
         res.writeHead(302, { Location: `${pathname}/` }).end();
@@ -74,9 +57,9 @@ async function handle(req, res) {
       }
       file = join(file, 'index.html');
     }
-    // Like GitHub Pages: a file name followed by a slash is not found.
+    // Like static hosting: a file name followed by a slash is not found.
     else if (pathname.endsWith('/')) file = null;
-    if (!file) return notFound(res); // outside the website
+    if (!file) return notFound(res); // outside app/
     const body = await readFile(file);
     res.writeHead(200, {
       'Content-Type': CONTENT_TYPES[extname(file)] ?? 'application/octet-stream',
@@ -101,11 +84,11 @@ function notFound(res) {
 }
 
 createServer(handle).listen(PORT, () => {
-  console.log(`Setlist dev server: http://localhost:${PORT}${APP_PATH}`);
+  console.log(`Setlist dev server: http://localhost:${PORT}/`);
   // Addresses for trying the app on a phone in the same network.
   for (const addresses of Object.values(networkInterfaces())) {
     for (const { family, internal, address } of addresses ?? []) {
-      if (family === 'IPv4' && !internal) console.log(`  on the network: http://${address}:${PORT}${APP_PATH}`);
+      if (family === 'IPv4' && !internal) console.log(`  on the network: http://${address}:${PORT}/`);
     }
   }
 });
