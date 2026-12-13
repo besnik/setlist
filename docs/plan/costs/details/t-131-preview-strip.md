@@ -1,7 +1,7 @@
 # T-131 — The strip of a preview
 
 - **Description:** the spec of the preview's marks simplified with the CEO to one strip `PR-<number>` (white on red, the first line of the page, scrolls away); no prototype, no other marks. `tools/build.js preview --pr <number>`, the preview job passes the number; unit tests; docs.
-- **PR:** see the feature row in [README.md](../README.md)
+- **PR:** [#212](https://github.com/besnik/setlist/pull/212)
 - **Date:** 2026-12-13
 
 ## Lead runs
