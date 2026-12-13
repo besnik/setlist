@@ -100,7 +100,7 @@ Next time start the session directly in the `setlist` folder.
 
 ## Trying the app on your phone
 
-**Before merging — the preview of a pull request.** When all tests of a pull request pass, its code is published as a preview at its own address, e.g. `https://pr-212-fix-sort-order-setlist.halitestudios.workers.dev/`. Find the link in the PR: *Checks* → workflow *CI* → *Summary* (section *Preview*). Every new push updates the same address. A preview has its own songs (it starts with the sample songs; bring yours by import or a backup), so trying it never touches your songbook. It is deleted when the pull request is closed. A pull request that changes only markdown files gets no preview.
+**Before merging — the preview of a pull request.** When all tests of a pull request pass, its code is published as a preview at its own address, e.g. `https://pr-212-setlist.halitestudios.workers.dev/` for pull request #212. Find the link in the PR: *Checks* → workflow *CI* → *Summary* (section *Preview*). Every new push updates the same address. A preview has its own songs (it starts with the sample songs; bring yours by import or a backup), so trying it never touches your songbook. It is deleted when the pull request is closed. A pull request that changes only markdown files gets no preview.
 
 **After merging — prod.** Every merge to `main` is published a few minutes later (tab *Actions* → workflow *Deploy*) to **https://besnik.github.io/setlist/app/** (prod) and, in parallel, to **https://setlist.halitestudios.workers.dev/** (the future prod app, hidden from search engines until the switch, T-133).
 

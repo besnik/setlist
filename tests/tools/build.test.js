@@ -1,5 +1,5 @@
-// Unit tests of the build of the published folder (tools/build.js) and of the preview
-// name (tools/preview-name.js), environments.md (M103): the prod folder is app/
+// Unit tests of the build of the published folder (tools/build.js), environments.md
+// (M103): the prod folder is app/
 // byte for byte (plus _headers with --noindex only); a preview has the same files
 // plus _headers, a VERSION with the commit, and every file of the offline list; the
 // workflows that run Wrangler use one version of it.
@@ -10,7 +10,6 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { build, parseArgs, withCommitVersion, NOINDEX_HEADERS } from '../../tools/build.js';
-import { previewName } from '../../tools/preview-name.js';
 import { offlineFilesOf, versionOf } from '../../tools/check.js';
 
 const APP = 'app';
@@ -87,23 +86,6 @@ test('parseArgs accepts the two modes and refuses anything else', () => {
   assert.throws(() => parseArgs(['preview', '_site', '--noindex', '--commit', 'abcdef1']), /Unknown argument/);
 });
 
-// Rule: the preview of a branch has its own address made from the pull request's
-// number and the branch's name; only characters valid in a host name reach it.
-test('previewName: pr-<number>-<slug>, at most 30 characters', () => {
-  assert.equal(previewName('212', 'fix/sort-order'), 'pr-212-fix-sort-order');
-  assert.equal(previewName('7', 'Feat/Gig_Mode.v2'), 'pr-7-feat-gig-mode-v2');
-  assert.equal(previewName('210', 'refactor/app-at-the-root-of-its-address'), 'pr-210-refactor-app-at-the-roo');
-  assert.equal(previewName('5', 'feat/a--b//c'), 'pr-5-feat-a-b-c');
-  assert.equal(previewName('42', 'x/abcdefghijklmnopqrstu-wxyz'), 'pr-42-x-abcdefghijklmnopqrstu');
-  assert.equal(previewName('9', '$(whoami);`id`'), 'pr-9-whoami-id');
-  for (const name of [previewName('212', 'fix/sort-order'), previewName('1', '-')]) {
-    assert.match(name, /^[a-z0-9-]{1,30}$/);
-    assert.doesNotMatch(name, /-$/);
-  }
-  assert.throws(() => previewName('', 'fix/x'), /not a pull request number/);
-  assert.throws(() => previewName('12; id', 'fix/x'), /not a pull request number/);
-  assert.throws(() => previewName(undefined, 'fix/x'), /not a pull request number/);
-});
 
 // Wrangler runs by npx at an exact version written in three workflows; they must agree.
 test('the workflows use one Wrangler version', () => {
