@@ -1,0 +1,58 @@
+# P-0014. Sync with the user's own cloud
+
+- **Status:** proposed
+- **Date:** 2026-12-13
+- **Decided by:** CEO
+- **Area:** product
+
+## Context
+
+M104 makes the songs and setlists of one musician the same on all of their devices ([M104](../../plan/milestones/M104-sync.md), spec [sync.md](../specs/sync.md)). [ADR P-0004](P-0004-tech-stack-and-architecture.md) says the app has no backend and all data stay on the device. Sync must keep the spirit of that rule: no server of ours, no accounts in the app, no runtime dependency.
+
+Facts checked by the Engineering lead's analysis (2026-12-13, sources in the M104 spec PR):
+
+- A browser app with no server of its own gets a **1-hour access token** from Google (the token flow, by a redirect or a popup); Google asks for consent only the first time, later sign-ins pass without input while the Google session is alive. Google documents no refresh token for a pure browser app (code + PKCE without a client secret is not documented; it may work and needs a spike). Microsoft (24-hour refresh token) and Dropbox (long-lived refresh token) both offer PKCE without a secret for browser apps.
+- The scope `drive.appdata` (a hidden folder only our app can read) is **non-sensitive**: no Google verification is needed. A Google project can be *Personal* (only its owner signs in, no warning screen, no 7-day expiry, cannot be changed later), *Testing* (up to 100 test users, a warning, consent expires after 7 days) or *Production* (no verification for this scope; a name and logo need brand verification on an own domain).
+- Google needs exact redirect addresses, so the previews of [P-0013](P-0013-previews-and-prod-on-cloudflare-workers.md) (one origin per PR) cannot sign in.
+- Drive v3 has no documented compare-and-swap write; Dropbox (`rev`) and OneDrive (`eTag`, `If-Match`) have one.
+
+## Options considered
+
+**Sign-in**
+
+1. **Redirect token flow, own code** (recommended) — no dependency, no change of `script-src`, nothing long-lived stored (the token lives in `sessionStorage`, dies with the tab). A Sync now more than an hour after the last sign-in leaves the app for 1–2 s.
+2. **Code + PKCE with a stored refresh token** — no hourly round trip, but undocumented for Google (a spike decides) and a long-lived secret in IndexedDB.
+3. **Google Identity Services library** — a runtime dependency, a new script host in the CSP, popup only (popups are fragile in a home-screen app).
+
+**Conflicts of the same song changed on two devices between syncs**
+
+1. **The newer change wins, per record** (recommended) — a pure merge, the same result on every device, safe to repeat; the older of two edits of one song is dropped silently (rare for one musician).
+2. **Ask the user, as the import of M008 does** — needs the last synced version of every record and a question screen; can be added later on top of option 1.
+
+**Google project**
+
+1. **Personal for phase 1, a new External project at the open-source release** (recommended) — no warnings or weekly re-consent for the CEO; a new project later starts with an empty cloud folder, which the first sync fills from the device.
+2. **External in Testing** — friends can try it, but a warning screen and a new consent every 7 days.
+3. **External in Production** — needs an own domain, a homepage and a privacy page ([M204](../../plan/milestones/M204-terms-and-privacy.md)) for the name and logo.
+
+## Decision
+
+Proposed (options marked *recommended* above):
+
+- **No backend of ours.** P-0004's rule becomes: *the app has no server of ours; the data leave the device only when the user taps Sync now, and only to the user's own cloud.* Without sync the app works exactly as before.
+- **Providers are replaceable:** one sync file and one pure merge owned by the app; a narrow connector contract (sign in, sign out, read the file, write it if unchanged, readable errors); a registry lists the providers. Google Drive (`appDataFolder`, scope `drive.appdata`) is the first and only provider of M104.
+- **Sign-in:** the redirect token flow written in our own code, no dependency. The access token and its expiry are kept in `sessionStorage` only, never logged. The client id is public and lives in the code; no client secret exists in the app or the repository.
+- **Merge:** the newer change wins, per song and per setlist; a deleted song or setlist leaves a deletion mark that is kept for ever and synced. A new change time is never earlier than the stored one plus 1 ms. Sample songs and the sample setlist get a fixed old time (`2000-01-01T00:00:00.000Z`), so untouched samples on a new device never beat real changes.
+- **Sync file:** the Setlist file of [P-0010](P-0010-setlist-file.md) (`fileVersion: 1`) with two optional fields, `deleted` (the marks) and `syncVersion: 1`. The cloud file is also a valid backup for Import. An app that finds a higher `syncVersion` refuses to write and asks to update the app on that device.
+- **Only on registered origins:** prod and `localhost` for development. The registry entry of a connector holds its origins (registration data, like the client id); elsewhere (previews) the Sync section says sync is not available there. No knowledge of environments in the app.
+- **CSP:** `connect-src 'self' https://www.googleapis.com` (sign-in is a top-level navigation and needs no CSP entry).
+- **Google project:** Personal for phase 1, created by the CEO.
+
+## Consequences
+
+- P-0004 gets a note that its "no backend, data stay on the device" rule is narrowed by this ADR.
+- The database gets version 3 with a store of deletion marks; existing records need no migration ([P-0009](P-0009-song-storage.md)).
+- The specs of the sample songs and the sample setlist change (fixed old time); *Reset data…* also disconnects and leaves the cloud copy.
+- Every new field of `Song` or `Setlist` raises `syncVersion`, or an older app on another device would drop it.
+- Behavior on an iPhone or iPad home-screen app (redirect, Google session, `sessionStorage`) is unproven: the first task is a spike on real devices; if it fails, this ADR is revisited before any app code.
+- Adding OneDrive or Dropbox later: one connector file, its registration and its CSP host.

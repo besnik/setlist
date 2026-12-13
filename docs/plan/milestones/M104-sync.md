@@ -1,8 +1,8 @@
 # M104 — Sync between devices
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 1** (the CEO's own use; [roadmap](../roadmap.md#phases)): it comes after [M103](M103-deploy-and-environments.md), which gives the app a stable address for the sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
-- **Spec:** none yet.
-- **ADR:** needed, decided by the CEO. Sync moves two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device) and may need a new dependency or new addresses in the Content-Security-Policy.
+- **Status:** in progress — analysis done, spec and ADR proposed (GM, 2026-12-13). **Phase 1** (the CEO's own use; [roadmap](../roadmap.md#phases)): it comes after [M103](M103-deploy-and-environments.md), which gives the app a stable address for the sign-in.
+- **Spec:** [sync.md](../../product/specs/sync.md) (draft).
+- **ADR:** [P-0014](../../product/decisions/P-0014-sync-with-the-users-own-cloud.md) (proposed), decided by the CEO. Sync moves two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device) and may need a new dependency or new addresses in the Content-Security-Policy.
 
 ## Goal
 
@@ -52,8 +52,15 @@ Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider cont
 
 ## Tasks
 
-IDs of the sync tasks are given when the CEO approves the spec.
+Proposed in the spec PR (GM, 2026-12-13, from the Engineering lead's analysis); approved when the CEO merges it.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | T-135 | Cleanup carried over from the M103 architecture check: split the three longest paragraphs of `ARCHITECTURE.md` (the domain list, `database.js`, the routing table of how screens close) into short bullets, so the data-layer changes of this milestone stay readable. Docs only, no behavior change; before the data-model task | standard — a docs edit, no code | none | done | [#219](https://github.com/besnik/setlist/pull/219) |
+| T-137 | Spike on real devices, outside the repository: the CEO creates the Google project (Personal) and its client id; a throwaway page tests the redirect sign-in and one read and write of `appDataFolder` on iPhone and iPad (home-screen app), Android (installed) and Windows (Chrome, Edge), and whether code + PKCE works without a secret. The result decides P-0014 before any app code | hard — security, an open design choice | [sync.md — Notes](../../product/specs/sync.md#notes-for-design--engineering) | proposed | |
+| T-138 | Deletion marks and change times: database version 3 with the `deleted` store written with every delete, the change-time rule (never earlier than the stored time + 1 ms), samples saved at the fixed old time; specs of the samples and Reset data updated | hard — storage schema | [sync.md — Merge](../../product/specs/sync.md#merge-planned), [Reset data and samples](../../product/specs/sync.md#reset-data-and-samples-planned) | proposed | |
+| T-139 | The sync file: `domain/sync-file.js` reads and writes the Setlist file with `deleted` and `syncVersion`, refuses a newer `syncVersion`; a unit test pins the record fields to the version | hard — a shared data format | [sync.md — Notes](../../product/specs/sync.md#notes-for-design--engineering) | proposed | |
+| T-140 | The merge: `domain/sync-merge.js`, the newer change wins per record, deletion marks, ties, damaged local records kept; unit tests (order of devices does not matter, repeating changes nothing) | hard — new module, the core contract | [sync.md — Merge](../../product/specs/sync.md#merge-planned) | proposed | |
+| T-141 | Connector contract, registry and the Sync now run: `data/sync/connectors.js`, `sync-state.js`, `sync-run.js`, `applySync` in `library-repository.js`; unit tests with a fake connector (offline, remote changed, retry, newer file, damaged file) | hard — new component and contract | [sync.md — Sync now](../../product/specs/sync.md#sync-now-planned) | proposed | |
+| T-142 | The Google Drive connector: `data/sync/google-drive.js`, the redirect sign-in handled in `main.js` before the router, `about.get`, read and write of `setlist-sync.json`, the CSP `connect-src` | hard — security-sensitive | [sync.md — Connect](../../product/specs/sync.md#connect-planned) | proposed | |
+| T-143 | The *Sync* section in Settings: connect, Sync now, last sync, messages, offline, disconnect, not available on previews, the Reset data line; one e2e test with Google faked — prototype first (2–3 variants) | hard — a new flow with an open look | [sync.md](../../product/specs/sync.md) | proposed | |
