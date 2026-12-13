@@ -18,7 +18,6 @@ Agreed in chat (CEO, 2026-12-09):
 - **Language (CEO, 2026-12-09):** English first, at the root (`/`); Slovak and Czech come later in [M311](M311-guide-and-landing-translations.md) as `/sk/` and `/cs/`. The page is built ready for them: a `lang` attribute, no hard-coded absolute links and texts apart from the layout. The buttons lead to the app, which picks its own language ([M310](M310-slovak-and-czech.md)). The first users are Slovak and Czech colleagues, so the translations come before the app is shared with people.
 - **Search:** a good title and description and a section "how it works" may help later; this is not a goal of the first version. No duplicate of the guide.
 - **No analytics or cookies at first;** if they come, the privacy notice of [M204](M204-terms-and-privacy.md) changes with them.
-- **Removes `site/` from this repository** when the page goes live (with [M103](M103-deploy-and-environments.md)).
 
 ## Questions for the analysis
 

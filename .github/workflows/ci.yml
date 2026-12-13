@@ -14,6 +14,8 @@
 # the only job that gets the Cloudflare secrets; pull requests from forks get no
 # preview (their runs never see the secrets) and the deploy never runs it. preview-delete.yml deletes the
 # preview when the pull request is closed.
+# It runs on pull_request, never pull_request_target: a pull request's code must
+# never run with the secrets of the base repository.
 name: CI
 
 on:
@@ -120,7 +122,9 @@ jobs:
         run: node tools/build.js preview _site --commit "$COMMIT" --pr "$PR"
       # Wrangler's exact version is written in ci.yml, deploy.yml and
       # preview-delete.yml; change the three together
-      # (tests/tools/build.test.js checks that they agree).
+      # (tests/tools/build.test.js checks that they agree). `wrangler preview`
+      # needs 4.135.0 or later. The preview name is the pull request's number,
+      # never the branch name: that is text anyone who pushes a branch chooses.
       - name: Publish the preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
