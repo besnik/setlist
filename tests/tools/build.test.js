@@ -1,15 +1,15 @@
 // Unit tests of the build of the published folder (tools/build.js), environments.md
 // (M103): the prod folder is app/
 // byte for byte (plus _headers with --noindex only); a preview has the same files
-// plus _headers, a VERSION with the commit, and every file of the offline list; the
-// workflows that run Wrangler use one version of it.
+// plus _headers, a VERSION with the commit, the strip with the pull request's number,
+// and every file of the offline list; the workflows that run Wrangler use one version of it.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { build, parseArgs, withCommitVersion, NOINDEX_HEADERS } from '../../tools/build.js';
+import { build, parseArgs, previewStrip, withCommitVersion, withPreviewStrip, NOINDEX_HEADERS } from '../../tools/build.js';
 import { offlineFilesOf, versionOf } from '../../tools/check.js';
 
 const APP = 'app';
@@ -37,6 +37,7 @@ test('prod copies app/ unchanged and adds nothing', () => {
   build(parseArgs(['prod', out]));
   assert.deepEqual(filesOf(out), appFiles);
   assert.deepEqual(changed(out, appFiles), []);
+  assert.doesNotMatch(readFileSync(join(out, 'index.html'), 'utf8'), /preview-strip/);
 });
 
 // Rule: until the switch, every file of the Worker's production is served with noindex.
@@ -51,11 +52,14 @@ test('prod --noindex adds only _headers with noindex', () => {
 
 // Rules: every push to a pull request is a new version of its preview; every file of
 // a preview is served with noindex; the offline file list stays valid.
-test('preview: VERSION gets the commit, _headers has noindex, nothing else changes', () => {
+test('preview: VERSION gets the commit, index.html the strip, _headers has noindex, nothing else changes', () => {
   const out = join(dir, 'preview');
-  build(parseArgs(['preview', out, '--commit', COMMIT]));
+  build(parseArgs(['preview', out, '--commit', COMMIT, '--pr', '212']));
   assert.deepEqual(filesOf(out), [...appFiles, '_headers'].sort());
-  assert.deepEqual(changed(out, appFiles), ['sw.js']);
+  assert.deepEqual(changed(out, appFiles), ['index.html', 'sw.js']);
+  const page = readFileSync(join(out, 'index.html'), 'utf8');
+  assert.equal(page, readFileSync(join(APP, 'index.html'), 'utf8').replace(/^(\s*)(<main id="app">)/m, `$1${previewStrip(212)}\n$1$2`));
+  assert.doesNotMatch(page, /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script (the CSP forbids them)');
   const version = versionOf(readFileSync(join(APP, 'sw.js'), 'utf8'));
   assert.equal(versionOf(readFileSync(join(out, 'sw.js'), 'utf8')), `${version}+fd0240d`);
   assert.equal(readFileSync(join(out, '_headers'), 'utf8'), NOINDEX_HEADERS);
@@ -74,16 +78,29 @@ test('withCommitVersion edits only VERSION and needs one', () => {
   assert.throws(() => withCommitVersion('// No version.\n', 'abcdef1'), /no VERSION/);
 });
 
+// Rule: every screen of a preview shows the strip with the pull request's number.
+test('previewStrip links the pull request and withPreviewStrip puts it before the app', () => {
+  assert.match(previewStrip(212), /^<a class="preview-strip" href="https:\/\/github\.com\/besnik\/setlist\/pull\/212" target="_blank" rel="noopener" style="[^"<>]+">Preview - GitHub PR-212<\/a>$/);
+  assert.match(previewStrip(212), /min-height:44px/, 'a touch target of at least 44 px');
+  const page = '<body>\n    <main id="app"></main>\n  </body>\n';
+  assert.equal(withPreviewStrip(page, 7), `<body>\n    ${previewStrip(7)}\n    <main id="app"></main>\n  </body>\n`);
+  assert.throws(() => withPreviewStrip('<body></body>', 7), /no <main id="app">/);
+});
+
 test('parseArgs accepts the two modes and refuses anything else', () => {
-  assert.deepEqual(parseArgs(['prod', '_site']), { mode: 'prod', out: '_site', noindex: false, commit: null });
-  assert.deepEqual(parseArgs(['preview', '_site', '--commit', 'abcdef1']), { mode: 'preview', out: '_site', noindex: false, commit: 'abcdef1' });
+  assert.deepEqual(parseArgs(['prod', '_site']), { mode: 'prod', out: '_site', noindex: false, commit: null, pr: null });
+  assert.deepEqual(parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '212']), { mode: 'preview', out: '_site', noindex: false, commit: 'abcdef1', pr: 212 });
   assert.throws(() => parseArgs([]), /Usage/);
   assert.throws(() => parseArgs(['test', '_site']), /Usage/);
   assert.throws(() => parseArgs(['prod']), /Usage/);
   assert.throws(() => parseArgs(['prod', '_site', '--commit', 'abcdef1']), /Unknown argument/);
-  assert.throws(() => parseArgs(['preview', '_site']), /needs --commit/);
-  assert.throws(() => parseArgs(['preview', '_site', '--commit', 'main; rm -rf /']), /needs --commit/);
-  assert.throws(() => parseArgs(['preview', '_site', '--noindex', '--commit', 'abcdef1']), /Unknown argument/);
+  assert.throws(() => parseArgs(['preview', '_site', '--pr', '212']), /needs --commit/);
+  assert.throws(() => parseArgs(['preview', '_site', '--commit', 'main; rm -rf /', '--pr', '212']), /needs --commit/);
+  assert.throws(() => parseArgs(['preview', '_site', '--commit', 'abcdef1']), /needs --pr/);
+  assert.throws(() => parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '<b>1</b>']), /needs --pr/);
+  assert.throws(() => parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '0']), /needs --pr/);
+  assert.throws(() => parseArgs(['prod', '_site', '--pr', '212']), /Unknown argument/);
+  assert.throws(() => parseArgs(['preview', '_site', '--noindex', '--commit', 'abcdef1', '--pr', '212']), /Unknown argument/);
 });
 
 
