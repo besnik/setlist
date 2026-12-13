@@ -198,7 +198,7 @@ Decision: [ADR P-0007](docs/product/decisions/P-0007-error-handling-and-logging.
 
 Spec: [install-offline.md](docs/product/specs/install-offline.md).
 
-- `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope: the folder of the app — `/`) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101).
+- `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope: the folder of the app — `/`) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101) and below the song list of the Songs screen (`main.js` passes it to `songsScreen.setVersion`; M103, T-134).
 - It holds the **offline file list** (every published file of the app except `sw.js` and documentation) and the **version** (`VERSION`, format `YYYY.MM.DD`, `.2`, `.3` for more releases on one day), which names the cache.
 - On install it downloads every file past the HTTP cache and stores them only when all arrived; one failure fails the install, so the app keeps its current version. It answers the app's requests from its own version's cache (cache-first). On activate it removes older caches.
 - A new version is used from the next start: the browser activates the new worker only when no page of the app is open (no `skipWaiting`, no forced reload).

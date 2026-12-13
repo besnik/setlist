@@ -60,5 +60,6 @@ await startRouter(document.getElementById('app'), {
 // without a worker it only does not work offline.
 registerServiceWorker().catch((error) => log.warn('Service worker not registered', error));
 appVersion().then((version) => {
+  songsScreen.setVersion(version);
   log.info(`Started, version ${version ?? 'unknown (no service worker)'}`);
 });
