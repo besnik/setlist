@@ -8,6 +8,12 @@
 # The check's version rule compares app/ with a base: origin/main on a pull
 # request, the parent commit HEAD^ on deploy (which also catches two pull
 # requests that merged with the same version).
+# When every test of a full pull request run passed, the preview job publishes
+# the pull request's code as its Cloudflare preview and links the address in the
+# run's summary (environments.md, Previews); its name is `pr-<number>`. It is
+# the only job that gets the Cloudflare secrets; pull requests from forks get no
+# preview (their runs never see the secrets) and the deploy never runs it. preview-delete.yml deletes the
+# preview when the pull request is closed.
 name: CI
 
 on:
@@ -86,3 +92,52 @@ jobs:
       - run: npm ci
       # GitHub runners for public repositories have 4 vCPUs; Playwright uses half by default.
       - run: npx playwright test --project=${{ matrix.browser }} --workers=4
+
+  preview:
+    name: Cloudflare preview
+    needs: [check, e2e]
+    if: >-
+      github.event_name == 'pull_request'
+      && needs.check.outputs.full == 'true'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # The pull request's own commit, not the merge commit: the preview shows the
+      # branch as it is, and its commit is the one in the preview's VERSION.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the preview
+        env:
+          COMMIT: ${{ github.event.pull_request.head.sha }}
+        run: node tools/build.js preview _site --commit "$COMMIT"
+      # Wrangler's exact version is written in ci.yml, deploy.yml and
+      # preview-delete.yml; change the three together
+      # (tests/tools/build.test.js checks that they agree).
+      - name: Publish the preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: pr-${{ github.event.pull_request.number }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.173.1 preview --name "$PREVIEW_NAME"
+      # Wrangler writes one JSON object per line to its output file; the entry of
+      # type "preview" holds the preview's addresses.
+      - name: Link the preview in the run's summary
+        env:
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
+        run: |
+          node -e '
+            const lines = require("node:fs").readFileSync(process.env.WRANGLER_OUTPUT_FILE_PATH, "utf8").split("\n").filter(Boolean);
+            const entry = lines.map((line) => JSON.parse(line)).findLast((item) => item.type === "preview");
+            const urls = (entry?.preview_urls ?? []).map((url) => (typeof url === "string" ? url : JSON.stringify(url)));
+            if (!urls.length) throw new Error("Wrangler reported no preview address.");
+            console.log(`### Preview\n\n${urls.map((url) => `- ${url}`).join("\n")}`);
+          ' >> "$GITHUB_STEP_SUMMARY"

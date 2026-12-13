@@ -51,7 +51,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SOURCE_EXTENSIONS = ['.js', '.css', '.html'];
-const SKIP_DIRS = new Set(['.git', '.github', '.claude', 'node_modules', 'docs', 'test-results', 'playwright-report']);
+const SKIP_DIRS = new Set(['.git', '.github', '.claude', 'node_modules', 'docs', 'test-results', 'playwright-report', '_site', '.wrangler']);
 const LAYERS = ['domain', 'data', 'ui', 'main'];
 const DOMAIN_DIR = 'app/src/domain/';
 const RENDERER = 'app/src/ui/html.js';
