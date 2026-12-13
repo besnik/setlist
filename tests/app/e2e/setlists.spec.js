@@ -143,6 +143,7 @@ test('a new setlist is created with the name question', async ({ page }) => {
   expect(await historyLength(page)).toBe(settled);
 
   await page.reload();
+  await expect(page.getByText('3 setlists')).toBeVisible(); // the list is read from storage after the reload
   expect((await rowTexts(page)).map(([name]) => name).sort()).toEqual(['Friday gig', 'Friday gig', 'Sample setlist']);
   const stored = await inStore(page, 'setlists', 'getAll');
   const created = stored.filter((setlist) => setlist.name === 'Friday gig');
