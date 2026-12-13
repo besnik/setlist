@@ -114,6 +114,7 @@ From the Engineering lead's analysis (2026-12-13). Working notes until M104 clos
 - **Base:** a store `syncBase` in database version 3 (`{ id, kind, updatedAt }` as last synced), written in the same transaction as the merge; forgotten by Disconnect and Reset data. "Same content" = equal JSON of the synced fields. The merge is a pure function returning the merged records plus the list of conflicts; the user's choices are a second input.
 - **Tabs:** one sync at a time across tabs, e.g. with the Web Locks API (`navigator.locks`), falling back to a run without a lock where it is missing.
 - **CSP:** `connect-src 'self' https://www.googleapis.com` (+ `https://oauth2.googleapis.com` only if code + PKCE is chosen). The service worker should let cross-origin requests pass untouched.
+- **Client id and secret:** the client id is public (it shows in the sign-in address anyway) and is one constant in the Google connector's registry entry; the protection is the registered addresses, not its secrecy. The token flow uses no client secret: the one Google generates is never stored, committed or used. Whoever hosts the app at another address creates their own Google project and replaces the constant (a note for the self-hosting part of the README when it is written).
 - **Origins:** the Google connector's registry entry lists prod and `http://localhost:<dev port>` (the e2e tests fake Google with Playwright routing).
 - **Check on real devices (spike):** iPhone and iPad home-screen app (does the redirect come back into the app, does the Google session persist, does `sessionStorage` survive, any `disallowed_useragent`), Android installed PWA, Windows Chrome and Edge.
 
@@ -129,6 +130,8 @@ From the Engineering lead's analysis (2026-12-13). Working notes until M104 clos
 
 ## Open questions
 
-Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song.
+Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project at the public release, owned by a separate Google account for Setlist, on the `workers.dev` address (no own domain).
 
-1. **Google project:** Personal (only the CEO, no warnings, no weekly re-consent; cannot be changed later), External in Testing (up to 100 users, a warning, consent every 7 days) or Production (own domain, privacy page). *Recommendation: Personal for phase 1, a new External project at the open-source release.*
+To check, not to decide now:
+
+1. Before *Production* ([M204](../../plan/milestones/M204-terms-and-privacy.md)): does Google Search Console accept `halitestudios.workers.dev` as the verified domain for brand verification (it is on the Public Suffix List), and what does the consent screen show in *Production* without a verified brand (name, logo, any user cap)?

@@ -33,9 +33,9 @@ Facts checked by the Engineering lead's analysis (2026-12-13, sources in the M10
 
 **Google project**
 
-1. **Personal for phase 1, a new External project at the open-source release** (recommended) — no warnings or weekly re-consent for the CEO; a new project later starts with an empty cloud folder, which the first sync fills from the device.
-2. **External in Testing** — friends can try it, but a warning screen and a new consent every 7 days.
-3. **External in Production** — needs an own domain, a homepage and a privacy page ([M204](../../plan/milestones/M204-terms-and-privacy.md)) for the name and logo.
+1. **Personal** — only the account that created the project signs in, no warnings; but it cannot become External, so the public release needs a new project: a new client id, and the hidden folder belongs to the old project, so every user's cloud copy starts empty again. A throwaway step for an open-source app.
+2. **External, in Testing now and published to Production in the same project at the public release** (chosen, CEO 2026-12-13) — in Testing only the listed test users (at most 100; the CEO's own account, maybe friends) sign in, with a warning screen and a new consent about every 7 days; *Publish app* later moves the same project, client id and folders to Production.
+3. **External in Production right away** — anyone signs in; the name and logo need brand verification (a homepage and a privacy page, [M204](../../plan/milestones/M204-terms-and-privacy.md), on a verified domain); too early for phase 1.
 
 ## Decision
 
@@ -48,7 +48,8 @@ Proposed (options marked *recommended* or *chosen* above):
 - **Sync file:** the Setlist file of [P-0010](P-0010-setlist-file.md) (`fileVersion: 1`) with two optional fields, `deleted` (the marks) and `syncVersion: 1`. The cloud file is also a valid backup for Import. An app that finds a higher `syncVersion` refuses to write and asks to update the app on that device.
 - **Only on registered origins:** prod and `localhost` for development. The registry entry of a connector holds its origins (registration data, like the client id); elsewhere (previews) the Sync section says sync is not available there. No knowledge of environments in the app.
 - **CSP:** `connect-src 'self' https://www.googleapis.com` (sign-in is a top-level navigation and needs no CSP entry).
-- **Google project:** Personal for phase 1, created by the CEO.
+- **Google project:** External, in Testing for phase 1, published to Production in the same project at the public release; owned by a separate Google account for Setlist (its contact address shows on the consent screen), not the CEO's personal account. Users' songs go to the Drive of whoever signs in. The `workers.dev` address is enough; an own domain matters only for brand verification and can be added to the same project later.
+- **Client id and secret:** the client id is public and is a constant in the Google connector; no client secret is used or stored. Whoever hosts the app at another address uses their own Google project and client id.
 
 ## Consequences
 
