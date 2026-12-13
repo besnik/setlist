@@ -130,7 +130,7 @@ From the Engineering lead's analysis (2026-12-13). Working notes until M104 clos
 
 ## Open questions
 
-Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project at the public release, owned by a separate Google account for Setlist, on the `workers.dev` address (no own domain).
+Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project at the public release, owned by the CEO's own Google account, whose address is the contact on the consent screen, on the `workers.dev` address (no own domain).
 
 To check, not to decide now:
 
