@@ -32,6 +32,7 @@ tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
 tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import)
 tests/tools/          tests of the development tools
+tests/site/           tests of site/ (its redirect to the app)
 site/                 root of the website — a redirect to the app today; later a signpost page
 tools/                development tools for the whole repository (dev server, check)
 docs/                 knowledge base (not deployed)
@@ -257,6 +258,7 @@ Each part of the app, its technology and how to run its tests (golden principle 
 |---|---|---|---|
 | `app/` | HTML, CSS, JavaScript (ES modules) | `tests/app/unit` (`node --test`), `tests/app/e2e` (Playwright: Chromium; WebKit in CI) | `npm run test:unit`, `npm run test:e2e` |
 | `tools/` | Node.js scripts (development only) | `tests/tools` (`node --test`) | `npm run test:unit` |
+| `site/` | HTML (GitHub Pages only) | `tests/site` (`node --test`) | `npm run test:unit` |
 | **All** | | | `npm test` |
 
 Rules for the e2e tests (pixel checks and their tolerance): [docs/harness/testing.md](docs/harness/testing.md).
