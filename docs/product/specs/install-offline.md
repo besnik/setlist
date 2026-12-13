@@ -33,7 +33,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: the downloaded version is used from the next start of the app: after every window and tab of the app has been closed and the app is opened again. A reload alone keeps the current version, and so does an open browser tab of the app while the installed app restarts.
 - Rule: given the download of a new version fails or is incomplete (for example the network drops), then the app keeps working in its current version and tries again on a later start.
 - Rule: given there is no network, then the app starts in the version it already has.
-- Rule: the About screen shows the app version, e.g. `Version 2026.11.30`, so the user can see that an update has arrived ([settings.md — About and feedback](settings.md#about-and-feedback-m101); M101, T-125). Until M101 it was shown at the bottom of the Songs screen; the Songs screen no longer shows it.
+- Rule: the About screen shows the app version, e.g. `Version 2026.11.30`, so the user can see that an update has arrived ([settings.md — About and feedback](settings.md#about-and-feedback-m101); M101, T-125). It is also shown as a small muted line at the bottom of the Songs screen, below the song list (it was there until M101, then only on the About screen, and is back since M103, T-134: the CEO deploys new versions often and wants to see the running one at once; CEO, 2026-12-13). Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the line is not shown, as on the About screen.
 
 ### Permanent identity
 
@@ -69,7 +69,15 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ### Version
 
-The version is a chip on the card of the About screen (M101); its look is in [settings.md — About screen](settings.md#about-screen-m101). Until M101 it was a small muted line below the song list.
+The version is a chip on the card of the About screen (M101); its look is in [settings.md — About screen](settings.md#about-screen-m101). On the Songs screen (again since M103, T-134) it is a small muted line below the song list:
+
+```
+│  ...                               │
+│  Wonderwall · Oasis           [F#m]│
+│                                    │
+│          Version 2026.11.30        │   ← small, muted, centered, below the list
+└────────────────────────────────────┘
+```
 
 ## Notes for Design / Engineering
 
