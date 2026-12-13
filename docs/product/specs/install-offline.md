@@ -25,7 +25,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: given the app was opened once with a network and finished loading, when it is opened again without a network (airplane mode), then it starts and everything it offers works — the song list, search and the fonts — in the browser tab and in the installed app. Exception: in a Safari tab on iPhone (not on the home screen), Safari may delete the stored app after about seven days without use; then the next visit needs a network again.
 - Rule: everything the app needs to start is stored on the device on the first visit; there are no files that load only later and might be missing offline.
 - Rule: the very first visit needs a network; if there is none, the browser shows its own error.
-- Rule: offline support covers only the app (`/setlist/app/`); the root of the website (`/setlist/`) is not part of it. On Cloudflare (M103) the app is at the root of its address and offline support covers the whole address ([environments.md](environments.md#addresses-m103)).
+- Rule: offline support covers the whole address of the app: the app is at its root ([environments.md](environments.md#addresses-m103)).
 
 ### Updates
 
@@ -33,7 +33,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 - Rule: the downloaded version is used from the next start of the app: after every window and tab of the app has been closed and the app is opened again. A reload alone keeps the current version, and so does an open browser tab of the app while the installed app restarts.
 - Rule: given the download of a new version fails or is incomplete (for example the network drops), then the app keeps working in its current version and tries again on a later start.
 - Rule: given there is no network, then the app starts in the version it already has.
-- Rule: the About screen shows the app version, e.g. `Version 2026.11.30`, so the user can see that an update has arrived ([settings.md — About and feedback](settings.md#about-and-feedback-m101); M101, T-125). It is also shown as a small muted line at the bottom of the Songs screen, below the song list (it was there until M101, then only on the About screen, and is back since M103, T-134: the CEO deploys new versions often and wants to see the running one at once; CEO, 2026-12-13). Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the line is not shown, as on the About screen.
+- Rule: the About screen shows the app version, e.g. `Version 2026.11.30`, so the user can see that an update has arrived ([settings.md — About and feedback](settings.md#about-and-feedback-m101); M101, T-125). It is also shown as a small muted line at the bottom of the Songs screen, below the song list (the CEO deploys new versions often and wants to see the running one at once; CEO, 2026-12-13). Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the line is not shown, as on the About screen.
 
 ### Permanent identity
 
@@ -44,9 +44,9 @@ These values are hard to change after the first users install the app: browsers 
 | App identity (`id`) | `./` | `https://setlist.halitestudios.workers.dev/` |
 | Scope (`scope`) | `./` | everything under the root of the address |
 | Start address (`start_url`) | `./` | `https://setlist.halitestudios.workers.dev/` |
-| Offline worker | `app/sw.js` | controls only `/setlist/app/` |
+| Offline worker | `app/sw.js` | controls the whole address |
 
-On Cloudflare (M103) the same settings resolve to the root of the address, `https://setlist.halitestudios.workers.dev/` (or the own domain), and of each preview's address: a new origin, so a new app on the device. After the switch the app is installed once more from the new address and the songbook moves with the backup ([environments.md](environments.md#the-switch-m103-done-on-2026-12-13)).
+Each preview's address resolves the same settings to its own root: a new origin, so a new app on the device. An own domain later is a new origin too: the app is installed once more and the songbook moves with the backup ([environments.md](environments.md#addresses-m103)).
 
 ### Good to know (affects M005 and M008)
 
@@ -69,7 +69,7 @@ The exact values (icon sizes, colors) live in `app/manifest.webmanifest`, `app/i
 
 ### Version
 
-The version is a chip on the card of the About screen (M101); its look is in [settings.md — About screen](settings.md#about-screen-m101). On the Songs screen (again since M103, T-134) it is a small muted line below the song list:
+The version is a chip on the card of the About screen (M101); its look is in [settings.md — About screen](settings.md#about-screen-m101). On the Songs screen it is a small muted line below the song list:
 
 ```
 │  ...                               │
