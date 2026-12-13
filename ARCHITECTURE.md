@@ -37,7 +37,7 @@ site/                 root of the website — a redirect to the app today; later
 tools/                development tools for the whole repository (dev server, check, build of the published folder, preview name)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
-wrangler.jsonc        the Cloudflare Worker `setlist`: no code, it serves the folder tools/build.js assembles in _site/ (ignored by git)
+wrangler.jsonc        the Cloudflare Worker `setlist`: no code, it serves the folder tools/build.js assembles in _site/ (git-ignored)
 ```
 
 Future parts get their own folder when they are needed, e.g. `guide/` (user guide after the MVP, published at `/setlist/guide/`), `server/`. Folders are not created in advance.

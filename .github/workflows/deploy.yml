@@ -68,7 +68,8 @@ jobs:
       - name: Build the Worker's folder
         run: node tools/build.js prod _site --noindex
       # Wrangler's exact version is written in ci.yml, deploy.yml and
-      # preview-delete.yml; change the three together.
+      # preview-delete.yml; change the three together
+      # (tests/tools/build.test.js checks that they agree).
       - name: Deploy the Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

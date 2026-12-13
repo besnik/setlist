@@ -1,7 +1,8 @@
 // Unit tests of the build of the published folder (tools/build.js) and of the preview
 // name (tools/preview-name.js), environments.md (M103): the prod folder is app/
 // byte for byte (plus _headers with --noindex only); a preview has the same files
-// plus _headers, a VERSION with the commit, and every file of the offline list.
+// plus _headers, a VERSION with the commit, and every file of the offline list; the
+// workflows that run Wrangler use one version of it.
 
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -102,4 +103,12 @@ test('previewName: pr-<number>-<slug>, at most 30 characters', () => {
   assert.throws(() => previewName('', 'fix/x'), /not a pull request number/);
   assert.throws(() => previewName('12; id', 'fix/x'), /not a pull request number/);
   assert.throws(() => previewName(undefined, 'fix/x'), /not a pull request number/);
+});
+
+// Wrangler runs by npx at an exact version written in three workflows; they must agree.
+test('the workflows use one Wrangler version', () => {
+  const versions = ['ci.yml', 'deploy.yml', 'preview-delete.yml']
+    .flatMap((file) => [...readFileSync(join('.github/workflows', file), 'utf8').matchAll(/wrangler@(\d+\.\d+\.\d+)/g)].map((match) => match[1]));
+  assert.equal(versions.length, 3);
+  assert.equal(new Set(versions).size, 1, `one version in all workflows, found ${[...new Set(versions)].join(', ')}`);
 });
