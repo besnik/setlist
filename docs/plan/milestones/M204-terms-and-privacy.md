@@ -20,6 +20,8 @@ Agreed in chat (CEO, 2026-12-09):
 - **Prevention in the app and the guide:** a plain line in the guide: *before a gig open the setlist and check it; keep a backup (the M008 export) or a paper copy*. It lowers real damage more than any clause.
 - **Later features extend the notice:** a temporary room with a code (what goes to the server, how long it stays, when it is deleted) and sync through the user's cloud (what the app reads and writes there) add their own lines when they are built.
 
+- **Operator and contact (CEO, 2026-12-13):** the operator named in the texts is *Slavomir Hudak · Halite Studios*, and the contact is `skippovic@gmail.com`; the same address is where problem content is reported. Whether this is enough for a private person who runs a free app, and the question about NBS (the employer), stay open — see the questions below.
+
 ## Questions for the analysis
 
 - Who is the operator named in the texts, and what must be public about a private person who runs a free app? Is a business registration needed?

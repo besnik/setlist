@@ -19,10 +19,12 @@ Agreed in chat (CEO, 2026-12-09):
 - **Search:** a good title and description and a section "how it works" may help later; this is not a goal of the first version. No duplicate of the guide.
 - **No analytics or cookies at first;** if they come, the privacy notice of [M204](M204-terms-and-privacy.md) changes with them.
 
+- **Who is behind it (CEO, 2026-12-13):** a section *Kto to robí* (*Who makes it*): *Slavomir Hudak · Halite Studios*, the same line as on the About screen of the app. **E-mail is the only feedback channel** (`skippovic@gmail.com`, as in the app); no social channel, form or chat at first.
+
 ## Questions for the analysis
 
 - The stages of publication in the [inbox](../inbox.md): what must be on the page for stage 2 (friends) and stage 3 (the community)?
-- A feedback channel (one, at first) and where the link to the source and the issues goes.
+- Where the link to the source and the issues goes (the feedback channel is decided: e-mail only, see the outline).
 - The domain: the page on the root domain and the app on `app.` ([M103](M103-deploy-and-environments.md)).
 
 ## Depends on

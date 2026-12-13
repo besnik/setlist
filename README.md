@@ -32,8 +32,10 @@ Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and mos
 
 ## Contributing
 
-Ideas and feedback are welcome: write to feedback@example.com (*placeholder until the real address is chosen*; in the app: **⋯ → About Setlist**), or see [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas and feedback are welcome: write to skippovic@gmail.com (in the app: **⋯ → About Setlist**), or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Slavomir Hudak
+[MIT](LICENSE) © 2026 Slavomir Hudak · Halite Studios
+
+Made by Slavomir Hudak · Halite Studios.

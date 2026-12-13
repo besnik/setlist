@@ -4,8 +4,8 @@
 // user's text followed by one line with the app version and the browser (its user
 // agent text). The e-mail holds no songs, setlists or other data. Pure.
 
-/** The contact address. A placeholder until the CEO decides (release blocker, M101). */
-export const FEEDBACK_ADDRESS = 'feedback@example.com';
+/** The contact address (CEO, 2026-12-13). */
+export const FEEDBACK_ADDRESS = 'skippovic@gmail.com';
 
 /** The homepage and the documentation; empty until the page exists (the About screen then hides it). */
 export const HOMEPAGE_URL = '';

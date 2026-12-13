@@ -58,7 +58,7 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule: **About Setlist** is the last item of the More menu on the Songs screen and on the Setlists screen, after Settings… (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the About screen, address `#/about`, as a new history entry. Given that address is opened or reloaded, then the About screen shows. The Setlist screen and the Song view have no About item. The Settings screen has no About row (CEO, 2026-12-11: About is a menu item, not hidden in Settings).
 - Rule: the About screen has a back button at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen it was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were), as for the Settings screen. Given it was opened by its address, then the back button shows the Songs screen. It has no tab bar and no More button.
 - Rule: the screen shows, from the top:
-  - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage." and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
+  - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
   - **Help and feedback** (a section heading and a card): the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
   - **Links** (a section heading and a card): the rows **Homepage**, **Documentation** and **Source code** (the public repository on GitHub), each shown only when its page exists; given none exists, then the whole section is not shown;
   - a short muted text: "Free and open source under the MIT license. No account and no tracking: your songs stay on this device."
@@ -67,7 +67,7 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule: **Copy address** copies the address. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then a line below shows "Could not copy. Select the address and copy it." and the address is selected, to copy by hand.
 - Rule: the **Homepage**, **Documentation** and **Source code** rows open the page in the browser (a new tab). A row shows only when that page exists: until it does, the screen does not show it (no dead link). Each shows a muted note, "Needs an internet connection". Today only Source code exists (the homepage only redirects to the app, the user guide comes later), so the section shows one row (CEO, 2026-12-11: keep the Links section).
 - Rule: the app sends nothing by itself. Nothing is stored about a message, and the screen works offline (only the e-mail itself needs a network, which the mail app handles).
-- Rule: the contact address is kept in one constant in the code (and the same address in the README). It is **a placeholder** (`feedback@example.com`) until the CEO chooses the real one; the first release to friends waits until it is replaced (see *Open questions*).
+- Rule: the contact address is kept in one constant in the code (and the same address in the README). It is `skippovic@gmail.com` (CEO, 2026-12-13); an own address on the app's own domain may replace it later (see the inbox).
 
 ### Reset data *(M009)*
 
@@ -265,4 +265,4 @@ Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-fo
 
 ## Open questions
 
-- **The contact address** is a placeholder (`feedback@example.com`, CEO, 2026-12-08); the real one (a new address for Setlist, later one on the app's own domain, see the inbox) is the CEO's decision before the first release to friends.
+- None. The contact address was chosen on 2026-12-13 (`skippovic@gmail.com`); an address on the app's own domain may come with the domain (see the inbox).
