@@ -7,7 +7,7 @@
 
 ## Purpose
 
-Every change can be tried on a phone **before it is merged**, in a **preview**: a copy of the app at an address of its own, so with its own songs. The **prod** app holds the musician's real songbook and changes only by a merge to `main`. A preview is impossible to mistake for prod. Prod runs on Cloudflare Workers; GitHub Pages, the first hosting, is no longer published since 2026-12-13. Decision: [ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md).
+Every change can be tried on a phone **before it is merged**, in a **preview**: a copy of the app at an address of its own, so with its own songs. The **prod** app holds the musician's real songbook and changes only by a merge to `main`. A preview is impossible to mistake for prod. Prod runs on Cloudflare Workers; GitHub Pages, the first hosting, was turned off on 2026-12-13. Decision: [ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md).
 
 ## Behavior
 
@@ -35,7 +35,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 - Rule: given the check or a test fails after a merge, then nothing is published.
 - Rule: only `main` is published as prod: a manual start of the deploy from another branch publishes nothing.
 - Rule: given a bad release, the CEO rolls the Worker back to its previous version in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`, with no new commit.
-- Rule: a merge publishes nothing to GitHub Pages, and the repository has no files for it. With GitHub Pages turned off in the repository's settings (*Settings* → *Pages*), the old address `https://besnik.github.io/setlist/` no longer opens the app; songs saved there are not carried over (the CEO had none of their own there; 2026-12-13).
+- Rule: a merge publishes nothing to GitHub Pages, and the repository has no files for it; GitHub Pages is turned off in the repository's settings (the CEO, 2026-12-13). The old address `https://besnik.github.io/setlist/` no longer opens the app; songs saved there are not carried over (the CEO had none of their own there).
 - Rule: the README links to the prod app.
 
 ### Search engines *(M103)*

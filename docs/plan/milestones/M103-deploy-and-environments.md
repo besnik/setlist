@@ -28,13 +28,9 @@ Every change can be tried on a phone before it is merged, in a preview with its 
 - `workers.dev` subdomain `halitestudios`, for the *Halite Studios* label of the owner's hobby apps (CEO, 2026-12-12).
 - Preview names from the pull request's number only, never the branch name (CEO, 2026-12-13).
 - A preview is marked by its strip alone; title, name, icons and colours stay as in prod (CEO, 2026-12-13).
-- The switch at once, without an own domain and without a backup (no songs of the CEO's own at the old address); no *moved* page at the old address (CEO, 2026-12-13). The domain stays a later decision ([inbox](../inbox.md)).
+- The switch at once, without an own domain and without a backup (no songs of the CEO's own at the old address); no *moved* page at the old address; GitHub Pages turned off by the CEO after the merge (CEO, 2026-12-13). The domain stays a later decision ([inbox](../inbox.md)).
 - Cloudflare token *setlist-github-actions* with *Workers Scripts → Edit* and *Account Settings → Read*; secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` set by the CEO (2026-12-13). The `hello-world` Worker is kept as a learning reference (CEO, 2026-12-13).
 - Checked after the first runs (2026-12-13): the deployed `sw.js` is served with `max-age=0, must-revalidate` (nothing to set); the first preview had `X-Robots-Tag: noindex` and did not serve `_headers`; deleting a preview that never existed (the docs-only #215) passes.
-
-## CEO action left
-
-Turn GitHub Pages off (*Settings* → *Pages*): at the close (2026-12-13) `https://besnik.github.io/setlist/app/` still served the last version published there. Until then it is a stale copy that no merge updates.
 
 ## Tasks
 
