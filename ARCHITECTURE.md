@@ -16,7 +16,7 @@ Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stac
 The repository holds **isolated parts**, one top-level folder each. Parts never import each other's code; the only exception is the app's pure `domain` layer, which other parts may import (e.g. a tool reusing the song parser). Importers and converters of data are not parts of this repository: they live in the CEO's private scripts repository (golden principle *The app shows and plays*).
 
 ```
-app/                  the PWA — published at /setlist/app/ (GitHub Pages), at / in development
+app/                  the PWA — published at /setlist/app/ (GitHub Pages), at / on Cloudflare Workers and in development
   index.html
   sw.js               service worker: offline use and updates (outside the layers)
   theme-start.js      the chosen theme before the first picture (outside the layers, see "Theme")
@@ -34,9 +34,10 @@ tests/app/fixtures/   test data shared by the e2e tests and for trying the app b
 tests/tools/          tests of the development tools
 tests/site/           tests of site/ (its redirect to the app)
 site/                 root of the website — a redirect to the app today; later a signpost page
-tools/                development tools for the whole repository (dev server, check)
+tools/                development tools for the whole repository (dev server, check, build of the published folder, preview name)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
+wrangler.jsonc        the Cloudflare Worker `setlist`: no code, it serves the folder tools/build.js assembles in _site/ (ignored by git)
 ```
 
 Future parts get their own folder when they are needed, e.g. `guide/` (user guide after the MVP, published at `/setlist/guide/`), `server/`. Folders are not created in advance.
@@ -231,13 +232,15 @@ Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#m
 
 | Address | Content |
 |---|---|
-| `https://besnik.github.io/setlist/app/` | The app (from `app/`). The path is **permanent** — an installed PWA is bound to it. |
+| `https://besnik.github.io/setlist/app/` | The app (from `app/`), prod until the switch (T-133). The path is **permanent** — an installed PWA is bound to it. |
+| `https://setlist.halitestudios.workers.dev/` | The same app at the root of the address: the production of the Cloudflare Worker `setlist`, the future prod app; `noindex` until the switch ([environments.md](docs/product/specs/environments.md#addresses-m103)). |
+| `https://pr-<number>-<slug>-setlist.halitestudios.workers.dev/` | The preview of a pull request (e.g. `pr-212-fix-sort-order` for #212 from `fix/sort-order`): a copy with its own stored data, `noindex`, deleted when the pull request closes. |
 | `https://besnik.github.io/setlist/` | From `site/`: a redirect to the app; later a signpost page (what Setlist is, links to the app and the guide). |
 | `https://besnik.github.io/setlist/guide/` | From `guide/` (after the MVP): the user guide. |
 
-**CI:** every pull request runs `.github/workflows/ci.yml`: a first job runs the check and the unit tests, then the e2e tests run in two parallel jobs (Chromium, WebKit) in the Playwright Docker image whose version is read from `package.json` ([ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md)). A markdown-only pull request runs only the check, and a newer push cancels the older run.
+**CI:** every pull request runs `.github/workflows/ci.yml`: a first job runs the check and the unit tests, then the e2e tests run in two parallel jobs (Chromium, WebKit) in the Playwright Docker image whose version is read from `package.json` ([ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md)). A markdown-only pull request runs only the check, and a newer push cancels the older run. When all tests of a pull request from this repository passed, the `preview` job assembles the preview (`node tools/build.js preview _site --commit <sha>`: `app/` with the commit appended to `VERSION`, so every push is an update, and a `_headers` file with `X-Robots-Tag: noindex`), names it with `tools/preview-name.js` and publishes it with `wrangler preview`; the run's summary links its address. It is the only job that gets the Cloudflare secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); the branch name reaches the shell only as an environment variable; forks get no preview. `.github/workflows/preview-delete.yml` deletes the preview when the pull request closes ([ADR P-0013](docs/product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md)).
 
-**Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages. The dev server serves `app/` at the root of its address (`/`), as the Cloudflare Workers of M103 will ([environments.md](docs/product/specs/environments.md#addresses-m103)); `site/` is published only to GitHub Pages. All app paths are relative, so the app works at both. The e2e specs use paths relative to Playwright's `baseURL`: the base path is written only in `playwright.config.js` (and in `offline.spec.js`, which runs its own server at `/`).
+**Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages, and in a parallel job deploys `app/` unchanged (`node tools/build.js prod _site --noindex`) to the Worker's production with `wrangler deploy`. Only `main` is published. A bad Worker release is rolled back in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`. Wrangler runs by `npx` at an exact version written in the three workflows (not in `package.json`). The dev server serves `app/` at the root of its address (`/`), as the Cloudflare Worker does ([environments.md](docs/product/specs/environments.md#addresses-m103)); `site/` is published only to GitHub Pages. All app paths are relative, so the app works at both. The e2e specs use paths relative to Playwright's `baseURL`: the base path is written only in `playwright.config.js` (and in `offline.spec.js`, which runs its own server at `/`).
 
 Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) for what that means.
 

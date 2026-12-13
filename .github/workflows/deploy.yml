@@ -1,5 +1,12 @@
-# Publishes main to GitHub Pages (ADR P-0005): runs the check and all tests again,
-# assembles the site (site/ → /setlist/, app/ → /setlist/app/) and deploys it.
+# Publishes main (ADR P-0005, ADR P-0013): runs the check and all tests again, then
+# - assembles the site (site/ → /setlist/, app/ → /setlist/app/) and deploys it to
+#   GitHub Pages, the prod app until the switch (T-133), and
+# - deploys app/ unchanged to the production of the Cloudflare Worker `setlist`
+#   (setlist.halitestudios.workers.dev), served with noindex until the switch.
+# Both need the tests, so a failure publishes nothing. Only main is published: a
+# manual start from another branch runs the tests and publishes nothing.
+# A bad Worker release is rolled back in Cloudflare (Deployments) or with
+# `wrangler rollback`, with no new commit (environments.md, Publishing prod).
 name: Deploy
 
 on:
@@ -21,6 +28,7 @@ jobs:
 
   build:
     needs: test
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,3 +53,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  worker:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the Worker's folder
+        run: node tools/build.js prod _site --noindex
+      # Wrangler's exact version is written in ci.yml, deploy.yml and
+      # preview-delete.yml; change the three together.
+      - name: Deploy the Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: npx --yes wrangler@4.173.1 deploy

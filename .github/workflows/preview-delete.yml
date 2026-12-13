@@ -1,0 +1,52 @@
+# Deletes the Cloudflare preview of a pull request when it is closed, merged or not
+# (environments.md, Previews; the preview job of ci.yml publishes it). Its address
+# then no longer opens the app. Pull requests from forks have no preview.
+# It checks out the default branch, never the pull request's code: the job holds
+# the Cloudflare secrets. A pull request that never got a preview (only markdown
+# changed, or its tests failed) has nothing to delete, which is not an error.
+name: Delete preview
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # The branch name reaches the shell only as an environment variable (see ci.yml).
+      - id: name
+        name: Name the preview
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: echo "name=$(node tools/preview-name.js)" >> "$GITHUB_OUTPUT"
+      # Wrangler's exact version is written in ci.yml, deploy.yml and
+      # preview-delete.yml; change the three together.
+      - name: Delete the preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PREVIEW_NAME: ${{ steps.name.outputs.name }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          if output=$(npx --yes wrangler@4.173.1 preview delete --name "$PREVIEW_NAME" --skip-confirmation 2>&1); then
+            echo "$output"
+          elif grep -qiE 'not found|does not exist|\b10025\b' <<< "$output"; then
+            echo "$output"
+            echo "No preview named $PREVIEW_NAME: nothing to delete."
+          else
+            echo "$output"
+            exit 1
+          fi
