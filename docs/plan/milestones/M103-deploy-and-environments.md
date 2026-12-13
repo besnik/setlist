@@ -2,7 +2,7 @@
 
 - **Status:** in progress — spec, ADR and tasks approved with the spec PR [#207](https://github.com/besnik/setlist/pull/207) (2026-12-12); T-129 done (2026-12-13).
 - **Spec:** [environments.md](../../product/specs/environments.md) (new); address lines in [app-shell.md](../../product/specs/app-shell.md#start-and-address) and [install-offline.md](../../product/specs/install-offline.md).
-- **ADR:** [P-0013 — Previews of branches and prod on Cloudflare Workers](../../product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md) (proposed); it replaces points 6 and 7 of [P-0005](../../product/decisions/P-0005-dev-tooling-tests-and-deployment.md).
+- **ADR:** [P-0013 — Previews of branches and prod on Cloudflare Workers](../../product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md) (accepted 2026-12-13); it replaces points 6 and 7 of [P-0005](../../product/decisions/P-0005-dev-tooling-tests-and-deployment.md).
 
 ## Goal
 
