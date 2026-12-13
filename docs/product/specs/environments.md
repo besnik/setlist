@@ -47,7 +47,8 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 ### A preview is marked *(M103)*
 
-- Rule: every screen of a preview starts with a strip with the pull request's number, e.g. `PR-212` for pull request #212: white bold text on a loud red background, the same in light and dark themes.
+- Rule: every screen of a preview starts with a strip `Preview - GitHub PR-<number>`, e.g. `Preview - GitHub PR-212` for pull request #212: white bold underlined text on a loud red background, at least 44 px high, the same in light and dark themes.
+- Rule: the whole strip is a link to the pull request on GitHub (e.g. `https://github.com/besnik/setlist/pull/212`); it opens in a new tab or the browser, so the preview stays open.
 - Rule: the strip is the first line of the page: it scrolls away with the page, so it covers no control and no text, also in play mode. It cannot be closed.
 - Rule: the version and the commit of a preview are shown in More → *About* (its `VERSION` carries the commit, e.g. `2026.12.12.3+fd0240d`); an installed preview that has not taken an update yet still shows its own.
 - Rule: apart from the strip, a preview looks like prod: the same title, name, icons and colours (the CEO, 2026-12-13: the strip alone, kept minimal).
@@ -67,7 +68,7 @@ Tokens: [design guidelines](../design/guidelines.md). Only previews change; prod
 
 ```
 ┌──────────────────────────┐
-│          PR-212          │   red #c62828, white bold 13 px text, centred
+│  Preview - GitHub PR-212 │   red #c62828, white bold 15 px underlined text, centred, 44 px high; a link to the PR
 ├──────────────────────────┤
 │ Songs            ⋯       │   the app as in prod; the strip scrolls away
 │ …                        │
@@ -84,7 +85,7 @@ Working notes for M103; removed when the milestone closes. Checked against Cloud
 - **`wrangler`** by `npx --yes wrangler@<exact version>`, at least 4.135.0 (Worker Previews); T-130 uses 4.173.1, written in `ci.yml`, `deploy.yml` and `preview-delete.yml`. Not in `package.json`. The preview address is read from Wrangler's output file (`WRANGLER_OUTPUT_FILE_PATH`, the entry of type `preview`), not from its console output.
 - **Build script `tools/build.js`** (one job: assemble the published folder). `node tools/build.js prod <out> [--noindex]` copies `app/` unchanged (`--noindex` adds a `_headers` with `/*` → `X-Robots-Tag: noindex`, for the Worker during the parallel run; Cloudflare reads `_headers` and does not serve it). `node tools/build.js preview <out> --commit <sha> --pr <number>` copies `app/` and then:
   - in `sw.js`: `VERSION` gets the commit appended (`2026.12.12.3+fd0240d`), so every push to a pull request is a new version and the preview updates (the check's version rule asks for one change of `VERSION` per pull request, not per push).
-  - in `index.html` (T-131): the strip `PR-<number>` as static HTML before `<main id="app">`, its look in a `style` attribute (the Content-Security-Policy allows inline styles, not inline scripts — the strip needs no script). The number comes from `--pr <number>`, which the preview job passes from `github.event.pull_request.number`; the build accepts digits only. Not read from the address: that would need code in the app that knows about environments.
+  - in `index.html` (T-131): the strip as a static link (`<a target="_blank" rel="noopener">` to `https://github.com/besnik/setlist/pull/<number>`) before `<main id="app">`, its look in a `style` attribute (the Content-Security-Policy allows inline styles, not inline scripts — the strip needs no script). The number comes from `--pr <number>`, which the preview job passes from `github.event.pull_request.number`; the build accepts digits only. Not read from the address: that would need code in the app that knows about environments.
   - writes `_headers` with `noindex`.
   - No new file under the app's own paths, so the offline file list stays as it is; the edited files are cached by the service worker like the originals.
 - **Unit tests** `tests/tools/build.test.js`: the prod folder equals `app/` byte for byte (plus `_headers` with `--noindex` only); the preview folder has a new `VERSION`, the strip in `index.html` (and the prod folder none), the same set of files plus `_headers`, no `<script>` without `src`, and every file of `FILES` exists.

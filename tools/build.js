@@ -8,8 +8,8 @@
 //   node tools/build.js preview <out> --commit <sha> --pr <number>
 //     app/ with the commit appended to VERSION in sw.js (`2026.12.12.3+fd0240d`),
 //     so every push to a pull request is a new version and the preview updates;
-//     the strip `PR-<number>` at the top of index.html, so a preview cannot be
-//     mistaken for prod; plus the _headers file with noindex.
+//     the strip `Preview - GitHub PR-<number>` at the top of index.html, a link to
+//     the pull request, so a preview cannot be mistaken for prod; plus the _headers file with noindex.
 //
 // Cloudflare reads _headers and does not serve it. No file is added under the app's
 // own paths, so the offline file list (FILES in sw.js) stays as it is.
@@ -26,17 +26,22 @@ const USAGE = 'Usage: node tools/build.js prod <out> [--noindex]\n       node to
 /** The _headers file that keeps search engines from listing any file of the folder. */
 export const NOINDEX_HEADERS = '/*\n  X-Robots-Tag: noindex\n';
 
+/** The repository whose pull requests have previews; the strip links back to it. */
+export const REPOSITORY = 'https://github.com/besnik/setlist';
+
 /**
  * The strip of a preview (environments.md, "A preview is marked"): static HTML, the
- * first line of the page, so it scrolls away with it and covers nothing; its look in
- * a style attribute (the Content-Security-Policy allows inline styles, not scripts).
+ * first line of the page, so it scrolls away with it and covers nothing; one link to
+ * the pull request, opened in a new tab so the preview stays open; its look in a
+ * style attribute (the Content-Security-Policy allows inline styles, not scripts).
  * @param {number} pr the pull request's number
  * @returns {string} the strip's HTML
  */
 export function previewStrip(pr) {
-  const style = 'background:#c62828;color:#fff;font:700 13px/1 var(--font-body,system-ui,sans-serif);'
-    + 'letter-spacing:0.08em;text-align:center;padding:5px 8px';
-  return `<div class="preview-strip" style="${style}">PR-${pr}</div>`;
+  const style = 'display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;'
+    + 'background:#c62828;color:#fff;font:700 15px/1.2 var(--font-body,system-ui,sans-serif);'
+    + 'letter-spacing:0.04em;text-align:center;text-decoration:underline;text-underline-offset:3px';
+  return `<a class="preview-strip" href="${REPOSITORY}/pull/${pr}" target="_blank" rel="noopener" style="${style}">Preview - GitHub PR-${pr}</a>`;
 }
 
 /**

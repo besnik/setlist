@@ -79,8 +79,9 @@ test('withCommitVersion edits only VERSION and needs one', () => {
 });
 
 // Rule: every screen of a preview shows the strip with the pull request's number.
-test('previewStrip shows PR-<number> and withPreviewStrip puts it before the app', () => {
-  assert.match(previewStrip(212), /^<div class="preview-strip" style="[^"<>]+">PR-212<\/div>$/);
+test('previewStrip links the pull request and withPreviewStrip puts it before the app', () => {
+  assert.match(previewStrip(212), /^<a class="preview-strip" href="https:\/\/github\.com\/besnik\/setlist\/pull\/212" target="_blank" rel="noopener" style="[^"<>]+">Preview - GitHub PR-212<\/a>$/);
+  assert.match(previewStrip(212), /min-height:44px/, 'a touch target of at least 44 px');
   const page = '<body>\n    <main id="app"></main>\n  </body>\n';
   assert.equal(withPreviewStrip(page, 7), `<body>\n    ${previewStrip(7)}\n    <main id="app"></main>\n  </body>\n`);
   assert.throws(() => withPreviewStrip('<body></body>', 7), /no <main id="app">/);

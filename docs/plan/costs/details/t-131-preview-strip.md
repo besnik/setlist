@@ -1,6 +1,6 @@
 # T-131 — The strip of a preview
 
-- **Description:** the spec of the preview's marks simplified with the CEO to one strip `PR-<number>` (white on red, the first line of the page, scrolls away); no prototype, no other marks. `tools/build.js preview --pr <number>`, the preview job passes the number; unit tests; docs.
+- **Description:** the spec of the preview's marks simplified with the CEO to one strip `Preview - GitHub PR-<number>` (white on red, 44 px high, the first line of the page, scrolls away, a link to the pull request); no prototype, no other marks. `tools/build.js preview --pr <number>`, the preview job passes the number; unit tests; docs.
 - **PR:** [#212](https://github.com/besnik/setlist/pull/212)
 - **Date:** 2026-12-13
 
