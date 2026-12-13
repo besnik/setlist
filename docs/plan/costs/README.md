@@ -65,6 +65,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [M101 close](details/m101-close.md) | Architecture check, statuses, compaction of the M101 spec sections and milestone notes | big (close PR) | [#201](https://github.com/besnik/setlist/pull/201) | 151,030 | 2:21 | 0 | 0 / 1 (milestone check: 1 cleanup task proposed, 0 tech-debt entries) |
 | [M102 close](details/m102-close.md) | Architecture check, statuses, compaction of the M102 spec section and milestone notes | big (close PR) | [#206](https://github.com/besnik/setlist/pull/206) | 76,816 | 0:44 | 0 | 0 / 2 (milestone check: 0 cleanup tasks, 1 note for M103) |
 | [M103 spec — Deploy and environments](details/m103-spec.md) | ADR P-0013 (previews and prod on Cloudflare Workers, parallel run next to GitHub Pages), spec of previews, publishing, search engines, the preview marks and the switch, tasks T-129–T-133 | big (spec PR) | [#207](https://github.com/besnik/setlist/pull/207) | 95,953 | 1:39 | 2 | 2 / 15 |
+| [T-129 — The app at the root](details/t-129-app-at-root.md) | The dev server serves the app at `/`, the e2e specs resolve their paths against Playwright's `baseURL`, the `site/` check as a unit test | small (task PR) | [#210](https://github.com/besnik/setlist/pull/210) | 27,673 | 0:19 | 0 | 0 / 1 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
