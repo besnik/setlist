@@ -18,12 +18,13 @@ function pngSize(buffer) {
 }
 
 // Rules (Permanent identity): id, scope and start_url all resolve to the folder of the
-// manifest, /setlist/app/. Changing id later would create a second app on the user's device.
+// manifest — /setlist/app/ on GitHub Pages, the root on Cloudflare and in development
+// (environments.md, Addresses). Changing id later would create a second app on the user's device.
 test('the manifest has the permanent id, scope and start address', () => {
-  const base = 'https://example.test/setlist/app/manifest.webmanifest';
-  const folder = 'https://example.test/setlist/app/';
-  for (const name of ['id', 'scope', 'start_url']) {
-    assert.equal(new URL(manifest[name], base).href, folder, name);
+  for (const folder of ['https://example.test/setlist/app/', 'https://example.test/']) {
+    for (const name of ['id', 'scope', 'start_url']) {
+      assert.equal(new URL(manifest[name], `${folder}manifest.webmanifest`).href, folder, `${name} at ${folder}`);
+    }
   }
 });
 
@@ -44,7 +45,7 @@ test('the manifest icons exist and have the stated sizes', () => {
   const purposes = manifest.icons.map((icon) => `${icon.sizes} ${icon.purpose}`);
   for (const wanted of ['192x192 any', '512x512 any', '512x512 maskable']) assert.ok(purposes.includes(wanted), wanted);
   for (const icon of manifest.icons) {
-    assert.doesNotMatch(icon.src, /^(\/|[a-z]+:)/i, `${icon.src}: icon paths are relative, so they work under /setlist/app/`);
+    assert.doesNotMatch(icon.src, /^(\/|[a-z]+:)/i, `${icon.src}: icon paths are relative, so they work under /setlist/app/ and at the root`);
     assert.equal(icon.type, 'image/png');
     assert.equal(pngSize(readFileSync(new URL(icon.src, APP))), icon.sizes, icon.src);
   }

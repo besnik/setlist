@@ -11,7 +11,8 @@ export default defineConfig({
   reporter: process.env.CI ? [['dot'], ['github']] : 'dot',
   forbidOnly: Boolean(process.env.CI),
   use: {
-    baseURL: `http://localhost:${PORT}/setlist/app/`,
+    // The app's address: the only place the e2e specs' base path is written (T-129).
+    baseURL: `http://localhost:${PORT}/`,
     trace: 'off',
   },
   projects: [
@@ -21,7 +22,7 @@ export default defineConfig({
   webServer: {
     command: 'node tools/serve.js',
     env: { PORT: String(PORT) },
-    url: `http://localhost:${PORT}/setlist/app/`,
+    url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
   },
 });

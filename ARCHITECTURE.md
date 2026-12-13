@@ -16,7 +16,7 @@ Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stac
 The repository holds **isolated parts**, one top-level folder each. Parts never import each other's code; the only exception is the app's pure `domain` layer, which other parts may import (e.g. a tool reusing the song parser). Importers and converters of data are not parts of this repository: they live in the CEO's private scripts repository (golden principle *The app shows and plays*).
 
 ```
-app/                  the PWA — published at /setlist/app/
+app/                  the PWA — published at /setlist/app/ (GitHub Pages), at / in development
   index.html
   sw.js               service worker: offline use and updates (outside the layers)
   theme-start.js      the chosen theme before the first picture (outside the layers, see "Theme")
@@ -198,7 +198,7 @@ Decision: [ADR P-0007](docs/product/decisions/P-0007-error-handling-and-logging.
 
 Spec: [install-offline.md](docs/product/specs/install-offline.md).
 
-- `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope `/setlist/app/`) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101).
+- `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope: the folder of the app — `/setlist/app/` on GitHub Pages, `/` in development) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101).
 - It holds the **offline file list** (every published file of the app except `sw.js` and documentation) and the **version** (`VERSION`, format `YYYY.MM.DD`, `.2`, `.3` for more releases on one day), which names the cache.
 - On install it downloads every file past the HTTP cache and stores them only when all arrived; one failure fails the install, so the app keeps its current version. It answers the app's requests from its own version's cache (cache-first). On activate it removes older caches.
 - A new version is used from the next start: the browser activates the new worker only when no page of the app is open (no `skipWaiting`, no forced reload).
@@ -236,7 +236,7 @@ Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#m
 
 **CI:** every pull request runs `.github/workflows/ci.yml`: a first job runs the check and the unit tests, then the e2e tests run in two parallel jobs (Chromium, WebKit) in the Playwright Docker image whose version is read from `package.json` ([ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md)). A markdown-only pull request runs only the check, and a newer push cancels the older run.
 
-**Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages. The dev server serves the same paths.
+**Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages. The dev server serves `app/` at the root of its address (`/`), as the Cloudflare Workers of M103 will ([environments.md](docs/product/specs/environments.md#addresses-m103)); `site/` is published only to GitHub Pages. All app paths are relative, so the app works at both. The e2e specs use paths relative to Playwright's `baseURL`: the base path is written only in `playwright.config.js` (and in `offline.spec.js`, which runs its own server at `/`).
 
 Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) for what that means.
 
@@ -261,4 +261,4 @@ Each part of the app, its technology and how to run its tests (golden principle 
 
 Rules for the e2e tests (pixel checks and their tolerance): [docs/harness/testing.md](docs/harness/testing.md).
 
-Other commands: `npm start` (dev server at `http://localhost:8080/setlist/app/`, with `site/` at `/setlist/`, also reachable from phones in the same network), `npm run check` (project rules: layer and part imports, pure views and components, `main.js` only wiring, files loaded by HTML and CSS, file header comments, HTML written into the page only by `ui/html.js`, no swallowed errors and console use only in `ui/log.js`, no function longer than 200 lines without a reason, the offline file list and a new version for every app change, statuses that agree across milestones, the roadmap, the ADRs and the specs, and consistent task tables: valid statuses, a PR link on every done task, Kind `fix` or `change`, unique task IDs, and every link to a heading in a markdown file points to a heading that exists). First run `npm install` once (Node.js 22 or newer). In the agent environment, a script outside the repository (e.g. in the scratchpad) reaches the preinstalled Playwright with `NODE_PATH=$(npm root -g) node <script>`.
+Other commands: `npm start` (dev server at `http://localhost:8080/`, also reachable from phones in the same network), `npm run check` (project rules: layer and part imports, pure views and components, `main.js` only wiring, files loaded by HTML and CSS, file header comments, HTML written into the page only by `ui/html.js`, no swallowed errors and console use only in `ui/log.js`, no function longer than 200 lines without a reason, the offline file list and a new version for every app change, statuses that agree across milestones, the roadmap, the ADRs and the specs, and consistent task tables: valid statuses, a PR link on every done task, Kind `fix` or `change`, unique task IDs, and every link to a heading in a markdown file points to a heading that exists). First run `npm install` once (Node.js 22 or newer). In the agent environment, a script outside the repository (e.g. in the scratchpad) reaches the preinstalled Playwright with `NODE_PATH=$(npm root -g) node <script>`.

@@ -15,13 +15,13 @@ const WORKER = readFileSync(new URL('sw.js', APP), 'utf8');
 const VERSION = /const VERSION = '([^']+)'/.exec(WORKER)[1];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 
-/** A server for app/ at /setlist/app/ whose published version and failures the test controls. */
+/** A server for app/ at the root of its address, like the dev server, whose published version and failures the test controls. */
 async function startServer() {
   const server = {
     version: VERSION,
     failing: new Set(),
     http: createServer(async (req, res) => {
-      let path = new URL(req.url, 'http://localhost').pathname.replace(/^\/setlist\/app\//, '');
+      let path = new URL(req.url, 'http://localhost').pathname.slice(1);
       if (path === '') path = 'index.html';
       try {
         if (server.failing.has(path)) throw new Error('failing on purpose');
@@ -36,7 +36,7 @@ async function startServer() {
     }),
   };
   await new Promise((resolve) => server.http.listen(0, 'localhost', resolve));
-  server.start = `http://localhost:${server.http.address().port}/setlist/app/?sw`;
+  server.start = `http://localhost:${server.http.address().port}/?sw`;
   server.stop = () => new Promise((resolve) => server.http.close(resolve));
   return server;
 }

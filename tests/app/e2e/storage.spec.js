@@ -8,7 +8,8 @@
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
 
-const REPOSITORY = '/setlist/app/src/data/song-repository.js';
+// Relative to the app's address (Playwright's baseURL), resolved in the page.
+const REPOSITORY = 'src/data/song-repository.js';
 const rowTitles = (page) => page.locator('.song-row__title').allTextContents();
 
 const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '', video: '' };
@@ -36,7 +37,7 @@ test('the sample songs are written once and stay deleted', async ({ page }) => {
 test('writes through the repository survive a reload', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
-  const added = await page.evaluate(async ([url, song]) => (await import(url)).addSong(song), [REPOSITORY, fields]);
+  const added = await page.evaluate(async ([url, song]) => (await import(new URL(url, document.baseURI).href)).addSong(song), [REPOSITORY, fields]);
   expect(added.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   expect(added.updatedAt).toBe(added.createdAt);
   expect(added).not.toHaveProperty('source');
@@ -47,7 +48,7 @@ test('writes through the repository survive a reload', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'My Song' })).toBeVisible();
 
   const edited = await page.evaluate(async ([url, id, song]) => {
-    const repository = await import(url);
+    const repository = await import(new URL(url, document.baseURI).href);
     await repository.deleteSong('sample-amazing-grace');
     return repository.updateSong(id, { ...song, title: 'My Song, edited', source: 'akordy.sk' });
   }, [REPOSITORY, added.id, fields]);
@@ -62,7 +63,7 @@ test('writes through the repository survive a reload', async ({ page }) => {
 
   // Deleted meanwhile (e.g. in another tab): the edit saves it again.
   await page.evaluate(async ([url, id, song]) => {
-    const repository = await import(url);
+    const repository = await import(new URL(url, document.baseURI).href);
     await repository.deleteSong(id);
     await repository.updateSong(id, { ...song, title: 'Saved again' });
   }, [REPOSITORY, added.id, fields]);
@@ -72,7 +73,7 @@ test('writes through the repository survive a reload', async ({ page }) => {
 
 // Rule: a damaged stored song is left out and stays in storage untouched; a warning
 // without its content is logged. A song with only an unknown notation is shown.
-test('a damaged record is left out and logged without its content', async ({ page }) => {
+test('a damaged record is left out and logged without its content', async ({ page, baseURL }) => {
   const warnings = [];
   page.on('console', (message) => { if (message.type() === 'warning') warnings.push(message.text()); });
   await page.goto('./');
@@ -91,7 +92,7 @@ test('a damaged record is left out and logged without its content', async ({ pag
   expect(await inStore(page, 'songs', 'get', 'damaged')).toMatchObject({ title: 12, text: 'secret words' });
 
   await page.goto('./#/song/damaged');
-  await expect(page).toHaveURL(/\/app\/$/);
+  await expect(page).toHaveURL(baseURL);
 });
 
 // Rule: given the browser does not allow storage, the Songs screen shows the sample
@@ -105,6 +106,6 @@ test('without storage the sample songs show and a save fails', async ({ page }) 
   await page.getByRole('link', { name: /Amazing Grace/ }).click();
   await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
 
-  const failure = await page.evaluate(async ([url, song]) => (await import(url)).addSong(song).then(() => 'saved', (error) => error.name), [REPOSITORY, fields]);
+  const failure = await page.evaluate(async ([url, song]) => (await import(new URL(url, document.baseURI).href)).addSong(song).then(() => 'saved', (error) => error.name), [REPOSITORY, fields]);
   expect(failure).toBe('StorageUnavailableError');
 });
