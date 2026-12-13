@@ -15,7 +15,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 - Rule: until the switch, the prod app stays at `https://besnik.github.io/setlist/app/` ([app-shell.md](app-shell.md#start-and-address)).
 - Rule: the same app is also published at `https://setlist.halitestudios.workers.dev/` — the root of the address, not a folder. It is the future prod app; until the switch it is not the official address (see [Search engines](#search-engines-m103)).
-- Rule: the preview of a branch opens at its own `workers.dev` address made from the branch's name, e.g. `https://pr-212-fix-sort-order-setlist.halitestudios.workers.dev/` for pull request #212 from `fix/sort-order` (the exact form is Cloudflare's, confirmed in T-130). The address stays the same for every new push to the branch.
+- Rule: the preview of a branch opens at its own `workers.dev` address made from the branch's name, e.g. `https://pr-212-fix-sort-order-setlist.halitestudios.workers.dev/` for pull request #212 from `fix/sort-order` (the form is Cloudflare's: `<preview name>-<worker>.<subdomain>.workers.dev`, confirmed in T-130). The address stays the same for every new push to the branch.
 - Rule: every address is a separate app on the device. Given songs, setlists or settings saved in one, then no other sees them; each has its own offline copy and, when installed, its own icon on the home screen.
 - Rule: every app follows [Install and offline](install-offline.md) — install, offline use and updates work the same at each address.
 - Rule: the prod app is exactly the app in the repository at the merged commit: nothing is added or changed on the way, and it shows none of the preview marks below.
