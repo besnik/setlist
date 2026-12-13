@@ -10,8 +10,8 @@ import { aboutView } from '../../../app/src/ui/views/about-view.js';
 
 const ABOUT = {
   version: '2026.12.11',
-  mailto: 'mailto:feedback@example.com?subject=Setlist%20feedback',
-  address: 'feedback@example.com',
+  mailto: 'mailto:skippovic@gmail.com?subject=Setlist%20feedback',
+  address: 'skippovic@gmail.com',
   homepage: '',
   documentation: '',
   sourceCode: '',
@@ -23,9 +23,10 @@ test('the screen shows the card, Help and feedback and the note', () => {
   assert.match(html, /data-action="back" aria-label="Back"/);
   assert.match(html, /<h1 class="about-card__name">Setlist<\/h1>/);
   assert.match(html, /Your songs and setlists, ready for the stage\./);
+  assert.match(html, /<p class="about-card__author">Made by Slavomir Hudak · Halite Studios<\/p>/);
   assert.match(html, /<p class="about-card__version">Version 2026\.12\.11<\/p>/);
   assert.match(html, /<h2[^>]*>Help and feedback<\/h2>/);
-  assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:feedback@example\.com\?subject=Setlist%20feedback" id="about-address">feedback@example\.com<\/a>/);
+  assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:skippovic@gmail\.com\?subject=Setlist%20feedback" id="about-address">skippovic@gmail\.com<\/a>/);
   assert.doesNotMatch(html, /Or write to|Send feedback/);
   assert.match(html, /data-action="copy-address"><span class="about-copy__label">Copy address/);
   assert.match(html, /Free and open source under the MIT license\. No account and no tracking: your songs stay on this device\./);

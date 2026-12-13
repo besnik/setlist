@@ -1,5 +1,5 @@
 // Feedback by e-mail (product spec settings.md, "About and feedback", M101): the
-// mailto address of the contact address — the placeholder address, the subject, and a body
+// mailto address of the contact address — the contact address, the subject, and a body
 // with an empty line for the user's text and one line with the version and the
 // browser ("unknown" for what is not known), all URL-encoded; the pages not shown
 // until they exist.
@@ -15,10 +15,10 @@ function readMailto(mailto) {
   return { address: url.pathname, subject: url.searchParams.get('subject'), body: url.searchParams.get('body') };
 }
 
-// Rules: the placeholder address (until the CEO decides); the homepage and the
+// Rules: the contact address; the homepage and the
 // documentation do not exist yet, so the screen shows no link to them; the source code does.
-test('the contact address is the placeholder and only the source code page exists yet', () => {
-  assert.equal(FEEDBACK_ADDRESS, 'feedback@example.com');
+test('the contact address is the real address and only the source code page exists yet', () => {
+  assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
   assert.equal(HOMEPAGE_URL, '');
   assert.equal(DOCUMENTATION_URL, '');
   assert.equal(SOURCE_CODE_URL, 'https://github.com/besnik/setlist');
@@ -30,7 +30,7 @@ test('the e-mail goes to the address with the subject, the version and the brows
   const mail = readMailto(feedbackMailto({ version: '2026.12.11', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1' }));
   assert.equal(FEEDBACK_SUBJECT, 'Setlist feedback');
   assert.deepEqual(mail, {
-    address: 'feedback@example.com',
+    address: 'skippovic@gmail.com',
     subject: 'Setlist feedback',
     body: '\n\nSetlist 2026.12.11 · Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1',
   });
@@ -45,6 +45,6 @@ test('an unknown version or browser reads unknown', () => {
 // cannot end the subject or the body early, and spaces are %20 (a "+" would show in some mail apps).
 test('every part is URL-encoded', () => {
   const mailto = feedbackMailto({ version: '1', userAgent: 'A&b=c?d#e+f g' });
-  assert.match(mailto, /^mailto:feedback@example\.com\?subject=Setlist%20feedback&body=[^&?#+ ]*$/);
+  assert.match(mailto, /^mailto:skippovic@gmail\.com\?subject=Setlist%20feedback&body=[^&?#+ ]*$/);
   assert.equal(readMailto(mailto).body, '\n\nSetlist 1 · A&b=c?d#e+f g');
 });

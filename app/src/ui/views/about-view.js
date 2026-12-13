@@ -1,6 +1,6 @@
 // The About screen (product spec settings.md, "About and feedback"; UX "About screen",
 // M101): the back button, the card (the app icon, the name as the heading, one line
-// and the version, when known), Help and feedback (one line, the address as a mailto
+// the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), Help and feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
 // the status below), Links (only the pages that exist) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
@@ -41,6 +41,7 @@ export function aboutView({ version, mailto, address, homepage, documentation, s
       <img class="about-card__icon" src="assets/icons/icon-192.png" alt="" width="72" height="72">
       <h1 class="about-card__name">Setlist</h1>
       <p class="about-card__pitch">Your songs and setlists, ready for the stage.</p>
+      <p class="about-card__author">Made by Slavomir Hudak · Halite Studios</p>
       ${version ? html`<p class="about-card__version">Version ${version}</p>` : ''}
     </header>
     <section class="about-section" aria-labelledby="about-feedback-heading">

@@ -34,7 +34,7 @@ The app can be trusted on a gig and at home: when something unexpected breaks, t
 
 - Big mode (CEO, 2026-12-08): the spec is one PR, each task another. The theme (T-123), printing (T-124) and About and feedback (T-125) were added by the CEO in chat (2026-12-08); About and feedback is one task, not two.
 - **T-121, T-122, T-124 and T-125 started with a clickable prototype of 2–3 variants** in the session of the task (CEO, 2026-12-08); the theme had none — one more radio choice has no real variants (GM, 2026-12-08). The chosen looks (CEO, 2026-12-11) are in the specs' UX sections.
-- **Release blocker:** the placeholder contact address (`feedback@example.com`, T-125) is replaced before the first release to friends (CEO, 2026-12-08); an open question of [settings.md](../../product/specs/settings.md#open-questions).
+- The placeholder contact address (`feedback@example.com`, T-125) was replaced by the author's address, `skippovic@gmail.com` (CEO, 2026-12-13, T-NEW in [improvements.md](../improvements.md)).
 - The contact is an e-mail address, not GitHub (CEO, 2026-12-08); one address, one feedback block (CEO, 2026-12-11).
 - The backup reminder: data changed **and** the last backup 30 days old or older (CEO, 2026-12-08); *Not now* puts it off for a fixed 7 days (CEO, 2026-12-11).
 - About Setlist is an item of the More menus, not a row of the Settings screen (CEO, 2026-12-11).
