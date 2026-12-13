@@ -41,9 +41,9 @@ These values are hard to change after the first users install the app: browsers 
 
 | Value | Setting | Resolves to |
 |---|---|---|
-| App identity (`id`) | `./` | `https://besnik.github.io/setlist/app/` |
-| Scope (`scope`) | `./` | everything under `/setlist/app/` |
-| Start address (`start_url`) | `./` | `https://besnik.github.io/setlist/app/` |
+| App identity (`id`) | `./` | `https://setlist.halitestudios.workers.dev/` |
+| Scope (`scope`) | `./` | everything under the root of the address |
+| Start address (`start_url`) | `./` | `https://setlist.halitestudios.workers.dev/` |
 | Offline worker | `app/sw.js` | controls only `/setlist/app/` |
 
 On Cloudflare (M103) the same settings resolve to the root of the address, `https://setlist.halitestudios.workers.dev/` (or the own domain), and of each preview's address: a new origin, so a new app on the device. After the switch the app is installed once more from the new address and the songbook moves with the backup ([environments.md](environments.md#the-switch-m103-when-the-ceo-decides)).

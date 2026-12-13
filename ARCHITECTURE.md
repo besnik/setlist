@@ -16,7 +16,7 @@ Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stac
 The repository holds **isolated parts**, one top-level folder each. Parts never import each other's code; the only exception is the app's pure `domain` layer, which other parts may import (e.g. a tool reusing the song parser). Importers and converters of data are not parts of this repository: they live in the CEO's private scripts repository (golden principle *The app shows and plays*).
 
 ```
-app/                  the PWA — published at /setlist/app/ (GitHub Pages), at / on Cloudflare Workers and in development
+app/                  the PWA — published at / on Cloudflare Workers and in development
   index.html
   sw.js               service worker: offline use and updates (outside the layers)
   theme-start.js      the chosen theme before the first picture (outside the layers, see "Theme")
@@ -32,8 +32,6 @@ tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
 tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import)
 tests/tools/          tests of the development tools
-tests/site/           tests of site/ (its redirect to the app)
-site/                 root of the website — a redirect to the app today; later a signpost page
 tools/                development tools for the whole repository (dev server, check, build of the published folder)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
@@ -200,7 +198,7 @@ Decision: [ADR P-0007](docs/product/decisions/P-0007-error-handling-and-logging.
 
 Spec: [install-offline.md](docs/product/specs/install-offline.md).
 
-- `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope: the folder of the app — `/setlist/app/` on GitHub Pages, `/` in development) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101).
+- `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope: the folder of the app — `/`) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101).
 - It holds the **offline file list** (every published file of the app except `sw.js` and documentation) and the **version** (`VERSION`, format `YYYY.MM.DD`, `.2`, `.3` for more releases on one day), which names the cache.
 - On install it downloads every file past the HTTP cache and stores them only when all arrived; one failure fails the install, so the app keeps its current version. It answers the app's requests from its own version's cache (cache-first). On activate it removes older caches.
 - A new version is used from the next start: the browser activates the new worker only when no page of the app is open (no `skipWaiting`, no forced reload).
@@ -221,7 +219,7 @@ Spec: [settings.md — Theme](docs/product/specs/settings.md#theme-m101) (M101).
 Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#manage-songs-m005).
 
 - **First line: escaping on output.** Every field of a song is user input and is stored as written; `ui/html.js` escapes every value, and its `render()` is the only way HTML reaches the page (`npm run check` enforces it). There is no input "sanitizer".
-- **Second line: a Content Security Policy** in `app/index.html`, a `<meta http-equiv>` because GitHub Pages cannot set headers. It is the first element after `charset`, before every stylesheet and script:
+- **Second line: a Content Security Policy** in `app/index.html`, a `<meta http-equiv>` (kept from the GitHub Pages time, when no headers could be set). It is the first element after `charset`, before every stylesheet and script:
   `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'`.
   Only the app's own files load and only its own scripts run — no inline scripts or event handlers, no `javascript:` addresses, nothing from other sites, no plugins. The one exception is a frame from `https://www.youtube-nocookie.com`: the player of a song's video, loaded only when the user taps it ([ADR P-0011](docs/product/decisions/P-0011-embedded-video.md)); its address and the Open in YouTube link are built from the video id only (`domain/youtube.js`). The service worker, the manifest and the fonts fall back to `default-src 'self'`.
   `'unsafe-inline'` is for styles only: the sheets set `--sheet-size` and `--mark-chars` in a `style` attribute (numbers made by our code). `frame-ancestors` cannot be set in a meta tag (accepted). Export and import need no change of the policy: a download through a `blob:` link is no request of the page, and `navigator.share` and reading a chosen file are not governed by it.
@@ -232,17 +230,14 @@ Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#m
 
 | Address | Content |
 |---|---|
-| `https://besnik.github.io/setlist/app/` | The app (from `app/`), prod until the switch (T-133). The path is **permanent** — an installed PWA is bound to it. |
-| `https://setlist.halitestudios.workers.dev/` | The same app at the root of the address: the production of the Cloudflare Worker `setlist`, the future prod app; `noindex` until the switch ([environments.md](docs/product/specs/environments.md#addresses-m103)). |
+| `https://setlist.halitestudios.workers.dev/` | The same app at the root of the address: the production of the Cloudflare Worker `setlist`, the prod app ([environments.md](docs/product/specs/environments.md#addresses-m103)). |
 | `https://pr-<number>-setlist.halitestudios.workers.dev/` | The preview of a pull request (e.g. `pr-212-setlist…` for #212): a copy with its own stored data, `noindex`, deleted when the pull request closes. |
-| `https://besnik.github.io/setlist/` | From `site/`: a redirect to the app; later a signpost page (what Setlist is, links to the app and the guide). |
-| `https://besnik.github.io/setlist/guide/` | From `guide/` (after the MVP): the user guide. |
 
 **CI:** every pull request runs `.github/workflows/ci.yml`: a first job runs the check and the unit tests, then the e2e tests run in two parallel jobs (Chromium, WebKit) in the Playwright Docker image whose version is read from `package.json` ([ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md)). A markdown-only pull request runs only the check, and a newer push cancels the older run. When all tests of a pull request from this repository passed, the `preview` job assembles the preview (`node tools/build.js preview _site --commit <sha> --pr <number>`: `app/` with the commit appended to `VERSION`, so every push is an update, the strip `Preview - GitHub PR-<number>` at the top of `index.html`, a link to the pull request, and a `_headers` file with `X-Robots-Tag: noindex`), publishes it with `wrangler preview` under the name `pr-<number>`; the run's summary links its address. It is the only job that gets the Cloudflare secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); forks get no preview. `.github/workflows/preview-delete.yml` deletes the preview when the pull request closes ([ADR P-0013](docs/product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md)).
 
-**Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then it assembles the site (`site/` → `/setlist/`, `app/` → `/setlist/app/`) and publishes it to GitHub Pages, and in a parallel job deploys `app/` unchanged (`node tools/build.js prod _site --noindex`) to the Worker's production with `wrangler deploy`. Only `main` is published. A bad Worker release is rolled back in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`. Wrangler runs by `npx` at an exact version written in the three workflows (not in `package.json`). The dev server serves `app/` at the root of its address (`/`), as the Cloudflare Worker does ([environments.md](docs/product/specs/environments.md#addresses-m103)); `site/` is published only to GitHub Pages. All app paths are relative, so the app works at both. The e2e specs use paths relative to Playwright's `baseURL`: the base path is written only in `playwright.config.js` (and in `offline.spec.js`, which runs its own server at `/`).
+**Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then `node tools/build.js prod _site` copies `app/` unchanged and `wrangler deploy` publishes it to the Worker's production. Only `main` is published. A bad release is rolled back in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`. Wrangler runs by `npx` at an exact version written in the three workflows (not in `package.json`). The dev server serves `app/` at the root of its address (`/`), as the Cloudflare Worker does ([environments.md](docs/product/specs/environments.md#addresses-m103)). All app paths are relative. The e2e specs use paths relative to Playwright's `baseURL`: the base path is written only in `playwright.config.js` (and in `offline.spec.js`, which runs its own server at `/`).
 
-Storage and installed apps belong to the origin `https://besnik.github.io`; see [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) for what that means.
+Storage and installed apps belong to the origin `https://setlist.halitestudios.workers.dev` (a preview has an origin of its own). Moving to an own domain later changes the origin once more: users move their data with the backup ([ADR P-0013](docs/product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md)).
 
 ## Function length
 
@@ -261,7 +256,6 @@ Each part of the app, its technology and how to run its tests (golden principle 
 |---|---|---|---|
 | `app/` | HTML, CSS, JavaScript (ES modules) | `tests/app/unit` (`node --test`), `tests/app/e2e` (Playwright: Chromium; WebKit in CI) | `npm run test:unit`, `npm run test:e2e` |
 | `tools/` | Node.js scripts (development only) | `tests/tools` (`node --test`) | `npm run test:unit` |
-| `site/` | HTML (GitHub Pages only) | `tests/site` (`node --test`) | `npm run test:unit` |
 | **All** | | | `npm test` |
 
 Rules for the e2e tests (pixel checks and their tolerance): [docs/harness/testing.md](docs/harness/testing.md).

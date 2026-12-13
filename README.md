@@ -3,7 +3,7 @@
 **Setlist and songbook app for guitarists and musicians.**
 Add your songs, create setlists and start your gig — even offline.
 
-> **Status:** early development — **[try the live preview](https://besnik.github.io/setlist/app/)**. Today it lists a few sample songs with search; adding your own songs, setlists and offline use are coming next.
+> **Status:** early development — **[try the live preview](https://setlist.halitestudios.workers.dev/)**. Today it lists a few sample songs with search; adding your own songs, setlists and offline use are coming next.
 
 ## Why Setlist?
 

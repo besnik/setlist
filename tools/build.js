@@ -2,9 +2,8 @@
 // copies app/ into a new folder that `wrangler` uploads. One job: assemble the
 // folder; it uploads nothing.
 //
-//   node tools/build.js prod <out> [--noindex]
-//     app/ unchanged; --noindex adds a _headers file that serves every file with
-//     `X-Robots-Tag: noindex` (the Worker's production during the parallel run).
+//   node tools/build.js prod <out>
+//     app/ unchanged (the Worker's production, indexable by search engines).
 //   node tools/build.js preview <out> --commit <sha> --pr <number>
 //     app/ with the commit appended to VERSION in sw.js (`2026.12.12.3+fd0240d`),
 //     so every push to a pull request is a new version and the preview updates;
@@ -21,9 +20,9 @@ import { versionOf } from './check.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const APP_DIR = join(ROOT, 'app');
-const USAGE = 'Usage: node tools/build.js prod <out> [--noindex]\n       node tools/build.js preview <out> --commit <sha> --pr <number>';
+const USAGE = 'Usage: node tools/build.js prod <out>\n       node tools/build.js preview <out> --commit <sha> --pr <number>';
 
-/** The _headers file that keeps search engines from listing any file of the folder. */
+/** The _headers file of a preview: keeps search engines from listing any file of the folder. */
 export const NOINDEX_HEADERS = '/*\n  X-Robots-Tag: noindex\n';
 
 /** The repository whose pull requests have previews; the strip links back to it. */
@@ -60,15 +59,14 @@ export function withPreviewStrip(source, pr) {
 /**
  * Reads the command line.
  * @param {string[]} args the arguments after the script's name
- * @returns {{ mode: 'prod' | 'preview', out: string, noindex: boolean, commit: string | null, pr: number | null }}
+ * @returns {{ mode: 'prod' | 'preview', out: string, commit: string | null, pr: number | null }}
  * @throws {Error} with the usage when the arguments are wrong
  */
 export function parseArgs(args) {
   const [mode, out, ...rest] = args;
-  const flags = { noindex: false, commit: null, pr: null };
+  const flags = { commit: null, pr: null };
   for (let i = 0; i < rest.length; i++) {
-    if (rest[i] === '--noindex' && mode === 'prod') flags.noindex = true;
-    else if (rest[i] === '--commit' && mode === 'preview' && rest[i + 1]) flags.commit = rest[++i];
+    if (rest[i] === '--commit' && mode === 'preview' && rest[i + 1]) flags.commit = rest[++i];
     else if (rest[i] === '--pr' && mode === 'preview' && rest[i + 1]) flags.pr = rest[++i];
     else throw new Error(`Unknown argument '${rest[i]}'.\n${USAGE}`);
   }
@@ -98,11 +96,11 @@ export function withCommitVersion(source, commit) {
 
 /**
  * Assembles the published folder.
- * @param {{ mode: 'prod' | 'preview', out: string, noindex: boolean, commit: string | null, pr: number | null }} options
+ * @param {{ mode: 'prod' | 'preview', out: string, commit: string | null, pr: number | null }} options
  * @param {string} [appDir] the app to copy (tests pass their own)
  * @throws {Error} when the folder exists already
  */
-export function build({ mode, out, noindex, commit, pr }, appDir = APP_DIR) {
+export function build({ mode, out, commit, pr }, appDir = APP_DIR) {
   if (existsSync(out)) throw new Error(`${out} exists already. Remove it first: the build starts from an empty folder.`);
   cpSync(appDir, out, { recursive: true });
   if (mode === 'preview') {
@@ -111,7 +109,7 @@ export function build({ mode, out, noindex, commit, pr }, appDir = APP_DIR) {
     const page = join(out, 'index.html');
     writeFileSync(page, withPreviewStrip(readFileSync(page, 'utf8'), pr));
   }
-  if (mode === 'preview' || noindex) writeFileSync(join(out, '_headers'), NOINDEX_HEADERS);
+  if (mode === 'preview') writeFileSync(join(out, '_headers'), NOINDEX_HEADERS);
 }
 
 function main() {
