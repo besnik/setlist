@@ -38,7 +38,7 @@ package.json          development commands and dependencies only
 wrangler.jsonc        the Cloudflare Worker `setlist`: no code, it serves the folder tools/build.js assembles in _site/ (git-ignored)
 ```
 
-Future parts get their own folder when they are needed, e.g. `guide/` (user guide after the MVP, published at `/setlist/guide/`), `server/`. Folders are not created in advance.
+Future parts get their own folder when they are needed, e.g. `guide/` (user guide after the MVP), `server/`. Folders are not created in advance.
 
 ## Layers of the app
 
@@ -202,6 +202,7 @@ Spec: [install-offline.md](docs/product/specs/install-offline.md).
 - It holds the **offline file list** (every published file of the app except `sw.js` and documentation) and the **version** (`VERSION`, format `YYYY.MM.DD`, `.2`, `.3` for more releases on one day), which names the cache.
 - On install it downloads every file past the HTTP cache and stores them only when all arrived; one failure fails the install, so the app keeps its current version. It answers the app's requests from its own version's cache (cache-first). On activate it removes older caches.
 - A new version is used from the next start: the browser activates the new worker only when no page of the app is open (no `skipWaiting`, no forced reload).
+- Cloudflare serves `sw.js` and every other file with `cache-control: public, max-age=0, must-revalidate` (checked 2026-12-13), so browsers revalidate the worker on every check; nothing is set for it. Check this again on another host or an own domain.
 - **Every change to a file under `app/` changes `VERSION`, and every new file goes into the offline list** — without a build there are no content hashes. `npm run check` enforces both: the offline list must match the files under `app/`, and when a file under `app/` differs from the base, `VERSION` must differ too. The base is `origin/main` on a pull request and the parent commit `HEAD^` on deploy (which also catches two pull requests merged with the same version); locally it is `origin/main` (or `CHECK_VERSION_BASE`), and the rule is skipped with a note when that is missing — run `git fetch origin main` first.
 - **Development:** on `localhost` the worker is not registered (and one left from an earlier visit is removed), so a reload always shows edited files. `?sw` in the address turns it on there; the e2e tests of offline and updates (`tests/app/e2e/offline.spec.js`, Chromium only) use it with their own small server that can publish a new version, fail a file or stop. Playwright's WebKit does not cover the iPhone home screen, so installing on Android and iPhone is checked by the CEO by hand on the deployed site.
 
@@ -219,7 +220,7 @@ Spec: [settings.md — Theme](docs/product/specs/settings.md#theme-m101) (M101).
 Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#manage-songs-m005).
 
 - **First line: escaping on output.** Every field of a song is user input and is stored as written; `ui/html.js` escapes every value, and its `render()` is the only way HTML reaches the page (`npm run check` enforces it). There is no input "sanitizer".
-- **Second line: a Content Security Policy** in `app/index.html`, a `<meta http-equiv>` (kept from the GitHub Pages time, when no headers could be set). It is the first element after `charset`, before every stylesheet and script:
+- **Second line: a Content Security Policy** in `app/index.html`, a `<meta http-equiv>`, so the same policy holds on every host and on the dev server. It is the first element after `charset`, before every stylesheet and script:
   `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'`.
   Only the app's own files load and only its own scripts run — no inline scripts or event handlers, no `javascript:` addresses, nothing from other sites, no plugins. The one exception is a frame from `https://www.youtube-nocookie.com`: the player of a song's video, loaded only when the user taps it ([ADR P-0011](docs/product/decisions/P-0011-embedded-video.md)); its address and the Open in YouTube link are built from the video id only (`domain/youtube.js`). The service worker, the manifest and the fonts fall back to `default-src 'self'`.
   `'unsafe-inline'` is for styles only: the sheets set `--sheet-size` and `--mark-chars` in a `style` attribute (numbers made by our code). `frame-ancestors` cannot be set in a meta tag (accepted). Export and import need no change of the policy: a download through a `blob:` link is no request of the page, and `navigator.share` and reading a chosen file are not governed by it.

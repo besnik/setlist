@@ -39,6 +39,8 @@ Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider cont
 - How are two changes of the same song resolved (the newer wins, or the user is asked, as in the import of M008)?
 - What does the user see: connect, Sync now, the last sync, an error, offline, disconnect?
 - What does *Reset data* do to the connection, and does the backup (M008) stay the way to keep a copy?
+- Where do connectors live in the layers of `ARCHITECTURE.md`? They do network I/O, so they are neither `domain` nor plain storage (e.g. `data/sync/`) (M103 architecture check).
+- Does sign-in work on previews? Every preview has its own origin (`pr-<number>-setlist…workers.dev`) and a redirect address cannot be registered per preview; making it work would put knowledge of environments into the app, which M103 avoided on purpose. Decide explicitly, e.g. sync only on prod (M103 architecture check).
 
 ## Likely tasks (not tasks yet)
 
@@ -50,7 +52,8 @@ Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider cont
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+IDs of the sync tasks are given when the CEO approves the spec.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-135 | Cleanup carried over from the M103 architecture check: split the three longest paragraphs of `ARCHITECTURE.md` (the domain list, `database.js`, the routing table of how screens close) into short bullets, so the data-layer changes of this milestone stay readable. Docs only, no behavior change; before the data-model task | standard — a docs edit, no code | none | proposed | |

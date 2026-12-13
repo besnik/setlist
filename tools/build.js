@@ -108,8 +108,8 @@ export function build({ mode, out, commit, pr }, appDir = APP_DIR) {
     writeFileSync(worker, withCommitVersion(readFileSync(worker, 'utf8'), commit));
     const page = join(out, 'index.html');
     writeFileSync(page, withPreviewStrip(readFileSync(page, 'utf8'), pr));
+    writeFileSync(join(out, '_headers'), NOINDEX_HEADERS);
   }
-  if (mode === 'preview') writeFileSync(join(out, '_headers'), NOINDEX_HEADERS);
 }
 
 function main() {

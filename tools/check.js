@@ -11,7 +11,7 @@
 //    itself and layers to its right.
 // 5. HTML and CSS load only files of their own part, by relative path: <script src>,
 //    <link href>, src of media and frames, CSS url() and @import (nothing from other
-//    websites, no root paths: they break under /setlist/app/ on GitHub Pages).
+//    websites, no root paths: relative paths work at any address, the root or a folder).
 // 6. Only app/src/ui/html.js writes HTML into the page (innerHTML and similar);
 //    everything else renders through its escaping `html` template (ADR P-0004).
 // 7. The offline file list (FILES in app/sw.js) holds every published file of the
@@ -200,7 +200,7 @@ export function assetProblems(path, source, exists) {
   for (const reference of assetReferencesOf(path, source)) {
     const where = `${path}: loads '${reference}'`;
     if (/^([a-z][a-z0-9+.-]*:|\/)/i.test(reference)) {
-      problems.push(`${where} — load only the part's own files by relative path ('styles/x.css', '../assets/x.woff2'). Nothing comes from other websites, and a root path ('/x') breaks under /setlist/app/ on GitHub Pages, where the app is not at the root (see ARCHITECTURE.md, "Technical constraints").`);
+      problems.push(`${where} — load only the part's own files by relative path ('styles/x.css', '../assets/x.woff2'). Nothing comes from other websites, and a root path ('/x') ties the app to one address; relative paths work at the root and in a folder.`);
       continue;
     }
     const target = posix.normalize(posix.join(posix.dirname(path), reference.split(/[?#]/)[0]));

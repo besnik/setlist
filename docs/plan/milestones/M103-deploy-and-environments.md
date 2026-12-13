@@ -49,4 +49,4 @@ Turn GitHub Pages off (*Settings* → *Pages*): at the close (2026-12-13) `https
 
 ## End-of-milestone architecture check
 
-REVIEW_PLACEHOLDER
+Engineering lead, 2026-12-13: the structure holds — `tools/build.js` has one job, the app knows nothing of environments (the strip is a static edit by the build), T-134 follows the layers; 0 new e2e tests (2 unit test files added, 1 removed). Cheap fixes in the close PR: stale GitHub Pages wording in `tools/check.js`, `manifest.test.js` and `ARCHITECTURE.md`, two `preview` blocks of `tools/build.js` merged; notes of the spec moved to `ci.yml` and `ARCHITECTURE.md`. For M104: cleanup T-135 (long paragraphs of `ARCHITECTURE.md`, a tech-debt row) and two analysis questions (where connectors live; sign-in on previews). To watch: `data/database.js` (~300 lines) with the M104 data model.
