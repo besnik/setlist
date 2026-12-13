@@ -116,7 +116,8 @@ jobs:
       - name: Build the preview
         env:
           COMMIT: ${{ github.event.pull_request.head.sha }}
-        run: node tools/build.js preview _site --commit "$COMMIT"
+          PR: ${{ github.event.pull_request.number }}
+        run: node tools/build.js preview _site --commit "$COMMIT" --pr "$PR"
       # Wrangler's exact version is written in ci.yml, deploy.yml and
       # preview-delete.yml; change the three together
       # (tests/tools/build.test.js checks that they agree).

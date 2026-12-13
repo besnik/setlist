@@ -47,13 +47,10 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 ### A preview is marked *(M103)*
 
-- Rule: every screen of a preview shows a strip with the word `TEST`, the app version and the first 7 characters of the branch's commit, e.g. `TEST · 2026.12.12.3 · fd0240d`.
-- Rule: the strip cannot be closed, and it covers no control and no text of the screen — on every screen size, portrait and landscape.
-- Rule: in play mode the strip is smaller or reduced to a mark, so the song keeps its space, with no change of the app's code: CSS of the strip that reacts to the play screen being shown (`:has()` on its `.play-bar`, supported by Safari, Chrome and Firefox) (the look is chosen in [T-131](../../plan/milestones/M103-deploy-and-environments.md#tasks); see [UX](#ux-and-visual-design)).
-- Rule: the strip shows the version and the commit of the app in use: an installed preview that has not taken an update yet still shows its own.
-- Rule: the browser tab and the page title of a preview read `[TEST] Setlist`.
-- Rule: an installed preview is named `Setlist TEST` (also on the iPhone home screen) and has the Setlist icon in the test colour, so it differs from prod on the home screen and in the app switcher.
-- Rule: the browser's own bar (theme colour) of a preview has the test colour, in light and in dark.
+- Rule: every screen of a preview starts with a strip with the pull request's number, e.g. `PR-212` for pull request #212: white bold text on a loud red background, the same in light and dark themes.
+- Rule: the strip is the first line of the page: it scrolls away with the page, so it covers no control and no text, also in play mode. It cannot be closed.
+- Rule: the version and the commit of a preview are shown in More → *About* (its `VERSION` carries the commit, e.g. `2026.12.12.3+fd0240d`); an installed preview that has not taken an update yet still shows its own.
+- Rule: apart from the strip, a preview looks like prod: the same title, name, icons and colours (the CEO, 2026-12-13: the strip alone, kept minimal).
 
 ### The switch *(M103, when the CEO decides)*
 
@@ -66,33 +63,18 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 Tokens: [design guidelines](../design/guidelines.md). Only previews change; prod looks as today.
 
-### The strip *(look: prototype in T-131)*
-
-The strip is a UI extension, so its look is chosen from a clickable prototype of 2–3 variants in the session of [T-131](../../plan/milestones/M103-deploy-and-environments.md#tasks), on the real screens; the chosen look is written here in that task's PR. Candidates:
+### The strip
 
 ```
- A  thin bar above the app          B  corner ribbon                C  pill above the tab bar
-┌──────────────────────────┐      ┌──────────────────────┬──╮    ┌──────────────────────────┐
-│ TEST · 2026.12.12.3 · fd0│      │ Songs           TEST ╲  │    │ Songs            ⋯       │
-├──────────────────────────┤      │                       ╲ │    │ …                        │
-│ Songs            ⋯       │      │ …                        │    │   ╭ TEST · 2026.12… ╮    │
-│ …                        │      │                          │    │   ╰──────────────────╯   │
-                                                                   ├──────────────────────────┤
-                                                                   │ Songs  Setlists  Settings│
+┌──────────────────────────┐
+│          PR-212          │   red #c62828, white bold 13 px text, centred
+├──────────────────────────┤
+│ Songs            ⋯       │   the app as in prod; the strip scrolls away
+│ …                        │
 ```
 
-- A pushes the app down by its height (the sticky top bars sit under it); B and C overlap the app and must avoid its controls.
-- In play mode: for A and C a small `TEST` mark in a corner; B stays as it is if it covers nothing.
-- The strip must read clearly in light and dark themes and on a dark stage; text at least 12 px, contrast at least 4.5 : 1.
-
-### Test colour
-
-- One colour for the strip, the icon's background and the theme colour of a preview, clearly unlike the accent colour of prod — e.g. an orange (amber) family. The exact value is chosen with the strip in T-131; light and dark themes may use two shades.
-- The test icons are the prod icons with the test colour as their background (the white "S" stays), in the same sizes and file names.
-
-### Self-check
-
-To be done in T-131 with the chosen variant: the strip covers no control at 320 px wide and on the largest supported screens, portrait and landscape, with the iPhone's safe areas; play mode keeps the song's space.
+- Colour `#c62828` with white text: contrast about 5.6 : 1, readable in light and dark themes and on a dark stage.
+- Checked at 320 px wide in light and dark themes: the strip covers nothing and scrolls away with the page.
 
 ## Notes for Design / Engineering
 
@@ -100,16 +82,14 @@ Working notes for M103; removed when the milestone closes. Checked against Cloud
 
 - **`wrangler.jsonc`** at the repository root: `name` `setlist`, `compatibility_date`, `assets.directory` `_site` (the folder the build writes; ignored by git), `workers_dev` `true`, `preview_urls` `true`, an empty `previews` block. No `main`: the Worker has no code, it serves the folder.
 - **`wrangler`** by `npx --yes wrangler@<exact version>`, at least 4.135.0 (Worker Previews); T-130 uses 4.173.1, written in `ci.yml`, `deploy.yml` and `preview-delete.yml`. Not in `package.json`. The preview address is read from Wrangler's output file (`WRANGLER_OUTPUT_FILE_PATH`, the entry of type `preview`), not from its console output.
-- **Build script `tools/build.js`** (one job: assemble the published folder). `node tools/build.js prod <out> [--noindex]` copies `app/` unchanged (`--noindex` adds a `_headers` with `/*` → `X-Robots-Tag: noindex`, for the Worker during the parallel run; Cloudflare reads `_headers` and does not serve it). `node tools/build.js preview <out> --commit <sha>` copies `app/` and then:
+- **Build script `tools/build.js`** (one job: assemble the published folder). `node tools/build.js prod <out> [--noindex]` copies `app/` unchanged (`--noindex` adds a `_headers` with `/*` → `X-Robots-Tag: noindex`, for the Worker during the parallel run; Cloudflare reads `_headers` and does not serve it). `node tools/build.js preview <out> --commit <sha> --pr <number>` copies `app/` and then:
   - in `sw.js`: `VERSION` gets the commit appended (`2026.12.12.3+fd0240d`), so every push to a pull request is a new version and the preview updates (the check's version rule asks for one change of `VERSION` per pull request, not per push).
-  - in `index.html` (T-131): the strip as static HTML before `<main id="app">` and its look in a `<style>` element (the Content-Security-Policy allows inline styles, not inline scripts — the strip needs no script); `<title>` `[TEST] Setlist`; `apple-mobile-web-app-title` `Setlist TEST`; the two `theme-color` values. The version is read from `app/sw.js` (`versionOf` in `tools/check.js`).
-  - in `manifest.webmanifest` (T-131): `name` and `short_name` `Setlist TEST`. **`id` stays `./`**: it resolves against the origin, so every address is already its own app.
-  - the icons (T-131): copies `deploy/preview/icons/*.png` over `assets/icons/` under the same names, so the service worker's file list (`FILES` in `app/sw.js`) needs no change.
+  - in `index.html` (T-131): the strip `PR-<number>` as static HTML before `<main id="app">`, its look in a `style` attribute (the Content-Security-Policy allows inline styles, not inline scripts — the strip needs no script). The number comes from `--pr <number>`, which the preview job passes from `github.event.pull_request.number`; the build accepts digits only. Not read from the address: that would need code in the app that knows about environments.
   - writes `_headers` with `noindex`.
   - No new file under the app's own paths, so the offline file list stays as it is; the edited files are cached by the service worker like the originals.
-- **Unit tests** `tests/tools/build.test.js`: the prod folder equals `app/` byte for byte (plus `_headers` with `--noindex` only); the preview folder has a new `VERSION`, the marks, the same set of files plus `_headers`, no `<script>` without `src`, and every file of `FILES` exists.
+- **Unit tests** `tests/tools/build.test.js`: the prod folder equals `app/` byte for byte (plus `_headers` with `--noindex` only); the preview folder has a new `VERSION`, the strip in `index.html` (and the prod folder none), the same set of files plus `_headers`, no `<script>` without `src`, and every file of `FILES` exists.
 - **Why no `config.js`:** a file the app reads would put knowledge of environments into the app's code, and a preview-only file would have to be in the service worker's file list of the preview only. Static edits of the preview copy do the same with less.
-- **Previews in `ci.yml`:** a job after the e2e jobs, only when `github.event_name == 'pull_request'`, the run is full, and `github.event.pull_request.head.repo.full_name == github.repository` (no forks). It checks out the pull request's head commit, runs `node tools/build.js preview _site --commit <head sha>`, then `wrangler preview --name <name>`, where `<name>` is `pr-<number>` (#212 → `pr-212`). The branch name is not used: it is text anyone who pushes a branch chooses, and it made long addresses (the CEO, 2026-12-13). It writes the preview address from `wrangler`'s JSON output into the run's summary. It `needs:` the test jobs, has `permissions: contents: read` only, and is the only job of `ci.yml` that gets the secrets; it runs on `pull_request`, never `pull_request_target`. A newer push cancels an older run as today.
+- **Previews in `ci.yml`:** a job after the e2e jobs, only when `github.event_name == 'pull_request'`, the run is full, and `github.event.pull_request.head.repo.full_name == github.repository` (no forks). It checks out the pull request's head commit, runs `node tools/build.js preview _site --commit <head sha> --pr <number>`, then `wrangler preview --name <name>`, where `<name>` is `pr-<number>` (#212 → `pr-212`). The branch name is not used: it is text anyone who pushes a branch chooses, and it made long addresses (the CEO, 2026-12-13). It writes the preview address from `wrangler`'s JSON output into the run's summary. It `needs:` the test jobs, has `permissions: contents: read` only, and is the only job of `ci.yml` that gets the secrets; it runs on `pull_request`, never `pull_request_target`. A newer push cancels an older run as today.
 - **Deleting a preview:** a small workflow (`preview-delete.yml`) on `pull_request` `closed` (same condition on forks) runs `wrangler preview delete --name pr-<number> --skip-confirmation`; it checks out nothing and names the Worker with `--worker-name setlist`. A preview that does not exist (markdown-only or failed pull request) is not an error.
 - **`deploy.yml`:** after `ci.yml`, the GitHub Pages jobs stay as they are (during the parallel run) and a new job runs `node tools/build.js prod _site --noindex` and `wrangler deploy`. Both deploy jobs `need` the tests, so a failure publishes nothing. It runs only when `github.ref == 'refs/heads/main'`. Concurrency as today (one deploy at a time, never cancelled).
 - **Secrets:** `CLOUDFLARE_API_TOKEN` (an API token with *Account → Workers Scripts → Edit* and *Account → Account Settings → Read*, for this account only) and `CLOUDFLARE_ACCOUNT_ID`, passed to `wrangler` as environment variables of the upload steps only. T-130 checks whether Previews need one more permission and names it in the CEO actions if so.
