@@ -42,7 +42,7 @@ Proposed (options marked *recommended* above):
 - **No backend of ours.** P-0004's rule becomes: *the app has no server of ours; the data leave the device only when the user taps Sync now, and only to the user's own cloud.* Without sync the app works exactly as before.
 - **Providers are replaceable:** one sync file and one pure merge owned by the app; a narrow connector contract (sign in, sign out, read the file, write it if unchanged, readable errors); a registry lists the providers. Google Drive (`appDataFolder`, scope `drive.appdata`) is the first and only provider of M104.
 - **Sign-in:** the redirect token flow written in our own code, no dependency. The access token and its expiry are kept in `sessionStorage` only, never logged. The client id is public and lives in the code; no client secret exists in the app or the repository.
-- **Merge:** the newer change wins, per song and per setlist; a deleted song or setlist leaves a deletion mark that is kept for ever and synced. A new change time is never earlier than the stored one plus 1 ms. Sample songs and the sample setlist get a fixed old time (`2000-01-01T00:00:00.000Z`), so untouched samples on a new device never beat real changes.
+- **Merge:** the newer change wins, per song and per setlist; a deleted song or setlist leaves a deletion mark that is kept for ever and synced. A new change time is always later than the stored one (at least 1 ms), even when the device's clock is behind; equal times: a deletion mark wins, else a fixed order of the records' content. Sample songs and the sample setlist get a fixed old time (`2000-01-01T00:00:00.000Z`), so untouched samples on a new device never beat real changes.
 - **Sync file:** the Setlist file of [P-0010](P-0010-setlist-file.md) (`fileVersion: 1`) with two optional fields, `deleted` (the marks) and `syncVersion: 1`. The cloud file is also a valid backup for Import. An app that finds a higher `syncVersion` refuses to write and asks to update the app on that device.
 - **Only on registered origins:** prod and `localhost` for development. The registry entry of a connector holds its origins (registration data, like the client id); elsewhere (previews) the Sync section says sync is not available there. No knowledge of environments in the app.
 - **CSP:** `connect-src 'self' https://www.googleapis.com` (sign-in is a top-level navigation and needs no CSP entry).
@@ -50,9 +50,9 @@ Proposed (options marked *recommended* above):
 
 ## Consequences
 
-- P-0004 gets a note that its "no backend, data stay on the device" rule is narrowed by this ADR.
+- P-0004 gets a note (with T-138, after this ADR is accepted) that its "no backend, data stay on the device" rule is narrowed by this ADR.
 - The database gets version 3 with a store of deletion marks; existing records need no migration ([P-0009](P-0009-song-storage.md)).
-- The specs of the sample songs and the sample setlist change (fixed old time); *Reset data…* also disconnects and leaves the cloud copy.
+- The specs of the sample songs and the sample setlist change (fixed old time); *Reset data…* also disconnects, forgets the deletion marks and leaves the cloud copy.
 - Every new field of `Song` or `Setlist` raises `syncVersion`, or an older app on another device would drop it.
 - Behavior on an iPhone or iPad home-screen app (redirect, Google session, `sessionStorage`) is unproven: the first task is a spike on real devices; if it fails, this ADR is revisited before any app code.
 - Adding OneDrive or Dropbox later: one connector file, its registration and its CSP host.
