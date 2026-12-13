@@ -56,4 +56,4 @@ IDs of the sync tasks are given when the CEO approves the spec.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-135 | Cleanup carried over from the M103 architecture check: split the three longest paragraphs of `ARCHITECTURE.md` (the domain list, `database.js`, the routing table of how screens close) into short bullets, so the data-layer changes of this milestone stay readable. Docs only, no behavior change; before the data-model task | standard — a docs edit, no code | none | done | |
+| T-135 | Cleanup carried over from the M103 architecture check: split the three longest paragraphs of `ARCHITECTURE.md` (the domain list, `database.js`, the routing table of how screens close) into short bullets, so the data-layer changes of this milestone stay readable. Docs only, no behavior change; before the data-model task | standard — a docs edit, no code | none | done | [#219](https://github.com/besnik/setlist/pull/219) |
