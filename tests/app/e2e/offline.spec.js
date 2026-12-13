@@ -60,10 +60,12 @@ async function firstVisit(page, server) {
   await expectVersion(page, VERSION);
 }
 
-/** Opens the About screen, where the version shows (settings.md, About and feedback), and checks it. */
+/** Checks that the About screen (settings.md, About and feedback) and the line below the song list (install-offline.md, Updates) show the same version. */
 async function expectVersion(page, version) {
   await page.evaluate(() => { location.hash = '#/about'; });
   await expect(page.locator('.about-card__version')).toHaveText(`Version ${version}`);
+  await page.evaluate(() => { location.hash = '#/'; });
+  await expect(page.locator('#app-version .version-line')).toHaveText(`Version ${version}`);
 }
 
 /** Closes every page of the app and opens it again: the next start. */
@@ -147,11 +149,12 @@ test('a failed update keeps the current version', async ({ context, page, server
 });
 
 // Rule (Development): the dev server runs the app without a worker, so a reload shows
-// edited files, and the About screen shows no version.
+// edited files, and neither the About screen nor the Songs screen shows a version.
 test('the dev server runs without a service worker', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+  await expect(page.locator('.version-line')).toHaveCount(0);
   await page.goto('./#/about');
   await expect(page.getByRole('heading', { name: 'Setlist', level: 1 })).toBeVisible();
   await expect(page.locator('.about-card__version')).toHaveCount(0);

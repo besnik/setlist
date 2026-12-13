@@ -75,7 +75,7 @@ test('About Setlist in the More menu opens the About screen and closes back', as
     await backButton(opened).click();
     await expect(opened.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
     expect(await hash(opened)).toBe('#/');
-    await expect(opened.getByText(/^Version /)).toHaveCount(0); // no version on the Songs screen any more
+    await expect(opened.getByText(/^Version /)).toHaveCount(0); // the dev server has no worker, so no version line on the Songs screen either
   });
 
   // The card, the address as a mailto link (subject, version line, browser), the Links
