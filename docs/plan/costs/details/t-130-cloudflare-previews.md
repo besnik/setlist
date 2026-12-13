@@ -1,7 +1,7 @@
 # T-130 — Previews and the Worker's production on Cloudflare
 
 - **Description:** `tools/build.js` (prod and preview folders), `tools/preview-name.js`, `wrangler.jsonc`; a preview job in `ci.yml`, `preview-delete.yml`, the Worker's production in `deploy.yml`; docs. The CEO set up the API token and the GitHub secrets in the same session, step by step.
-- **PR:** pending
+- **PR:** [#211](https://github.com/besnik/setlist/pull/211)
 - **Date:** 2026-12-13
 
 ## Lead runs
