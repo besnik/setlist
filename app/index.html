@@ -21,6 +21,11 @@
          blocks, so it runs before the page is drawn; a file, because the CSP forbids inline scripts. -->
     <script src="theme-start.js"></script>
     <title>Setlist</title>
+    <!-- Search engines (product spec environments.md, Search engines): what the app is, and its
+         official address, so the same app at another address is not listed twice. Until the switch
+         of prod to Cloudflare (M103, T-133) the official address is the GitHub Pages one. -->
+    <meta name="description" content="Setlist is a minimalist, offline-first app for guitarists and musicians to manage songs and setlists and play gigs from them.">
+    <link rel="canonical" href="https://besnik.github.io/setlist/app/">
     <!-- Install (product spec install-offline.md): the manifest for browsers, the tags for the iPhone home screen. -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180.png">
