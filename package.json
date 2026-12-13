@@ -12,7 +12,7 @@
     "start": "node tools/serve.js",
     "check": "node tools/check.js",
     "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test --test-reporter=dot \"tests/app/unit/**/*.test.js\" \"tests/tools/**/*.test.js\" \"tests/site/**/*.test.js\"",
+    "test:unit": "node --test --test-reporter=dot \"tests/app/unit/**/*.test.js\" \"tests/tools/**/*.test.js\"",
     "test:e2e": "playwright test"
   },
   "devDependencies": {

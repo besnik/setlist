@@ -5,7 +5,7 @@
 - **Decided by:** CEO (outline agreed in chat on 2026-12-09, reworked in chat on 2026-12-12: Workers instead of Pages, a preview of every branch, a parallel run next to GitHub Pages; the details are approved by merging the M103 spec PR)
 - **Area:** product
 
-Replaces points 6 and 7 of [ADR P-0005](P-0005-dev-tooling-tests-and-deployment.md) (deployment to GitHub Pages, the origin `besnik.github.io`) — in two stages: until the switch (decision point 7) GitHub Pages stays the prod app. The rest of P-0005 stays.
+Replaces points 6 and 7 of [ADR P-0005](P-0005-dev-tooling-tests-and-deployment.md) (deployment to GitHub Pages, the origin `besnik.github.io`) — in two stages: until the switch (decision point 7) GitHub Pages stayed the prod app; the switch was done with T-133 on 2026-12-13. The rest of P-0005 stays.
 
 ## Context
 

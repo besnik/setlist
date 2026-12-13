@@ -1,6 +1,6 @@
 // Unit tests of the build of the published folder (tools/build.js), environments.md
 // (M103): the prod folder is app/
-// byte for byte (plus _headers with --noindex only); a preview has the same files
+// byte for byte; a preview has the same files
 // plus _headers, a VERSION with the commit, the strip with the pull request's number,
 // and every file of the offline list; the workflows that run Wrangler use one version of it.
 
@@ -40,13 +40,11 @@ test('prod copies app/ unchanged and adds nothing', () => {
   assert.doesNotMatch(readFileSync(join(out, 'index.html'), 'utf8'), /preview-strip/);
 });
 
-// Rule: until the switch, every file of the Worker's production is served with noindex.
-test('prod --noindex adds only _headers with noindex', () => {
-  const out = join(dir, 'prod-noindex');
-  build(parseArgs(['prod', out, '--noindex']));
-  assert.deepEqual(filesOf(out), [...appFiles, '_headers'].sort());
-  assert.deepEqual(changed(out, appFiles), []);
-  assert.equal(readFileSync(join(out, '_headers'), 'utf8'), NOINDEX_HEADERS);
+// Rule: the prod app is indexable: its folder has no _headers file and no noindex.
+test('prod has no _headers file', () => {
+  const out = join(dir, 'prod-indexable');
+  build(parseArgs(['prod', out]));
+  assert.ok(!filesOf(out).includes('_headers'));
   assert.match(NOINDEX_HEADERS, /^\/\*\n\s+X-Robots-Tag: noindex\n$/);
 });
 
@@ -88,8 +86,8 @@ test('previewStrip links the pull request and withPreviewStrip puts it before th
 });
 
 test('parseArgs accepts the two modes and refuses anything else', () => {
-  assert.deepEqual(parseArgs(['prod', '_site']), { mode: 'prod', out: '_site', noindex: false, commit: null, pr: null });
-  assert.deepEqual(parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '212']), { mode: 'preview', out: '_site', noindex: false, commit: 'abcdef1', pr: 212 });
+  assert.deepEqual(parseArgs(['prod', '_site']), { mode: 'prod', out: '_site', commit: null, pr: null });
+  assert.deepEqual(parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '212']), { mode: 'preview', out: '_site', commit: 'abcdef1', pr: 212 });
   assert.throws(() => parseArgs([]), /Usage/);
   assert.throws(() => parseArgs(['test', '_site']), /Usage/);
   assert.throws(() => parseArgs(['prod']), /Usage/);
@@ -100,6 +98,7 @@ test('parseArgs accepts the two modes and refuses anything else', () => {
   assert.throws(() => parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '<b>1</b>']), /needs --pr/);
   assert.throws(() => parseArgs(['preview', '_site', '--commit', 'abcdef1', '--pr', '0']), /needs --pr/);
   assert.throws(() => parseArgs(['prod', '_site', '--pr', '212']), /Unknown argument/);
+  assert.throws(() => parseArgs(['prod', '_site', '--noindex']), /Unknown argument/);
   assert.throws(() => parseArgs(['preview', '_site', '--noindex', '--commit', 'abcdef1', '--pr', '212']), /Unknown argument/);
 });
 

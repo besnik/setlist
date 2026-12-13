@@ -7,7 +7,7 @@
     <!-- Content Security Policy (product spec songs.md, Security): a second line of defense
          after escaping in src/ui/html.js — only the app's own files load and only its own
          scripts run (no inline scripts, no other sites, no plugins). A meta tag because
-         GitHub Pages cannot set headers; it must come before anything it governs.
+         it works at any host without header settings; it must come before anything it governs.
          'unsafe-inline' for styles only: the sheets set --sheet-size and --mark-chars in a
          style attribute. Details: ARCHITECTURE.md, "Security". -->
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -22,10 +22,9 @@
     <script src="theme-start.js"></script>
     <title>Setlist</title>
     <!-- Search engines (product spec environments.md, Search engines): what the app is, and its
-         official address, so the same app at another address is not listed twice. Until the switch
-         of prod to Cloudflare (M103, T-133) the official address is the GitHub Pages one. -->
+         official address, so the same app at another address is not listed twice. -->
     <meta name="description" content="Setlist is a minimalist, offline-first app for guitarists and musicians to manage songs and setlists and play gigs from them.">
-    <link rel="canonical" href="https://besnik.github.io/setlist/app/">
+    <link rel="canonical" href="https://setlist.halitestudios.workers.dev/">
     <!-- Install (product spec install-offline.md): the manifest for browsers, the tags for the iPhone home screen. -->
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon-180.png">

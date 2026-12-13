@@ -1,6 +1,6 @@
 // Search engines (product spec environments.md, "Search engines (M103)"): index.html says what
 // the app is and names its official address, so the same app at another address is not listed
-// twice. Until the switch of prod (T-133) the official address is the GitHub Pages one.
+// twice.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,5 +16,5 @@ test('index.html has a description', () => {
 });
 
 test('index.html names the official address as canonical', () => {
-  assert.match(html, /<link rel="canonical" href="https:\/\/besnik\.github\.io\/setlist\/app\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/setlist\.halitestudios\.workers\.dev\/">/);
 });

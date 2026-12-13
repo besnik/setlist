@@ -12,8 +12,8 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 ### Start and address
 
-- Rule: the app opens at `https://besnik.github.io/setlist/app/` and shows the Songs screen. After the switch of M103 it opens at the root of its own address; previews of pull requests open at addresses of their own ([environments.md](environments.md#addresses-m103)).
-- Rule: `https://besnik.github.io/setlist/` redirects to the app (until a signpost page exists). After the switch of M103 it is no longer part of the repository ([environments.md](environments.md#the-switch-m103-when-the-ceo-decides)).
+- Rule: the app opens at the root of its address, `https://setlist.halitestudios.workers.dev/`, and shows the Songs screen; previews of pull requests open at addresses of their own ([environments.md](environments.md#addresses-m103)).
+- Rule: the old address `https://besnik.github.io/setlist/` is no longer published ([environments.md](environments.md#the-switch-m103-done-on-2026-12-13)).
 - Rule: the browser tab and the page title read "Setlist" (also in a preview: it is marked by its strip, [environments.md](environments.md#a-preview-is-marked-m103)).
 - Rule: the app loads nothing from other websites (fonts and all assets come with the app).
 
