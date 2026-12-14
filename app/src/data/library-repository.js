@@ -83,7 +83,8 @@ export async function saveImport(file, choice) {
 /**
  * Deletes every stored song and setlist (also damaged records), every deletion mark
  * and the sync base, and saves the sample songs and the sample setlist again, as on
- * the very first start (at the fixed old time), in one transaction: all of it or nothing. Rejects with the failure's name
+ * the very first start (at the fixed old time), in one transaction: all of it or
+ * nothing. Rejects with the failure's name
  * when storage is refused, full or closed (nothing is changed then); it never falls
  * back to the samples in memory.
  * @returns {Promise<void>}

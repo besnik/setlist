@@ -197,7 +197,9 @@ export async function change(stores, work) {
 // read before its delete (queued right after this), and the mark is written when the
 // read succeeds, still in the transaction. A record that is not stored leaves no mark.
 // The time is later than the record's last change, even with the clock behind; a
-// damaged record's time is left out.
+// damaged record's time is left out. Because the mark is written after the read, a
+// remove and then a put of the same id in one change() would leave the mark beside
+// the record: no caller does that (a put is never needed after a remove).
 function leaveMark(transaction, store, key) {
   const read = transaction.objectStore(store).get(key);
   read.onsuccess = () => {
