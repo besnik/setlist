@@ -31,7 +31,7 @@ Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider cont
 
 ## Questions for the analysis
 
-- What is the smallest connector contract that Google Drive, OneDrive and Dropbox can all satisfy (all three offer sign-in with PKCE for browser apps; verify), and what does the first connector prove about it?
+- What is the smallest connector contract that Google Drive, OneDrive and Dropbox can all satisfy (OneDrive and Dropbox offer sign-in with PKCE for browser apps; Google refuses PKCE without a client secret, T-137), and what does the first connector prove about it?
 
 - Which sign-in works in a PWA on all three systems, and where is the token kept safely?
 - Does the app need its own domain and a privacy page before Google lets it ask for the sign-in ([inbox](../inbox.md): own domain)?
