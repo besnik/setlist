@@ -143,14 +143,9 @@ export function createGoogleDrive(parts = {}) {
     async read() {
       const [file] = await files.list();
       if (file === undefined) return { text: null, revision: null };
-      try {
-        const text = await textOf(await call(`${API}/files/${file.id}?alt=media`));
-        return { text, revision: revisionOf(file) };
-      } catch (error) {
-        // Deleted between the list and the download: the contract's read never fails with remote-changed.
-        if (syncErrorCode(error) !== 'remote-changed') throw error;
-        throw syncError('unavailable', 'Google Drive: the sync file was deleted while it was read', { cause: error });
-      }
+      // A file deleted between the list and the download (404) is `unavailable`.
+      const text = await textOf(await call(`${API}/files/${file.id}?alt=media`));
+      return { text, revision: revisionOf(file) };
     },
 
     async write(text, revision) {
@@ -314,10 +309,11 @@ function checkedToken(answer, now) {
  * cache; an answer that is not OK becomes a SyncError.
  * @param {GoogleDriveParts} browser
  * @param {ReturnType<typeof tokenStore>} tokens
- * @returns {(url: string, init?: RequestInit) => Promise<Response>}
+ * @returns {(url: string, init?: RequestInit, notFound?: import('./sync-error.js').SyncErrorCode) => Promise<Response>}
+ *   `notFound`: the code of a 404 answer (`remote-changed` only where the contract allows it: a write)
  */
 function caller(browser, tokens) {
-  return async (url, init = {}) => {
+  return async (url, init = {}, notFound = 'unavailable') => {
     const token = tokens.read();
     if (token === null) throw syncError('sign-in-needed', 'Google Drive: no valid sign-in in this tab');
     const what = `${init.method ?? 'GET'} ${new URL(url).pathname}`;
@@ -330,7 +326,7 @@ function caller(browser, tokens) {
     if (response.ok) return response;
     if (response.status === 401) tokens.forget(); // expired or taken back: sign in again
     const reason = await reasonOf(response);
-    throw syncError(failureCode(response.status, reason), `Google Drive: ${what} answered ${response.status} ${reason}`.trim());
+    throw syncError(response.status === 404 ? notFound : failureCode(response.status, reason), `Google Drive: ${what} answered ${response.status} ${reason}`.trim());
   };
 }
 
@@ -343,7 +339,6 @@ function caller(browser, tokens) {
 function failureCode(status, reason) {
   if (status === 401) return 'sign-in-needed';
   if (status === 413) return 'too-big';
-  if (status === 404) return 'remote-changed'; // the file was deleted meanwhile
   if (status !== 403) return 'unavailable';
   if (FULL_REASONS.has(reason)) return 'cloud-full';
   return DENIED_REASONS.has(reason) ? 'denied' : 'unavailable';
@@ -443,7 +438,7 @@ function driveFiles(browser, call) {
      */
     async update(id, text) {
       const headers = { 'Content-Type': 'application/json' };
-      const updated = await call(`${UPLOAD_API}/files/${id}?uploadType=media&fields=id,version,createdTime`, { method: 'PATCH', headers, body: text });
+      const updated = await call(`${UPLOAD_API}/files/${id}?uploadType=media&fields=id,version,createdTime`, { method: 'PATCH', headers, body: text }, 'remote-changed'); // deleted meanwhile
       return checkedFile(await jsonOf(updated));
     },
 

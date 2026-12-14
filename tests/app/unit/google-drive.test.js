@@ -93,6 +93,8 @@ function connector({ token = true, hint = '' } = {}) {
   return { google, drive, session, tab };
 }
 
+const errorAnswer = (status, reason) => new Response(JSON.stringify({ error: { code: status, errors: [{ reason }] } }), { status });
+
 /** The address of a sign-in answer. */
 const answerAddress = (params) => `${ORIGIN}/#${new URLSearchParams(params)}`;
 const goodAnswer = { access_token: 'good-token', token_type: 'Bearer', expires_in: '3599', scope: SCOPE, state: 'random-state_1' };
@@ -298,13 +300,21 @@ test('a copy that cannot be deleted stays; the write has finished', async () => 
   assert.equal(drive.files.length, 2);
 });
 
+test('a file deleted between the check and the upload fails the write with remote-changed', async () => {
+  const { google, drive } = connector();
+  const { revision } = await google.write('{}', null);
+  drive.fail = { method: 'PATCH', path: `/upload/drive/v3/files/${drive.files[0].id}`, response: errorAnswer(404, 'notFound') };
+  assert.equal(await codeOf(google.write('{"x":1}', revision)), 'remote-changed');
+  // Anywhere else a 404 is no change of the file.
+  drive.fail = { method: 'GET', path: '/drive/v3/files', response: errorAnswer(404, 'notFound') };
+  assert.equal(await codeOf(google.read()), 'unavailable');
+});
+
 test('a file larger than the upload limit is not sent', async () => {
   const { google, drive } = connector();
   assert.equal(await codeOf(google.write('x'.repeat(MAX_UPLOAD_BYTES + 1), null)), 'too-big');
   assert.equal(drive.requests.length, 0);
 });
-
-const errorAnswer = (status, reason) => new Response(JSON.stringify({ error: { code: status, errors: [{ reason }] } }), { status });
 
 // Rule: the lines of a failed sync (sync.md, "Sync now") come from these codes.
 test('Drive\'s refusals become the codes the UI words', async () => {
