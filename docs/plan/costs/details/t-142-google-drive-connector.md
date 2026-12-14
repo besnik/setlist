@@ -1,7 +1,7 @@
 # T-142 — The Google Drive connector
 
 - **Description:** `data/sync/google-drive.js` (the redirect token sign-in, `about.get`, read and write of `setlist-sync.json` in `appDataFolder`, Drive's answers as sync error codes), `data/sync/sync-error.js` (the errors apart from the registry), `ui/sync-sign-in.js` (the answer taken out of the address before the router, the Settings screen), the CSP `connect-src`, cross-origin requests past the service worker; unit tests with a fake Drive and one e2e test of the return.
-- **PR:** see the table in [README.md](../README.md)
+- **PR:** [#229](https://github.com/besnik/setlist/pull/229)
 - **Date:** 2026-12-14
 
 ## Lead runs
