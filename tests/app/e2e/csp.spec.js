@@ -7,6 +7,7 @@ import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
 
 const POLICY = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; "
+  + "connect-src 'self' https://www.googleapis.com; "
   + 'frame-src https://www.youtube-nocookie.com; '
   + "object-src 'none'; base-uri 'none'; form-action 'none'";
 

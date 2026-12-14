@@ -6,12 +6,15 @@
 // in another tab, a notice asks to reload (ui/update-notice.js); it takes the place of
 // the error message. The chosen theme is applied before the first screen (ui/theme.js;
 // theme-start.js has already done so for the first picture when it could run).
+// First of all, before the router reads the address, the answer of a cloud's sign-in is taken out
+// of it, and the app then opens on the Settings screen (ui/sync-sign-in.js, sync.md).
 
 import { appVersion, registerServiceWorker } from './data/app-version.js';
 import { onOutdated } from './data/database.js';
 import { closeErrorNotice, showErrorNotice } from './ui/error-notice.js';
 import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
+import { finishSyncSignIn } from './ui/sync-sign-in.js';
 import { createAboutScreen } from './ui/screens/about-screen.js';
 import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
 import { createExportSongsScreen } from './ui/screens/export-songs-screen.js';
@@ -34,6 +37,7 @@ onOutdated(() => {
   showUpdateNotice();
 });
 
+await finishSyncSignIn();
 await startTheme();
 
 const songsScreen = createSongsScreen();
