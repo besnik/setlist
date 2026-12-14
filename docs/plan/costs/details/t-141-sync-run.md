@@ -1,7 +1,7 @@
 # T-141 — Connector contract, registry and the Sync now run
 
 - **Description:** `data/sync/connectors.js` (contract, errors, registry), `sync-state.js` (connection and last sync in localStorage), `sync-run.js` (the steps of Sync now with retries, conflicts and outcomes), `readSyncInput` / `applySync` in `library-repository.js`; unit tests with a fake connector and one e2e test of the save.
-- **PR:** [#PR](https://github.com/besnik/setlist/pull/PR)
+- **PR:** [#228](https://github.com/besnik/setlist/pull/228)
 - **Date:** 2026-12-14
 
 ## Lead runs
