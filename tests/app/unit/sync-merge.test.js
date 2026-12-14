@@ -250,6 +250,13 @@ test('deleted on one side and changed on the other: the change wins, no question
   assert.deepEqual(back.device.songs, [changed]);
 });
 
+test('a mark for a record a side never had is written there but not counted as a change', () => {
+  const result = assertStable({ device: device({ deleted: [mark('song', 'y', T1)] }), cloud: library({ deleted: [mark('song', 'x', T1)] }) });
+  assert.deepEqual(result.device.deleted, [mark('song', 'x', T1)]);
+  assert.deepEqual(result.cloud.deleted, [mark('song', 'x', T1), mark('song', 'y', T1)]);
+  assert.deepEqual([result.received, result.sent], [0, 0]);
+});
+
 test('deleted on both sides: stays deleted, at the later time', () => {
   const input = { device: device({ deleted: [mark('song', 'a', T1)] }), cloud: library({ deleted: [mark('song', 'a', T2)] }), base: [base('song', 'a', T0)] };
   const result = assertStable(input);

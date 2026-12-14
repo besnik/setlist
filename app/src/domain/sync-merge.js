@@ -127,8 +127,10 @@ const sameEntry = (kind, a, b) => {
   if (a.type === 'mark') return a.mark.deletedAt === b.mark.deletedAt;
   return JSON.stringify(recordEntry(kind, a.record)) === JSON.stringify(recordEntry(kind, b.record));
 };
-// The same content: a change for the counts. Two marks are the same delete.
+// The same content: not a change for the counts. Two marks are the same delete, and
+// a mark for a record the side never had changes nothing it shows.
 const sameContent = (kind, a, b) => {
+  if (a?.type === 'mark' && b === undefined) return true;
   if (a === undefined || b === undefined) return a === b;
   if (a.type !== b.type) return false;
   return a.type === 'mark' || contentOf(kind, a.record) === contentOf(kind, b.record);
