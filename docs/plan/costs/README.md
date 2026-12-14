@@ -105,3 +105,4 @@ What a whole session cost (the main session and its leads together), at list pri
 - **What drove cost:** one or two sentences in the feature file, so they can be turned into harness improvements.
 - **At a cost review:** add the sessions since the last review to *Session costs* — for a task session, put its difficulty mark (`hard` / `standard`) into *Note* — then check whether the marks were right ([task difficulty](../../harness/operating-model.md#task-difficulty)) and propose harness changes.
 - Never write numbers that were not measured.
+| [T-139 — The sync file](details/t-139-sync-file.md) | `domain/sync-file.js`: the Setlist file with deletion marks and `syncVersion`, a strict reader, the record fields pinned to the version | big (task PR) | [#225](https://github.com/besnik/setlist/pull/225) | 35,787 | 0:44 | 0 | 0 / 3 |
