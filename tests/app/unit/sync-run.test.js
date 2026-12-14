@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { syncNow, TRIES } from '../../../app/src/data/sync/sync-run.js';
-import { syncError } from '../../../app/src/data/sync/connectors.js';
+import { SYNC_ERROR_CODES, syncError } from '../../../app/src/data/sync/connectors.js';
 import { readSyncFile, writeSyncFile } from '../../../app/src/domain/sync-file.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
@@ -167,6 +167,20 @@ test('the cloud file changed before the write: the run tries again', async () =>
   assert.deepEqual(device.songs.map((s) => s.id).sort(), ['a', 'x']);
 });
 
+// What the device received in a try whose cloud write lost the race still counts.
+test('changes received in an earlier try are counted', async () => {
+  const { connector, cloud } = fakeConnector({ library: { ...empty(), songs: [song('x')] } });
+  const { device, parts } = fakeDevice({ songs: [song('a')] });
+  let raced = false;
+  cloud.beforeWrite = () => {
+    if (raced) return;
+    raced = true;
+    cloud.revision += 1; // another device wrote the same content first
+  };
+  assert.deepEqual(await syncNow(connector, noQuestions, parts), { status: 'synced', received: 1, sent: 1, at: NOW });
+  assert.equal(device.saves, 2);
+});
+
 test('the cloud file kept changing: the run gives up after three tries', async () => {
   const { connector, cloud } = fakeConnector({ library: empty() });
   const { device, parts } = fakeDevice({ songs: [song('a')] });
@@ -207,6 +221,19 @@ test('a cloud file of a newer version or a damaged one changes nothing', async (
 // unavailable storage of the device is `storage`, anything else `unavailable` with
 // the error for the log.
 test('failures are returned with their reason', async () => {
+  // Every code of the contract, met where the run does not expect it (on the read).
+  const expected = {
+    'offline': 'offline', 'denied': 'denied', 'cloud-full': 'cloud-full', 'too-big': 'too-big', 'unavailable': 'unavailable',
+    'sign-in-needed': 'signing-in', 'sign-in-cancelled': 'unavailable', 'remote-changed': 'unavailable',
+  };
+  assert.deepEqual(Object.keys(expected).sort(), [...SYNC_ERROR_CODES].sort(), 'every code is mapped');
+  for (const [code, reason] of Object.entries(expected)) {
+    const { connector, cloud } = fakeConnector();
+    const { parts } = fakeDevice({ songs: [song('a')] });
+    cloud.failRead = syncError(code, 'details');
+    const outcome = await syncNow(connector, noQuestions, parts);
+    assert.equal(outcome.status === 'failed' ? outcome.reason : outcome.status, reason, code);
+  }
   for (const code of ['offline', 'denied', 'cloud-full', 'too-big', 'unavailable']) {
     const { connector, cloud } = fakeConnector();
     const { parts } = fakeDevice({ songs: [song('a')] });
