@@ -48,6 +48,7 @@ main.js  →  ui  →  data  →  domain
 
 - Imports only point to the right; a layer may import any layer to its right (e.g. `ui` may use `domain` directly). `domain` imports nothing outside `domain`.
 - Tests may import anything; `tools/` import nothing from `app/`.
+- **Code of one outside provider lives in its own module or folder named after the provider** (CEO, 2026-12-14), e.g. `data/sync/google-drive.js`, later `data/sync/dropbox.js` or `data/sync/onedrive/`. Only there: the provider's name in code, its addresses, sign-in, API calls, types and error codes. The rest of the app knows only the shared contract (e.g. the sync connector contract, sync.md) and gets the provider's display name from the registry, so adding or removing a provider changes one module or folder and its registry entry.
 - **domain** — fully unit-testable in Node. It holds:
   - data types (JSDoc)
   - validation (`song-fields.js`: the field limits, `cleanLine`, `songFieldErrors`, `validateSong`, and `cleanFields`, `fieldsOf`, `sameFields` — the form's saved fields and "nothing changed")

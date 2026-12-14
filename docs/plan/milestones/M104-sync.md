@@ -26,7 +26,7 @@ Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider cont
 - **One sync format, owned by the app:** the file that holds the library (songs, setlists, times of change, marks of deleted records) is the same whichever cloud stores it. The merge is a pure function that knows nothing about any cloud.
 - **One narrow connector contract:** connect (sign in), disconnect, read the one sync file, write it (with a check that it did not change meanwhile), and a readable error. A connector knows only its own cloud's sign-in and file API.
 - **A registry of providers:** the Sync section lists the available providers from one place; the user connects one provider at a time (several at once only if demand shows). Adding OneDrive or Dropbox means one new connector, its sign-in registration and its addresses in the Content-Security-Policy — no change elsewhere.
-- **No Google wording or Google types outside the Google connector** (the UI says "your cloud", the provider's name comes from the registry).
+- **No Google wording or Google types outside the Google connector** (the UI says "your cloud", the provider's name comes from the registry). The connector is a module or folder named after the provider ([ARCHITECTURE.md — Layers of the app](../../../ARCHITECTURE.md#layers-of-the-app), CEO, 2026-12-14).
 - Each provider's own limits (sign-in lifetime, file size, rate limits, store review) are checked when that provider is added, not in this milestone.
 
 ## Questions for the analysis
