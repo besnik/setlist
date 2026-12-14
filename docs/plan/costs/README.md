@@ -71,6 +71,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [T-133 — The switch of prod to Cloudflare](details/t-133-switch-prod.md) | Prod is the Worker; GitHub Pages jobs, `site/` and `--noindex` removed; docs updated | small (task PR) | [#214](https://github.com/besnik/setlist/pull/214) | 30,197 | 0:13 | 0 | 0 / 2 |
 | [M103 close](details/m103-close.md) | Architecture check, statuses, compaction of the M103 spec and milestone notes | big (close PR) | [#217](https://github.com/besnik/setlist/pull/217) | 126,171 | 2:17 | 0 | 0 / 1 (milestone check: 1 cleanup task proposed, 1 tech-debt entry, 2 questions for M104) |
 | [M104 spec — Sync](details/m104-spec.md) | Analysis, ADR P-0014 (sync with the user's own cloud, proposed), spec of sync (connect, Sync now, merge, disconnect, reset), tasks T-137–T-144 | big (spec PR) | [#221](https://github.com/besnik/setlist/pull/221) | 133,521 | 6:11 | 0 | 3 / 13 |
+| [T-137 — Sync spike](details/t-137-sync-spike.md) | Spike on real devices of the Google sign-in and Drive read and write; ADR P-0014 accepted, one merge rule added to sync.md | big (spike + spec PR) | [#223](https://github.com/besnik/setlist/pull/223) | 33,410 | 0:41 | 4 | 0 / 4 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
