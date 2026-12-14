@@ -21,7 +21,9 @@ import { isDateTime, validateSong } from './song-fields.js';
 /**
  * The version of the sync file this app writes and the newest it reads. Raise it
  * when a field of a song, a setlist or a deletion mark is added, renamed or changes
- * its meaning (and update the pinned field lists of the unit test).
+ * its meaning, or a field gets a new allowed value (a new `format` or `notation`, a
+ * wider `transpose`): the checks of storage would turn an unknown value into the
+ * default and sync would write that back (and update the pinned lists of the unit test).
  */
 export const SYNC_VERSION = 1;
 
@@ -128,17 +130,17 @@ function checkAll(list, check, keyOf, keys) {
  * @returns {SyncReadResult}
  */
 export function readSyncFile(text) {
-  const damaged = { ok: false, error: { code: 'damaged' } };
+  const damaged = /** @type {SyncReadResult} */ ({ ok: false, error: { code: 'damaged' } });
   const data = parseJson(text);
-  if (!isObject(data) || data.app !== FILE_MARKER) return /** @type {SyncReadResult} */ (damaged);
+  if (!isObject(data) || data.app !== FILE_MARKER) return damaged;
   const { fileVersion, syncVersion, songs, setlists, deleted } = data;
-  if (!isVersion(fileVersion) || !isVersion(syncVersion)) return /** @type {SyncReadResult} */ (damaged);
+  if (!isVersion(fileVersion) || !isVersion(syncVersion)) return damaged;
   if (fileVersion > FILE_VERSION || syncVersion > SYNC_VERSION) return { ok: false, error: { code: 'newer-version' } };
-  if (!Array.isArray(songs) || !Array.isArray(setlists) || !Array.isArray(deleted)) return /** @type {SyncReadResult} */ (damaged);
+  if (!Array.isArray(songs) || !Array.isArray(setlists) || !Array.isArray(deleted)) return damaged;
   const keys = new Set();
   const checkedSongs = checkAll(songs, validateSong, (song) => `song:${song.id}`, keys);
   const checkedSetlists = checkAll(setlists, validateSetlist, (setlist) => `setlist:${setlist.id}`, keys);
   const checkedMarks = checkAll(deleted, checkMark, (mark) => `${mark.kind}:${mark.id}`, keys);
-  if (checkedSongs === null || checkedSetlists === null || checkedMarks === null) return /** @type {SyncReadResult} */ (damaged);
+  if (checkedSongs === null || checkedSetlists === null || checkedMarks === null) return damaged;
   return { ok: true, library: { songs: checkedSongs, setlists: checkedSetlists, deleted: checkedMarks } };
 }

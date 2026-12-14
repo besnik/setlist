@@ -33,7 +33,8 @@ const errorOf = (text) => {
 // The pin (T-139): sync writes the cloud file back, so a field this app does not know
 // would be lost. These lists are the fields of syncVersion 1. Given this test fails
 // because a song, a setlist or a deletion mark got a new field (in validateSong,
-// validateSetlist or the database), raise SYNC_VERSION in sync-file.js, write the
+// validateSetlist or the database) — or when a field gets a new allowed value (a new
+// format or notation), which this test cannot see — raise SYNC_VERSION in sync-file.js, write the
 // field, and add the new lists here — never just edit the version 1 lists.
 const FIELDS = {
   1: {
@@ -172,6 +173,7 @@ test('unknown fields of the file and the records are ignored', () => {
 test('attack strings are read as plain data and malformed texts never throw', () => {
   const songs = Object.entries(ATTACK_TEXTS).map(([format, text], index) => song({ id: index ? ATTACK_ID : 's1', ...ATTACK_FIELDS, format, text }));
   const library = { songs, setlists: [setlist({ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [ATTACK_ID] })], deleted: [mark({ id: ATTACK_ID })] };
+  // Written and read back: a song and a mark of the song with the same id clash.
   assert.equal(errorOf(writeSyncFile(library, TIME)), 'damaged', 'a song id and a mark id clash');
   library.deleted = [mark({ kind: 'setlist', id: `${ATTACK_ID}2` })];
   assert.deepEqual(readSyncFile(writeSyncFile(library, TIME)), { ok: true, library });
