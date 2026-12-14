@@ -128,14 +128,17 @@ export async function remove(store, key) {
  * else, or the transaction ends early (IndexedDB commits a transaction with no
  * pending requests). A failure of `work` or of a write aborts the transaction and
  * rejects; otherwise it resolves with the result of `work` once the writes are on
- * the device, and marks the data changed when `work` wrote anything. A change of
- * songs or setlists also covers the store of deletion marks (see the header).
+ * the device, and marks the data changed when `work` wrote anything — unless the
+ * caller says the writes are no change the user made or received (`quiet`: a sync
+ * that received nothing, import-export.md, "Backup reminder"). A change of songs or
+ * setlists also covers the store of deletion marks (see the header).
  * @template T
  * @param {string[]} stores
  * @param {(requests: TransactionRequests) => Promise<T>} work
+ * @param {{ quiet?: boolean }} [options]
  * @returns {Promise<T>}
  */
-export async function change(stores, work) {
+export async function change(stores, work, { quiet = false } = {}) {
   const marked = stores.some((store) => store in KINDS);
   const scope = marked && !stores.includes(DELETED) ? [...stores, DELETED] : stores;
   const transaction = (await database()).transaction(scope, 'readwrite');
@@ -150,8 +153,9 @@ export async function change(stores, work) {
       if (store in KINDS) transaction.objectStore(DELETED).delete([KINDS[store], record.id]);
       wrote = true;
     },
-    remove: (store, key) => {
-      if (store in KINDS) leaveMark(transaction, store, key);
+    remove: (store, key, deletedAt) => {
+      if (store in KINDS && deletedAt !== undefined) transaction.objectStore(DELETED).put({ kind: KINDS[store], id: key, deletedAt });
+      else if (store in KINDS) leaveMark(transaction, store, key);
       transaction.objectStore(store).delete(key);
       wrote = true;
     },
@@ -167,7 +171,7 @@ export async function change(stores, work) {
   };
   // Both settle; the first failure wins (a failed write rejects both).
   const [result] = await Promise.all([run(), transactionDone(transaction)]);
-  if (wrote) markDataChanged();
+  if (wrote && !quiet) markDataChanged();
   return result;
 }
 
@@ -180,8 +184,10 @@ export async function change(stores, work) {
  * @property {(store: string) => Promise<IDBValidKey[]>} getAllKeys
  * @property {(store: string, record: object) => void} put of a song or setlist also
  *   drops the deletion mark of its id
- * @property {(store: string, key: IDBValidKey) => void} remove of a song or setlist
- *   that is stored also leaves its deletion mark
+ * @property {(store: string, key: IDBValidKey, deletedAt?: string) => void} remove of a
+ *   song or setlist that is stored also leaves its deletion mark; with `deletedAt`
+ *   (a sync writes a mark of the cloud) the mark has that time and is written also
+ *   when nothing is stored
  * @property {(store: string) => void} clear removes every record of the store and
  *   leaves no deletion marks
  */

@@ -148,10 +148,10 @@ export const setTheme = (value) => theme.set(value);
  * A stored text shared by every tab of the app, read afresh each time (another tab
  * may have changed it). When storage refuses, the text this run wrote is kept in
  * memory while the app is open and wins over storage; once storage takes a write
- * again, storage is the one truth again.
+ * again, storage is the one truth again. Also used by data/sync/sync-state.js.
  * @param {string} key the localStorage key
  */
-function sharedText(key) {
+export function sharedText(key) {
   /** @type {string | null} */
   let inMemory = null;
   return {
@@ -237,6 +237,18 @@ export async function setResume(setlistId, songId) {
  */
 export async function forgetResumes() {
   resumes.remove('[]');
+}
+
+/**
+ * Forgets the places remembered by play mode for these setlists (a sync deleted
+ * them; sync.md, "Merge"). Never throws when storage is refused.
+ * @param {string[]} setlistIds
+ * @returns {Promise<void>}
+ */
+export async function forgetResumesOf(setlistIds) {
+  const list = currentResumes();
+  const kept = list.filter((resume) => !setlistIds.includes(resume.setlistId));
+  if (kept.length < list.length) saveResumes(kept);
 }
 
 const backup = sharedText(BACKUP_KEY);

@@ -23,11 +23,22 @@
 // and the sync base (sync.md, "Reset data and samples": a later sync brings the cloud
 // copy back whole), and writes the samples as the first start does (writeSamples in
 // data/database.js), in one transaction: all of it or nothing.
+//
+// A sync (sync.md, "Sync now"; data/sync/sync-run.js) reads the device's side of the
+// merge — records, deletion marks, the ids of damaged records and the sync base — in
+// one transaction (readSyncInput), and saves the merge's result in one transaction
+// (applySync): the records, the marks and the new base, all of it or nothing. The
+// merge runs between the two, and the user may decide conflicts meanwhile, so the
+// save first checks that nothing stored changed since the read (an edit in another
+// tab): then it saves nothing and the run starts again.
 
 import { DELETED, SETLISTS, SONGS, SYNC_BASE, askToKeepData, change, getAll, writeSamples } from './database.js';
+import { forgetResumesOf } from './settings-repository.js';
 import { planImport } from '../domain/import-plan.js';
 import { validateSong } from '../domain/song-fields.js';
 import { validateSetlist } from '../domain/setlists.js';
+import { validateDeletionMark } from '../domain/sync-file.js';
+import { validateBaseEntry } from '../domain/sync-merge.js';
 
 /**
  * Returns all good songs and setlists of the device, in no particular order.
@@ -99,6 +110,90 @@ export async function resetLibrary() {
 }
 
 /**
+ * The device's side of a sync, read in one transaction.
+ * @typedef {object} SyncInput
+ * @property {import('../domain/sync-merge.js').DeviceSyncLibrary} device
+ * @property {import('../domain/sync-merge.js').BaseEntry[]} base what was remembered
+ *   at the last sync (entries that cannot be used are left out)
+ * @property {string} stamp everything stored, as read: applySync saves only while it
+ *   is the same
+ */
+
+const SYNC_STORES = [SONGS, SETLISTS, DELETED, SYNC_BASE];
+
+/**
+ * Reads the device's side of a sync in one transaction. Rejects with the failure's
+ * name when storage is refused or closed.
+ * @returns {Promise<SyncInput>}
+ */
+export async function readSyncInput() {
+  return change(SYNC_STORES, readSyncStores);
+}
+
+/**
+ * Saves the result of a sync's merge in one transaction, all of it or nothing: puts
+ * its records (a put drops the deletion mark of the id: a change beats a delete),
+ * writes its marks with their own time (each removes the record of its id) and
+ * replaces the sync base. Saves nothing and resolves with false when anything stored
+ * changed since `input` was read. A sync that received no change is no change for
+ * the backup reminder. Afterwards play mode forgets its places in the deleted
+ * setlists. Rejects with the failure's name when storage is refused, full or closed
+ * (nothing is saved then).
+ * @param {import('../domain/sync-merge.js').SyncResult} result
+ * @param {SyncInput} input what the merge was made from
+ * @returns {Promise<boolean>} whether it was saved
+ */
+export async function applySync(result, input) {
+  const { songs, setlists, deleted } = result.device;
+  const saved = await change(SYNC_STORES, async (requests) => {
+    const stored = await readSyncStores(requests);
+    if (stored.stamp !== input.stamp) return false;
+    const { damaged } = stored.device;
+    writeChecked(requests, SONGS, songs, validateSong, new Set(damaged.songs));
+    writeChecked(requests, SETLISTS, setlists, validateSetlist, new Set(damaged.setlists));
+    for (const mark of deleted) {
+      if ((mark.kind === 'song' ? damaged.songs : damaged.setlists).includes(mark.id)) throw new Error('applySync: a deletion mark over a damaged record.');
+      requests.remove(mark.kind === 'song' ? SONGS : SETLISTS, mark.id, mark.deletedAt);
+    }
+    requests.clear(SYNC_BASE);
+    for (const entry of result.base) requests.put(SYNC_BASE, entry);
+    return true;
+  }, { quiet: result.received === 0 });
+  if (!saved) return false;
+  if (songs.length + setlists.length > 0) askToKeepData();
+  const deletedSetlists = deleted.filter((mark) => mark.kind === 'setlist').map((mark) => mark.id);
+  if (deletedSetlists.length > 0) await forgetResumesOf(deletedSetlists);
+  return true;
+}
+
+/**
+ * Reads the device's side of a sync in the transaction of `requests`.
+ * @param {import('./database.js').TransactionRequests} requests
+ * @returns {Promise<SyncInput>}
+ */
+async function readSyncStores(requests) {
+  const [songRecords, setlistRecords, songKeys, setlistKeys, marks, base] = await Promise.all([
+    requests.getAll(SONGS), requests.getAll(SETLISTS), requests.getAllKeys(SONGS), requests.getAllKeys(SETLISTS),
+    requests.getAll(DELETED), requests.getAll(SYNC_BASE),
+  ]);
+  const songs = songRecords.map(validateSong).filter((song) => song !== null);
+  const setlists = setlistRecords.map(validateSetlist).filter((setlist) => setlist !== null);
+  return {
+    device: {
+      songs,
+      setlists,
+      deleted: marks.map(validateDeletionMark).filter((mark) => mark !== null),
+      damaged: {
+        songs: [...damagedIds(songKeys.map(String), songs)],
+        setlists: [...damagedIds(setlistKeys.map(String), setlists)],
+      },
+    },
+    base: base.map(validateBaseEntry).filter((entry) => entry !== null),
+    stamp: JSON.stringify([songRecords, setlistRecords, marks, base]),
+  };
+}
+
+/**
  * Reads the device's data for an import plan, in the transaction of `requests`: the
  * good songs and setlists, and the ids of every stored record.
  * @param {import('./database.js').TransactionRequests} requests
@@ -139,8 +234,8 @@ function damagedIds(keys, good) {
  */
 function writeChecked(requests, store, records, validate, damaged) {
   for (const record of records) {
-    if (validate(record) === null) throw new Error(`saveImport: an invalid record for '${store}'.`);
-    if (damaged.has(record.id)) throw new Error(`saveImport: a write over a damaged record in '${store}'.`);
+    if (validate(record) === null) throw new Error(`An invalid record for '${store}'.`);
+    if (damaged.has(record.id)) throw new Error(`A write over a damaged record in '${store}'.`);
     requests.put(store, record);
   }
 }
