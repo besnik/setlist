@@ -61,9 +61,14 @@ export function fileSizeError(bytes) {
   return { code: 'too-big', megabytes: Math.ceil(bytes / (1024 * 1024)) };
 }
 
-// A song and a setlist as written into the file: the fields of the stored record in
-// a fixed order; `transpose`, `source`, `video` and `importedAt` only when the song has them.
-const songEntry = (song) => {
+/**
+ * A song as written into the file: the fields of the stored record in a fixed order;
+ * `transpose`, `source`, `video` and `importedAt` only when the song has them. Also
+ * the sync file's song (sync-file.js).
+ * @param {import('./songs.js').Song} song
+ * @returns {object}
+ */
+export const songEntry = (song) => {
   const { id, title, artist, key, format, notation, transpose, text, source, video, importedAt, createdAt, updatedAt } = song;
   return {
     id, title, artist, key, format, notation,
@@ -75,7 +80,12 @@ const songEntry = (song) => {
     createdAt, updatedAt,
   };
 };
-const setlistEntry = ({ id, name, songIds, createdAt, updatedAt }) => ({ id, name, songIds: [...songIds], createdAt, updatedAt });
+/**
+ * A setlist as written into the file (and into the sync file): its fields in a fixed order.
+ * @param {import('./setlists.js').Setlist} setlist
+ * @returns {object}
+ */
+export const setlistEntry = ({ id, name, songIds, createdAt, updatedAt }) => ({ id, name, songIds: [...songIds], createdAt, updatedAt });
 
 /**
  * Writes the file's text: the marker, the version, the time of the export, and the
@@ -101,11 +111,11 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 
 /**
  * Parses the text as JSON; undefined when it is not JSON. A byte order mark at the
- * start (some editors write one) is ignored.
+ * start (some editors write one) is ignored. Also used by sync-file.js.
  * @param {string} text
  * @returns {unknown}
  */
-function parseJson(text) {
+export function parseJson(text) {
   try {
     return JSON.parse(text.startsWith('﻿') ? text.slice(1) : text);
   } catch (error) {
