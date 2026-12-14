@@ -33,7 +33,7 @@ const ID = 'google-drive';
 // shows in the sign-in address anyway; the protection is the addresses registered
 // with it (ORIGINS). Whoever hosts the app elsewhere creates their own project and
 // replaces it. No client secret is used or stored.
-const CLIENT_ID = 'CLIENT_ID_NOT_SET.apps.googleusercontent.com';
+const CLIENT_ID = '243379092621-5mgfdj2dpk0baaqva2cei7vsujmnp6c2.apps.googleusercontent.com';
 
 // The addresses of the app the client is registered for: prod first (named by the
 // Sync section elsewhere), then the dev server (npm start) and the e2e tests'
