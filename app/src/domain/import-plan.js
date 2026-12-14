@@ -16,6 +16,7 @@
 // 4. Numbered names (" (2)") are given last, when every other name of the import is
 //    known.
 
+import { changeTime } from './change-time.js';
 import { foldText } from './song-search.js';
 import { SONG_FIELD_LIMITS } from './song-fields.js';
 import { SETLIST_LIMITS, sameSongs } from './setlists.js';
@@ -250,7 +251,8 @@ const songRecord = (fields, id, createdAt, updatedAt) => {
  * @param {import('./library-file.js').LibraryFile} input.file the checked file (readLibraryFile)
  * @param {DeviceLibrary} input.device
  * @param {ImportChoice} input.choice
- * @param {string} input.now the time of the import, an ISO date-time (replaced records)
+ * @param {string} input.now the time of the import, an ISO date-time (replaced records
+ *   get it, or 1 ms after their stored time when that is not earlier: domain/change-time.js)
  * @param {() => string} input.newId makes a new random id
  * @returns {ImportPlan}
  */
@@ -300,7 +302,7 @@ export function planImport({ file, device, choice, now, newId }) {
     } else if (choice === 'replace' && !replacedSongs.has(match.target.id)) {
       // A device song is replaced at most once; a second song of the file for it is kept as both.
       replacedSongs.add(match.target.id);
-      songs.push(songRecord(song, match.target.id, match.target.createdAt, now));
+      songs.push(songRecord(song, match.target.id, match.target.createdAt, changeTime(now, match.target.updatedAt)));
       songNames.add(songNameKey(song.title, song.artist));
       destinations[index] = match.target.id;
       result.replaced.songs += 1;
@@ -342,7 +344,7 @@ export function planImport({ file, device, choice, now, newId }) {
       result.skipped.setlists += 1;
     } else if (choice === 'replace') {
       const { target } = match;
-      setlists.push({ id: target.id, name: setlist.name, songIds: mapSongIds(setlist.songIds), createdAt: target.createdAt, updatedAt: now });
+      setlists.push({ id: target.id, name: setlist.name, songIds: mapSongIds(setlist.songIds), createdAt: target.createdAt, updatedAt: changeTime(now, target.updatedAt) });
       setlistNames.add(setlistNameKey(setlist.name));
       result.replaced.setlists += 1;
     } else {

@@ -9,7 +9,7 @@
 
 The MVP (milestones M001–M008, see the [roadmap](../../plan/roadmap.md)) starts from scratch. A throwaway prototype (a single HTML file, see [prototype reference](../design/prototype-reference.md)) showed the behavior and look we want. The foundations chosen now will stay with us for a long time:
 
-- The app is an offline-first, installable PWA with no backend; all data stays on the device.
+- The app is an offline-first, installable PWA with no backend; all data stays on the device. Amended by [ADR P-0014](P-0014-sync-with-the-users-own-cloud.md) (CEO, 2026-12-14, M104): the app still has no server of ours, but the data leave the device when the user taps Sync now, and only to the user's own cloud; without sync nothing leaves the device.
 - Targets: Chrome and Edge on Windows, Chrome on Android, Safari on iPhone (current versions).
 - The code must stay readable for the CEO and for agents: layered, documented, no magic.
 - Later the repository may hold more parts: a user guide, importers (e.g. from public song sites), maybe a backend.

@@ -1,6 +1,8 @@
 // The app's database on the device (ADR P-0009; product specs songs.md, "Manage songs
 // (M5)", and setlists.md, Saved on the device): IndexedDB `setlist` with the object
-// stores `songs` and `setlists`. The only code in the app that touches IndexedDB. It
+// stores `songs` and `setlists`, and for sync (sync.md, ADR P-0014) `deleted` (the
+// deletion marks) and `syncBase` (what was remembered at the last sync). The only
+// code in the app that touches IndexedDB. It
 // owns the data version (the database version) and its upgrades, writes the sample
 // songs and the sample setlist on the very first start, wraps IndexedDB's events in
 // promises, and gives the repositories the fallback for refused storage
@@ -11,6 +13,13 @@
 // "Backup reminder"): one place, so a new write cannot forget it. The samples of the
 // first start are not a change; Reset data forgets the mark after its write.
 //
+// The deletion marks are kept here too, for the same reason (sync.md, "Merge"): every
+// remove of a song or setlist that was stored leaves a mark `{ kind, id, deletedAt }`
+// in the same transaction, its time later than the record's last change
+// (domain/change-time.js); every put of a song or setlist drops the mark of its id. So
+// an id is either a record or a mark, never both. Reset data clears the marks and the
+// sync base (it writes no marks: clear() leaves none).
+//
 // Expected failures reach callers by their error.name (ADR P-0007), listed in
 // STORAGE_FAILURES: storage refused or not there (StorageUnavailableError, made here
 // when the database cannot be opened; SecurityError), storage full
@@ -19,6 +28,7 @@
 // opens it (InvalidStateError). Anything else is a bug and is not hidden.
 
 import { markDataChanged } from './settings-repository.js';
+import { changeTime } from '../domain/change-time.js';
 import { SAMPLE_SETLISTS } from './sample-setlists.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
 
@@ -26,11 +36,25 @@ const NAME = 'setlist';
 
 // The data version. Raise it when the shape of the stored data changes, and add an
 // upgrade step in upgrade() that converts the old records in the same transaction.
-// 1: songs (M5). 2: setlists (M6).
-const VERSION = 2;
+// 1: songs (M5). 2: setlists (M6). 3: deletion marks and the sync base (M104).
+const VERSION = 3;
 
 export const SONGS = 'songs';
 export const SETLISTS = 'setlists';
+/** Deletion marks: `{ kind: 'song' | 'setlist', id, deletedAt }`, key [kind, id]. */
+export const DELETED = 'deleted';
+/** What was synced last: `{ kind: 'song' | 'setlist', id, updatedAt }`, key [kind, id]; written by sync. */
+export const SYNC_BASE = 'syncBase';
+
+/** The kind of a deletion mark or a sync base entry, by the store of its record. */
+const KINDS = Object.freeze({ [SONGS]: 'song', [SETLISTS]: 'setlist' });
+
+/**
+ * The fixed old time the sample songs and the sample setlist are saved with, as added
+ * and last changed (sync.md, "Reset data and samples"): untouched samples never win
+ * over a song changed or deleted on another device.
+ */
+export const SAMPLE_TIME = '2000-01-01T00:00:00.000Z';
 
 /** The error names a caller may expect and handle (see the header). */
 export const STORAGE_FAILURES = Object.freeze(new Set(['StorageUnavailableError', 'SecurityError', 'QuotaExceededError', 'InvalidStateError']));
@@ -90,24 +114,18 @@ export async function get(store, key) {
  * @returns {Promise<void>}
  */
 export async function put(store, record) {
-  const transaction = (await database()).transaction(store, 'readwrite');
-  transaction.objectStore(store).put(record);
-  await transactionDone(transaction);
-  markDataChanged();
+  await change([store], async (requests) => requests.put(store, record));
 }
 
 /**
- * Removes the record with this key (nothing happens when there is none); marks the
- * data changed.
+ * Removes the record with this key (nothing happens when there is none) and, for a
+ * song or setlist that was stored, leaves its deletion mark; marks the data changed.
  * @param {string} store
  * @param {IDBValidKey} key
  * @returns {Promise<void>}
  */
 export async function remove(store, key) {
-  const transaction = (await database()).transaction(store, 'readwrite');
-  transaction.objectStore(store).delete(key);
-  await transactionDone(transaction);
-  markDataChanged();
+  await change([store], async (requests) => requests.remove(store, key));
 }
 
 /**
@@ -117,22 +135,33 @@ export async function remove(store, key) {
  * else, or the transaction ends early (IndexedDB commits a transaction with no
  * pending requests). A failure of `work` or of a write aborts the transaction and
  * rejects; otherwise it resolves with the result of `work` once the writes are on
- * the device, and marks the data changed when `work` wrote anything.
+ * the device, and marks the data changed when `work` wrote anything. A change of
+ * songs or setlists also covers the store of deletion marks (see the header).
  * @template T
  * @param {string[]} stores
  * @param {(requests: TransactionRequests) => Promise<T>} work
  * @returns {Promise<T>}
  */
 export async function change(stores, work) {
-  const transaction = (await database()).transaction(stores, 'readwrite');
+  const marked = stores.some((store) => store in KINDS);
+  const scope = marked && !stores.includes(DELETED) ? [...stores, DELETED] : stores;
+  const transaction = (await database()).transaction(scope, 'readwrite');
   let wrote = false;
   /** @type {TransactionRequests} */
   const requests = {
     get: (store, key) => requestResult(transaction.objectStore(store).get(key)),
     getAll: (store) => requestResult(transaction.objectStore(store).getAll()),
     getAllKeys: (store) => requestResult(transaction.objectStore(store).getAllKeys()),
-    put: (store, record) => { transaction.objectStore(store).put(record); wrote = true; },
-    remove: (store, key) => { transaction.objectStore(store).delete(key); wrote = true; },
+    put: (store, record) => {
+      transaction.objectStore(store).put(record);
+      if (store in KINDS) transaction.objectStore(DELETED).delete([KINDS[store], record.id]);
+      wrote = true;
+    },
+    remove: (store, key) => {
+      if (store in KINDS) leaveMark(transaction, store, key);
+      transaction.objectStore(store).delete(key);
+      wrote = true;
+    },
     clear: (store) => { transaction.objectStore(store).clear(); wrote = true; },
   };
   const run = async () => {
@@ -156,21 +185,52 @@ export async function change(stores, work) {
  * @property {(store: string, key: IDBValidKey) => Promise<unknown>} get
  * @property {(store: string) => Promise<unknown[]>} getAll
  * @property {(store: string) => Promise<IDBValidKey[]>} getAllKeys
- * @property {(store: string, record: object) => void} put
- * @property {(store: string, key: IDBValidKey) => void} remove
- * @property {(store: string) => void} clear removes every record of the store
+ * @property {(store: string, record: object) => void} put of a song or setlist also
+ *   drops the deletion mark of its id
+ * @property {(store: string, key: IDBValidKey) => void} remove of a song or setlist
+ *   that is stored also leaves its deletion mark
+ * @property {(store: string) => void} clear removes every record of the store and
+ *   leaves no deletion marks
  */
+
+// Queues, for the record of `store` with this key, its deletion mark: the record is
+// read before its delete (queued right after this), and the mark is written when the
+// read succeeds, still in the transaction. A record that is not stored leaves no mark.
+// The time is later than the record's last change, even with the clock behind; a
+// damaged record's time is left out.
+function leaveMark(transaction, store, key) {
+  const read = transaction.objectStore(store).get(key);
+  read.onsuccess = () => {
+    if (read.result === undefined) return;
+    const deletedAt = changeTime(new Date().toISOString(), read.result?.updatedAt);
+    transaction.objectStore(DELETED).put({ kind: KINDS[store], id: key, deletedAt });
+  };
+}
 
 /**
  * Writes the sample songs and the sample setlist with `put`, added and last changed
- * `now`. The one place that makes the sample records, so the first start (the
- * upgrade from no database) and Reset data (settings.md) can never differ.
+ * at SAMPLE_TIME. The one place that makes the sample records, so the first start
+ * (the upgrade from no database) and Reset data (settings.md) can never differ.
  * @param {(store: string, record: object) => void} put a write of one transaction
- * @param {string} now an ISO time
  */
-export function writeSamples(put, now) {
-  for (const song of SAMPLE_SONGS) put(SONGS, { ...song, createdAt: now, updatedAt: now });
-  for (const setlist of SAMPLE_SETLISTS) put(SETLISTS, { ...setlist, createdAt: now, updatedAt: now });
+export function writeSamples(put) {
+  const { songs, setlists } = sampleRecords();
+  for (const record of songs) put(SONGS, record);
+  for (const record of setlists) put(SETLISTS, record);
+}
+
+/**
+ * The sample songs and the sample setlist as writeSamples saves them, made fresh for
+ * each call (callers get copies): also what the repositories show from memory when
+ * storage is refused.
+ * @returns {{ songs: import('../domain/songs.js').Song[], setlists: import('../domain/setlists.js').Setlist[] }}
+ */
+export function sampleRecords() {
+  const times = { createdAt: SAMPLE_TIME, updatedAt: SAMPLE_TIME };
+  return {
+    songs: SAMPLE_SONGS.map((song) => ({ ...structuredClone(song), ...times })),
+    setlists: SAMPLE_SETLISTS.map((setlist) => ({ ...structuredClone(setlist), ...times })),
+  };
 }
 
 // Aborts a transaction that is still running; one that already ended (a failed
@@ -273,7 +333,9 @@ function open() {
  * sample songs and the sample setlist — the only time they are written by themselves,
  * so a deleted one never comes back (Reset data writes them again, when the user asks).
  * Data of version 1 (songs only) keep their songs exactly and get an empty store of
- * setlists: the sample songs may be changed or deleted by then.
+ * setlists: the sample songs may be changed or deleted by then. Data of version 2
+ * keep their records and times exactly and get empty stores of deletion marks and of
+ * the sync base (nothing was deleted or synced as far as sync knows).
  * @param {IDBDatabase} db
  * @param {number} oldVersion
  */
@@ -282,7 +344,11 @@ function upgrade(db, oldVersion) {
   const stores = {};
   if (oldVersion < 1) stores[SONGS] = db.createObjectStore(SONGS, { keyPath: 'id' });
   if (oldVersion < 2) stores[SETLISTS] = db.createObjectStore(SETLISTS, { keyPath: 'id' });
-  if (isNewInstall) writeSamples((store, record) => stores[store].put(record), new Date().toISOString());
+  if (oldVersion < 3) {
+    db.createObjectStore(DELETED, { keyPath: ['kind', 'id'] });
+    db.createObjectStore(SYNC_BASE, { keyPath: ['kind', 'id'] });
+  }
+  if (isNewInstall) writeSamples((store, record) => stores[store].put(record));
 }
 
 /** @param {IDBRequest} request */

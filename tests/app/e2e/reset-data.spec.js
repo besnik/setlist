@@ -90,7 +90,6 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await page.evaluate(() => window.scrollTo(0, 100));
   const index = await page.evaluate(() => history.state.index);
   await openSettings(page);
-  const startedAt = new Date().toISOString();
   await resetButton(page).click();
   await test.step('the question has its texts and buttons, Cancel is focused', async () => {
     await expect(question(page)).toContainText('All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.');
@@ -115,7 +114,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   expect(after.songs.map(withoutTimes)).toEqual(first.songs.map(withoutTimes));
   expect(after.setlists.map(withoutTimes)).toEqual(first.setlists.map(withoutTimes));
   for (const record of [...after.songs, ...after.setlists]) {
-    expect(record.createdAt >= startedAt).toBe(true);
+    expect(record.createdAt).toBe('2000-01-01T00:00:00.000Z');
     expect(record.updatedAt).toBe(record.createdAt);
   }
   expect(await storedResume(page)).toBeNull();
