@@ -10,10 +10,12 @@
 // failure's name (STORAGE_FAILURES in data/database.js) for the screen to show. A
 // database closed by a newer app version (InvalidStateError) is not refused storage:
 // reads reject then too, rather than show the sample songs in place of the user's.
-// Deleting a song also takes it out of every setlist, in the same transaction.
+// Deleting a song also takes it out of every setlist, in the same transaction, and
+// leaves its deletion mark (data/database.js). Every change time is later than the
+// one stored before it (domain/change-time.js; sync.md, "Merge").
 
-import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples } from './database.js';
-import { SAMPLE_SONGS } from './sample-songs.js';
+import { DELETED, SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples, sampleRecords } from './database.js';
+import { changeTime } from '../domain/change-time.js';
 import { songFieldErrors, validateSong } from '../domain/song-fields.js';
 import { NOTATIONS, songTranspose } from '../domain/songs.js';
 import { removeSong, validateSetlist } from '../domain/setlists.js';
@@ -24,7 +26,7 @@ import { removeSong, validateSetlist } from '../domain/setlists.js';
  * @returns {Promise<{ songs: import('../domain/songs.js').Song[], skipped: number }>}
  */
 export async function listSongs() {
-  const records = await readOrSamples(() => getAll(SONGS), () => samplesInMemory());
+  const records = await readOrSamples(() => getAll(SONGS), () => sampleRecords().songs);
   const songs = records.map(validateSong).filter((song) => song !== null);
   return { songs, skipped: records.length - songs.length };
 }
@@ -36,7 +38,7 @@ export async function listSongs() {
  * @returns {Promise<import('../domain/songs.js').Song | null>}
  */
 export async function getSong(id) {
-  const record = await readOrSamples(() => get(SONGS, id), () => samplesInMemory().find((song) => song.id === id));
+  const record = await readOrSamples(() => get(SONGS, id), () => sampleRecords().songs.find((song) => song.id === id));
   return record === undefined ? null : validateSong(record);
 }
 
@@ -49,13 +51,17 @@ export async function getSong(id) {
  */
 export async function addSong(fields, { importedAt } = {}) {
   const now = new Date().toISOString();
-  return save({ id: crypto.randomUUID(), createdAt: now, updatedAt: now, importedAt }, fields);
+  const record = songRecord({ id: crypto.randomUUID(), createdAt: now, updatedAt: now, importedAt }, fields);
+  await put(SONGS, record);
+  askToKeepData();
+  return record;
 }
 
 /**
- * Saves the changed fields of a song and sets its edited time to now; the added time,
- * the date of import and the transposition stay. A song deleted in another tab meanwhile is saved again
- * (with its added time now), so nothing typed is lost. A damaged stored record is
+ * Saves the changed fields of a song and sets its edited time to now (later than the
+ * stored one); the added time, the date of import and the transposition stay. A song
+ * deleted in another tab meanwhile is saved again (with its added time now, its edited
+ * time later than its deletion mark, which it replaces), so nothing typed is lost. A damaged stored record is
  * never overwritten (it stays in storage untouched): that is a bug in the caller,
  * since a damaged song is not shown and cannot be edited.
  * @param {string} id
@@ -64,11 +70,18 @@ export async function addSong(fields, { importedAt } = {}) {
  */
 export async function updateSong(id, fields) {
   const now = new Date().toISOString();
-  const record = await get(SONGS, id);
-  const stored = record === undefined ? null : validateSong(record);
-  if (record !== undefined && stored === null) throw new TypeError('Song not saved: its stored record is damaged');
-  const kept = stored ? { createdAt: stored.createdAt, importedAt: stored.importedAt, transpose: stored.transpose } : { createdAt: now };
-  return save({ id, ...kept, updatedAt: now }, fields);
+  const saved = await change([SONGS], async (requests) => {
+    const [record, mark] = await Promise.all([requests.get(SONGS, id), requests.get(DELETED, ['song', id])]);
+    const stored = record === undefined ? null : validateSong(record);
+    if (record !== undefined && stored === null) throw new TypeError('Song not saved: its stored record is damaged');
+    const kept = stored ? { createdAt: stored.createdAt, importedAt: stored.importedAt, transpose: stored.transpose } : { createdAt: now };
+    const updatedAt = changeTime(now, stored?.updatedAt, /** @type {{ deletedAt?: string } | undefined} */ (mark)?.deletedAt);
+    const song = songRecord({ id, ...kept, updatedAt }, fields);
+    requests.put(SONGS, song);
+    return song;
+  });
+  askToKeepData();
+  return saved;
 }
 
 /**
@@ -90,7 +103,7 @@ export async function setSongTranspose(id, shift) {
     const stored = validateSong(record);
     if (stored === null) throw new TypeError('Transposition not saved: the stored record is damaged');
     const { transpose: _old, ...rest } = stored;
-    saved = { ...rest, ...(shift !== 0 && { transpose: shift }), updatedAt: new Date().toISOString() };
+    saved = { ...rest, ...(shift !== 0 && { transpose: shift }), updatedAt: changeTime(new Date().toISOString(), stored.updatedAt) };
     requests.put(SONGS, saved);
   });
   if (saved) askToKeepData();
@@ -115,7 +128,7 @@ export async function setSongNotation(id, notation) {
     if (record === undefined) return;
     const stored = validateSong(record);
     if (stored === null) throw new TypeError('Notation not saved: the stored record is damaged');
-    saved = { ...stored, notation, updatedAt: new Date().toISOString() };
+    saved = { ...stored, notation, updatedAt: changeTime(new Date().toISOString(), stored.updatedAt) };
     requests.put(SONGS, saved);
   });
   if (saved) askToKeepData();
@@ -124,7 +137,8 @@ export async function setSongNotation(id, notation) {
 
 /**
  * Removes the song from the device (nothing happens when there is none) and from
- * every setlist that has it, in one transaction: all of it is saved or nothing. This
+ * every setlist that has it, and leaves its deletion mark (data/database.js), in one
+ * transaction: all of it is saved or nothing. This
  * is not a change of those setlists, so their changed time stays. A damaged stored
  * setlist stays untouched (it is not shown anyway).
  * @param {string} id
@@ -141,10 +155,10 @@ export async function deleteSong(id) {
   });
 }
 
-// Writes the song made of its stored part (id, times) and the fields, after the same
+// The song record made of its stored part (id, times) and the fields, after the same
 // checks as when reading it (Security: checked when saved and when read). A record
-// that fails them is a bug in the caller, never written.
-async function save(stored, { title, artist, key, format, notation, text, source, video }) {
+// that fails them is a bug in the caller, never written: it throws.
+function songRecord(stored, { title, artist, key, format, notation, text, source, video }) {
   const fields = { title, artist, key, format, notation, text, source, video };
   const record = { ...stored, title, artist, key, format, notation, text };
   if (source !== '') record.source = source;
@@ -153,14 +167,5 @@ async function save(stored, { title, artist, key, format, notation, text, source
   if (record.transpose === undefined) delete record.transpose;
   const invalid = songFieldErrors(fields).map((error) => error.field);
   if (invalid.length > 0 || validateSong(record) === null) throw new TypeError(`Song not saved: invalid fields ${invalid.join(', ') || '(types)'}`);
-  await put(SONGS, record);
-  askToKeepData();
   return record;
-}
-
-// The sample songs as on the very first start, made fresh for each read (callers get
-// copies); their added and edited times are the time of the read.
-function samplesInMemory() {
-  const now = new Date().toISOString();
-  return SAMPLE_SONGS.map((song) => ({ ...structuredClone(song), createdAt: now, updatedAt: now }));
 }

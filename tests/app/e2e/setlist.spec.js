@@ -67,7 +67,7 @@ test('a row opens the setlist with its songs in order', async ({ page }) => {
     await page.goto('./#/setlists');
     await expect(setlistsHeading(page)).toBeVisible();
     const length = await historyLength(page);
-    await page.locator('.setlist-row').first().click();
+    await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
     await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
     expect(await historyLength(page)).toBe(length + 1);
     await backButton(page).click();

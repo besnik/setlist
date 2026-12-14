@@ -7,7 +7,7 @@
  * 'getAllKeys', 'get' (key), 'delete' (key), 'clear' or 'put' (a list of records).
  * Resolves with the request's result.
  * @param {import('@playwright/test').Page} page
- * @param {'songs' | 'setlists'} store
+ * @param {'songs' | 'setlists' | 'deleted' | 'syncBase'} store
  * @param {'getAll' | 'getAllKeys' | 'get' | 'delete' | 'clear' | 'put'} operation
  * @param {string | object[]} [argument] the key of 'get' and 'delete', the records of 'put'
  */

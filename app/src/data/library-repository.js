@@ -19,11 +19,12 @@
 // damaged is never written over: the plan gives a file's record with its id a new id,
 // and the save checks that no write lands on it.
 //
-// A reset clears both stores — damaged records too — and writes the samples as the
-// first start does (writeSamples in data/database.js), in one transaction: all of it
-// or nothing.
+// A reset clears both stores — damaged records too — together with the deletion marks
+// and the sync base (sync.md, "Reset data and samples": a later sync brings the cloud
+// copy back whole), and writes the samples as the first start does (writeSamples in
+// data/database.js), in one transaction: all of it or nothing.
 
-import { SETLISTS, SONGS, askToKeepData, change, getAll, writeSamples } from './database.js';
+import { DELETED, SETLISTS, SONGS, SYNC_BASE, askToKeepData, change, getAll, writeSamples } from './database.js';
 import { planImport } from '../domain/import-plan.js';
 import { validateSong } from '../domain/song-fields.js';
 import { validateSetlist } from '../domain/setlists.js';
@@ -80,19 +81,19 @@ export async function saveImport(file, choice) {
 }
 
 /**
- * Deletes every stored song and setlist (also damaged records) and saves the sample
- * songs and the sample setlist again, added and changed now — as on the very first
- * start — in one transaction: all of it or nothing. Rejects with the failure's name
+ * Deletes every stored song and setlist (also damaged records), every deletion mark
+ * and the sync base, and saves the sample songs and the sample setlist again, as on
+ * the very first start (at the fixed old time), in one transaction: all of it or
+ * nothing. Rejects with the failure's name
  * when storage is refused, full or closed (nothing is changed then); it never falls
  * back to the samples in memory.
  * @returns {Promise<void>}
  */
 export async function resetLibrary() {
-  const now = new Date().toISOString();
-  await change([SONGS, SETLISTS], async (requests) => {
-    requests.clear(SONGS);
-    requests.clear(SETLISTS);
-    writeSamples(requests.put, now);
+  const stores = [SONGS, SETLISTS, DELETED, SYNC_BASE];
+  await change(stores, async (requests) => {
+    for (const store of stores) requests.clear(store);
+    writeSamples(requests.put);
   });
   askToKeepData();
 }

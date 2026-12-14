@@ -14,14 +14,15 @@ const rowTitles = (page) => page.locator('.song-row__title').allTextContents();
 
 const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '', video: '' };
 
-// Rule: the sample songs are saved on the very first start only; a deleted one never comes back.
+// Rules: the sample songs are saved on the very first start only, added and edited at
+// the fixed old time (sync.md, "Reset data and samples"); a deleted one never comes back.
 test('the sample songs are written once and stay deleted', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   const stored = await inStore(page, 'songs', 'getAll');
   expect(stored).toHaveLength(7);
   for (const song of stored) {
-    expect(song.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(song.createdAt).toBe('2000-01-01T00:00:00.000Z');
     expect(song.updatedAt).toBe(song.createdAt);
   }
 

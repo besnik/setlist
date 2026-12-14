@@ -9,14 +9,16 @@
 //
 // A setlist that was deleted meanwhile (e.g. in another tab) is never saved again by
 // a change: the change resolves with null and the screen shows the Setlists screen.
-// A change that changes nothing is not saved, so the changed time stays.
+// A change that changes nothing is not saved, so the changed time stays. A changed
+// time is later than the one stored before it (domain/change-time.js; sync.md,
+// "Merge"); a delete leaves the setlist's deletion mark (data/database.js).
 //
 // Storage refused and a closed database behave as for songs (data/song-repository.js):
 // reads fall back to the sample setlist in memory when storage is refused, writes
 // reject with the failure's name (STORAGE_FAILURES in data/database.js).
 
-import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples, remove } from './database.js';
-import { SAMPLE_SETLISTS } from './sample-setlists.js';
+import { SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples, remove, sampleRecords } from './database.js';
+import { changeTime } from '../domain/change-time.js';
 import { sameSongs, setlistIsFull, validateSetlist, withSongMembership } from '../domain/setlists.js';
 
 /** @typedef {import('../domain/setlists.js').Setlist} Setlist */
@@ -27,7 +29,7 @@ import { sameSongs, setlistIsFull, validateSetlist, withSongMembership } from '.
  * @returns {Promise<{ setlists: Setlist[], skipped: number }>}
  */
 export async function listSetlists() {
-  const records = await readOrSamples(() => getAll(SETLISTS), () => samplesInMemory());
+  const records = await readOrSamples(() => getAll(SETLISTS), () => sampleRecords().setlists);
   const setlists = records.map(validateSetlist).filter((setlist) => setlist !== null);
   return { setlists, skipped: records.length - setlists.length };
 }
@@ -39,7 +41,7 @@ export async function listSetlists() {
  * @returns {Promise<Setlist | null>}
  */
 export async function getSetlist(id) {
-  const record = await readOrSamples(() => get(SETLISTS, id), () => samplesInMemory().find((setlist) => setlist.id === id));
+  const record = await readOrSamples(() => get(SETLISTS, id), () => sampleRecords().setlists.find((setlist) => setlist.id === id));
   return record === undefined ? null : validateSetlist(record);
 }
 
@@ -117,7 +119,7 @@ export async function setSongSetlists(songId, setlistIds) {
       const kept = setlist.songIds.filter((id) => songKeys.has(id));
       if (member && setlistIsFull(kept.length)) continue;
       const songIds = withSongMembership(kept, songId, member);
-      requests.put(SETLISTS, checked({ ...setlist, songIds, updatedAt: now }));
+      requests.put(SETLISTS, checked({ ...setlist, songIds, updatedAt: changeTime(now, setlist.updatedAt) }));
     }
     return true;
   });
@@ -140,7 +142,7 @@ async function changeSetlist(id, withSongs, edit) {
     const songKeys = withSongs ? new Set(await requests.getAllKeys(SONGS)) : new Set();
     const edited = edit(stored, (songId) => songKeys.has(songId));
     if (edited === stored) return { setlist: stored, saved: false };
-    const setlist = checked({ ...edited, updatedAt: new Date().toISOString() });
+    const setlist = checked({ ...edited, updatedAt: changeTime(new Date().toISOString(), stored.updatedAt) });
     requests.put(SETLISTS, setlist);
     return { setlist, saved: true };
   });
@@ -153,11 +155,4 @@ async function changeSetlist(id, withSongs, edit) {
 function checked(setlist) {
   if (validateSetlist(setlist) === null) throw new TypeError('Setlist not saved: invalid name, songs or times');
   return setlist;
-}
-
-// The sample setlist as on the very first start, made fresh for each read (callers
-// get copies); its created and changed times are the time of the read.
-function samplesInMemory() {
-  const now = new Date().toISOString();
-  return SAMPLE_SETLISTS.map((setlist) => ({ ...structuredClone(setlist), createdAt: now, updatedAt: now }));
 }

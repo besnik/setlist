@@ -1,8 +1,8 @@
 // Reset data (product spec settings.md, "Reset data"; UX "Settings screen" and "Reset
 // question and failure message"): the Data section's text and Reset data…; the question
 // (Cancel focused, Reset as danger) changes nothing when cancelled; Reset deletes every
-// song and setlist — damaged records too — and saves the samples as on the first start,
-// forgets play mode's places, keeps the font size and shows the Songs screen with an
+// song and setlist — damaged records too — and saves the samples as on the first start
+// (at the fixed old time), forgets play mode's places, deletion marks and the sync base, keeps the font size and shows the Songs screen with an
 // empty search at the top. When storage is full or refused nothing changes and a
 // message shows. The data layer (resetLibrary) is also reached from the page, as in
 // storage.spec.js.
@@ -72,6 +72,9 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await expect(page.getByText('7 songs')).toBeVisible();
   const first = await stored(page);
   await storeMyData(page);
+  // A deletion mark and what was remembered at a sync (sync.md, M104).
+  await inStore(page, 'deleted', 'put', [{ kind: 'song', id: 'gone', deletedAt: TIMES.updatedAt }]);
+  await inStore(page, 'syncBase', 'put', [{ kind: 'song', id: 'my-song', updatedAt: TIMES.updatedAt }]);
   await page.evaluate(() => localStorage.setItem('setlist.fontSize', '24'));
   await page.evaluate(() => localStorage.setItem('setlist.columns', 'columns'));
   await page.evaluate(() => localStorage.setItem('setlist.playVideo', 'true'));
@@ -90,7 +93,6 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await page.evaluate(() => window.scrollTo(0, 100));
   const index = await page.evaluate(() => history.state.index);
   await openSettings(page);
-  const startedAt = new Date().toISOString();
   await resetButton(page).click();
   await test.step('the question has its texts and buttons, Cancel is focused', async () => {
     await expect(question(page)).toContainText('All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.');
@@ -115,9 +117,13 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   expect(after.songs.map(withoutTimes)).toEqual(first.songs.map(withoutTimes));
   expect(after.setlists.map(withoutTimes)).toEqual(first.setlists.map(withoutTimes));
   for (const record of [...after.songs, ...after.setlists]) {
-    expect(record.createdAt >= startedAt).toBe(true);
+    expect(record.createdAt).toBe('2000-01-01T00:00:00.000Z');
     expect(record.updatedAt).toBe(record.createdAt);
   }
+  // Rule (sync.md, Reset data and samples): no deletion marks are written; the stored
+  // ones and the sync base are forgotten.
+  expect(await inStore(page, 'deleted', 'getAll')).toEqual([]);
+  expect(await inStore(page, 'syncBase', 'getAll')).toEqual([]);
   expect(await storedResume(page)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).toBeNull();
   await expect(page.getByRole('region', { name: 'Backup reminder' })).toHaveCount(0);

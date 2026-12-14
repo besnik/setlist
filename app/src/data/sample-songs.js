@@ -1,7 +1,7 @@
 // The sample songs (product spec songs.md, "Sample songs"): public-domain songs with
 // chords. data/database.js writes them as ordinary songs on the very first start only
-// (ADR P-0009) and again when the user resets the data (settings.md), with that moment
-// as their added and edited time; the song repository
+// (ADR P-0009) and again when the user resets the data (settings.md), added and edited
+// at the fixed old time SAMPLE_TIME (sync.md); the song repository
 // shows them from memory when the browser does not allow storage. Each has the song
 // header of "Song format (M4)"; a `source` only when the song was checked against a
 // website.

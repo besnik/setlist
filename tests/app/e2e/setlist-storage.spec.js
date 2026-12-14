@@ -31,7 +31,7 @@ test('a new install gets the sample setlist, once', async ({ page }) => {
   await expect(page.getByText('7 songs')).toBeVisible();
   const [sample] = await inStore(page, 'setlists', 'getAll');
   expect(sample).toMatchObject({ id: 'sample-setlist', name: 'Sample setlist', songIds: SAMPLE_IDS });
-  expect(sample.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+  expect(sample.createdAt).toBe('2000-01-01T00:00:00.000Z');
   expect(sample.updatedAt).toBe(sample.createdAt);
   expect(await call(page, SETLISTS, 'listSetlists')).toEqual({ setlists: [sample], skipped: 0 });
 
@@ -60,7 +60,7 @@ test('an upgrade from version 1 keeps the songs and adds no setlist', async ({ p
   await expect(page.getByRole('link', { name: /My Song/ })).toBeVisible();
   expect(await inStore(page, 'songs', 'getAll')).toEqual([song]);
   expect(await inStore(page, 'setlists', 'getAll')).toEqual([]);
-  expect(await page.evaluate(async () => (await indexedDB.databases()).find((db) => db.name === 'setlist').version)).toBe(2);
+  expect(await page.evaluate(async () => (await indexedDB.databases()).find((db) => db.name === 'setlist').version)).toBe(3);
 });
 
 // Rules (Saved on the device): a new setlist has a random id and its times; a rename

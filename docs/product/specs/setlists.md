@@ -120,11 +120,12 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 ### Sample setlist
 
 - Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m009) saves it again, together with the sample songs.
+- Rule: the sample setlist is saved as created and last changed at a fixed old time, 1 January 2000, like the sample songs ([songs.md](songs.md#manage-songs-m005), M104): so the Setlists screen, which shows the most recently changed first, shows it after every setlist the user created or changed.
 - Rule: given the app was used before setlists existed (songs are stored), when the updated app starts, then no sample setlist is added (the sample songs may already be deleted or changed); the Setlists screen shows "No setlists yet. Tap + to add one." The songs stay exactly as they were.
 
 ### Saved on the device
 
-- Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m005)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good.
+- Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m005)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good. As for songs, a new changed time is always later than the stored one and a deleted setlist leaves a deletion mark (M104, [sync.md — Merge](sync.md#merge-planned)).
 - Rule: every setlist has an id made at random when it is created (it never changes) and remembers when it was created and when it was last changed.
 - Rule: a setlist holds at most 500 songs. Why: every stored setlist is checked against fixed limits, so a damaged record or a huge imported file ([import-export.md](import-export.md)) cannot slow down or freeze the app; the setlist screens draw all rows at once. A real gig has far fewer songs, so the limit is generous on purpose.
 - Rule: given the browser does not allow storage at all, then the Setlists screen shows the sample setlist and opening it and its songs works; every change (create, rename, delete, move, remove, choose songs, add to setlist) shows the failure message of that screen (see *Save fails*).

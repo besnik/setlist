@@ -33,7 +33,7 @@ const WEDDING = {
 };
 const EMPTY = {
   id: 'empty', name: 'Empty', songIds: [],
-  createdAt: '2000-01-01T10:00:00.000Z', updatedAt: '2000-01-01T10:00:00.000Z',
+  createdAt: '1999-01-01T10:00:00.000Z', updatedAt: '1999-01-01T10:00:00.000Z',
 };
 
 // Taps Export and returns the downloaded file's name and parsed content.
