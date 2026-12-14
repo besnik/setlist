@@ -1,7 +1,7 @@
 # P-0014. Sync with the user's own cloud
 
-- **Status:** proposed
-- **Date:** 2026-12-13
+- **Status:** accepted
+- **Date:** 2026-12-13 (proposed), 2026-12-14 (accepted after the T-137 spike)
 - **Decided by:** CEO
 - **Area:** product
 
@@ -11,7 +11,7 @@ M104 makes the songs and setlists of one musician the same on all of their devic
 
 Facts checked by the Engineering lead's analysis (2026-12-13, sources in the M104 spec PR):
 
-- A browser app with no server of its own gets a **1-hour access token** from Google (the token flow, by a redirect or a popup); Google asks for consent only the first time, later sign-ins pass without input while the Google session is alive. Google documents no refresh token for a pure browser app (code + PKCE without a client secret is not documented; it may work and needs a spike). Microsoft (24-hour refresh token) and Dropbox (long-lived refresh token) both offer PKCE without a secret for browser apps.
+- A browser app with no server of its own gets a **1-hour access token** from Google (the token flow, by a redirect or a popup); Google asks for consent only the first time, later sign-ins pass without input while the Google session is alive. Google documents no refresh token for a pure browser app; the T-137 spike confirmed that code + PKCE without a client secret is refused (`invalid_request: client_secret is missing`). Microsoft (24-hour refresh token) and Dropbox (long-lived refresh token) both offer PKCE without a secret for browser apps.
 - The scope `drive.appdata` (a hidden folder only our app can read) is **non-sensitive**: no Google verification is needed. A Google project can be *Personal* (only its owner signs in, no warning screen, no 7-day expiry, cannot be changed later), *Testing* (up to 100 test users, a warning, consent expires after 7 days) or *Production* (no verification for this scope; a name and logo need brand verification on an own domain).
 - Google needs exact redirect addresses, so the previews of [P-0013](P-0013-previews-and-prod-on-cloudflare-workers.md) (one origin per PR) cannot sign in.
 - Drive v3 has no documented compare-and-swap write; Dropbox (`rev`) and OneDrive (`eTag`, `If-Match`) have one.
@@ -21,7 +21,7 @@ Facts checked by the Engineering lead's analysis (2026-12-13, sources in the M10
 **Sign-in**
 
 1. **Redirect token flow, own code** (recommended) — no dependency, no change of `script-src`, nothing long-lived stored (the token lives in `sessionStorage`, dies with the tab). A Sync now more than an hour after the last sign-in leaves the app for 1–2 s.
-2. **Code + PKCE with a stored refresh token** — no hourly round trip, but undocumented for Google (a spike decides) and a long-lived secret in IndexedDB.
+2. **Code + PKCE with a stored refresh token** — no hourly round trip, but a long-lived secret in IndexedDB; ruled out by the T-137 spike: Google refuses the exchange without a client secret.
 3. **Google Identity Services library** — a runtime dependency, a new script host in the CSP, popup only (popups are fragile in a home-screen app).
 
 **Conflicts of the same song changed on two devices between syncs**
@@ -39,7 +39,7 @@ Facts checked by the Engineering lead's analysis (2026-12-13, sources in the M10
 
 ## Decision
 
-Proposed (options marked *recommended* or *chosen* above):
+Accepted (options marked *recommended* or *chosen* above; confirmed by the T-137 spike):
 
 - **No backend of ours.** P-0004's rule becomes: *the app has no server of ours; the data leave the device only when the user taps Sync now, and only to the user's own cloud.* Without sync the app works exactly as before.
 - **Providers are replaceable:** one sync file and one pure merge owned by the app; a narrow connector contract (sign in, sign out, read the file, write it if unchanged, readable errors); a registry lists the providers. Google Drive (`appDataFolder`, scope `drive.appdata`) is the first and only provider of M104.
@@ -57,5 +57,5 @@ Proposed (options marked *recommended* or *chosen* above):
 - The database gets version 3 with a store of deletion marks and a store of the last synced change times; existing records need no migration ([P-0009](P-0009-song-storage.md)).
 - The specs of the sample songs and the sample setlist change (fixed old time); *Reset data…* also disconnects, forgets the deletion marks and leaves the cloud copy.
 - Every new field of `Song` or `Setlist` raises `syncVersion`, or an older app on another device would drop it.
-- Behavior on an iPhone or iPad home-screen app (redirect, Google session, `sessionStorage`) is unproven: the first task is a spike on real devices; if it fails, this ADR is revisited before any app code.
+- The T-137 spike (2026-12-14, a throwaway page on a separate address) proved the redirect sign-in and a read and write of `appDataFolder` on an iPhone and an iPad home-screen app, Android (tab and installed app) and Windows (Chrome, Edge): the redirect comes back into the home-screen app, `sessionStorage` and `state` survive, a later sign-in passes with no input in about 1 s. Closing a home-screen app on iOS clears `sessionStorage`, so the first Sync now after a restart passes through the sign-in again. Drive can return an older copy of the file for a few seconds after a write, which the merge must tolerate ([sync.md](../specs/sync.md#merge-planned)).
 - Adding OneDrive or Dropbox later: one connector file, its registration and its CSP host.
