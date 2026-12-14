@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeLibraries } from '../../../app/src/domain/sync-merge.js';
+import { mergeLibraries, validateBaseEntry } from '../../../app/src/domain/sync-merge.js';
 import { SAMPLE_TIME } from '../../../app/src/domain/change-time.js';
 
 const T0 = '2026-12-01T10:00:00.000Z';
@@ -364,4 +364,12 @@ test('a larger mix syncs and a second sync changes nothing', () => {
   // c changed on this device before the cloud's delete, with a base: the change wins.
   assert.ok(result.cloud.songs.some((record) => record.id === 'c'));
   assert.deepEqual(result.cloud.setlists.find((record) => record.id === 'l').songIds, ['a', 'b', 'c']);
+});
+
+// The base read from storage is checked: an entry that cannot be used is left out.
+test('a base entry is checked', () => {
+  assert.deepEqual(validateBaseEntry(base('song', 'a', T1)), base('song', 'a', T1));
+  for (const bad of [null, 'x', [], base('tag', 'a', T1), base('song', '', T1), base('song', 'a', 'yesterday'), { kind: 'song', id: 'a' }]) {
+    assert.equal(validateBaseEntry(bad), null, JSON.stringify(bad));
+  }
 });

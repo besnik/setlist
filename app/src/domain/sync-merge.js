@@ -41,6 +41,7 @@
 import { changeTime, SAMPLE_TIME } from './change-time.js';
 import { numberedName } from './import-plan.js';
 import { setlistEntry, songEntry } from './library-file.js';
+import { validateDeletionMark } from './sync-file.js';
 import { SETLIST_LIMITS } from './setlists.js';
 import { SONG_FIELD_LIMITS } from './song-fields.js';
 import { foldText } from './song-search.js';
@@ -66,6 +67,20 @@ import { foldText } from './song-search.js';
  * entry as synced — a record's `updatedAt` or a mark's `deletedAt`.
  * @typedef {{ kind: Kind, id: string, updatedAt: string }} BaseEntry
  */
+
+/**
+ * Checks one base entry read from storage; null when it cannot be used (it is then
+ * left out: the entry counts as not synced yet).
+ * @param {unknown} record
+ * @returns {BaseEntry | null}
+ */
+export function validateBaseEntry(record) {
+  if (typeof record !== 'object' || record === null) return null;
+  const { kind, id, updatedAt } = /** @type {Record<string, unknown>} */ (record);
+  // The same fields as a deletion mark, with the time under another name.
+  const mark = validateDeletionMark({ kind, id, deletedAt: updatedAt });
+  return mark === null ? null : { kind: mark.kind, id: mark.id, updatedAt: mark.deletedAt };
+}
 
 /**
  * The user's choice for one conflict (sync.md, "Conflicts").

@@ -92,3 +92,73 @@ test('deletion marks and change times', async ({ page }) => {
     expect(await marks(page)).toEqual([{ kind: 'setlist', id: 'party', deletedAt: later(2) }]);
   });
 });
+
+// The save of a sync (library-repository.js, applySync): all of it in one transaction,
+// marks with the cloud's time, a record that beats a mark drops it, the base replaced,
+// nothing saved when the device changed since the read, never a write over a damaged
+// record, play mode forgets deleted setlists, and a sync that received nothing is no
+// change for the backup reminder.
+test('the save of a sync', async ({ page }) => {
+  const LIBRARY = 'src/data/library-repository.js';
+  const T = '2026-12-14T10:00:00.000Z';
+  await page.goto('./');
+  await expect(page.getByText(/songs?$/).first()).toBeVisible();
+  for (const store of ['songs', 'setlists']) await inStore(page, store, 'clear');
+  await inStore(page, 'songs', 'put', [songs[0], songs[1], { id: 'bad', title: 42 }]);
+  await inStore(page, 'setlists', 'put', [setlists[0]]);
+  await page.evaluate((at) => localStorage.setItem('setlist.resume', JSON.stringify([{ setlistId: 'gig', songId: 'a', at }])), Date.now());
+
+  const input = await call(page, LIBRARY, 'readSyncInput');
+  expect(input.device.songs.map((song) => song.id)).toEqual(['a', 'b']);
+  expect(input.device.damaged).toEqual({ songs: ['bad'], setlists: [] });
+  expect(input.base).toEqual([]);
+
+  const nothing = { songs: [], setlists: [], deleted: [] };
+  const base = [{ kind: 'song', id: 'a', updatedAt: T }];
+  const result = (device, received) => ({ device: { ...nothing, ...device }, cloud: null, base, received, sent: 0 });
+
+  await test.step('nothing is saved when the device changed since the read', async () => {
+    await inStore(page, 'songs', 'put', [{ ...songs[2] }]);
+    expect(await call(page, LIBRARY, 'applySync', result({ deleted: [{ kind: 'song', id: 'a', deletedAt: T }] }, 1), input)).toBe(false);
+    expect(await inStore(page, 'songs', 'getAllKeys')).toEqual(['a', 'b', 'bad', 'c']);
+    expect(await marks(page)).toEqual([]);
+  });
+
+  await test.step('a write over a damaged record saves nothing', async () => {
+    const fresh = await call(page, LIBRARY, 'readSyncInput');
+    const over = result({ songs: [{ ...songs[0], id: 'bad' }], deleted: [{ kind: 'song', id: 'b', deletedAt: T }] }, 1);
+    await expect(call(page, LIBRARY, 'applySync', over, fresh)).rejects.toThrow(/damaged/);
+    expect(await inStore(page, 'songs', 'getAllKeys')).toEqual(['a', 'b', 'bad', 'c']);
+  });
+
+  await test.step('records, marks and the base are saved together', async () => {
+    const fresh = await call(page, LIBRARY, 'readSyncInput');
+    await page.evaluate(() => localStorage.removeItem('setlist.backup'));
+    const saved = result({
+      songs: [{ ...songs[0], title: 'From the cloud', updatedAt: T }],
+      deleted: [{ kind: 'song', id: 'b', deletedAt: T }, { kind: 'setlist', id: 'gig', deletedAt: T }, { kind: 'song', id: 'never', deletedAt: T }],
+    }, 3);
+    expect(await call(page, LIBRARY, 'applySync', saved, fresh)).toBe(true);
+    expect(await inStore(page, 'songs', 'get', 'a')).toMatchObject({ title: 'From the cloud', updatedAt: T });
+    expect(await inStore(page, 'songs', 'getAllKeys')).toEqual(['a', 'bad', 'c']);
+    expect(await inStore(page, 'setlists', 'getAllKeys')).toEqual([]);
+    expect(await marks(page)).toEqual([
+      { kind: 'setlist', id: 'gig', deletedAt: T },
+      { kind: 'song', id: 'b', deletedAt: T },
+      { kind: 'song', id: 'never', deletedAt: T },
+    ]);
+    expect(await inStore(page, 'syncBase', 'getAll')).toEqual(base);
+    expect(await page.evaluate(() => localStorage.getItem('setlist.resume'))).toBe('[]');
+    expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).not.toBeNull();
+  });
+
+  await test.step('a record older than its mark drops it; nothing received is no change', async () => {
+    const fresh = await call(page, LIBRARY, 'readSyncInput');
+    await page.evaluate(() => localStorage.removeItem('setlist.backup'));
+    const old = { ...songs[1], createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' };
+    expect(await call(page, LIBRARY, 'applySync', result({ songs: [old] }, 0), fresh)).toBe(true);
+    expect(await inStore(page, 'songs', 'get', 'b')).toEqual(old);
+    expect((await marks(page)).map((mark) => mark.id)).toEqual(['gig', 'never']);
+    expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).toBeNull();
+  });
+});

@@ -152,3 +152,14 @@ test('a refused removal hides the stored places for this run', async () => {
   assert.equal((await repository.getResume('b'))?.songId, 's2');
   assert.equal(await repository.getResume('a'), null);
 });
+
+// Rule (sync.md, "Merge"): given a sync deletes a setlist, its place is forgotten;
+// the places of other setlists stay.
+test('forgetResumesOf forgets only the places of these setlists', async () => {
+  const repository = await freshRepository();
+  await repository.setResume('a', 's1');
+  await repository.setResume('b', 's2');
+  await repository.forgetResumesOf(['a', 'gone']);
+  assert.equal(await repository.getResume('a'), null);
+  assert.equal((await repository.getResume('b'))?.songId, 's2');
+});

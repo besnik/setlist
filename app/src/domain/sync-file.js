@@ -84,11 +84,11 @@ export function writeSyncFile({ songs, setlists, deleted }, writtenAt) {
 }
 
 /**
- * Checks one deletion mark; null when it cannot be used.
+ * Checks one deletion mark, of the file or of storage; null when it cannot be used.
  * @param {unknown} record
  * @returns {DeletionMark | null}
  */
-function checkMark(record) {
+export function validateDeletionMark(record) {
   if (!isObject(record)) return null;
   const { kind, id, deletedAt } = /** @type {Record<string, unknown>} */ (record);
   if (!KINDS.includes(/** @type {string} */ (kind)) || typeof id !== 'string' || id === '' || !isDateTime(deletedAt)) return null;
@@ -140,7 +140,7 @@ export function readSyncFile(text) {
   const keys = new Set();
   const checkedSongs = checkAll(songs, validateSong, (song) => `song:${song.id}`, keys);
   const checkedSetlists = checkAll(setlists, validateSetlist, (setlist) => `setlist:${setlist.id}`, keys);
-  const checkedMarks = checkAll(deleted, checkMark, (mark) => `${mark.kind}:${mark.id}`, keys);
+  const checkedMarks = checkAll(deleted, validateDeletionMark, (mark) => `${mark.kind}:${mark.id}`, keys);
   if (checkedSongs === null || checkedSetlists === null || checkedMarks === null) return damaged;
   return { ok: true, library: { songs: checkedSongs, setlists: checkedSetlists, deleted: checkedMarks } };
 }
