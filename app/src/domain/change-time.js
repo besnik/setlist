@@ -6,6 +6,14 @@
 // Pure: the caller passes the moment `now`.
 
 /**
+ * The fixed old time the sample songs and the sample setlist are saved with, as added
+ * and last changed (sync.md, "Reset data and samples"): untouched samples never win
+ * over a song changed or deleted on another device, and the merge of a sync knows an
+ * untouched sample by it (domain/sync-merge.js).
+ */
+export const SAMPLE_TIME = '2000-01-01T00:00:00.000Z';
+
+/**
  * The time to store for a change made at `now`: `now`, or 1 ms after the latest of
  * the earlier times when `now` is not later than it. Earlier times that are missing
  * or not a date (a damaged record) are left out.
