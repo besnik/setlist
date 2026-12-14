@@ -6,7 +6,8 @@
 //   any file fails, the install fails, so a partial update never becomes active
 //   and the app keeps its current version (the browser tries again later).
 // - fetch: answers the app's requests from this version's cache (cache-first);
-//   the start page ('./' or './index.html') is answered with index.html.
+//   the start page ('./' or './index.html') is answered with index.html. Requests
+//   to other sites (sync with a cloud) are left to the browser.
 // - activate: removes the caches of older versions. The browser activates a new
 //   worker only when no page of the app is open (no skipWaiting), so a new version
 //   is used from the next start and a performance is never interrupted.
@@ -14,7 +15,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.14.4';
+const VERSION = '2026.12.14.5';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -32,6 +33,8 @@ const FILES = [
   'src/data/settings-repository.js',
   'src/data/song-repository.js',
   'src/data/sync/connectors.js',
+  'src/data/sync/google-drive.js',
+  'src/data/sync/sync-error.js',
   'src/data/sync/sync-run.js',
   'src/data/sync/sync-state.js',
   'src/domain/ai-prompt.js',
@@ -78,6 +81,7 @@ const FILES = [
   'src/ui/song-draft.js',
   'src/ui/song-start.js',
   'src/ui/stage.js',
+  'src/ui/sync-sign-in.js',
   'src/ui/tabs.js',
   'src/ui/theme.js',
   'src/ui/transpose.js',
@@ -205,6 +209,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // Requests to other sites (a cloud's API, sync.md) pass untouched: never from the cache.
+  if (url.origin !== self.location.origin) return;
   url.search = ''; // e.g. './?sw' (see src/data/app-version.js) is the start page too
   const key = START_PAGES.has(url.href) ? 'index.html' : request;
   event.respondWith(
