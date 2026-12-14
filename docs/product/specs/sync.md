@@ -76,7 +76,7 @@ What reaches the other side by itself and what the user decides (CEO, 2026-12-13
   - the song as "<title> — <artist>" ("Unknown artist" when empty), or the setlist as "<name> (setlist)",
   - one line per version, **This device** and **Your cloud**, each with the time of its last change ("today 18:04", "yesterday 21:10", "12 December 18:04"); for a song also its key with the transposition (the key chip and e.g. "(+2)", see *UX and visual design*) and the number of lines of its text; for a setlist its name and number of songs,
   - three choices: **Keep both** (accent, recommended), **Keep mine**, **Keep the cloud's**,
-  - a checkbox **Do the same for the remaining N** (shown when more than one conflict remains),
+  - a checkbox **Do the same for the remaining N** (shown when at least one more conflict follows the current one; N counts only those after it),
   - **Back** to the previous conflict (not on the first) and **Cancel**.
 - Rule: **Keep both**: the cloud's version keeps its id (so the other devices are not affected) and this device's version is added as a new song or setlist with a new id and " (2)" (or the next free number) after its title or name, as *Keep both* of the import ([import-export.md](import-export.md#keep-both-the-recommended-choice)). The setlists on this device keep pointing to the id, now the cloud's version.
 - Rule: **Keep mine**: this device's version is kept and sent to the cloud. **Keep the cloud's**: the cloud's version replaces this device's.
@@ -107,7 +107,7 @@ Chosen by the CEO from a prototype (T-143, 2026-12-14): **variant A** for both t
 - **Conflict steps B** — a full screen with three choice cards that hold the versions (a tap goes on at once): a new screen and a new component for a rare flow.
 - **Conflict steps C** — a sheet with three radio choices and *Next* / *Done*: one tap more per conflict.
 
-The Sync section is part of the Settings screen, a browse screen ([guidelines](../design/guidelines.md#principles)). Built from existing components only: the section heading and card of Settings, the pill button, the dialog, the key chip and the checkbox row ([guidelines](../design/guidelines.md)). No new token, text style or component.
+The Sync section is part of the Settings screen, a browse screen ([guidelines](../design/guidelines.md#principles)). Built from existing components: the section heading and card of Settings, the pill button, the dialog with stacked buttons, the key chip and the checkbox row ([guidelines](../design/guidelines.md)). No new token or text style; the pill's *Plain outline* variant (already used by *Copy address*) is now named in the guidelines.
 
 ### Sync section
 
@@ -139,9 +139,9 @@ Preview (no sign-in registered for this address)
 └────────────────────────────────┘
 ```
 
-- **Buttons** at the full width of the card, as *Reset data…* of the Data section: *Connect Google Drive* and *Sync now* are the accent pill (the one action of the card), *Disconnect* a plain pill with a 1 px `--color-line` border, so it shows on the surface card (as *Copy address* of the About screen).
-- **While a sync runs:** *Sync now* shows a small turning circle (14 px, 2 px stroke in the button's text colour; still under `prefers-reduced-motion`) and the text "Syncing…", and both buttons are disabled (the pill's disabled state). The message line of the last action is gone. Given the sync passes through the sign-in, the app leaves the page and comes back with the button in the same state until the sync ends.
-- **The message line** (every line of *Connect*, *Coming back from the sign-in*, *Sync now*, *Conflicts* and *Disconnect*): one paragraph in `small`, `--color-ink` for a result ("Synced. …", "Sync cancelled. …", "Disconnected. …") and `--color-danger` for a failure; a status region, so a screen reader reads it. Without a connection it sits below *Connect*; with one, between *Sync now* and *Disconnect*. It shows the outcome of the last action only, and it belongs to the screen: leaving Settings forgets it. In *Disconnect*'s line, "your Google account's settings" is the link to the provider's page of connected apps, in the style of the About screen's address link (`--color-accent`, 600, underlined); it opens in a new tab.
+- **Buttons** at the full width of the card, as *Reset data…* of the Data section: *Connect Google Drive* and *Sync now* are the accent pill (the one action of the card), *Disconnect* a plain outline pill, so it shows on the surface card.
+- **While a sync runs:** *Sync now* shows a small turning circle (14 px, 2 px stroke in the button's text colour; still under `prefers-reduced-motion`) and the text "Syncing…", and both buttons are disabled (the pill's disabled state), *Disconnect* too. The message line of the last action is gone. While the conflict questions are open, the card stays in this state behind the dialog. Given the sync passes through the sign-in, the app leaves the page and comes back with the button in the same state until the sync ends.
+- **The message line** (every line of *Connect*, *Coming back from the sign-in*, *Sync now*, *Conflicts* and *Disconnect*): one paragraph in `small`, `--color-ink` for a result or a cancel ("Synced. …", "Sync cancelled. …", "Not connected. You cancelled the sign-in.", "Disconnected. …") and `--color-danger` for a failure (every other line); a status region, so a screen reader reads it. Without a connection it sits below *Connect*; with one, between *Sync now* and *Disconnect*. It shows the outcome of the last action only, and it belongs to the screen: leaving Settings forgets it. In *Disconnect*'s line, "your Google account's settings" is the link to the provider's page of connected apps, in the style of the About screen's address link (`--color-accent`, 600, underlined; about 3.4 : 1 on the light surface, the same as that link); it opens in a new tab.
 - **Refused access** (`denied`): the card goes back to *Not connected*, with the failure line below *Connect Google Drive*.
 - **Reset data…** adds its line about the cloud as a third paragraph of the question ([settings.md — Reset question](settings.md#reset-question-and-failure-message)), only when a cloud is connected.
 
@@ -156,32 +156,32 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 │ changed on this device and in  │      │ ┌────────────────────────────┐ │
 │ your cloud since the last      │      │ │ This device                │ │  version box: bg colour,
 │ sync. Decide for each which    │      │ │ today 18:04 · [A] (+2) ·   │ │  card radius, padding 10 12;
-│ version to keep.               │      │ │ 42 lines                   │ │  label body 600 ink,
+│ version to keep.               │      │ │ 42 lines                   │ │  label body semibold
 │          ┌──────┐ ┌─────────┐  │      │ └────────────────────────────┘ │  details small muted;
 │          │Cancel│ │ Resolve │  │      │ ┌────────────────────────────┐ │  8 px apart
 │          └──────┘ └─────────┘  │      │ │ Your cloud                 │ │
 └────────────────────────────────┘      │ │ yesterday 21:10 · [G] ·    │ │
-  Cancel plain with a line border,      │ │ 40 lines                   │ │
+  Cancel plain outline,                 │ │ 40 lines                   │ │
   Resolve accent                        │ └────────────────────────────┘ │
                                         │ ┌────────────────────────────┐ │
                                         │ │        Keep both           │ │  accent pill, full width,
                                         │ └────────────────────────────┘ │  16 px below the versions
                                         │ ┌────────────────────────────┐ │
-                                        │ │        Keep mine           │ │  plain pills with a 1 px
-                                        │ └────────────────────────────┘ │  line border, full width,
+                                        │ │        Keep mine           │ │  plain outline pills,
+                                        │ └────────────────────────────┘ │  full width,
                                         │ ┌────────────────────────────┐ │  8 px apart
                                         │ │     Keep the cloud's       │ │
                                         │ └────────────────────────────┘ │
                                         │ ☐ Do the same for the          │  checkbox row, as in a dialog
-                                        │   remaining 3                  │  (shown when more remain)
+                                        │   remaining 3                  │  (when more follow)
                                         │               Back   Cancel    │  plain pills without fill,
                                         └────────────────────────────────┘  right-aligned (no Back on 1)
 ```
 
-- **Summary question:** title, text, *Cancel* (plain) first and *Resolve* (accent) on the right; the focus on *Cancel*, the safe choice, as in every question of the app.
-- **A step:** the counter "1 of 4", the title "<title> — <artist>" or "<name> (setlist)", the two version boxes, the three choices, the checkbox and *Back* and *Cancel*. The choices are buttons: a tap applies the choice and shows the next step (or, after the last, ends the questions); there is no *Next*. The focus starts on *Keep both* at every step.
-- **Version details:** for a song "<time> · <key chip> (<shift>) · <N> lines" — the key chip of the song row with the key as written; the shift in parentheses only when the song is transposed ("+2", "−1"); no chip when the song has no key. For a setlist "<time> · <name> · <N> songs". The time as in *Conflicts* ("today 18:04", "yesterday 21:10", "12 December 18:04").
-- **Do the same for the remaining N:** the checkbox row of a dialog; given it is ticked, the next choice is applied to this and every remaining conflict and the questions end. *Back* shows the previous conflict again, with the box unticked; its choice is made again.
+- **Summary question:** title, text, *Cancel* (plain outline, so it shows on the surface of the dialog) first and *Resolve* (accent) on the right; the focus on *Cancel*, the safe choice, as in every question of the app.
+- **A step:** the counter "1 of 4", the title "<title> — <artist>" or "<name> (setlist)", the two version boxes, the three choices, the checkbox and *Back* and *Cancel*. The choices are buttons: a tap applies the choice and shows the next step (or, after the last, ends the questions); there is no *Next*. The stacked choices follow the [dialog with stacked buttons](../design/guidelines.md#dialog-with-stacked-buttons): the title gets the focus at every step, also when *Resolve* shows the first one, so the step opens scrolled to its top. *Cancel* is the safe choice that Escape, a tap on the backdrop and Back choose; it sits in the bottom row with *Back*, not in the stack.
+- **Version details:** for a song "<time> · <key chip> (<shift>) · <N> lines" ("1 line") — the key chip of the song row with the key as written; the shift in parentheses only when the song is transposed ("+2", "−1"); no chip when the song has no key. For a setlist "<time> · <name> · <N> songs" ("1 song"). The time as in *Conflicts*: "today 18:04", "yesterday 21:10", an earlier day of this year "12 December 18:04", another year "12 December 2025 18:04".
+- **Do the same for the remaining N:** the checkbox row of a dialog, shown when at least one more conflict follows the current one; N counts only the conflicts after it (at "3 of 4": "Do the same for the remaining 1"). Given it is ticked, the next choice is applied to this and every remaining conflict and the questions end. *Back* shows the previous conflict again, with the box unticked; its choice is made again.
 - **Cancel, Escape, Back of the browser, a tap on the backdrop** all cancel the whole sync (*Conflicts*).
 
 ### Self-check
