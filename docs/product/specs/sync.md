@@ -37,8 +37,8 @@ The songs and setlists of one musician are the same on all of their devices (lap
 - Rule: given the sync fails at any step, then the songs and setlists on the device are either all merged or not changed at all (never half), the cloud file is never left damaged, the time of the last sync does not change, and a line says what went wrong. Details go to the app log ([ADR P-0007](../decisions/P-0007-error-handling-and-logging.md)). The lines:
   - offline: "You are offline. Connect to the internet and try again.";
   - the provider refuses access (the user removed the app's access): "Google Drive refused access. Connect again." and the section shows *Connect* again;
-  - the cloud is full: "Your Google Drive is full. Nothing was synced.";
-  - the cloud file is too big for the app to send: "Your library is too big to sync. Nothing was synced.";
+  - the cloud is full: "Your Google Drive is full. Nothing was sent.";
+  - the cloud file is too big for the app to send: "Your library is too big to sync. Nothing was sent.";
   - the cloud file kept changing (another device synced at the same moment, three tries): "Another device was syncing at the same time. Try again.";
   - the device's storage is full or not available: "Could not save on this device. The device's storage is full or not available. Nothing was changed.";
   - the cloud file was written by a newer version of the app: "Update the app on this device, then sync again." (nothing is written);
@@ -74,9 +74,9 @@ What reaches the other side by itself and what the user decides (CEO, 2026-12-13
 - Rule: Resolve shows the conflicts one by one, songs first (by title), then setlists (by name). Each step shows:
   - a counter, "1 of 4",
   - the song as "<title> — <artist>" ("Unknown artist" when empty), or the setlist as "<name> (setlist)",
-  - one line per version, **This device** and **Your cloud**, each with the time of its last change ("today 18:04", "yesterday 21:10", "12 December 18:04"); for a song also its key with the transposition (e.g. "key A (+2)") and the number of lines of its text; for a setlist its name and number of songs,
+  - one line per version, **This device** and **Your cloud**, each with the time of its last change ("today 18:04", "yesterday 21:10", "12 December 18:04"); for a song also its key with the transposition (the key chip and e.g. "(+2)", see *UX and visual design*) and the number of lines of its text; for a setlist its name and number of songs,
   - three choices: **Keep both** (accent, recommended), **Keep mine**, **Keep the cloud's**,
-  - a checkbox **Do the same for the remaining N** (shown when more than one conflict remains),
+  - a checkbox **Do the same for the remaining N** (shown when at least one more conflict follows the current one; N counts only those after it),
   - **Back** to the previous conflict (not on the first) and **Cancel**.
 - Rule: **Keep both**: the cloud's version keeps its id (so the other devices are not affected) and this device's version is added as a new song or setlist with a new id and " (2)" (or the next free number) after its title or name, as *Keep both* of the import ([import-export.md](import-export.md#keep-both-the-recommended-choice)). The setlists on this device keep pointing to the id, now the cloud's version.
 - Rule: **Keep mine**: this device's version is kept and sent to the cloud. **Keep the cloud's**: the cloud's version replaces this device's.
@@ -100,7 +100,96 @@ What reaches the other side by itself and what the user decides (CEO, 2026-12-13
 
 ## UX and visual design
 
-Not designed yet: the Sync section is an extension of the UI, so the UI task starts with a clickable prototype of 2–3 variants (how connect, status, Sync now, errors and disconnect sit in one card; [new-feature 3a](../../../.claude/skills/new-feature/SKILL.md)). Built from existing components (section heading, card, pill button, a status line).
+Chosen by the CEO from a prototype (T-143, 2026-12-14): **variant A** for both the Sync section and the conflict steps. The prototype is a reference only; it is not kept ([new-feature 3e](../../../.claude/skills/new-feature/SKILL.md)). Rejected:
+
+- **Sync section B** — a status block with a coloured dot (Synced / Not synced / Syncing…) that takes the message in its place, *Disconnect* and *Sync now* side by side at the end of the card: a dot is one more symbol to learn, and a failure hid the account.
+- **Sync section C** — one compact row (provider, last sync, a small *Sync now*), the account and *Disconnect* in a sheet behind the row: *Disconnect* hidden one tap deeper, and the small button is harder to hit.
+- **Conflict steps B** — a full screen with three choice cards that hold the versions (a tap goes on at once): a new screen and a new component for a rare flow.
+- **Conflict steps C** — a sheet with three radio choices and *Next* / *Done*: one tap more per conflict.
+
+The Sync section is part of the Settings screen, a browse screen ([guidelines](../design/guidelines.md#principles)). Built from existing components: the section heading and card of Settings, the pill button, the dialog with stacked buttons, the key chip and the checkbox row ([guidelines](../design/guidelines.md)). No new token or text style; the pill's *Plain outline* variant (already used by *Copy address*) is now named in the guidelines.
+
+### Sync section
+
+The section heading **Sync** and one card, as the other sections of Settings ([settings.md](settings.md#settings-screen)), between *Theme* and *Data*. The card shows one of three states.
+
+```
+Not connected                         Connected
+┌────────────────────────────────┐    ┌────────────────────────────────┐
+│ Keep your songs and setlists   │    │ Google Drive                   │  provider: row, ink
+│ the same on all your devices.  │    │ musician@example.com           │  account: small, muted, 4 px below
+│ They are stored in a hidden    │    │ Last synced today at 18:04     │  last sync: small, muted
+│ folder of your own Google      │    │ ┌────────────────────────────┐ │
+│ Drive.                         │    │ │         Sync now           │ │  accent pill, full card width,
+│ ┌────────────────────────────┐ │    │ └────────────────────────────┘ │  12 px below
+│ │   Connect Google Drive     │ │    │ Synced. 3 changes received,    │  message line (only when there is
+│ └────────────────────────────┘ │    │ 1 sent.                        │  one): small, 12 px below
+│ Not connected. You cancelled   │    │ ┌────────────────────────────┐ │
+│ the sign-in.                   │    │ │        Disconnect          │ │  plain pill with a 1 px line
+└────────────────────────────────┘    │ └────────────────────────────┘ │  border, full width, 12 px below
+  text: body, muted;                  └────────────────────────────────┘
+  Connect: accent pill, full width,
+  12 px below; message line 12 px below
+
+Preview (no sign-in registered for this address)
+┌────────────────────────────────┐
+│ Sync works only in the app at  │  body, muted; the address in ink,
+│ https://setlist.halitestudios. │  wraps anywhere; no button
+│ workers.dev.                   │
+└────────────────────────────────┘
+```
+
+- **Buttons** at the full width of the card, as *Reset data…* of the Data section: *Connect Google Drive* and *Sync now* are the accent pill (the one action of the card), *Disconnect* a plain outline pill, so it shows on the surface card.
+- **While a sync runs:** *Sync now* shows a small turning circle (14 px, 2 px stroke in the button's text colour; still under `prefers-reduced-motion`) and the text "Syncing…", and both buttons are disabled (the pill's disabled state), *Disconnect* too. The message line of the last action is gone. While the conflict questions are open, the card stays in this state behind the dialog. Given the sync passes through the sign-in, the app leaves the page and comes back with the button in the same state until the sync ends.
+- **The message line** (every line of *Connect*, *Coming back from the sign-in*, *Sync now*, *Conflicts* and *Disconnect*): one paragraph in `small`, `--color-ink` for a result or a cancel ("Synced. …", "Sync cancelled. …", "Not connected. You cancelled the sign-in.", "Disconnected. …") and `--color-danger` for a failure (every other line); a status region, so a screen reader reads it. Without a connection it sits below *Connect*; with one, between *Sync now* and *Disconnect*. It shows the outcome of the last action only, and it belongs to the screen: leaving Settings forgets it. In *Disconnect*'s line, "your Google account's settings" is the link to the provider's page of connected apps, in the style of the About screen's address link (`--color-accent`, 600, underlined; about 3.4 : 1 on the light surface, the same as that link); it opens in a new tab.
+- **Refused access** (`denied`): the card goes back to *Not connected*, with the failure line below *Connect Google Drive*.
+- **Reset data…** adds its line about the cloud as a third paragraph of the question ([settings.md — Reset question](settings.md#reset-question-and-failure-message)), only when a cloud is connected.
+
+### The conflict question and steps
+
+The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): a bottom sheet on a phone, a centered card from 600 px. The summary question is a dialog of its own; Resolve replaces its content by the first step, and each choice the step by the next one, in the same dialog (no closing and opening between the steps).
+
+```
+├────────────────────────────────┤      ├────────────────────────────────┤
+│ Changed on both sides          │      │ 1 of 4                         │  counter: small, muted
+│ 3 songs and 1 setlist were     │      │ Hallelujah — Leonard Cohen     │  title: row, wraps
+│ changed on this device and in  │      │ ┌────────────────────────────┐ │
+│ your cloud since the last      │      │ │ This device                │ │  version box: bg colour,
+│ sync. Decide for each which    │      │ │ today 18:04 · [A] (+2) ·   │ │  card radius, padding 10 12;
+│ version to keep.               │      │ │ 42 lines                   │ │  label body semibold
+│          ┌──────┐ ┌─────────┐  │      │ └────────────────────────────┘ │  details small muted;
+│          │Cancel│ │ Resolve │  │      │ ┌────────────────────────────┐ │  8 px apart
+│          └──────┘ └─────────┘  │      │ │ Your cloud                 │ │
+└────────────────────────────────┘      │ │ yesterday 21:10 · [G] ·    │ │
+  Cancel plain outline,                 │ │ 40 lines                   │ │
+  Resolve accent                        │ └────────────────────────────┘ │
+                                        │ ┌────────────────────────────┐ │
+                                        │ │        Keep both           │ │  accent pill, full width,
+                                        │ └────────────────────────────┘ │  16 px below the versions
+                                        │ ┌────────────────────────────┐ │
+                                        │ │        Keep mine           │ │  plain outline pills,
+                                        │ └────────────────────────────┘ │  full width,
+                                        │ ┌────────────────────────────┐ │  8 px apart
+                                        │ │     Keep the cloud's       │ │
+                                        │ └────────────────────────────┘ │
+                                        │ ☐ Do the same for the          │  checkbox row, as in a dialog
+                                        │   remaining 3                  │  (when more follow)
+                                        │               Back   Cancel    │  plain pills without fill,
+                                        └────────────────────────────────┘  right-aligned (no Back on 1)
+```
+
+- **Summary question:** title, text, *Cancel* (plain outline, so it shows on the surface of the dialog) first and *Resolve* (accent) on the right; the focus on *Cancel*, the safe choice, as in every question of the app.
+- **A step:** the counter "1 of 4", the title "<title> — <artist>" or "<name> (setlist)", the two version boxes, the three choices, the checkbox and *Back* and *Cancel*. The choices are buttons: a tap applies the choice and shows the next step (or, after the last, ends the questions); there is no *Next*. The stacked choices follow the [dialog with stacked buttons](../design/guidelines.md#dialog-with-stacked-buttons): the title gets the focus at every step, also when *Resolve* shows the first one, so the step opens scrolled to its top. *Cancel* is the safe choice that Escape, a tap on the backdrop and Back choose; it sits in the bottom row with *Back*, not in the stack.
+- **Version details:** for a song "<time> · <key chip> (<shift>) · <N> lines" ("1 line") — the key chip of the song row with the key as written; the shift in parentheses only when the song is transposed ("+2", "−1"); no chip when the song has no key. For a setlist "<time> · <name> · <N> songs" ("1 song"). The time as in *Conflicts*: "today 18:04", "yesterday 21:10", an earlier day of this year "12 December 18:04", another year "12 December 2025 18:04".
+- **Do the same for the remaining N:** the checkbox row of a dialog, shown when at least one more conflict follows the current one; N counts only the conflicts after it (at "3 of 4": "Do the same for the remaining 1"). Given it is ticked, the next choice is applied to this and every remaining conflict and the questions end. *Back* shows the previous conflict again, with the box unticked; its choice is made again.
+- **Cancel, Escape, Back of the browser, a tap on the backdrop** all cancel the whole sync (*Conflicts*).
+
+### Self-check
+
+- On a 320 px phone the card and the dialog never scroll sideways: the buttons take the full width and their texts fit on one line ("Connect Google Drive" and "Keep the cloud's" are the longest); the account, the address of the preview line and the titles wrap.
+- In landscape on a phone the step's content scrolls inside the sheet (at most 85 % of the screen height), so every choice and *Cancel* stay reachable.
+- Touch targets: every pill and the checkbox row at least `--touch-min`.
+- Colours: the failure line is `--color-danger` on `--color-surface` (5.2 : 1 light, 6.2 : 1 dark); the version boxes are `--color-bg` on `--color-surface`, muted on bg 4.5 : 1 light, at the 14 px of `small` (the limit of the light muted token: not darker than `--color-bg`, not below 13 px).
 
 ## Notes for Design / Engineering
 
@@ -114,7 +203,7 @@ From the Engineering lead's analysis (2026-12-13). Working notes until M104 clos
 - **Built in T-138:** database version 3 adds the stores `deleted` and `syncBase`, both keyed by `[kind, id]` (a song and a setlist may share an id). `database.js` writes a mark in every `remove` of a song or setlist that is stored and drops it in every `put` of the same id, in the same transaction (`change` adds the `deleted` store to its scope by itself), so no repository can forget it; `clear` leaves no marks. The change time is `changeTime(now, ...stored)` (`domain/change-time.js`), used by every repository write of an existing record and by the import's *Replace*; the merge of T-140 uses the same function. Not yet: an import that saves a record under the id of a deletion mark keeps the file's change time (the mark is dropped); the rule *later than any deletion mark* of *Other features* comes with T-144.
 - **Built in T-139:** `domain/sync-file.js` writes and reads the sync file: the Setlist file of version 1 (P-0010) with `syncVersion: 1` and `deleted` (`{ kind, id, deletedAt }`), not indented (its size counts for the upload). The reader refuses a higher `syncVersion` or `fileVersion` (`newer-version`) and treats the file as `damaged` when anything in it cannot be used — not JSON, no marker, a list missing, one song, setlist or mark that fails the checks of storage, an id twice in its kind or as a record and a mark — instead of leaving the record out, so a rewrite never drops it from the cloud. An empty library is a valid file; setlists may name songs that are not in it (the merge's work). A unit test pins the fields of songs, setlists and marks to `syncVersion` (and to `validateSong` / `validateSetlist`), and a fixed version 1 file guards the reader. Duplicate files in `appDataFolder` are the connector's and the run's work (T-141, T-142).
 - **Built in T-140:** `domain/sync-merge.js`: `mergeLibraries({ device, cloud, base, choices, now, newId })` → `{ conflicts, result }`. `device` is the good records, the marks and the ids of the damaged stored records; `cloud` the checked sync file (null when there is none yet); `base` the stored `syncBase` entries, whose `updatedAt` is the record's last change or the mark's `deletedAt` as synced. Without a choice for every conflict `result` is null (nothing may be saved); with them (`keep-both`, `keep-mine`, `keep-cloud`, by the conflict's `key`, `song:<id>` or `setlist:<id>`) `result` holds the device's writes (records to put, marks to write — each removes its record, with the mark's own time), the whole cloud library (null when the cloud already holds it), the whole new base and the counts `received` and `sent` (changes of content; a change of time only is written but not counted). Conflicts come songs first by title, then setlists by name, each with both versions (setlists without the deleted songs). *Keep mine* gives the kept version `changeTime(now, mine, cloud)`, so a device that synced the cloud's version sees it as a change. *Keep both* keeps the copy's times. An untouched sample is one whose `updatedAt` is `SAMPLE_TIME` (moved to `domain/change-time.js`). A damaged record's id is left out: the device is not written, the cloud's entry for it stays and its base entry is kept. A mark for a record a side never had is written there but not counted. For T-141: forgetting the play mode place of a deleted setlist comes from the setlist marks of the device's writes; a record put by `applySync` may be older than the mark it replaces (a change beats a delete), so it must go through the put that drops the mark; the cloud entries of damaged ids are passed on as they are (not cleaned of deleted songs).
-- **Built in T-141:** `data/sync/connectors.js` (the contract as above, `syncError` / `syncErrorCode`, the registry `CONNECTORS` — empty until T-142 — `findConnector`, `worksAt`), `data/sync/sync-state.js` (`setlist.sync` in localStorage: `{ provider, account, lastSync }`; `saveConnection`, `saveLastSync`, `forgetSyncState`), `data/sync/sync-run.js` (`syncNow(connector, ask)` → `synced` / `signing-in` / `cancelled` / `failed` with a reason; unit tests with a fake connector) and `readSyncInput` / `applySync` in `library-repository.js`. The order of one try: read the cloud file first, then the device, so the window between the device's read and its save is only the merge (and the conflict questions). Because the device's read and save are two transactions, `applySync` compares a stamp of everything stored and saves nothing when another tab changed a song meanwhile: the run tries again, or, after conflict questions, stops with "Another device synced meanwhile" (the same line as a changed cloud file). After a save on the device, a cloud write that loses the race starts another try (the cloud is then older than the base, so the device's changes are sent again); `received` adds up over the tries, `sent` is the last try's. A sign-in that expires mid-way leaves for the sign-in after the device was saved; the next run sends what the cloud lacks. The backup reminder rule of a sync is built here (`change(…, { quiet })`), the connector's `revision` is opaque (Drive's `version` in T-142). `denied` does not forget the connection by itself: the Sync section (T-144) shows *Connect* again. For T-144: when the cloud write fails (`cloud-full`, `too-big`, `denied`, offline), the device may already hold the received changes, so the lines' "Nothing was synced" should become e.g. "Nothing was sent" (the next sync sends it).
+- **Built in T-141:** `data/sync/connectors.js` (the contract as above, `syncError` / `syncErrorCode`, the registry `CONNECTORS` — empty until T-142 — `findConnector`, `worksAt`), `data/sync/sync-state.js` (`setlist.sync` in localStorage: `{ provider, account, lastSync }`; `saveConnection`, `saveLastSync`, `forgetSyncState`), `data/sync/sync-run.js` (`syncNow(connector, ask)` → `synced` / `signing-in` / `cancelled` / `failed` with a reason; unit tests with a fake connector) and `readSyncInput` / `applySync` in `library-repository.js`. The order of one try: read the cloud file first, then the device, so the window between the device's read and its save is only the merge (and the conflict questions). Because the device's read and save are two transactions, `applySync` compares a stamp of everything stored and saves nothing when another tab changed a song meanwhile: the run tries again, or, after conflict questions, stops with "Another device synced meanwhile" (the same line as a changed cloud file). After a save on the device, a cloud write that loses the race starts another try (the cloud is then older than the base, so the device's changes are sent again); `received` adds up over the tries, `sent` is the last try's. A sign-in that expires mid-way leaves for the sign-in after the device was saved; the next run sends what the cloud lacks. The backup reminder rule of a sync is built here (`change(…, { quiet })`), the connector's `revision` is opaque (Drive's `version` in T-142). `denied` does not forget the connection by itself: the Sync section (T-144) shows *Connect* again. When the cloud write fails (`cloud-full`, `too-big`, `denied`, offline), the device may already hold the received changes, so those lines say "Nothing was sent" (the next sync sends it; T-143).
 - **Built in T-142:** `data/sync/google-drive.js` (`GOOGLE_DRIVE` in the registry; the errors moved to `data/sync/sync-error.js`, re-exported by `connectors.js`) and `ui/sync-sign-in.js`, which `main.js` awaits before the router. The sign-in: `response_type=token`, `scope=drive.appdata`, a random `state` (one answer accepted once), `login_hint` from the stored account when Google Drive was the connected provider; the token and its expiry in `sessionStorage`, not used in its last minute. An answer is any fragment with `state`, `access_token` or `error` (not a route, `#/…`): it is taken out of the address (`history.replaceState`) before it is checked, then the app opens on `#/settings`. `access_token` with `token_type` Bearer, a positive `expires_in` and the scope granted → `finished`; `error=access_denied`, or the app folder not allowed (Google lets the user untick it) → `cancelled`; no state of this tab, another state, another error, an unusable token → `not-finished`. The answer waits in `takeSyncSignIn()` for the Sync section: for T-144, given `finished` and no provider connected, it is the connect (save the connection with `account()`, then sync); given a provider connected, it is the sync that left for the sign-in. The file: revision `<file id>:<version>`; `write` lists the files and refuses (`remote-changed`) when the oldest is no longer at the revision, or a file appeared when none was read; the first write is one multipart request (no device reads an empty file); newer files of the same name are deleted after a successful write (never on a read: a cancelled sync changes nothing in the cloud); a 404 is `remote-changed` only for the upload of a write (the file was deleted meanwhile), `unavailable` everywhere else. A text over 5 MB is refused as `too-big` before anything is sent. The service worker lets requests to other sites pass. The client id is the one of the CEO's Google project (T-137); only the Sync section of T-144 uses the connector. The registered origins are prod, `http://localhost:8080` (npm start) and `http://localhost:4173` (the e2e server, Google faked).
 - **Base:** a store `syncBase` in database version 3 (`{ kind, id, updatedAt }` as last synced), written in the same transaction as the merge; forgotten by Disconnect and Reset data. "Same content" = equal JSON of the synced fields. The merge is a pure function returning the merged records plus the list of conflicts; the user's choices are a second input.
 - **Tabs:** one sync at a time across tabs, e.g. with the Web Locks API (`navigator.locks`), falling back to a run without a lock where it is missing.
