@@ -1,6 +1,7 @@
 // Continue (product spec play-mode.md, "Continue"; setlists.md, Setlist): play mode
 // remembers the song a setlist was left at; the Setlist screen then shows the Continue
-// pill and marks that song's row, scrolled into view. Not for the first or the last song,
+// pill and marks that song's row, scrolled into view, and the setlist's Play button on
+// the Setlists screen (T-152) leads there too. Not for the first or the last song,
 // not after 12 hours, and not when the song is gone: those rules are unit-tested
 // (resume.test.js, resume-repository.test.js).
 
@@ -10,7 +11,7 @@ const SAMPLE = 'sample-setlist';
 const IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun'];
 const KEY = 'setlist.resume';
 
-const firstPill = (page) => page.locator('.setlist-actions .pill-button').first();
+const firstPill = (page) => page.locator('.setlist-bar__play');
 const marked = (page) => page.locator('.song-row--continue');
 const playTitle = (page) => page.locator('.song-header h1');
 
@@ -52,6 +53,16 @@ test('Continue leads back to the song play mode was left at', async ({ page }) =
   expect(await page.evaluate(() => location.hash)).toBe(`#/play/setlist/${SAMPLE}/${IDS[2]}`);
   await closePlay(page);
 
+  await test.step('the Play button of the Setlists screen continues too (T-152)', async () => {
+    await page.goto('./#/setlists');
+    await page.getByRole('link', { name: 'Continue Sample setlist' }).click();
+    await expect(playTitle(page)).toHaveText('House of the Rising Sun');
+    expect(await page.evaluate(() => location.hash)).toBe(`#/play/setlist/${SAMPLE}/${IDS[2]}`);
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+    await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
+  });
+
   await test.step('the place survives a reload; a row plays from its song', async () => {
     await page.reload();
     await expect(firstPill(page)).toHaveText('Continue');
@@ -63,5 +74,8 @@ test('Continue leads back to the song play mode was left at', async ({ page }) =
     // The first song: Continue would do what Play does.
     await expect(firstPill(page)).toHaveText('Play');
     await expect(marked(page)).toHaveCount(0);
+    await page.goto('./#/setlists');
+    await page.getByRole('link', { name: 'Play Sample setlist' }).click();
+    await expect(playTitle(page)).toHaveText('Amazing Grace');
   });
 });

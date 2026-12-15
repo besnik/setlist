@@ -78,24 +78,27 @@ test('a row opens the setlist with its songs in order', async ({ page }) => {
   });
 });
 
-// Rule (Content): tapping the empty state opens Choose songs, like Add songs; it is no
-// second tab stop.
-test('tapping the empty state opens Choose songs', async ({ page }) => {
+// Rule (Content; T-152): the empty state's Add songs opens Choose songs; an empty
+// setlist has no bar with Play.
+test('the empty state\'s Add songs opens Choose songs', async ({ page }) => {
   await withSetlists(page, [{ id: 'empty', name: 'Tap me', songIds: [], ...times }]);
   await page.goto('./#/setlist/empty');
-  await expect(page.locator('.empty-state')).toHaveAttribute('tabindex', '-1');
-  await page.locator('.empty-state').click();
+  await expect(page.locator('.empty-state__title')).toHaveText('No songs yet');
+  await expect(page.locator('.setlist-bar')).toHaveCount(0);
+  await page.locator('.empty-state').getByRole('link', { name: 'Add songs' }).click();
   await expect(page).toHaveURL(/#\/setlist\/empty\/add$/);
 });
 
-// Rules (Start; Content): the Play pill is the first pill, accent, and starts play mode
-// at the setlist's first song as a new history entry; Add songs is a plain pill, Edit
-// stays plain. (An empty setlist has no Play pill: setlist-view.test.js.)
+// Rules (Start; Content; T-152): the bar fixed at the bottom holds Add songs (plain
+// outline) and Play (accent, on the right); Play starts play mode at the setlist's first
+// song as a new history entry. (An empty setlist has no Play pill: setlist-view.test.js.)
 test('the Play pill starts play mode at the first song', async ({ page }) => {
   await openSample(page);
-  const pills = page.locator('.setlist-actions .pill-button');
+  const pills = page.locator('.setlist-bar .pill-button');
   expect(await pills.evaluateAll((all) => all.map((pill) => [pill.textContent.trim(), pill.classList.contains('pill-button--accent')])))
-    .toEqual([['Play', true], ['Add songs', false], ['Edit', false]]);
+    .toEqual([['Add songs', false], ['Play', true]]);
+  await expect(pills.last()).toBeInViewport({ ratio: 1 });
+  expect(await pills.last().evaluate((el) => getComputedStyle(el.closest('.action-bar')).position)).toBe('fixed');
   const length = await historyLength(page);
 
   await page.getByRole('link', { name: 'Play' }).click();

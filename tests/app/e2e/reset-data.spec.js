@@ -85,7 +85,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await page.goto(`./#/play/setlist/sample-setlist/${SAMPLE_SONG_IDS[1]}`);
   await expect(page.locator('.song-header h1')).toHaveText('Greensleeves');
   await page.goto('./#/setlist/sample-setlist');
-  await expect(page.locator('.setlist-actions .pill-button').first()).toHaveText('Continue');
+  await expect(page.locator('.setlist-bar__play')).toHaveText('Continue');
 
   await page.goto('./');
   await expect(page.getByText('8 songs')).toBeVisible();
@@ -136,7 +136,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await page.getByRole('link', { name: 'Setlists' }).click();
   await expect(page.locator('.setlist-row')).toHaveCount(1);
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
-  await expect(page.locator('.setlist-actions .pill-button').first()).toHaveText('Play');
+  await expect(page.locator('.setlist-bar__play')).toHaveText('Play');
 
   // The font size is the one chosen before.
   await page.goto(`./#/song/${SAMPLE_SONG_IDS[0]}`);

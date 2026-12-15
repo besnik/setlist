@@ -136,11 +136,11 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectFits(page);
   });
 
-  await test.step('Edit setlist: the name shortened on one line, the count shown', async () => {
+  await test.step('Edit setlist: the name wraps, the count shown', async () => {
     await page.goto('./#/setlist/long/edit');
     await expect(page.locator('.edit-header__name')).toBeVisible();
-    await expectShortened(page.locator('.edit-header__name'));
-    await expect(page.locator('.edit-header__count')).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => height(page.locator('.edit-header__name')), 'wraps').toBeGreaterThan(30);
+    await expect(page.locator('#edit-header-line .screen-header__count')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
   });
 

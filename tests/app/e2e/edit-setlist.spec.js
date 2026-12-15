@@ -23,7 +23,7 @@ const rows = (page) => page.locator('.song-row');
 const row = (page, index) => rows(page).nth(index);
 const rowButton = (page, index, name) => row(page, index).getByRole('button', { name, exact: true });
 const titles = (page) => page.locator('.song-row__title');
-const headerLine = (page) => page.locator('.edit-header__line');
+const headerLine = (page) => page.locator('#edit-header-line');
 const failure = (page) => page.locator('.edit-failure');
 const question = (page) => page.locator('dialog[open]');
 const nameField = (page) => question(page).getByRole('textbox', { name: 'Name' });
@@ -74,7 +74,7 @@ test('Edit opens the Edit setlist screen with the songs and their buttons', asyn
   await expect(editHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/edit`);
   expect(await historyLength(page)).toBe(length + 1);
-  await expect(headerLine(page)).toHaveText('Sample setlist · 4 songs');
+  await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '4 songs']);
   await expect(back(page)).toBeVisible();
   await expect(back(page)).toHaveAttribute('title', 'Back to setlist');
   await expect(page.getByRole('button', { name: /^(Done|Cancel|Save)$/ })).toHaveCount(0);
@@ -149,7 +149,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     await rowButton(page, 1, 'Remove from setlist').click();
     await expect(question(page)).toHaveCount(0);
     await expect(titles(page)).toHaveText(['Amazing Grace', 'When the Saints Go Marching In', 'Greensleeves']);
-    await expect(headerLine(page)).toHaveText('Sample setlist · 3 songs');
+    await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '3 songs']);
     await expect(rowButton(page, 1, 'Remove from setlist')).toBeFocused();
     await expect(rowButton(page, 2, 'Move down')).toBeDisabled();
 
@@ -160,7 +160,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     await rowButton(page, 0, 'Remove from setlist').click();
     await rowButton(page, 0, 'Remove from setlist').click();
     await expect(page.locator('.empty-state')).toHaveText('No songs in this setlist.');
-    await expect(headerLine(page)).toHaveText('Sample setlist · 0 songs');
+    await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '0 songs']);
     await expect(renameButton(page)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Delete setlist' })).toBeVisible();
     expect((await inStore(page, 'setlists', 'get', SAMPLE)).songIds).toEqual([]);
@@ -171,7 +171,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
 
   // Rule (Order and remove): the screen keeps its scroll position after each change.
   await test.step('a change keeps the scroll position', async () => {
-    await page.setViewportSize({ width: 360, height: 400 });
+    await page.setViewportSize({ width: 360, height: 300 });
     const songIds = await inStore(page, 'songs', 'getAllKeys');
     await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds, ...times }]);
     await page.goto('./#/setlist/long/edit');
@@ -210,8 +210,8 @@ test('rename saves the name with the name question', async ({ page }) => {
   await nameField(page).fill(name);
   await nameField(page).press('Enter');
   await expect(question(page)).toHaveCount(0);
-  await expect(headerLine(page)).toHaveText('<b>Friday</b> gig · 4 songs');
-  await expect(page.locator('.edit-header__line b')).toHaveCount(0);
+  await expect(headerLine(page).locator('p')).toHaveText(['<b>Friday</b> gig', '4 songs']);
+  await expect(page.locator('#edit-header-line b')).toHaveCount(0);
   await expect(renameButton(page)).toBeFocused();
   const renamed = await inStore(page, 'setlists', 'get', SAMPLE);
   expect(renamed.name).toBe('<b>Friday</b> gig');
@@ -228,7 +228,7 @@ test('rename saves the name with the name question', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(question(page)).toHaveCount(0);
   await expect(editHeading(page)).toBeVisible(); // Escape closed only the question
-  await expect(headerLine(page)).toHaveText('<b>Friday</b> gig · 4 songs');
+  await expect(headerLine(page).locator('p')).toHaveText(['<b>Friday</b> gig', '4 songs']);
 
   await back(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('<b>Friday</b> gig');
@@ -270,7 +270,7 @@ test('delete removes the setlist and shows the Setlists screen', async ({ page }
 // the message at the top (seen, the focus stays); the message stays until the next
 // change; a failed rename keeps the question open with the typed name and the message.
 test('a failed change shows the message until the next change', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 400 });
+  await page.setViewportSize({ width: 360, height: 300 });
   await openEdit(page);
   await fillStorage(page);
 
@@ -301,7 +301,7 @@ test('a failed change shows the message until the next change', async ({ page })
   await expect(question(page).getByRole('alert')).toHaveText(FAILURE);
   await expect(nameField(page)).toHaveValue('Friday gig');
   await question(page).getByRole('button', { name: 'Cancel' }).click();
-  await expect(headerLine(page)).toHaveText('Sample setlist · 4 songs');
+  await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '4 songs']);
 
   await page.evaluate(() => { window.full = false; });
   await rowButton(page, 0, 'Move down').click(); // the next change clears the message

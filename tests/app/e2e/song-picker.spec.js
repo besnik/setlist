@@ -127,7 +127,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
     expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
     expect(await historyLength(page)).toBe(afterOpen); // back to the setlist's entry, no new one
     await expect(setlistTitles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'Tichá noc', 'A od Prešova']);
-    await expect(page.locator('.setlist-header__count')).toHaveText('5 songs');
+    await expect(page.locator('.screen-header__count')).toHaveText('5 songs');
     const stored = await storedSample(page);
     expect(stored.songIds).toEqual(['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-ticha-noc', 'sample-a-od-presova']);
     expect(stored.updatedAt > times.updatedAt).toBe(true);
