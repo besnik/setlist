@@ -5,8 +5,9 @@
 // tab holds none, the failure lines (offline, refused access shows Connect again),
 // Disconnect with the link, a cancelled sign-in, the line about the cloud in the Reset
 // data question and Reset data disconnecting, a cancelled sign-in of Sync now, and the
-// preview line at an address the sign-in is not registered for. Google is faked: its sign-in page answers with a
-// redirect back to the app, and a small Drive in memory answers the API.
+// preview line at an address the sign-in is not registered for. Google is faked: its
+// sign-in page sends the browser straight back to the app (a script, not a redirect:
+// WebKit cannot fulfill one), and a small Drive in memory answers the API.
 
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
@@ -37,7 +38,9 @@ async function fakeGoogle(page) {
     const answer = drive.signIn === 'agree'
       ? { access_token: 'test-token', token_type: 'Bearer', expires_in: '3599', scope: SCOPE, state }
       : { error: 'access_denied', state };
-    return route.fulfill({ status: 302, headers: { location: `${asked.searchParams.get('redirect_uri')}#${new URLSearchParams(answer)}` } });
+    // A page that goes back at once, in place of itself (WebKit cannot fulfill a redirect).
+    const back = `${asked.searchParams.get('redirect_uri')}#${new URLSearchParams(answer)}`;
+    return route.fulfill({ status: 200, contentType: 'text/html', body: `<script>location.replace(${JSON.stringify(back)})</script>` });
   });
   await page.route('https://www.googleapis.com/**', async (route) => {
     const request = route.request();
