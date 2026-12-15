@@ -1,4 +1,4 @@
-# M206 — Polish the user interface
+# M201 — Polish the user interface
 
 - **Status:** not started — only the outline is written (CEO, 2026-12-15). **Phase 2** (friends; [roadmap](../roadmap.md#phases)). The analysis, the spec changes and the tasks are made when the milestone starts.
 - **Spec:** changes to the screen specs in [docs/product/specs/](../../product/specs/) where a detail changes.
@@ -28,7 +28,7 @@ Made a milestone by the CEO (2026-12-15):
 
 ## Depends on
 
-- The features of the phase are built first, so nothing is polished twice: [M202](M202-user-guide.md) and the later UI of [M205](M205-google-production.md) are done before the final pass; a design audit may start earlier.
+- Nothing: it comes first in phase 2 (CEO, 2026-12-15), so the later milestones ([M211](M211-user-guide.md), [M212](M212-landing-page.md), [M213](M213-terms-and-privacy.md), [M214](M214-google-production.md)) are built on the polished design guidelines and icons. The guidelines in [docs/product/design/](../../product/design/) are updated with every decision, so new screens follow them from the start.
 
 ## Tasks
 

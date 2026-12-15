@@ -35,7 +35,7 @@ Facts checked by the Engineering lead's analysis (2026-12-13, sources in the M10
 
 1. **Personal** — only the account that created the project signs in, no warnings; but it cannot become External, so the public release needs a new project: a new client id, and the hidden folder belongs to the old project, so every user's cloud copy starts empty again. A throwaway step for an open-source app.
 2. **External, in Testing now and published to Production in the same project at the public release** (chosen, CEO 2026-12-13) — in Testing only the listed test users (at most 100; the CEO's own account, maybe friends) sign in, with a warning screen and a new consent about every 7 days; *Publish app* later moves the same project, client id and folders to Production.
-3. **External in Production right away** — anyone signs in; the name and logo need brand verification (a homepage and a privacy page, [M204](../../plan/milestones/M204-terms-and-privacy.md), on a verified domain); too early for phase 1.
+3. **External in Production right away** — anyone signs in; the name and logo need brand verification (a homepage and a privacy page, [M213](../../plan/milestones/M213-terms-and-privacy.md), on a verified domain); too early for phase 1.
 
 ## Decision
 

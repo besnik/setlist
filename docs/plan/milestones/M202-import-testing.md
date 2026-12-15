@@ -1,4 +1,4 @@
-# M207 — Import testing with real song files
+# M202 — Import testing with real song files
 
 - **Status:** not started — only the outline is written (CEO, 2026-12-15). **Phase 2** (friends; [roadmap](../roadmap.md#phases)). The analysis and the tasks are made when the milestone starts.
 - **Spec:** changes to [songs.md](../../product/specs/songs.md) and the song format spec only where a real file shows a gap.
@@ -13,7 +13,7 @@ Songs that a musician finds in the wild (ChordPro files and plain text with chor
 Made a milestone by the CEO (2026-12-15):
 
 - **Collect varied samples** of ChordPro files from the web, and plain text pasted into the song form (the *Paste from clipboard* path of [M011](M011-bringing-songs-in.md)): different dialects and directives (`{title}`, `{t:}`, `{key}`, `{start_of_chorus}`, comments, columns, tabs), chords in international and German notation, chords above the words, `.cho`, `.crd`, `.pro`, `.txt`, different encodings and line endings, very long songs, odd characters.
-- **The samples are not stored in the repository** (CEO, 2026-12-15). They stay on the CEO's computer, or only a small **anonymised or synthetic** set that imitates their shape (rewritten text, changed titles, no real lyrics) is committed as test fixtures. The copyright of the songs is respected: no bulk download, no links or sources stored, `robots.txt` and the terms of the sites are read first (the content rules of [M201](M201-starter-content.md) and the golden principle *The app shows and plays* apply). The fetching itself is done by hand or by a private script, never by the app.
+- **The samples are not stored in the repository** (CEO, 2026-12-15). They stay on the CEO's computer, or only a small **anonymised or synthetic** set that imitates their shape (rewritten text, changed titles, no real lyrics) is committed as test fixtures. The copyright of the songs is respected: no bulk download, no links or sources stored, `robots.txt` and the terms of the sites are read first (the content rules of [M210](M210-starter-content.md) and the golden principle *The app shows and plays* apply). The fetching itself is done by hand or by a private script, never by the app.
 - **Run them through the import** and the paste path, and write down each result: correct, partly wrong (what), failed (how). Group the problems by cause.
 - **Fix what is worth fixing:** a tolerant reader for the common dialects, a readable message for the rest. What the app does not support goes to the spec as a known limit.
 - **Tests:** each fixed cause gets a unit test with an anonymised snippet, not an e2e test (one e2e test per flow, [testing rules](../../harness/testing.md)).
@@ -28,7 +28,7 @@ Made a milestone by the CEO (2026-12-15):
 
 ## Depends on
 
-- [M004](M004-song-format.md), [M008](M008-import-export.md) and [M011](M011-bringing-songs-in.md) (done). It should come before [M201](M201-starter-content.md), so the starter songs and the importer output are read by a tested parser.
+- [M004](M004-song-format.md), [M008](M008-import-export.md) and [M011](M011-bringing-songs-in.md) (done). It comes second in phase 2 (CEO, 2026-12-15), before [M210](M210-starter-content.md), so the starter songs and the importer output are read by a tested parser.
 
 ## Tasks
 

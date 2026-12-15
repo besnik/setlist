@@ -1,4 +1,4 @@
-# M205 — Google sign-in in Production (verified app)
+# M214 — Google sign-in in Production (verified app)
 
 - **Status:** not started — only the outline is written (CEO, 2026-12-15). **Phase 2** (friends; [roadmap](../roadmap.md#phases)). The analysis and the tasks are made when the milestone starts.
 - **Spec:** none expected — a change to [sync.md](../../product/specs/sync.md) only if the sign-in screen or its messages change.
@@ -25,14 +25,14 @@ From the M104 decisions (CEO, 2026-12-13) and [P-0014](../../product/decisions/P
 - **The domain** (the open question of [sync.md](../../product/specs/sync.md#open-questions)): does Google Search Console accept `halitestudios.workers.dev` as the verified domain (it is on the Public Suffix List)? If not, the own domain of the [inbox](../inbox.md) is bought first, and moving the app to it means signing in again on every device and a new redirect URI. This is the question that decides the order of the whole phase.
 - What does the consent screen show in *Production* **without** a verified brand (name, logo, a cap of users, a warning)? If an unverified app in Production is acceptable for the first friends, the verification can wait for the public stage.
 - How long does Google take to verify, and what can it reject (a privacy policy that does not mention Google Drive, a home page that is only a sign-in)?
-- Does the privacy notice of [M204](M204-terms-and-privacy.md) need an explicit section for what the app reads and writes in Drive, and the Google API Services User Data Policy statement (*Limited Use*)?
+- Does the privacy notice of [M213](M213-terms-and-privacy.md) need an explicit section for what the app reads and writes in Drive, and the Google API Services User Data Policy statement (*Limited Use*)?
 
 ## Depends on
 
 - [M104](M104-sync.md): the sync it publishes (done).
-- [M203](M203-landing-page.md): the home page that Google checks.
-- [M204](M204-terms-and-privacy.md): the privacy policy and the terms that Google checks, on a stable address.
-- [M202](M202-user-guide.md): the guide chapter on connecting Google Drive, which says what the user will see on the consent screen.
+- [M212](M212-landing-page.md): the home page that Google checks.
+- [M213](M213-terms-and-privacy.md): the privacy policy and the terms that Google checks, on a stable address.
+- [M211](M211-user-guide.md): the guide chapter on connecting Google Drive, which says what the user will see on the consent screen.
 - The **own domain**, if the analysis says that `workers.dev` is not accepted (the CEO decides; about 10–15 € a year).
 
 ## Tasks
