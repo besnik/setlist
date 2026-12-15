@@ -444,7 +444,8 @@
   line-height: var(--text-small-leading);
 }
 
-.song-header__artist::after {
+/* The · only when something follows (play mode may show the artist alone). */
+.song-header__artist:not(:last-child)::after {
   content: "·";
   margin-left: var(--space-2);
 }

@@ -64,6 +64,7 @@ export function startStage(root, fontSize, columns = 'one') {
   const layout = () => {
     if (stopped) return;
     applyColumns(root, choice);
+    setTitle(root);
     showTitle(root);
   };
   layout();
@@ -171,14 +172,19 @@ function applyFontSize(root, size) {
   root.querySelector('[data-action="larger-text"]').disabled = !canGrowFontSize(size);
 }
 
-// Puts the song's title in the stage top bar and shows it there while the header's
-// title is scrolled under the bar (its bottom at or above the bar's bottom).
-function showTitle(root) {
-  const bar = root.querySelector('.stage-bar');
+// Puts the song's title in the stage top bar (after a render: another song).
+function setTitle(root) {
   const place = root.querySelector('.stage-bar__title');
   const heading = root.querySelector('.song-header h1');
-  if (!bar || !place || !heading) return;
-  place.textContent = heading.textContent;
+  if (place && heading) place.textContent = heading.textContent;
+}
+
+// Shows the title in the bar while the header's title is scrolled under the bar (its
+// bottom at or above the bar's bottom). Only reads the layout: runs on every scroll.
+function showTitle(root) {
+  const bar = root.querySelector('.stage-bar');
+  const heading = root.querySelector('.song-header h1');
+  if (!bar || !heading) return;
   bar.classList.toggle('stage-bar--titled', heading.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
 }
 
