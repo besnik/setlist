@@ -55,6 +55,8 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 | [M203 — Landing page](milestones/M203-landing-page.md) | A marketing page in its own repository, with the buttons *Open the app* and *Guide* | not started |
 | [M204 — Terms of use and privacy](milestones/M204-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
 | [M205 — Google sign-in in Production](milestones/M205-google-production.md) | The Google project of sync moves from *Testing* to *In production* and is verified, so friends connect Google Drive without a test-user list, a weekly new consent or a warning screen; needs M203, M204 and maybe the own domain | not started |
+| [M206 — Polish the user interface](milestones/M206-polish-ui.md) | A design audit and a pass over icons, details and UX so the app looks and feels more professional; done after the features of the phase | not started |
+| [M207 — Import testing with real song files](milestones/M207-import-testing.md) | Real ChordPro and plain-text songs from the web (never committed, or only anonymised) are run through the import and the paste path; the problems found are fixed or reported clearly; before M201 | not started |
 
 ### Phase 3 — Facebook group
 
