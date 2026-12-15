@@ -1,4 +1,4 @@
-// The flow of Import file… (product spec import-export.md, "Import"; ARCHITECTURE.md,
+// The flow of Import file (product spec import-export.md, "Import"; ARCHITECTURE.md,
 // "Import and export"), started from the More menu of the Songs and Setlists screens
 // (ui/library-actions.js). It only connects the steps — the device (ui/files.js), the
 // file (domain/library-file.js), the data (data/library-repository.js) and the words
@@ -36,7 +36,7 @@ const CONFLICT_BUTTONS = [
 ];
 
 /**
- * Import file…: choose, read and check a file, ask about its conflicts, save it,
+ * Import file: choose, read and check a file, ask about its conflicts, save it,
  * show the result.
  * @param {Element} button the More button
  * @param {import('./router.js').Navigation} navigation the screen's; it shows the screen again

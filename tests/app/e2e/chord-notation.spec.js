@@ -102,13 +102,13 @@ test('Back from Settings shows the list in the new notation with its scroll posi
   await expect(keyChips(page).first()).toHaveText('H');
   await page.evaluate(() => window.scrollTo(0, 120));
 
-  // Settings… from the More menu with the keys; the scroll position is read when the
+  // Settings from the More menu with the keys; the scroll position is read when the
   // list is left (the open menu may scroll it).
   await page.getByRole('button', { name: 'More' }).evaluate((button) => button.focus({ preventScroll: true }));
   await page.keyboard.press('Enter');
   await page.keyboard.press('End');
-  await page.keyboard.press('ArrowUp'); // Settings… is the item before About Setlist
-  await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeFocused();
+  await page.keyboard.press('ArrowUp'); // Settings is the item before About Setlist
+  await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeFocused();
   const scroll = await page.evaluate(() => window.scrollY);
   expect(scroll).toBeGreaterThan(0);
   await page.keyboard.press('Enter');

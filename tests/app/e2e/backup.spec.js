@@ -13,7 +13,7 @@ import { inStore } from '../stored.js';
 const moreButton = (page) => page.getByRole('button', { name: 'More' });
 const menu = (page) => page.getByRole('menu', { name: 'More' });
 const exportAll = (page) => page.getByRole('menuitem', { name: 'Back up everything' });
-const importItem = (page) => page.getByRole('menuitem', { name: 'Import file…' });
+const importItem = (page) => page.getByRole('menuitem', { name: 'Import file' });
 const focusedName = (page) => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent);
 const openDialogs = (page) => page.locator('dialog[open]').count();
 const historyLength = (page) => page.evaluate(() => history.length);
@@ -56,7 +56,7 @@ test('the More menu on the Songs screen opens and closes without doing anything'
   await moreButton(page).click();
   await expect(menu(page)).toBeVisible();
   await expect(moreButton(page)).toHaveAttribute('aria-expanded', 'true');
-  await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file…', 'Export songs…', 'Back up everything', 'Settings…', 'About Setlist']);
+  await expect(menu(page).getByRole('menuitem')).toHaveText(['Import file', 'Export songs', 'Back up everything', 'Settings', 'About Setlist']);
   await expect(importItem(page)).toBeFocused();
 
   await page.keyboard.press('Escape');

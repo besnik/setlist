@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-148 | change | No "…" in the More menu items: **Import file**, **Export songs**, **Export setlists** and **Settings** lose the trailing dots (CEO, 2026-12-15: they looked untidy); the menu and the specs name items by their action alone. Changes the labels in `ui/components/menu.js`, the names in the specs and the guidelines, the e2e and unit tests that find the items by name, the service worker `VERSION`. *Reset data…* (a button in Settings, not a menu item) is unchanged | standard — four labels and their references | [The More menu](../product/specs/import-export.md#the-more-menu) | — | in-progress | — |
 
 ## Closed
 

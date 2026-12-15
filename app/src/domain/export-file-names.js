@@ -52,7 +52,7 @@ export function backupFileName(today) {
 }
 
 /**
- * Export songs…: 'setlist-songs-2026-11-30.json'.
+ * Export songs: 'setlist-songs-2026-11-30.json'.
  * @param {Date} today
  * @returns {string}
  */
@@ -61,7 +61,7 @@ export function songsFileName(today) {
 }
 
 /**
- * Export setlists…: 'setlist-setlists-2026-11-30.json' (also for one setlist).
+ * Export setlists: 'setlist-setlists-2026-11-30.json' (also for one setlist).
  * @param {Date} today
  * @returns {string}
  */

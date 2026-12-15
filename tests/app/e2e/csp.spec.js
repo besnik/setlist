@@ -47,18 +47,18 @@ test('using every screen causes no violation', async ({ page }) => {
   await downloading;
   // The Setlists screen and its More menu.
   await page.getByRole('link', { name: 'Setlists' }).click();
-  // Export setlists…: its screen, one setlist checked, the file downloaded, the Setlists screen again.
+  // Export setlists: its screen, one setlist checked, the file downloaded, the Setlists screen again.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Export setlists…' }).click();
+  await page.getByRole('menuitem', { name: 'Export setlists' }).click();
   await page.locator('.checkbox-row').first().click();
   const exporting = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await exporting;
   await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
-  // Import file…: a chosen file is read and saved, and the result message shows.
+  // Import file: a chosen file is read and saved, and the result message shows.
   const choosing = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await page.getByRole('menuitem', { name: 'Import file' }).click();
   const times = { createdAt: '2026-11-01T08:00:00.000Z', updatedAt: '2026-11-01T08:00:00.000Z' };
   const file = { app: 'setlist', fileVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [] };
   await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
@@ -66,7 +66,7 @@ test('using every screen causes no violation', async ({ page }) => {
   // The same song with other words: the conflict question (stacked buttons), Keep both.
   const again = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await page.getByRole('menuitem', { name: 'Import file' }).click();
   file.songs[0].text = 'other words';
   await (await again).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.getByRole('dialog', { name: 'Some songs differ from yours' }).getByRole('button', { name: 'Keep both' }).click();

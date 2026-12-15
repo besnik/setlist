@@ -1,5 +1,5 @@
 // Export setlists (product spec import-export.md: Export setlists, File names; "Export
-// setlists screen"): Export setlists… in the More menu of the Setlists screen opens the
+// setlists screen"): Export setlists in the More menu of the Setlists screen opens the
 // screen as a new history entry; the heading, the count, all setlists unchecked with
 // their song counts in the Setlists screen's order, Export disabled, no search; Export
 // downloads one file with the checked setlists and their songs once each, leaves out a
@@ -71,9 +71,9 @@ test('Export downloads the checked setlists with their songs and closes the scre
   const index = await entryIndex(page);
   const storedBefore = await inStore(page, 'setlists', 'getAll');
 
-  await test.step('Export setlists… opens the screen with all setlists unchecked', async () => {
+  await test.step('Export setlists opens the screen with all setlists unchecked', async () => {
     await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('menuitem', { name: 'Export setlists…' }).click();
+    await page.getByRole('menuitem', { name: 'Export setlists' }).click();
     await expect(heading(page)).toBeVisible();
     expect(await hash(page)).toBe('#/export-setlists');
     expect(await entryIndex(page)).toBe(index + 1);
