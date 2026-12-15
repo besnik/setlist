@@ -21,6 +21,7 @@ import { delegate } from './events.js';
 export const BARS_MS = 4000;
 
 const FULL = 'play--full';
+const BARS_SELECTOR = '.stage-bar, .play-bar';
 const BARS = 'play--bars';
 
 // A tap on these is theirs, not a tap on the song.
@@ -41,7 +42,7 @@ export function startFullScreen(root, on) {
   /** @type {{ x: number, y: number } | null} */
   let down = null;
 
-  const bars = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll('.stage-bar, .play-bar')]);
+  const bars = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll(BARS_SELECTOR)]);
   const keyboardInBars = () => {
     const focused = document.activeElement;
     return Boolean(focused?.matches(':focus-visible') && bars().some((bar) => bar.contains(focused)));
@@ -65,6 +66,8 @@ export function startFullScreen(root, on) {
   const toggle = () => {
     full = !full;
     apply();
+    // Turned on from the keyboard: the focus stays on the button, so its bar stays shown.
+    if (full && keyboardInBars()) showBars();
     setPlayFullScreen(full);
   };
 
@@ -74,13 +77,13 @@ export function startFullScreen(root, on) {
   const onClick = (/** @type {MouseEvent} */ event) => {
     if (!full) return;
     const target = /** @type {Element} */ (event.target);
-    if (target.closest('.stage-bar, .play-bar')) {
+    const moved = down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX;
+    down = null;
+    if (target.closest(BARS_SELECTOR)) {
       if (root.classList.contains(BARS)) showBars(); // a tap in a bar keeps it a while longer
       return;
     }
     if (target.closest(INTERACTIVE)) return;
-    const moved = down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX;
-    down = null;
     if (moved || String(window.getSelection?.() ?? '') !== '') return;
     if (root.classList.contains(BARS)) hideBars();
     else showBars();
@@ -88,7 +91,7 @@ export function startFullScreen(root, on) {
   // The keyboard in a hidden bar shows it; leaving the bars starts the time again.
   const onFocusIn = (/** @type {FocusEvent} */ event) => {
     const target = /** @type {Element} */ (event.target);
-    if (full && target.closest('.stage-bar, .play-bar') && target.matches(':focus-visible')) showBars();
+    if (full && target.closest(BARS_SELECTOR) && target.matches(':focus-visible')) showBars();
   };
   const onFocusOut = () => {
     if (full && root.classList.contains(BARS)) {

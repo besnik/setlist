@@ -87,7 +87,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 ### Full screen *(M201)*
 
-*Planned (T-153).* A phone on its side shows only about 2–3 lines of the song, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15). Full screen hides the bars in any window, so the song gets the whole screen: on its side, upright, on a tablet or a laptop. It is turned on by the player, not by the size of the window (CEO's choice of prototype variant D, 2026-12-15).
+A phone on its side shows only about 2–3 lines of the song, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15). Full screen hides the bars in any window, so the song gets the whole screen: on its side, upright, on a tablet or a laptop. It is turned on by the player, not by the size of the window (CEO's choice of prototype variant D, 2026-12-15).
 
 - Rule: the stage top bar of play mode has a **Full screen** button (a toggle). The Song view has none.
 - Rule: given full screen is off, when the user taps Full screen, then the stage top bar and the play bar are hidden and the song text uses the whole height of the window. Instead of the bars, play mode shows only a small **position** in the top right corner (`3 / 12`) and two small round **Previous** and **Next** buttons in the bottom left and bottom right corners, over the song text.
