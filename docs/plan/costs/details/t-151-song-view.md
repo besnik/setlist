@@ -1,6 +1,6 @@
 # T-151 — Song view polish
 
-- **Description:** Audit of the Song view, a clickable prototype of 3 variants (and B2 with tags), the chosen look (variant B: a grouped top bar with More, one header row with the key and "+ Setlist", a lighter transpose panel, a compact video row) in the spec, the guidelines and the code; the place for song tags prepared for M203.
+- **Description:** Audit of the Song view, a clickable prototype of 3 variants (and B2 with tags), the chosen look (variant B: a grouped top bar with More, one header row with the key and "+ Setlist", a lighter transpose panel; the video block kept, at most 480 px wide) in the spec, the guidelines and the code; the place for song tags prepared for M203.
 - **PR:** [#241](https://github.com/besnik/setlist/pull/241)
 - **Date:** 2026-12-15
 
@@ -8,7 +8,7 @@
 
 | Step | Who | Model | Tokens | Time | Tool uses | Note |
 |---|---|---|---|---|---|---|
-| Audit, prototype, spec, build | GM | n/a | n/a | n/a | n/a | not measured; 2 CEO stops (the key chip with an arrow and no "Key" label, Add to setlist in C; then B and a B2 variant with tags, 3 tags shown) |
+| Audit, prototype, spec, build | GM | n/a | n/a | n/a | n/a | not measured; 2 CEO stops (the key chip with an arrow and no "Key" label, Add to setlist in C; then B and a B2 variant with tags, 3 tags shown); 1 review change (the video block back to its title and box, at most 480 px wide) |
 | Light QA and structure questions | qa-lead | standard | 41,235 | 0:49 | 15 | 0 blocking, 0 should fix, 2 nits — both addressed (the title logic only reads the layout on scroll; the · only when something follows the artist) |
 | **Total** | | | **41,235** | **0:49** | **15** | |
 

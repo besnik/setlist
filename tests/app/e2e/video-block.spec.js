@@ -53,23 +53,21 @@ test('a song with a video shows the box and the link, and loads nothing from You
 
   await expect(page.getByRole('button', { name: 'Play video: Video song' })).toBeEnabled();
   await expect(play(page)).toContainText('Play video');
+  await expect(page.locator('.video-block__title')).toHaveText('Video');
   await expect(link(page)).toHaveAttribute('href', WATCH);
   await expect(link(page)).toHaveText('');
   await expect(link(page)).toHaveAttribute('target', '_blank');
   await expect(link(page)).toHaveAttribute('rel', 'noopener noreferrer');
-  // T-151: one compact row: the box (at least 64 px high) and, at its right, the icon
-  // link (T-120: a 44 x 44 px tap area, not over the box); the block at most 640 px wide.
   const box = await page.locator('.video-block__box').boundingBox();
-  const area = await page.locator('.video-block').boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(64);
-  expect(area.width).toBeLessThanOrEqual(640);
+  expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
+  expect(box.width).toBeLessThanOrEqual(480);
+  // T-120: the icon's tap area is 44 x 44 px, above the box (not over it), at its right edge.
   const tap = await link(page).boundingBox();
   expect([tap.width, tap.height]).toEqual([44, 44]);
-  expect(tap.x).toBeGreaterThanOrEqual(box.x + box.width);
-  expect(Math.abs(tap.x + tap.width - (area.x + area.width))).toBeLessThanOrEqual(1);
-  expect(Math.abs(tap.y + tap.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(1);
+  expect(Math.abs(tap.x + tap.width - (box.x + box.width))).toBeLessThanOrEqual(1);
+  expect(tap.y).toBeLessThan(box.y);
   const source = await page.locator('.song-source').boundingBox();
-  expect(area.y - (source.y + source.height)).toBeGreaterThanOrEqual(32);
+  expect(await page.locator('.video-block__title').boundingBox().then((b) => b.y - (source.y + source.height))).toBeGreaterThanOrEqual(32);
 
   await page.waitForLoadState('networkidle');
   expect(youtube).toEqual([]);
@@ -94,13 +92,13 @@ test('a song with a video shows the box and the link, and loads nothing from You
     expect(youtube).toEqual([]);
   });
 
-  // Rules: the tap loads the player in place of the box, at 16:9 as wide as the block
-  // (T-151), with the privacy-friendly address, limited permissions and referrer, a
-  // title; the focus moves into it; the link stays, above the player at its right. Closing and opening the song shows the box again.
+  // Rules: the tap loads the player in place of the box, at the same size, with the
+  // privacy-friendly address, limited permissions and referrer, a title; the focus moves
+  // into it; the link stays. Closing and opening the song shows the box again.
   await test.step('a tap puts the player in place of the box', async () => {
     await page.goto('./#/song/video');
     await expect(play(page)).toBeVisible();
-    const area = await page.locator('.video-block').boundingBox();
+    const before = await page.locator('.video-block__box').boundingBox();
     await play(page).click();
 
     await expect(player(page)).toHaveAttribute('src', EMBED);
@@ -113,11 +111,7 @@ test('a song with a video shows the box and the link, and loads nothing from You
     await expect(play(page)).toHaveCount(0);
     await expect(link(page)).toBeVisible();
     const after = await page.locator('.video-block__box').boundingBox();
-    expect(after.width).toBeCloseTo(area.width, 0);
-    expect(after.width / after.height).toBeCloseTo(16 / 9, 1);
-    const tap = await link(page).boundingBox();
-    expect(tap.y + tap.height).toBeLessThanOrEqual(after.y);
-    expect(Math.abs(tap.x + tap.width - (after.x + after.width))).toBeLessThanOrEqual(1);
+    expect([after.width, after.height]).toEqual([before.width, before.height]);
     await expect.poll(() => youtube).toContain(EMBED);
 
     await page.getByRole('button', { name: 'Close' }).click();
