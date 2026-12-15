@@ -1,7 +1,7 @@
 # M104 close — Sync between devices
 
 - **Description:** Close of M104: end-of-milestone architecture check, statuses, compaction of the `sync.md` spec and the milestone notes, cheap review fixes.
-- **PR:** see the M104 close row in the [costs table](../README.md)
+- **PR:** [#236](https://github.com/besnik/setlist/pull/236)
 - **Date:** 2026-12-15
 
 ## Lead runs
