@@ -1,7 +1,7 @@
 # T-145 — Conflicts of a sync in the UI
 
 - **Description:** The conflict questions of a sync: the summary question, the steps one by one (versions with time, key, lines), Keep both, Keep mine, Keep the cloud's, *Do the same for the remaining*, Back and Cancel, the cloud changed meanwhile; `ui/components/sync-conflicts.js`, `ui/sync-conflicts.js`; Reset data guard and the `pageshow` reset from tech debt; unit tests and one e2e test.
-- **PR:** PR_LINK
+- **PR:** [#233](https://github.com/besnik/setlist/pull/233)
 - **Date:** 2026-12-15
 
 ## Lead runs
