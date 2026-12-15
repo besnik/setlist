@@ -157,3 +157,4 @@ Tests and QA check *what* the app does; these questions look at *how* the code i
 3. Which files would grow with the next 2–3 planned tasks? Will they stay readable?
 4. Is anything duplicated, or more complex than today's requirements need?
 5. How many e2e tests does the change add, and why is each new one not a unit test or a step in the flow's existing test? The count stays proportionate to what the change adds ([new e2e tests](testing.md#new-e2e-tests-in-a-pull-request)).
+6. Does every value, rule or piece of logic that several places share (or that defines a component, such as its size) have **one source of truth** that the places refer to — not copies, and not a result that merely falls out of other values (golden principle *Understand the intent, then offer systematic options*)? Ask this also for a small edit in an open PR, e.g. after the CEO tried it.

@@ -22,6 +22,7 @@ Start by reading `AGENTS.md` and `docs/harness/golden-principles.md`.
 - **Audience: everyday musicians.** No screen reader support ([P-0012](../../docs/product/decisions/P-0012-no-screen-reader-support.md)): no ARIA descriptions or screen-reader-only work in specs; good defaults (contrast, readable sizes, touch targets, keyboard focus) still apply.
 - **Mobile first,** but comfortable on tablet and desktop.
 - Think in reusable **components**.
+- **Understand the intent, then offer systematic options** (golden principles): when the CEO asks to change one place (a row taller, a gap wider), find where else the same need holds and propose options that change it once — one token or one component as the single source of truth, never a size that only falls out of padding and font ([guidelines — Tokens](../../docs/product/design/guidelines.md#tokens-provisional)).
 
 ## Rules
 - Describe designs in the spec's "UX and visual design" section (flows, layout, ASCII wireframes, sizes, colors, typography) unless the GM asks otherwise.

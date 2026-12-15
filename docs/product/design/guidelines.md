@@ -27,7 +27,7 @@ There are two kinds of screens with different rules:
 
 ## Tokens (provisional)
 
-Tokens are CSS custom properties defined once in the app's styles. Colors, type, spacing and radius in components use tokens; small fixed sizes (1–2 px borders, a component's height) may be raw values. A token that no M001 screen uses (marked *from M003/M005*) is added to the CSS only when its screen is built.
+Tokens are CSS custom properties defined once in the app's styles. Colors, type, spacing, radius and the sizes that define a component (its height, a column's width) use tokens; only small fixed sizes (1–2 px borders, an icon's size) may be raw values. **One source of truth** (golden principle *Understand the intent, then offer systematic options*): a size that several components share, or that the CEO asks to change, is one token set once — never the sum of padding, line height and font that happens to come out right, which drifts when one of them changes (the card list row, T-152). A raw component height that is still in the styles moves to a token when its component is next changed. A token that no M001 screen uses (marked *from M003/M005*) is added to the CSS only when its screen is built.
 
 ### Color
 
