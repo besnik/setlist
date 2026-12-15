@@ -9,8 +9,9 @@
 // Columns: the sheet's longest line is measured unwrapped (the sheet laid out at its
 // max-content width for a moment), and domain/columns.js says how many columns as wide
 // as that line fit in the window. Two or more: the Columns toggle shows, and with
-// columns chosen the screen drops its 720 px column (`stage--columns` on the root) and
-// the sheet gets that many CSS columns, each as wide as the line. The layout is worked
+// columns chosen the screen's centered column widens to the columns (`stage--columns`
+// and `--sheet-width` on the root) and the sheet gets that many CSS columns, each as
+// wide as the line. The layout is worked
 // out again when the window, the font size or the song changes, and once the fonts
 // have loaded (they change the widths).
 //
@@ -204,7 +205,7 @@ function applyColumns(root, choice) {
   sheet.style.setProperty('--sheet-columns', columns ? String(count) : '');
   const width = columns ? `${count * line + (count - 1) * COLUMN_GAP}px` : '';
   sheet.style.width = width;
-  // The video block is centered under the columns (components.css, T-151).
+  // The page column follows the columns' width and stays centered (base.css).
   root.style.setProperty('--sheet-width', width);
 }
 

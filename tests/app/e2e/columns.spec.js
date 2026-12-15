@@ -26,6 +26,17 @@ const columns = (page) => page.locator('.song-sheet').evaluate((sheet) => {
   return count === 'auto' ? 1 : Number(count);
 });
 const appWidth = (page) => page.locator('#app').evaluate((app) => app.getBoundingClientRect().width);
+// The page column with columns: centered in the window (the same space left and right)
+// and as wide as the sheet with the gutters, never narrower than 720 px.
+const pageColumn = (page) => page.evaluate(() => {
+  const app = document.querySelector('#app').getBoundingClientRect();
+  const sheet = document.querySelector('.song-sheet').getBoundingClientRect();
+  const gutters = app.width - sheet.width;
+  return {
+    centered: Math.abs(app.left - (document.documentElement.clientWidth - app.right)) <= 1,
+    fits: Math.abs(sheet.left - app.left - gutters / 2) <= 1 && (app.width === 720 || gutters <= 2 * 24 + 1),
+  };
+});
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -35,7 +46,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 // Rules: one column by default; on a wide screen the toggle shows; a tap shows columns
-// over the whole window width, another tap one column again in the 720 px column; a block
+// in a centered page column as wide as they are, another tap one column again in the 720 px column; a block
 // is never split; the choice is remembered and shared with play mode; leaving the screen
 // restores the 720 px limit. How many columns fit (blocks, longest line, font size, window
 // width) is decided by unit/columns.test.js.
@@ -50,7 +61,7 @@ test('the Columns toggle switches between one column and columns', async ({ page
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(toggle(page)).toHaveCSS('background-color', 'rgb(194, 65, 12)');
   await expect.poll(() => columns(page)).toBe(3);
-  await expect.poll(() => appWidth(page)).toBe(1280);
+  await expect.poll(() => pageColumn(page)).toEqual({ centered: true, fits: true });
 
   await toggle(page).click();
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'false');
@@ -116,7 +127,10 @@ test('the Columns toggle switches between one column and columns', async ({ page
     await expect(page.locator('.song-header h1')).toHaveText(/Columns 2/);
     await expect(toggle(page)).toBeVisible();
     await expect.poll(() => columns(page)).toBe(2);
-    await expect.poll(() => page.locator('.play-bar__row').evaluate((row) => row.getBoundingClientRect().width)).toBe(1280);
+    await expect.poll(() => pageColumn(page)).toEqual({ centered: true, fits: true });
+    // The play bar's row shares the page column's edges.
+    const edges = (selector) => page.locator(selector).evaluate((el) => { const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; });
+    expect(await edges('.play-bar__row')).toEqual(await edges('#app'));
 
     await toggle(page).click(); // one column, also for the Song view
     await expect.poll(() => columns(page)).toBe(1);
@@ -125,12 +139,12 @@ test('the Columns toggle switches between one column and columns', async ({ page
     await expect.poll(() => columns(page)).toBe(1);
   });
 
-  // Rule: only a stage screen with columns lifts the 720 px limit; leaving it restores the limit.
+  // Rule: only a stage screen with columns widens the 720 px column; leaving it restores the limit.
   await test.step('leaving a Song view with columns keeps the other screens at 720 px', async () => {
     await page.goto('./'); // so that Close goes back to the Songs screen
     await page.goto(`./#/song/${SHORT}`);
     await toggle(page).click();
-    await expect.poll(() => appWidth(page)).toBe(1280);
+    await expect.poll(() => appWidth(page)).toBeGreaterThan(720);
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(page.locator('.song-sheet')).toBeHidden();
     await expect.poll(() => appWidth(page)).toBe(720);

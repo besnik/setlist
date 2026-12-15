@@ -496,7 +496,8 @@
 
 /* The video block (songs.md, "Video block (T-095)"): below the source line, as wide as
    the song column but at most 360 px (T-151: a size that fits a song's usual lines on a
-   wide screen and a phone on its side), left-aligned; with columns centered under them; a light "Video" title row with the
+   wide screen and a phone on its side), left-aligned; with columns centered in the page
+   column, so under the columns; a light "Video" title row with the
    Open in YouTube icon at its right end, then the 16:9 box, one play button, later the
    player at the same size (T-120). It does not follow the font
    size and is never part of the columns. */
@@ -505,9 +506,9 @@
   max-width: 360px;
 }
 
-/* Columns: centered under the columns (ui/stage.js sets --sheet-width, their width). */
+/* Columns: centered in the page column, which is as wide as the columns (base.css). */
 .stage--columns .video-block {
-  margin-left: max(0px, calc((var(--sheet-width, 0px) - 360px) / 2));
+  margin-inline: auto;
 }
 
 /* The title row stays about 20 px high; the icon's 44 px tap area reaches over the row's
@@ -619,7 +620,7 @@
 
 /* Columns (songs.md, Columns on a wide screen): ui/stage.js sets how many and the
    sheet's width (that many columns as wide as the longest line, with the gaps), so the
-   columns start at the left gutter. Balanced columns; a block is never split. */
+   page column around them is centered (base.css). Balanced columns; a block is never split. */
 .song-sheet--columns {
   column-count: var(--sheet-columns);
   column-gap: calc(var(--space-6) + var(--space-4));
