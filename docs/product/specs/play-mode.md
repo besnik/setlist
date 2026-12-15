@@ -10,8 +10,8 @@ Play a whole setlist on stage from start to end: one song full screen, the next 
 
 ### Start *(M007)*
 
-- Rule: the Setlist screen has a Play button. Tapping it starts play mode at the setlist's first song.
-- Rule: given the setlist has no songs, then the Setlist screen shows no Play button.
+- Rule: the Setlist screen has a Play button. Tapping it starts play mode at the setlist's first song. Each setlist with songs has the same Play button on the Setlists screen too (T-152, [setlists.md](setlists.md#setlists-screen)).
+- Rule: given the setlist has no songs, then the Setlist screen (and its row on the Setlists screen) shows no Play button.
 - Rule: tapping a song row on the Setlist screen starts play mode at that song (CEO, 2026-11-29).
 - Rule: only a setlist is played. The Songs screen has no Play button, and tapping a song row there opens the Song view: the list is for finding and managing songs, and its order (by title) means nothing on stage (CEO, 2026-11-30, T-064).
 - Rule: play mode opens at the top of the song.

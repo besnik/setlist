@@ -1,38 +1,15 @@
-/* The Setlist screen (product spec setlists.md, "Setlist" and "Setlist screen" in
-   "UX and visual design"): the heading with the song count. The back button, the song
-   rows with their positions and the empty state are shared components (components.css). */
+/* The Setlist screen (product spec setlists.md, "Setlist" and "Setlist screen" in "UX and
+   visual design", look from T-152): the bar with Add songs and Play. The screen top bar,
+   the heading, the card list of song rows with their positions, the empty state and the
+   bottom action bar are shared components (components.css). */
 
-/* The heading 16 px below the back button; a long name wraps beside the More button
-   (top-aligned with the name's first line, --space-3 from it), it is never shortened. */
-.setlist-header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin: var(--space-4) 0;
+/* Room below the last row for the fixed bar (as the song picker). */
+#app[data-screen="setlist"] {
+  padding-bottom: calc(var(--touch-min) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom) + var(--space-5));
 }
 
-.setlist-header__text {
-  flex: 1;
-  min-width: 0;
-}
-
-.setlist-header__count {
-  margin: var(--space-1) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small-size);
-  font-weight: var(--text-small-weight);
-  line-height: var(--text-small-leading);
-}
-
-/* Play (accent, with the triangle), Add songs (plain, with the plus) and Edit (plain): links styled as pills, 16 px above the list. */
-.setlist-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
-.setlist-actions .pill-button {
-  gap: var(--space-2);
-  text-decoration: none;
+/* Add songs and Play: links styled as pills with their icon; Play, on the right thumb's
+   side, takes more of the width. */
+.setlist-bar .setlist-bar__play {
+  flex: 1.6;
 }

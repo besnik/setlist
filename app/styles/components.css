@@ -736,6 +736,8 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
+  /* An icon before the label (Play, Add songs) sits --space-2 from it. */
+  gap: var(--space-2);
   min-height: var(--touch-min);
   padding: 0 var(--space-4);
   border: 0;
@@ -750,6 +752,11 @@
   text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* An icon keeps its size when a pill shares a bar's width (Add songs of a setlist). */
+.pill-button > svg {
+  flex-shrink: 0;
 }
 
 .pill-button--plain:active:not(:disabled) {
@@ -1180,12 +1187,6 @@
   margin-top: var(--space-4);
 }
 
-/* The empty state of a setlist is a link to Choose songs; the Add songs pill is its tab stop. */
-a.empty-state--action {
-  display: block;
-  text-decoration: none;
-}
-
 /* Song list and song row (components/song-row.js; Songs and Setlist screens): rows
    separated by a gap; each row is a link to the Song view. */
 .song-list {
@@ -1242,11 +1243,19 @@ a.empty-state--action {
   }
 }
 
-/* The position in a setlist: a 24 px column in front of the text, right-aligned. */
+/* The key chip on the marked row: on the surface, as the row is already tinted (T-152). */
+.song-row--continue .key-chip {
+  background: var(--color-surface);
+}
+
+/* The position in a setlist: a column in front of the text, right-aligned, as wide as
+   the setlist's longest number (the list's data-digits: 1, 2 or 3 digits; T-152), so
+   "100" never pushes into the title. All digits one width, so the numbers line up. */
 .song-row__position {
   flex-shrink: 0;
-  width: 24px;
+  width: 2ch;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-row-size);
   font-weight: var(--text-row-weight);
   line-height: var(--text-row-leading);
@@ -1282,6 +1291,14 @@ a.empty-state--action {
   line-height: var(--text-small-leading);
 }
 
+[data-digits="1"] .song-row__position {
+  width: 1ch;
+}
+
+[data-digits="3"] .song-row__position {
+  width: 3ch;
+}
+
 /* The part of the title or artist a search matches (T-150): underlined in the accent,
    the text keeps its color. */
 .song-row__match {
@@ -1289,6 +1306,136 @@ a.empty-state--action {
   color: inherit;
   text-decoration: underline 2px var(--color-accent);
   text-underline-offset: 3px;
+}
+
+/* ---- Top bars and card list (T-152; guidelines, "List top bar", "Screen top bar", "Card list") ---- */
+
+/* The browse screens with a top bar start at the very top: the bar's own padding is the
+   space above its content. */
+#app[data-screen="songs"],
+#app[data-screen="setlists"],
+#app[data-screen="setlist"],
+#app[data-screen="edit-setlist"],
+#app[data-screen="choose-songs"] {
+  padding-top: 0;
+}
+
+/* List top bar (the Songs and Setlists screens, the song picker): the page header (and a
+   search field) stay at the top while the page scrolls, below the notice bar when it
+   shows; opaque, so the rows pass under it unseen; no line below it (CEO, T-152). */
+.list-bar {
+  position: sticky;
+  top: var(--notice-height, 0px);
+  z-index: 1;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter) 10px;
+  background: var(--color-bg);
+}
+
+.list-bar .search-box {
+  margin: 10px 0 0;
+}
+
+/* Page header on one line: the count after the heading, on its baseline; it wraps
+   below the heading on a very narrow screen. */
+.page-header--inline .page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.page-header--inline .page-header__count {
+  margin: 0;
+}
+
+/* Screen top bar (the Setlist and Edit setlist screens): Back at the left, the screen's
+   buttons at the right, all plain (no surface; the surface shows while pressed), 4 px
+   apart; sticky and opaque like the list top bar, no line below it. */
+.screen-bar {
+  position: sticky;
+  top: var(--notice-height, 0px);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--space-2) calc(var(--gutter) - var(--space-2));
+  background: var(--color-bg);
+}
+
+.screen-bar__title {
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-1);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  font-weight: 700;
+  line-height: var(--text-heading-leading);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+
+.screen-bar__space {
+  flex: 1;
+}
+
+.screen-bar .back-button,
+.screen-bar .round-button,
+.screen-bar .more-button {
+  background: transparent;
+}
+
+.screen-bar .back-button:active,
+.screen-bar .round-button:active,
+.screen-bar .more-button:active {
+  background: var(--color-surface);
+}
+
+/* The screen's heading below the screen top bar: the name (wraps, never shortened) and
+   a count line, 8 px below the bar and 16 px above the list. */
+.screen-header {
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.screen-header__count {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+/* Card list (the Songs screen, a setlist, Edit setlist, the song picker): the rows sit in
+   one surface card at the column's width, a 1 px line between them. The row's height is
+   set once, by --row-height; the content is centered in it (the rows are flex rows with
+   align-items: center), and the 12 px top and bottom padding is only the least room
+   left should the content ever grow. The sides take --row-inset. Pressed (and hover with
+   a mouse) --color-line, the keyboard focus inside the row. The key keeps its chip (CEO,
+   T-152). The edit row sets its own height and padding (setlist-edit-screen.css). */
+.card-list {
+  gap: 0;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.card-list > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.card-list .song-row,
+.card-list .checkbox-row {
+  min-height: var(--row-height);
+  padding: var(--space-3) var(--row-inset);
+  border-radius: 0;
+}
+
+.card-list .song-row:focus-visible,
+.card-list .checkbox-row:has(.checkbox-row__box:focus-visible) {
+  outline-offset: -2px;
 }
 
 /* ---- Components (M6) (docs/product/design/guidelines.md, "Components (M6)") ---- */
@@ -1385,13 +1532,11 @@ a.empty-state--action {
 }
 
 /* Row buttons (components/row-buttons.js; guidelines, "Row buttons"): Remove at the
-   start of the row, Move up above Move down at its end, each round 44 × 44 px; the
-   moves 4 px apart. */
+   start of the row, Move up and Move down side by side at its end (T-152), each round
+   44 × 44 px. */
 .move-buttons {
   display: flex;
-  flex-direction: column;
   flex-shrink: 0;
-  gap: var(--space-1);
 }
 
 .row-button {

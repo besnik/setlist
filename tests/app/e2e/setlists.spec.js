@@ -112,7 +112,7 @@ test('a new setlist is created with the name question', async ({ page }) => {
   await nameField(page).fill('  Friday\tgig  ');
   await nameField(page).press('Enter');
   await expect(page.getByRole('heading', { name: 'Friday gig' })).toBeVisible();
-  await expect(page.getByText('No songs yet. Tap Add songs to choose some.')).toBeVisible();
+  await expect(page.locator('.empty-state__title')).toHaveText('No songs yet');
   expect(await page.evaluate(() => location.hash)).toMatch(/^#\/setlist\/[0-9a-f-]{36}$/);
   expect(await historyLength(page)).toBe(length + 1);
   await page.goBack();

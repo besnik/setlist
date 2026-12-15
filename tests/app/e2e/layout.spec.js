@@ -123,24 +123,30 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     const rows = page.locator('.setlist-row');
     await expect(rows).toHaveCount(SETLISTS.length + 1);
     await expectShortened(rows.filter({ hasText: 'Very long' }).first().locator('.setlist-row__name'));
+    // A setlist with songs: the long name shortened beside its Play button (T-152).
+    const played = rows.filter({ has: page.locator('.setlist-row__play') });
+    await expect(played).toHaveCount(2);
+    await expectShortened(played.filter({ hasText: LONG_NAME.slice(0, 20) }).locator('.setlist-row__name'));
+    await expect(played.first().locator('.setlist-row__play')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
   });
 
-  await test.step('Setlist: a long name wraps, a long title is shortened', async () => {
+  await test.step('Setlist: a long name wraps, the last row above the bar with Play', async () => {
     await page.goto('./#/setlist/long');
     const heading = page.getByRole('heading', { name: LONG_NAME });
     await expect(heading).toBeVisible();
     await expect.poll(() => height(heading), 'the name wraps onto several lines').toBeGreaterThan(60);
     await expectShortened(heading, false);
     await expectFits(page);
+    await expectLastAboveBar(page, page.locator('.song-row'), page.locator('.setlist-bar'));
   });
 
-  await test.step('Edit setlist: the name shortened on one line, the count shown', async () => {
+  await test.step('Edit setlist: the name wraps, the count shown', async () => {
     await page.goto('./#/setlist/long/edit');
     await expect(page.locator('.edit-header__name')).toBeVisible();
-    await expectShortened(page.locator('.edit-header__name'));
-    await expect(page.locator('.edit-header__count')).toBeInViewport({ ratio: 1 });
+    await expect.poll(() => height(page.locator('.edit-header__name')), 'wraps').toBeGreaterThan(30);
+    await expect(page.locator('#edit-header-line .screen-header__count')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
   });
 

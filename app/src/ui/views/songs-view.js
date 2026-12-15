@@ -1,8 +1,8 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
 // (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu): a
-// sticky top bar with the page header (the song count, the Add button and the More
+// sticky list top bar with the page header (the song count, the Add button and the More
 // button, its menu next to it) and the search field (T-150), the backup reminder when
-// it is due (import-export.md, "Backup reminder"; M101), then the flat list or an empty
+// it is due (import-export.md, "Backup reminder"; M101), then the card list (T-152) or an empty
 // state, and the tab bar. The count and the list sit in their own elements, so typing
 // re-renders only them and the search field keeps its focus and cursor. The app version
 // is filled in below the list once the service worker has answered. Each row is a link
@@ -33,7 +33,7 @@ export const BACKUP_REMINDER_ID = 'backup-reminder';
  */
 export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION, reminder }) {
   return html`
-    <div class="songs-bar">
+    <div class="list-bar">
       <header class="page-header page-header--inline">
         <div class="page-header__text">
           <h1>Songs</h1>
@@ -94,7 +94,7 @@ const NOTE_ICON = html`<svg class="empty-state__icon" width="40" height="40" vie
   stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
 
 /**
- * The flat list of songs, or an empty state (songs.md, Search and Manage songs, T-150):
+ * The card list of songs (T-152), or an empty state (songs.md, Search and Manage songs, T-150):
  * for an empty songbook (also while a search text is typed) "No songs yet" with Import
  * file and Add song; when no song matches the search, the text searched for and Clear
  * search. While searching, the rows mark where the text matches.
@@ -124,5 +124,5 @@ export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query 
       </div>
     </div>`;
   }
-  return html`<ul class="song-list song-list--flat">${shown.map((song) => songRow(song, { query }, notation))}</ul>`;
+  return html`<ul class="song-list card-list">${shown.map((song) => songRow(song, { query }, notation))}</ul>`;
 }

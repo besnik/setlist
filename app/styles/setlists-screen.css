@@ -1,13 +1,14 @@
 /* The Setlists screen (product spec setlists.md, "Setlists screen" and "UX and visual
-   design"): the setlist rows. The page header, the Add button, the empty state, the
-   name question and the tab bar are shared components (components.css). */
+   design", look from T-152): the setlist cards with their Play buttons. The list top bar,
+   the page header, the Add button, the empty state, the name question and the tab bar
+   are shared components (components.css). */
 
-/* The list or the empty state, 16 px below the page header (no search field here). */
+/* The list or the empty state, a little below the top bar. */
 #setlist-list {
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
 }
 
-/* Setlist list: rows separated by a gap, as the song list. */
+/* Setlist list: cards separated by a gap. */
 .setlist-list {
   display: flex;
   flex-direction: column;
@@ -17,34 +18,43 @@
   list-style: none;
 }
 
-/* A row looks like a song row without the key chip: the name, then the song count.
-   The whole row is a link to the setlist, with the states of a song row. */
+/* A card: the name and the song count (a link to the setlist), then the Play button at
+   the right, 10 px from the card's edge. The whole card shows the pressed color of its
+   link, as the song rows do. */
 .setlist-row {
-  display: block;
-  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  color: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  /* The pressed color below replaces the browser's tap flash on phones. */
-  -webkit-tap-highlight-color: transparent;
 }
 
-/* Hover only with a mouse: on a touch screen it would stick after a tap. */
 @media (hover: hover) {
-  .setlist-row:hover {
+  .setlist-row:has(.setlist-row__open:hover) {
     background: var(--color-line);
   }
 }
 
-.setlist-row:active {
+.setlist-row:has(.setlist-row__open:active) {
   background: var(--color-line);
 }
 
-.setlist-row:focus-visible {
+.setlist-row__open {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  /* The pressed color above replaces the browser's tap flash on phones. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.setlist-row__open:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 .setlist-row__name,
@@ -68,4 +78,29 @@
   font-size: var(--text-small-size);
   font-weight: var(--text-small-weight);
   line-height: var(--text-small-leading);
+}
+
+/* Play: round, 44 × 44 px, the key chip's colors (the triangle in --color-chord on
+   --color-tint), so it reads as the card's action without outshouting the Add button. */
+.setlist-row__play {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin-right: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-tint);
+  color: var(--color-chord);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.setlist-row__play:active {
+  background: var(--color-line);
+}
+
+.setlist-row__play:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }

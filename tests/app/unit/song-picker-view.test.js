@@ -61,7 +61,7 @@ test('names, song fields and ids are shown as text', () => {
     assert.ok(markup.includes(`<span class="picker-header__name">${escapeHtml(attack)}</span>`), attack);
     assert.ok(markup.includes(`<div class="song-row__title">${escapeHtml(attack)}</div>`), attack);
     assert.ok(markup.includes(`data-item="${escapeHtml(ATTACK_ID)}"`), attack);
-    const list = /<ul class="song-list">([\s\S]*)<\/ul>/.exec(markup)[1];
+    const list = /<ul class="song-list card-list">([\s\S]*)<\/ul>/.exec(markup)[1];
     assert.doesNotMatch(list, /<(?!\/?(li|label|input|div|span)\b)/, attack);
   }
 });
