@@ -81,6 +81,7 @@ export function startStage(root, fontSize, columns = 'one') {
     () => window.removeEventListener('resize', layout),
     () => window.removeEventListener('scroll', title),
     () => root.classList.remove(WIDE),
+    () => root.style.removeProperty('--sheet-width'),
   ];
   return {
     fontSize: () => size,
@@ -201,7 +202,10 @@ function applyColumns(root, choice) {
   root.classList.toggle(WIDE, columns);
   sheet.classList.toggle('song-sheet--columns', columns);
   sheet.style.setProperty('--sheet-columns', columns ? String(count) : '');
-  sheet.style.width = columns ? `${count * line + (count - 1) * COLUMN_GAP}px` : '';
+  const width = columns ? `${count * line + (count - 1) * COLUMN_GAP}px` : '';
+  sheet.style.width = width;
+  // The video block is centered under the columns (components.css, T-151).
+  root.style.setProperty('--sheet-width', width);
 }
 
 // How many columns of the sheet, each `line` px wide, fit side by side in the window,

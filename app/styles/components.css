@@ -495,14 +495,19 @@
 }
 
 /* The video block (songs.md, "Video block (T-095)"): below the source line, as wide as
-   the song column but at most 480 px (T-151: a reasonable size on a wide screen and a
-   phone on its side, not the whole width), left-aligned; a light "Video" title row with the
+   the song column but at most 360 px (T-151: a size that fits a song's usual lines on a
+   wide screen and a phone on its side), left-aligned; with columns centered under them; a light "Video" title row with the
    Open in YouTube icon at its right end, then the 16:9 box, one play button, later the
    player at the same size (T-120). It does not follow the font
    size and is never part of the columns. */
 .video-block {
   margin-top: var(--space-6);
-  max-width: 480px;
+  max-width: 360px;
+}
+
+/* Columns: centered under the columns (ui/stage.js sets --sheet-width, their width). */
+.stage--columns .video-block {
+  margin-left: max(0px, calc((var(--sheet-width, 0px) - 360px) / 2));
 }
 
 /* The title row stays about 20 px high; the icon's 44 px tap area reaches over the row's

@@ -19,7 +19,7 @@ const TALL_BLOCK = 'test-columns-7-one-tall-block';
 const LONG_SONG = 'test-columns-8-very-long-song';
 const SETLIST = 'test-columns-setlist';
 
-const toggle = (page) => page.getByRole('button', { name: 'Columns' });
+const toggle = (page) => page.getByRole('button', { name: 'Columns', exact: true });
 const larger = (page) => page.getByRole('button', { name: 'Larger text' });
 const columns = (page) => page.locator('.song-sheet').evaluate((sheet) => {
   const count = getComputedStyle(sheet).columnCount;
@@ -80,6 +80,24 @@ test('the Columns toggle switches between one column and columns', async ({ page
     });
     expect(ends).toHaveLength(3);
     expect(Math.max(...ends) - Math.min(...ends)).toBeLessThan(400);
+  });
+
+  // Rule (Video block, T-151): with columns the video block is centered under them;
+  // with one column it is left-aligned with the text.
+  await test.step('the video block is centered under the columns', async () => {
+    const song = await inStore(page, 'songs', 'get', SHORT);
+    await inStore(page, 'songs', 'put', [{ ...song, video: 'https://youtu.be/dQw4w9WgXcQ' }]);
+    await page.goto(`./#/song/${SHORT}`);
+    await page.reload();
+    await expect.poll(() => columns(page)).toBe(3); // the choice of the previous step
+    const center = (box) => box.x + box.width / 2;
+    const sheet = await page.locator('.song-sheet').boundingBox();
+    const video = await page.locator('.video-block').boundingBox();
+    expect(Math.abs(center(video) - center(sheet))).toBeLessThanOrEqual(1);
+    await toggle(page).click();
+    await expect.poll(() => columns(page)).toBe(1);
+    await expect.poll(async () => (await page.locator('.video-block').boundingBox()).x).toBeCloseTo((await page.locator('.song-sheet').boundingBox()).x, 0);
+    await toggle(page).click(); // columns again, as the next step expects
   });
 
   // Rule: the choice is remembered across a reload and shared with play mode, where it
