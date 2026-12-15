@@ -107,7 +107,7 @@ test('the rows keep the key chip and room for a three-digit position', async ({ 
     return { row: row.getBoundingClientRect().left, left: digits.left, right: digits.right, title: row.querySelector('.song-row__title').getBoundingClientRect().left, text: position.textContent };
   });
   expect(box.text).toBe('100');
-  expect(box.left - box.row).toBeGreaterThanOrEqual(15); // the row's 16 px padding, not overflowed into it
+  expect(box.left - box.row).toBeGreaterThanOrEqual(19); // the row's 20 px padding, not overflowed into it
   expect(box.title - box.right).toBeGreaterThanOrEqual(11); // the 12 px gap to the title
 });
 
