@@ -96,9 +96,18 @@ test('in full screen the keyboard shows the bars and the arrow keys move', async
   await expectBars(page, true);
 });
 
-// Rule: only play mode has full screen.
-test('the Song view has no Full screen button', async ({ page }) => {
+// Rule: only play mode has full screen: leaving it with full screen on (and bars shown or
+// not) leaves nothing of it on the next screens.
+test('the Song view has no Full screen button and no full-screen look', async ({ page }) => {
+  await page.goto(`./${PLAY}`);
+  await fullScreen(page).click();
+  await expect(page.locator('#app')).toHaveClass(/play--full/);
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/#\/setlist\//);
+  await expect(page.locator('#app')).not.toHaveClass(/play--/);
   await page.goto('./#/song/sample-greensleeves');
   await expect(title(page)).toHaveText('Greensleeves');
+  await expect(page.locator('#app')).not.toHaveClass(/play--/);
   await expect(fullScreen(page)).toHaveCount(0);
+  await expect(page.locator('.stage-bar')).toBeInViewport();
 });
