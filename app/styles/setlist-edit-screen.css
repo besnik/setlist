@@ -19,9 +19,12 @@
 
 /* Edit row: the song row's look in the card list, not a link (no hover or pressed
    state); Remove at the left edge and Move up and Move down side by side at the right
-   edge, 4 px from the row's sides, so a move is never next to Remove. */
-.song-row--edit {
+   edge, 4 px from the row's sides, so a move is never next to Remove. Lower than the
+   other card list rows (64 px), so more songs fit while moving. The card list selector
+   overrides the list's row height and padding (components.css), as this file loads later. */
+.card-list .song-row--edit {
   gap: var(--space-2);
+  min-height: 64px;
   padding: var(--space-1);
   cursor: default;
 }

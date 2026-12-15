@@ -1409,9 +1409,12 @@
 }
 
 /* Card list (the Songs screen, a setlist, Edit setlist, the song picker): the rows sit in
-   one surface card at the column's width, a 1 px line between them; each row at least
-   78 px high with a padding of 18 px 20 px (an edit row 64 px, 4 px), pressed (and hover with a mouse) --color-line, the
-   keyboard focus inside the row. The key keeps its chip (CEO, T-152). */
+   one surface card at the column's width, a 1 px line between them. The row's height is
+   set once, by --row-height; the content is centered in it (the rows are flex rows with
+   align-items: center), and the 12 px top and bottom padding is only the least room
+   left should the content ever grow. The sides take --row-inset. Pressed (and hover with
+   a mouse) --color-line, the keyboard focus inside the row. The key keeps its chip (CEO,
+   T-152). The edit row sets its own height and padding (setlist-edit-screen.css). */
 .card-list {
   gap: 0;
   overflow: hidden;
@@ -1425,15 +1428,9 @@
 
 .card-list .song-row,
 .card-list .checkbox-row {
-  min-height: 78px;
-  padding: 18px 20px;
+  min-height: var(--row-height);
+  padding: var(--space-3) var(--row-inset);
   border-radius: 0;
-}
-
-/* An edit row holds 44 px buttons in a 4 px padding; it stays lower, so more songs fit. */
-.card-list .song-row--edit {
-  min-height: 64px;
-  padding: var(--space-1);
 }
 
 .card-list .song-row:focus-visible,

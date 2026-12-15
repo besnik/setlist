@@ -60,6 +60,8 @@
   --radius-pill: 999px;
   --touch-min: 44px;
   --touch-stage: 56px;
+  --row-height: 78px; /* a row of a card list: two lines of text and room for a finger (T-152) */
+  --row-inset: 20px; /* the side padding of a card list row (T-152) */
   --tab-bar-height: 56px; /* the tab bar of the list screens, without the safe area */
   --content-max: 720px;
   --gutter: var(--space-4);
