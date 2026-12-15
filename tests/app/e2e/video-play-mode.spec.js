@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 test('on, play mode shows the video block and a move shows the box again', async ({ page }) => {
   await test.step('the Play mode section has the setting, off by default', async () => {
     await page.goto('./#/settings');
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Data']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Sync', 'Data']);
     await expect(setting(page)).not.toBeChecked();
     await expect(page.locator('#settings-play-mode')).toContainText(
       'Songs with a YouTube link show the video at the end of the song, as in the Song view.',

@@ -18,6 +18,11 @@
 // then show the Songs screen: back when it was opened from there (its entry loads the
 // fresh data, no new history entry), else in place of this address. When the reset
 // cannot be saved, nothing is forgotten and a message shows; the screen stays.
+//
+// The Sync section (M104, sync.md) is ui/sync-flow.js on its card: it continues the
+// connect or the sync a sign-in left for. The reset question says that the device is
+// also disconnected when a cloud is connected, and a saved reset forgets the
+// connection (forgetSyncConnection) with the rest (the sync base is cleared with the songs).
 
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -26,7 +31,11 @@ import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { applyTheme } from '../theme.js';
-import { CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, THEME_ACTION, settingsView } from '../views/settings-view.js';
+import { forgetSyncConnection, isSyncConnected, startSyncFlow, syncCard } from '../sync-flow.js';
+import { getSyncState } from '../../data/sync/sync-state.js';
+import {
+  CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, RESET_SYNC_LINE_ID, SYNC_CARD_ID, THEME_ACTION, settingsView,
+} from '../views/settings-view.js';
 
 /**
  * @param {{ onReset?: () => void }} [options] onReset: called after a saved reset, e.g.
@@ -36,11 +45,12 @@ import { CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILUR
 export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
     async load() {
-      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme() };
+      const syncState = await getSyncState();
+      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), syncState };
     },
 
-    show(root, /** @type {Parameters<typeof settingsView>[0]} */ settings, navigation) {
-      render(root, settingsView(settings));
+    show(root, /** @type {Omit<Parameters<typeof settingsView>[0], 'sync'> & { syncState: import('../../data/sync/sync-state.js').SyncState }} */ settings, navigation) {
+      render(root, settingsView({ ...settings, sync: syncCard(settings.syncState) }));
       window.scrollTo(0, 0);
       let shown = true;
       let resetting = false;
@@ -49,6 +59,8 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
 
       const reset = async (_event, button) => {
         if (resetting) return;
+        part(RESET_SYNC_LINE_ID).hidden = !(await isSyncConnected());
+        if (!shown) return;
         const choice = await openDialog(part(RESET_DIALOG_ID), button);
         if (choice !== 'reset' || !shown) return;
         resetting = true;
@@ -63,6 +75,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
         }
         await forgetResumes();
         await forgetBackupState();
+        await forgetSyncConnection();
         onReset();
         if (!shown) return;
         navigation.closeGone();
@@ -79,6 +92,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
           },
         }),
         onKeys(document, { Escape: navigation.close }),
+        startSyncFlow(part(SYNC_CARD_ID), settings.syncState),
       ];
       return () => {
         shown = false;

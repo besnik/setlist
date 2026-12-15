@@ -601,7 +601,8 @@
 
 /* Pill button: 44 px high, one line. Variants: plain (Cancel, Close), accent (Save),
    danger (Delete, Discard in a question), danger outline (Delete song), accent outline
-   (Reload in the notice bar). */
+   (Reload in the notice bar), plain outline (Disconnect of the Sync section: a plain
+   pill that shows on a surface card). */
 .pill-button {
   display: inline-flex;
   flex-shrink: 0;
@@ -653,8 +654,15 @@
   filter: brightness(0.85);
 }
 
+/* Plain outline: a plain pill with a line border, where a plain pill would not show
+   on a surface card. */
+.pill-button--plain-outline {
+  border: 1px solid var(--color-line);
+}
+
 .pill-button--danger-outline:active:not(:disabled),
-.pill-button--accent-outline:active:not(:disabled) {
+.pill-button--accent-outline:active:not(:disabled),
+.pill-button--plain-outline:active:not(:disabled) {
   background: var(--color-line);
 }
 

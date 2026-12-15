@@ -40,6 +40,10 @@ const CLIENT_ID = '243379092621-5mgfdj2dpk0baaqva2cei7vsujmnp6c2.apps.googleuser
 // server, where Google is faked. Each is also a redirect address: `<origin>/`.
 const ORIGINS = Object.freeze(['https://setlist.halitestudios.workers.dev', 'http://localhost:8080', 'http://localhost:4173']);
 
+// Where the user removes the app's access (Disconnect does not revoke the token:
+// Google's revoke endpoint has no CORS).
+const ACCESS_PAGE = Object.freeze({ text: "your Google account's settings", url: 'https://myaccount.google.com/connections' });
+
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const API = 'https://www.googleapis.com/drive/v3';
 const UPLOAD_API = 'https://www.googleapis.com/upload/drive/v3';
@@ -97,6 +101,7 @@ export function createGoogleDrive(parts = {}) {
     id: ID,
     name: 'Google Drive',
     origins: ORIGINS,
+    accessPage: ACCESS_PAGE,
 
     async signIn() {
       const state = browser.random();

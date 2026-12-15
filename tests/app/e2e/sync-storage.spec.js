@@ -1,8 +1,9 @@
 // What sync needs from the database on the device (product spec sync.md, "Merge";
 // data/database.js version 3): an upgrade from version 2 keeps the data, every delete
 // of a song or setlist leaves a deletion mark, a save of the same id drops it, and a
-// change time is always later than the stored one, also with the clock behind. Reset
-// data forgetting the marks is a step of reset-data.spec.js. Sync itself comes with
+// change time is always later than the stored one, also with the clock behind, also
+// for an import under a deletion mark. Reset data forgetting the marks is a step of
+// reset-data.spec.js. Sync itself comes with
 // later tasks, so the test reaches the repositories and IndexedDB from the page.
 
 import { test, expect } from '@playwright/test';
@@ -89,6 +90,24 @@ test('deletion marks and change times', async ({ page }) => {
   // tab and saved again by an edit gets a time later than its mark, which is dropped.
   await test.step('saving a deleted song again drops its mark', async () => {
     expect((await call(page, SONGS, 'updateSong', 'a', { ...fields, title: 'Saved again' })).updatedAt).toBe(later(3));
+    expect(await marks(page)).toEqual([{ kind: 'setlist', id: 'party', deletedAt: later(2) }]);
+  });
+
+  // Rule (sync.md, "Other features with sync"): a song an import saves under the id
+  // of a deletion mark gets a change time later than the mark, so the next sync keeps
+  // it; the mark is dropped. A song added under an id without a mark keeps its times.
+  await test.step('an import under a deletion mark gets a later change time', async () => {
+    await call(page, SONGS, 'deleteSong', 'b');
+    expect(await marks(page)).toContainEqual({ kind: 'song', id: 'b', deletedAt: later(2) });
+    const file = [{ ...songs[1], title: 'Imported' }, { ...songs[1], id: 'new', title: 'Also imported' }];
+    await page.evaluate(async ([records]) => {
+      const { readLibraryFile, writeLibraryFile } = await import(new URL('src/domain/library-file.js', document.baseURI).href);
+      const { saveImport } = await import(new URL('src/data/library-repository.js', document.baseURI).href);
+      const read = readLibraryFile(writeLibraryFile({ songs: records, setlists: [] }, new Date().toISOString()));
+      await saveImport(read.file, 'skip');
+    }, [file]);
+    expect(await inStore(page, 'songs', 'get', 'b')).toMatchObject({ title: 'Imported', createdAt: FUTURE, updatedAt: later(3) });
+    expect(await inStore(page, 'songs', 'get', 'new')).toMatchObject({ createdAt: FUTURE, updatedAt: FUTURE });
     expect(await marks(page)).toEqual([{ kind: 'setlist', id: 'party', deletedAt: later(2) }]);
   });
 });

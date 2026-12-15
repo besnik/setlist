@@ -119,3 +119,97 @@
 #reset-data-dialog .dialog__content p + p {
   margin-top: var(--space-3);
 }
+
+/* The Sync section (M104, sync.md "Sync section"): the preview line with the address
+   in ink (wraps anywhere); the provider in ink at the row step, the account and the
+   last sync below it in small muted text (the account 4 px below, wrapping anywhere);
+   the buttons at the full card width, 12 px apart from what is above them. */
+.sync-preview {
+  margin: 0;
+}
+
+.sync-preview__address {
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.sync-provider {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.sync-account,
+.sync-last {
+  margin: 0;
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+.sync-account {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+
+.sync-now {
+  margin-top: var(--space-3);
+}
+
+/* Disconnect 12 px below the message line, or below Sync now when the line is empty;
+   a second provider's Connect 12 px below the first. */
+.sync-button + .sync-button,
+.sync-message + .sync-button {
+  margin-top: var(--space-3);
+}
+
+/* The message line: small, in ink for a result or a cancel, in the danger colour for
+   a failure; 12 px below the button above it. Its link as the About screen's address. */
+.sync-message {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+.sync-message:not(:empty) {
+  margin-top: var(--space-3);
+}
+
+.sync-message--failure {
+  color: var(--color-danger);
+}
+
+.sync-message a {
+  color: var(--color-accent);
+  font-weight: var(--text-row-weight);
+  text-underline-offset: 3px;
+}
+
+/* While a sync runs: a small turning circle before "Syncing…" in the button's text
+   colour; it stands still when the system asks for reduced motion. */
+.sync-spinner {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-right: var(--space-2);
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: sync-spin 0.8s linear infinite;
+}
+
+@keyframes sync-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-spinner {
+    animation: none;
+  }
+}

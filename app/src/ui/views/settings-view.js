@@ -3,18 +3,24 @@
 // the header "Settings" and the settings grouped in sections, each with a section
 // heading and a card: Chords (M10) with the radio choice Chord notation, Play mode
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
-// choice Theme, then Data: a short text and Reset data…, with its question and its
-// failure message. No tab bar, no More button,
+// choice Theme, Sync (M104, components/sync-section.js), then Data: a short text and
+// Reset data…, with its question (its line about the cloud shown only while a cloud
+// is connected) and its failure message. No tab bar, no More button,
 // no Save or Cancel (a setting is saved as soon as it is changed). A pure view: HTML out.
 
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
+import { syncSection } from '../components/sync-section.js';
 
 /** The ids of the dialogs, so the screen can open them. */
 export const RESET_DIALOG_ID = 'reset-data-dialog';
 export const RESET_FAILURE_DIALOG_ID = 'reset-failure-dialog';
+
+/** The id of the Reset data question's line about the cloud, and of the Sync section's card. */
+export const RESET_SYNC_LINE_ID = 'reset-data-sync-line';
+export const SYNC_CARD_ID = 'settings-sync';
 
 /** The action of the Show videos in play mode checkbox (its `change` event). */
 export const PLAY_VIDEO_ACTION = 'toggle-play-video';
@@ -48,9 +54,10 @@ const THEME_CHOICES = [
 /**
  * The whole screen.
  * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
- *   theme: import('../../domain/theme.js').Theme }} settings the device's preferences shown
+ *   theme: import('../../domain/theme.js').Theme, sync: import('../components/sync-section.js').SyncCard }} settings
+ *   the device's preferences shown, and the first state of the Sync card
  */
-export function settingsView({ chordNotation, playVideo, theme }) {
+export function settingsView({ chordNotation, playVideo, theme, sync }) {
   return html`
     ${backButton('Back')}
     <header class="page-header settings-header">
@@ -61,6 +68,7 @@ export function settingsView({ chordNotation, playVideo, theme }) {
     ${section('chords', 'Chords', chordsContent(chordNotation))}
     ${section('play-mode', 'Play mode', playModeContent(playVideo))}
     ${section('theme', 'Theme', radioChoice({ name: 'theme', legend: 'Theme', action: THEME_ACTION, choices: THEME_CHOICES, value: theme }))}
+    ${section('sync', 'Sync', syncSection(sync))}
     ${section('data', 'Data', dataContent())}
     ${resetQuestion()}
     ${resetFailure()}
@@ -128,7 +136,7 @@ function dataContent() {
   `;
 }
 
-/** The question before a reset: Cancel (safe, focused) and Reset (danger). */
+/** The question before a reset: Cancel (safe, focused) and Reset (danger); the line about the cloud is hidden until the screen shows it. */
 export function resetQuestion() {
   return dialog({
     id: RESET_DIALOG_ID,
@@ -136,6 +144,7 @@ export function resetQuestion() {
     content: html`
       <p>All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.</p>
       <p>To keep a copy, choose Back up everything in the ⋯ menu of the Songs screen first.</p>
+      <p id="${RESET_SYNC_LINE_ID}" hidden>This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back.</p>
     `,
     buttons: [
       { label: 'Cancel', value: 'cancel' },

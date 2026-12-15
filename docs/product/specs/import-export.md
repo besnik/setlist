@@ -209,7 +209,7 @@ A reminder so the songbook does not live on one device for months without a back
   
   A setlist added with a number after its name without a question counts in "Added". Singular and plural as elsewhere ("1 song", "2 songs", "1 setlist"). Given nothing was added or replaced, then the title is "Nothing to import" and the same lines follow.
 - Rule: after Close the screen the import was started from shows the new state (the song list or the setlists, with the new counts), with the keyboard focus on its More button.
-- Rule: imported songs and setlists are ordinary songs and setlists: they can be edited and deleted. Their times come from the file (an added song keeps the time it was added and last edited on the other device), so they take their place in the order of the Setlists screen by those times.
+- Rule: imported songs and setlists are ordinary songs and setlists: they can be edited and deleted. Their times come from the file (an added song keeps the time it was added and last edited on the other device), so they take their place in the order of the Setlists screen by those times. The one exception (M104): a song or setlist saved under the id of one deleted on this device gets a time of its last change later than that delete, so a sync keeps it ([sync.md — Other features with sync](sync.md#other-features-with-sync-planned)).
 
 #### Saving fails
 

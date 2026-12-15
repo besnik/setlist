@@ -2,8 +2,9 @@
 // the app opens with Google's answer in the address, takes it out of the address and
 // the history before the first screen, and shows the Settings screen. A sign-in this
 // tab started gives it a token; an answer it did not start connects nothing. Google
-// itself is not reached: the test puts the answer into the address as Google would.
-// The Sync section that continues the connect or the sync comes with T-144.
+// itself is not reached: the test puts the answer into the address as Google would,
+// and the Drive API is cut off (the connect that the Sync section continues is
+// sync.spec.js).
 
 import { test, expect } from '@playwright/test';
 
@@ -21,6 +22,7 @@ async function expectSettingsWithoutAnswer(page) {
 }
 
 test('coming back from the sign-in', async ({ page }) => {
+  await page.route('https://www.googleapis.com/**', (route) => route.abort());
   await test.step('the answer of this tab\'s sign-in gives a token and leaves no trace in the address', async () => {
     // The tab started a sign-in (signIn keeps the state), then left for Google.
     await page.goto('./');
@@ -46,5 +48,6 @@ test('coming back from the sign-in', async ({ page }) => {
     await page.goto(answer(granted));
     await expectSettingsWithoutAnswer(page);
     expect(await tabStorage(page)).toEqual({ token: null, pending: null });
+    await expect(page.locator('#settings-sync').getByRole('status')).toHaveText('Sign-in did not finish. Try again.');
   });
 });
