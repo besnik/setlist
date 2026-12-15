@@ -1243,11 +1243,14 @@
   }
 }
 
-/* The position in a setlist: a 24 px column in front of the text, right-aligned. */
+/* The position in a setlist: a column in front of the text, right-aligned, as wide as
+   the setlist's longest number (the list's data-digits: 1, 2 or 3 digits; T-152), so
+   "100" never pushes into the title. All digits one width, so the numbers line up. */
 .song-row__position {
   flex-shrink: 0;
-  width: 24px;
+  width: 2ch;
   color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-row-size);
   font-weight: var(--text-row-weight);
   line-height: var(--text-row-leading);
@@ -1281,6 +1284,14 @@
   font-size: var(--text-small-size);
   font-weight: var(--text-small-weight);
   line-height: var(--text-small-leading);
+}
+
+[data-digits="1"] .song-row__position {
+  width: 1ch;
+}
+
+[data-digits="3"] .song-row__position {
+  width: 3ch;
 }
 
 /* The part of the title or artist a search matches (T-150): underlined in the accent,
@@ -1394,8 +1405,8 @@
 
 /* Card list (the Songs screen, a setlist, Edit setlist, the song picker): the rows sit in
    one surface card at the column's width, a 1 px line between them; each row at least
-   64 px high, pressed (and hover with a mouse) --color-line, the keyboard focus inside
-   the row. The key is plain text in the chord color, not a chip. */
+   70 px high (an edit row 64 px), pressed (and hover with a mouse) --color-line, the
+   keyboard focus inside the row. The key keeps its chip (CEO, T-152). */
 .card-list {
   gap: 0;
   overflow: hidden;
@@ -1409,22 +1420,18 @@
 
 .card-list .song-row,
 .card-list .checkbox-row {
-  min-height: 64px;
+  min-height: 70px;
   border-radius: 0;
+}
+
+/* An edit row holds 44 px buttons in a 4 px padding; it stays lower, so more songs fit. */
+.card-list .song-row--edit {
+  min-height: 64px;
 }
 
 .card-list .song-row:focus-visible,
 .card-list .checkbox-row:has(.checkbox-row__box:focus-visible) {
   outline-offset: -2px;
-}
-
-.card-list .key-chip {
-  min-width: var(--touch-min);
-  padding: 0;
-  border-radius: 0;
-  background: none;
-  font-size: 15px;
-  text-align: right;
 }
 
 /* ---- Components (M6) (docs/product/design/guidelines.md, "Components (M6)") ---- */

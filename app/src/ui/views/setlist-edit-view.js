@@ -72,7 +72,7 @@ export function editHeaderLine(setlist, songs) {
  */
 export function editSongList(songs) {
   if (songs.length === 0) return html`<p class="empty-state">No songs in this setlist.</p>`;
-  return html`<ol class="song-list card-list">${songs.map((song, index) => editRow(song, index, songs.length))}</ol>`;
+  return html`<ol class="song-list card-list" data-digits="${String(songs.length).length}">${songs.map((song, index) => editRow(song, index, songs.length))}</ol>`;
 }
 
 /**

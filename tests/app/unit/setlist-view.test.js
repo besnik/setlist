@@ -38,7 +38,15 @@ test('the rows show position, title, artist and key, and link to play mode at th
     ['#/play/setlist/friday/a', '2', 'Alpha', 'Unknown artist', ''],
     ['#/play/setlist/friday/m', '3', 'Middle', 'Unknown artist', 'C'],
   ]);
-  assert.match(markup, /<ol class="song-list card-list">/);
+  assert.match(markup, /<ol class="song-list card-list" data-digits="1">/);
+});
+
+// UX (T-152): the list names how many digits its longest position has, so the position
+// column is as wide as "9", "99" or "100" (a setlist holds at most 500 songs).
+test('the list names the digits of its longest position', () => {
+  const songsOf = (count) => Array.from({ length: count }, (_, i) => song(`s${i}`, `Song ${i}`));
+  const digits = (count) => /<ol class="song-list card-list" data-digits="(\d)">/.exec(String(setlistView({ setlist: setlist('Gig'), songs: songsOf(count) })))[1];
+  assert.deepEqual([1, 9, 10, 99, 100, 500].map(digits), ['1', '1', '2', '2', '3', '3']);
 });
 
 // Rule (Content): a setlist without songs shows the empty state instead of the list.
@@ -55,7 +63,7 @@ test('the setlist name and the songs are shown as text', () => {
   for (const attack of Object.values(ATTACK_FIELDS)) {
     const markup = String(setlistView({ setlist: setlist(attack), songs: [song(attack, attack, attack, 'G')] }));
     assert.ok(markup.includes(`<h1>${escapeHtml(attack)}</h1>`), attack);
-    const list = /<ol class="song-list card-list">([\s\S]*)<\/ol>/.exec(markup)[1];
+    const list = /<ol class="song-list card-list" data-digits="1">([\s\S]*)<\/ol>/.exec(markup)[1];
     assert.doesNotMatch(list, /<(?!\/?(li|div|a|span)\b)/, attack);
     assert.ok(list.includes(`<div class="song-row__title">${escapeHtml(attack)}</div>`), attack);
   }

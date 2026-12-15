@@ -78,6 +78,39 @@ test('a row opens the setlist with its songs in order', async ({ page }) => {
   });
 });
 
+// UX (T-152): the key sits in its tinted chip, each row is at least 70 px high, and on a
+// 320 px phone a three-digit position stays in its column, clear of the card's edge and
+// of the title (a setlist holds up to 500 songs).
+test('the rows keep the key chip and room for a three-digit position', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('./');
+  await expect(page.getByText('7 songs')).toBeVisible();
+  const songs = Array.from({ length: 100 }, (_, i) => ({
+    id: `many-${i + 1}`, title: `Song number ${i + 1}`, artist: 'Band', key: 'Am', format: 'plain', notation: 'international', text: 'Am', ...times,
+  }));
+  await inStore(page, 'songs', 'put', songs);
+  await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds: songs.map((song) => song.id), ...times }]);
+  await page.goto('./#/setlist/long');
+  await page.evaluate(() => document.fonts.ready);
+
+  const first = songRows(page).first();
+  expect(await first.locator('.key-chip').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(70);
+
+  const last = songRows(page).last();
+  await last.scrollIntoViewIfNeeded();
+  const box = await last.evaluate((row) => {
+    const position = row.querySelector('.song-row__position');
+    const range = document.createRange();
+    range.selectNodeContents(position);
+    const digits = range.getBoundingClientRect();
+    return { row: row.getBoundingClientRect().left, left: digits.left, right: digits.right, title: row.querySelector('.song-row__title').getBoundingClientRect().left, text: position.textContent };
+  });
+  expect(box.text).toBe('100');
+  expect(box.left - box.row).toBeGreaterThanOrEqual(15); // the row's 16 px padding, not overflowed into it
+  expect(box.title - box.right).toBeGreaterThanOrEqual(11); // the 12 px gap to the title
+});
+
 // Rule (Content; T-152): the empty state's Add songs opens Choose songs; an empty
 // setlist has no bar with Play.
 test('the empty state\'s Add songs opens Choose songs', async ({ page }) => {

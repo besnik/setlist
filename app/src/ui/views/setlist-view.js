@@ -2,7 +2,8 @@
 // screen top bar (Back, then Edit — a link — and the More button, its menu: Export
 // setlist), the setlist's name as the heading (it wraps, never shortened) with the
 // number of its songs, then its songs in order in a card list — each row with its
-// position, linked to play mode at that song (the song to continue with marked) — or an
+// position (a column as wide as the longest number), linked to play mode at that song
+// (the song to continue with marked) — or an
 // empty state with Add songs. Below, a fixed bar with Add songs and Play (accent; Continue,
 // leading to the song the setlist was left at, when there is one); none when the setlist
 // is empty. No tab bar. The rows show only the songs that exist (domain/setlists.js,
@@ -46,7 +47,7 @@ export function setlistView({ setlist, songs, continueId = null, notation = DEFA
             <a class="pill-button pill-button--accent" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}Add songs</a>
           </div>
         </div>`
-      : html`<ol class="song-list card-list">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }, notation))}</ol>
+      : html`<ol class="song-list card-list" data-digits="${String(songs.length).length}">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }, notation))}</ol>
         <div class="action-bar setlist-bar">
           <div class="action-bar__buttons">
             <a class="pill-button pill-button--plain-outline" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}Add songs</a>

@@ -19,7 +19,7 @@ test('the header and the rows with their buttons', () => {
   const markup = String(setlistEditView({ setlist: setlist('Friday gig', ['a"1', 'b']), songs, failed: false }));
   assert.match(markup, /^\s*<div class="screen-bar">\s*<button class="back-button"[^>]*data-action="back" aria-label="Back to setlist"[^]*?<\/button>\s*<h1 class="screen-bar__title">Edit setlist<\/h1>\s*<button class="round-button" type="button" data-action="rename"/);
   assert.match(markup, /<div class="screen-header" id="edit-header-line"><p class="edit-header__name">Friday gig<\/p><p class="screen-header__count">2 songs<\/p><\/div>/);
-  assert.match(markup, /<ol class="song-list card-list">/);
+  assert.match(markup, /<ol class="song-list card-list" data-digits="1">/);
   assert.match(markup, /data-action="rename" aria-label="Rename setlist" title="Rename setlist"/);
   assert.doesNotMatch(markup, /data-action="done"|>Done<|>Cancel<\/button>\s*<\/header>/);
   assert.doesNotMatch(markup, /key-chip|<a |tab-bar|failure-message/);
