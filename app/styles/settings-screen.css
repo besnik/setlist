@@ -213,3 +213,62 @@
     animation: none;
   }
 }
+
+/* The conflict question and steps of a sync (sync.md "The conflict question and
+   steps"; components/sync-conflicts.js): the summary text; a step's counter in small
+   muted text above its title; the two version boxes on the page colour with the card
+   radius, 8 px apart, the label in semibold body text and the details in small muted
+   text; the choices 16 px below the versions; the checkbox row as in a dialog; Back
+   and Cancel right-aligned at the end. */
+.sync-conflicts .dialog__content p {
+  margin: 0;
+}
+
+.sync-conflicts__counter {
+  flex-shrink: 0;
+  margin: 0 0 var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+.sync-version {
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+}
+
+.sync-version + .sync-version {
+  margin-top: var(--space-2);
+}
+
+.sync-conflicts .sync-version__label {
+  font-weight: var(--text-row-weight);
+}
+
+.sync-conflicts .sync-version__details {
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+.sync-version__details .key-chip {
+  display: inline-block;
+}
+
+.sync-conflicts.dialog--stacked .dialog__buttons {
+  margin-top: var(--space-4);
+}
+
+.sync-conflicts__same {
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+}
+
+.sync-conflicts__nav {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

@@ -106,7 +106,8 @@ Decision: [ADR P-0006](docs/product/decisions/P-0006-screens-views-and-component
 ```
 app/src/ui/
   html.js, events.js  safe rendering; delegated events and keys
-  dialogs.js          opens a dialog (components/dialog.js) as a modal and resolves with the chosen button
+  dialogs.js          opens a dialog (components/dialog.js) as a modal and resolves with the chosen button;
+                      answerDialog ends the question of a dialog of several steps (sync's conflicts)
   tabs.js             the tab bar's action (switch tabs by replacing the address), shared by the list screens
   log.js              the app's log (see "Errors and logging")
   stage.js            what every stage screen (Song view, play mode) does: the A− / A+ actions
@@ -150,7 +151,11 @@ app/src/ui/
                       Sync now runs data/sync/sync-run.js with both buttons disabled; refused
                       access and Disconnect forget the sync base, the connection and the tab's
                       sign-in (forgetSyncConnection, also after Reset data). The card is rendered
-                      again after each step and its message line (a status region) filled after it
+                      again after each step and its message line (a status region) filled after it;
+                      busy() tells Reset data that a sync runs
+  sync-conflicts.js   the conflict questions of a sync (sync.md, the run's ask): one dialog of the
+                      Settings screen (components/sync-conflicts.js) stays open from the summary
+                      to the last choice; resolves with a choice per conflict, or null (cancelled)
   swipe.js            a finger or pen moved sideways and lifted (pointer events): 60 px and more
                       sideways than up or down, a second finger cancels; the screen gives its
                       area `touch-action: pan-y pinch-zoom` (play mode: Next and Previous)

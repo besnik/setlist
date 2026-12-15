@@ -212,3 +212,106 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
     expect(cloudSongs(drive)).toHaveLength(8);
   });
 });
+
+// Rules (Conflicts; UX "The conflict question and steps"): a song or setlist changed on
+// this device and in the cloud asks first; Cancel changes nothing; the steps one by one
+// with Back; Keep mine, Keep the cloud's and Keep both with Do the same for the
+// remaining; the cloud changing while the user decides saves nothing; Escape cancels.
+test('conflicts are decided one by one', async ({ page }) => {
+  const drive = await fakeGoogle(page);
+  await page.goto('./#/settings');
+  await button(page, 'Connect Google Drive').click();
+  await expect(line(page)).toHaveText('Synced. 0 changes received, 8 sent.');
+
+  const dialog = page.locator('#sync-conflicts-dialog');
+  const songs = (await inStore(page, 'songs', 'getAll')).sort((a, b) => a.title.localeCompare(b.title, 'en'));
+  const [first, second] = songs;
+  const [setlist] = await inStore(page, 'setlists', 'getAll');
+  // Changes the cloud file as another device's sync would.
+  const changeCloud = (change) => {
+    const library = JSON.parse(drive.files[0].text);
+    change(library);
+    drive.files[0].text = JSON.stringify(library);
+    drive.files[0].version = drive.version++;
+  };
+  const later = (seconds) => new Date(Date.now() + seconds * 1000).toISOString();
+  const edit = (record, field, value, seconds) => ({ ...record, [field]: value, updatedAt: later(seconds) });
+
+  await inStore(page, 'songs', 'put', [edit(first, 'text', 'mine\nmine', 0), edit({ ...second, transpose: 2 }, 'text', 'mine 2', 0)]);
+  await inStore(page, 'setlists', 'put', [edit(setlist, 'songIds', [first.id], 0)]);
+  changeCloud((library) => {
+    library.songs = library.songs.map((song) => (song.id === first.id || song.id === second.id ? edit(song, 'text', 'cloud', 5) : song));
+    library.setlists = library.setlists.map((each) => (each.id === setlist.id ? edit(each, 'songIds', [second.id], 5) : each));
+  });
+
+  await test.step('the summary question; Cancel changes nothing', async () => {
+    await button(page, 'Sync now').click();
+    await expect(dialog.getByRole('heading')).toHaveText('Changed on both sides');
+    await expect(dialog).toContainText('2 songs and 1 setlist were changed on this device and in your cloud since the last sync. Decide for each which version to keep.');
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await expect(card(page).getByRole('button', { name: 'Syncing…' })).toBeDisabled();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(line(page)).toHaveText('Sync cancelled. Nothing was changed.');
+    expect((await inStore(page, 'songs', 'get', first.id)).text).toBe('mine\nmine');
+    expect(cloudSongs(drive).find((song) => song.id === first.id).text).toBe('cloud');
+  });
+
+  await test.step('the steps one by one, with Back', async () => {
+    await button(page, 'Sync now').click();
+    await dialog.getByRole('button', { name: 'Resolve' }).click();
+    await expect(dialog).toContainText('1 of 3');
+    await expect(dialog.getByRole('heading')).toHaveText(`${first.title} — ${first.artist || 'Unknown artist'}`);
+    await expect(dialog.getByRole('heading')).toBeFocused();
+    await expect(dialog.locator('.sync-version__label')).toHaveText(['This device', 'Your cloud']);
+    await expect(dialog.locator('.sync-version__details')).toHaveText([/^today \d\d:\d\d · .* · 2 lines$/, /^today \d\d:\d\d · .* · 1 line$/]);
+    await expect(dialog.getByRole('button', { name: 'Back' })).toHaveCount(0);
+    await dialog.getByRole('button', { name: 'Keep mine' }).click();
+    await expect(dialog).toContainText('2 of 3');
+    await expect(dialog.locator('.sync-version').first()).toContainText('(+2)');
+    await dialog.getByRole('button', { name: 'Back' }).click();
+    await expect(dialog).toContainText('1 of 3');
+    await expect(dialog.getByRole('checkbox')).not.toBeChecked();
+    await dialog.getByRole('button', { name: "Keep the cloud's" }).click();
+    await expect(dialog).toContainText('2 of 3');
+    await dialog.getByText('Do the same for the remaining 1').click();
+    await dialog.getByRole('button', { name: 'Keep both' }).click();
+    await expect(line(page)).toHaveText(/^Synced\. /);
+    await expect(dialog).not.toBeVisible();
+  });
+
+  await test.step('the choices are applied on both sides', async () => {
+    expect((await inStore(page, 'songs', 'get', first.id)).text).toBe('cloud');
+    expect((await inStore(page, 'songs', 'get', second.id)).text).toBe('cloud');
+    const stored = await inStore(page, 'songs', 'getAll');
+    expect(stored.find((song) => song.title === `${second.title} (2)`)?.text).toBe('mine 2');
+    const setlists = await inStore(page, 'setlists', 'getAll');
+    expect(setlists.find((each) => each.id === setlist.id).songIds).toEqual([second.id]);
+    expect(setlists.find((each) => each.name === `${setlist.name} (2)`)?.songIds).toEqual([first.id]);
+    expect(cloudSongs(drive)).toHaveLength(stored.length);
+  });
+
+  await test.step('the cloud changing meanwhile saves nothing', async () => {
+    await inStore(page, 'songs', 'put', [edit(await inStore(page, 'songs', 'get', first.id), 'text', 'mine again', 10)]);
+    changeCloud((library) => {
+      library.songs = library.songs.map((song) => (song.id === first.id ? edit(song, 'text', 'cloud again', 15) : song));
+    });
+    await button(page, 'Sync now').click();
+    await dialog.getByRole('button', { name: 'Resolve' }).click();
+    changeCloud((library) => library.songs.push(A_SONG));
+    await dialog.getByRole('button', { name: 'Keep mine' }).click();
+    await expect(line(page)).toHaveText('Another device synced meanwhile. Sync again.');
+    await expect(line(page)).toHaveClass(/sync-message--failure/);
+    expect((await inStore(page, 'songs', 'get', first.id)).text).toBe('mine again');
+    expect(await inStore(page, 'songs', 'get', A_SONG.id)).toBeUndefined();
+  });
+
+  await test.step('Escape cancels', async () => {
+    await button(page, 'Sync now').click();
+    await dialog.getByRole('button', { name: 'Resolve' }).click();
+    await expect(dialog).toContainText('1 of 1');
+    await expect(dialog.getByRole('checkbox')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(line(page)).toHaveText('Sync cancelled. Nothing was changed.');
+    await expect(page).toHaveURL(/#\/settings$/);
+  });
+});
