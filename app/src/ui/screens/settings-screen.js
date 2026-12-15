@@ -23,6 +23,7 @@
 // connect or the sync a sign-in left for. The reset question says that the device is
 // also disconnected when a cloud is connected, and a saved reset forgets the
 // connection (forgetSyncConnection) with the rest (the sync base is cleared with the songs).
+// Reset data… does nothing while a sync runs (its card shows Syncing…).
 
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -56,9 +57,10 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
       let resetting = false;
 
       const part = (id) => /** @type {HTMLDialogElement} */ (document.getElementById(id));
+      const sync = startSyncFlow(part(SYNC_CARD_ID), settings.syncState);
 
       const reset = async (_event, button) => {
-        if (resetting) return;
+        if (resetting || sync.busy()) return;
         part(RESET_SYNC_LINE_ID).hidden = !(await isSyncConnected());
         if (!shown) return;
         const choice = await openDialog(part(RESET_DIALOG_ID), button);
@@ -92,7 +94,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
           },
         }),
         onKeys(document, { Escape: navigation.close }),
-        startSyncFlow(part(SYNC_CARD_ID), settings.syncState),
+        sync.stop,
       ];
       return () => {
         shown = false;

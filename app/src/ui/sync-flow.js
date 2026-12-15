@@ -17,8 +17,10 @@
 // - Disconnect: forgets the sync base (the next sync is a first sync), the connection
 //   and the sign-in of this tab; the songs and the cloud's copy stay.
 //
-// The conflict questions come with T-145: until then a sync that finds conflicts is
-// cancelled (nothing is changed) and the count goes to the log.
+// - Conflicts: the run asks ui/sync-conflicts.js, in the dialog of the Settings
+//   screen, while the card stays busy behind it.
+// - A page brought back from the browser's back-forward cache after it left for the
+//   sign-in leaves the busy state (pageshow).
 
 import { CONNECTORS, findConnector, syncErrorCode, worksAt } from '../data/sync/connectors.js';
 import { syncNow } from '../data/sync/sync-run.js';
@@ -29,6 +31,7 @@ import { delegate } from './events.js';
 import { render } from './html.js';
 import { log } from './log.js';
 import { takeSyncSignIn } from './sync-sign-in.js';
+import { askSyncConflicts } from './sync-conflicts.js';
 import {
   SYNC_ACTIONS, SYNC_MESSAGES, SYNC_MESSAGE_CLASS, disconnectedMessage, failureMessage, syncMessage, syncSection, syncedMessage,
 } from './components/sync-section.js';
@@ -85,15 +88,17 @@ export async function isSyncConnected() {
 
 /**
  * Starts the Sync section on its card: its actions, and the answer of a sign-in the
- * app came back with. Returns a function that stops it (the screen is left; a sync
- * that runs goes on, without a line).
+ * app came back with. Returns `stop` (the screen is left; a sync that runs goes on,
+ * without a line) and `busy`, whether a sync or a disconnect runs now.
  * @param {HTMLElement} card the section's card, rendered with syncCard
  * @param {import('../data/sync/sync-state.js').SyncState} loaded the state the card was rendered with
- * @returns {() => void}
+ * @returns {{ stop: () => void, busy: () => boolean }}
  */
 export function startSyncFlow(card, loaded) {
   let state = loaded;
   let syncing = false;
+  let signingIn = false; // the sync left for the sign-in
+  let leaving = false; // the connect left for the sign-in
   let shown = true;
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let lineTimer;
@@ -125,8 +130,11 @@ export function startSyncFlow(card, loaded) {
     show(null);
     let message;
     try {
-      const outcome = await syncNow(connector, askConflicts);
-      if (outcome.status === 'signing-in') return; // the page leaves; the card stays as it is
+      const outcome = await syncNow(connector, askSyncConflicts);
+      if (outcome.status === 'signing-in') { // the page leaves; the card stays as it is
+        signingIn = true;
+        return;
+      }
       message = await messageOf(outcome, connector);
     } catch (error) {
       log.error('Sync failed', error);
@@ -151,7 +159,6 @@ export function startSyncFlow(card, loaded) {
     return failureMessage(outcome.reason, connector.name);
   };
 
-  let leaving = false;
   const connect = async (_event, button) => {
     const connector = connectorOf(button.dataset.provider ?? null);
     if (connector === null || syncing || leaving) return;
@@ -237,10 +244,24 @@ export function startSyncFlow(card, loaded) {
     syncing = false;
     show(SYNC_MESSAGES.signInNotFinished);
   });
-  return () => {
-    shown = false;
-    clearTimeout(lineTimer);
-    stop();
+  // Back from the sign-in page with the browser's Back: the page comes from the
+  // back-forward cache as it was left, busy.
+  const onPageShow = (/** @type {PageTransitionEvent} */ event) => {
+    if (!event.persisted || !(signingIn || leaving)) return;
+    signingIn = false;
+    leaving = false;
+    syncing = false;
+    show(null);
+  };
+  window.addEventListener('pageshow', onPageShow);
+  return {
+    busy: () => syncing,
+    stop: () => {
+      shown = false;
+      clearTimeout(lineTimer);
+      stop();
+      window.removeEventListener('pageshow', onPageShow);
+    },
   };
 }
 
@@ -252,16 +273,6 @@ export function startSyncFlow(card, loaded) {
 async function disconnect() {
   await forgetSyncBase();
   await forgetSyncConnection();
-}
-
-/**
- * Asks the user about the conflicts of a sync. Until the conflict questions are
- * built (T-145) the sync is cancelled: nothing is changed.
- * @type {import('../data/sync/sync-run.js').AskConflicts}
- */
-async function askConflicts(conflicts) {
-  log.info(`Sync cancelled: ${conflicts.length} changed on both sides`);
-  return null;
 }
 
 /**

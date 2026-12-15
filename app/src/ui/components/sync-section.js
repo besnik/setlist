@@ -75,8 +75,10 @@ export function syncMessage(message) {
   return html`${message.text}<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>${after}`;
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const twoDigits = (value) => String(value).padStart(2, '0');
+/** The names of the months, for the times the Sync section and its conflict steps show. */
+export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** @param {number} value */
+export const twoDigits = (value) => String(value).padStart(2, '0');
 
 /**
  * The line of the last sync, in the device's time zone: "Last synced today at 18:04",

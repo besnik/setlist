@@ -5,7 +5,8 @@
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
 // choice Theme, Sync (M104, components/sync-section.js), then Data: a short text and
 // Reset data…, with its question (its line about the cloud shown only while a cloud
-// is connected) and its failure message. No tab bar, no More button,
+// is connected) and its failure message, and the empty dialog of a sync's conflict
+// questions (components/sync-conflicts.js). No tab bar, no More button,
 // no Save or Cancel (a setting is saved as soon as it is changed). A pure view: HTML out.
 
 import { html } from '../html.js';
@@ -13,6 +14,7 @@ import { backButton } from '../components/back-button.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
 import { syncSection } from '../components/sync-section.js';
+import { syncConflictsDialog } from '../components/sync-conflicts.js';
 
 /** The ids of the dialogs, so the screen can open them. */
 export const RESET_DIALOG_ID = 'reset-data-dialog';
@@ -72,6 +74,7 @@ export function settingsView({ chordNotation, playVideo, theme, sync }) {
     ${section('data', 'Data', dataContent())}
     ${resetQuestion()}
     ${resetFailure()}
+    ${syncConflictsDialog()}
   `;
 }
 

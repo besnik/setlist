@@ -24,6 +24,8 @@
 //   the name; otherwise it stays open (the screen shows the error inside it). While
 //   check runs, other choices wait for it and are dropped. Enter in a text field
 //   chooses the button marked as the submit button (components/dialog.js).
+// - A dialog of several steps (the sync's conflict steps) renders each step into the
+//   open dialog; its last step ends the question with answerDialog.
 
 /**
  * Opens the dialog as a modal and waits for a choice.
@@ -116,6 +118,16 @@ export function closeDialogs(root) {
     if (settle) settle(safeChoice);
     else dialog.close(safeChoice);
   }
+}
+
+/**
+ * Ends the open question of `dialog` with this value, as if a button with it was
+ * chosen; does nothing when it is not open.
+ * @param {HTMLDialogElement} dialog
+ * @param {string} value not empty
+ */
+export function answerDialog(dialog, value) {
+  settlers.get(dialog)?.(value);
 }
 
 // The way to settle each open dialog's question (see the header).
