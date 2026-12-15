@@ -1,11 +1,12 @@
 // Play bar (product spec play-mode.md, Previous and next; design guidelines,
 // "Components (M007)", Play bar): the pure markup — Previous, the position with the next
 // title or the end label, Next; the buttons with no song in their direction disabled by
-// aria-disabled (also both for a queue of one song), and the next title shown as text.
+// aria-disabled (also both for a queue of one song), and the next title shown as text;
+// the corners of full screen (play-mode.md, Full screen; T-153).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playBar, playButtonsDisabled, playPosition } from '../../../app/src/ui/components/play-bar.js';
+import { playBar, playButtonsDisabled, playCorners, playPosition } from '../../../app/src/ui/components/play-bar.js';
 
 const place = (index, total, nextTitle = null) => ({ index, total, nextTitle, endLabel: 'End of setlist' });
 const disabled = (markup) => Object.fromEntries([...String(markup).matchAll(/data-action="(previous|next)-song"[^>]*aria-disabled="(true|false)"/g)]
@@ -30,4 +31,15 @@ test('the position shows the count and the next title or the end label', () => {
     '<div class="play-bar__count">2 / 4</div> <div class="play-bar__next">Next: House of the Rising Sun</div>');
   assert.equal(at(playPosition(place(0, 1))), '<div class="play-bar__count">1 / 1</div> <div class="play-bar__next">End of setlist</div>');
   assert.match(String(playPosition(place(0, 2, '<b>&'))), /Next: &lt;b&gt;&amp;</);
+});
+
+// Rules (Full screen): the corners have the position and Previous and Next with the play
+// bar's actions, disabled the same way; hidden from screen readers, which have the play bar.
+test('the corners of full screen have the position and the two buttons', () => {
+  const corners = String(playCorners(place(2, 4, 'When the Saints')));
+  assert.match(corners, /class="play-corners" aria-hidden="true"/);
+  assert.match(corners, />3 \/ 4</);
+  assert.deepEqual(disabled(corners), { previous: false, next: false });
+  assert.deepEqual(disabled(playCorners(place(3, 4))), { previous: false, next: true });
+  assert.deepEqual(disabled(playCorners(place(0, 1))), { previous: true, next: true });
 });
