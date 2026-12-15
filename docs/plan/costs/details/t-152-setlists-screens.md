@@ -1,6 +1,6 @@
 # T-152 — Setlists screens polish
 
-- **Description:** Audit and prototype of the Setlists screens; the layout of variant B with the look of C (setlist cards with Play, sticky top bars without a line, the card list, a bottom bar with Add songs and Play, ↑ ↓ side by side). After the CEO tried the PR, a second prototype (D, D2, E, E2): the card list and the bottom bar kept, the key chip back, 78 px rows and a position column sized to the setlist.
+- **Description:** Audit and prototype of the Setlists screens; the layout of variant B with the look of C (setlist cards with Play, sticky top bars without a line, the card list, a bottom bar with Add songs and Play, ↑ ↓ side by side). After the CEO tried the PR, a second prototype (D, D2, E, E2): the card list and the bottom bar kept, the key chip back, 90 px rows and a position column sized to the setlist.
 - **PR:** [#242](https://github.com/besnik/setlist/pull/242)
 - **Date:** 2026-12-15
 
