@@ -27,15 +27,27 @@ test('the first start lists the sample songs', async ({ page }) => {
   await expect(first.locator('.key-chip')).toHaveText('G');
   await expect(search(page)).not.toBeFocused();
 
-  await test.step('search filters the list as you type', async () => {
+  await test.step('search filters the list as you type and counts the matches', async () => {
     await search(page).pressSequentially('am');
     expect(await rowTitles(page)).toEqual(['Amazing Grace']);
     await expect(search(page)).toBeFocused();
-    await expect(page.getByText('7 songs')).toBeVisible();
+    await expect(page.locator('.page-header__count')).toHaveText('1 of 7');
+    await expect(page.locator('.song-row__match')).toHaveText('Am');
 
-    await search(page).fill('xyz');
-    await expect(page.getByText('No songs found.')).toBeVisible();
     await search(page).fill('');
     await expect(page.locator('.song-row')).toHaveCount(7);
+    await expect(page.locator('.page-header__count')).toHaveText('7 songs');
+  });
+
+  // Rule (Search, T-150): no match names the text; Clear search shows all songs again
+  // and puts the focus in the empty field.
+  await test.step('no match offers Clear search', async () => {
+    await search(page).fill('xyz');
+    await expect(page.getByText('No songs match “xyz”')).toBeVisible();
+    await page.getByRole('button', { name: 'Clear search' }).click();
+    await expect(search(page)).toHaveValue('');
+    await expect(search(page)).toBeFocused();
+    await expect(page.locator('.song-row')).toHaveCount(7);
+    await expect(page.locator('.page-header__count')).toHaveText('7 songs');
   });
 });

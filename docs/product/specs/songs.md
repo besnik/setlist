@@ -15,7 +15,8 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 - Rule: the Songs screen lists all songs, sorted by title alphabetically, ignoring letter case; accented letters sort together with their base letter (`Čaj` between `Cabaret` and `Cesta`).
 - Rule: each row shows the song title, the artist (or "Unknown artist" when empty) and, when the song has a key, the key as a small chip (e.g. `Am`).
 - Rule: a long title or artist is shortened with an ellipsis on one line; the page never scrolls horizontally.
-- Rule: the heading shows the number of songs, e.g. "4 songs" (singular "1 song"). It is the total number of songs and does not change while searching.
+- Rule: the heading shows the number of songs, e.g. "4 songs" (singular "1 song").
+- Rule *(T-150)*: given a search text, then the count reads how many songs match of all, e.g. "3 of 42"; clearing the field shows the total again ("42 songs").
 - Rule: given the first start of the app, when the Songs screen opens, then it shows the sample songs (see *Sample songs*).
 - Rule: tapping a row opens the song in the *Song view* (M003).
 - Rule: the Songs screen has an Add button (+) that opens the song form (see *Manage songs*, M005).
@@ -25,7 +26,8 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 
 - Rule: a search field sits above the list. When the user types, the list is filtered immediately, without a submit button.
 - Rule: a song matches when its title or artist contains the typed text, ignoring letter case and accents (`piesen` finds `Pieseň`). Leading and trailing spaces are ignored. The key is not searched (CEO, 2026-11-30): it is one or two letters, so `G` would find every song with a `g` in its title; a filter by key may come later, as its own control.
-- Rule: given a search with no match, then the list area shows "No songs found." Clearing the field shows all songs again.
+- Rule: given a search with no match, then the list area shows "No songs match “<text>”" (the typed text without the spaces around it), the line "Search looks in titles and artists." and a Clear search button *(T-150)*. Clear search, or clearing the field, shows all songs again; Clear search puts the focus in the empty field.
+- Rule *(T-150)*: in the rows of a search, the first place where the text matches the title and the artist is underlined (ignoring letter case and accents, as the search does).
 - Rule: the search text is kept while the app stays open; it is not remembered after a restart.
 
 ### Sample songs
@@ -404,7 +406,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: Delete removes the song from the device and shows the Songs screen. Cancel (or Escape, or a tap outside the question) closes the question and leaves the form as it was.
 - Rule *(M006)*: a deleted song is removed from all setlists too (see [setlists.md](setlists.md#deleting-a-song)).
 - Rule: after a delete, the song is gone everywhere: an address of it (Song view or edit form, e.g. by Back) shows the Songs screen. There is no trash and no undo.
-- Rule: given there are no songs at all, then the Songs screen shows "0 songs" and, instead of the list, the empty state "No songs yet. Tap + to add one." (also while a search text is typed).
+- Rule: given there are no songs at all, then the Songs screen shows "0 songs" and, instead of the list, the empty state "No songs yet" with the line "Add your first song, or import a file you exported before." and two buttons, Import file (as in the More menu) and Add song (opens the add form) *(T-150)*; also while a search text is typed.
 
 **Unsaved changes**
 
@@ -534,63 +536,71 @@ A browse screen. Tokens and components: [design guidelines](../design/guidelines
 
 ### Songs screen (M001)
 
-Phone, 320 px wide (288 px column):
+*Look from T-150 (M201).*
+
+Based on the T-150 prototype (CEO, 2026-12-15): of three variants, the CEO chose **C, a compact top bar and a flat list**, with the Add button kept in the header next to More (as variant A) and the empty songbook of variant A. Rejected: **A**, today's cards refined (kept only its Add button and empty songbook); **B**, rows grouped under letter headings (A, B, Č …); and the floating "+ Add song" button of C, because it covers the version line and a row's key, and adding a song is rarer than looking through the list.
+
+Phone, 320 px wide:
 
 ```
 ┌────────────────────────────────┐
-│                                │  24 px top padding
-│ Songs                          │  page header: title 28 px display 700
-│ 4 songs                        │  count 14 px muted, 4 px below
-│                                │  16 px
-│ ┌────────────────────────────┐ │
-│ │ Search title, artist       │ │  search field, 48 px high
-│ └────────────────────────────┘ │
-│                                │  16 px
-│ ┌────────────────────────────┐ │
-│ │ Amazing Grace         ┌─┐  │ │  song row, about 66 px high
-│ │ Traditional           │G│  │ │
-│ └───────────────────────└─┘──┘ │
-│ ┌────────────────────────────┐ │  8 px gap
-│ │ Greensleeves         ┌──┐  │ │
-│ │ Traditional          │Em│  │ │
-│ └──────────────────────└──┘──┘ │
-│ ┌────────────────────────────┐ │
-│ │ House of the Rising… ┌──┐  │ │  long title: one line, ellipsis
-│ │ Traditional          │Am│  │ │
-│ └──────────────────────└──┘──┘ │
-│ ┌────────────────────────────┐ │
-│ │ When the Saints Go…   ┌─┐  │ │
-│ │ Traditional           │C│  │ │
-│ └───────────────────────└─┘──┘ │
-│                                │  24 px bottom padding
+│                                │  12 px
+│ Songs  42 songs      (+)  (⋯)  │  title 28 px display + count (small, muted)
+│                                │  on one line; Add and More 44 px, 8 px apart
+│ ┌────────────────────────────┐ │  10 px
+│ │ 🔍 Search title, artist    │ │  search field with a magnifier, 48 px
+│ └────────────────────────────┘ │  10 px
+├────────────────────────────────┤  1 px line: the end of the top bar
+│ A od Prešova                 G │  flat row, at least 64 px: title (row),
+│ Traditional                    │  artist (small, muted); key as text right
+├────────────────────────────────┤  1 px line between rows
+│ Amazing Grace                G │
+│ Traditional                    │
+├────────────────────────────────┤
+│ House of the Rising Sun     Am │
+│ Traditional                    │
+├────────────────────────────────┤
+│          Version 1.2.3         │
+│ ─────────────────────────────  │
+│      ♫ Songs      ⒈ Setlists   │  tab bar
 └────────────────────────────────┘
- 16 px gutters
 ```
 
-No match:
+Searching, no match, no songs:
 
 ```
+│ Songs  3 of 42       (+)  (⋯)  │  the count while searching
 │ ┌────────────────────────────┐ │
-│ │ xyz                        │ │
+│ │ 🔍 gr                    × │ │  the browser's clear button, where it has one
 │ └────────────────────────────┘ │
+│ Amazing Grace                G │  matched text underlined (2 px accent)
+│         ‾‾                     │
+...
 │ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
-│                                │  empty state: dashed box,
-│ │     No songs found.        │ │  "No songs found." centered, muted
-│                                │
+│   No songs match “xyz”         │  no match: title (row, ink), line (body,
+│   Search looks in titles and   │  muted), Clear search (plain outline pill)
+│   artists.   (Clear search)    │
+│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
+...
+│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
+│            ♫                   │  no songs: a 40 px note icon (muted),
+│        No songs yet            │  title, line, then Import file (plain
+│   Add your first song, or …    │  outline pill) and Add song (accent pill)
+│   (Import file) (Add song)     │
 │ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 ```
 
-- **Order, top to bottom:** page header, search field, then the list or the empty state.
-- **Page header:** "Songs" and the count line (small, muted), e.g. "4 songs" or "1 song".
-- **Search field:** a native search input with the placeholder "Search title, artist". It is not focused on start, because the phone keyboard would cover the list.
-- **Song row:** title, artist and key chip as specified in the guidelines; the whole row opens the Song view.
-  - Title and artist stay on one line and end with an ellipsis.
-  - The chip never shrinks. When a song has no key, the row has no chip and the text takes the full width.
-- **Empty state:** the "No songs found." component. It replaces the list while a search has no match.
-- **Scrolling:** the whole page scrolls; the header and the search field scroll with the list (no sticky parts).
-- **Wide screens:** the same layout in the 720 px column. Rows stay full column width; there is no grid of cards.
+- **Top bar:** the page header and the search field stay at the top of the window while the list scrolls (sticky, below the notice bar when it shows), on an opaque `--color-bg`, with a 1 px `--color-line` line below; it spans the column and its gutters. The screen has no top padding: the bar's 12 px is the space above the heading.
+- **Page header:** "Songs" and the count on one line (the count after the heading, `--space-2` apart, on the heading's baseline; on a very narrow screen it wraps below). Add (round, accent) and More on the right, centered on the line.
+- **Search field:** the shared search field with a magnifier (see the guidelines). It is not focused on start, because the phone keyboard would cover the list.
+- **Backup reminder:** when due, the card sits below the top bar, above the list (it scrolls with the list).
+- **Song list:** flat rows at full width of the column and its gutters, each with a 1 px `--color-line` line below; no cards and no gaps. A row: title and artist on one line each with an ellipsis; the key as plain text at the right (`--font-mono` 700, 15 px, `--color-chord`, right-aligned in a column at least 44 px wide that never shrinks); a song without a key has no key column. The whole row opens the Song view; pressed (and hover with a mouse): `--color-surface`; keyboard focus: the accent outline inside the row.
+- **Empty states:** both in the dashed empty-state box, centered; see the rules for the texts.
+- **Wide screens:** the same layout in the 720 px column.
 
-The exact values (spacing, sizes, row states) live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
+Self-check (320 px to 720 px, portrait and landscape): the header line holds "Songs", "999 songs" and the two buttons at 288 px (a longer count wraps below the heading); touch targets are 44 px (buttons) and at least 64 px (rows); the key text is 15 px bold in `--color-chord` on `--color-bg`, at least 4.5 : 1 in both themes; the sticky bar is about 125 px high, so a 320 × 568 phone still shows about five rows above the tab bar (in landscape, about two — accepted, the list is a browse screen).
+
+The exact values live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
 
 ### Song view screen (M003)
 
@@ -672,7 +682,7 @@ The exact values (sizes, gaps, line heights, custom properties) live in `app/sty
 
 The song form is a **browse screen** (full attention, before or between gigs): touch targets ≥ `--touch-min` (44 px), the usual type scale. New shared components (pill button, round add button, text field, radio choice, help button, dialog, notice bar) are in the [design guidelines](../design/guidelines.md#components-m005).
 
-**Songs screen: Add button and empty songbook**
+**Songs screen: Add button and empty songbook** *(look replaced by T-150: see [Songs screen](#songs-screen-m001))*
 
 ```
 ┌────────────────────────────────┐

@@ -38,7 +38,7 @@ const CONFLICT_BUTTONS = [
 /**
  * Import file: choose, read and check a file, ask about its conflicts, save it,
  * show the result.
- * @param {Element} button the More button
+ * @param {Element} button the tapped button (the More button, or Import file of the empty songbook)
  * @param {import('./router.js').Navigation} navigation the screen's; it shows the screen again
  */
 export async function importFile(button, navigation) {

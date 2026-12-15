@@ -9,9 +9,10 @@ import { SETLISTS_HASH, SONGS_HASH } from '../routes.js';
 
 /** @typedef {'songs' | 'setlists'} Tab */
 
-// The icons: 24 px, 2 px stroke in the tab's text color. Songs: three lines; Setlists: a numbered list.
+// The icons: 24 px, 2 px stroke in the tab's text color. Songs: a music note (T-150);
+// Setlists: a numbered list.
 const SONGS_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>`;
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
 const SETLISTS_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 5l1.5-1v4M3.5 14.5c0-1 .7-1.5 1.5-1.5s1.5.5 1.5 1.3c0 1.2-3 2-3 3.7h3"/></svg>`;
 

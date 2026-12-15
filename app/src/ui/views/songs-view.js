@@ -1,19 +1,20 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-// (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu):
-// page header with the song count, the Add button and the More button (its menu
-// next to the header), the backup reminder when it is due (import-export.md, "Backup
-// reminder"; M101), the search field, then the list or an empty state, and the tab bar.
-// The list sits in its own element, so typing re-renders only the list and the
-// search field keeps its focus and cursor. The app version is filled in below the
-// list once the service worker has answered. Each row is a link to the song's
-// Song view (router.js). Keys are shown in the chosen chord notation (songs.md, Chord
-// notation, M10). A pure view: state in, HTML out.
+// (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu): a
+// sticky top bar with the page header (the song count, the Add button and the More
+// button, its menu next to it) and the search field (T-150), the backup reminder when
+// it is due (import-export.md, "Backup reminder"; M101), then the flat list or an empty
+// state, and the tab bar. The count and the list sit in their own elements, so typing
+// re-renders only them and the search field keeps its focus and cursor. The app version
+// is filled in below the list once the service worker has answered. Each row is a link
+// to the song's Song view (router.js). Keys are shown in the chosen chord notation
+// (songs.md, Chord notation, M10). A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { NEW_SONG_HASH } from '../routes.js';
 import { searchField } from '../components/search-field.js';
 import { songRow } from '../components/song-row.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
+import { EMPTY_QUERY } from '../../domain/song-search.js';
 import { SONGS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
@@ -32,20 +33,22 @@ export const BACKUP_REMINDER_ID = 'backup-reminder';
  */
 export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION, reminder }) {
   return html`
-    <header class="page-header">
-      <div class="page-header__text">
-        <h1>Songs</h1>
-        <p class="page-header__count">${songCountLabel(songs.length)}</p>
-      </div>
-      <div class="page-header__actions">
-        <a class="add-button" href="${NEW_SONG_HASH}" aria-label="Add song" title="Add song">${PLUS_ICON}</a>
-        ${moreButton()}
-      </div>
-    </header>
+    <div class="songs-bar">
+      <header class="page-header page-header--inline">
+        <div class="page-header__text">
+          <h1>Songs</h1>
+          <p class="page-header__count" id="song-count">${songCount(songs, shown, query)}</p>
+        </div>
+        <div class="page-header__actions">
+          <a class="add-button" href="${NEW_SONG_HASH}" aria-label="Add song" title="Add song">${PLUS_ICON}</a>
+          ${moreButton()}
+        </div>
+      </header>
+      ${searchField(query.text)}
+    </div>
     ${moreMenu(SONGS_MENU_ITEMS)}
     <div id="${BACKUP_REMINDER_ID}">${reminder?.due ? backupReminder(reminder.days) : ''}</div>
-    ${searchField(query.text)}
-    <div id="song-list">${songList(songs, shown, notation)}</div>
+    <div id="song-list">${songList(songs, shown, notation, query)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
     ${tabBar('songs')}
   `;
@@ -76,14 +79,50 @@ export function versionLine(version) {
 }
 
 /**
- * The list of songs, or the empty state: "No songs yet" for an empty songbook (also
- * while a search text is typed), "No songs found." when no song matches the search.
+ * The count line: all songs ("42 songs"), or while searching how many match of all
+ * ("3 of 42"; songs.md, Song list, T-150).
+ * @param {import('../../domain/songs.js').Song[]} songs all songs
+ * @param {import('../../domain/songs.js').Song[]} shown the songs that match the search
+ * @param {import('../../domain/song-search.js').SongQuery} query
+ */
+export function songCount(songs, shown, query) {
+  return query.text.trim() === '' ? songCountLabel(songs.length) : `${shown.length} of ${songs.length}`;
+}
+
+// The empty songbook's icon: a music note, 40 px, the tab icon's lines (guidelines, Empty state).
+const NOTE_ICON = html`<svg class="empty-state__icon" width="40" height="40" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
+
+/**
+ * The flat list of songs, or an empty state (songs.md, Search and Manage songs, T-150):
+ * for an empty songbook (also while a search text is typed) "No songs yet" with Import
+ * file and Add song; when no song matches the search, the text searched for and Clear
+ * search. While searching, the rows mark where the text matches.
  * @param {import('../../domain/songs.js').Song[]} songs all songs
  * @param {import('../../domain/songs.js').Song[]} shown the songs that match the search
  * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting; As written when not given
+ * @param {import('../../domain/song-search.js').SongQuery} [query] the search; none when not given
  */
-export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION) {
-  if (songs.length === 0) return html`<p class="empty-state">No songs yet. Tap + to add one.</p>`;
-  if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
-  return html`<ul class="song-list">${shown.map((song) => songRow(song, {}, notation))}</ul>`;
+export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query = EMPTY_QUERY) {
+  if (songs.length === 0) {
+    return html`<div class="empty-state empty-state--actions">
+      ${NOTE_ICON}
+      <p class="empty-state__title">No songs yet</p>
+      <p class="empty-state__text">Add your first song, or import a file you exported before.</p>
+      <div class="empty-state__buttons">
+        <button class="pill-button pill-button--plain-outline" type="button" data-action="import-file">Import file</button>
+        <a class="pill-button pill-button--accent" href="${NEW_SONG_HASH}">Add song</a>
+      </div>
+    </div>`;
+  }
+  if (shown.length === 0) {
+    return html`<div class="empty-state empty-state--actions">
+      <p class="empty-state__title">No songs match “${query.text.trim()}”</p>
+      <p class="empty-state__text">Search looks in titles and artists.</p>
+      <div class="empty-state__buttons">
+        <button class="pill-button pill-button--plain-outline" type="button" data-action="clear-search">Clear search</button>
+      </div>
+    </div>`;
+  }
+  return html`<ul class="song-list song-list--flat">${shown.map((song) => songRow(song, { query }, notation))}</ul>`;
 }

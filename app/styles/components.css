@@ -618,6 +618,8 @@
   font-weight: var(--text-row-weight);
   line-height: var(--text-row-leading);
   white-space: nowrap;
+  /* A pill can be a link (Add song of the empty songbook, Play of a setlist): no underline. */
+  text-decoration: none;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -697,7 +699,22 @@
 }
 
 /* Search field (components/search-field.js): native search input, full column width,
-   above a song list (the Songs screen, the song picker). */
+   above a song list (the Songs screen, the song picker, Export songs), with a magnifier
+   in front of the text (T-150). The box holds the margins and places the icon. */
+.search-box {
+  position: relative;
+  margin: var(--space-4) 0;
+}
+
+.search-box__icon {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  color: var(--color-muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
 .search-field {
   /* Safari styles native search inputs its own way and ignores padding or radius without this. */
   -webkit-appearance: none;
@@ -705,8 +722,8 @@
   display: block;
   width: 100%;
   height: 48px;
-  margin: var(--space-4) 0;
-  padding: 0 var(--space-4);
+  margin: 0;
+  padding: 0 var(--space-4) 0 44px;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
@@ -1008,6 +1025,33 @@
   text-align: center;
 }
 
+/* Empty state with actions (the Songs screen, T-150): an optional icon, a title, a
+   muted line and centered pills. */
+.empty-state__icon {
+  display: block;
+  margin: 0 auto var(--space-3);
+}
+
+.empty-state__title {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.empty-state__text {
+  margin: var(--space-1) 0 0;
+}
+
+.empty-state__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
 /* The empty state of a setlist is a link to Choose songs; the Add songs pill is its tab stop. */
 a.empty-state--action {
   display: block;
@@ -1108,6 +1152,15 @@ a.empty-state--action {
   font-size: var(--text-small-size);
   font-weight: var(--text-small-weight);
   line-height: var(--text-small-leading);
+}
+
+/* The part of the title or artist a search matches (T-150): underlined in the accent,
+   the text keeps its color. */
+.song-row__match {
+  background: none;
+  color: inherit;
+  text-decoration: underline 2px var(--color-accent);
+  text-underline-offset: 3px;
 }
 
 /* ---- Components (M6) (docs/product/design/guidelines.md, "Components (M6)") ---- */

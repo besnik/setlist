@@ -59,6 +59,7 @@ Approximate WCAG contrast ratios:
 | muted on bg / surface | 4.5 / 5.0 | 7.3 / 6.7 |
 | chord on tint (key chip) | 4.5 | 8.5 |
 | chord on surface | 5.2 | 8.9 |
+| chord on bg (key in the flat song list, T-150) | 4.7 | 9.7 |
 | accent (focus ring) on bg | 3.4 | 7.4 |
 | danger on surface / bg | 5.2 / 4.7 | 6.2 / 6.8 |
 | on-accent on accent-fill | 5.2 | 7.4 |
@@ -136,6 +137,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 - The screen heading (`title`, `--color-ink`), with the count line below it (`small`, `--color-muted`) and a `--space-1` gap between them, e.g. "4 songs" or "1 song".
 - Left-aligned in the column, directly at the top of the page (the page's top padding gives the space above it).
 - There is no top app bar: the heading is the top of the screen.
+- **Songs screen (T-150):** the count stands after the heading on the same line (`--space-2` apart, on its baseline; it wraps below on a very narrow screen), and the header and the search field form a sticky top bar: opaque `--color-bg`, a 1 px `--color-line` line below, padding 12 px `--gutter` 10 px, spanning the column and its gutters ([songs.md](../specs/songs.md#songs-screen-m001)). The other list screens keep the header above until their own polish task (T-152).
 
 ### Search field
 
@@ -145,7 +147,8 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
   - **Empty:** shows the placeholder.
   - **Filled:** shows the text and the browser's built-in clear button, if the browser has one.
   - **Focus:** the border turns `--color-accent` and a 2 px `--color-accent` outline (offset 0) is added around it.
-- No icon and no custom clear button in M001.
+- **Magnifier (T-150):** a 20 px magnifier (inline SVG, 2 px stroke, `--color-muted`) 14 px from the left edge, vertically centered; the text starts after it (left padding 44 px). It is decoration (`aria-hidden`): the field's name stays "Search songs". Every search field has it (the Songs screen, the song picker, Export songs).
+- No custom clear button: the browser's own one, where it has one.
 
 ### Song row
 
@@ -163,6 +166,8 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
   - The artist uses `small` in `--color-muted`, 2 px below the title, and reads "Unknown artist" when empty.
   - Both stay on one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
 - **Key chip:** `chip` in `--color-chord` on `--color-tint`, padding `--space-1` `--space-2`, `--radius-chip`. It is left out when the song has no key.
+- **Flat list (T-150, the Songs screen):** the rows lose their box: no background, no radius and no gap, full width of the column and its gutters, a 1 px `--color-line` line below each row, at least 64 px high. The key is plain text instead of a chip: `--font-mono` 700, 15 px, `--color-chord`, right-aligned in a column at least 44 px wide. Pressed and hover (mouse): `--color-surface`; keyboard focus: the 2 px accent outline inside the row (offset −2 px). The Setlist screen keeps the boxed rows until T-152.
+- **Match (T-150):** while searching, the first place where the search text matches the title and the artist is underlined: 2 px `--color-accent`, 3 px below the text; the text keeps its color.
 - **Marked row** (the song a setlist is continued with): `--color-tint` background, also on hover and when pressed, and a 4 px `--color-accent` edge drawn inside the left side (`box-shadow: inset`); `aria-current="true"`. Nothing else in the row changes.
 - **States in M001:** only the default state; rows are not interactive.
 - **From M003:** the whole row is a link that opens the Song view (no underline, colors as above).
@@ -175,6 +180,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 - Replaces the list. A transparent box at full column width, with a 2 px dashed `--color-line` border, `--radius-card` and padding `--space-6` `--space-4`.
 - Centered text using `body` in `--color-muted`: "No songs found."
 - The text carries the message; the faint dashed border only frames it.
+- **With actions (T-150, the Songs screen):** an optional 40 px line icon (`--color-muted`, 1.6 px stroke) on top, then a title in the `row` step in ink (`--space-3` below the icon), a line in `body` muted (`--space-1` below), and pills centered, `--space-2` apart, `--space-4` below the text: the putting-aside one a plain outline pill, the main one an accent pill on the right (*Import file*, *Add song*; *Clear search* alone).
 
 ### Later components
 
@@ -251,7 +257,7 @@ Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-vis
 ### Tab bar
 
 - Fixed at the bottom of the window, on the Songs and Setlists screens only. Background `--color-bg` at 85 % opacity with a 12 px backdrop blur (plain `--color-bg` without blur support), 1 px `--color-line` top border, 56 px high plus the safe area at the bottom.
-- Two tabs sharing the content column's width; each an icon (inline SVG, 24 px, 2 px stroke) above its label (`small` at 600 weight). Active in `--color-accent`, the other in `--color-muted`. The whole tab is the target. Keyboard focus: the 2 px accent outline.
+- Two tabs sharing the content column's width; each an icon (inline SVG, 24 px, 2 px stroke: Songs a music note — two eighth notes, from T-150, replacing three lines that read as a menu; Setlists a numbered list) above its label (`small` at 600 weight). Active in `--color-accent`, the other in `--color-muted`. The whole tab is the target. Keyboard focus: the 2 px accent outline.
 - Screens with the bar add its height, the safe area and `--space-5` to their bottom padding.
 
 ### Back button

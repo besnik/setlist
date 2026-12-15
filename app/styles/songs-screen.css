@@ -1,7 +1,86 @@
-/* The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-   (M5)"; import-export.md, "Backup reminder"): the version line and the backup
-   reminder's card. The page header, the Add button, the search field, the song rows, the
-   empty state and the tab bar are shared components (components.css). */
+/* The Songs screen (product spec songs.md, "Song list", "Search", "Manage songs (M5)"
+   and "Songs screen (M001)", look from T-150; import-export.md, "Backup reminder"): the
+   sticky top bar, the flat song list, the version line and the backup reminder's card.
+   The page header, the Add button, the search field, the song rows, the empty state
+   and the tab bar are shared components (components.css). */
+
+/* No top padding: the top bar's own padding is the space above the heading. */
+#app[data-screen="songs"] {
+  padding-top: 0;
+}
+
+/* Top bar: the page header and the search field stay at the top while the list
+   scrolls (below the notice bar when it shows); opaque, so the rows pass under it
+   unseen; it spans the column and its gutters, with a line below. */
+.songs-bar {
+  position: sticky;
+  top: var(--notice-height, 0px);
+  z-index: 1;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: var(--space-3) var(--gutter) 10px;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+.songs-bar .search-box {
+  margin: 10px 0 0;
+}
+
+/* Page header on one line: the count after the heading, on its baseline; it wraps
+   below the heading on a very narrow screen. */
+.page-header--inline .page-header__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-2);
+}
+
+.page-header--inline .page-header__count {
+  margin: 0;
+}
+
+/* The list and the empty states keep a gap to the top bar and the reminder card. */
+#song-list > .empty-state {
+  margin-top: var(--space-4);
+}
+
+/* Flat list (guidelines, "Song row", Flat list): rows without a box or gaps, full
+   width of the column and its gutters, a line below each; the key as plain text. */
+.song-list--flat {
+  gap: 0;
+  margin: 0 calc(-1 * var(--gutter));
+}
+
+.song-list--flat .song-row {
+  min-height: 64px;
+  padding: var(--space-3) var(--gutter);
+  border-bottom: 1px solid var(--color-line);
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .song-list--flat .song-row:hover {
+    background: var(--color-surface);
+  }
+}
+
+.song-list--flat .song-row:active {
+  background: var(--color-surface);
+}
+
+.song-list--flat .song-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.song-list--flat .key-chip {
+  min-width: var(--touch-min);
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: 15px;
+  text-align: right;
+}
 
 /* Version line: the app version in small muted text below the song list (install-offline.md). */
 .version-line {
