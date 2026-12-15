@@ -1,12 +1,12 @@
-// The Setlist screen (product spec setlists.md, Setlist): the back button, the
-// setlist's name as the heading (it wraps, never shortened) with the number of its
-// songs and the More button at its right (its menu: Export setlist), the pills Play
-// (first, accent; none when the setlist is empty; Continue, leading to the song the setlist
-// was left at, when there is one), Add songs and Edit (links), then
-// its songs in order — each row with its position, linked to play mode at that song —
-// (that song's row marked) or an empty state. No tab bar. The rows show only the songs that exist
-// (domain/setlists.js, setlistSongs), so positions and the count always agree. A pure
-// view: state in, HTML out.
+// The Setlist screen (product spec setlists.md, Setlist; look from T-152): a sticky
+// screen top bar (Back, then Edit — a link — and the More button, its menu: Export
+// setlist), the setlist's name as the heading (it wraps, never shortened) with the
+// number of its songs, then its songs in order in a card list — each row with its
+// position, linked to play mode at that song (the song to continue with marked) — or an
+// empty state with Add songs. Below, a fixed bar with Add songs and Play (accent; Continue,
+// leading to the song the setlist was left at, when there is one); none when the setlist
+// is empty. No tab bar. The rows show only the songs that exist (domain/setlists.js,
+// setlistSongs), so positions and the count always agree. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
@@ -27,24 +27,40 @@ import { songCountLabel } from '../../domain/songs.js';
  */
 export function setlistView({ setlist, songs, continueId = null, notation = DEFAULT_CHORD_NOTATION }) {
   return html`
-    ${backButton('Back to setlists')}
-    <header class="setlist-header">
-      <div class="setlist-header__text">
-        <h1 class="setlist-header__name">${setlist.name}</h1>
-        <p class="setlist-header__count">${songCountLabel(songs.length)}</p>
-      </div>
+    <div class="screen-bar">
+      ${backButton('Back to setlists')}
+      <span class="screen-bar__space"></span>
+      <a class="round-button" href="${editSetlistHash(setlist.id)}" aria-label="Edit setlist" title="Edit setlist">${EDIT_ICON}</a>
       ${moreButton()}
-    </header>
-    <div class="setlist-actions">
-      ${songs.length === 0
-        ? ''
-        : html`<a class="pill-button pill-button--accent" href="${playSetlistHash(setlist.id, continueId ?? songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>`}
-      <a class="pill-button pill-button--plain" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}Add songs</a>
-      <a class="pill-button pill-button--plain" href="${editSetlistHash(setlist.id)}">Edit</a>
     </div>
+    <header class="screen-header">
+      <h1>${setlist.name}</h1>
+      <p class="screen-header__count">${songCountLabel(songs.length)}</p>
+    </header>
     ${songs.length === 0
-      ? html`<a class="empty-state empty-state--action" href="${chooseSongsHash(setlist.id)}" tabindex="-1">No songs yet. Tap Add songs to choose some.</a>`
-      : html`<ol class="song-list">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }, notation))}</ol>`}
+      ? html`<div class="empty-state empty-state--actions">
+          ${NOTE_ICON}
+          <p class="empty-state__title">No songs yet</p>
+          <p class="empty-state__text">Choose songs from your songbook, in the order you play them.</p>
+          <div class="empty-state__buttons">
+            <a class="pill-button pill-button--accent" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}Add songs</a>
+          </div>
+        </div>`
+      : html`<ol class="song-list card-list">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }, notation))}</ol>
+        <div class="action-bar setlist-bar">
+          <div class="action-bar__buttons">
+            <a class="pill-button pill-button--plain-outline" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}Add songs</a>
+            <a class="pill-button pill-button--accent setlist-bar__play" href="${playSetlistHash(setlist.id, continueId ?? songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>
+          </div>
+        </div>`}
     ${moreMenu(SETLIST_MENU_ITEMS)}
   `;
 }
+
+// Edit: a pencil (the Song view's Edit), 20 px, 2 px stroke in the button's text color.
+const EDIT_ICON = html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg>`;
+
+// The empty setlist's icon: a music note, 40 px (guidelines, Empty state).
+const NOTE_ICON = html`<svg class="empty-state__icon" width="40" height="40" viewBox="0 0 24 24" fill="none"
+  stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;

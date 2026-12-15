@@ -1,11 +1,16 @@
 /* The song picker (product spec setlists.md, "Choose songs" and "Song picker screen" in
-   "UX and visual design"): the heading with the name and count line and the failure
-   message. The search field, the checkbox rows, the empty state and the bottom action
+   "UX and visual design", look from T-152): the name and count line and the failure
+   message. The list top bar, the search field, the card list, the checkbox rows, the empty state and the bottom action
    bar are shared components (components.css). */
 
-/* The failure message above the heading. */
+/* The failure message below the top bar. */
 .picker-failure {
-  margin-bottom: var(--space-4);
+  margin: var(--space-2) 0;
+}
+
+/* The card list a little below the top bar. */
+#picker-song-list {
+  margin-top: var(--space-2);
 }
 
 /* "Friday gig · 3 selected" on one line: the name is shortened with an ellipsis, the count stays. */

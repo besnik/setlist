@@ -1,6 +1,6 @@
 // The Setlists screen (product spec setlists.md, Navigation, Setlists screen and
-// Create): loads the setlists and the songs, shows the setlists with the number of
-// their songs that exist (the last changed first), and creates a new setlist with the
+// Create): loads the setlists, the songs and the places play mode left, shows the setlists with the number of
+// their songs that exist (the last changed first) and a Play button (T-152), and creates a new setlist with the
 // name question. The question checks the name and saves before it closes: an invalid
 // name or a failed save keeps it open with the typed name and the message inside it
 // (ui/dialogs.js, `check`). The new setlist then opens as a new history entry, so Back
@@ -14,7 +14,9 @@
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { addSetlist, listSetlists } from '../../data/setlist-repository.js';
+import { getResume } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
+import { continueSongId } from '../../domain/resume.js';
 import { cleanSetlistName, setlistCountLabel, setlistNameErrors, setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
@@ -37,14 +39,20 @@ export function createSetlistsScreen() {
     async load() {
       const [{ setlists, skipped }, { songs }] = await Promise.all([listSetlists(), listSongs()]);
       if (skipped > 0) log.warn(`Damaged setlists in storage left out: ${skipped}`);
-      return { setlists, songs };
+      const resumes = new Map(await Promise.all(setlists.map(async (setlist) => [setlist.id, await getResume(setlist.id)])));
+      return { setlists, songs, resumes };
     },
 
-    show(root, /** @type {{ setlists: Setlist[], songs: Song[] }} */ { setlists, songs }, navigation) {
+    show(root, /** @type {{ setlists: Setlist[], songs: Song[], resumes: Map<string, import('../../domain/resume.js').Resume | null> }} */ { setlists, songs, resumes }, navigation) {
       let list = setlists;
       let shown = true;
       // Counts come from the songs that exist, never from songIds.length (an id may name a deleted song).
-      const rows = () => sortSetlists(list).map((setlist) => ({ setlist, songCount: setlistSongs(setlist, songs).length }));
+      // The Play button starts where the setlist's own Play pill does: the song to continue with, else the first.
+      const rows = () => sortSetlists(list).map((setlist) => {
+        const queue = setlistSongs(setlist, songs);
+        const continueId = continueSongId(resumes.get(setlist.id) ?? null, queue);
+        return { setlist, songCount: queue.length, playId: continueId ?? queue[0]?.id ?? null, continued: continueId !== null };
+      });
 
       render(root, setlistsView({ rows: rows() }));
       window.scrollTo(0, scroll);

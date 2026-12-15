@@ -27,7 +27,8 @@ test('the heading counts the setlists and each row counts its songs', () => {
 test('no setlists show the empty state', () => {
   const markup = String(setlistsView({ rows: [] }));
   assert.match(markup, /page-header__count">0 setlists</);
-  assert.match(markup, /<p class="empty-state">No setlists yet. Tap \+ to add one.<\/p>/);
+  assert.match(markup, /<p class="empty-state__title">No setlists yet<\/p>\s*<p class="empty-state__text">A setlist holds the songs of one gig, in the order you play them.<\/p>/);
+  assert.match(markup, /<div class="empty-state__buttons">\s*<button class="pill-button pill-button--accent" type="button" data-action="new-setlist"\s+aria-haspopup="dialog" aria-controls="new-setlist-dialog">New setlist<\/button>/);
   assert.doesNotMatch(markup, /class="setlist-list"/);
 });
 
@@ -51,6 +52,10 @@ test('setlist names are shown as text', () => {
     const markup = String(setlistsView({ rows: [row(attack, 1)] }));
     const list = /<ul class="setlist-list">([\s\S]*)<\/ul>/.exec(markup)[1];
     assert.doesNotMatch(list, /<(?!\/?(li|div|a)\b)/, attack);
+    const played = String(setlistsView({ rows: [{ ...row(attack, 1), playId: attack }] }));
+    assert.ok(played.includes(`aria-label="Play ${escapeHtml(attack)}"`), attack);
+    const id = escapeHtml(encodeURIComponent(attack));
+    assert.ok(played.includes(`href="#/play/setlist/${id}/${id}"`), attack);
     assert.ok(list.includes(`<div class="setlist-row__name">${escapeHtml(attack)}</div>`), attack);
   }
 });
@@ -58,8 +63,31 @@ test('setlist names are shown as text', () => {
 // Rule: tapping a row opens the setlist — each row links to the setlist's address.
 test('each row links to its setlist', () => {
   const markup = String(setlistsView({ rows: [row('Friday gig', 2), row('a/b c', 0)] }));
-  const links = [...markup.matchAll(/<a class="setlist-row" href="([^"]*)">/g)].map((m) => m[1]);
+  const links = [...markup.matchAll(/<a class="setlist-row__open" href="([^"]*)">/g)].map((m) => m[1]);
   assert.deepEqual(links, ['#/setlist/Friday%20gig', '#/setlist/a%2Fb%20c']);
+});
+
+// Rules (Setlists screen, T-152): a setlist with songs has a Play button at the right of
+// its card, a link to play mode where the setlist's Play pill leads, named "Play <name>"
+// or, for the song to continue with, "Continue <name>"; a setlist without songs has none.
+test('a setlist with songs has a Play button', () => {
+  const markup = String(setlistsView({ rows: [
+    { ...row('Friday gig', 2), playId: 's/1' },
+    { ...row('Rehearsal', 3), playId: 'b', continued: true },
+    { ...row('Empty', 0), playId: null },
+  ] }));
+  const plays = [...markup.matchAll(/<a class="setlist-row__play" href="([^"]*)" aria-label="([^"]*)" title="\2"><svg/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(plays, [
+    ['#/play/setlist/Friday%20gig/s%2F1', 'Play Friday gig'],
+    ['#/play/setlist/Rehearsal/b', 'Continue Rehearsal'],
+  ]);
+  assert.match(markup, /<li class="setlist-row">\s*<a class="setlist-row__open" href="#\/setlist\/Friday%20gig">[\s\S]*?<\/a>\s*<a class="setlist-row__play"/);
+});
+
+// Rule (Setlists screen, T-152): the header sits in the sticky list top bar, the count after the heading.
+test('the header is in the list top bar', () => {
+  const markup = String(setlistsView({ rows: [] }));
+  assert.match(markup, /^\s*<div class="list-bar">\s*<header class="page-header page-header--inline">/);
 });
 
 // Rules (Navigation): both list screens have the tab bar; the shown screen's tab is active.

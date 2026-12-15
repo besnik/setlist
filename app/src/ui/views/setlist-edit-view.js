@@ -1,9 +1,9 @@
 // The Edit setlist screen (product spec setlists.md, Edit setlist; UX "Edit setlist
-// screen"): the failure message after a failed change, the back button, the header
-// ("Edit setlist", the setlist's name and the number of its songs on one line, the
-// Rename button on the right), the songs in order — each row with its position,
-// title, artist and the row buttons, not a link — or an empty state, then Delete
-// setlist, and the questions. No tab bar; no Done or Cancel, as every change is saved
+// screen", look from T-152): a sticky screen top bar (Back, the heading "Edit setlist",
+// the Rename button), the failure message after a failed change, the setlist's name
+// (it wraps) and the number of its songs, the songs in order in a card list — each row
+// with its position, title, artist and the row buttons, not a link — or an empty state,
+// then Delete setlist, and the questions. No tab bar; no Done or Cancel, as every change is saved
 // at once. The rows show only the songs that exist
 // (domain/setlists.js, setlistSongs), so positions and the count always agree.
 // A pure view: state in, HTML out; the screen renders the parts again after a change
@@ -39,16 +39,14 @@ const PENCIL_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="n
  */
 export function setlistEditView({ setlist, songs, failed }) {
   return html`
-    <div id="edit-failure">${editFailure(failed)}</div>
-    ${backButton('Back to setlist')}
-    <header class="edit-header">
-      <div class="edit-header__text">
-        <h1>Edit setlist</h1>
-        <p class="edit-header__line" id="edit-header-line">${editHeaderLine(setlist, songs)}</p>
-      </div>
+    <div class="screen-bar">
+      ${backButton('Back to setlist')}
+      <h1 class="screen-bar__title">Edit setlist</h1>
       <button class="round-button" type="button" data-action="rename" aria-label="Rename setlist" title="Rename setlist"
         aria-haspopup="dialog" aria-controls="${RENAME_DIALOG_ID}">${PENCIL_ICON}</button>
-    </header>
+    </div>
+    <div id="edit-failure">${editFailure(failed)}</div>
+    <div class="screen-header" id="edit-header-line">${editHeaderLine(setlist, songs)}</div>
     <div id="edit-song-list">${editSongList(songs)}</div>
     <div class="edit-actions">
       <button class="pill-button pill-button--danger-outline" type="button" data-action="delete-setlist"
@@ -60,12 +58,12 @@ export function setlistEditView({ setlist, songs, failed }) {
 }
 
 /**
- * The line below the heading: the name (shortened with an ellipsis) and the count (kept).
+ * The setlist's name (it wraps, never shortened) and the count below it.
  * @param {import('../../domain/setlists.js').Setlist} setlist
  * @param {unknown[]} songs
  */
 export function editHeaderLine(setlist, songs) {
-  return html`<span class="edit-header__name">${setlist.name}</span><span class="edit-header__count"> · ${songCountLabel(songs.length)}</span>`;
+  return html`<p class="edit-header__name">${setlist.name}</p><p class="screen-header__count">${songCountLabel(songs.length)}</p>`;
 }
 
 /**
@@ -74,7 +72,7 @@ export function editHeaderLine(setlist, songs) {
  */
 export function editSongList(songs) {
   if (songs.length === 0) return html`<p class="empty-state">No songs in this setlist.</p>`;
-  return html`<ol class="song-list">${songs.map((song, index) => editRow(song, index, songs.length))}</ol>`;
+  return html`<ol class="song-list card-list">${songs.map((song, index) => editRow(song, index, songs.length))}</ol>`;
 }
 
 /**
@@ -104,7 +102,7 @@ export function deleteQuestion(setlist) {
 }
 
 // One edit row: the song row's look with the position in front and the row buttons
-// in place of the key chip; not a link. The title may wrap to two lines.
+// in place of the key; not a link. Title and artist on one line each.
 function editRow(song, index, count) {
   return html`
     <li class="song-row song-row--edit">

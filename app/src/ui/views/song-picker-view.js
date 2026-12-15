@@ -1,8 +1,8 @@
-// The song picker (product spec setlists.md, Choose songs; UX "Song picker screen"):
-// the failure message after a failed Done, the heading "Choose songs", the setlist's
-// name and the number of checked songs on one line, the search field, then the whole
-// library as checkbox rows — title, artist and key chip, the setlist's songs checked —
-// or an empty state, and the bottom action bar with Cancel and Done. No tab bar, no
+// The song picker (product spec setlists.md, Choose songs; UX "Song picker screen", look
+// from T-152): a sticky list top bar with the heading "Choose songs", the setlist's
+// name and the number of checked songs on one line and the search field; the failure
+// message after a failed Done; then the whole library as checkbox rows in a card list —
+// title, artist and key, the setlist's songs checked — or an empty state, and the bottom action bar with Cancel and Done. No tab bar, no
 // back button. The header line, the list and the message sit in their own elements,
 // so the screen renders only them again and the search field keeps its focus.
 // A pure view: state in, HTML out.
@@ -33,12 +33,14 @@ import { searchField } from '../components/search-field.js';
  */
 export function songPickerView({ setlist, songs, shown, checked, notation = DEFAULT_CHORD_NOTATION }) {
   return html`
+    <div class="list-bar">
+      <header class="picker-header">
+        <h1>Choose songs</h1>
+        <p class="picker-header__line" id="picker-header-line">${pickerHeaderLine(setlist, checked.size)}</p>
+      </header>
+      ${searchField('')}
+    </div>
     <div id="picker-failure"></div>
-    <header class="picker-header">
-      <h1>Choose songs</h1>
-      <p class="picker-header__line" id="picker-header-line">${pickerHeaderLine(setlist, checked.size)}</p>
-    </header>
-    ${searchField('')}
     <div id="picker-song-list">${pickerSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
       { label: 'Cancel', action: 'cancel', variant: 'plain' },
@@ -69,7 +71,7 @@ export function pickerHeaderLine(setlist, count) {
 export function pickerSongList(songs, shown, checked, notation = DEFAULT_CHORD_NOTATION) {
   if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
-  return html`<ul class="song-list">${shown.map((song) => checkboxRow({
+  return html`<ul class="song-list card-list">${shown.map((song) => checkboxRow({
     action: 'toggle',
     item: song.id,
     checked: checked.has(song.id),

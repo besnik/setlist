@@ -1,75 +1,38 @@
 /* The Edit setlist screen (product spec setlists.md, "Edit setlist" and "Edit setlist
-   screen" in "UX and visual design"): the header with the Rename button, the edit
-   rows, the Delete setlist button and the failure message. The back button, the round
-   button, the row buttons, the empty state and the dialogs are shared components
-   (components.css). */
+   screen" in "UX and visual design", look from T-152): the setlist's name, the edit rows,
+   the Delete setlist button and the failure message. The screen top bar, the back
+   button, the round button, the card list, the row buttons, the empty state and the
+   dialogs are shared components (components.css). */
 
-/* The failure message above the header. */
+/* The failure message below the top bar. */
 .edit-failure {
-  margin-bottom: var(--space-4);
+  margin: var(--space-2) 0 0;
 }
 
-/* The heading 16 px below the back button and 16 px above the list; the Rename button
-   at its right, top-aligned with the heading, --space-3 from it (as the More button). */
-.edit-header {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-  margin: var(--space-4) 0;
-}
-
-.edit-header__text {
-  flex: 1;
-  min-width: 0;
-}
-
-/* "Friday gig · 3 songs" on one line: the name is shortened with an ellipsis, the count stays. */
-.edit-header__line {
-  display: flex;
-  margin: var(--space-1) 0 0;
-  color: var(--color-muted);
-  font-size: var(--text-small-size);
-  font-weight: var(--text-small-weight);
-  line-height: var(--text-small-leading);
-  white-space: pre;
-}
-
+/* The setlist's name in the heading step (it wraps, never shortened), the count below it. */
 .edit-header__name {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  overflow-wrap: normal;
+  margin: 0;
+  font-size: var(--text-heading-size);
+  font-weight: var(--text-heading-weight);
+  line-height: var(--text-heading-leading);
 }
 
-.edit-header__count {
-  flex-shrink: 0;
-}
-
-/* Edit row: the song row's look, not a link (no hover or pressed state); Remove at the
-   left edge and the moves at the right edge, 4 px from the row's sides, so the two are
-   as far apart as the row allows; the moves make it about 100 px high. */
+/* Edit row: the song row's look in the card list, not a link (no hover or pressed
+   state); Remove at the left edge and Move up and Move down side by side at the right
+   edge, 4 px from the row's sides, so a move is never next to Remove. */
 .song-row--edit {
+  gap: var(--space-2);
   padding: var(--space-1);
   cursor: default;
 }
 
 .song-row--edit:hover,
 .song-row--edit:active {
-  background: var(--color-surface);
-}
-
-/* The title may wrap to two lines, then it ends with an ellipsis. */
-.song-row--edit .song-row__title {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  white-space: normal;
-  overflow-wrap: anywhere;
+  background: transparent;
 }
 
 /* Delete setlist: full width, 32 px below the list (as Delete song in the song form),
-   far from the back button, Rename and the row buttons. */
+   far from the top bar and the row buttons. */
 .edit-actions {
   margin-top: var(--space-6);
 }
