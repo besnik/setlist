@@ -26,8 +26,8 @@ async function openWithState(page, { backupDaysAgo = null, changedDaysAgo = null
   await expect(page.locator('.song-row').first()).toBeVisible();
 }
 
-// Rules: changed and 42 days since the last backup → the card between the header and
-// the search field says so, with Not now and Back up; only on the Songs screen. Not now
+// Rules: changed and 42 days since the last backup → the card below the top bar
+// (header and search field; T-150), above the list, says so, with Not now and Back up; only on the Songs screen. Not now
 // takes it away and keeps it away after a restart (7 days, unit tests).
 test('the reminder shows when due, and Not now puts it off', async ({ page }) => {
   await openWithState(page, { backupDaysAgo: 42, changedDaysAgo: 40 });
@@ -35,7 +35,9 @@ test('the reminder shows when due, and Not now puts it off', async ({ page }) =>
   await expect(card(page)).toContainText('Back up to keep a copy of your songs off this device.');
   await expect(card(page).getByRole('button')).toHaveText(['Not now', 'Back up']);
   const [cardBox, searchBox] = await Promise.all([card(page).boundingBox(), page.getByRole('searchbox').boundingBox()]);
-  expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(searchBox.y);
+  const firstRow = await page.locator('.song-row').first().boundingBox();
+  expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(cardBox.y);
+  expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(firstRow.y);
 
   await page.getByRole('link', { name: 'Setlists', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();

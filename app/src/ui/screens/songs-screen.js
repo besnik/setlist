@@ -1,7 +1,7 @@
 // The Songs screen (product spec songs.md, "Song list" and "Search"; setlists.md,
 // Navigation): loads the songs, shows the list and filters it as the user types; the
-// tab bar switches to the Setlists screen (ui/tabs.js), the More menu imports a
-// file and backs up the songbook (ui/library-actions.js; after an import the screen
+// tab bar switches to the Setlists screen (ui/tabs.js), the More menu (and the
+// empty songbook's Import file) imports a file and backs up the songbook (ui/library-actions.js; after an import the screen
 // loads again). The backup reminder (import-export.md, "Backup reminder"; M101) is
 // worked out from the stored backup state and the device's clock each time the screen
 // loads (domain/backup-reminder.js); Not now saves the snooze and Back up sends the
@@ -20,10 +20,11 @@ import { sortSongs } from '../../domain/songs.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { html, render } from '../html.js';
+import { importFile } from '../import-flow.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { tabActions } from '../tabs.js';
-import { BACKUP_REMINDER_ID, songList, songsView, versionLine } from '../views/songs-view.js';
+import { BACKUP_REMINDER_ID, songCount, songList, songsView, versionLine } from '../views/songs-view.js';
 
 /** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void }} */
 export function createSongsScreen() {
@@ -50,17 +51,32 @@ export function createSongsScreen() {
         if (hadFocus) /** @type {HTMLElement | null} */ (root.querySelector('.search-field'))?.focus();
       };
       window.scrollTo(0, scroll);
-      // Typing re-renders only the list, so the search field keeps its focus and cursor.
+      // Typing re-renders only the count and the list, so the search field keeps its focus and cursor.
+      const showSearch = () => {
+        const shown = searchSongs(songs, query);
+        render(root.querySelector('#song-count'), html`${songCount(songs, shown, query)}`);
+        render(root.querySelector('#song-list'), songList(songs, shown, notation, query));
+      };
       const stops = [
         delegate(root, 'input', {
           search: (event, input) => {
             query = { ...query, text: input.value };
-            render(root.querySelector('#song-list'), songList(songs, searchSongs(songs, query), notation));
+            showSearch();
           },
         }),
         delegate(root, 'click', {
           ...tabActions(navigation),
           ...moreMenuActions(navigation, { onBackedUp: hideReminder }),
+          // The empty states (songs.md, T-150): Import file as in the More menu; Clear
+          // search empties the field and puts the focus in it.
+          'import-file': (_event, button) => importFile(/** @type {HTMLElement} */ (button), navigation),
+          'clear-search': () => {
+            const field = /** @type {HTMLInputElement | null} */ (root.querySelector('.search-field'));
+            query = { ...query, text: '' };
+            if (field) field.value = '';
+            showSearch();
+            field?.focus();
+          },
           'backup-later': async () => {
             hideReminder();
             await setBackupSnoozed();

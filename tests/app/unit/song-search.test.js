@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_QUERY, foldText, matchesSong, searchSongs } from '../../../app/src/domain/song-search.js';
+import { EMPTY_QUERY, foldText, matchRange, matchesSong, searchSongs } from '../../../app/src/domain/song-search.js';
 
 const song = (title, artist = '', key = '', id = title) => ({ id, title, artist, key, text: '' });
 const titles = (songs) => songs.map((s) => s.title);
@@ -56,4 +56,16 @@ test('matchesSong follows the same rule as searchSongs', () => {
 test('the empty query cannot be changed', () => {
   assert.ok(Object.isFrozen(EMPTY_QUERY));
   assert.equal(EMPTY_QUERY.text, '');
+});
+
+// Rule (Search, T-150): the place of the first match, as indexes into the original text,
+// by the search's rule (case, accents and spaces around the text ignored).
+test('matchRange finds the first match in the original text', () => {
+  assert.deepEqual(matchRange('Tichá noc', query('a n')), { start: 4, end: 7 });
+  assert.deepEqual(matchRange('Franz X. Gruber', query('  GRU ')), { start: 9, end: 12 });
+  assert.deepEqual(matchRange('Pieseň', query('piesen')), { start: 0, end: 6 });
+  assert.deepEqual(matchRange('Tánc', query('an')), { start: 1, end: 4 }, 'a separate accent mark stays with its letter');
+  assert.deepEqual(matchRange('🎸 Gig', query('gig')), { start: 3, end: 6 }, 'characters outside the basic plane count as two');
+  assert.equal(matchRange('Greensleeves', query('xyz')), null);
+  assert.equal(matchRange('Greensleeves', query('  ')), null);
 });
