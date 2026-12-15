@@ -1,68 +1,49 @@
 # M104 — Sync between devices
 
-- **Status:** in progress — analysis done, spec in draft, ADR accepted after the T-137 spike (2026-12-14). **Phase 1** (the CEO's own use; [roadmap](../roadmap.md#phases)): it comes after [M103](M103-deploy-and-environments.md), which gives the app a stable address for the sign-in.
-- **Spec:** [sync.md](../../product/specs/sync.md) (draft).
-- **ADR:** [P-0014](../../product/decisions/P-0014-sync-with-the-users-own-cloud.md) (accepted), decided by the CEO. Sync moves two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device) and may need a new dependency or new addresses in the Content-Security-Policy.
+- **Status:** done — spec, ADR and tasks approved with the spec PR [#221](https://github.com/besnik/setlist/pull/221) (2026-12-13); P-0014 accepted after the T-137 spike (2026-12-14); T-135–T-145 done (2026-12-15). **Phase 1** (the CEO's own use; [roadmap](../roadmap.md#phases)).
+- **Spec:** [sync.md](../../product/specs/sync.md); sync lines in [settings.md](../../product/specs/settings.md), [import-export.md](../../product/specs/import-export.md), [songs.md](../../product/specs/songs.md) and [setlists.md](../../product/specs/setlists.md).
+- **ADR:** [P-0014 — Sync with the user's own cloud](../../product/decisions/P-0014-sync-with-the-users-own-cloud.md) (accepted 2026-12-14), decided by the CEO; it moves two rules of [P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device).
 
 ## Goal
 
 The songs and setlists of one musician are the same on all of their devices (laptop, tablet, phone), without a server of ours and without accounts in the app.
 
-## Outline
+## Try it
 
-Agreed in chat (CEO, 2026-12-09):
+On prod (`https://setlist.halitestudios.workers.dev/`, not on a preview): Settings → *Sync* → **Connect Google Drive** on two devices, change a song on one, tap **Sync now** on both. Change the same song on both before syncing to see the conflict steps. The Google project is in *Testing*: only the test users added by the CEO can sign in.
 
-- **Devices:** Windows (Chrome, Edge), Android (Chrome) and iPhone and iPad (Safari). Safari's limits on a home screen app and on stored sign-ins must be checked on a real device.
-- **Own domain (CEO, 2026-12-09):** not required for phase 1 — the app can sign in from its `workers.dev` address (M103, after the switch). The analysis checks what Google requires (a privacy page, a verification of the app, a limit of test users, how long a sign-in lasts in the testing mode). Once sync works, moving to an own domain later is easy: the user signs in again and the songs come back from their own cloud.
-- **Cloud:** Google Drive is the first provider, in the hidden folder of the app (`appDataFolder`), signed in from the browser without a server of ours. It is only **one of many**: OneDrive and Dropbox may follow, as demand shows (CEO, 2026-12-09). Adding another provider later must not change the merge, the data model or the Sync screen, so the code is built for it from the first task (see *Providers are replaceable* below).
-- **When:** only a **Sync now** button. No sync in the background, none after every change, none at start-up; they may become later tasks.
-- **First step of the old inbox idea dropped (GM, to be confirmed in the analysis):** a backup written into a folder of the user's cloud works only in Chrome and Edge on a computer, so it would not serve the phone. The M008 backup file moved by hand stays as it is.
-- **Analysis first, after the milestone starts** (CEO, 2026-12-09): one run of the Engineering lead on the sign-in (OAuth in a browser app, token storage, how long it lasts, what Google requires for a published app), the limits of the browsers, the Content-Security-Policy and the model of a conflict. Its result is the ADR for the CEO to decide.
+## Scope
 
-## Providers are replaceable
+- Google Drive as the first provider, in the app's hidden folder (`appDataFolder`), signed in from the browser without a server of ours; a small connector contract and a registry, so OneDrive or Dropbox is one more connector.
+- Deletion marks and change times in the database (version 3); the sync file; the merge as a pure function.
+- Only a **Sync now** button: no sync in the background, at start-up or after a change.
+- The Sync section in Settings and the conflict steps, song by song.
 
-Agreed in chat (CEO, 2026-12-09). The sync is built around a small provider contract, and Google Drive is its first implementation:
+## Key decisions
 
-- **One sync format, owned by the app:** the file that holds the library (songs, setlists, times of change, marks of deleted records) is the same whichever cloud stores it. The merge is a pure function that knows nothing about any cloud.
-- **One narrow connector contract:** connect (sign in), disconnect, read the one sync file, write it (with a check that it did not change meanwhile), and a readable error. A connector knows only its own cloud's sign-in and file API.
-- **A registry of providers:** the Sync section lists the available providers from one place; the user connects one provider at a time (several at once only if demand shows). Adding OneDrive or Dropbox means one new connector, its sign-in registration and its addresses in the Content-Security-Policy — no change elsewhere.
-- **No Google wording or Google types outside the Google connector** (the UI says "your cloud", the provider's name comes from the registry). The connector is a module or folder named after the provider ([ARCHITECTURE.md — Layers of the app](../../../ARCHITECTURE.md#layers-of-the-app), CEO, 2026-12-14).
-- Each provider's own limits (sign-in lifetime, file size, rate limits, store review) are checked when that provider is added, not in this milestone.
+Not recorded elsewhere (the rest is in P-0014 and sync.md):
 
-## Questions for the analysis
-
-- What is the smallest connector contract that Google Drive, OneDrive and Dropbox can all satisfy (OneDrive and Dropbox offer sign-in with PKCE for browser apps; Google refuses PKCE without a client secret, T-137), and what does the first connector prove about it?
-
-- Which sign-in works in a PWA on all three systems, and where is the token kept safely?
-- Does the app need its own domain and a privacy page before Google lets it ask for the sign-in ([inbox](../inbox.md): own domain)?
-- What does the data model need for a merge: a time of the last change and a mark of a deleted song or setlist on every record (a new version of the database, [ADR P-0009](../../product/decisions/P-0009-song-storage.md))?
-- How are two changes of the same song resolved (the newer wins, or the user is asked, as in the import of M008)?
-- What does the user see: connect, Sync now, the last sync, an error, offline, disconnect?
-- What does *Reset data* do to the connection, and does the backup (M008) stay the way to keep a copy?
-- Where do connectors live in the layers of `ARCHITECTURE.md`? They do network I/O, so they are neither `domain` nor plain storage (e.g. `data/sync/`) (M103 architecture check).
-- Does sign-in work on previews? Every preview has its own origin (`pr-<number>-setlist…workers.dev`) and a redirect address cannot be registered per preview; making it work would put knowledge of environments into the app, which M103 avoided on purpose. Decide explicitly, e.g. sync only on prod (M103 architecture check).
-
-## Likely tasks (not tasks yet)
-
-1. Analysis and the ADR.
-2. The data model: the time of the last change and the mark of a deleted record.
-3. The merge of two libraries as a pure, unit-tested function.
-4. The provider contract and the registry, then the Google Drive connector as its first implementation: the sign-in, read and write of one file.
-5. The *Sync* section in Settings: connect, Sync now, the status, disconnect (a clickable prototype of 2–3 variants first).
+- No own domain for phase 1: the sign-in works from the `workers.dev` address; moving later means signing in again (CEO, 2026-12-09).
+- Providers are replaceable from the first task: one sync format owned by the app, a narrow connector contract, a registry, no provider wording or types outside the provider's module (CEO, 2026-12-09; the module rule in [ARCHITECTURE.md](../../../ARCHITECTURE.md#layers-of-the-app), 2026-12-14). Each provider's own limits are checked when it is added.
+- The backup into a folder of the user's cloud (the old inbox idea) dropped: it works only in Chrome and Edge on a computer (GM, 2026-12-09, confirmed in the analysis).
+- The Google project is External, owned by the CEO's own Google account, in *Testing* for phase 1 and published to *Production* in the same project at the public release (CEO, 2026-12-13).
+- Variant A of the T-143 prototype for both the Sync section and the conflict steps (CEO, 2026-12-14).
 
 ## Tasks
 
-Proposed in the spec PR (GM, 2026-12-13, from the Engineering lead's analysis); approved when the CEO merges it and accepts [P-0014](../../product/decisions/P-0014-sync-with-the-users-own-cloud.md). Order: T-137 first (its result may change P-0014); then T-138, T-139 and T-140 in any order; T-141 after T-139 and T-140; T-142 after T-141; T-143 after T-142; T-144 after T-143; T-145 after T-144.
-
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-135 | Cleanup carried over from the M103 architecture check: split the three longest paragraphs of `ARCHITECTURE.md` (the domain list, `database.js`, the routing table of how screens close) into short bullets, so the data-layer changes of this milestone stay readable. Docs only, no behavior change; before the data-model task | standard — a docs edit, no code | none | done | [#219](https://github.com/besnik/setlist/pull/219) |
-| T-137 | Spike on real devices, outside the repository: the CEO creates the Google project under the CEO's own Google account (External, Testing; Drive API; scope `drive.appdata`; the CEO's own account as a test user; a Web client for prod and localhost) and passes on the client id (the secret is ignored); the GM guides step by step; a throwaway page tests the redirect sign-in and one read and write of `appDataFolder` on iPhone and iPad (home-screen app), Android (installed) and Windows (Chrome, Edge), and whether code + PKCE works without a secret. The result decides P-0014 before any app code. Result: works on all of them; code + PKCE without a secret is refused; Drive can return an older copy for a few seconds after a write (merge rule and notes in sync.md) | hard — security, an open design choice | [sync.md — Notes](../../product/specs/sync.md#notes-for-design--engineering) | done | [#223](https://github.com/besnik/setlist/pull/223) |
-| T-138 | Deletion marks and change times: database version 3 with the `deleted` store written with every delete and the `syncBase` store, the change-time rule (always later than the stored time), *Reset data…* forgets the marks, samples saved at the fixed old time; updates the sample rules of songs.md and setlists.md, the Reset data rule of settings.md and adds the P-0014 note to P-0004. After T-137 | hard — storage schema | [sync.md — Merge](../../product/specs/sync.md#merge-planned), [Reset data and samples](../../product/specs/sync.md#reset-data-and-samples-planned) | done | [#224](https://github.com/besnik/setlist/pull/224) |
-| T-139 | The sync file: `domain/sync-file.js` reads and writes the Setlist file with `deleted` and `syncVersion`, refuses a newer `syncVersion`; a unit test pins the record fields to the version. After T-137 | hard — a shared data format | [sync.md — Notes](../../product/specs/sync.md#notes-for-design--engineering) | done | [#225](https://github.com/besnik/setlist/pull/225) |
-| T-140 | The merge: `domain/sync-merge.js`, a pure function of this device, the cloud and the base: changes of one side pass, conflicts are returned, the user's choices applied (Keep both, Keep mine, Keep the cloud's), a change beats a delete, a cloud record older than the base is not a cloud change, the first sync, taking deleted songs out of setlists, damaged local records kept; unit tests (repeating a sync changes nothing). After T-137 | hard — new module, the core contract | [sync.md — Merge](../../product/specs/sync.md#merge-planned) | done | [#227](https://github.com/besnik/setlist/pull/227) |
-| T-141 | Connector contract, registry and the Sync now run: `data/sync/connectors.js`, `sync-state.js`, `sync-run.js`, `applySync` in `library-repository.js`; unit tests with a fake connector (offline, remote changed, retry, newer file, damaged file). After T-139 and T-140 | hard — new component and contract | [sync.md — Sync now](../../product/specs/sync.md#sync-now-planned) | done | [#228](https://github.com/besnik/setlist/pull/228) |
-| T-142 | The Google Drive connector: `data/sync/google-drive.js`, the redirect sign-in handled in `main.js` before the router, the cases of *Coming back from the sign-in*, `about.get`, read and write of `setlist-sync.json` (`cache: 'no-store'`), the CSP `connect-src`. After T-141 | hard — security-sensitive | [sync.md — Connect](../../product/specs/sync.md#connect-planned) | done | [#229](https://github.com/besnik/setlist/pull/229) |
-| T-143 | Prototype of the *Sync* section and the conflict steps: one clickable page with 2–3 variants of connect, status, Sync now, the messages, disconnect and resolving conflicts one by one, outside the repository; the CEO picks one and the look goes into sync.md's UX section. After T-142. Result: the CEO chose variant A for the section and the steps | standard — a throwaway prototype, no app code | [sync.md — UX and visual design](../../product/specs/sync.md#ux-and-visual-design) | done | [#230](https://github.com/besnik/setlist/pull/230) |
-| T-144 | The *Sync* section in Settings as chosen in T-143: connect, Sync now, last sync, the messages, one sync across tabs, not available on previews, disconnect, the Reset data line and disconnect, the import rule (the backup reminder rule of a sync is built in T-141); settings.md's list of sections updated; one e2e test with Google faked. After T-143 | hard — a new flow across Settings, import and reset | [Sync now](../../product/specs/sync.md#sync-now-planned), [Disconnect](../../product/specs/sync.md#disconnect-planned), [Other features](../../product/specs/sync.md#other-features-with-sync-planned), [Reset data](../../product/specs/sync.md#reset-data-and-samples-planned) | done | [#231](https://github.com/besnik/setlist/pull/231) |
-| T-145 | Conflicts in the UI as chosen in T-143: the summary question, the steps one by one (versions with time, key, lines), Keep both, Keep mine, Keep the cloud's, *Do the same for the remaining*, Back and Cancel, the cloud changed meanwhile; one e2e test. After T-144 | hard — a new multi-step flow | [sync.md — Conflicts](../../product/specs/sync.md#conflicts-planned) | done | [#233](https://github.com/besnik/setlist/pull/233) |
+| T-135 | Cleanup carried over from the M103 architecture check: the three longest paragraphs of `ARCHITECTURE.md` split into short bullets before the data-layer changes. Docs only | standard — a docs edit, no code | none | done | [#219](https://github.com/besnik/setlist/pull/219) |
+| T-137 | Spike on real devices with a throwaway page and the CEO's Google project: the redirect sign-in and a read and write of `appDataFolder` work on iPhone, iPad, Android and Windows; code + PKCE without a secret is refused; Drive can return an older copy for a few seconds after a write. Its result accepted P-0014 | hard — security, an open design choice | [ARCHITECTURE.md — sync](../../../ARCHITECTURE.md#layers-of-the-app) | done | [#223](https://github.com/besnik/setlist/pull/223) |
+| T-138 | Deletion marks and change times: database version 3 (`deleted`, `syncBase`), a change time always later than the stored one, samples at a fixed old time, Reset data forgets the marks. Unit tests of the database and the repositories | hard — storage schema | [sync.md — Merge](../../product/specs/sync.md#merge), [Reset data and samples](../../product/specs/sync.md#reset-data-and-samples) | done | [#224](https://github.com/besnik/setlist/pull/224) |
+| T-139 | The sync file (`domain/sync-file.js`) with deletion marks and `syncVersion`; a newer version is refused, one unusable record makes the file damaged. A unit test pins the record fields to the version | hard — a shared data format | [sync.md — Sync now](../../product/specs/sync.md#sync-now) | done | [#225](https://github.com/besnik/setlist/pull/225) |
+| T-140 | The merge (`domain/sync-merge.js`), a pure function of the device, the cloud and the base, with conflicts and the user's choices. Unit tests, also that repeating a sync changes nothing | hard — new module, the core contract | [sync.md — Merge](../../product/specs/sync.md#merge) | done | [#227](https://github.com/besnik/setlist/pull/227) |
+| T-141 | The connector contract, the registry and the Sync now run (`data/sync/`), `applySync` in one transaction. Unit tests with a fake connector (offline, remote changed, retry, newer and damaged file) | hard — new component and contract | [sync.md — Sync now](../../product/specs/sync.md#sync-now) | done | [#228](https://github.com/besnik/setlist/pull/228) |
+| T-142 | The Google Drive connector: the redirect sign-in handled before the router, read and write of the one sync file, the CSP `connect-src`. Unit tests with Drive faked | hard — security-sensitive | [sync.md — Connect](../../product/specs/sync.md#connect) | done | [#229](https://github.com/besnik/setlist/pull/229) |
+| T-143 | A throwaway prototype of 2–3 variants of the Sync section and the conflict steps; the CEO chose variant A and its look went into sync.md | standard — a throwaway prototype, no app code | [sync.md — UX and visual design](../../product/specs/sync.md#ux-and-visual-design) | done | [#230](https://github.com/besnik/setlist/pull/230) |
+| T-144 | The Sync section in Settings: connect, Sync now, last sync, the messages, not on previews, disconnect, the Reset data line, the import rule. One e2e test with Google's sign-in and Drive faked | hard — a new flow across Settings, import and reset | [Sync now](../../product/specs/sync.md#sync-now), [Disconnect](../../product/specs/sync.md#disconnect) | done | [#231](https://github.com/besnik/setlist/pull/231) |
+| T-145 | The conflict steps: the summary question, one step per conflict, Keep both / mine / the cloud's, *Do the same for the remaining*, Back and Cancel, the cloud changed meanwhile. Covered in the same e2e test | hard — a new multi-step flow | [sync.md — Conflicts](../../product/specs/sync.md#conflicts) | done | [#233](https://github.com/besnik/setlist/pull/233) |
+
+## Architecture review
+
+Engineering lead, 2026-12-15: the layers hold — Google's name and API only in `data/sync/google-drive.js`, `main.js` stays wiring; 5 new e2e tests, each a flow or real IndexedDB, the variants unit-tested. Fixed in the close PR: a stale test header, the trigger of the `google-drive.js` debt, the shared `songNameKey`. To tech debt: split `mergeLibraries` before its next change. For the [M201](M201-starter-content.md) analysis: starter songs must survive the first sync of two devices (fixed ids and the samples' time, or an import). No cleanup task proposed.

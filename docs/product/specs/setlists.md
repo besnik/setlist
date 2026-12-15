@@ -125,7 +125,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ### Saved on the device
 
-- Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m005)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good. As for songs, a new changed time is always later than the stored one and a deleted setlist leaves a deletion mark (M104, [sync.md — Merge](sync.md#merge-planned)).
+- Rule: setlists are saved on the device like the songs ([Saved on the device](songs.md#manage-songs-m005)): they survive closing the app and updates, never leave the device, and a save asks the browser to keep the data for good. As for songs, a new changed time is always later than the stored one and a deleted setlist leaves a deletion mark (M104, [sync.md — Merge](sync.md#merge)).
 - Rule: every setlist has an id made at random when it is created (it never changes) and remembers when it was created and when it was last changed.
 - Rule: a setlist holds at most 500 songs. Why: every stored setlist is checked against fixed limits, so a damaged record or a huge imported file ([import-export.md](import-export.md)) cannot slow down or freeze the app; the setlist screens draw all rows at once. A real gig has far fewer songs, so the limit is generous on purpose.
 - Rule: given the browser does not allow storage at all, then the Setlists screen shows the sample setlist and opening it and its songs works; every change (create, rename, delete, move, remove, choose songs, add to setlist) shows the failure message of that screen (see *Save fails*).
