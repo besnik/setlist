@@ -3,8 +3,8 @@
 // of a song or setlist leaves a deletion mark, a save of the same id drops it, and a
 // change time is always later than the stored one, also with the clock behind, also
 // for an import under a deletion mark. Reset data forgetting the marks is a step of
-// reset-data.spec.js. Sync itself comes with
-// later tasks, so the test reaches the repositories and IndexedDB from the page.
+// reset-data.spec.js. The sync flow itself is sync.spec.js; this test reaches the
+// repositories and IndexedDB from the page, because IndexedDB cannot be unit-tested in Node.
 
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';

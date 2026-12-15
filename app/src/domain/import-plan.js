@@ -68,8 +68,9 @@ export const IMPORT_CHOICES = Object.freeze(['keep-both', 'replace', 'skip']);
 const contentKey = (song) => JSON.stringify([
   song.title, song.artist, song.key, song.format, song.notation, song.transpose ?? 0, song.video ?? '', song.text.replace(/\r\n|\r/g, '\n').trim(),
 ]);
-// The same name: the title and the artist, ignoring letter case and accents (as the search).
-const songNameKey = (title, artist) => JSON.stringify([foldText(title), foldText(artist)]);
+// The same name: the title and the artist, ignoring letter case and accents (as the search);
+// also the Keep both of a sync (sync-merge.js).
+export const songNameKey = (title, artist) => JSON.stringify([foldText(title), foldText(artist)]);
 const setlistNameKey = (name) => foldText(name);
 
 // The song edited last ("yours" among several with the same name); the id decides a tie,

@@ -39,7 +39,7 @@
 // guards it).
 
 import { changeTime, SAMPLE_TIME } from './change-time.js';
-import { numberedName } from './import-plan.js';
+import { numberedName, songNameKey } from './import-plan.js';
 import { setlistEntry, songEntry } from './library-file.js';
 import { validateDeletionMark } from './sync-file.js';
 import { SETLIST_LIMITS } from './setlists.js';
@@ -321,7 +321,10 @@ export function mergeLibraries({ device, cloud, base, choices = new Map(), now, 
   const setlistNames = new Set();
   for (const { kind, merged } of decided) {
     if (merged.type !== 'record') continue;
-    if (kind === 'song') songNames.add(songNameKey(/** @type {Song} */ (merged.record)));
+    if (kind === 'song') {
+      const song = /** @type {Song} */ (merged.record);
+      songNames.add(songNameKey(song.title, song.artist));
+    }
     else setlistNames.add(foldText(/** @type {Setlist} */ (merged.record).name));
   }
   // A copy is new on both sides; it holds this device's content, so it counts as sent only.
@@ -334,8 +337,8 @@ export function mergeLibraries({ device, cloud, base, choices = new Map(), now, 
     const id = newId();
     if (kind === 'song') {
       const song = /** @type {Song} */ (mine);
-      const title = numberedName(song.title, SONG_FIELD_LIMITS.title, (name) => songNames.has(songNameKey({ title: name, artist: song.artist })));
-      songNames.add(songNameKey({ title, artist: song.artist }));
+      const title = numberedName(song.title, SONG_FIELD_LIMITS.title, (name) => songNames.has(songNameKey(name, song.artist)));
+      songNames.add(songNameKey(title, song.artist));
       addCopy(kind, id, { ...song, id, title });
     } else {
       const setlist = /** @type {Setlist} */ (mine);
@@ -377,10 +380,4 @@ export function mergeLibraries({ device, cloud, base, choices = new Map(), now, 
   }
   if (cloudChanged) result.cloud = library;
   return { conflicts, result };
-}
-
-// The same name of a song: the title and the artist, ignoring letter case and accents
-// (as the import's Keep both).
-function songNameKey({ title, artist }) {
-  return JSON.stringify([foldText(title), foldText(artist)]);
 }
