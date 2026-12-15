@@ -41,7 +41,7 @@ test('a theme is applied at once, wins over the system and is kept after a reloa
   await page.getByRole('menuitem', { name: 'Settings…' }).click();
 
   await test.step('the section shows the three values, Automatic chosen', async () => {
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Data']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Sync', 'Data']);
     await expect(section(page).locator('legend')).toHaveText('Theme');
     await expect(rows(page)).toHaveCount(3);
     for (const [index, [label, text]] of CHOICES.entries()) {

@@ -19,6 +19,9 @@ export { SYNC_ERROR_CODES, syncError, syncErrorCode } from './sync-error.js';
  * @property {readonly string[]} origins the addresses of the app the provider's
  *   sign-in is registered for; the first is the app's own address (prod), named by
  *   the Sync section elsewhere ("Sync works only in the app at …")
+ * @property {{ text: string, url: string }} accessPage the provider's page where the
+ *   user removes the app's access, and the words of its link in the line after
+ *   Disconnect (e.g. "your Google account's settings")
  * @property {() => Promise<void>} signIn leaves the page for the provider's sign-in;
  *   the answer comes back to the app's address (finishSignIn)
  * @property {(url: string) => Promise<boolean>} finishSignIn reads the answer of a

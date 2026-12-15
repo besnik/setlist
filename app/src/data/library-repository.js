@@ -17,7 +17,9 @@
 // (domain/import-plan.js) and writes the plan's records — changes made in another
 // tab while the question was open are matched with the choice already made. A stored record that is
 // damaged is never written over: the plan gives a file's record with its id a new id,
-// and the save checks that no write lands on it.
+// and the save checks that no write lands on it. A record saved under the id of a
+// deletion mark gets a new change time, later than the mark (sync.md, "Other features
+// with sync"), so the next sync keeps it instead of deleting it again.
 //
 // A reset clears both stores — damaged records too — together with the deletion marks
 // and the sync base (sync.md, "Reset data and samples": a later sync brings the cloud
@@ -30,10 +32,12 @@
 // (applySync): the records, the marks and the new base, all of it or nothing. The
 // merge runs between the two, and the user may decide conflicts meanwhile, so the
 // save first checks that nothing stored changed since the read (an edit in another
-// tab): then it saves nothing and the run starts again.
+// tab): then it saves nothing and the run starts again. Disconnect forgets the sync
+// base alone (forgetSyncBase), so the next sync is a first sync.
 
 import { DELETED, SETLISTS, SONGS, SYNC_BASE, askToKeepData, change, getAll, writeSamples } from './database.js';
 import { forgetResumesOf } from './settings-repository.js';
+import { changeTime } from '../domain/change-time.js';
 import { planImport } from '../domain/import-plan.js';
 import { validateSong } from '../domain/song-fields.js';
 import { validateSetlist } from '../domain/setlists.js';
@@ -81,14 +85,42 @@ export async function previewImport(file) {
 export async function saveImport(file, choice) {
   const now = new Date().toISOString();
   const plan = await change([SONGS, SETLISTS], async (requests) => {
-    const device = await readDevice(requests);
-    const planned = planImport({ file, device, choice, now, newId: () => crypto.randomUUID() });
+    const [device, marks] = await Promise.all([readDevice(requests), requests.getAll(DELETED)]);
+    const planned = laterThanMarks(planImport({ file, device, choice, now, newId: () => crypto.randomUUID() }), marks, now);
     writeChecked(requests, SONGS, planned.writes.songs, validateSong, damagedIds(device.songKeys, device.songs));
     writeChecked(requests, SETLISTS, planned.writes.setlists, validateSetlist, damagedIds(device.setlistKeys, device.setlists));
     return planned;
   });
   if (plan.writes.songs.length + plan.writes.setlists.length > 0) askToKeepData();
   return plan;
+}
+
+/**
+ * The plan with a new change time for each record it writes under the id of a
+ * deletion mark: `now`, or later than the mark (sync.md, "Other features with sync").
+ * Marks that cannot be used are left out. The other records keep their times.
+ * @param {import('../domain/import-plan.js').ImportPlan} plan
+ * @param {unknown[]} markRecords the stored deletion marks
+ * @param {string} now the time of the import
+ * @returns {import('../domain/import-plan.js').ImportPlan}
+ */
+function laterThanMarks(plan, markRecords, now) {
+  const marks = new Map(markRecords.map(validateDeletionMark).filter((mark) => mark !== null).map((mark) => [`${mark.kind}:${mark.id}`, mark.deletedAt]));
+  const retimed = (kind) => (record) => {
+    const deletedAt = marks.get(`${kind}:${record.id}`);
+    return deletedAt === undefined ? record : { ...record, updatedAt: changeTime(now, record.updatedAt, deletedAt) };
+  };
+  return { ...plan, writes: { songs: plan.writes.songs.map(retimed('song')), setlists: plan.writes.setlists.map(retimed('setlist')) } };
+}
+
+/**
+ * Forgets what was remembered at the last sync (Disconnect, sync.md): the next sync
+ * is a first sync. Not a change of the data (the backup reminder). Rejects with the
+ * failure's name when storage is refused or closed.
+ * @returns {Promise<void>}
+ */
+export async function forgetSyncBase() {
+  await change([SYNC_BASE], async (requests) => requests.clear(SYNC_BASE), { quiet: true });
 }
 
 /**
