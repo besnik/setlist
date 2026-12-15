@@ -4,8 +4,8 @@
 // button busy, a change received from the cloud, Sync now through the sign-in when the
 // tab holds none, the failure lines (offline, refused access shows Connect again),
 // Disconnect with the link, a cancelled sign-in, the line about the cloud in the Reset
-// data question and Reset data disconnecting, and the preview line at an address the
-// sign-in is not registered for. Google is faked: its sign-in page answers with a
+// data question and Reset data disconnecting, a cancelled sign-in of Sync now, and the
+// preview line at an address the sign-in is not registered for. Google is faked: its sign-in page answers with a
 // redirect back to the app, and a small Drive in memory answers the API.
 
 import { test, expect } from '@playwright/test';
@@ -75,6 +75,16 @@ async function fakeGoogle(page) {
 const cloudSongs = (drive) => JSON.parse(drive.files[0].text).songs;
 
 test('the Sync section connects, syncs and disconnects', async ({ page, context }) => {
+  // Rule (Where sync is offered): at an address the sign-in is not registered for (a
+  // preview), the section names the app's address and offers no button.
+  await test.step('at another address the section shows where sync works', async () => {
+    const preview = await context.newPage();
+    await preview.goto('http://127.0.0.1:4173/#/settings');
+    await expect(card(preview)).toHaveText('Sync works only in the app at https://setlist.halitestudios.workers.dev.');
+    await expect(card(preview).getByRole('button')).toHaveCount(0);
+    await preview.close();
+  });
+
   const drive = await fakeGoogle(page);
   await page.goto('./#/settings');
 
@@ -126,6 +136,16 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
     await button(page, 'Sync now').click();
     await expect(line(page)).toHaveText('Synced. Everything was up to date.');
     expect(page.url()).not.toContain('access_token');
+  });
+
+  // Rule (Coming back from the sign-in): a cancelled sign-in of Sync now syncs nothing.
+  await test.step('a cancelled sign-in of Sync now syncs nothing', async () => {
+    await page.evaluate(() => sessionStorage.removeItem('setlist.sync.google-drive'));
+    drive.signIn = 'cancel';
+    await button(page, 'Sync now').click();
+    await expect(line(page)).toHaveText('Sync cancelled. Nothing was changed.');
+    await expect(button(page, 'Sync now')).toBeEnabled();
+    drive.signIn = 'agree';
   });
 
   // Rule (Sync now, the failures): offline says so; refused access shows Connect again.
@@ -188,12 +208,4 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
     expect(await page.evaluate(() => localStorage.getItem('setlist.sync'))).toBeNull();
     expect(cloudSongs(drive)).toHaveLength(8);
   });
-});
-
-// Rule (Where sync is offered): at an address the sign-in is not registered for (a
-// preview), the section names the app's address and offers no button.
-test('at another address the section shows where sync works', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4173/#/settings');
-  await expect(card(page)).toHaveText('Sync works only in the app at https://setlist.halitestudios.workers.dev.');
-  await expect(card(page).getByRole('button')).toHaveCount(0);
 });

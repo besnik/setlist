@@ -22,7 +22,7 @@
 
 import { CONNECTORS, findConnector, syncErrorCode, worksAt } from '../data/sync/connectors.js';
 import { syncNow } from '../data/sync/sync-run.js';
-import { NOT_CONNECTED, forgetSyncState, getSyncState, saveConnection } from '../data/sync/sync-state.js';
+import { forgetSyncState, getSyncState, saveConnection } from '../data/sync/sync-state.js';
 import { forgetSyncBase } from '../data/library-repository.js';
 import { STORAGE_FAILURES } from '../data/database.js';
 import { delegate } from './events.js';
@@ -117,16 +117,29 @@ export function startSyncFlow(card, loaded) {
 
   const connectorOf = (id) => findConnector(id, availableAt(location.origin));
 
-  // Sync now with the connected provider, from a tap or after the sign-in.
+  // Sync now with the connected provider, from a tap or after the sign-in. The card
+  // always leaves the busy state with a line, also when a step throws.
   const runSync = async (/** @type {import('../data/sync/connectors.js').SyncConnector} */ connector) => {
     if (syncing) return;
     syncing = true;
     show(null);
-    const outcome = await syncNow(connector, askConflicts);
-    if (outcome.status === 'signing-in') return; // the page leaves; the card stays as it is
+    let message;
+    try {
+      const outcome = await syncNow(connector, askConflicts);
+      if (outcome.status === 'signing-in') return; // the page leaves; the card stays as it is
+      message = await messageOf(outcome, connector);
+    } catch (error) {
+      log.error('Sync failed', error);
+      message = failureMessage('unavailable', connector.name);
+    }
+    await settle(message);
+  };
+
+  // Ends a busy state: the state as stored now, the card and its line.
+  const settle = async (/** @type {import('./components/sync-section.js').SyncMessage} */ message) => {
     syncing = false;
     state = await getSyncState();
-    show(await messageOf(outcome, connector), { focus: true });
+    show(message, { focus: true });
   };
 
   // The line of a run that ended; refused access disconnects.
@@ -134,20 +147,23 @@ export function startSyncFlow(card, loaded) {
     if (outcome.status === 'synced') return syncedMessage(outcome.received, outcome.sent);
     if (outcome.status !== 'failed') return SYNC_MESSAGES.cancelled;
     logFailure(outcome);
-    if (outcome.reason === 'denied') state = await disconnect();
+    if (outcome.reason === 'denied' && !(await disconnectedOrLogged())) return failureMessage('storage', connector.name);
     return failureMessage(outcome.reason, connector.name);
   };
 
+  let leaving = false;
   const connect = async (_event, button) => {
     const connector = connectorOf(button.dataset.provider ?? null);
-    if (connector === null || syncing) return;
+    if (connector === null || syncing || leaving) return;
     if (navigator.onLine === false) {
       show(failureMessage('offline', connector.name), { focus: true });
       return;
     }
+    leaving = true;
     try {
       await connector.signIn();
     } catch (error) {
+      leaving = false;
       log.error(`Could not start the sign-in to ${connector.name}`, error);
       show(failureMessage('unavailable', connector.name), { focus: true });
     }
@@ -159,18 +175,25 @@ export function startSyncFlow(card, loaded) {
     return undefined;
   };
 
+  // Disconnect: both buttons are disabled meanwhile, as during a sync.
   const tapDisconnect = async () => {
     const connector = connectorOf(state.provider);
     if (connector === null || syncing) return;
+    syncing = true;
+    show(null);
+    await settle((await disconnectedOrLogged()) ? disconnectedMessage(connector) : failureMessage('storage', connector.name));
+  };
+
+  // Disconnects; false when the sync base could not be forgotten (nothing was forgotten then).
+  const disconnectedOrLogged = async () => {
     try {
-      state = await disconnect();
+      await disconnect();
+      return true;
     } catch (error) {
       if (!STORAGE_FAILURES.has(error?.name)) throw error;
       log.warn('Could not forget the sync base', error);
-      show(failureMessage('storage', connector.name), { focus: true });
-      return;
+      return false;
     }
-    show(disconnectedMessage(connector), { focus: true });
   };
 
   // The connect that finished its sign-in: the account, the connection, a first sync.
@@ -178,14 +201,14 @@ export function startSyncFlow(card, loaded) {
     let account;
     try {
       account = await connector.account();
+      await saveConnection(connector.id, account);
     } catch (error) {
       const code = syncErrorCode(error);
-      if (code === null) throw error;
-      log.warn(`Could not read the account of ${connector.name}`, error);
-      show(code === 'sign-in-needed' || code === 'sign-in-cancelled' || code === 'remote-changed' ? SYNC_MESSAGES.signInNotFinished : failureMessage(code, connector.name));
+      log[code === null ? 'error' : 'warn'](`Could not connect ${connector.name}`, error);
+      const notFinished = code === 'sign-in-needed' || code === 'sign-in-cancelled' || code === 'remote-changed';
+      show(notFinished ? SYNC_MESSAGES.signInNotFinished : failureMessage(code ?? 'unavailable', connector.name));
       return;
     }
-    await saveConnection(connector.id, account);
     state = await getSyncState();
     await runSync(connector);
   };
@@ -209,7 +232,11 @@ export function startSyncFlow(card, loaded) {
     [SYNC_ACTIONS.now]: tapSyncNow,
     [SYNC_ACTIONS.disconnect]: tapDisconnect,
   });
-  continueSignIn();
+  continueSignIn().catch((error) => {
+    log.error('Could not continue the sign-in', error);
+    syncing = false;
+    show(SYNC_MESSAGES.signInNotFinished);
+  });
   return () => {
     shown = false;
     clearTimeout(lineTimer);
@@ -220,12 +247,11 @@ export function startSyncFlow(card, loaded) {
 /**
  * Disconnects this device: the sync base first (it may fail: then nothing is
  * forgotten), then the connection and the sign-in.
- * @returns {Promise<import('../data/sync/sync-state.js').SyncState>} the state now
+ * @returns {Promise<void>}
  */
 async function disconnect() {
   await forgetSyncBase();
   await forgetSyncConnection();
-  return NOT_CONNECTED;
 }
 
 /**
