@@ -175,12 +175,13 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
   - The artist uses `small` in `--color-muted`, 2 px below the title, and reads "Unknown artist" when empty.
   - Both stay on one line (`white-space: nowrap; overflow: hidden; text-overflow: ellipsis`).
 - **Key chip:** `chip` in `--color-chord` on `--color-tint`, padding `--space-1` `--space-2`, `--radius-chip`. It is left out when the song has no key.
-- **Card list (T-152; the Songs screen, a setlist, Edit setlist, the song picker):** the rows sit in one card: `--color-surface`, `--radius-card`, the column's width, no gap; a 1 px `--color-line` line between rows; each row at least 64 px high, without its own radius. The key is plain text instead of a chip: `--font-mono` 700, 15 px, `--color-chord`, right-aligned in a column at least 44 px wide. Pressed and hover (mouse): `--color-line`; keyboard focus: the 2 px accent outline inside the row (offset −2 px). It replaced the flat list of T-150 (rows on the page background divided by lines): the CEO prefers rows set apart by their background (2026-12-15). The checkbox rows of Export songs and Export setlists stay separate boxes.
+- **Card list (T-152; the Songs screen, a setlist, Edit setlist, the song picker):** the rows sit in one card: `--color-surface`, `--radius-card`, the column's width, no gap; a 1 px `--color-line` line between rows; each row at least 70 px high (an edit row with its buttons 64 px), without its own radius. The key keeps its chip. Pressed and hover (mouse): `--color-line`; keyboard focus: the 2 px accent outline inside the row (offset −2 px). It replaced the flat list of T-150 (rows on the page background divided by lines): the CEO prefers rows set apart by their background (2026-12-15). The checkbox rows of Export songs and Export setlists stay separate boxes.
+  - **Song lists are a card list, setlists are cards** (CEO, 2026-12-15): a setlist is a card of its own (it has its own action, Play); songs share one card. Separate song cards with a gap were tried and rejected: the card list keeps the two kinds of list apart, fits more songs on a phone and looks calmer. The first version of the card list showed the key as plain text and 64 px rows; the CEO found it cramped, so the chip and 70 px came back.
 - **Match (T-150):** while searching, the first place where the search text matches the title and the artist is underlined: 2 px `--color-accent`, 3 px below the text; the text keeps its color.
 - **Marked row** (the song a setlist is continued with): `--color-tint` background, also on hover and when pressed, and a 4 px `--color-accent` edge drawn inside the left side (`box-shadow: inset`); `aria-current="true"`. Nothing else in the row changes.
 - **States in M001:** only the default state; rows are not interactive.
 - **From M003:** the whole row is a link that opens the Song view (no underline, colors as above).
-- **From M006:** in a setlist the row starts with the song's position: a 24 px wide column, right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text.
+- **From M006:** in a setlist the row starts with the song's position: a column right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text. *(T-152)* The column is as wide as the setlist's longest number (1, 2 or 3 digits; `1ch` per digit, the list's `data-digits`), with all digits one width (`tabular-nums`), so the numbers line up and "100" never reaches into the row's padding or the title (it had a fixed 24 px before).
   - Pointer cursor. Hover (mouse) and pressed: background `--color-line`.
   - Keyboard focus: 2 px `--color-accent` outline, offset 2 px.
 
@@ -283,7 +284,7 @@ Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-vis
 
 ### Bottom action bar
 
-- Fixed at the bottom of the window (the song picker, Export songs; the Setlist screen with Add songs and Play, where Play takes 1.6 times the width of Add songs, T-152): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap. A button may be disabled (the pill's disabled state: faded to 40 %), e.g. Export with no song checked.
+- Fixed at the bottom of the window (the song picker, Export songs; the Setlist screen with Add songs and Play, where Play takes 1.6 times the width of Add songs, T-152 — kept over pills under the heading because Play stays in reach however far the list is scrolled, CEO 2026-12-15): `--color-bg`, 1 px `--color-line` top border, padding `--space-2` `--gutter` plus the safe area; two pill buttons sharing the column's width with a `--space-2` gap. A button may be disabled (the pill's disabled state: faded to 40 %), e.g. Export with no song checked.
 
 ## Components (M007)
 
