@@ -117,8 +117,8 @@ test('the stage shows the song text, the key chip and the panel in the chosen no
   assert.match(chordpro, new RegExp(`<span class="chordpro-chord">${MARK}Intro</span></span>`));
 
   const moved = song({ transpose: 3 });
-  assert.equal(text(transposeChip(moved, false, chordDisplay(moved, 'international'))), 'Bm → Dm ▾');
-  assert.equal(text(transposeChip(song(), false, chordDisplay(song(), 'international'))), 'Bm ▾');
+  assert.equal(text(transposeChip(moved, false, chordDisplay(moved, 'international'))), 'Bm → Dm');
+  assert.equal(text(transposeChip(song(), false, chordDisplay(song(), 'international'))), 'Bm');
   assert.equal(text(transposePanel(moved, false, chordDisplay(moved, 'international'))), '−1 Bm → Dm +3 semitones +1 Reset to Bm Done');
   const open = String(songPart(moved, 16, { panel: 'transpose', failed: false }, 'international'));
   assert.match(open, /Reset to Bm/);

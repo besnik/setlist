@@ -1,18 +1,8 @@
 /* The Song view screen (product spec songs.md, "Song view screen (M3)"): the stage
-   layout and the Add to setlist button. The stage top bar and buttons, the song
-   header, the song sheet and the source line are shared components (components.css). */
+   layout. The stage top bar and buttons, the song header (with Add to setlist in its
+   artist row), the song sheet and the source line are shared components (components.css). */
 
 /* A stage screen starts with its sticky top bar at the very top: no top padding of the column. */
 #app[data-screen="song"] {
   padding-top: 0;
-}
-
-/* Add to setlist: a plain pill with the plus in the song header, 12 px below the
-   artist and the key, left-aligned; it scrolls away with the header. */
-.song-actions {
-  margin-top: var(--space-3);
-}
-
-.song-actions .pill-button {
-  gap: var(--space-2);
 }

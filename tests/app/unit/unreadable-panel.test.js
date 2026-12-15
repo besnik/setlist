@@ -56,10 +56,11 @@ test('the warning chip is in the Song view after the key chip, not in play mode'
   assert.doesNotMatch(String(songPart(song({ text: 'E A' }), 16)), /toggle-unreadable/);
 });
 
-// Rule: the chip opens the panel below the artist and the key; never with the transpose panel.
+// Rule: the chip opens the panel below the artist row (with Add to setlist at its end;
+// T-151); never with the transpose panel.
 test('the panel is in the header only when open', () => {
   const open = String(songPart(song(), 16, OPEN));
-  assert.ok(open.indexOf('song-header__meta') < open.indexOf('class="unreadable-panel"') && open.indexOf('class="unreadable-panel"') < open.indexOf('song-actions'));
+  assert.ok(open.indexOf('song-header__meta') < open.indexOf('add-to-setlist') && open.indexOf('add-to-setlist') < open.indexOf('class="unreadable-panel"'));
   assert.match(open, /unreadable-chip unreadable-chip--open/);
   assert.match(open, /aria-expanded="true" aria-controls="unreadable-panel"/);
   assert.doesNotMatch(open, /class="transpose-panel"/);

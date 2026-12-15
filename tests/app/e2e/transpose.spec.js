@@ -32,18 +32,20 @@ test.beforeEach(async ({ page }) => {
   await inStore(page, 'setlists', 'put', [SETLIST]);
 });
 
-// Rules: the key chip is a button with ▾; it opens the panel in the song header (the
-// focus stays on it) and shows ▴; the chip again or Done closes it; Escape inside the
+// Rules: the key chip is a button with a down arrow; it opens the panel in the song header (the
+// focus stays on it) and turns the arrow up (aria-expanded; T-151); the chip again or Done closes it; Escape inside the
 // panel closes only the panel and returns the focus to the chip.
 test('the key chip opens and closes the transpose panel', async ({ page }) => {
   await page.goto('./#/song/plain');
-  await expect(chip(page)).toHaveText('G▾');
+  await expect(chip(page)).toHaveText('G');
+  await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
   await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
   await expect(panel(page)).toHaveCount(0);
 
   await chip(page).click();
   await expect(panel(page)).toBeVisible();
-  await expect(chip(page)).toHaveText('G▴');
+  await expect(chip(page)).toHaveText('G');
+  await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(chip(page)).toBeFocused();
   await expect(panel(page)).toContainText('original key');
@@ -51,7 +53,8 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
 
   await chip(page).click();
   await expect(panel(page)).toHaveCount(0);
-  await expect(chip(page)).toHaveText('G▾');
+  await expect(chip(page)).toHaveText('G');
+  await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
 
   await chip(page).click();
   await button(page, 'Done').click();
@@ -59,12 +62,12 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
   await expect(chip(page)).toBeFocused();
 
   // Keyboard: Tab order chip, −1, +1, Reset (disabled: skipped), Done (in the Song view
-  // the More button at the right of the title comes after the chip); Escape closes the
-  // panel only.
+  // Add to setlist at the end of the artist row comes after the chip; T-151); Escape
+  // closes the panel only.
   await chip(page).press('Enter');
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'More' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Add to setlist' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(button(page, 'Transpose down')).toBeFocused();
   await page.keyboard.press('Tab');
@@ -86,7 +89,8 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
     await page.goto('./#/song/plain');
     await chip(page).click();
     await button(page, 'Transpose up').click();
-    await expect(chip(page)).toHaveText('G → Ab▴');
+    await expect(chip(page)).toHaveText('G → Ab');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(chip(page)).toHaveClass(/key-chip--transposed/);
     await expect(panel(page)).toContainText('G → Ab');
     await expect(panel(page)).toContainText('+1 semitone');
@@ -95,7 +99,8 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
 
     await button(page, 'Transpose down').click();
     await button(page, 'Transpose down').click();
-    await expect(chip(page)).toHaveText('G → F#▴');
+    await expect(chip(page)).toHaveText('G → F#');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(panel(page)).toContainText('−1 semitone');
     await expect(firstChords(page)).toHaveText('F#    B   C#');
   });
@@ -104,22 +109,27 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
   // closes when another song shows.
   await test.step('play mode shows the same transposition and closes the panel on another song', async () => {
     await page.goto('./#/play/setlist/gig/plain');
-    await expect(chip(page)).toHaveText('G → F#▾');
+    await expect(chip(page)).toHaveText('G → F#');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
     await expect(firstChords(page)).toHaveText('F#    B   C#');
     await chip(page).click();
     await button(page, 'Transpose up').click();
     await button(page, 'Transpose up').click();
-    await expect(chip(page)).toHaveText('G → Ab▴');
+    await expect(chip(page)).toHaveText('G → Ab');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
 
     await page.getByRole('button', { name: 'Next song' }).click();
     await expect(page.locator('.song-header h1')).toHaveText('Other song');
     await expect(panel(page)).toHaveCount(0);
-    await expect(chip(page)).toHaveText('Am▾');
+    await expect(chip(page)).toHaveText('Am');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
 
     await page.getByRole('button', { name: 'Previous song' }).click();
-    await expect(chip(page)).toHaveText('G → Ab▾');
+    await expect(chip(page)).toHaveText('G → Ab');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
     await page.goto('./#/song/plain');
-    await expect(chip(page)).toHaveText('G → Ab▾');
+    await expect(chip(page)).toHaveText('G → Ab');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
   });
 
   // Columns are measured on the transposed text: a longer line makes the sheet wider.
@@ -146,11 +156,13 @@ test('the transposition is saved and kept by the song form', async ({ page }) =>
   await chip(page).click();
   await test.step('every tap is saved', async () => {
     for (let tap = 0; tap < 3; tap += 1) await button(page, 'Transpose up').click();
-    await expect(chip(page)).toHaveText('G → Bb▴');
+    await expect(chip(page)).toHaveText('G → Bb');
+    await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
     await expect(async () => expect((await stored(page, 'plain')).transpose).toBe(3)).toPass();
   });
   for (let tap = 0; tap < 4; tap += 1) await button(page, 'Transpose down').click();
-  await expect(chip(page)).toHaveText('G → F#▴');
+  await expect(chip(page)).toHaveText('G → F#');
+  await expect(chip(page)).toHaveAttribute('aria-expanded', 'true');
   await expect(async () => expect((await stored(page, 'plain')).transpose).toBe(-1)).toPass();
   const saved = await stored(page, 'plain');
   expect(saved.transpose).toBe(-1);
@@ -159,7 +171,8 @@ test('the transposition is saved and kept by the song form', async ({ page }) =>
   expect(saved.key).toBe('G');
 
   await page.reload();
-  await expect(chip(page)).toHaveText('G → F#▾');
+  await expect(chip(page)).toHaveText('G → F#');
+  await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
   await expect(panel(page)).toHaveCount(0); // the panel is not remembered
   await expect(firstChords(page)).toHaveText('F#    B   C#');
 
@@ -169,6 +182,7 @@ test('the transposition is saved and kept by the song form', async ({ page }) =>
   await page.getByLabel('Title', { exact: true }).fill('Plain song again');
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.locator('.song-header h1')).toHaveText('Plain song again');
-  await expect(chip(page)).toHaveText('G → F#▾');
+  await expect(chip(page)).toHaveText('G → F#');
+  await expect(chip(page)).toHaveAttribute('aria-expanded', 'false');
   expect((await stored(page, 'plain')).transpose).toBe(-1);
 });

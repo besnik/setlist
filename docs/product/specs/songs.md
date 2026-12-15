@@ -61,8 +61,8 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
 - Rule *(M006)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
-- Rule *(M006)*: the Song view has an Add to setlist button in the song header, below the artist and the key (see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
-- Rule *(M008)*: the Song view has a More button (⋯) at the right of the song header with *Export song* ([import-export.md](import-export.md#the-more-menu)).
+- Rule *(M006)*: the Song view has an Add to setlist button in the song header, at the end of the artist row after the key (T-151; see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
+- Rule *(M008)*: the Song view has a More button (⋯), last in the stage top bar (T-151), with *Export song* ([import-export.md](import-export.md#the-more-menu)).
 
 **Content**
 
@@ -109,7 +109,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 
 The musician moves a song to another key (e.g. to fit a singer's voice) one semitone at a time, and all chords follow. Based on a throwaway prototype (CEO, 2026-12-06), see *Transpose panel* in the UX section.
 
-- Rule: given a song with the notation `international` or `german`, then its key chip in the song header is a button with a small ▾ ("Transpose"). Tapping it opens the **transpose panel** in the song header, below the artist and the key; the panel pushes the song text down (it covers nothing), so the start of the song stays in sight while transposing. Tapping the key chip again (now with ▴) or the panel's **Done** button closes it.
+- Rule: given a song with the notation `international` or `german`, then its key chip in the song header is a button with a small down arrow ("Transpose"), turned up while the panel is open. Tapping it opens the **transpose panel** in the song header, below the artist and the key; the panel pushes the song text down (it covers nothing), so the start of the song stays in sight while transposing. Tapping the key chip again (now with ▴) or the panel's **Done** button closes it.
 - Rule: given a song without a key, then a plain pill "Transpose" stands in place of the key chip and opens the same panel; when the song is transposed the pill shows the shift instead, e.g. "+3".
 - Rule: the panel has **−1** and **+1** (one semitone down or up), between them the result (see below), and below them **Reset to <original key>** and **Done**. Given the song has no key, or a key that cannot be read as a chord, then the button reads just "Reset". There is no way to pick a target key directly.
 - Rule: every tap on −1, +1 or Reset is saved at once (the panel has no Save or Cancel; Done only closes it) and the song text, the key chip and the panel change at once. Reset is disabled when the song is not transposed.
@@ -120,7 +120,7 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 - Rule: the transposition is remembered with the song (see *Song format*): it stays across closing the song, restarts of the app and updates, it is the same in play mode, and it is in exported files and the backup ([import-export.md](import-export.md#the-setlist-file)). Given another player gets the song, Reset brings back the key as written.
 - Rule: the transposition never changes the stored text, key or notation. The song form shows and saves the text and the key as written; saving the form keeps the transposition.
 - Rule: every list keeps the key **as written**, without the transposition, in its key chip — the Songs screen, the Setlist screen, *Choose songs*, *Export songs* (CEO, 2026-12-06: the musician sees where a song was moved when it opens). Only the Song view and play mode show the transposition. The *Chord notation* setting (M010) applies to the lists too (see *Chord notation*).
-- Rule: given a song with the notation `unknown`, then the key chip stays a plain chip (no ▾) and there is no Transpose pill: the app does not know what `B` means (ADR P-0008). A stored transposition of such a song is kept but not used; it is used again when the notation is set.
+- Rule: given a song with the notation `unknown`, then the key chip stays a plain chip (no arrow) and there is no Transpose pill: the app does not know what `B` means (ADR P-0008). A stored transposition of such a song is kept but not used; it is used again when the notation is set.
 - Rule: a tap that leaves the transposition as it was saves nothing (Reset is disabled at 0, so every enabled tap is a change); a saved change updates the time of the song's last edit.
 - Rule: given saving the transposition fails, then the failure message of *Save fails* shows and the song stays as it was before the tap.
 
@@ -186,7 +186,7 @@ At home the musician plays along with a recording of the song without leaving th
 - Rule: given the device is offline when the song opens or goes offline before the tap, then the box shows "The video needs an internet connection." and the play button is disabled (shown faded, a tap does nothing). When the device is online again, the button works again without reopening the song. A player that is already loaded stays as it is when the connection drops (YouTube shows its own message). The browser can count a network without internet (e.g. a hotel login page) as online; then the player shows YouTube's or the browser's own error, and the *Open in YouTube* icon is the way out (accepted).
 - Rule: the player is never remembered: closing the song, opening another song, saving the song form or reloading shows the box again, and a playing video stops when the Song view closes.
 - Rule: transposing the song or switching its notation in the Song view leaves a loaded player alone: a playing video goes on.
-- Rule: the video block does not change with the font size (A− / A+) and is not part of the columns on a wide screen: it stays below the source line, at most 640 px wide.
+- Rule: the video block does not change with the font size (A− / A+) and is not part of the columns on a wide screen: it stays below the source line, at most 360 px wide (T-151; 640 px before); with columns it is centered under them, as the whole page is (T-151).
 - Rule: the video is never stored for offline use; the app's offline files do not change.
 - Rule: given the song is opened in play mode, then the video block shows only when *Show videos in play mode* is on ([settings.md](settings.md#play-mode-t-095)); see [play-mode.md](play-mode.md#content).
 
@@ -604,24 +604,28 @@ The exact values live in `app/styles/songs-screen.css`, `app/styles/components.c
 
 ### Song view screen (M003)
 
-A stage screen ([guidelines](../design/guidelines.md#principles)): content first, few large controls, no tab bar. Phone, 320 px wide (288 px column):
+A stage screen ([guidelines](../design/guidelines.md#principles)): content first, few large controls, no tab bar.
+
+The look was polished in T-151 from a throwaway clickable prototype (CEO, 2026-12-15). Of three variants the CEO chose **B, a grouped top bar**: it follows the Songs screen of T-150 (More at the top right), saves a row above the song and keeps Edit one tap away. The key chip shows only the key with a down arrow (no "Key" label; CEO's change to the prototype). Rejected: **A, tidy** (today's bar and More beside the title; it kept the four equal round buttons and the More button apart from the other actions) and **C, stage first** (a slim bar of icons, the key as an always visible −/+ stepper, Edit in More and Add to setlist as a filled button; it hid Edit in a menu and added a second accent button next to the key). The chord color stays the accent orange (blue and ink bold were tried; the colour becomes a setting in T-154). A variant with tags (**B2**) prepared the place for song tags (M203), see below.
+
+Phone, 320 px wide (288 px column):
 
 ```
 ┌────────────────────────────────┐
-│ ┌──┐               ┌──┐  ┌──┐  │  stage top bar, sticky: 73 px
-│ │× │               │A−│  │A+│  │  (8 + 56 + 8 px padding + 1 px border)
-│ └──┘               └──┘  └──┘  │
+│                ┌────────┐ ┌──┐ │  stage top bar, sticky: 73 px
+│  ×    ✎        │ A− │ A+│ │⋯ │ │  × and ✎ plain icons (56 px targets);
+│                └────────┘ └──┘ │  A− / A+ one group; More last
 ├────────────────────────────────┤  1 px --color-line
 │                                │  24 px
 │ House of the Rising            │  title: 28 px display 700, wraps
 │ Sun                            │
-│ Traditional  ┌──┐              │  artist small muted + key chip,
-│              │Am│              │  4 px below the title, 8 px gap
-│              └──┘              │
+│ Traditional · ┌────┐┌─────────┐│  artist row (4 px below): artist small muted
+│               │Am ⌄││+ Setlist││  and ·, key chip with a down arrow,
+│               └────┘└─────────┘│  Add to setlist as a small outline pill
 │                                │  24 px
-│    Am      C        D          │  chord line: mono 700, chord color
-│ There is a house in New        │  lyric line: mono 400, ink
-│ Orleans                        │  (wraps on a 320 px phone at 16 px)
+│    Am      C        D          │  chord line: mono 700, chord color,
+│ There is a house in New        │  0.3 em of air above it
+│ Orleans                        │  lyric line: mono 400, ink
 │    Am       C         E        │
 │ They call the Rising Sun       │
 │ …                              │  24 px bottom padding
@@ -629,10 +633,13 @@ A stage screen ([guidelines](../design/guidelines.md#principles)): content first
 ```
 
 - **Page:** the same column, gutters and background as every screen ([app shell](app-shell.md#ux-and-visual-design)), but the bar sits at the very top of the screen from the start. The Songs screen is replaced, not covered.
-- **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m007) (also used by play mode). Left: the close button (and Edit from M005). Right: A− and A+.
-- **Song header:** the title wraps (never shortened); below it the artist (small, muted) and the key chip. The header scrolls with the text.
-- **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color. An empty line keeps its height (a gap between verses).
+- **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m007) (also used by play mode, without More). Left: Close and Edit as plain icons. Right: the Columns button on a wide screen, the A− / A+ group, the More button. From 480 px wide the bar shows the song's title while the header's title is scrolled away (on a phone in portrait there is no room).
+- **Song header:** the title wraps (never shortened); below it one row: the artist (small, muted) and a ·, the key chip (with a down arrow, see [Transpose panel](#transpose-panel-t-098)), the warning chip when there is one ([Unreadable chords](#unreadable-chords-t-101)) and *Add to setlist* — a small outline pill "+ Setlist" (44 px high, 1 px `--color-line`, `small` 600 ink, the plus 16 px; name "Add to setlist"). The row wraps when it does not fit. The header scrolls with the text.
+- **Tags (planned, M203; prepared in T-151):** a song with tags shows them in a quiet row below the artist row (8–10 px below): small pills with a 1 px `--color-line` border, `--color-muted` text at 13 px, 28 px high (44 px tap area), 6 px apart, on one line. At most **3 tags** show (CEO, 2026-12-15); the rest hide behind a pill "+N" in ink 600, and a tap on it shows all of them, wrapping onto more lines. A song without tags has no row. What a tap on a tag does (e.g. the Songs screen filtered by it) is decided in M203.
+- **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color with 0.3 em of air above each chord line (a chord and its lyric line read as a pair). An empty line keeps its height (a gap between verses).
 - **Landscape phone and tablet / desktop:** the same layout; in the 720 px column the bar spans the column only.
+
+**Self-check (T-151):** the top bar at 320 px: 56 + 56 + 97 (the group: 48 + 1 + 48) + 56 + 3 gaps of 4 px = 277 px of the 288 px column, so it fits with the title hidden; at 360 px 317 of 328. The artist row at 320 px: "Traditional ·" (≈ 85 px) + the chip "Am ⌄" (≈ 70 px) + "+ Setlist" (≈ 85 px) + 2 gaps of 8 px ≈ 256 px — one line; a transposed chip "Am → Cm ⌄" (≈ 110 px) or a long artist wraps the pill to a second line, which is allowed. Every target stays at least 44 px. Contrast: unchanged tokens (muted 4.5 : 1, chord on tint 4.5 : 1, ink on surface).
 
 The exact values (sizes, paddings, line height, states) live in `app/styles/components.css` and `app/styles/song-screen.css`; the tokens in the [design guidelines](../design/guidelines.md).
 
@@ -865,8 +872,8 @@ Laptop or tablet in landscape, 1280 px wide, columns chosen, 16 px:
 
 - **Columns button:** a stage button ([guidelines](../design/guidelines.md#stage-top-bar)), the first on the right side of the stage top bar. Icon: a page split into two columns (inline SVG, 24 px, 2 px stroke). Name "Columns" (tooltip), a toggle (`aria-pressed`). One column: `--color-surface` with the icon in ink, as the other stage buttons. Columns: `--color-accent-fill` with the icon in `--color-on-accent`. Hidden (not only disabled) when two columns do not fit.
 - **Separator:** a 1 px `--color-line` line, 40 px high, centered in the bar, between the Columns button and A−, `--space-2` on each side; it keeps the switch apart from the font size buttons. Shown only with the Columns button.
-- **Page with columns:** the 720 px limit of the column is lifted: the stage top bar, the song header, the sheet and, in play mode, the play bar's row span the whole window width minus the gutters. With one column (also on a wide screen) the page stays the 720 px column of every screen.
-- **Columns:** each as wide as the song's longest line (with the section margin of a `chordpro` song); the gap between columns 48 px (`--space-6` + `--space-4`) with a 1 px `--color-line` rule in its middle. The columns start at the left gutter; the space left over stays on the right.
+- **Page with columns:** the page stays one column **centered in the window**, as with one column, but as wide as the columns (with the gutters), never narrower than the 720 px column: the stage top bar, the song header, the sheet, the video block and, in play mode, the play bar's row all share its edges (CEO, 2026-12-15, T-151: the columns at the left edge of a wide window looked lost). The columns are chosen to fit the window, so the page never gets wider than the window. With one column (also on a wide screen) the page stays the 720 px column of every screen.
+- **Columns:** each as wide as the song's longest line (with the section margin of a `chordpro` song); the gap between columns 48 px (`--space-6` + `--space-4`) with a 1 px `--color-line` rule in its middle. The space left over in the window is split evenly on both sides (the page is centered).
 - **Phone:** a phone in portrait never fits two columns of a real song, so it shows no Columns button and nothing changes. A phone in landscape may show it for a song with short lines.
 
 **Self-check:** 320 px phone: no two columns of 160 px fit with the gap for any line longer than ~10 characters, so the button is hidden and the M003 layout holds. Tablet portrait 768 px (720 px wide minus gutters): two columns only for lines up to ~336 px (about 40 characters at 16 px). Laptop 1280 px at 32 px: the longest line doubles in width, so most songs fall back to one column and the button hides. The stage buttons keep 56 px and the bar keeps 73 px in every case; the extra button and separator take 56 + 17 px on the right only on a wide screen, where there is room.
@@ -875,41 +882,40 @@ Laptop or tablet in landscape, 1280 px wide, columns chosen, 16 px:
 
 Based on a throwaway clickable prototype (CEO, 2026-12-06). Variants compared: **A** the key chip opens a popover over the text (rejected: it covers the start of the song, which the musician wants to see while transposing), **B** a stepper always in the header (rejected: an extra row in every song, also in songs never transposed), **C** ⋯ menu → bottom sheet (rejected as the base: hidden in a menu, three taps to the first step; its large square buttons and the filled Done were taken over). Chosen: **A2**, the key chip opens a panel inline in the header.
 
-Phone, 320 px wide (288 px column), panel open, song transposed +3:
+Restyled in T-151 (the Song view's polish, prototype variant B): a lighter strip instead of a card with large squares, so the open panel pushes the song down less. The behavior is unchanged.
+
+Phone, 320 px wide (288 px column), panel open, song transposed +2:
 
 ```
 ┌────────────────────────────────┐
-│ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar, unchanged
-│ │× │ │✎ │          │A−│  │A+│  │
-│ └──┘ └──┘          └──┘  └──┘  │
+│                ┌────────┐ ┌──┐ │  stage top bar
+│  ×    ✎        │ A− │ A+│ │⋯ │ │
+│                └────────┘ └──┘ │
 ├────────────────────────────────┤
-│ House of the Rising        (⋯) │  song header
-│ Sun                            │
-│ Traditional ┌────────────┐     │  key chip as a button: "Am → Cm ▴",
-│             │ Am → Cm  ▴ │     │  1 px outline in the chord color
-│             └────────────┘     │
-│ ┌────────────────────────────┐ │  transpose panel: surface, 1 px line,
-│ │ ┌──────┐  Am → Cm ┌──────┐ │ │  radius 16, padding 12, 12 px below
-│ │ │  −1  │ +3 semi- │  +1  │ │ │  the chip
-│ │ └──────┘   tones  └──────┘ │ │  −1 / +1: 72 × 64 rounded squares
-│ │ (Reset to Am)     ( Done ) │ │  Reset: plain pill; Done: filled accent
+│ House of the Rising Sun        │  song header
+│ Traditional · ┌─────────┐┌────┐│  key chip as a button: "Am → Bm" and the
+│               │Am → Bm ⌃││+ Se││  arrow turned up, 1 px chord outline
+│               └─────────┘└────┘│  (Add to setlist may wrap below)
+│ ┌────────────────────────────┐ │  transpose panel: surface strip, radius
+│ │ (−1)    Am → Bm      (+1)  │ │  14, padding 8, 12 px below the row;
+│ │       +2 semitones         │ │  −1 / +1 round 56 px on --color-bg
+│ │ Reset to Am         (Done) │ │  Reset: quiet text button; Done: accent
 │ └────────────────────────────┘ │
-│ (+ Add to setlist)             │
 │                                │
-│    Cm      Eb       F          │  the start of the song stays in sight,
+│    Bm      D        E          │  the start of the song stays in sight,
 │ There is a house in New        │  already transposed
 └────────────────────────────────┘
 ```
 
-- **Key chip as a button:** the key chip's look (mono 700, chord color on tint), at least 44 px high, with ▾ (closed) or ▴ (open) after the key; name "Transpose" (tooltip), `aria-expanded`. Transposed: "<original> → <new>", the original in a lighter weight, and a 1 px outline in `--color-chord`. Songs without a key: a plain pill "Transpose" (or "+3") in its place. In lists the chip stays the plain key chip with the key as written, without the transposition (in the chosen chord notation, M010).
-- **Panel:** `--color-surface`, 1 px `--color-line`, radius 16 px, padding 12 px, the full column width, between the artist row and *Add to setlist*. A row of −1, the result and +1 (8 px gaps); below it Reset left and Done right (12 px above).
-- **−1 / +1:** rounded squares 72 × 64 px, radius 16 px, `--color-bg` with a 1 px line, bold 22 px ink text; tooltips "Transpose down", "Transpose up". Larger than `--touch-stage`.
+- **Key chip as a button:** the key chip's look (mono 700, chord color on tint), at least 44 px high, with a small down arrow after the key (a 14 px chevron drawn with a 2.5 px line), turned up while the panel is open (a 0.15 s turn, none with reduced motion); name "Transpose" (tooltip), `aria-expanded`. Transposed: "<original> → <new>", the original in a lighter weight, and a 1 px outline in `--color-chord`. Songs without a key: a plain pill "Transpose" (or "+3") in its place. In lists the chip stays the plain key chip with the key as written, without the transposition (in the chosen chord notation, M010).
+- **Panel:** `--color-surface`, no border, `--radius-card`, padding 8 px, the full column width, below the artist row (12 px). Two groups: −1, the result and +1; Reset and Done. Both groups in one row where they fit (from about 480 px), else Reset and Done wrap below (8 px).
+- **−1 / +1:** round, `--touch-stage` (56 px), `--color-bg`, no border, bold 18 px ink text; tooltips "Transpose down", "Transpose up".
 - **Result:** the keys in mono 700 17 px, the original muted and regular, the new key in `--color-chord`; below it "+3 semitones" or "original key" in body 12 px muted. One line each, never wrapping.
-- **Reset:** a plain pill (44 px, 1 px line); disabled (faded) when not transposed; one line, never wrapping. **Done:** a filled pill `--color-accent-fill` with `--color-on-accent` bold text, 48 px.
-- **Keyboard:** the chip button opens the panel and the focus stays on it; Tab order: chip, −1, +1, Reset, Done (in the Song view the More button at the right of the title comes right after the chip); Done (and Escape inside the panel) closes it and returns the focus to the chip.
+- **Reset:** a quiet text button at the left (`small`, no background, 44 px high); disabled (faded) when not transposed; one line, never wrapping. **Done:** a filled pill `--color-accent-fill` with `--color-on-accent` bold `small` text, 44 px, at the right.
+- **Keyboard:** the chip button opens the panel and the focus stays on it; Tab order: chip, (the warning chip, Add to setlist in the Song view), −1, +1, Reset, Done; Done (and Escape inside the panel) closes it and returns the focus to the chip.
 - **Play mode:** the same chip and panel in the song header; the play bar stays at the bottom. A swipe over the panel does not change the song.
 
-**Self-check:** 320 px: the panel's inner width is 288 − 2 × 13 = 262 px; 72 + 8 + 102 + 8 + 72 = 262, and the longest result, e.g. `Ebm → F#m` (9 characters of 17 px mono ≈ 92 px), and "−11 semitones" (12 px ≈ 80 px) fit in 102 px (the prototype's 19 px did not fit the minor keys). The lower row: the longest Reset label "Reset to G#m" (body 15 px ≈ 95 px + 2 × 16 px padding ≈ 127 px) and Done (≈ 90 px) with the gap fit in 262 px; a key that is not a chord has the short label "Reset". A long key that is not a chord (up to 20 characters) is not in the panel; in the chip it may push the chip onto its own line below the artist. The stage top bar does not change (73 px, four buttons). Landscape phone and tablet: the panel spans the 720 px column (or the wide page with columns); the buttons keep their size. The start of the song stays visible: stage top bar 73 + 24 + title (two lines) ≈ 64 + 4 + chip 44 + 12 + panel (13 + 64 + 12 + 48 + 13 = 150) + 12 + *Add to setlist* 44 + 24 ≈ 451 px, so on a 640 px high phone about 4 lines of the song (at 16 px) show below the open panel, more with a one-line title. At 32 px font size only the song text grows, not the panel.
+**Self-check:** 320 px: the panel's inner width is 288 − 2 × 8 = 272 px; 56 + 8 + 144 + 8 + 56 = 272, and the longest result, e.g. `Ebm → F#m` (9 characters of 17 px mono ≈ 92 px), and "−11 semitones" (12 px ≈ 80 px) fit in 144 px. The lower row: "Reset to G#m" (small 14 px ≈ 90 px + padding) and Done (≈ 75 px) fit in 272 px; a key that is not a chord has the short label "Reset". Landscape phone and tablet: both groups in one row, the panel 72 px high. The start of the song stays visible: stage top bar 73 + 24 + title (two lines) ≈ 64 + 4 + artist row 44 + 12 + panel (8 + 56 + 8 + 44 + 8 = 124) + 24 ≈ 369 px (≈ 451 px before T-151), so on a 640 px high phone about 9 lines of the song (at 16 px) show below the open panel. At 32 px font size only the song text grows, not the panel.
 
 ### Unreadable chords (T-101)
 
@@ -919,14 +925,14 @@ Phone, 320 px wide (288 px column), song transposed +2, panel open:
 
 ```
 ┌────────────────────────────────┐
-│ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar, unchanged
-│ │× │ │✎ │          │A−│  │A+│  │
-│ └──┘ └──┘          └──┘  └──┘  │
+│                ┌────────┐ ┌──┐ │  stage top bar (T-151)
+│  ×    ✎        │ A− │ A+│ │⋯ │ │
+│                └────────┘ └──┘ │
 ├────────────────────────────────┤
-│ Amazing Grace              (⋯) │  song header
-│ John Newton ┌─────────┐ ┌────┐ │  key chip, then the warning chip:
-│             │E → F# ▾ │ │⚠ 2 │ │  44 px pill, 1 px warn line;
-│             └─────────┘ └────┘ │  open: warn tint
+│ Amazing Grace                  │  song header
+│ John Newton · ┌────────┐┌────┐ │  key chip, then the warning chip:
+│               │E → F# ⌄││⚠ 2 │ │  44 px pill, 1 px warn line;
+│               └────────┘└────┘ │  open: warn tint; then + Setlist
 │ ┌────────────────────────────┐ │  panel: surface, 1 px line,
 │ │ 2 chords can't be          │ │  radius 16, padding 12
 │ │ transposed                 │ │
@@ -935,7 +941,6 @@ Phone, 320 px wide (288 px column), song transposed +2, panel open:
 │ │ H is not a note name.      │ │
 │ │ (Switch to German) (Edit…) │ │  filled accent pill + plain pill
 │ └────────────────────────────┘ │
-│ (+ Add to setlist)             │
 │                                │
 │ F#         B        F#         │
 │ Amazing grace, how sweet the   │
@@ -946,8 +951,8 @@ Phone, 320 px wide (288 px column), song transposed +2, panel open:
 
 - **Marked chord:** shown as written in the chord color and weight; background `--color-warn-tint`, a 1 px ring of `--color-warn` at 55 % opacity, radius 3 px. The ring is drawn as a shadow (`box-shadow`), so it takes no space: nothing moves, the line height stays. Tooltip with a mouse: "Can't be transposed". Same look in the Song view and play mode, both formats, both themes.
 - **Warning chip:** a pill at least 44 px high, padding 0 12 px, 1 px `--color-warn` border, transparent background (`--color-warn-tint` when the panel is open); a warning triangle drawn as an inline SVG (18 px, 2 px stroke) and the number in body 13 px 700, both `--color-warn`, 6 px gap. Name "Chords that can't be transposed" (tooltip and accessible name, with the number), `aria-expanded`. It sits in the artist row after the key chip, 8 px gap; the row wraps when it does not fit.
-- **Panel:** as the transpose panel: `--color-surface`, 1 px `--color-line`, radius 16 px, padding 12 px, the full column width, between the artist row and *Add to setlist* (12 px above). Heading body 15 px 700 ink; below it the list (6 px gaps, wraps): each item mono 700 14 px ink on `--color-bg`, 1 px `--color-line`, radius 6 px, padding 4 px 6 px; the hint in `small` muted, 6 px above and 10 px below; the buttons in a row that wraps (8 px gaps): **Switch to …** a filled pill `--color-accent-fill` / `--color-on-accent`, 48 px (as Done of the transpose panel); **Edit song** a plain pill 44 px.
-- **Keyboard:** Tab order in the header: key chip, warning chip, (More), then the panel's buttons when open; Escape inside the panel closes it and returns the focus to the warning chip. After the switch the focus goes to the key chip.
+- **Panel:** as the transpose panel: `--color-surface`, 1 px `--color-line`, radius 16 px, padding 12 px, the full column width, below the artist row (12 px above). Heading body 15 px 700 ink; below it the list (6 px gaps, wraps): each item mono 700 14 px ink on `--color-bg`, 1 px `--color-line`, radius 6 px, padding 4 px 6 px; the hint in `small` muted, 6 px above and 10 px below; the buttons in a row that wraps (8 px gaps): **Switch to …** a filled pill `--color-accent-fill` / `--color-on-accent`, 48 px (as Done of the transpose panel); **Edit song** a plain pill 44 px.
+- **Keyboard:** Tab order in the header: key chip, warning chip, Add to setlist (T-151), then the panel's buttons when open; Escape inside the panel closes it and returns the focus to the warning chip. After the switch the focus goes to the key chip.
 - **New tokens** ([guidelines](../design/guidelines.md#color)): `--color-warn` `#a15c07` / `#f5b83d` and `--color-warn-tint` `#fdf3d8` / `#2a2210` (light / dark).
 
 **Self-check:** contrast — warn on bg 4.7 (light) / 10.7 (dark), warn on warn-tint 4.7 / 8.8, chord on warn-tint 4.7 / 8.0, so the chip, its open state and a marked chord meet 4.5 : 1 at 13 px bold and up. 320 px: the artist row holds the artist, a transposed key chip ("E → F# ▾", ≈ 100 px) and the warning chip (≈ 62 px) only with a short artist; otherwise the chips wrap to the next line (allowed, as a long key already does). Panel inner width 262 px: "Switch to International" (body 15 px 600 ≈ 170 px + 32 px padding) and "Edit song" (≈ 105 px) do not fit side by side, so Edit song wraps below it (allowed); "Switch to German" (≈ 160 px) and Edit song fit in one row only from ≈ 275 px, so on a 320 px phone they also wrap. A list of many chords wraps onto more lines; the panel grows, the song text is pushed down (the user opened it). At 12–32 px font size the ring stays 1 px and the tint follows the chord's box. Landscape and tablet: the panel spans the 720 px column (or the wide page with columns). The stage top bar does not change.
@@ -980,12 +985,12 @@ Offline, before the tap: as before (play button at 50 %, "The video needs an int
 
 After the tap: the YouTube player fills the box exactly (same size, same corner radius); the title row stays above it.
 
-- **Width:** the width of the song column, at most 640 px, aligned left with the song text; the height always follows 16:9 (CSS `aspect-ratio: 16 / 9`), so a page never scrolls sideways and the box never jumps when the player loads. On a wide screen with columns the block stays below the source line, under the first column's left edge, not spread across the columns.
+- **Width:** the width of the song column, at most **360 px** (CEO, 2026-12-15, T-151: on a wide screen and a phone on its side the video keeps a size that fits a song's usual lines instead of filling the width; a compact one-row block was tried in T-151 and rejected — the CEO wants the title and the box), aligned left with the song text; the height always follows 16:9 (CSS `aspect-ratio: 16 / 9`), so a page never scrolls sideways and the box never jumps when the player loads. On a wide screen with columns the block stays below the source line, **centered under the columns** (CEO, 2026-12-15, T-151; left under the first column it looked lost), not spread across them; the page column around them is centered too (*Page with columns*).
 - **Title row:** the title "Video" is plain text (not a heading of the page's outline); the icon link is at its right end. The 44 × 44 px tap area (`--touch-min`) extends over the row's right edge and its empty space (negative margin), so the visible row stays about 20 px high and the icon sits on the right edge of the box. The icon has no tooltip text and no visible label; its name for screen readers is "Open in YouTube". The title row is 4 px above the box.
 - **Tap target:** the whole box is the play button (one button, its name "Play video: <song title>"). The icon link is a separate target above the box's right corner, so a tap in the box never hits it.
 - **Focus:** the box and the icon link show the app's focus ring; after the tap the focus moves into the player (its title "Video: <song title>").
 - **No picture of the video** on the box (a thumbnail would be loaded from YouTube when the song opens; see the rules).
-- **Self-check:** at 320 px the box is 288 × 162 px with the 56 px button and two lines of text inside — it fits; in landscape on a phone (568–932 × 320–430 px) the box is at most 640 px wide (360 px high) and scrolls with the page like the source line, so it never covers the song; the font size (12–32 px) changes nothing in the block; muted text on the page background has contrast 4.5 : 1 (light) / 7.3 : 1 (dark) at the small size, and the icon is at least 3 : 1 as a graphic; the icon's tap area is 44 × 44 px (`--touch-min`).
+- **Self-check:** at 320 px the box is 288 × 162 px with the 56 px button and two lines of text inside — it fits; in landscape on a phone (568–932 × 320–430 px) the box is at most 360 px wide (203 px high) and scrolls with the page like the source line, so it never covers the song; the font size (12–32 px) changes nothing in the block; muted text on the page background has contrast 4.5 : 1 (light) / 7.3 : 1 (dark) at the small size, and the icon is at least 3 : 1 as a graphic; the icon's tap area is 44 × 44 px (`--touch-min`).
 
 ### Print a song (M101, T-124)
 

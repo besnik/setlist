@@ -12,6 +12,7 @@ A musician with many songs groups them (for example *folk*, *Christmas*, *Slovak
 
 From the [inbox](../inbox.md) (the idea of *Song categories or tags*), made a milestone by the CEO (2026-12-15):
 
+- **Where tags show in the Song view** was prepared in T-151 ([songs.md — Song view screen](../../product/specs/songs.md#song-view-screen-m003)): a quiet row of small pills below the artist row, at most 3, the rest behind *+N* (CEO, 2026-12-15).
 - **A tag is a short label on a song;** the form of a song gets a field to add and remove tags, with the tags already used suggested.
 - **The song list can be filtered by a tag** (one tap on a tag chip), and the search also matches tags. A tag is shown in the list and in the Song view in a quiet way, so the lists do not get noisy.
 - **Tags travel with the song:** they are in the export and import file of [M008](M008-import-export.md), in the sync of [M104](M104-sync.md) (the merge and the *same content* compare) and in the backup; an old file without tags still imports.

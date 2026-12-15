@@ -49,25 +49,26 @@ test('the shift is written with a sign and a real minus', () => {
   assert.equal(semitonesText(-11), '−11 semitones');
 });
 
-// Rules: the key chip is a button with ▾ / ▴; transposed "<original> → <new>" with an
+// Rules: the key chip is a button with a down arrow (turned up by CSS while open; T-151); transposed "<original> → <new>" with an
 // outline; a key that is not a chord shows the shift; without a key a pill.
 test('the key chip is a button that shows the transposition', () => {
   const plain = String(chip(song(), false));
   assert.match(plain, /<button class="key-chip key-chip--button "[^>]*data-action="toggle-transpose"[^>]*aria-expanded="false" aria-controls="transpose-panel">/);
-  assert.equal(text(plain), 'Am ▾');
+  assert.equal(text(plain), 'Am');
+  assert.match(plain, /<span class="key-chip__arrow" aria-hidden="true"><svg/);
   assert.match(String(chip(song(), true)), /aria-expanded="true"/);
-  assert.equal(text(chip(song(), true)), 'Am ▴');
+  assert.equal(text(chip(song(), true)), 'Am');
 
   const moved = String(chip(song({ transpose: 3 }), false));
   assert.match(moved, /key-chip--transposed/);
   assert.match(moved, /<span class="key-chip__from">Am<\/span> → Cm/);
-  assert.equal(text(chip(song({ key: 'G dur', transpose: 2 }), false)), 'G dur +2 ▾');
-  assert.equal(text(chip(song({ key: 'G', transpose: 6 }), false)), 'G → Db ▾');
-  assert.equal(text(chip(song({ key: 'H', notation: 'german', transpose: 1 }), false)), 'H → C ▾');
+  assert.equal(text(chip(song({ key: 'G dur', transpose: 2 }), false)), 'G dur +2');
+  assert.equal(text(chip(song({ key: 'G', transpose: 6 }), false)), 'G → Db');
+  assert.equal(text(chip(song({ key: 'H', notation: 'german', transpose: 1 }), false)), 'H → C');
 
   assert.match(String(chip(song({ key: '' }), false)), /class="pill-button pill-button--plain transpose-pill"/);
-  assert.equal(text(chip(song({ key: '' }), false)), 'Transpose ▾');
-  assert.equal(text(chip(song({ key: '', transpose: -3 }), false)), '−3 ▾');
+  assert.equal(text(chip(song({ key: '' }), false)), 'Transpose');
+  assert.equal(text(chip(song({ key: '', transpose: -3 }), false)), '−3');
 });
 
 // Rule: a song with the notation `unknown` keeps the plain chip, no pill, no panel.
@@ -102,12 +103,12 @@ test('the panel shows the failure message after a failed save', () => {
   assert.doesNotMatch(panelOf({}, false), /failure-message/);
 });
 
-// Rule: the panel opens in the song header, below the artist and the key, above the
-// screen's actions; closed when not asked for.
+// Rule: the panel opens in the song header, below the artist row (which ends with the
+// screen's actions; T-151); closed when not asked for.
 test('the panel is in the song header only when open', () => {
-  const actions = '<div class="song-actions"></div>';
+  const actions = '<span class="my-action"></span>';
   const open = String(stageSong(song(), 16, { actions, header: { panel: 'transpose', failed: false } }));
-  assert.ok(open.indexOf('song-header__meta') < open.indexOf('transpose-panel"') && open.indexOf('transpose-panel"') < open.indexOf('song-actions'));
+  assert.ok(open.indexOf('song-header__meta') < open.indexOf('my-action') && open.indexOf('my-action') < open.indexOf('class="transpose-panel"'));
   assert.doesNotMatch(String(stageSong(song(), 16, { actions })), /class="transpose-panel"/);
 });
 

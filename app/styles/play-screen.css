@@ -37,9 +37,9 @@
   padding: var(--space-2) var(--gutter);
 }
 
-/* With columns the row spans the window too, as the song above it. */
+/* With columns the row is as wide as the page column above it (base.css). */
 .stage--columns .play-bar__row {
-  max-width: none;
+  max-width: var(--page-max);
 }
 
 /* Previous and Next: 64 px high pills; Next is wider and the only colored one. */

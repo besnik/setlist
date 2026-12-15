@@ -35,10 +35,12 @@ body {
   padding: var(--space-5) var(--gutter);
 }
 
-/* A stage screen with columns (songs.md, Columns on a wide screen): the whole window
-   width between the gutters. */
+/* A stage screen with columns (songs.md, Columns on a wide screen): the same centered
+   column, as wide as the columns (ui/stage.js sets --sheet-width) and never narrower
+   than the 720 px column; the window limits it (the columns are chosen to fit it). */
 #app.stage--columns {
-  max-width: none;
+  --page-max: max(var(--content-max), calc(var(--sheet-width) + 2 * var(--gutter)));
+  max-width: var(--page-max);
 }
 
 h1 {

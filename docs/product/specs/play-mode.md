@@ -104,16 +104,16 @@ Phone, 320 px wide (288 px column):
 
 ```
 ┌────────────────────────────────┐
-│ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar (as the Song view), sticky:
-│ │× │ │✎ │          │A−│  │A+│  │  × and Edit left, A− and A+ right
-│ └──┘ └──┘          └──┘  └──┘  │
+│                    ┌────────┐  │  stage top bar (as the Song view), sticky:
+│  ×    ✎            │ A− │ A+│  │  × and Edit left (plain icons), the
+│                    └────────┘  │  font size group right (T-151)
 ├────────────────────────────────┤
 │                                │
 │ House of the Rising            │  song header and sheet, as the Song view
 │ Sun                            │
-│ Traditional  ┌──┐              │
-│              │Am│              │
-│              └──┘              │
+│ Traditional · ┌────┐           │
+│               │Am ⌄│           │
+│               └────┘           │
 │    Am      C        D          │
 │ There is a house in New        │
 │ Orleans                        │
@@ -130,7 +130,7 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 
 - **Play bar:** fixed at the bottom; Previous on the left, the position block in the middle, Next on the right. Next is the wider and the only colored button: the one tapped most, by the right thumb.
 - **Position block:** the position, then "Next: <title>" or the end label on one line with an ellipsis (a long title is shortened here only; the stage title in the header still wraps).
-- **Stage top bar:** exactly the Song view's (×, Edit, A−, A+; on a wide screen also the Columns button, see [songs.md](songs.md#columns-on-a-wide-screen-t-093)). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
+- **Stage top bar:** the Song view's without the More button (×, Edit, the A− / A+ group; on a wide screen also the Columns button, see [songs.md](songs.md#columns-on-a-wide-screen-t-093); from 480 px the song's title while the header is scrolled away, T-151). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
 - **Song sheet:** the Song view's; the last line can scroll above the play bar.
 - **Changing the song:** the new song replaces the old one at once, scrolled to the top; no animation.
 - **Setlist screen:** a Play pill comes first in the row of pills under the heading: accent, a drawn ▶ and the text "Play". Add songs becomes a plain pill (one accent pill per row), Edit stays plain. No Play pill when the setlist is empty.

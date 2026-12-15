@@ -60,7 +60,7 @@ test('a song with a video shows the box and the link, and loads nothing from You
   await expect(link(page)).toHaveAttribute('rel', 'noopener noreferrer');
   const box = await page.locator('.video-block__box').boundingBox();
   expect(box.width / box.height).toBeCloseTo(16 / 9, 1);
-  expect(box.width).toBeLessThanOrEqual(640);
+  expect(box.width).toBeLessThanOrEqual(360);
   // T-120: the icon's tap area is 44 x 44 px, above the box (not over it), at its right edge.
   const tap = await link(page).boundingBox();
   expect([tap.width, tap.height]).toEqual([44, 44]);

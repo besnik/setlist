@@ -63,6 +63,11 @@ html:has(#app[data-screen="song"]) body > :not(#app),
   font-size: inherit;
 }
 
+/* The key chip brings its own " · Key: ". */
+#app[data-screen="song"] .song-header__artist::after {
+  content: none;
+}
+
 /* The key as plain text, as the key chip shows it (also "G → A" when transposed);
    a song without a key shows no key (its Transpose pill is a button and hidden). */
 #app[data-screen="song"] .key-chip {
@@ -81,7 +86,7 @@ html:has(#app[data-screen="song"]) body > :not(#app),
 
 #app[data-screen="song"] .song-header button:not(.key-chip),
 #app[data-screen="song"] .key-chip__arrow,
-#app[data-screen="song"] .song-header > :not(.song-header__top),
+#app[data-screen="song"] .song-header > :not(h1, .song-header__meta),
 #app[data-screen="song"] .song-source {
   display: none !important;
 }

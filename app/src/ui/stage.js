@@ -9,10 +9,15 @@
 // Columns: the sheet's longest line is measured unwrapped (the sheet laid out at its
 // max-content width for a moment), and domain/columns.js says how many columns as wide
 // as that line fit in the window. Two or more: the Columns toggle shows, and with
-// columns chosen the screen drops its 720 px column (`stage--columns` on the root) and
-// the sheet gets that many CSS columns, each as wide as the line. The layout is worked
+// columns chosen the screen's centered column widens to the columns (`stage--columns`
+// and `--sheet-width` on the root) and the sheet gets that many CSS columns, each as
+// wide as the line. The layout is worked
 // out again when the window, the font size or the song changes, and once the fonts
 // have loaded (they change the widths).
+//
+// The song's title in the bar (T-151): while the title of the song header is scrolled
+// under the stage top bar, the bar shows it (`stage-bar--titled`); checked on scroll and
+// whenever the layout is worked out again (another song, a resize).
 //
 // The song part (startSongPart) holds the song shown and which header panel is open,
 // for the transpose panel and the unreadable chords panel alike.
@@ -54,12 +59,19 @@ export function startStage(root, fontSize, columns = 'one') {
     window.scrollTo(0, 0);
     setColumns(choice);
   };
+  const title = () => {
+    if (!stopped) showTitle(root);
+  };
   const layout = () => {
-    if (!stopped) applyColumns(root, choice);
+    if (stopped) return;
+    applyColumns(root, choice);
+    setTitle(root);
+    showTitle(root);
   };
   layout();
   document.fonts?.ready.then(layout);
   window.addEventListener('resize', layout);
+  window.addEventListener('scroll', title, { passive: true });
   const stops = [
     delegate(root, 'click', {
       'smaller-text': resize(smallerFontSize),
@@ -68,7 +80,9 @@ export function startStage(root, fontSize, columns = 'one') {
     }),
     keepScreenOn(),
     () => window.removeEventListener('resize', layout),
+    () => window.removeEventListener('scroll', title),
     () => root.classList.remove(WIDE),
+    () => root.style.removeProperty('--sheet-width'),
   ];
   return {
     fontSize: () => size,
@@ -160,6 +174,22 @@ function applyFontSize(root, size) {
   root.querySelector('[data-action="larger-text"]').disabled = !canGrowFontSize(size);
 }
 
+// Puts the song's title in the stage top bar (after a render: another song).
+function setTitle(root) {
+  const place = root.querySelector('.stage-bar__title');
+  const heading = root.querySelector('.song-header h1');
+  if (place && heading) place.textContent = heading.textContent;
+}
+
+// Shows the title in the bar while the header's title is scrolled under the bar (its
+// bottom at or above the bar's bottom). Only reads the layout: runs on every scroll.
+function showTitle(root) {
+  const bar = root.querySelector('.stage-bar');
+  const heading = root.querySelector('.song-header h1');
+  if (!bar || !heading) return;
+  bar.classList.toggle('stage-bar--titled', heading.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
+}
+
 // Shows the Columns toggle when two columns of the song fit, and lays the sheet out
 // in columns when they fit and are chosen; else in the 720 px column as always.
 function applyColumns(root, choice) {
@@ -173,7 +203,10 @@ function applyColumns(root, choice) {
   root.classList.toggle(WIDE, columns);
   sheet.classList.toggle('song-sheet--columns', columns);
   sheet.style.setProperty('--sheet-columns', columns ? String(count) : '');
-  sheet.style.width = columns ? `${count * line + (count - 1) * COLUMN_GAP}px` : '';
+  const width = columns ? `${count * line + (count - 1) * COLUMN_GAP}px` : '';
+  sheet.style.width = width;
+  // The page column follows the columns' width and stays centered (base.css).
+  root.style.setProperty('--sheet-width', width);
 }
 
 // How many columns of the sheet, each `line` px wide, fit side by side in the window,
