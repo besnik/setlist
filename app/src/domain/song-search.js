@@ -83,5 +83,8 @@ export function matchRange(text, query) {
   const found = folded.indexOf(needle);
   if (found === -1) return null;
   const last = origin[found + needle.length - 1];
-  return { start: origin[found], end: last + String.fromCodePoint(text.codePointAt(last)).length };
+  let end = last + String.fromCodePoint(text.codePointAt(last)).length;
+  // A separate accent mark after the last letter belongs to it: keep it inside the match.
+  while (end < text.length && /\p{M}/u.test(text[end])) end += 1;
+  return { start: origin[found], end };
 }

@@ -1,13 +1,13 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
-// (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu):
-// a sticky top bar with the page header (the song count, the Add button and the More
+// (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu): a
+// sticky top bar with the page header (the song count, the Add button and the More
 // button, its menu next to it) and the search field (T-150), the backup reminder when
-// it is due (import-export.md, "Backup reminder"; M101), then the flat list or an
-// empty state, and the tab bar. The count and the list sit in their own elements, so
-// typing re-renders only them and the search field keeps its focus and cursor. The app version is filled in below the
-// list once the service worker has answered. Each row is a link to the song's
-// Song view (router.js). Keys are shown in the chosen chord notation (songs.md, Chord
-// notation, M10). A pure view: state in, HTML out.
+// it is due (import-export.md, "Backup reminder"; M101), then the flat list or an empty
+// state, and the tab bar. The count and the list sit in their own elements, so typing
+// re-renders only them and the search field keeps its focus and cursor. The app version
+// is filled in below the list once the service worker has answered. Each row is a link
+// to the song's Song view (router.js). Keys are shown in the chosen chord notation
+// (songs.md, Chord notation, M10). A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { NEW_SONG_HASH } from '../routes.js';

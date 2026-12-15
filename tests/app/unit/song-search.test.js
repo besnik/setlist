@@ -65,6 +65,7 @@ test('matchRange finds the first match in the original text', () => {
   assert.deepEqual(matchRange('Franz X. Gruber', query('  GRU ')), { start: 9, end: 12 });
   assert.deepEqual(matchRange('Pieseň', query('piesen')), { start: 0, end: 6 });
   assert.deepEqual(matchRange('Tánc', query('an')), { start: 1, end: 4 }, 'a separate accent mark stays with its letter');
+  assert.deepEqual(matchRange('Cafe\u0301 noir', query('cafe')), { start: 0, end: 5 }, 'a separate accent mark after the match stays inside it');
   assert.deepEqual(matchRange('🎸 Gig', query('gig')), { start: 3, end: 6 }, 'characters outside the basic plane count as two');
   assert.equal(matchRange('Greensleeves', query('xyz')), null);
   assert.equal(matchRange('Greensleeves', query('  ')), null);
