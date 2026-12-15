@@ -1,7 +1,7 @@
 # M201 — Polish the user interface
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-15). **Phase 2** (friends; [roadmap](../roadmap.md#phases)). The analysis, the spec changes and the tasks are made when the milestone starts.
-- **Spec:** changes to the screen specs in [docs/product/specs/](../../product/specs/) where a detail changes.
+- **Status:** in-progress — the plan and the tasks are in the spec PR (2026-12-15); merging it approves them. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
+- **Spec:** new sections [settings.md — Accent colour](../../product/specs/settings.md#accent-colour-m201) and [play-mode.md — Short landscape window](../../product/specs/play-mode.md#short-landscape-window-m201); the look of the main screens goes into [songs.md](../../product/specs/songs.md), [setlists.md](../../product/specs/setlists.md) and the [design guidelines](../../product/design/guidelines.md) in each screen's task PR, after the CEO picks a prototype variant.
 - **ADR:** none expected; a new icon set or font would be a CEO decision (a dependency or an asset).
 
 ## Goal
@@ -22,13 +22,25 @@ Made a milestone by the CEO (2026-12-15):
 - **Rules:** [design guidelines](../../product/design/) stay the source; they are updated with every decision. A look-only change needs no new e2e test; a changed flow does.
 - **A check with real use:** the CEO tries the result on the phone he plays with, on a real gig-like session, before the milestone closes.
 
+## Plan (CEO, 2026-12-15)
+
+The outline above was narrowed when the milestone started:
+
+- **Step by step, one main screen at a time.** Each main screen is its own task: the **Songs** screen, the **Song view**, the **Setlists** screens (the list and one setlist). The task session starts with a short audit of that one screen (screenshots on a phone, a tablet and a laptop, light and dark), then a clickable throwaway prototype with 2–3 variants of improvements; the CEO picks, the chosen look goes into the spec and the guidelines, and the same task builds it. The screens are done in this order, so what one decides (icons, spacing, header) carries over to the next.
+- **No separate audit of the whole app first:** it is replaced by the audit at the start of each screen task, so the CEO sees and decides one screen at a time.
+- **Out of the milestone:** the Settings screen, the About screen and the dialogs and messages — the CEO finds them good enough. They only follow a changed token or component (an icon, a spacing step) without their own redesign.
+- **Icons:** our own inline SVG icons stay and are made consistent screen by screen; a ready-made icon set (a dependency or an asset licence) is proposed to the CEO only if our own icons turn out not to be enough.
+- **Accent colour:** 5–6 tested colours, today's orange among them, each with a light and a dark shade.
+- **Screenshots** of the audit are not committed (they go stale); they are attached to the task's PR as a preview.
+- **Order:** T-150 Songs → T-151 Song view → T-152 Setlists → T-153 play mode in landscape → T-154 accent colour → T-155 app icon. T-153 and T-154 do not depend on the screens and may go earlier if the CEO wants.
+
 ## Questions for the analysis
 
-- Which findings are worth the cost, and which are left for later (the list is ordered by effect on a new user)?
+Answered at the start (CEO, 2026-12-15): which findings — decided per screen with its prototype; a new icon set — only if needed; screenshots — not committed. Still open, each answered in its task:
+
 - Landscape: what is hidden and how it comes back (a tap on the text, a swipe), and does the play bar keep Previous and Next reachable by thumb?
 - Accent colour: how many colours, and are two sets needed for the light and the dark theme?
-- Does a new icon set need a dependency or an asset licence (a CEO decision)?
-- Is a screenshot of every screen kept as a reference (not committed as test fixtures that go stale)?
+- Accent colour: which 5–6 colours (T-154, a prototype of swatches on the real screens).
 
 ## Depends on
 
@@ -36,7 +48,13 @@ Made a milestone by the CEO (2026-12-15):
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+Approved by merging the spec PR. Every screen task ends with the CEO trying it on a phone; the milestone's check with real use (a gig-like session) comes before the close.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-150 | **Songs screen** polish — a short audit of the screen (phone, tablet, laptop; light and dark), then a prototype first (2–3 variants of improvements: header, search, rows, icons, spacing, empty and no-match states, the Add button); the CEO picks; the chosen look into [songs.md — Songs screen](../../product/specs/songs.md#songs-screen-m001) and the guidelines, then built (`styles/songs-screen.css`, the Songs screen module, shared components only where the guidelines change). A look-only change needs no new e2e test; a changed flow does | hard — open design choice (the look of a main screen), may change shared components | [songs.md — Song list](../../product/specs/songs.md#song-list), [Songs screen](../../product/specs/songs.md#songs-screen-m001) | proposed | — |
+| T-151 | **Song view** polish — as T-150: audit, a prototype first (2–3 variants: the stage top bar, the song header with key and More, the sheet's spacing and chord colour, the transpose and video blocks), the CEO picks, spec and guidelines, built (`styles/song-screen.css`, `ui/stage.js` shared with play mode). The More button position was decided in T-082 and stays unless the CEO reopens it | hard — open design choice, shared stage components used by play mode | [songs.md — Song view screen](../../product/specs/songs.md#song-view-screen-m003) | proposed | — |
+| T-152 | **Setlists screens** polish — as T-150, for the list of setlists and one setlist (and the Edit setlist and song picker screens only where they share the changed parts): audit, a prototype first (2–3 variants), the CEO picks, spec and guidelines, built (`styles/setlists-screen.css`, `setlist-screen.css`) | hard — open design choice across two to four screens | [setlists.md](../../product/specs/setlists.md) | proposed | — |
+| T-153 | **Play mode in a short landscape window** — the top bar and the play bar are hidden or made much smaller in a short window, so more lines of the song fit; the actions stay one tap away. A prototype first (2–3 variants: compact bars, bars that hide and come back with a tap, side bars), the CEO picks; built in `styles/play-screen.css` (and the play screen module if the bars hide); one e2e test at a phone's landscape size | hard — open design choice, a new state of a stage screen | [play-mode.md — Short landscape window](../../product/specs/play-mode.md#short-landscape-window-m201) | proposed | — |
+| T-154 | **Accent colour setting** — the *Accent colour* setting in the Theme section of Settings; a prototype first (the candidate colours as swatches on the Songs screen, the Song view and play mode, light and dark), the CEO picks the 5–6 colours; built as the theme setting is: the stored choice (`data/settings-repository.js`), overriding the accent tokens (`styles/tokens.css`), the first picture without a flash (`theme-start.js`), applied at once (`ui/theme.js`). Unit test of the stored value; e2e test that a choice changes the colour and survives a reload | hard — touches the first-picture script and stored preferences | [settings.md — Accent colour](../../product/specs/settings.md#accent-colour-m201) | proposed | — |
+| T-155 | **App icon and install screen** — check the app icon (all sizes, maskable on Android, iPhone home screen) and the name and colours shown when installing, against the look chosen in T-150–T-152; a prototype first (2–3 variants of the icon, or today's one kept); the CEO picks; new PNGs in `app/assets/icons/` and the manifest. Do after T-150–T-152 | standard — assets and the manifest, no app code | [install-offline.md — App icon and install](../../product/specs/install-offline.md#app-icon-and-install) | proposed | — |
