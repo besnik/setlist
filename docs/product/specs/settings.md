@@ -39,7 +39,7 @@ Which letters the musician reads for B and B flat, whatever notation a song was 
 
 Which colors the app uses. The colors of both themes are in the [design guidelines](../design/guidelines.md); the app has followed the system setting since M001 ([app-shell.md — Theme](app-shell.md#theme)).
 
-- Rule: the *Theme* section has the setting **Theme** (and below it *Accent colour*, M201), a radio choice with three values, in this order:
+- Rule: the *Theme* section has the setting **Theme**, a radio choice with three values, in this order:
   - **Automatic** — "Follows the system setting." (the default);
   - **Light** — "Light colors, also when the system is dark.";
   - **Dark** — "Dark colors, also when the system is light.".
@@ -55,12 +55,12 @@ Which colors the app uses. The colors of both themes are in the [design guidelin
 
 *Planned (T-154).* So not everyone has to live with orange (CEO, 2026-12-15). The accent is the colour of the main actions, the focus ring and the marks (today orange); the other colours of the app do not change.
 
-- Rule: the *Theme* section has a second setting below *Theme*: **Accent colour**, a choice of 5–6 colours, today's orange first and the default. Each choice shows its colour and its name. The exact colours and names are chosen by the CEO from the T-154 prototype and then written here.
-- Rule: every colour has a shade for the light and one for the dark theme, and each shade passes the contrast the accent needs today in that theme ([guidelines — contrast](../design/guidelines.md)): text on a filled accent button at least 4.5 : 1, the focus ring and the marks at least 3 : 1 against the background.
+- Rule: the *Theme* section has a second setting below *Theme*: **Accent colour**, a radio choice of 5–6 colours (the radio component of the [guidelines](../design/guidelines.md), one row of at least 44 px per colour, a swatch of the colour beside its name), today's orange first and the default. The exact colours and names are chosen by the CEO from the T-154 prototype and then written here.
+- Rule: every colour supplies both accent tokens (`--color-accent` and `--color-accent-fill`, with the text colour on them) for the light and for the dark theme, and in each theme passes the contrast the orange passes today ([guidelines — contrast](../design/guidelines.md)): text on a filled accent button and accent-fill text on the surface (an accent outline button) at least 4.5 : 1; the focus ring, the marks and a text-sized use of the accent (the active tab) at least 3 : 1 against the background.
 - Rule: the setting is saved as soon as a colour is chosen (no Save), and the whole app takes the new colour at once, also the screens below it and the one Back returns to; no reload is needed. A change of the theme keeps the chosen accent, in that theme's shade.
 - Rule: given a stored colour other than the default, then the very first picture of the app on every start already has it (no flash of orange), by the same means and with the same fallback as the theme.
 - Rule: the setting belongs to the device, as the theme: remembered across restarts and updates, not in exported files, the backup or the sync, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the colours, then the default is used; given the browser does not allow storage, the choice is kept while the app is open.
-- Rule: the accent colour does not change the app icon, the colours of the browser's own bar, the danger colour, the mark of a preview ([environments.md](environments.md)) or a printed song.
+- Rule: the accent colour does not change the app icon, the page background and the browser bar's colour (`theme-color`, which follows the background, [app-shell.md](app-shell.md#theme)), the danger colour, the mark of a preview ([environments.md](environments.md)) or a printed song.
 
 ### About and feedback *(M101)*
 

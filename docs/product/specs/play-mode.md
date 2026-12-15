@@ -89,8 +89,8 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 *Planned (T-153).* A phone on its side shows only about 2–3 lines of the song today, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15).
 
-- Rule: a window is **short** when its height is at most 500 px and it is wider than it is high (a phone on its side). The rules below apply only then; a tablet or laptop and any phone held upright keep today's play mode.
-- Rule: given a short window, then the song text gets at least three quarters of the window's height (measured on a 844 × 390 window at the default font size), so that clearly more lines fit than today.
+- Rule: a window is **short** when its height is at most 500 px and it is wider than it is high. A phone on its side is the expected case, but the rules below apply to any window that passes this test (also a laptop window made that small); every other window, a tablet and a phone held upright keep today's play mode.
+- Rule: given a short window, then the song text gets at least three quarters of the viewport's height (`100dvh`, without the browser's own bars) (measured on a 844 × 390 window at the default font size), so that clearly more lines fit than today.
 - Rule: given a short window, then every action of play mode stays reachable with at most one tap from what is shown: close, Edit, A− and A+, the key chip, Previous and Next. Previous and Next stay reachable by a thumb at the sides of the screen. The swipe and the keys work as in any window.
 - Rule: given a short window, then the position ("3 / 12") can still be seen or brought back with one tap.
 - Rule: turning the phone between upright and on its side keeps the song, the place in the setlist and the scroll position.
