@@ -10,7 +10,12 @@
 
 import { html } from '../html.js';
 
-/** @typedef {{ label: string, value: string }} MenuItem */
+/**
+ * @typedef {'import' | 'export' | 'backup' | 'settings' | 'info' | 'print'} MenuIcon
+ * @typedef {{ label: string, value: string, icon: MenuIcon, dividerBefore?: boolean }} MenuItem
+ *   icon: the picture before the label (ICONS); dividerBefore: a line above the item,
+ *   between the groups of a menu
+ */
 
 /** The ids of the More menu and of the place for its messages. */
 export const MORE_MENU_ID = 'more-menu';
@@ -18,29 +23,40 @@ export const LIBRARY_MESSAGE_ID = 'library-message';
 
 /** The items of the More menu of the Songs screen, in their order. @type {readonly MenuItem[]} */
 export const SONGS_MENU_ITEMS = Object.freeze([
-  { label: 'Import file', value: 'import-file' },
-  { label: 'Export songs', value: 'export-songs' },
-  { label: 'Back up everything', value: 'back-up' },
-  { label: 'Settings', value: 'settings' },
-  { label: 'About Setlist', value: 'about' },
+  { label: 'Import file', value: 'import-file', icon: 'import' },
+  { label: 'Export songs', value: 'export-songs', icon: 'export' },
+  { label: 'Back up everything', value: 'back-up', icon: 'backup' },
+  { label: 'Settings', value: 'settings', icon: 'settings', dividerBefore: true },
+  { label: 'About Setlist', value: 'about', icon: 'info' },
 ]);
 
 /** The items of the More menu of the Setlists screen, in their order. @type {readonly MenuItem[]} */
 export const SETLISTS_MENU_ITEMS = Object.freeze([
-  { label: 'Import file', value: 'import-file' },
-  { label: 'Export setlists', value: 'export-setlists' },
-  { label: 'Settings', value: 'settings' },
-  { label: 'About Setlist', value: 'about' },
+  { label: 'Import file', value: 'import-file', icon: 'import' },
+  { label: 'Export setlists', value: 'export-setlists', icon: 'export' },
+  { label: 'Settings', value: 'settings', icon: 'settings', dividerBefore: true },
+  { label: 'About Setlist', value: 'about', icon: 'info' },
 ]);
 
 /** The items of the More menu of the Setlist screen. @type {readonly MenuItem[]} */
-export const SETLIST_MENU_ITEMS = Object.freeze([{ label: 'Export setlist', value: 'export-setlist' }]);
+export const SETLIST_MENU_ITEMS = Object.freeze([{ label: 'Export setlist', value: 'export-setlist', icon: 'export' }]);
 
 /** The items of the More menu of the Song view. @type {readonly MenuItem[]} */
 export const SONG_MENU_ITEMS = Object.freeze([
-  { label: 'Export song', value: 'export-song' },
-  { label: 'Print song', value: 'print-song' },
+  { label: 'Export song', value: 'export-song', icon: 'export' },
+  { label: 'Print song', value: 'print-song', icon: 'print' },
 ]);
+
+// The pictures of the items: 20 px, drawn with a 2 px line in the muted color (a menu
+// item's icon is the same on every screen), hidden from screen readers (the item has the name).
+const ICONS = Object.freeze({
+  import: 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3',
+  export: 'M12 15V3m0 0L8 7m4-4l4 4M4 17v3h16v-3',
+  backup: 'M4 7h16v13H4zM2 4h20v3H2zM10 11h4',
+  settings: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+  info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v6M12 7.5v.5',
+  print: 'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z',
+});
 
 // Three dots: 20 px in the text color of the button, hidden from screen readers (the button has the name).
 const MORE_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -58,8 +74,8 @@ export function menu({ id, label, items }) {
 }
 
 /** @param {MenuItem} item @param {boolean} focused */
-function menuItem({ label, value }, focused) {
-  return html`<button class="menu__item" type="button" role="menuitem" value="${value}" data-menu-item ${focused && 'autofocus'}>${label}</button>`;
+function menuItem({ label, value, icon, dividerBefore }, focused) {
+  return html`${dividerBefore && html`<div class="menu__divider" role="separator"></div>`}<button class="menu__item" type="button" role="menuitem" value="${value}" data-menu-item ${focused && 'autofocus'}><svg class="menu__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[icon]}"/></svg><span class="menu__label">${label}</span></button>`;
 }
 
 /** The More button, at the right of a screen's heading; it opens the More menu (moreMenu). */

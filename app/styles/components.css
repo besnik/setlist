@@ -1448,6 +1448,7 @@ a.empty-state--action {
 .menu__item {
   display: flex;
   align-items: center;
+  gap: var(--space-3);
   width: 100%;
   height: 48px;
   padding: 0 var(--space-4);
@@ -1463,6 +1464,24 @@ a.empty-state--action {
   text-overflow: ellipsis;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+.menu__icon {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.menu__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The line between the groups of a menu (above Settings). */
+.menu__divider {
+  height: 1px;
+  margin: var(--space-1) 0;
+  background: var(--color-line);
 }
 
 .menu__item:hover,
