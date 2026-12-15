@@ -52,6 +52,7 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 |---|---|---|
 | [M201 — Polish the user interface](milestones/M201-polish-ui.md) | A design audit and a pass over icons, details and UX so the app looks and feels more professional; first in phase 2, so later milestones build on it | not started |
 | [M202 — Import testing with real song files](milestones/M202-import-testing.md) | Real ChordPro and plain-text songs from the web (never committed, or only anonymised) are run through the import and the paste path; the problems found are fixed or reported clearly; second in phase 2, before the starter content | not started |
+| [M203 — Song tags](milestones/M203-tags.md) | Short tags on songs (for example folk, Christmas), a filter by a tag in the song list and in the search; the tags travel in files, backups and sync | not started |
 | [M210 — Starter content](milestones/M210-starter-content.md) | Free starter songs so the app is not empty at first launch, a content strategy within copyright, and the analysis of a private importer | not started |
 | [M211 — User guide](milestones/M211-user-guide.md) | A guide inside the app (Slovak and English), available offline and released with the app | not started |
 | [M212 — Landing page](milestones/M212-landing-page.md) | A marketing page in its own repository, with the buttons *Open the app* and *Guide* | not started |
