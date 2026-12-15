@@ -23,8 +23,8 @@ test('the block is built from the video id only', () => {
   const title = '<b>"Hey"</b>';
   const markup = String(videoBlock(song(`https://www.youtube.com/watch?v=${ID}&x="><b>`, title)));
   assert.match(markup, new RegExp(`href="https://www.youtube.com/watch\\?v=${ID}" target="_blank" rel="noopener noreferrer"`));
-  assert.match(markup, /<span class="video-block__title">Video<\/span>/);
-  assert.match(markup, /class="video-block__link"[^>]*aria-label="Open in YouTube"><svg/);
+  assert.doesNotMatch(markup, /video-block__title/);
+  assert.match(markup, /<div class="video-block__box" id="video-box">[\s\S]*?<\/div>\s*<a class="video-block__link"[^>]*aria-label="Open in YouTube" title="Open in YouTube"><svg/);
   assert.doesNotMatch(markup, />Open in YouTube</);
   assert.match(markup, /aria-label="Play video: &lt;b&gt;&quot;Hey&quot;&lt;\/b&gt;"/);
   assert.doesNotMatch(markup, /<b>|&x=|&amp;x=/);

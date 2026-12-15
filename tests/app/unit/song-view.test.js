@@ -25,7 +25,7 @@ test('the Song view shows fallbacks and escapes song data', () => {
 // song's edit form, with the id encoded.
 test('the Edit button links to the edit form', () => {
   assert.match(String(songView(song, 16)),
-    /data-action="close-stage"[^>]*>.*?<\/button>\s*<a class="stage-button" href="#\/song\/my%20song%2F1\/edit" aria-label="Edit song" title="Edit song"><svg/s);
+    /data-action="close-stage"[^>]*>.*?<\/button>\s*<a class="stage-button stage-button--plain" href="#\/song\/my%20song%2F1\/edit" aria-label="Edit song" title="Edit song"><svg/s);
 });
 
 // Rule (Open and close): every row links to the song's own address, with the id encoded.
@@ -71,12 +71,13 @@ test('the source line is plain text at the end, only for a non-empty source', ()
   assert.match(String(songView({ ...song, source: 'akordy.sk' }, 16)), /<\/div>\s*<p class="song-source">/);
 });
 
-// Rule (Add to setlist from a song): the button in the song header, below the artist
-// and the key, before the song text; a plain pill with the plus.
+// Rule (Add to setlist from a song; T-151): the button at the end of the artist row of
+// the song header, after the key, before the song text; a small outline pill "+ Setlist"
+// named Add to setlist.
 test('the Add to setlist button is in the song header, before the song text', () => {
   const markup = String(songView({ ...song, source: 'akordy.sk' }, 16));
-  assert.match(markup, /<div class="song-header__meta">[^]*?<\/div>\s*<div class="song-actions">\s*<button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"[^>]*><svg[^]*?<\/svg>Add to setlist<\/button>\s*<\/div>\s*<\/header>/);
-  assert.ok(markup.indexOf('song-actions') < markup.indexOf('song-sheet'));
+  assert.match(markup, /<div class="song-header__meta">[^]*?<button class="song-header__action" type="button" data-action="add-to-setlist" aria-label="Add to setlist"[^>]*><svg[^]*?<\/svg>Setlist<\/button>\s*<\/div>\s*<\/header>/);
+  assert.ok(markup.indexOf('add-to-setlist') < markup.indexOf('song-sheet'));
 });
 
 // Rules (Add to setlist from a song; Security): a row per setlist with the name and
@@ -105,12 +106,12 @@ test('the Add to setlist question with no setlists has only Close', () => {
   assert.doesNotMatch(markup, /type="checkbox"|>Done</);
 });
 
-// Rules (import-export.md, The More menu): the More button at the right of the title,
-// artist and key, in the song header (not in the stage top bar); its menu holds Export
-// song and Print song (M101).
-test('the More button is in the song header beside the title and its menu exports and prints the song', () => {
+// Rules (import-export.md, The More menu; T-151): the More button last in the stage top
+// bar, after A− and A+; its menu holds Export song and Print song (M101).
+test('the More button is last in the stage top bar and its menu exports and prints the song', () => {
   const markup = String(songView(song, 16));
-  assert.match(markup, /<div class="song-header__top">\s*<div class="song-header__text">\s*<h1>[^]*?<\/div>\s*<\/div>\s*<button class="more-button"[^]*?<\/button>\s*<\/div>\s*<div class="song-actions">/);
+  assert.match(markup, /aria-label="Larger text"[^>]*>A\+<\/button>\s*<\/div>\s*<button class="more-button"[^]*?<\/button>\s*<\/div>\s*<\/div>/);
+  assert.ok(markup.indexOf('more-button') < markup.indexOf('song-header'));
   assert.equal(markup.match(/class="more-button"/g).length, 1);
   assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-song', 'print-song']);
 });
@@ -120,6 +121,6 @@ test('the More button is in the song header beside the title and its menu export
 // shows the stored choice.
 test('the stage bar has the Columns toggle, hidden at first, with the choice', () => {
   const one = String(songView(song, 16));
-  assert.match(one, /<div class="stage-bar__end">\s*<div class="stage-bar__columns" hidden>\s*<button class="stage-button"[^>]*aria-label="Columns"[^>]*data-action="toggle-columns" aria-pressed="false"[^>]*><svg[\s\S]*?<\/button>\s*<span class="stage-bar__separator"><\/span>\s*<\/div>\s*<button[^>]*aria-label="Smaller text"/);
+  assert.match(one, /<div class="stage-bar__end">\s*<div class="stage-bar__columns" hidden>\s*<button class="stage-button"[^>]*aria-label="Columns"[^>]*data-action="toggle-columns" aria-pressed="false"[^>]*><svg[\s\S]*?<\/button>\s*<span class="stage-bar__separator"><\/span>\s*<\/div>\s*<div class="stage-bar__size" role="group" aria-label="Text size">\s*<button[^>]*aria-label="Smaller text"/);
   assert.match(String(songView(song, 16, 'columns')), /data-action="toggle-columns" aria-pressed="true"/);
 });

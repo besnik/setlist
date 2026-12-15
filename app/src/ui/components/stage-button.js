@@ -3,21 +3,23 @@
 // the tooltip shown with a mouse. A disabled button is shown faded and ignores taps.
 // A toggle (Columns) shows whether it is on with aria-pressed.
 // With an address it is a link that looks the same (e.g. Edit opens the edit form).
+// Plain (Close, Edit; T-151): the same 56 px target without the round surface, only the icon.
 
 import { html } from '../html.js';
 
 /**
- * @param {{ name: string, action?: string, href?: string, content: ReturnType<typeof html> | string, disabled?: boolean, pressed?: boolean }} button
+ * @param {{ name: string, action?: string, href?: string, content: ReturnType<typeof html> | string, disabled?: boolean, pressed?: boolean, plain?: boolean }} button
  *   name: e.g. 'Close'; action: the data-action of the click (ui/events.js); href: the address
  *   it opens instead (a link); content: icon or text; pressed: given, the button is a toggle
- *   and this says whether it is on
+ *   and this says whether it is on; plain: only the icon, no round surface
  */
-export function stageButton({ name, action = '', href = '', content, disabled = false, pressed }) {
-  if (href) return html`<a class="stage-button" href="${href}" aria-label="${name}" title="${name}">${content}</a>`;
+export function stageButton({ name, action = '', href = '', content, disabled = false, pressed, plain = false }) {
+  const look = plain ? 'stage-button stage-button--plain' : 'stage-button';
+  if (href) return html`<a class="${look}" href="${href}" aria-label="${name}" title="${name}">${content}</a>`;
   if (pressed !== undefined) {
-    return html`<button class="stage-button" type="button" aria-label="${name}" title="${name}" data-action="${action}" aria-pressed="${String(pressed)}" ${disabled && 'disabled'}>${content}</button>`;
+    return html`<button class="${look}" type="button" aria-label="${name}" title="${name}" data-action="${action}" aria-pressed="${String(pressed)}" ${disabled && 'disabled'}>${content}</button>`;
   }
-  return html`<button class="stage-button" type="button" aria-label="${name}" title="${name}" data-action="${action}" ${disabled && 'disabled'}>${content}</button>`;
+  return html`<button class="${look}" type="button" aria-label="${name}" title="${name}" data-action="${action}" ${disabled && 'disabled'}>${content}</button>`;
 }
 
 /** The close icon: an × drawn as a 24 px line icon in the text color. */

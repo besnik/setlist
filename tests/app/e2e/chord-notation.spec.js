@@ -43,7 +43,7 @@ test('the Song view shows a german song in International notation', async ({ pag
   await chooseNotation(page, 'international');
   await page.goto('./#/song/german');
   await expect(chordLines(page)).toHaveText(['Bm      Bb  Bb']);
-  await expect(chip(page)).toHaveText('Bm▾');
+  await expect(chip(page)).toHaveText('Bm');
   await chip(page).click();
   await expect(page.getByRole('group', { name: 'Transpose' })).toContainText('Bm');
   await expect(page.getByRole('button', { name: 'Reset to Bm' })).toBeDisabled();
@@ -62,14 +62,14 @@ test('the Song view shows a german song in International notation', async ({ pag
   await test.step('play mode shows the songs in the chosen notation', async () => {
     await page.goto('./#/play/setlist/gig/german');
     await expect(chordLines(page)).toHaveText(['Bm      Bb  Bb']);
-    await expect(chip(page)).toHaveText('Bm▾');
+    await expect(chip(page)).toHaveText('Bm');
     await page.getByRole('button', { name: 'Next song' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('An international song');
     await expect(chordLines(page)).toHaveText(['Bb    F/Bb  E/B  H']); // already International
     await page.getByRole('button', { name: 'Next song' }).click();
     await expect(page.locator('.chordpro-chord')).toHaveText(['B', '(Bb)', 'Intro']);
     await page.getByRole('button', { name: 'Next song' }).click();
-    await expect(chip(page)).toHaveText('C → Eb▾');
+    await expect(chip(page)).toHaveText('C → Eb');
     await chip(page).click();
     await expect(page.getByRole('button', { name: 'Reset to C' })).toBeEnabled();
   });

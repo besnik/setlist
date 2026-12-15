@@ -1,31 +1,39 @@
-// Stage top bar (docs/product/design/guidelines.md, "Components (M7)", Stage top bar): the
-// sticky bar of a stage screen (the Song view, play mode). Left: Close and Edit;
-// right: the Columns toggle and a separator (songs.md, Columns on a wide screen), then
-// A− and A+, each disabled at its font size limit. The Columns toggle starts hidden:
-// ui/stage.js shows it when two columns of the song fit. The screen registers the
-// close action (`close-stage`); ui/stage.js the columns and font size actions.
+// Stage top bar (docs/product/design/guidelines.md, "Components (M7)", Stage top bar; T-151):
+// the sticky bar of a stage screen (the Song view, play mode). Left: Close and Edit as
+// plain icons; then the song's title, which ui/stage.js fills and shows only while the
+// title of the song header is scrolled under the bar (hidden from screen readers: the
+// heading is there); right: the Columns toggle and a separator (songs.md, Columns on a
+// wide screen), A− and A+ joined in one group, each disabled at its font size limit,
+// and the screen's More button when it has one (the Song view). The Columns toggle
+// starts hidden: ui/stage.js shows it when two columns of the song fit. The screen
+// registers the close action (`close-stage`); ui/stage.js the columns and font size actions.
 
 import { html } from '../html.js';
 import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
 import { CLOSE_ICON, COLUMNS_ICON, EDIT_ICON, stageButton } from './stage-button.js';
 
 /**
- * @param {{ editHash: string, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice }} bar
+ * @param {{ editHash: string, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, more?: ReturnType<typeof html> | string }} bar
  *   editHash: the address of the shown song's edit form; fontSize: the sheet's font size in px;
- *   columns: the user's choice of one column or columns
+ *   columns: the user's choice of one column or columns; more: the screen's More button, last
  */
-export function stageBar({ editHash, fontSize, columns }) {
+export function stageBar({ editHash, fontSize, columns, more = '' }) {
   return html`
     <div class="stage-bar">
-      ${stageButton({ name: 'Close', action: 'close-stage', content: CLOSE_ICON })}
-      ${stageButton({ name: 'Edit song', href: editHash, content: EDIT_ICON })}
+      ${stageButton({ name: 'Close', action: 'close-stage', content: CLOSE_ICON, plain: true })}
+      ${stageButton({ name: 'Edit song', href: editHash, content: EDIT_ICON, plain: true })}
+      <span class="stage-bar__title" aria-hidden="true"></span>
       <div class="stage-bar__end">
         <div class="stage-bar__columns" hidden>
           ${stageButton({ name: 'Columns', action: 'toggle-columns', content: COLUMNS_ICON, pressed: columns === 'columns' })}
           <span class="stage-bar__separator"></span>
         </div>
-        ${stageButton({ name: 'Smaller text', action: 'smaller-text', content: 'A−', disabled: !canShrinkFontSize(fontSize) })}
-        ${stageButton({ name: 'Larger text', action: 'larger-text', content: 'A+', disabled: !canGrowFontSize(fontSize) })}
+        <div class="stage-bar__size" role="group" aria-label="Text size">
+          ${stageButton({ name: 'Smaller text', action: 'smaller-text', content: 'A−', disabled: !canShrinkFontSize(fontSize) })}
+          <span class="stage-bar__divider"></span>
+          ${stageButton({ name: 'Larger text', action: 'larger-text', content: 'A+', disabled: !canGrowFontSize(fontSize) })}
+        </div>
+        ${more}
       </div>
     </div>
   `;

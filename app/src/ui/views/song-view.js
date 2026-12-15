@@ -1,10 +1,10 @@
 // The Song view (product spec songs.md, "Song view screen (M3)"): a stage screen
 // with the stage top bar (components/stage-bar.js: close and Edit; Columns, A− and A+
-// for the font size) above the song (components/stage-song.js: the header, the sheet chosen
-// by the song's format at the user's font size, the source line, all shared with play
-// mode). In the song header, the More button at the right of the title (its menu:
-// Export song, Print song), and below the artist and the key, the Add to setlist button;
-// at the end, the place of its question (product spec setlists.md, Add to setlist
+// for the font size; last the More button, its menu: Export song, Print song; T-151)
+// above the song (components/stage-song.js: the header, the sheet chosen by the song's
+// format at the user's font size, the source line, all shared with play mode). In the
+// song header's artist row, after the key, the Add to setlist button (a small outline
+// pill "+ Setlist"); at the end, the place of its question (product spec setlists.md, Add to setlist
 // from a song), which the screen fills when the button is tapped. The song part is an
 // element of its own, rendered again after a transposition or a switch of the notation
 // (ui/transpose.js, ui/unreadable.js); its header has the warning chip of unreadable
@@ -35,7 +35,7 @@ import { editSongHash } from '../routes.js';
  */
 export function songView(song, fontSize, columns = 'one', notation) {
   return html`
-    ${stageBar({ editHash: editSongHash(song.id), fontSize, columns })}
+    ${stageBar({ editHash: editSongHash(song.id), fontSize, columns, more: moreButton() })}
     <div id="${SONG_PART_ID}">${songPart(song, fontSize, undefined, notation)}</div>
     ${videoBlock(song)}
     ${moreMenu(SONG_MENU_ITEMS)}
@@ -47,8 +47,8 @@ export function songView(song, fontSize, columns = 'one', notation) {
 export const SONG_PART_ID = 'song-part';
 
 /**
- * The song part of the Song view: the song (components/stage-song.js) with the More
- * button, the warning chip and Add to setlist in its header.
+ * The song part of the Song view: the song (components/stage-song.js) with the warning
+ * chip and Add to setlist in its header.
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize
  * @param {import('../components/stage-song.js').HeaderState} [header] the open panel; none when not given
@@ -56,13 +56,8 @@ export const SONG_PART_ID = 'song-part';
  */
 export function songPart(song, fontSize, header, notation) {
   return stageSong(song, fontSize, {
-    more: moreButton(),
-    actions: html`
-      <div class="song-actions">
-        <button class="pill-button pill-button--plain" type="button" data-action="add-to-setlist"
-          aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Add to setlist</button>
-      </div>
-    `,
+    actions: html`<button class="song-header__action" type="button" data-action="add-to-setlist" aria-label="Add to setlist"
+      title="Add to setlist" aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Setlist</button>`,
     header,
     warning: true,
     notation,

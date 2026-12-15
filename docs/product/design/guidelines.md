@@ -284,11 +284,14 @@ Used first by the Song view ([songs.md](../specs/songs.md#song-view-screen-m003)
 
 - Sticky at the top of a stage screen, full column width (in the 720 px column the bar spans the column only), opaque `--color-bg` background (the text scrolls under it unseen), 1 px `--color-line` below it, padding `--space-2` top and bottom: 73 px high (8 + 56 + 8 + 1).
 - The screen's column has no top padding, so the bar sits at the very top from the start.
-- Left: Close (×) and Edit (✎), `--space-2` apart. Right: A− and A+, `--space-2` apart; on a wide screen the Columns button comes first, with a 1 px separator before A− ([songs.md](../specs/songs.md#columns-on-a-wide-screen-t-093)). Nothing in the middle — the title lives in the song header, so it can wrap. Close and Edit both leave the screen, so a mis-tap between them is harmless; the font size buttons stay apart on the right.
+- Items `--space-1` apart, so the bar fits a 320 px phone (T-151).
+- Left: Close (×) and Edit (✎) as **plain** stage buttons. Close and Edit both leave the screen, so a mis-tap between them is harmless.
+- Right: on a wide screen the Columns button first, with a 1 px separator after it ([songs.md](../specs/songs.md#columns-on-a-wide-screen-t-093)); then the **font size group**: A− and A+ joined in one 56 px high pill (`--color-surface`, each half 48 px wide, a 1 px × 24 px `--color-line` divider between them); last the screen's More button, when it has one (the Song view; play mode has none).
+- Middle: the **song's title** while the title of the song header is scrolled under the bar — `--font-display` at the `heading` size, 700, one line with an ellipsis, `--space-2` padding; hidden from screen readers (the heading is in the page). Only from 480 px wide: on a phone in portrait there is no room. At the top of the song the middle is empty; the header's title wraps there (T-151, CEO's choice of prototype variant B, 2026-12-15).
 
 ### Stage button
 
-- Round, `--touch-stage` (56 px), `--color-surface`, no border; content in `--color-ink`. Close is a drawn ×, Edit a drawn pencil (inline SVG, 24 px, 2 px stroke); A− / A+ are text in the `row` step with a real minus sign (−).
+- Round, `--touch-stage` (56 px), `--color-surface`, no border; content in `--color-ink`. **Plain** (Close, Edit; T-151): the same 56 px target with no surface, only the icon; the surface shows while pressed. In the font size group the buttons take the group's surface. Close is a drawn ×, Edit a drawn pencil (inline SVG, 24 px, 2 px stroke); A− / A+ are text in the `row` step with a real minus sign (−).
 - Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Columns", "Smaller text", "Larger text".
 - A toggle (Columns) shows its pressed state with `--color-accent-fill` and its content in `--color-on-accent`.
 - Pressed: `--color-line` background. Keyboard focus: the 2 px accent outline, offset 2 px. Disabled (a font size limit): faded to 40 %, a tap does nothing.
@@ -311,8 +314,8 @@ Used by the Songs and Setlists screens, the Setlist screen and the Song view ([i
 
 ### More button
 
-- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); no item ends with "…" (CEO, 2026-12-15).
-- Round, 44 × 44 px, `--color-surface`, three dots drawn as an inline SVG (20 px, `--color-ink`); name "More" as a tooltip. On the list screens right-most in the page header, the Add button `--space-2` to its left; elsewhere `--space-3` from the heading, which wraps beside it. States as the plain pill.
+- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) — on a stage screen last in the stage top bar (the Song view, T-151) — and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); no item ends with "…" (CEO, 2026-12-15).
+- Round, 44 × 44 px, `--color-surface`, three dots drawn as an inline SVG (20 px, `--color-ink`); name "More" as a tooltip. On the list screens right-most in the page header, the Add button `--space-2` to its left; in the stage top bar 56 × 56 px, as a stage button; elsewhere `--space-3` from the heading, which wraps beside it. States as the plain pill.
 
 ### Menu
 

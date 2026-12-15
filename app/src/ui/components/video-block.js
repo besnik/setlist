@@ -1,8 +1,8 @@
 // The video block of a song (product spec songs.md, "Video" in the Song view and
-// "Video block (T-095)"; ADR P-0011): a light "Video" title above a 16:9 box that is one
-// play button, and at the right end of the title row a small muted icon link, Open in
-// YouTube (T-120). Nothing is loaded from YouTube until the button is tapped;
-// then the box holds the player (videoPlayer). Offline the button is disabled and says
+// "Video block (T-095)"; ADR P-0011): one compact row (T-151): a box that is one play
+// button (the round play icon and "Play video"), and at its right a small muted icon
+// link, Open in YouTube (T-120). Nothing is loaded from YouTube until the button is
+// tapped; then the box holds the player (videoPlayer) at 16:9 below the link. Offline the button is disabled and says
 // why. Built only from the video id read by domain/youtube.js, never from the stored
 // text, so nothing the user typed reaches an address or an attribute (only the song
 // title, escaped, names the button and the player). Pure: what the tap and the
@@ -31,11 +31,8 @@ export function videoBlock(song, online = true) {
   if (!id) return '';
   return html`
     <div class="video-block">
-      <div class="video-block__head">
-        <span class="video-block__title">Video</span>
-        <a class="video-block__link" href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer" aria-label="Open in YouTube">${EXTERNAL_ICON}</a>
-      </div>
       <div class="video-block__box" id="${VIDEO_BOX_ID}">${videoButton(song.title, online)}</div>
+      <a class="video-block__link" href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer" aria-label="Open in YouTube" title="Open in YouTube">${EXTERNAL_ICON}</a>
     </div>
   `;
 }

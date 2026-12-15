@@ -14,6 +14,10 @@
 // out again when the window, the font size or the song changes, and once the fonts
 // have loaded (they change the widths).
 //
+// The song's title in the bar (T-151): while the title of the song header is scrolled
+// under the stage top bar, the bar shows it (`stage-bar--titled`); checked on scroll and
+// whenever the layout is worked out again (another song, a resize).
+//
 // The song part (startSongPart) holds the song shown and which header panel is open,
 // for the transpose panel and the unreadable chords panel alike.
 
@@ -54,12 +58,18 @@ export function startStage(root, fontSize, columns = 'one') {
     window.scrollTo(0, 0);
     setColumns(choice);
   };
+  const title = () => {
+    if (!stopped) showTitle(root);
+  };
   const layout = () => {
-    if (!stopped) applyColumns(root, choice);
+    if (stopped) return;
+    applyColumns(root, choice);
+    showTitle(root);
   };
   layout();
   document.fonts?.ready.then(layout);
   window.addEventListener('resize', layout);
+  window.addEventListener('scroll', title, { passive: true });
   const stops = [
     delegate(root, 'click', {
       'smaller-text': resize(smallerFontSize),
@@ -68,6 +78,7 @@ export function startStage(root, fontSize, columns = 'one') {
     }),
     keepScreenOn(),
     () => window.removeEventListener('resize', layout),
+    () => window.removeEventListener('scroll', title),
     () => root.classList.remove(WIDE),
   ];
   return {
@@ -158,6 +169,17 @@ function applyFontSize(root, size) {
   root.querySelector('.song-sheet').style.setProperty('--sheet-size', `${size}px`);
   root.querySelector('[data-action="smaller-text"]').disabled = !canShrinkFontSize(size);
   root.querySelector('[data-action="larger-text"]').disabled = !canGrowFontSize(size);
+}
+
+// Puts the song's title in the stage top bar and shows it there while the header's
+// title is scrolled under the bar (its bottom at or above the bar's bottom).
+function showTitle(root) {
+  const bar = root.querySelector('.stage-bar');
+  const place = root.querySelector('.stage-bar__title');
+  const heading = root.querySelector('.song-header h1');
+  if (!bar || !place || !heading) return;
+  place.textContent = heading.textContent;
+  bar.classList.toggle('stage-bar--titled', heading.getBoundingClientRect().bottom <= bar.getBoundingClientRect().bottom);
 }
 
 // Shows the Columns toggle when two columns of the song fit, and lays the sheet out

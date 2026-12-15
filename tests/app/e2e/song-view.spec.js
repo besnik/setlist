@@ -23,7 +23,7 @@ test('tapping a row opens the Song view', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'House of the Rising Sun' })).toBeVisible();
   expect(await hash(page)).toBe('#/song/sample-house-of-the-rising-sun');
   await expect(page.locator('.song-header__artist')).toHaveText('Traditional');
-  await expect(page.locator('.song-header .key-chip')).toHaveText('Am▾') // the Transpose button (T-100);
+  await expect(page.locator('.song-header .key-chip')).toHaveText('Am') // the Transpose button (T-100);
   const sheet = page.locator('.song-sheet');
   // Spaces are kept, so a chord stays above its word.
   expect(await sheet.evaluate((el) => el.textContent.split('\n')[0])).toBe('   Am      C        D          F');
@@ -80,4 +80,27 @@ test('the close button after a direct address stays in the app', async ({ page, 
     await expect.poll(() => hash(page)).toBe('');
     await expect(songsHeading(page)).toBeVisible();
   });
+});
+
+// Rule (Song view screen, T-151): while the song's title is scrolled under the stage
+// top bar, the bar shows it (from 480 px wide; a phone in portrait has no room); back
+// at the top it is hidden again.
+test('the stage top bar shows the title while the header is scrolled away', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.goto('./#/song/sample-house-of-the-rising-sun');
+  const barTitle = page.locator('.stage-bar__title');
+  await expect(page.getByRole('heading', { name: 'House of the Rising Sun' })).toBeVisible();
+  await expect(barTitle).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(barTitle).toBeVisible();
+  await expect(barTitle).toHaveText('House of the Rising Sun');
+
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(barTitle).toBeHidden();
+
+  await page.setViewportSize({ width: 360, height: 300 });
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(page.locator('.stage-bar')).toHaveClass(/stage-bar--titled/);
+  await expect(barTitle).toBeHidden();
 });

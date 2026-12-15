@@ -92,12 +92,13 @@ test('unreadable chords are marked in place', async ({ page }) => {
     await expect(page.getByRole('group', { name: 'Transpose', exact: true })).toHaveCount(0);
     await expect(panel(page)).toBeVisible();
 
-    // Keyboard: key chip, warning chip, More, then the panel's buttons; Escape closes it.
+    // Keyboard: key chip, warning chip, Add to setlist (T-151), then the panel's buttons;
+    // Escape closes it.
     await keyChip(page).focus();
     await page.keyboard.press('Tab');
     await expect(warning(page)).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(page.getByRole('button', { name: 'More' })).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Add to setlist' })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(panel(page).getByRole('button', { name: 'Switch to German' })).toBeFocused();
     await page.keyboard.press('Escape');

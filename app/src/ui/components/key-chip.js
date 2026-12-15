@@ -11,6 +11,11 @@ import { html } from '../html.js';
 import { canTranspose } from '../../domain/transpose.js';
 import { TRANSPOSE_PANEL_ID, shiftText } from './transpose-panel.js';
 
+// The arrow: a 14 px chevron drawn with a 2 px line in the chip's text color; CSS turns
+// it up while the panel is open (aria-expanded).
+const CHEVRON = html`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
+
 /** @param {string} key the song's key as shown, e.g. 'Am'; empty for none */
 export function keyChip(key) {
   return key ? html`<span class="key-chip">${key}</span>` : '';
@@ -18,7 +23,7 @@ export function keyChip(key) {
 
 /**
  * The key chip of a stage screen: a button that opens and closes the transpose panel,
- * with ▾ (closed) or ▴ (open). Transposed, it reads "<original> → <new>" (or the key
+ * with a small down arrow that turns up while the panel is open (T-151). Transposed, it reads "<original> → <new>" (or the key
  * as written and the shift, when the key cannot be read as a chord) with an outline.
  * A song with the notation `unknown` cannot be transposed: the plain chip.
  * @param {import('../../domain/songs.js').Song} song
@@ -28,7 +33,7 @@ export function keyChip(key) {
 export function transposeChip(song, open, display) {
   if (!canTranspose(song)) return keyChip(display.key);
   const shift = song.transpose ?? 0;
-  const arrow = html`<span class="key-chip__arrow" aria-hidden="true">${open ? '▴' : '▾'}</span>`;
+  const arrow = html`<span class="key-chip__arrow" aria-hidden="true">${CHEVRON}</span>`;
   const expanded = String(open);
   if (!song.key) {
     return html`<button class="pill-button pill-button--plain transpose-pill" type="button" data-action="toggle-transpose"
