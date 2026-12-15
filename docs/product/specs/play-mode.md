@@ -1,6 +1,6 @@
 # Play mode
 
-- **Status:** approved
+- **Status:** draft — M201 adds *Short landscape window*
 
 ## Purpose
 
@@ -85,6 +85,17 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: given play mode → Edit → Delete song, then play mode shows the song that came after the deleted one, and the position counts without it (`3 / 12` becomes `3 / 11`). Given the deleted song was the last one, then the song before it shows. Given it was the only song, then play mode ends and the Setlist screen shows, now empty.
 - Rule: after the delete, Back from play mode leads to where play mode was started from, as usual.
 
+### Short landscape window *(M201)*
+
+*Planned (T-153).* A phone on its side shows only about 2–3 lines of the song today, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15).
+
+- Rule: a window is **short** when its height is at most 500 px and it is wider than it is high. A phone on its side is the expected case, but the rules below apply to any window that passes this test (also a laptop window made that small); every other window, a tablet and a phone held upright keep today's play mode.
+- Rule: given a short window, then the song text gets at least three quarters of the viewport's height (`100dvh`, without the browser's own bars) (measured on a 844 × 390 window at the default font size), so that clearly more lines fit than today.
+- Rule: given a short window, then every action of play mode stays reachable with at most one tap from what is shown: close, Edit, A− and A+, the key chip, Previous and Next. Previous and Next stay reachable by a thumb at the sides of the screen. The swipe and the keys work as in any window.
+- Rule: given a short window, then the position ("3 / 12") can still be seen or brought back with one tap.
+- Rule: turning the phone between upright and on its side keeps the song, the place in the setlist and the scroll position.
+- Whether the bars are made smaller, hidden and brought back with a tap, or moved to the sides is chosen by the CEO from the T-153 prototype (2–3 variants) and then written in *UX and visual design*.
+
 ## UX and visual design
 
 Play mode is a **stage screen** ([guidelines](../design/guidelines.md#principles)): the song first, few large controls in reach of the thumb. It reuses the Song view's stage top bar and stage buttons ([guidelines](../design/guidelines.md#components-m007)), song header and song sheet ([songs.md](songs.md#song-view-screen-m003)) and adds a **play bar** at the bottom.
@@ -141,7 +152,7 @@ The play screen, its queue and remembered place, the routes, the stage parts and
 - Bluetooth page-turner pedals (PageUp / PageDown keys; in the [inbox](../../plan/inbox.md)), auto-scroll, metronome, timers, song durations.
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
-- Hiding the bars (a "fullscreen" toggle) and the browser's own fullscreen API.
+- A "fullscreen" toggle that hides the bars in any window (only the short landscape window changes them, M201), and the browser's own fullscreen API.
 - Remembering several places per setlist, or the scroll position inside a song; a "from the start" button next to Continue.
 - A swipe with a mouse.
 - A video that keeps playing across songs, or a video control in the play bar (T-095).

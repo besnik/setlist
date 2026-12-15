@@ -1,6 +1,6 @@
 # Settings
 
-- **Status:** approved
+- **Status:** draft — M201 adds *Accent colour*
 
 ## Purpose
 
@@ -39,7 +39,7 @@ Which letters the musician reads for B and B flat, whatever notation a song was 
 
 Which colors the app uses. The colors of both themes are in the [design guidelines](../design/guidelines.md); the app has followed the system setting since M001 ([app-shell.md — Theme](app-shell.md#theme)).
 
-- Rule: the *Theme* section has one setting, **Theme**, a radio choice with three values, in this order:
+- Rule: the *Theme* section has the setting **Theme**, a radio choice with three values, in this order:
   - **Automatic** — "Follows the system setting." (the default);
   - **Light** — "Light colors, also when the system is dark.";
   - **Dark** — "Dark colors, also when the system is light.".
@@ -50,6 +50,17 @@ Which colors the app uses. The colors of both themes are in the [design guidelin
 - Rule: given a stored *Light* or *Dark*, then the very first picture of the app on every start already has these colors (no flash of the other theme), without an inline script (the Content-Security-Policy forbids it). Given the code that sets the first colors cannot run, then the app still starts, in the system's colors, and applies the stored choice as soon as the app's code runs. Checked by a test that reads the colors before the app's own code has run.
 - Rule: the setting belongs to the device, as the font size: it is remembered across restarts of the app and updates, it is not in exported files or the backup, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the three, then *Automatic* is used; given the browser does not allow storage, the choice is kept while the app is open.
 - Rule: a printed song is always dark on white, whichever theme is chosen ([songs.md — Print a song](songs.md#print-a-song-m101)).
+
+### Accent colour *(M201)*
+
+*Planned (T-154).* So not everyone has to live with orange (CEO, 2026-12-15). The accent is the colour of the main actions, the focus ring and the marks (today orange); the other colours of the app do not change.
+
+- Rule: the *Theme* section has a second setting below *Theme*: **Accent colour**, a radio choice of 5–6 colours (the radio component of the [guidelines](../design/guidelines.md), one row of at least 44 px per colour, a swatch of the colour beside its name), today's orange first and the default. The exact colours and names are chosen by the CEO from the T-154 prototype and then written here.
+- Rule: every colour supplies both accent tokens (`--color-accent` and `--color-accent-fill`, with the text colour on them) for the light and for the dark theme, and in each theme passes the contrast the orange passes today ([guidelines — contrast](../design/guidelines.md)): text on a filled accent button and accent-fill text on the surface (an accent outline button) at least 4.5 : 1; the focus ring, the marks and a text-sized use of the accent (the active tab) at least 3 : 1 against the background.
+- Rule: the setting is saved as soon as a colour is chosen (no Save), and the whole app takes the new colour at once, also the screens below it and the one Back returns to; no reload is needed. A change of the theme keeps the chosen accent, in that theme's shade.
+- Rule: given a stored colour other than the default, then the very first picture of the app on every start already has it (no flash of orange), by the same means and with the same fallback as the theme.
+- Rule: the setting belongs to the device, as the theme: remembered across restarts and updates, not in exported files, the backup or the sync, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the colours, then the default is used; given the browser does not allow storage, the choice is kept while the app is open.
+- Rule: the accent colour does not change the app icon, the page background and the browser bar's colour (`theme-color`, which follows the background, [app-shell.md](app-shell.md#theme)), the danger colour, the mark of a preview ([environments.md](environments.md)) or a printed song.
 
 ### About and feedback *(M101)*
 
@@ -259,11 +270,11 @@ Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-fo
 
 - A "delete everything and leave the app empty" action (CEO, 2026-12-05: one reset, back to the sample data).
 - Typing a word to confirm the reset, an undo or a trash.
-- Resetting the preferences of the device (font size, columns, Show videos in play mode, chord notation, theme).
+- Resetting the preferences of the device (font size, columns, Show videos in play mode, chord notation, theme, accent colour).
 - A backup button inside the reset question (the text points to *Back up everything*).
 - Telling other open tabs about a reset: they show their old data until they load a screen again (the app has no sync between tabs).
 - About (M101): a licenses list, a changelog or "what's new", a rating prompt, a feedback form inside the app, sending a log or a screenshot, a community link (Facebook group, later), a donation link.
-- An accent colour setting, a schedule (dark in the evening) and more than two themes (ideas in the [inbox](../../plan/inbox.md)).
+- A free colour picker for the accent (only the tested colours, M201), a schedule (dark in the evening) and more than two themes (ideas in the [inbox](../../plan/inbox.md)).
 - An example or preview of chords next to *Chord notation* (the labels name the letters, as in the song form).
 
 ## Open questions
