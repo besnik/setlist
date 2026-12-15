@@ -1,7 +1,7 @@
 # T-150 — Songs screen polish
 
 - **Description:** Audit of the Songs screen, a clickable prototype of 3 variants, the chosen look (variant C: a sticky top bar and a flat list, with the Add button in the header and the empty songbook of variant A) in the spec, the guidelines and the code.
-- **PR:** [#PR](https://github.com/besnik/setlist/pulls)
+- **PR:** [#240](https://github.com/besnik/setlist/pull/240)
 - **Date:** 2026-12-15
 
 ## Lead runs
