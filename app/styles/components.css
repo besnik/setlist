@@ -1243,6 +1243,11 @@
   }
 }
 
+/* The key chip on the marked row: on the surface, as the row is already tinted (T-152). */
+.song-row--continue .key-chip {
+  background: var(--color-surface);
+}
+
 /* The position in a setlist: a column in front of the text, right-aligned, as wide as
    the setlist's longest number (the list's data-digits: 1, 2 or 3 digits; T-152), so
    "100" never pushes into the title. All digits one width, so the numbers line up. */

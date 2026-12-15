@@ -3,8 +3,7 @@
 // setlist), the setlist's name as the heading (it wraps, never shortened) with the
 // number of its songs, then its songs in order in a card list — each row with its
 // position (a column as wide as the longest number), linked to play mode at that song
-// (the song to continue with marked) — or an
-// empty state with Add songs. Below, a fixed bar with Add songs and Play (accent; Continue,
+// (the song to continue with marked) — or an empty state with Add songs. Below, a fixed bar with Add songs and Play (accent; Continue,
 // leading to the song the setlist was left at, when there is one); none when the setlist
 // is empty. No tab bar. The rows show only the songs that exist (domain/setlists.js,
 // setlistSongs), so positions and the count always agree. A pure view: state in, HTML out.
