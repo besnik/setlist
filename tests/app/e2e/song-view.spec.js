@@ -28,7 +28,11 @@ test('tapping a row opens the Song view', async ({ page }) => {
   // Spaces are kept, so a chord stays above its word.
   expect(await sheet.evaluate((el) => el.textContent.split('\n')[0])).toBe('   Am      C        D          F');
   expect(await sheet.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('JetBrains Mono');
-  expect(await page.evaluate(() => document.fonts.check('400 16px "JetBrains Mono"'))).toBe(true);
+  // The web font loads asynchronously (font-display: swap), so wait for it rather
+  // than read its state once: a slower CI runner may not have it yet (T-147).
+  await expect
+    .poll(() => page.evaluate(() => document.fonts.check('400 16px "JetBrains Mono"')))
+    .toBe(true);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
 
   await test.step('a song address opens the Song view directly and after a reload', async () => {
