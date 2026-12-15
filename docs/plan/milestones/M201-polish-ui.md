@@ -1,6 +1,6 @@
 # M201 — Polish the user interface
 
-- **Status:** in-progress — the plan and the tasks are in the spec PR (2026-12-15); merging it approves them. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
+- **Status:** in-progress — the plan and the tasks are in the spec PR [#239](https://github.com/besnik/setlist/pull/239) (2026-12-15); merging it approves them. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
 - **Spec:** new sections [settings.md — Accent colour](../../product/specs/settings.md#accent-colour-m201) and [play-mode.md — Short landscape window](../../product/specs/play-mode.md#short-landscape-window-m201); the look of the main screens goes into [songs.md](../../product/specs/songs.md), [setlists.md](../../product/specs/setlists.md) and the [design guidelines](../../product/design/guidelines.md) in each screen's task PR, after the CEO picks a prototype variant.
 - **ADR:** none expected; a new icon set or font would be a CEO decision (a dependency or an asset).
 

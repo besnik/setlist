@@ -1,7 +1,7 @@
 # M201 spec — Polish the user interface
 
 - **Description:** The M201 plan (one main screen at a time, each from a prototype), the specs of the accent colour setting and of play mode in a short landscape window, tasks T-150–T-155.
-- **PR:** [#PR](https://github.com/besnik/setlist/pulls)
+- **PR:** [#239](https://github.com/besnik/setlist/pull/239)
 - **Date:** 2026-12-15
 
 ## Lead runs
