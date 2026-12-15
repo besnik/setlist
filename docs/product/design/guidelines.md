@@ -312,6 +312,8 @@ Used by the Songs and Setlists screens, the Setlist screen and the Song view ([i
 
 - A card opened by a button and placed below it (4 px gap, right edges aligned), floating above the page without a backdrop: `--color-surface`, 1 px `--color-line` border, `--radius-card`, padding `--space-1` 0, 240 px wide (at most the column's width).
 - Items: full width, 48 px high, padding 0 `--space-4`, `body` in ink, one line. Pressed and hover: `--color-line`; keyboard focus: the 2 px accent outline, inset.
+- Icon before the label: 20 px, 2 px line, `--color-muted`, `--space-3` gap to the label, flush to the item's padding; one icon per action on every menu (import ↓, export ↑, backup archive box, settings gear, info circle, print printer). The label is the item's name; the icon is `aria-hidden`.
+- Divider: 1 px `--color-line`, `--space-1` above and below, before Settings in the Songs and Setlists menus (it splits the file actions from the app's own screens); none in the one-group menus.
 - Opens with the focus on the first item; arrows, Home and End move, Enter and Space choose; Escape, the Android back gesture and a tap outside close it, and the focus returns to the button.
 
 ### Dialog with stacked buttons

@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-149 | change | Icons in all More menus (CEO, 2026-12-15, variant D of the prototype *Setlist More menu variants*): every item gets an icon (import ↓, export ↑, backup, settings, info, print), the same for the same action everywhere, and a divider sits before Settings in the Songs and Setlists menus. Changes `ui/components/menu.js` (an `icon` and `dividerBefore` per item), `styles/components.css`, the unit test of the menu, the specs and guidelines, the service worker `VERSION` | standard — one component and its styles, no new mechanism | [The More menu](../product/specs/import-export.md#the-more-menu) | — | in-progress | — |
 
 ## Closed
 
