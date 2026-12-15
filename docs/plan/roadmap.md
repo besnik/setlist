@@ -8,7 +8,7 @@ The roadmap is arranged by **phase** — who the app is for at that point (CEO, 
 
 **Milestone IDs:** `M` and three digits — the first digit is the phase, the last two the order inside it ([rules](README.md#milestones)). `M101` is the first milestone of phase 1. The milestones done before the phases (the *MVP* is M001–M008) form phase 0.
 
-Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [costs](costs/README.md)): M13 → M101, M14 → M102, M15 → M103, M20 → M104, M16 → M202, M17 → M203, M18 → M204, M30 → M310, M31 → M311, M19 → M300; and the phase 0 milestones M0–M12 → M000–M012. M301–M303 were used for a few hours on the same day and are not given to other milestones: the live room is M300 and the translations are M310 and M311 (the gap leaves room for more milestones in between). Comments in `app/` still cite the old names (M3, M5, …) until their files change anyway.
+Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [costs](costs/README.md)): M13 → M101, M14 → M102, M15 → M103, M20 → M104, M16 → M211, M17 → M212, M18 → M213, M30 → M310, M31 → M311, M19 → M300; and the phase 0 milestones M0–M12 → M000–M012. M301–M303 were used for a few hours on the same day and are not given to other milestones: the live room is M300 and the translations are M310 and M311 (the gap leaves room for more milestones in between). On 2026-12-15, before any of them was started, phase 2 was renumbered: the new M201 (polish the UI) and M202 (import testing) come first, and the earlier M201–M205 became M210–M214 (a gap for more milestones after M202). The IDs M201–M204 in the [costs](costs/README.md) and in older pull requests mean the old milestones: M201 = starter content (now M210), M202 = guide (M211), M203 = landing page (M212), M204 = terms and privacy (M213). Comments in `app/` still cite the old names (M3, M5, …) until their files change anyway.
 
 | Phase | For | Condition to move on |
 |---|---|---|
@@ -50,10 +50,13 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 
 | Milestone | Goal | Status |
 |---|---|---|
-| [M201 — Starter content](milestones/M201-starter-content.md) | Free starter songs so the app is not empty at first launch, a content strategy within copyright, and the analysis of a private importer | not started |
-| [M202 — User guide](milestones/M202-user-guide.md) | A guide inside the app (Slovak and English), available offline and released with the app | not started |
-| [M203 — Landing page](milestones/M203-landing-page.md) | A marketing page in its own repository, with the buttons *Open the app* and *Guide* | not started |
-| [M204 — Terms of use and privacy](milestones/M204-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
+| [M201 — Polish the user interface](milestones/M201-polish-ui.md) | A design audit and a pass over icons, details and UX so the app looks and feels more professional; first in phase 2, so later milestones build on it | not started |
+| [M202 — Import testing with real song files](milestones/M202-import-testing.md) | Real ChordPro and plain-text songs from the web (never committed, or only anonymised) are run through the import and the paste path; the problems found are fixed or reported clearly; second in phase 2, before the starter content | not started |
+| [M210 — Starter content](milestones/M210-starter-content.md) | Free starter songs so the app is not empty at first launch, a content strategy within copyright, and the analysis of a private importer | not started |
+| [M211 — User guide](milestones/M211-user-guide.md) | A guide inside the app (Slovak and English), available offline and released with the app | not started |
+| [M212 — Landing page](milestones/M212-landing-page.md) | A marketing page in its own repository, with the buttons *Open the app* and *Guide* | not started |
+| [M213 — Terms of use and privacy](milestones/M213-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
+| [M214 — Google sign-in in Production](milestones/M214-google-production.md) | The Google project of sync moves from *Testing* to *In production* and is verified, so friends connect Google Drive without a test-user list, a weekly new consent or a warning screen; needs M212, M213 and maybe the own domain | not started |
 
 ### Phase 3 — Facebook group
 

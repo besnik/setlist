@@ -206,4 +206,4 @@ Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored
 
 To check, not to decide now:
 
-1. Before *Production* ([M204](../../plan/milestones/M204-terms-and-privacy.md)): does Google Search Console accept `halitestudios.workers.dev` as the verified domain for brand verification (it is on the Public Suffix List), and what does the consent screen show in *Production* without a verified brand (name, logo, any user cap)?
+1. Before *Production* ([M213](../../plan/milestones/M213-terms-and-privacy.md)): does Google Search Console accept `halitestudios.workers.dev` as the verified domain for brand verification (it is on the Public Suffix List), and what does the consent screen show in *Production* without a verified brand (name, logo, any user cap)?

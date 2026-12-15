@@ -55,7 +55,7 @@ proposed ──► approved ──► in-progress ──► done
 
 ## Milestones
 
-- **ID: `M` and three digits** — the **first digit is the phase**, the **second and third digits are the order inside the phase**: `M101` is the first milestone of phase 1, `M204` the fourth of phase 2. File name `M<ID>-short-name.md`. The phases are defined in [roadmap.md](roadmap.md#phases): 0 = done before the phases (the MVP and its follow-ups, `M000`–`M012`), 1 = the CEO's own use, 2 = friends, 3 = the Facebook group, 4 = future.
+- **ID: `M` and three digits** — the **first digit is the phase**, the **second and third digits are the order inside the phase**: `M101` is the first milestone of phase 1, `M202` the second of phase 2. File name `M<ID>-short-name.md`. The phases are defined in [roadmap.md](roadmap.md#phases): 0 = done before the phases (the MVP and its follow-ups, `M000`–`M012`), 1 = the CEO's own use, 2 = friends, 3 = the Facebook group, 4 = future.
   - **A new milestone:** choose its phase first, then take the next free number there. Leave gaps when order is not settled, so a milestone can be added between two others. The ID is the name: it is never reused, and when a milestone moves to another phase it gets a new ID there — the roadmap keeps a one-line mapping old → new.
   - **References** use the ID (`M101`), never "the next milestone" — the order is in the roadmap, not in the number alone.
 - Every task belongs to exactly one milestone, or to [improvements.md](improvements.md): a small change that fits no milestone's goal (UX polish, a bug fix, a small change of behavior). Every bug found in merged code goes there (`fix-bug` skill), whichever milestone is open. A bigger change goes into a milestone's scope.
