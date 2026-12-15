@@ -151,7 +151,7 @@ export function setlistExport(setlist, songs) {
 }
 
 /**
- * What Export setlists… writes into the file: the chosen setlists, each with only the
+ * What Export setlists writes into the file: the chosen setlists, each with only the
  * ids of its songs that exist (as setlistExport), and their songs, each song once, in
  * the order of `songs`. The setlists keep their order and their times.
  * @param {Setlist[]} setlists the chosen setlists, in the order of the file

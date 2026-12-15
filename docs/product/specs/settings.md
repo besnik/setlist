@@ -10,7 +10,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 ### Settings screen *(M009)*
 
-- Rule: **Settings…** is the last item but one of the More menu on the Songs screen and on the Setlists screen, before **About Setlist** (M101; see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
+- Rule: **Settings** is the last item but one of the More menu on the Songs screen and on the Setlists screen, before **About Setlist** (M101; see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
 - Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Chords** (M010), **Play mode** (T-095), **Theme** (M101), **Sync** (M104, [sync.md](sync.md#where-sync-is-offered-planned)) and **Data** (the danger action stays last).
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
@@ -55,7 +55,7 @@ Which colors the app uses. The colors of both themes are in the [design guidelin
 
 A place for who makes Setlist, which version this is and how to write to the author with a problem, a question or an idea. Musicians do not use GitHub, so the contact is an e-mail address.
 
-- Rule: **About Setlist** is the last item of the More menu on the Songs screen and on the Setlists screen, after Settings… (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the About screen, address `#/about`, as a new history entry. Given that address is opened or reloaded, then the About screen shows. The Setlist screen and the Song view have no About item. The Settings screen has no About row (CEO, 2026-12-11: About is a menu item, not hidden in Settings).
+- Rule: **About Setlist** is the last item of the More menu on the Songs screen and on the Setlists screen, after Settings (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the About screen, address `#/about`, as a new history entry. Given that address is opened or reloaded, then the About screen shows. The Setlist screen and the Song view have no About item. The Settings screen has no About row (CEO, 2026-12-11: About is a menu item, not hidden in Settings).
 - Rule: the About screen has a back button at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen it was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were), as for the Settings screen. Given it was opened by its address, then the back button shows the Songs screen. It has no tab bar and no More button.
 - Rule: the screen shows, from the top:
   - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
@@ -243,7 +243,7 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 
 ### Menu item
 
-- **Settings…** and then **About Setlist** are the last items of the More menu of the Songs and the Setlists screen, in the same style as the other items (no separator line, no icon).
+- **Settings** and then **About Setlist** are the last items of the More menu of the Songs and the Setlists screen, in the same style as the other items (no separator line, no icon).
 
 ## Notes for Design / Engineering
 

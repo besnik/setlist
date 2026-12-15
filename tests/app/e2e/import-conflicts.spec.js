@@ -1,4 +1,4 @@
-// The conflict question of Import file… (product spec import-export.md: Conflicts,
+// The conflict question of Import file (product spec import-export.md: Conflicts,
 // Keep both; design: "Questions and messages", guidelines "Dialog with stacked
 // buttons"): the question's texts, buttons and focus, Keep both, and a long list on a
 // small screen. WebKit once scrolled this dialog to its end (#117), so both tests stay
@@ -21,11 +21,11 @@ const SAINTS_TITLE = 'When the Saints Go Marching In';
 const setlistFile = ({ songs = [], setlists = [] } = {}) =>
   JSON.stringify({ app: 'setlist', fileVersion: 1, exportedAt: '2026-11-30T10:00:00.000Z', songs, setlists });
 
-/** Chooses Import file… in the More menu and gives the file chooser a file. */
+/** Chooses Import file in the More menu and gives the file chooser a file. */
 async function importFile(page, content) {
   const choosing = page.waitForEvent('filechooser');
   await moreButton(page).click();
-  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await page.getByRole('menuitem', { name: 'Import file' }).click();
   await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(content) });
 }
 

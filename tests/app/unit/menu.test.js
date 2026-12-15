@@ -28,7 +28,7 @@ test('a menu escapes its texts', () => {
 
 const itemsOf = (markup) => [...markup.matchAll(/value="([^"]*)" data-menu-item[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]]);
 
-test('the More button opens the More menu, which starts with Import file… on the list screens', () => {
+test('the More button opens the More menu, which starts with Import file on the list screens', () => {
   const button = String(moreButton());
   assert.match(button, /data-action="open-more"/);
   assert.match(button, /aria-label="More"/);
@@ -36,16 +36,16 @@ test('the More button opens the More menu, which starts with Import file… on t
   assert.match(button, new RegExp(`aria-controls="${MORE_MENU_ID}"`));
   const parts = String(moreMenu(SONGS_MENU_ITEMS));
   assert.match(parts, new RegExp(`<dialog class="menu" id="${MORE_MENU_ID}"`));
-  assert.match(parts, /value="import-file" data-menu-item autofocus>Import file…</);
+  assert.match(parts, /value="import-file" data-menu-item autofocus>Import file</);
   assert.deepEqual(itemsOf(parts), [
-    ['import-file', 'Import file…'], ['export-songs', 'Export songs…'], ['back-up', 'Back up everything'], ['settings', 'Settings…'], ['about', 'About Setlist'],
+    ['import-file', 'Import file'], ['export-songs', 'Export songs'], ['back-up', 'Back up everything'], ['settings', 'Settings'], ['about', 'About Setlist'],
   ]);
 });
 
 // Rule (import-export.md, The More menu): each list screen exports what it lists.
-test('the More menu of the Setlists screen offers Export setlists… and no backup', () => {
+test('the More menu of the Setlists screen offers Export setlists and no backup', () => {
   assert.deepEqual(itemsOf(String(moreMenu(SETLISTS_MENU_ITEMS))), [
-    ['import-file', 'Import file…'], ['export-setlists', 'Export setlists…'], ['settings', 'Settings…'], ['about', 'About Setlist'],
+    ['import-file', 'Import file'], ['export-setlists', 'Export setlists'], ['settings', 'Settings'], ['about', 'About Setlist'],
   ]);
 });
 

@@ -102,7 +102,7 @@ Pasted into the New song form, it fills Title *Amazing Grace*, Artist *Tradition
 ## Two ways into the app
 
 1. **Paste:** copy the ChordPro text, tap **+** on the Songs screen and **Paste from clipboard** in the New song form (or paste into its empty Text field). One song at a time. This contract.
-2. **Import a file:** a Setlist file (`.json`) with many songs, imported with *Import file…*. Its format is [ADR P-0010](https://github.com/besnik/setlist/blob/main/docs/product/decisions/P-0010-setlist-file.md): the title, artist, key, notation, source and date of import are separate fields of each song there, and the header of the text is **not** read on import. A script that writes such a file fills those fields itself, with the same values as this table.
+2. **Import a file:** a Setlist file (`.json`) with many songs, imported with *Import file*. Its format is [ADR P-0010](https://github.com/besnik/setlist/blob/main/docs/product/decisions/P-0010-setlist-file.md): the title, artist, key, notation, source and date of import are separate fields of each song there, and the header of the text is **not** read on import. A script that writes such a file fills those fields itself, with the same values as this table.
 
 ## The AI prompt
 

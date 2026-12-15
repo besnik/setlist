@@ -117,7 +117,7 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 - Rule: the panel is closed whenever a song opens (also after moving to another song in play mode); it is not remembered.
 - Rule: the transposition is remembered with the song (see *Song format*): it stays across closing the song, restarts of the app and updates, it is the same in play mode, and it is in exported files and the backup ([import-export.md](import-export.md#the-setlist-file)). Given another player gets the song, Reset brings back the key as written.
 - Rule: the transposition never changes the stored text, key or notation. The song form shows and saves the text and the key as written; saving the form keeps the transposition.
-- Rule: every list keeps the key **as written**, without the transposition, in its key chip — the Songs screen, the Setlist screen, *Choose songs*, *Export songs…* (CEO, 2026-12-06: the musician sees where a song was moved when it opens). Only the Song view and play mode show the transposition. The *Chord notation* setting (M010) applies to the lists too (see *Chord notation*).
+- Rule: every list keeps the key **as written**, without the transposition, in its key chip — the Songs screen, the Setlist screen, *Choose songs*, *Export songs* (CEO, 2026-12-06: the musician sees where a song was moved when it opens). Only the Song view and play mode show the transposition. The *Chord notation* setting (M010) applies to the lists too (see *Chord notation*).
 - Rule: given a song with the notation `unknown`, then the key chip stays a plain chip (no ▾) and there is no Transpose pill: the app does not know what `B` means (ADR P-0008). A stored transposition of such a song is kept but not used; it is used again when the notation is set.
 - Rule: a tap that leaves the transposition as it was saves nothing (Reset is disabled at 0, so every enabled tap is a change); a saved change updates the time of the song's last edit.
 - Rule: given saving the transposition fails, then the failure message of *Save fails* shows and the song stays as it was before the tap.
@@ -284,7 +284,7 @@ The musician reads chords in the notation they are used to, whatever notation a 
 
 **Where**
 
-- Rule: every place that shows a song's chords or key follows the setting: the song text in the Song view and in play mode (both formats), the key chip in the Song view and play mode, and the key chip of every list — the Songs screen, the Setlist screen, *Choose songs* and *Export songs…*.
+- Rule: every place that shows a song's chords or key follows the setting: the song text in the Song view and in play mode (both formats), the key chip in the Song view and play mode, and the key chip of every list — the Songs screen, the Setlist screen, *Choose songs* and *Export songs*.
 - Rule: the transpose panel follows the setting too: the result ("Hm → Dm") and the Reset label ("Reset to Hm").
 - Rule: these stay as written: the song form (the text and the key as stored), the list of the unreadable chords panel (its items are the chords the app cannot read, so it cannot convert them), exported files and the backup, and the search (which does not search keys).
 - Rule (**with transposition**): transposing works in the song's own notation; the conversion is applied afterwards to its result (CEO, 2026-12-02; see *Transpose*). Example: a `german` song in `C` with `C F G` +3 is in `Eb` and shows `Eb Ab B` (German, as written by the transposer); with *International* it shows `Eb Ab Bb`, and the key chip `C → Eb`.

@@ -153,7 +153,7 @@ test('a Setlist file with attack strings imports as text', async ({ page }) => {
     "setlists": [${JSON.stringify({ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [ATTACK_ID], ...times })}]}`;
   const choosing = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await page.getByRole('menuitem', { name: 'Import file' }).click();
   await (await choosing).setFiles({ name: ATTACK_FIELDS.title, mimeType: 'application/json', buffer: Buffer.from(text) });
   const result = page.getByRole('dialog', { name: 'Import done' });
   await expect(result.locator('p')).toHaveText(['Added: 1 song, 1 setlist.']);
@@ -177,7 +177,7 @@ test('a Setlist file with attack strings imports as text', async ({ page }) => {
   });
   const choosingAgain = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await page.getByRole('menuitem', { name: 'Import file' }).click();
   await (await choosingAgain).setFiles({ name: ATTACK_FIELDS.title, mimeType: 'application/json', buffer: Buffer.from(changed) });
   const question = page.getByRole('dialog', { name: 'Some items differ from yours' });
   await expect(question.locator('li')).toHaveText([`${ATTACK_FIELDS.title} — ${ATTACK_FIELDS.artist}`, `${ATTACK_FIELDS.title} (setlist)`]);

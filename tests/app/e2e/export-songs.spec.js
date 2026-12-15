@@ -1,5 +1,5 @@
 // Export songs (product spec import-export.md: Export songs, File names; "Export songs
-// screen"): Export songs… in the More menu opens the screen as a new history entry; the
+// screen"): Export songs in the More menu opens the screen as a new history entry; the
 // heading, the count, all songs unchecked, Export disabled; the search (a checked song
 // filtered out stays checked); Export downloads one file with the checked songs in the
 // Songs screen's order and no setlists, and closes the screen. The empty states: a unit
@@ -55,9 +55,9 @@ test('Export downloads the checked songs and closes the screen', async ({ page }
   const index = await entryIndex(page);
   const storedBefore = await inStore(page, 'songs', 'getAll');
 
-  await test.step('Export songs… opens the screen with all songs unchecked', async () => {
+  await test.step('Export songs opens the screen with all songs unchecked', async () => {
     await page.getByRole('button', { name: 'More' }).click();
-    await page.getByRole('menuitem', { name: 'Export songs…' }).click();
+    await page.getByRole('menuitem', { name: 'Export songs' }).click();
     await expect(heading(page)).toBeVisible();
     expect(await hash(page)).toBe('#/export');
     expect(await entryIndex(page)).toBe(index + 1);

@@ -112,10 +112,10 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expect.poll(() => height(title), 'one line').toBeLessThan(30);
     await expectFits(page);
     await moreButton(page).click();
-    await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
     await expectFits(page);
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('menuitem', { name: 'Settings…' })).toBeHidden();
+    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeHidden();
   });
 
   await test.step('Setlists and the tab bar: long names shortened, the last row above the bar', async () => {

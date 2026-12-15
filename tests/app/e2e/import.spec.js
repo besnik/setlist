@@ -1,4 +1,4 @@
-// Import file… (product spec import-export.md: Choosing the file, Is it the same song?,
+// Import file (product spec import-export.md: Choosing the file, Is it the same song?,
 // Setlists of the file, Result, Saving fails): the file chooser, the cases A, C and E,
 // conflicts skipped, the file's setlists and their songs, damaged records of the file
 // left out, the result and the screen shown again, and full storage (one transaction,
@@ -24,11 +24,11 @@ const song = (fields) => ({
 const setlistFile = ({ songs = [], setlists = [] } = {}) =>
   JSON.stringify({ app: 'setlist', fileVersion: 1, exportedAt: '2026-11-30T10:00:00.000Z', songs, setlists });
 
-/** Chooses Import file… in the More menu and gives the file chooser a file. */
+/** Chooses Import file in the More menu and gives the file chooser a file. */
 async function importFile(page, content) {
   const choosing = page.waitForEvent('filechooser');
   await moreButton(page).click();
-  await page.getByRole('menuitem', { name: 'Import file…' }).click();
+  await page.getByRole('menuitem', { name: 'Import file' }).click();
   await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(content) });
 }
 
@@ -59,7 +59,7 @@ async function storedSong(page, id) {
   return (await inStore(page, 'songs', 'getAll')).find((record) => record.id === id);
 }
 
-// Rules: Import file… opens the file chooser for one Setlist file. Cases A (same id
+// Rules: Import file opens the file chooser for one Setlist file. Cases A (same id
 // and content), C (another id, same content) and E (new); a conflict (case B) is
 // skipped (Skip in the question) and counted; damaged records of the file are left out
 // and counted; the result shows, and after Close the Songs screen shows the new songs.
@@ -88,7 +88,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
   await test.step('the file chooser takes one Setlist file', async () => {
     const choosing = page.waitForEvent('filechooser');
     await moreButton(page).click();
-    await page.getByRole('menuitem', { name: 'Import file…' }).click();
+    await page.getByRole('menuitem', { name: 'Import file' }).click();
     const chooser = await choosing;
     expect(chooser.isMultiple()).toBe(false);
     expect(await chooser.element().getAttribute('accept')).toBe('.json,application/json');

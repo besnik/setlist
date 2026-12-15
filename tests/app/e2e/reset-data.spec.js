@@ -36,10 +36,10 @@ async function storeMyData(page) {
   await inStore(page, 'setlists', 'put', [MY_SETLIST, DAMAGED_SETLIST]);
 }
 
-// Opens Settings… from the More menu of the Songs screen.
+// Opens Settings from the More menu of the Songs screen.
 async function openSettings(page) {
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Settings…' }).click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(heading(page)).toBeVisible();
 }
 

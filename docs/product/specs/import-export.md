@@ -14,13 +14,13 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 
   | Screen | Where the More button is | Items, in this order |
   |---|---|---|
-  | Songs | page header, to the right of the Add button (+) | **Import file…**, **Export songs…**, **Back up everything**, **Settings…**, **About Setlist** |
-  | Setlists | page header, to the right of the Add button (+) | **Import file…**, **Export setlists…**, **Settings…**, **About Setlist** |
+  | Songs | page header, to the right of the Add button (+) | **Import file**, **Export songs**, **Back up everything**, **Settings**, **About Setlist** |
+  | Setlists | page header, to the right of the Add button (+) | **Import file**, **Export setlists**, **Settings**, **About Setlist** |
   | Setlist | to the right of the setlist's name | **Export setlist** |
   | Song view | to the right of the song's title (song header) | **Export song**, **Print song** *(M101)* |
 
-  Each list screen exports what it lists; Import file… is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings… and then About Setlist are the last items of both list menus; they open the Settings and the About screen ([settings.md](settings.md); CEO, 2026-11-30 and 2026-12-11). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M011) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m011); CEO, 2026-12-07).
-- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. An item that ends with "…" asks for something first (the file to import, the songs or setlists to export) or opens another screen (Settings…); **About Setlist** (M101) has no "…" although it opens a screen, as *About* items do in other apps; the other items send the file out at once (**Print song**, M101, opens the system's print dialog, see [songs.md — Print a song](songs.md#print-a-song-m101)).
+  Each list screen exports what it lists; Import file is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings and then About Setlist are the last items of both list menus; they open the Settings and the About screen ([settings.md](settings.md); CEO, 2026-11-30 and 2026-12-11). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M011) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m011); CEO, 2026-12-07).
+- Rule: an export of what the user chooses or of what the screen shows is named *Export …*; the backup of the whole songbook is *Back up everything*. No menu item ends with "…" (CEO, 2026-12-15: the dots looked untidy in the menu); an item that asks for something first (Import file, Export songs, Export setlists) or opens another screen (Settings, About Setlist) is named by its action alone; the other items send the file out at once (**Print song**, M101, opens the system's print dialog, see [songs.md — Print a song](songs.md#print-a-song-m101)).
 - Rule: choosing an item closes the menu and starts the item. A tap outside the menu, Escape and the Android back gesture close it without doing anything; the screen stays as it was and its address does not change. Opening the menu adds nothing to the history, so the browser's Back button acts as on the screen without the menu (as with a question).
 - Rule: when the menu opens, the keyboard focus goes to its first item; the up and down arrow keys move between the items (Home and End to the first and the last), Enter or Space chooses the focused one. When the menu closes without a choice, the focus returns to the More button. These rules hold for every More menu.
 
@@ -41,8 +41,8 @@ What every export writes and the import reads. Details of the format: [ADR P-001
   | Export | File name |
   |---|---|
   | Back up everything | `setlist-backup-<date>.json`, e.g. `setlist-backup-2026-11-30.json` |
-  | Export songs… | `setlist-songs-<date>.json` |
-  | Export setlists… | `setlist-setlists-<date>.json` (also with one setlist checked) |
+  | Export songs | `setlist-songs-<date>.json` |
+  | Export setlists | `setlist-setlists-<date>.json` (also with one setlist checked) |
   | Export song | `<title>.json`, e.g. `Tichá noc.json` |
   | Export setlist | `<setlist name>.json`, e.g. `Friday gig.json` |
 
@@ -82,7 +82,7 @@ A reminder so the songbook does not live on one device for months without a back
 
 ### Export songs
 
-- Rule: Export songs… (Songs screen) opens a screen to choose songs for an export, address `#/export`: the heading "Export songs", below it the number of checked songs ("0 selected", "3 selected"), the search field and all songs with a checkbox. It looks and works like [Choose songs](setlists.md#choose-songs-song-picker) of a setlist (sorting, the search, tapping a row, a checked song filtered out stays checked), but it is its own screen: the two may change apart later (CEO, 2026-11-30). No song is checked when it opens; the search text starts empty.
+- Rule: Export songs (Songs screen) opens a screen to choose songs for an export, address `#/export`: the heading "Export songs", below it the number of checked songs ("0 selected", "3 selected"), the search field and all songs with a checkbox. It looks and works like [Choose songs](setlists.md#choose-songs-song-picker) of a setlist (sorting, the search, tapping a row, a checked song filtered out stays checked), but it is its own screen: the two may change apart later (CEO, 2026-11-30). No song is checked when it opens; the search text starts empty.
 - Rule: given the library has no songs, then the list area shows "No songs yet."; given a search with no match, "No songs found."
 - Rule: the screen has two buttons, always visible at the bottom: Cancel and Export. Export is disabled while no song is checked.
 - Rule: Export writes one file with the checked songs, in the order of the Songs screen, and no setlists; then sends it out. After the file is downloaded or shared, the screen closes and the Songs screen shows again. Given the share menu was closed without a choice, the screen stays open with its songs checked.
@@ -92,7 +92,7 @@ A reminder so the songbook does not live on one device for months without a back
 
 ### Export setlists
 
-- Rule: Export setlists… (Setlists screen) opens a screen to choose setlists for an export, address `#/export-setlists`: the heading "Export setlists", below it the number of checked setlists ("0 selected", "2 selected"), and all setlists with a checkbox, in the order of the Setlists screen (the last changed first). Each row shows the setlist's name and the number of its songs that exist, as on the Setlists screen ("12 songs"). Tapping a row checks or unchecks it. No setlist is checked when it opens. There is no search (CEO, 2026-12-01). It works like *Export songs* but is its own screen.
+- Rule: Export setlists (Setlists screen) opens a screen to choose setlists for an export, address `#/export-setlists`: the heading "Export setlists", below it the number of checked setlists ("0 selected", "2 selected"), and all setlists with a checkbox, in the order of the Setlists screen (the last changed first). Each row shows the setlist's name and the number of its songs that exist, as on the Setlists screen ("12 songs"). Tapping a row checks or unchecks it. No setlist is checked when it opens. There is no search (CEO, 2026-12-01). It works like *Export songs* but is its own screen.
 - Rule: given there are no setlists, then the list area shows "No setlists yet."
 - Rule: the screen has two buttons, always visible at the bottom: Cancel and Export. Export is disabled while no setlist is checked.
 - Rule: Export writes one file (named as in *File names*) with the checked setlists, in the order of the Setlists screen, and the songs of these setlists, each song once, in the order of the Songs screen; then sends it out. A song of a setlist that no longer exists is not in the file, and its id is left out of the setlist in the file (as in *Export a setlist*). A checked empty setlist is in the file too. After the file is downloaded or shared, the screen closes and the Setlists screen shows again. Given the share menu was closed without a choice, the screen stays open with its setlists checked.
@@ -119,7 +119,7 @@ A reminder so the songbook does not live on one device for months without a back
 
 #### Choosing the file
 
-- Rule: Import file… opens the device's file chooser. Given the user chooses a file, then the app reads and checks it (see *Checking the file*); given the user closes the chooser without a file, nothing happens.
+- Rule: Import file opens the device's file chooser. Given the user chooses a file, then the app reads and checks it (see *Checking the file*); given the user closes the chooser without a file, nothing happens.
 - Rule: nothing is saved before the file has been checked and, when there are conflicts, the user has chosen what to do. A whole import is saved at once: all of it, or nothing.
 
 #### Checking the file
@@ -247,10 +247,10 @@ Songs screen (the Setlists screen the same):
 │ Songs              ┌──┐ ┌──┐   │
 │ 12 songs           │+ │ │⋯ │   │
 │        ┌─────────────────────┐ │  menu card below the button, its right edge
-│        │ Import file…        │ │  on the button's right edge, just below it
-│        │ Export songs…       │ │  (Setlists screen: Export setlists…
+│        │ Import file        │ │  on the button's right edge, just below it
+│        │ Export songs       │ │  (Setlists screen: Export setlists
 │        │ Back up everything  │ │  and no Back up everything)
-│        │ Settings…           │ │  (both screens)
+│        │ Settings           │ │  (both screens)
 │        │ About Setlist       │ │  (both screens, M101)
 │        └─────────────────────┘ │
 ```

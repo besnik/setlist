@@ -8,13 +8,13 @@
 // the file. Their messages show in a dialog rendered into the place next to the menu
 // (ui/library-message.js).
 //
-// Import file…: the flow is in ui/import-flow.js.
+// Import file: the flow is in ui/import-flow.js.
 //
-// Export songs…: opens the Export songs screen (ui/screens/export-songs-screen.js),
-// which chooses the songs and sends the file out. Export setlists…: opens the Export
+// Export songs: opens the Export songs screen (ui/screens/export-songs-screen.js),
+// which chooses the songs and sends the file out. Export setlists: opens the Export
 // setlists screen (ui/screens/export-setlists-screen.js), the same for setlists.
 //
-// Settings…: opens the Settings screen (ui/screens/settings-screen.js). About Setlist:
+// Settings: opens the Settings screen (ui/screens/settings-screen.js). About Setlist:
 // opens the About screen (ui/screens/about-screen.js).
 //
 // Print song: opens the system's print dialog; the print layout is styles/print.css.
