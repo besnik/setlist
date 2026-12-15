@@ -78,7 +78,7 @@ test('a row opens the setlist with its songs in order', async ({ page }) => {
   });
 });
 
-// UX (T-152): the key sits in its tinted chip, each row is at least 70 px high, and on a
+// UX (T-152): the key sits in its tinted chip, each row is at least 78 px high, and on a
 // 320 px phone a three-digit position stays in its column, clear of the card's edge and
 // of the title (a setlist holds up to 500 songs).
 test('the rows keep the key chip and room for a three-digit position', async ({ page }) => {
@@ -95,7 +95,7 @@ test('the rows keep the key chip and room for a three-digit position', async ({ 
 
   const first = songRows(page).first();
   expect(await first.locator('.key-chip').evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
-  expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(70);
+  expect((await first.boundingBox()).height).toBeGreaterThanOrEqual(78);
 
   const last = songRows(page).last();
   await last.scrollIntoViewIfNeeded();

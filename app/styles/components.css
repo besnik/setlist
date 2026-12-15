@@ -1410,7 +1410,7 @@
 
 /* Card list (the Songs screen, a setlist, Edit setlist, the song picker): the rows sit in
    one surface card at the column's width, a 1 px line between them; each row at least
-   70 px high with a padding of 14 px 20 px (an edit row 64 px, 4 px), pressed (and hover with a mouse) --color-line, the
+   78 px high with a padding of 18 px 20 px (an edit row 64 px, 4 px), pressed (and hover with a mouse) --color-line, the
    keyboard focus inside the row. The key keeps its chip (CEO, T-152). */
 .card-list {
   gap: 0;
@@ -1425,8 +1425,8 @@
 
 .card-list .song-row,
 .card-list .checkbox-row {
-  min-height: 70px;
-  padding: 14px 20px;
+  min-height: 78px;
+  padding: 18px 20px;
   border-radius: 0;
 }
 

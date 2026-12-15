@@ -536,11 +536,11 @@ A browse screen. Tokens and components: [design guidelines](../design/guidelines
 
 ### Songs screen (M001)
 
-*Look from T-150 (M201); the card list, 70 px rows with the key chip and no line under the top bar from T-152.*
+*Look from T-150 (M201); the card list, 78 px rows with the key chip and no line under the top bar from T-152.*
 
 Based on the T-150 prototype (CEO, 2026-12-15): of three variants, the CEO chose **C, a compact top bar and a flat list**, with the Add button kept in the header next to More (as variant A) and the empty songbook of variant A. Rejected: **A**, today's cards refined (kept only its Add button and empty songbook); **B**, rows grouped under letter headings (A, B, Č …); and the floating "+ Add song" button of C, because it covers the version line and a row's key, and adding a song is rarer than looking through the list.
 
-Changed in T-152 (CEO, 2026-12-15, while choosing the look of the Setlists screens): the flat rows divided only by lines gave way to the **card list** — the rows sit on the surface background in one card, a line between them — because the CEO prefers rows set apart by their background; and the line under the top bar was dropped. The same list is used by a setlist, Edit setlist and the song picker ([setlists.md](setlists.md#ux-and-visual-design)). After trying it, the CEO found the rows cramped: the key went back into its chip (plain text in the first version of T-152) and the rows grew from 64 to 70 px. Separate song cards with a gap were tried in a second prototype and rejected — the card list sets the song lists apart from the setlist cards, fits more songs and looks calmer (details in [setlists.md](setlists.md#ux-and-visual-design)).
+Changed in T-152 (CEO, 2026-12-15, while choosing the look of the Setlists screens): the flat rows divided only by lines gave way to the **card list** — the rows sit on the surface background in one card, a line between them — because the CEO prefers rows set apart by their background; and the line under the top bar was dropped. The same list is used by a setlist, Edit setlist and the song picker ([setlists.md](setlists.md#ux-and-visual-design)). After trying it, the CEO found the rows cramped: the key went back into its chip (plain text in the first version of T-152) and the rows grew from 64 to 78 px. Separate song cards with a gap were tried in a second prototype and rejected — the card list sets the song lists apart from the setlist cards, fits more songs and looks calmer (details in [setlists.md](setlists.md#ux-and-visual-design)).
 
 Phone, 320 px wide:
 
@@ -553,7 +553,7 @@ Phone, 320 px wide:
 │ │ 🔍 Search title, artist    │ │  search field with a magnifier, 48 px
 │ └────────────────────────────┘ │  10 px: the end of the top bar (no line)
 │ ┌────────────────────────────┐ │  8 px
-│ │ A od Prešova           [G] │ │  card list: rows of at least 70 px on
+│ │ A od Prešova           [G] │ │  card list: rows of at least 78 px on
 │ │ Traditional                │ │  --color-surface, title (row), artist
 │ ├────────────────────────────┤ │  (small, muted); the key chip right;
 │ │ Amazing Grace          [G] │ │  1 px line between rows
@@ -596,11 +596,11 @@ Searching, no match, no songs:
 - **Page header:** "Songs" and the count on one line (the count after the heading, `--space-2` apart, on the heading's baseline; on a very narrow screen it wraps below). Add (round, accent) and More on the right, centered on the line.
 - **Search field:** the shared search field with a magnifier (see the guidelines). It is not focused on start, because the phone keyboard would cover the list.
 - **Backup reminder:** when due, the card sits below the top bar, above the list (it scrolls with the list).
-- **Song list:** the card list (T-152; guidelines, *Card list*): one `--color-surface` card at the column's width with `--radius-card`, the rows inside it divided by a 1 px `--color-line` line, `--space-2` below the top bar. A row, at least 70 px high, padding 14 px 20 px: title and artist on one line each with an ellipsis; the key chip at the right (guidelines, *Song row*; it never shrinks); a song without a key has no chip. The whole row opens the Song view; pressed (and hover with a mouse): `--color-line`; keyboard focus: the accent outline inside the row.
+- **Song list:** the card list (T-152; guidelines, *Card list*): one `--color-surface` card at the column's width with `--radius-card`, the rows inside it divided by a 1 px `--color-line` line, `--space-2` below the top bar. A row, at least 78 px high, padding 18 px 20 px: title and artist on one line each with an ellipsis; the key chip at the right (guidelines, *Song row*; it never shrinks); a song without a key has no chip. The whole row opens the Song view; pressed (and hover with a mouse): `--color-line`; keyboard focus: the accent outline inside the row.
 - **Empty states:** both in the dashed empty-state box, centered; see the rules for the texts.
 - **Wide screens:** the same layout in the 720 px column.
 
-Self-check (320 px to 720 px, portrait and landscape): the header line holds "Songs", "999 songs" and the two buttons at 288 px (a longer count wraps below the heading); touch targets are 44 px (buttons) and at least 70 px (rows); the key chip is `--color-chord` on `--color-tint` (contrast in the guidelines' table); the sticky bar is about 125 px high, so a 320 × 568 phone still shows about four rows above the tab bar (in landscape, about two — accepted, the list is a browse screen).
+Self-check (320 px to 720 px, portrait and landscape): the header line holds "Songs", "999 songs" and the two buttons at 288 px (a longer count wraps below the heading); touch targets are 44 px (buttons) and at least 78 px (rows); the key chip is `--color-chord` on `--color-tint` (contrast in the guidelines' table); the sticky bar is about 125 px high, so a 320 × 568 phone still shows about four rows above the tab bar (in landscape, about two — accepted, the list is a browse screen).
 
 The exact values live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
 
