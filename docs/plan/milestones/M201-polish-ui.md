@@ -16,13 +16,17 @@ Made a milestone by the CEO (2026-12-15):
 - **Icons:** one consistent set (stroke, size, metaphors), each icon checked for meaning without a label; the app icon and the install screen.
 - **Details:** spacing, type scale, colours and contrast (WCAG AA), focus and pressed states, transitions, safe areas on phones, the dark theme.
 - **UX:** the number of taps for the common flows (find a song, build a setlist, start the play mode), the clarity of the messages, the first launch.
-- **Candidates from the [inbox](../inbox.md):** the accent colour choice, the play mode in a short landscape window, the *More* button position (T-082). The analysis decides which are in.
+- **Accent colour choice (in, CEO 2026-12-15):** a setting in *Settings* so not everyone has to live with orange. The colours are already CSS custom properties in `app/styles/tokens.css`, so the setting only overrides `--color-accent` and its related tokens (a short list of tested colours, each checked for contrast in the light and the dark theme); the app icon stays fixed. A device preference, kept by *Reset data* like the theme.
+- **Play mode in a short landscape window (in, CEO 2026-12-15):** a phone on its side shows only about 2–3 lines of the first screen today; the top bar and the play bar are hidden or made much smaller there, so more lines fit, and the actions stay one tap away.
+- **Candidate from the [inbox](../inbox.md):** the *More* button position in the Song view header (T-082). The analysis decides.
 - **Rules:** [design guidelines](../../product/design/) stay the source; they are updated with every decision. A look-only change needs no new e2e test; a changed flow does.
 - **A check with real use:** the CEO tries the result on the phone he plays with, on a real gig-like session, before the milestone closes.
 
 ## Questions for the analysis
 
 - Which findings are worth the cost, and which are left for later (the list is ordered by effect on a new user)?
+- Landscape: what is hidden and how it comes back (a tap on the text, a swipe), and does the play bar keep Previous and Next reachable by thumb?
+- Accent colour: how many colours, and are two sets needed for the light and the dark theme?
 - Does a new icon set need a dependency or an asset licence (a CEO decision)?
 - Is a screenshot of every screen kept as a reference (not committed as test fixtures that go stale)?
 
