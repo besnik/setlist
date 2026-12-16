@@ -1,6 +1,6 @@
 # Import and export
 
-- **Status:** approved
+- **Status:** draft
 
 ## Purpose
 
@@ -121,6 +121,7 @@ A reminder so the songbook does not live on one device for months without a back
 #### Choosing the file
 
 - Rule: Import file opens the device's file chooser. Given the user chooses a file, then the app reads and checks it (see *Checking the file*); given the user closes the chooser without a file, nothing happens.
+- Rule *(M202)*: Import file takes two kinds of file: a **Setlist file** (many songs and setlists, the rest of this section) and a **song text** (one song as ChordPro or chords over lyrics, see *A song text*). The app tells them apart mostly by the content (CEO, 2026-12-16: the item keeps its name, the app finds out what the file is): the file is read as UTF-8 and a byte order mark at its start is dropped; then, given the file's name ends with `.json` (letter case ignored) or its text is JSON (any JSON value, also a list or a number), it is checked as a Setlist file exactly as before — so a damaged backup still gets "This is not a Setlist file.", never the song form; otherwise it is a song text. The name is used only for this choice, never shown or stored. The chooser offers `.json`, `.cho`, `.chordpro`, `.chopro`, `.crd`, `.pro` and `.txt` files; where the device lets the user choose any file, the content still decides.
 - Rule: nothing is saved before the file has been checked and, when there are conflicts, the user has chosen what to do. A whole import is saved at once: all of it, or nothing.
 
 #### Checking the file
@@ -131,7 +132,7 @@ A reminder so the songbook does not live on one device for months without a back
   |---|---|
   | The file is larger than 20 MB (a megabyte is 1024 × 1024 bytes; checked before it is read) | "The file is too big: 25 MB, at most 20 MB." (with the file's size, rounded up) |
   | The file cannot be read | "Could not read the file." |
-  | The file is not JSON, or not a Setlist file: the marker of [ADR P-0010](../decisions/P-0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
+  | The file is JSON but not a Setlist file: the marker of [ADR P-0010](../decisions/P-0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
   | The file was made by a newer version of the file format | "This file was made by a newer version of Setlist. Update the app, then import it again." |
   | More than 5000 songs or 1000 setlists | "The file holds too many songs: 6200, at most 5000." (or "too many setlists: …, at most 1000.") |
   | No song and no setlist in it can be read | "The file has no songs or setlists." |
@@ -140,6 +141,25 @@ A reminder so the songbook does not live on one device for months without a back
 - Rule: a damaged song or setlist is left out of the import (the rest is imported) and counted in the result. A song or setlist whose id is in the file twice: the first one counts, the next ones are damaged (a damaged record does not count as the first: given the first record with an id is damaged, the next good one with that id is imported).
 - Rule: fields the app does not know are ignored. A missing or bad transposition counts as 0 (T-098). A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m004) (`plain`, `unknown`).
 - Rule: a setlist is checked on the ids as they are in the file (so 501 ids, or an id twice, make it damaged); only then are ids left out that name neither a song of the file nor a song on the device. Damaged songs of the file count as not in the file.
+
+#### A song text *(M202)*
+
+One song from a file — e.g. a `.cho` file downloaded from a website or written by the private scripts — comes in as if its text were pasted into the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m011)). Nothing is saved until the user saves the form.
+
+- Rule: the text is kept exactly as read (UTF-8, without the byte order mark, which marks the file and is not part of the song).
+- Rule: given one of these, then nothing changes and a message shows, titled "Import file", with one button, Close:
+
+  | When | Message |
+  |---|---|
+  | The file holds a zero byte (a picture, a PDF, any binary file) | "This is not a Setlist file or a song text." |
+  | The file is not valid UTF-8 (e.g. a text saved in an old Central European encoding) | "Could not read the song text. Save the file as UTF-8 text, then import it again." |
+  | The text is empty or only spaces and line breaks | "The file is empty." |
+  | The text is longer than the song text's maximum (50 000 characters, [songs.md — Song form](songs.md#manage-songs-m005)) | "The song text is too long: 61 200 characters, at most 50 000." (with the text's length) |
+
+- Rule: otherwise the New song form opens with the file's text in the Text field and autofill runs as for a paste into an empty form: the header fills the fields and the format is selected ([Autofill](songs.md#bringing-songs-in-m011)), and the filled fields are marked "from text". The result line of the start block reads "Text from the file. Filled in: Title, Artist, …" (or "Text from the file. Nothing to fill in.") and offers *Paste again*, not *Undo paste* (an undo would only empty the form; Cancel does that).
+- Rule: the form is the ordinary New song form: the text and the filled fields are unsaved changes (Cancel asks *Discard changes?*); Save adds the song as any new song; Cancel and Back return to the screen where Import file was tapped. With a Source from the text (`{x_source}`), the date of import is the day of saving.
+- Rule: one file is one song: the whole text goes into the Text field, also when it holds several songs. The file's name is not used (a song without `{title}` gets its title typed by the user).
+- Rule: the text is data from outside like a pasted one (see *Security*): shown as plain text, nothing in it runs.
 
 #### Is it the same song?
 
@@ -220,7 +240,7 @@ A reminder so the songbook does not live on one device for months without a back
 #### Security
 
 - Rule: a file is data from outside, like a song typed by the user: every field of an imported song or setlist is shown as plain text everywhere — also in the conflict question and the result. Markup such as `<script>` or `<img src=x onerror=…>` shows as written and nothing in it runs.
-- Rule: the file is read only as JSON; nothing in it is ever run, and nothing in it is used as an address or a file name on the device.
+- Rule: a Setlist file is read only as JSON and a song text only as text (M202); nothing in either is ever run, and nothing in it is used as an address or a file name on the device.
 - Rule: only the known fields of a song and a setlist are taken from the file (see *Checking the file*); the limits of the file size and of the numbers of songs and setlists keep a huge file from freezing the app.
 
 ## UX and visual design
@@ -358,13 +378,19 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
+Song text (M202, T-167):
+- `domain/library-file.js` or a new pure `domain/import-kind.js`: what a chosen file is (`setlist-file` when its text parses as JSON, else `song-text`) and the checks of a song text (zero byte, empty, too long) as error codes; the words in `ui/components/import-message.js`.
+- `ui/files.js`: the chooser's `accept` list; reading the bytes and decoding them with `TextDecoder('utf-8', { fatal: true })` (an invalid file is an error code, not a replaced character), the byte order mark dropped.
+- `ui/import-flow.js`: a song text leaves the Setlist path and hands the text to the New song form. The form gets it the way it already keeps a draft (`ui/song-draft.js`), then runs the one autofill of a paste (`domain/song-autofill.js`) with its own status words; no second autofill path. Where Cancel goes back to follows the router's history state.
+- One e2e test for the new flow (import a `.cho` file → the form filled → Save); the error cases as unit tests.
+
 Backup reminder (M101): the pure rule, the stored state, the one place that marks a change and where the time of a backup is saved are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/backup-reminder.js`, `data/database.js` and `ui/screens/songs-screen.js`.
 
 ## Out of scope
 
 - A choice per song in the conflict question (later, if needed — [inbox](../../plan/inbox.md)).
 - A restore that first deletes everything on the device (the import always merges).
-- Importing `.cho` or `.txt` files (one song comes in as a ChordPro text pasted into the New song form, [songs.md — Bringing songs in](songs.md#bringing-songs-in-m011), M011; fetching songs from websites belongs to the private scripts).
+- Importing several song texts at once (several files, a folder, a zip) or several songs from one text; texts in encodings other than UTF-8 (the private scripts convert them); the file's name as the song's title (M202). Fetching songs from websites belongs to the private scripts.
 - Reading the header of a song's text (`{title}`, `{x_notation}` …) on import: the Setlist file has these as fields ([ChordPro for Setlist](../chordpro-contract.md#two-ways-into-the-app)).
 - Automatic or cloud backup, sync between devices.
 - A setting for the 30 days, or snoozing the reminder for a chosen time.
