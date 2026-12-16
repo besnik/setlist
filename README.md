@@ -39,7 +39,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 
 - **Songbook** — your songs with lyrics and chords in one place, with search. Write songs as plain text or ChordPro; chords are highlighted.
 - **Transpose and notation** — move a song to another key one semitone at a time, and show chords the international way (`B`) or the German one (`H`).
-- **Bring songs in** — paste a ChordPro text and the form fills itself in. A ready-made AI prompt turns a photo or a PDF of a song into such a text.
+- **Bring songs in** — paste a ChordPro text and the form fills itself in. A ready-made AI prompt helps you turn a photo or a PDF of a song into such a text in any AI chat.
 - **Setlists** — build setlists for gigs, rehearsals or jam sessions and put the songs in order.
 - **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
 - **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
