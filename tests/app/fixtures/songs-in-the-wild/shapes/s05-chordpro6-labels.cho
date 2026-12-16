@@ -1,0 +1,10 @@
+{title: Lorem ipsum}
+{start_of_verse: label="Verse 1"}
+[G]Dolor sit [C]amet con[D]sectetur
+{end_of_verse}
+{start_of_chorus label="Chorus"}
+[Em]Adipiscing [C]elit sed [G]do eiusmod
+{end_of_chorus}
+{start_of_verse label="Verse 2"}
+[G]Tempor incidi[C]dunt ut [D]labore
+{end_of_verse}

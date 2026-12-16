@@ -1,0 +1,11 @@
+{title: Lorem ipsum}
+{start_of_tab}
+e|-----0-----0-----|
+B|---1-----1-------|
+G|-0-----0-----0---|
+{end_of_tab}
+{start_of_grid}
+| G . . . | C . . . |
+| D . . . | G . . . |
+{end_of_grid}
+[G]Dolor sit [C]amet con[D]sectetur

@@ -30,7 +30,7 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
   manifest.webmanifest  web app manifest (install; its id, scope and start_url are permanent)
 tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
-tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import)
+tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import); `songs-in-the-wild/` is the corpus of anonymised song texts of M202, read by a unit test
 tests/tools/          tests of the development tools
 tools/                development tools for the whole repository (dev server, check, build of the published folder)
 docs/                 knowledge base (not deployed)
@@ -47,7 +47,7 @@ main.js  →  ui  →  data  →  domain
 ```
 
 - Imports only point to the right; a layer may import any layer to its right (e.g. `ui` may use `domain` directly). `domain` imports nothing outside `domain`.
-- Tests may import anything; `tools/` import nothing from `app/`.
+- Tests may import anything; `tools/` import nothing from `app/`, except `tools/song-report.js`, which reads songs with the domain layer's own readers (so the report says what the app would make of a file).
 - **Code of one outside provider lives in its own module or folder named after the provider** (CEO, 2026-12-14), e.g. `data/sync/google-drive.js`, later `data/sync/dropbox.js` or `data/sync/onedrive/`. Only there: the provider's name in code, its addresses, sign-in, API calls, types and error codes. The rest of the app knows only the shared contract (e.g. the sync connector contract, sync.md) and gets the provider's display name from the registry, so adding or removing a provider changes one module or folder and its registry entry.
 - **domain** — fully unit-testable in Node. It holds:
   - data types (JSDoc)

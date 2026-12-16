@@ -5,7 +5,8 @@
 // 1. Every source file (.js, .css, .html) starts with a header comment.
 // 2. Parts are isolated: a part imports only its own files. The only exception is
 //    the app's pure domain layer (app/src/domain/), which other parts may import —
-//    except tools/, which import nothing from app/. Tests may import anything.
+//    except tools/, which import nothing from app/, with one exception: the song report
+//    (tools/song-report.js) reads songs with the app's own readers. Tests may import anything.
 // 3. The app imports only relative paths to existing files (no packages, no CDN).
 // 4. Layers inside app/src: main.js → ui → data → domain. A layer imports only
 //    itself and layers to its right.
@@ -54,6 +55,7 @@ const SOURCE_EXTENSIONS = ['.js', '.css', '.html'];
 const SKIP_DIRS = new Set(['.git', '.github', '.claude', 'node_modules', 'docs', 'test-results', 'playwright-report', '_site', '.wrangler']);
 const LAYERS = ['domain', 'data', 'ui', 'main'];
 const DOMAIN_DIR = 'app/src/domain/';
+const SONG_REPORT = 'tools/song-report.js'; // the one tool that may import the domain layer
 const RENDERER = 'app/src/ui/html.js';
 const WORKER = 'app/sw.js';
 const DEFAULT_BASE = 'origin/main';
@@ -139,9 +141,9 @@ export function importProblems(path, source, exists) {
 
     const targetPart = target.split('/')[0];
     if (targetPart !== part) {
-      const domainAllowed = part !== 'tools' && target.startsWith(DOMAIN_DIR);
+      const domainAllowed = (part !== 'tools' || path === SONG_REPORT) && target.startsWith(DOMAIN_DIR);
       if (!domainAllowed) {
-        problems.push(`${where} from another part (${targetPart}/). Parts are isolated; only ${DOMAIN_DIR} may be shared, and tools/ import nothing from app/ (see ARCHITECTURE.md, "Repository layout").`);
+        problems.push(`${where} from another part (${targetPart}/). Parts are isolated; only ${DOMAIN_DIR} may be shared, and tools/ import nothing from app/ (but the song report, which may import the domain layer; see ARCHITECTURE.md, "Repository layout").`);
       }
       continue;
     }
