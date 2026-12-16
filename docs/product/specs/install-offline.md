@@ -59,7 +59,7 @@ Tokens: [design guidelines](../design/guidelines.md).
 
 ### App icon and install
 
-- Provisional icon until the CEO chooses the logo and brand colors: a rounded square in the accent color with a white bold "S" in the display font, centered.
+- The icon (chosen by the CEO from a prototype of four variants, T-155, 2026-12-16): a rounded square with a diagonal blend of orange from light (`#ff7a4d`, top left) to deep (`#d23f10`, bottom right) — the same blend as the filled accent buttons — and a white bold "S" in the display font, centered, with a soft shadow. The icon stays orange whatever accent colour is chosen in Settings.
 - The "S" stays inside the central safe zone, so Android can cut the icon into a circle, a squircle or a rounded square without cutting the letter. There is a rounded icon for browsers and Windows, a full-bleed *maskable* one for Android and a full-bleed one for the iPhone home screen (which rounds the corners itself).
 - Name and short name: "Setlist".
 - Splash screen and window background (Android) are dark — a short dark splash is harmless in daylight and never blinds on a dark stage. The window bar follows the theme. On Windows in light mode the window may show the dark background for a moment while starting — accepted.
