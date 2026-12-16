@@ -14,7 +14,7 @@
 // Pure logic, no browser APIs: the cloud, the merge and the storage are other modules'
 // work.
 
-import { FILE_MARKER, FILE_VERSION, parseJson, setlistEntry, songEntry } from './library-file.js';
+import { FILE_MARKER, JSON_VERSION, parseJson, setlistEntry, songEntry } from './library-file.js';
 import { validateSetlist } from './setlists.js';
 import { isDateTime, validateSong } from './song-fields.js';
 
@@ -47,7 +47,7 @@ export const SYNC_VERSION = 1;
 /**
  * Why a sync file cannot be used; sync turns it into its message.
  * - `newer-version`: written by a newer version of the app (a higher `syncVersion` or
- *   `fileVersion`): nothing is written.
+ *   `jsonVersion`): nothing is written.
  * - `damaged`: not JSON, not a sync file, or any record or mark in it cannot be used:
  *   the file is not overwritten.
  * @typedef {{ code: 'newer-version' } | { code: 'damaged' }} SyncFileError
@@ -74,7 +74,7 @@ const markEntry = ({ kind, id, deletedAt }) => ({ kind, id, deletedAt });
 export function writeSyncFile({ songs, setlists, deleted }, writtenAt) {
   return JSON.stringify({
     app: FILE_MARKER,
-    fileVersion: FILE_VERSION,
+    jsonVersion: JSON_VERSION,
     syncVersion: SYNC_VERSION,
     exportedAt: writtenAt,
     songs: songs.map(songEntry),
@@ -133,9 +133,9 @@ export function readSyncFile(text) {
   const damaged = /** @type {SyncReadResult} */ ({ ok: false, error: { code: 'damaged' } });
   const data = parseJson(text);
   if (!isObject(data) || data.app !== FILE_MARKER) return damaged;
-  const { fileVersion, syncVersion, songs, setlists, deleted } = data;
-  if (!isVersion(fileVersion) || !isVersion(syncVersion)) return damaged;
-  if (fileVersion > FILE_VERSION || syncVersion > SYNC_VERSION) return { ok: false, error: { code: 'newer-version' } };
+  const { jsonVersion, syncVersion, songs, setlists, deleted } = data;
+  if (!isVersion(jsonVersion) || !isVersion(syncVersion)) return damaged;
+  if (jsonVersion > JSON_VERSION || syncVersion > SYNC_VERSION) return { ok: false, error: { code: 'newer-version' } };
   if (!Array.isArray(songs) || !Array.isArray(setlists) || !Array.isArray(deleted)) return damaged;
   const keys = new Set();
   const checkedSongs = checkAll(songs, validateSong, (song) => `song:${song.id}`, keys);

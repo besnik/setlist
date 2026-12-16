@@ -2,8 +2,8 @@
 // (M5)", and setlists.md, Saved on the device): IndexedDB `setlist` with the object
 // stores `songs` and `setlists`, and for sync (sync.md, ADR P-0014) `deleted` (the
 // deletion marks) and `syncBase` (what was remembered at the last sync). The only
-// code in the app that touches IndexedDB. It
-// owns the data version (the database version) and its upgrades, writes the sample
+// code in the app that touches IndexedDB (with migrations.js, its upgrade steps). It
+// opens the database at dbVersion and runs the steps, writes the sample
 // songs and the sample setlist on the very first start, wraps IndexedDB's events in
 // promises, and gives the repositories the fallback for refused storage
 // (readOrSamples) and the request to keep the data (askToKeepData).
@@ -31,20 +31,28 @@ import { markDataChanged } from './settings-repository.js';
 import { SAMPLE_TIME, changeTime } from '../domain/change-time.js';
 import { SAMPLE_SETLISTS } from './sample-setlists.js';
 import { SAMPLE_SONGS } from './sample-songs.js';
+import { DB_VERSION, migrate } from './migrations.js';
 
 const NAME = 'setlist';
 
-// The data version. Raise it when the shape of the stored data changes, and add an
-// upgrade step in upgrade() that converts the old records in the same transaction.
-// 1: songs (M5). 2: setlists (M6). 3: deletion marks and the sync base (M104).
-const VERSION = 3;
+// dbVersion comes from the steps in migrations.js: a change of the stored shape adds
+// a step there, never a change here.
 
 export const SONGS = 'songs';
 export const SETLISTS = 'setlists';
 /** Deletion marks: `{ kind: 'song' | 'setlist', id, deletedAt }`, key [kind, id]. */
 export const DELETED = 'deleted';
-/** What was synced last: `{ kind: 'song' | 'setlist', id, updatedAt }`, key [kind, id]; written by sync. */
+/** What was synced last: SyncBaseEntry records, key [kind, id]; written by sync. */
 export const SYNC_BASE = 'syncBase';
+
+/**
+ * A record of the sync base: the song or setlist with this id had `updatedAt` at the
+ * last sync.
+ * @typedef {object} SyncBaseEntry
+ * @property {'song' | 'setlist'} kind
+ * @property {string} id
+ * @property {string} updatedAt an ISO date-time
+ */
 
 /** The kind of a deletion mark or a sync base entry, by the store of its record. */
 const KINDS = Object.freeze({ [SONGS]: 'song', [SETLISTS]: 'setlist' });
@@ -297,12 +305,12 @@ function open() {
       // The getter itself throws SecurityError where the browser refuses storage;
       // indexedDB is missing in very old browsers.
       if (!globalThis.indexedDB) return unavailable(undefined);
-      request = globalThis.indexedDB.open(NAME, VERSION);
+      request = globalThis.indexedDB.open(NAME, DB_VERSION);
     } catch (error) {
       if (error?.name !== 'SecurityError') throw error;
       return unavailable(error);
     }
-    request.onupgradeneeded = (event) => upgrade(request.result, event.oldVersion);
+    request.onupgradeneeded = (event) => upgrade(request.result, request.transaction, event.oldVersion);
     request.onerror = () => {
       // The data are of a newer version than this app knows: a newer app version
       // opened them (in another tab, before this one). Like a closed database, not
@@ -329,27 +337,18 @@ function open() {
 }
 
 /**
- * Brings the database from `oldVersion` to VERSION, inside the upgrade transaction
- * (all of it is written or nothing). Only a new install (no database, 0) gets the
- * sample songs and the sample setlist — the only time they are written by themselves,
- * so a deleted one never comes back (Reset data writes them again, when the user asks).
- * Data of version 1 (songs only) keep their songs exactly and get an empty store of
- * setlists: the sample songs may be changed or deleted by then. Data of version 2
- * keep their records and times exactly and get empty stores of deletion marks and of
- * the sync base (nothing was deleted or synced as far as sync knows).
+ * Brings the database from `oldVersion` to DB_VERSION inside the upgrade transaction
+ * (all of it is written or nothing): the steps of migrations.js, one after another.
+ * Only a new install (no database, 0) then gets the sample songs and the sample
+ * setlist — the only time they are written by themselves, so a deleted one never
+ * comes back (Reset data writes them again, when the user asks).
  * @param {IDBDatabase} db
+ * @param {IDBTransaction} transaction
  * @param {number} oldVersion
  */
-function upgrade(db, oldVersion) {
-  const isNewInstall = oldVersion < 1;
-  const stores = {};
-  if (oldVersion < 1) stores[SONGS] = db.createObjectStore(SONGS, { keyPath: 'id' });
-  if (oldVersion < 2) stores[SETLISTS] = db.createObjectStore(SETLISTS, { keyPath: 'id' });
-  if (oldVersion < 3) {
-    db.createObjectStore(DELETED, { keyPath: ['kind', 'id'] });
-    db.createObjectStore(SYNC_BASE, { keyPath: ['kind', 'id'] });
-  }
-  if (isNewInstall) writeSamples((store, record) => stores[store].put(record));
+function upgrade(db, transaction, oldVersion) {
+  migrate(db, transaction, oldVersion);
+  if (oldVersion === 0) writeSamples((store, record) => transaction.objectStore(store).put(record));
 }
 
 /** @param {IDBRequest} request */

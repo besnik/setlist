@@ -149,7 +149,7 @@ test('a Setlist file with attack strings imports as text', async ({ page }) => {
   const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z' };
   const song = { id: ATTACK_ID, ...ATTACK_FIELDS, text: ATTACK_TEXTS.chordpro, format: 'chordpro', notation: 'german', ...times };
   // Written as text, so the `__proto__` key is in the file as JSON.parse reads it.
-  const text = `{"app": "setlist", "fileVersion": 1, "__proto__": {"polluted": "file"}, "songs": [${JSON.stringify({ ...song, [ATTACK_FIELDS.title]: ATTACK_FIELDS.artist }).slice(0, -1)}, "__proto__": {"polluted": "song"}}],
+  const text = `{"app": "setlist", "jsonVersion": 1, "__proto__": {"polluted": "file"}, "songs": [${JSON.stringify({ ...song, [ATTACK_FIELDS.title]: ATTACK_FIELDS.artist }).slice(0, -1)}, "__proto__": {"polluted": "song"}}],
     "setlists": [${JSON.stringify({ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [ATTACK_ID], ...times })}]}`;
   const choosing = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
@@ -173,7 +173,7 @@ test('a Setlist file with attack strings imports as text', async ({ page }) => {
 
   await page.goto('./#/setlists');
   const changed = JSON.stringify({
-    app: 'setlist', fileVersion: 1, songs: [{ ...song, text: 'other' }], setlists: [{ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [], ...times }],
+    app: 'setlist', jsonVersion: 1, songs: [{ ...song, text: 'other' }], setlists: [{ id: ATTACK_ID, name: ATTACK_FIELDS.title, songIds: [], ...times }],
   });
   const choosingAgain = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();

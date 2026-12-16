@@ -19,7 +19,7 @@ const SAINTS_TITLE = 'When the Saints Go Marching In';
 
 /** The text of a Setlist file with these songs and setlists. */
 const setlistFile = ({ songs = [], setlists = [] } = {}) =>
-  JSON.stringify({ app: 'setlist', fileVersion: 1, exportedAt: '2026-11-30T10:00:00.000Z', songs, setlists });
+  JSON.stringify({ app: 'setlist', jsonVersion: 1, exportedAt: '2026-11-30T10:00:00.000Z', songs, setlists });
 
 /** Chooses Import file in the More menu and gives the file chooser a file. */
 async function importFile(page, content) {

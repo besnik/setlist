@@ -31,7 +31,7 @@ Forces:
 
 - `data/database.js` opens the database `setlist` and owns its version and upgrades; it is the only code that touches IndexedDB. `data/song-repository.js` reads and writes songs through it.
 - One object store `songs`, key `id`. A record has exactly the shape of the `Song` type (the M008 export reuses it).
-- **The data version is the IndexedDB database version** (1 in M005). A later change of the song's shape raises it and upgrades the old records in `onupgradeneeded`, in one transaction.
+- **The data version is the IndexedDB database version** (1 in M005; called `dbVersion` since [P-0015](P-0015-data-versions-and-their-names.md), its upgrade steps in [ARCHITECTURE.md](../../../ARCHITECTURE.md#stored-data-and-dbversion)). A later change of the song's shape raises it and upgrades the old records in `onupgradeneeded`, in one transaction.
 - **Sample songs** are written in the upgrade from no database (the very first start) and in no other case; after that they are ordinary records.
 - A new song gets the id `crypto.randomUUID()`; the sample songs keep their ids (`sample-…`), so their addresses stay valid.
 - On `versionchange` (a newer app version opened the database) the module closes the database and tells the app, which shows "The app was updated — reload".

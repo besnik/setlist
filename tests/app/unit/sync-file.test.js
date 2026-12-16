@@ -22,7 +22,7 @@ const setlist = (changes = {}) => ({
 const mark = (changes = {}) => ({ kind: 'song', id: 's9', deletedAt: '2026-12-03T08:00:00.000Z', ...changes });
 const fullSong = song({ transpose: 2, source: 'akordy.sk', video: 'https://youtu.be/abcdefghijk', importedAt: '2026-11-01' });
 const fileText = (changes = {}) => JSON.stringify({
-  app: 'setlist', fileVersion: 1, syncVersion: 1, exportedAt: TIME, songs: [song()], setlists: [setlist()], deleted: [mark()], ...changes,
+  app: 'setlist', jsonVersion: 1, syncVersion: 1, exportedAt: TIME, songs: [song()], setlists: [setlist()], deleted: [mark()], ...changes,
 });
 const errorOf = (text) => {
   const result = readSyncFile(text);
@@ -79,9 +79,9 @@ test('a fixed syncVersion 1 file is read with all its fields', () => {
 
 test('writeSyncFile writes a Setlist file with the sync version and the marks', () => {
   const data = JSON.parse(writeSyncFile({ songs: [{ ...song(), extra: 'no' }], setlists: [{ ...setlist(), extra: 'no' }], deleted: [{ ...mark(), extra: 'no' }] }, TIME));
-  assert.deepEqual(Object.keys(data), ['app', 'fileVersion', 'syncVersion', 'exportedAt', 'songs', 'setlists', 'deleted']);
+  assert.deepEqual(Object.keys(data), ['app', 'jsonVersion', 'syncVersion', 'exportedAt', 'songs', 'setlists', 'deleted']);
   assert.equal(data.app, 'setlist');
-  assert.equal(data.fileVersion, 1);
+  assert.equal(data.jsonVersion, 1);
   assert.equal(data.syncVersion, SYNC_VERSION);
   assert.equal(data.exportedAt, TIME);
   assert.deepEqual(data.songs, [song()]);
@@ -111,9 +111,9 @@ test('the import reads a sync file and ignores the marks', () => {
 });
 
 // sync.md, "Sync now": a file of a newer app version is refused, nothing is written.
-test('a newer sync version or file version is refused before the lists are looked at', () => {
+test('a newer syncVersion or jsonVersion is refused before the lists are looked at', () => {
   assert.equal(errorOf(fileText({ syncVersion: SYNC_VERSION + 1, songs: 'renamed' })), 'newer-version');
-  assert.equal(errorOf(fileText({ fileVersion: 2, deleted: undefined })), 'newer-version');
+  assert.equal(errorOf(fileText({ jsonVersion: 2, deleted: undefined })), 'newer-version');
 });
 
 // sync.md, "Sync now": a file that cannot be read is damaged; it is not overwritten.
@@ -122,7 +122,7 @@ test('a file that is not a sync file is damaged', () => {
   assert.equal(errorOf(fileText({ app: 'other' })), 'damaged');
   for (const version of [undefined, 0, -1, 1.5, '1', null]) {
     assert.equal(errorOf(fileText({ syncVersion: version })), 'damaged', `syncVersion ${version}`);
-    assert.equal(errorOf(fileText({ fileVersion: version })), 'damaged', `fileVersion ${version}`);
+    assert.equal(errorOf(fileText({ jsonVersion: version })), 'damaged', `jsonVersion ${version}`);
   }
   for (const list of ['songs', 'setlists', 'deleted']) {
     assert.equal(errorOf(fileText({ [list]: undefined })), 'damaged', list);
@@ -177,7 +177,7 @@ test('attack strings are read as plain data and malformed texts never throw', ()
   assert.equal(errorOf(writeSyncFile(library, TIME)), 'damaged', 'a song id and a mark id clash');
   library.deleted = [mark({ kind: 'setlist', id: `${ATTACK_ID}2` })];
   assert.deepEqual(readSyncFile(writeSyncFile(library, TIME)), { ok: true, library });
-  for (const text of ['{"app":"setlist"', '{"__proto__":{"app":"setlist"}}', '{"app":"setlist","fileVersion":1,"syncVersion":1,"songs":[{"__proto__":null}],"setlists":[],"deleted":[]}']) {
+  for (const text of ['{"app":"setlist"', '{"__proto__":{"app":"setlist"}}', '{"app":"setlist","jsonVersion":1,"syncVersion":1,"songs":[{"__proto__":null}],"setlists":[],"deleted":[]}']) {
     assert.doesNotThrow(() => readSyncFile(text));
     assert.equal(errorOf(text), 'damaged', text);
   }

@@ -107,7 +107,7 @@ test('Export downloads the checked setlists with their songs and closes the scre
 
   const { name, file } = await downloadExport(page);
   expect(name).toBe(`setlist-setlists-${await today(page)}.json`);
-  expect(file).toMatchObject({ app: 'setlist', fileVersion: 1 });
+  expect(file).toMatchObject({ app: 'setlist', jsonVersion: 1 });
   expect(file.setlists.map((setlist) => setlist.name)).toEqual(['Wedding', 'Sample setlist', 'Empty']);
   expect(file.setlists[0]).toEqual({ ...WEDDING, songIds: ['sample-ticha-noc', 'sample-amazing-grace'] });
   expect(file.songs.map((song) => song.title)).toEqual(['A od Prešova', 'Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'Tichá noc', 'When the Saints Go Marching In']);

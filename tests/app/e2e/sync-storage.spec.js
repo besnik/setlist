@@ -7,7 +7,7 @@
 // repositories and IndexedDB from the page, because IndexedDB cannot be unit-tested in Node.
 
 import { test, expect } from '@playwright/test';
-import { inStore } from '../stored.js';
+import { inStore, seedDatabase, storedVersion } from '../stored.js';
 
 // Relative to the app's address (Playwright's baseURL), resolved in the page.
 const SONGS = 'src/data/song-repository.js';
@@ -38,19 +38,7 @@ test('deletion marks and change times', async ({ page }) => {
   // Rule: the data of version 2 keep their songs and setlists exactly and get empty
   // stores of deletion marks and of the sync base.
   await test.step('an upgrade from version 2 keeps the data', async () => {
-    // A page of the app's site that does not start the app writes the old data.
-    await page.goto('manifest.webmanifest');
-    await page.evaluate(([songRecords, setlistRecords]) => new Promise((resolve, reject) => {
-      const open = indexedDB.open('setlist', 2);
-      open.onupgradeneeded = () => {
-        const songStore = open.result.createObjectStore('songs', { keyPath: 'id' });
-        const setlistStore = open.result.createObjectStore('setlists', { keyPath: 'id' });
-        songRecords.forEach((record) => songStore.put(record));
-        setlistRecords.forEach((record) => setlistStore.put(record));
-      };
-      open.onerror = () => reject(open.error);
-      open.onsuccess = () => { open.result.close(); resolve(); };
-    }), [songs, setlists]);
+    await seedDatabase(page, 2, { songs, setlists });
 
     await page.goto('./');
     await expect(page.getByText('3 songs')).toBeVisible();
@@ -58,7 +46,7 @@ test('deletion marks and change times', async ({ page }) => {
     expect(await inStore(page, 'setlists', 'getAll')).toEqual(setlists);
     expect(await marks(page)).toEqual([]);
     expect(await inStore(page, 'syncBase', 'getAll')).toEqual([]);
-    expect(await page.evaluate(async () => (await indexedDB.databases()).find((db) => db.name === 'setlist').version)).toBe(3);
+    expect(await storedVersion(page)).toBe(3);
   });
 
   // Rule: a new change time is later than the stored one (at least 1 ms), even when

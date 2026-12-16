@@ -46,7 +46,7 @@ test('Export setlist downloads the setlist with its songs in its order', async (
 
   const { name, file } = await download(page, 'Export setlist');
   expect(name).toBe('Friday-gig-2.json');
-  expect(file).toMatchObject({ app: 'setlist', fileVersion: 1 });
+  expect(file).toMatchObject({ app: 'setlist', jsonVersion: 1 });
   expect(file.songs.map((song) => song.id)).toEqual(['sample-greensleeves', 'mine']);
   expect(file.songs[1]).toMatchObject({ id: 'mine', title: 'Mine', artist: 'Me', key: 'Am', text: 'la', ...times });
   expect(file.setlists).toEqual([{ id: 'gig', name: 'Friday:gig/2', songIds: ['sample-greensleeves', 'mine'], ...times }]);
@@ -71,7 +71,7 @@ test('Export song downloads the song; play mode has no More button', async ({ pa
 
   const { name, file } = await download(page, 'Export song');
   expect(name).toBe('Greensleeves.json');
-  expect(file).toMatchObject({ app: 'setlist', fileVersion: 1, setlists: [] });
+  expect(file).toMatchObject({ app: 'setlist', jsonVersion: 1, setlists: [] });
   expect(file.songs).toEqual([stored]);
   await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
   await expect(moreButton(page)).toBeFocused();

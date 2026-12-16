@@ -97,7 +97,7 @@ test('Export downloads the checked songs and closes the screen', async ({ page }
 
   const { name, file } = await downloadExport(page);
   expect(name).toBe(`setlist-songs-${await today(page)}.json`);
-  expect(file).toMatchObject({ app: 'setlist', fileVersion: 1, setlists: [] });
+  expect(file).toMatchObject({ app: 'setlist', jsonVersion: 1, setlists: [] });
   expect(file.songs.map((song) => song.title)).toEqual(['Amazing Grace', 'Tichá noc']);
   expect(file.songs[0]).toEqual(storedBefore.find((song) => song.id === 'sample-amazing-grace'));
 
