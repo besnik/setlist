@@ -1,6 +1,6 @@
 # Songs
 
-- **Status:** approved
+- **Status:** draft
 
 <!-- Based on the CEO's prototype — see docs/product/design/prototype-reference.md. -->
 
@@ -75,11 +75,14 @@ A stage screen: one song full screen, read while playing. The controls follow th
 **Chord lines** (the `plain` format, see *Song format*)
 
 - Rule: chord lines are shown bold in the chord color; all other lines are shown as lyrics.
-- Rule: a line is a chord line when it contains at least one chord and every word on it is a chord or a bar mark. Words are separated by one or more spaces or tabs; spaces at the start and end of the line are ignored. An empty line, or a line of only spaces, is not a chord line.
+- Rule: a line is a chord line when it contains at least one chord and every word on it is a chord or a bar mark. Words are separated by one or more spaces or tabs; a non-breaking space and the other Unicode spaces (as copied from a web page) count as spaces *(M202)*. Spaces at the start and end of the line are ignored. An empty line, or a line of only spaces, is not a chord line.
+- Rule *(M202)*: a chord line may start with one **label**: a word that ends with `:` (`R:`, `Ref.:`, `Intro:`, `Solo:`) or a whole number followed by `.` (`1.`, `12.`). The label is shown as written, like a bar mark: it is never moved, converted or marked as unreadable. Only the first word can be a label (`G R: C` is a lyric line), and a line with a label and no chord is a lyric line (`Intro:` or `R:` alone).
 - Rule: a chord is, in this order: a root `A`–`H` (`H` is the Central European name of B; `B` is also accepted); optionally `#` or `b` (or a German spelled name such as `Es` or `Fis` in place of the root and its sign, see *Chord notation*); any sequence (also none) of the qualities and extensions below, e.g. `m7`, `mi7`, `m7b5`, `7sus4`, `maj7`; optionally a slash and a bass note, which is a root with an optional `#` or `b` (`/G#`, `/Bb`, `/H`). Examples that are chords: `C`, `Am`, `Ami`, `Hmi`, `F#m`, `Bb`, `G7`, `Cmaj7`, `Dsus4`, `Asus2`, `Gadd9`, `Bdim`, `Caug`, `C+`, `Em7b5`, `E7/G#`, `D/F#`, `C/H`.
   - Qualities and extensions: `m`, `mi`, `min`, `maj`, `dim`, `aug`, `sus`, `add`, `+`, the numbers `2`, `4`, `5`, `6`, `7`, `9`, `11`, `13`, and `#` or `b` directly before a number (`7b9`, `7#5`).
-  - Not chords (rare, accepted): `CM7` (capital `M` for major) and `C6/9` (a slash followed by a number). A line containing them is shown as a lyric line.
-- Rule: bar marks are `|`, `||`, the repeat signs `|:` and `:|`, `%` (repeat the previous bar), `/`, `-`, a repeat count (`x2`, `2x`, `x3`, …) and `N.C.` (no chord). A line with bar marks only is not a chord line.
+  - Also *(M202, the shapes found on song websites)*: a capital `M` directly before a number for major (`CM7`, `CM9`); `-` for minor (`A-`, `A-7`); `°` for diminished and `ø` for half-diminished (`C°`, `C°7`, `Cø`, `Cø7`); `6/9` (`C6/9`, `Am6/9`); and at the end, before a slash bass note, one group of extensions in parentheses, separated by commas (`Cm7(b5)`, `A7(#9)`, `C(add9)`, `G7(b9,#5)`).
+  - Also *(M202)*: the signs `♯` and `♭` mean `#` and `b` wherever those stand (`F♯m`, `B♭`, `E♭/G`, `7♭9`). They count the same for transposing, the chord notation and unreadable chords; a chord is shown as written, and a chord that is moved or converted is written with `#` and `b`.
+  - Not chords (rare, accepted): `CΔ7` (a triangle for major), `C7alt`, `Co` (a letter `o` for diminished: `Co` is also a Czech word) and lowercase chords (`am`, `fis`). A line containing them is shown as a lyric line.
+- Rule: bar marks are `|`, `||`, the repeat signs `|:` and `:|`, `%` (repeat the previous bar), `/`, `-`, a repeat count (`x2`, `2x`, `x3`, …) and `N.C.` (no chord). Also *(M202)*: a repeat count with `×` (`2×`, `×2`) or in parentheses (`(x2)`, `(2x)`, `(2×)`), and no chord written `NC`, `N.C` or `(N.C.)`. A line with bar marks only is not a chord line.
 - Rule: a chord in parentheses, such as `(G)` or `(E7/G#)`, counts as a chord (an optional or passing chord); it is shown as written, with the parentheses. Parentheses around a word that is not a chord, such as `(chorus)`, make the line a lyric line.
 - Rule: a lyric line whose words happen to look like chords only partly is a lyric line: `A man walks in` and `Am I wrong` contain words that are not chords.
 - Rule: letter case matters. The root is an upper-case letter and the quality is written as listed (`Am`, `Ami`, `Cmaj7`), so lyric words such as `a`, `v`, `am`, `be` or `add` are never chords.
@@ -141,7 +144,7 @@ The musician moves a song to another key (e.g. to fit a singer's voice) one semi
 
 - Rule: given the transposition is 0, then the song is shown exactly as written (nothing is re-spelled).
 - Rule: every chord moves by the same number of semitones: its root and the bass note of a slash chord; the rest stays (`F#m7/C#` +2 → `G#m7/D#`, `Am` +3 → `Cm`). A chord in parentheses keeps them (`(E)` +3 → `(G)`, in `chordpro` `[(D)]` +2 → `[(E)]`).
-- Rule: in a `plain` song, only the words of chord lines (see *Chord lines*) change; in a `chordpro` song, only the chords in square brackets that match the chord pattern of *Chord lines*. Everything else is shown as written: lyrics, bar marks (`|`, `x2`, `N.C.`), directives, comments (also `Capo 2`), and chords the pattern does not know (`CM7`, `C6/9`).
+- Rule: in a `plain` song, only the words of chord lines (see *Chord lines*) change; in a `chordpro` song, only the chords in square brackets that match the chord pattern of *Chord lines*. Everything else is shown as written: lyrics, bar marks (`|`, `x2`, `N.C.`), directives, comments (also `Capo 2`), and chords the pattern does not know (`CΔ7`, `C7alt`).
 - Rule (**the new key**): the key of the song moved by the transposition, always named from this table (one name for each of the 12 notes; the rest of the key text stays, so `Am7` +3 → `Cm7`):
 
   | Note | C | C♯/D♭ | D | D♯/E♭ | E | F | F♯/G♭ | G | G♯/A♭ | A | A♯/B♭ | B |
@@ -165,7 +168,7 @@ The musician sees which chords the app cannot move, before playing a transposed 
 
 - Rule: an **unreadable chord** is a chord that transposing leaves as written (see *What transposing changes*):
   - an **ambiguous** chord: in an `international` song, a chord whose root or bass note is `H` (also `H#`, `Hb`), e.g. `H`, `H7`, `Hm`, `E/H`; in a `german` song, a chord whose root or bass note is `B#`, `Bb` or `Hb`, e.g. `Bb`, `B#m`, `Hb7`, `F/Bb`;
-  - in a `chordpro` song, the content of square brackets that is neither a chord of the pattern nor a bar mark (see *Chord lines*), e.g. `[CM7]`, `[C6/9]`, `[Intro]`. (German spelled names such as `[Fis]` are chords, see *Chord notation*.)
+  - in a `chordpro` song, the content of square brackets that is neither a chord of the pattern nor a bar mark (see *Chord lines*), e.g. `[CΔ7]`, `[C7alt]`, `[Intro]`. (German spelled names such as `[Fis]` are chords, see *Chord notation*.)
 - Rule: a chord in parentheses counts by its content: `(H7)` in an `international` song is unreadable, `(D)` is not. Bar marks (`|`, `x2`, `N.C.`, …) are never unreadable.
 - Rule: in a `plain` song only words of chord lines can be unreadable (a word outside the pattern makes its line a lyric line, see *Chord lines*, so there is nothing to mark).
 - Rule: given a song with the notation `unknown`, then nothing is marked and there is no warning chip: the app does not read such a song at all.
@@ -261,12 +264,15 @@ How a song is stored and shown. Decision: [ADR P-0008](../decisions/P-0008-song-
 - Rule: an empty line keeps its height (a gap between verses).
 - Rule: a directive is a line of the form `{name}` or `{name: value}` (spaces around it are ignored; the name ignores letter case):
   - `{start_of_verse}` or `{sov}` starts a verse, `{end_of_verse}` or `{eov}` ends it. `{start_of_chorus}` or `{soc}` starts the chorus, `{end_of_chorus}` or `{eoc}` ends it. Verses and the chorus are **sections**.
+  - *(M202)* `{start_of_bridge}` or `{sob}` starts a bridge, `{end_of_bridge}` or `{eob}` ends it; a bridge is a section too. Its mark is its value (`{sob: B}` shows `B`); without a value it has no mark, only the margin (a mark of our own could be read as the chord `B`; CEO, 2026-12-16). A bridge does not count for the numbering of verses.
   - A section is marked by a short **mark** in a narrow margin on the left, level with the lyrics of its first line: verses are numbered automatically `1.`, `2.`, `3.` … in the order they appear; the chorus mark is `R:`. In a song with sections all lines start at the same place to the right of this margin, so the marks stand out like in a printed songbook (CEO, 2026-11-27, variant A of the preview). No other decoration (no border, no background).
   - A value replaces the mark, shown as written: `{sov: 3a}` shows `3a`, `{soc: Ref.}` shows `Ref.`. A verse with its own mark does not count for the numbering.
+  - *(M202, ChordPro 6)* a directive may carry **attributes** after its name, `name="value"`, with or without the colon: `{start_of_verse: label="Verse 1"}`, `{start_of_chorus label="Chorus"}`. Only `label` is read: on the start of a section it is the value (the mark `Verse 1`); other attributes are ignored, and on any other directive the attributes change nothing. A value in quotes without `label=` (`{sov: "2"}`) is shown as written, quotes included.
   - `{chorus}` on its own line means "sing the chorus here": it shows only the chorus mark `R:` on a line of its own (or its value, `{chorus: Ref.}`), not the chorus text again.
   - Lines outside any section (e.g. an intro) have no mark; they also start to the right of the margin. A song without sections has no margin.
   - `{comment: …}` or `{c: …}` shows its value as a comment line (e.g. `Repeat 2×`, `Capo 2`), muted, without a chord row.
-  - Any other directive (e.g. `{title: …}`, `{key: …}`, `{start_of_tab}`) is kept in the text but not shown.
+  - *(M202)* `{start_of_tab}` or `{sot}` … `{end_of_tab}` or `{eot}`, and `{start_of_grid}` or `{sog}` … `{end_of_grid}` or `{eog}`, enclose a **tab block** (guitar tablature or a grid of chords): its lines are shown exactly as written, in the monospaced font, without a chord row. Nothing in it is read: square brackets, `#` lines and directives other than its end directive are text, and nothing is transposed, converted or marked as unreadable. A long line of it wraps (accepted, as in the `plain` format). A value of the start (`{sot: Intro}`) is shown as a comment line above the block. A tab block ends at its end directive or with the song; it does not start or end a section (inside a section it belongs to the section). With columns on a wide screen it is kept whole.
+  - Any other directive (e.g. `{title: …}`, `{key: …}`, `{tempo: …}`, `{start_of_intro}`) is kept in the text but not shown; the lines between an unknown start and end directive are shown as usual, without a mark.
 - Rule: sections do not nest. A section ends at its end directive, at the start of the next section, or with the song. A start directive inside a section of the same kind is not shown and does not start a new one; an end directive without its start is not shown.
 - Rule: a line that starts with `#` is a ChordPro comment for the writer and is not shown.
 - Rule: a line that looks like a directive but is not closed with `}` is shown as lyrics.
@@ -294,7 +300,7 @@ The musician reads chords in the notation they are used to, whatever notation a 
 - Rule: nothing else is re-spelled: the other letters and their `#` and `b` stay as written (`A#`, `Db`, `F#`, `Ab` in both notations). Only the letters `B` and `H` change, because only they mean different notes in the two notations.
 - Rule: **ambiguous chords are shown as written** (CEO, 2026-12-02): the converter does not guess. These are the chords that transposing leaves as written ([Chords the app cannot read](#song-view-m003)): `H` with any accidental (`H`, `H7`, `Hb`, `E/H`) in an `international` song; `B#`, `Bb`, `Hb` (`Bb7`, `F/Bb`) in a `german` song. A slash chord with one ambiguous note is shown whole as written.
 - Rule: given a song with the notation `unknown`, then it is shown as written whatever the setting: nobody knows what its `B` means (ADR P-0008). Its German spelled names are chords, also shown as written (although `Es` is not ambiguous, a song the app does not read is never converted, so it looks the same as with *As written*).
-- Rule: words that are not chords of the pattern (*Chord lines*) are shown as written: lyrics, bar marks, directives, comments (`{c: Capo 2}`), and in a `chordpro` song the brackets with an unreadable content (`[CM7]`, `[Intro]`).
+- Rule: words that are not chords of the pattern (*Chord lines*) are shown as written: lyrics, bar marks, directives, comments (`{c: Capo 2}`), and in a `chordpro` song the brackets with an unreadable content (`[CΔ7]`, `[Intro]`).
 - Rule: the same conversion applies to the key: given the key can be read as a chord in the song's notation (see *Transpose*), then it is converted as a chord (`Hm` → `Bm`, `Bb` → `B`); otherwise it is shown as written (`G dur`, `H` in an `international` song).
 
 **Where**
@@ -493,6 +499,7 @@ Pasting is the main way to a new song, so the empty form opens with it (variant 
   | `{x_source: …}` | Source | the value as written |
 
 - Rule: the first line with a directive counts; a later one of the same name is ignored. A directive anywhere in the text counts (the contract puts them at the top).
+- Rule *(M202, ChordPro 6)*: `{meta: <name> <value>}` counts as `{<name>: <value>}` for the directives of the table, e.g. `{meta: artist Robert}` fills Artist; the name ignores letter case, one or more spaces stand between the name and the value. The first directive of a field counts, whichever form it has. `{meta}` with another name gives no field.
 - Rule: an empty value (`{key:}`, `{key: }`) gives no field. A value is not checked against the field's maximum here: a too long value fills the field and the form's Save shows "Too long: …" as for typing (nothing is cut off silently).
 - Rule: a text without these directives gives no field. Any other directive gives no field (e.g. `{subtitle}`, `{capo}`, `{x_video}`).
 - Rule: **the format** of a text is `chordpro` when the text has a chord in square brackets — text in brackets that the chord pattern of *Chord lines* reads as a chord, also in parentheses (`[G]`, `[Am7]`, `[F#m/C#]`, `[(D)]`) — or a header directive of the table above (also one with an empty or unknown value: it is still a header line). Otherwise the text gives no format (`[Verse 1]`, `[Refrén]` or `[x2]` alone do not make a text ChordPro). The text is never detected as `plain`: "chords over lyrics" is the form's default.
@@ -542,6 +549,26 @@ Pasting is the main way to a new song, so the empty form opens with it (variant 
 - Rule: given copying fails (permission, the API missing, any error), then the text under the box reads "Could not copy. Select the prompt and copy it by hand." and the whole prompt is selected in the box.
 - Rule: Close, Escape, a tap outside and Back close the window; the form stays as it was, and the focus returns to *AI prompt*.
 - Rule: the prompt is plain text written by us; nothing of the user's songs is in it, and nothing is sent anywhere — the user carries it to an AI chat.
+
+### Songs from the wild *(M202)*
+
+Songs a musician finds on websites, in files and from an AI chat come into the app correctly, or the app shows clearly what it cannot read — never silently wrong. Scope and the CEO's agreements: [M202](../../plan/milestones/M202-import-testing.md). The rules that M202 adds stand in their places above (*Chord lines*, *`chordpro` format*, *Header of a ChordPro text*) and in [import-export.md — A song text](import-export.md#a-song-text-m202); this section holds what a text can show and the known limits.
+
+**What a wrong result is** (CEO, 2026-12-16)
+
+- **Silently wrong** — never accepted, fixed or turned into a known limit with a visible sign: a chord above the wrong syllable, a lost line, chords taken for lyrics (not moved, not converted, not in the chord color), lyrics taken for chords, a header value in the wrong field, a directive shown as lyrics.
+- **Shown, but worse** — fixed when it is common: a section without its mark, a tab in the body font.
+- **Not supported** — a known limit below; where the app can see it, it shows it (the unreadable chords warning).
+
+**Known limits** (the app does not read these; accepted, CEO 2026-12-16)
+
+- Rule: in a `chordpro` text, a section name in square brackets (`[Verse 1]`, `[Chorus]`, the style of some websites) is shown as an unreadable chord above an empty line and counted by the warning chip. Written as `{start_of_verse: Verse 1}` it is a section.
+- Rule: lowercase chords (`[am]`, `fis`) are not chords; a text whose only brackets hold them is not detected as ChordPro.
+- Rule: a label without its `:` or `.` (`Intro G C D`, `Ref G C`) makes a lyric line.
+- Rule: a section of another kind (`{start_of_intro}`, `{start_of_part}`) is shown without a mark.
+- Rule: `{subtitle}` and `{st}` do not fill Artist (a subtitle is not always the artist); chord diagrams (`{define}`, `{chord}`) are not drawn.
+- Rule: the notation is never guessed: a text without `{x_notation}` keeps the form's choice (`german` by default).
+- Rule: one text is one song; a text with several `{title}` lines gives one song with the first title.
 
 ## UX and visual design
 
@@ -1064,6 +1091,16 @@ Chord notation (M010): the chord pattern with the German spelled names, the conv
 
 Bringing songs in (M011): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
+Songs from the wild (M202):
+- **Corpus** (T-161): synthetic song texts in `tests/app/fixtures/songs-in-the-wild/`, one file per shape (`.cho`, `.pro`, `.crd`, `.txt`): rewritten or invented lyrics and titles, no real song, no source or link; the shapes are those of real files the CEO checked (e.g. a Czech song with `Gmaj7/H`, rows of chords only, `{c: Intro: }`, `{tempo}`, `{time}`, `{tag}`). One unit test (`songs-in-the-wild.test.js`) reads each file with the real readers and compares a short summary (format, header fields, chord lines, sections and marks, unreadable chords) with the expected one written next to it, so each later task changes the expectations it fixes.
+- **Report** (T-161): `tools/song-report.js <folder>` (Node, no dependency) reads every text file of a folder with the same readers and prints the same summary per file, **without any lyrics** (counts, chord names, directive names), so the CEO runs it on real files on their computer and can share the output. It writes nothing.
+- **Chord lines** (T-162): `domain/chords.js` — Unicode spaces and the label; bar marks. The column rule (`chordLineParts`) counts a non-breaking space as one column, as a space.
+- **Chord pattern** (T-163): `domain/chord-name.js` stays the one pattern; `♯`/`♭` are read as `#`/`b` there, so the transposer, the notation and the unreadable chords follow without changes of their own.
+- **ChordPro** (T-164, T-165): `domain/chordpro.js` — attributes in the one directive rule `parseDirective` (shared with the header reader), the bridge, and a `tab` block type; `ui/components/chordpro-sheet.js` shows it in the monospaced font; the styles in the stage stylesheet made by T-159.
+- **Header** (T-166): `domain/song-header.js` — `{meta}`.
+- **Song text file** (T-167): see [import-export.md](import-export.md#notes-for-design--engineering).
+- The contract [ChordPro for Setlist](../chordpro-contract.md) follows each task that changes what the app reads (version 2 with the first of them).
+
 Leaving by Back: a draft (M102): the router no longer stops a screen from being left; the song form keeps its draft in `ui/song-draft.js` when it is hidden, and asks on Cancel and Escape and in `beforeunload` itself — see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the two modules. A dialog may put its safe choice last (`safeLast`, the draft question).
 
 Full screen (T-153, T-157): one module `ui/full-screen.js` and one corner toggle component serve both stage screens; the shared styles and the two stored keys are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the modules.
@@ -1078,12 +1115,12 @@ Print a song (M101): the print stylesheet `app/styles/print.css` (its two column
 - Filters, tags, sorting options, favorites.
 - In the Song view: previous / next song (that is play mode), a display of the current font size; a Full screen button in the stage top bar (T-157 puts it in the More menu), one full screen choice shared with play mode.
 - Transpose (T-098): picking a target key from a list or a grid; a different key per setlist; a capo suggestion; rewriting the text in the new key; transposing songs with the notation `unknown`; showing the transposition in lists.
-- Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CM7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
+- Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CΔ7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
 - Video (T-095): other video sites; more than one video per song; a start time, a loop, a slower speed or any control of the video from the app (YouTube's own controls or *Open in YouTube*); a picture of the video before the tap; remembering an open player; a mini player that stays on screen while scrolling; a mark of songs with a video in the lists; searching by the video; a `{x_video}` directive in ChordPro (the video is a field of the song, in the Setlist file, whatever the format; CEO, 2026-12-06).
 - Columns (T-093): choosing the number of columns by hand, a setting on the Settings screen, columns per song, splitting a block between columns, columns that scroll on their own (side by side, page by page).
-- Bringing songs in (M011): converting "chords over lyrics" (or any other text) to ChordPro, fetching songs from websites, reading a photo or a PDF in the app (the AI chat or the private scripts do it); calling an AI from the app; a Web Share Target, a link that carries a song, `.cho` and `.txt` files; reading the header on import of a Setlist file or in the edit form; a `{x_video}` directive; other header directives (`{subtitle}`, `{capo}`, `{composer}`, …) as fields; a translation of the AI prompt; a preview of the song in the form.
+- Bringing songs in (M011): converting "chords over lyrics" (or any other text) to ChordPro, fetching songs from websites, reading a photo or a PDF in the app (the AI chat or the private scripts do it); calling an AI from the app; a Web Share Target, a link that carries a song (a song text file comes in with *Import file*, M202: [import-export.md](import-export.md#a-song-text-m202)); reading the header on import of a Setlist file or in the edit form; a `{x_video}` directive; other header directives (`{subtitle}`, `{capo}`, `{composer}`, …) as fields; a translation of the AI prompt; a preview of the song in the form.
 - Chord notation (M010): rewriting the stored text, key or notation into the chosen notation (also on export); a notation per song or per setlist other than the song's own; converting songs with the notation `unknown` or guessing their notation; re-spelling `#` and `b` (`A#` → `Bb`); the rarer spelled names `Eis`, `His`, `Ces`, `Fes`, `Hes` and double ones (`Eses`, `Fisis`); lowercase minor chords (`fis`, `a`); the setting in exported files or the backup; a setting per screen (Song view vs. play mode).
-- Song format (M004): converting between formats (see *Bringing songs in* above); other ChordPro features — bridge and other sections, tabs, grids, chord diagrams, header directives other than those of *Bringing songs in* (M011) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
+- Song format (M004): converting between formats (see *Bringing songs in* above); other ChordPro features — sections other than verse, chorus and bridge (shown without a mark), reading or drawing the content of tabs and grids (shown as written, M202), chord diagrams (`{define}`), header directives other than those of *Bringing songs in* (M011) as song fields, several songs in one text; formats other than `plain` and `chordpro` (e.g. tabs).
 
 ## Open questions
 

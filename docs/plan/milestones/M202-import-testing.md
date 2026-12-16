@@ -1,8 +1,8 @@
 # M202 — Import testing with real song files
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-15). **Phase 2** (friends; [roadmap](../roadmap.md#phases)). The analysis and the tasks are made when the milestone starts.
-- **Spec:** changes to [songs.md](../../product/specs/songs.md) and the song format spec only where a real file shows a gap.
-- **ADR:** none expected.
+- **Status:** in-progress — the spec and tasks T-161–T-168 are in the spec PR (2026-12-16); T-159 and T-160 are approved. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
+- **Spec:** [songs.md — Songs from the wild](../../product/specs/songs.md#songs-from-the-wild-m202) and the rules marked *(M202)* in *Chord lines* and the *`chordpro` format*; [import-export.md — A song text](../../product/specs/import-export.md#a-song-text-m202). The contract [ChordPro for Setlist](../../product/chordpro-contract.md) follows the tasks.
+- **ADR:** none.
 
 ## Goal
 
@@ -26,15 +26,50 @@ Made a milestone by the CEO (2026-12-15):
 - Which size of anonymised fixtures is enough, and how are they made so they cannot be traced back to a song?
 - Does the plain-text path (chords above the lyrics) need a better detection of chord lines?
 
+## Analysis
+
+GM, 2026-12-16 (agreed by the CEO in chat, all recommendations taken).
+
+**What "import" means today.** The app reads a song text in two places only: a text pasted into the New song form (M011), and the text of each song in a Setlist file (M008), which the private scripts write. *Import file* reads only Setlist files. So the readers of the text — the chord lines of chords over lyrics, the ChordPro reader and the header — are what is tested; encodings and file extensions are the business of the scripts, except for the one new path below.
+
+**The probe.** Synthetic texts in the shapes of song websites (no real lyrics) were run through the app's readers. A real song from a Czech website that the CEO showed in chat (not stored) already reads correctly in both formats. Found:
+
+| # | Shape | Result today | Decision |
+|---|---|---|---|
+| F1 | Non-breaking spaces in a chord line (copied from a web page) | the line is lyrics: not moved, not converted, not coloured — silently wrong | fix (T-162) |
+| F2 | A label or a repeat on a chord line: `R: G C`, `1. G C`, `Intro: G C D`, `G C D (x2)` | the same | fix (T-162) |
+| F3 | Chords outside the pattern: `CM7`, `C6/9`, `Cm7(b5)`, `A7(#9)`, `C°`, `Cø`, `A-7`, `NC`, `F♯m`, `B♭` | lyrics in chords over lyrics; unreadable in ChordPro | fix (T-163) |
+| F4 | ChordPro 6 labels: `{start_of_verse: label="Verse 1"}`, `{start_of_chorus label="Chorus"}` | the mark `label="Verse 1"`; without the colon the directive is shown as lyrics | fix (T-164) |
+| F5 | `{start_of_bridge}`, `{sob}` | the bridge has no section and no margin | fix (T-164) |
+| F6 | `{start_of_tab}`, `{start_of_grid}` | the tablature in the body font, out of line | fix: monospaced, nothing more (T-165) |
+| F7 | `{meta: artist …}`; `{subtitle}` | no field | `{meta}` only (T-166); `{subtitle}` a known limit |
+| F8 | `[Verse 1]` inside ChordPro; lowercase `[am]` | an unreadable chord; not detected as ChordPro | known limits in the spec |
+
+Read correctly already: a byte order mark, `{key :Am}`, `|: G | C :|`, `x2`, German spelled names, `Hmi`, `Gmaj7/H`, rows of chords only, `{c: Intro: }`, `{tempo}`, `{time}`, `{tag}`.
+
+**Decisions of the CEO (2026-12-16):**
+- Fix from a **synthetic corpus** committed as test fixtures; real files stay on the CEO's computer and are checked with a report that prints no lyrics, before the milestone closes (T-168).
+- *Import file* also takes **a song text**: the app tells it from a Setlist file by its content and opens the New song form with it (instead of renaming the item to "Import JSON").
+- What a wrong result is, and the known limits: [songs.md — Songs from the wild](../../product/specs/songs.md#songs-from-the-wild-m202).
+- A bridge without a value has no mark.
+
 ## Depends on
 
 - [M004](M004-song-format.md), [M008](M008-import-export.md) and [M011](M011-bringing-songs-in.md) (done). It comes second in phase 2 (CEO, 2026-12-15), before [M210](M210-starter-content.md), so the starter songs and the importer output are read by a tested parser.
 
 ## Tasks
 
-IDs of the import tasks are given when the CEO approves the spec.
+In this order: the cleanup first (the stage styles get their own file before T-165 adds to them), then the corpus that shows today's results, the readers by impact, the new file path, and the check with real files last.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | T-159 | **Cleanup carried over from the M201 review** (approved by the CEO, 2026-12-16): split `styles/components.css` (~1930 lines) by area without a change of look — e.g. the list screens and the card list into `styles/lists.css`, the stage parts into `styles/stage.css`; `index.html`, the service worker's `FILES` and `VERSION` and `ARCHITECTURE.md` (*Styles*) follow; the e2e suite covers the look. Do it first in M202, before M203 adds the tag pills | standard — mechanical move of CSS rules, no new mechanism | — | approved | — |
 | T-160 | **Export songs with the card list** (CEO, 2026-12-16, after the M201 review): the song list of the Export songs screen takes the card list of T-152 (one surface card, rows of `--row-height`, a line between them), as the song picker already does, so every song list looks the same; no change of behavior. The look in [import-export.md — Export songs screen](../../product/specs/import-export.md#export-songs-screen) follows; a row-height check where an existing e2e test fits, else none (look only). Do it after T-159 | standard — one shared class on one list, no new mechanism | [import-export.md — Export songs screen](../../product/specs/import-export.md#export-songs-screen) | approved | — |
+| T-161 | **Corpus and report**: synthetic song texts in `tests/app/fixtures/songs-in-the-wild/` (one per shape of the analysis, F1–F8, and the shapes that already work), a unit test that compares each with its expected summary (today's results, so later tasks change them), and `tools/song-report.js <folder>`, which prints the same summary for real files without any lyrics | standard — test data and a small read-only tool, no app code | [songs.md — Songs from the wild](../../product/specs/songs.md#songs-from-the-wild-m202) | proposed | — |
+| T-162 | **Chord lines from web pages** (F1, F2): Unicode spaces, a label (`R:`, `1.`, `Intro:`) at the start, repeat counts `(x2)`, `2×`, no chord `NC`; columns kept | hard — the shared chord-line detection and its column rule | [songs.md — Chord lines](../../product/specs/songs.md#song-view-m003) | proposed | — |
+| T-163 | **More chord shapes** (F3): `M7`, `-`, `°`, `ø`, `6/9`, extensions in parentheses, `♯`/`♭`; the transposer, the notation and the unreadable chords follow the one pattern | hard — the one chord pattern shared by four features | [songs.md — Chord lines](../../product/specs/songs.md#song-view-m003) | proposed | — |
+| T-164 | **ChordPro sections** (F4, F5): directive attributes (`label="…"`) and the bridge; the contract goes to version 2 | standard — rules fixed by the spec, one reader and its sheet | [songs.md — `chordpro` format](../../product/specs/songs.md#song-format-m004) | proposed | — |
+| T-165 | **Tab and grid blocks** (F6): their lines shown as written in the monospaced font, nothing read in them, kept whole in columns. After T-159 | standard — a new block type in the reader and the sheet | [songs.md — `chordpro` format](../../product/specs/songs.md#song-format-m004) | proposed | — |
+| T-166 | **`{meta}` in the header** (F7): `{meta: artist …}` fills the field as `{artist: …}`; the contract follows | standard — one reader, one rule | [songs.md — Header of a ChordPro text](../../product/specs/songs.md#bringing-songs-in-m011) | proposed | — |
+| T-167 | **Import file takes a song text**: told from a Setlist file by its content, read as UTF-8, opens the New song form filled as by a paste; its messages; one e2e test | hard — a new flow between the import and the song form, reading files from outside | [import-export.md — A song text](../../product/specs/import-export.md#a-song-text-m202) | proposed | — |
+| T-168 | **Check with real files**: the CEO runs `tools/song-report.js` on 30–50 real files on their computer and shares the output; the GM compares it with the corpus, adds a synthetic file for each new shape, and either a task or a known limit for each problem | standard — a check and notes, fixes go to new tasks | [songs.md — Songs from the wild](../../product/specs/songs.md#songs-from-the-wild-m202) | proposed | — |
