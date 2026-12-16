@@ -3,19 +3,62 @@
 **Setlist and songbook app for guitarists and musicians.**
 Add your songs, create setlists and start your gig — even offline.
 
-> **Status:** early development — **[try the live preview](https://setlist.halitestudios.workers.dev/)**. Today it lists a few sample songs with search; adding your own songs, setlists and offline use are coming next.
+> **Status:** in preview — I keep adding to it. **[Try the live preview](https://setlist.halitestudios.workers.dev/)**
+
+## Showcase
+
+### Your songbook
+
+Keep all your songs in one searchable list. Open a song to read it with highlighted chords, and add or edit songs in a simple form — as plain chords over lyrics or as ChordPro.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/songs.png" alt="The Songs screen: a searchable list of songs with their keys" width="240"><br><sub><b>List</b></sub></td>
+    <td align="center"><img src="docs/screenshots/song.png" alt="A song with lyrics and highlighted chords" width="240"><br><sub><b>Song</b></sub></td>
+    <td align="center"><img src="docs/screenshots/song-edit.png" alt="The Edit song form with title, artist, key, format, notation and text" width="240"><br><sub><b>Edit</b></sub></td>
+  </tr>
+</table>
+
+### Setlists and the gig
+
+Build a setlist for a gig, add songs to it and put them in order. Play it song by song; if you leave play mode in the middle of the gig, *Continue* takes you back to the song you were on.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/setlist.png" alt="A setlist with the second song marked as current and a Continue button" width="240"><br><sub><b>Setlist</b></sub></td>
+    <td align="center"><img src="docs/screenshots/setlist-add.png" alt="Choose songs: songs to add to a setlist, with checkboxes" width="240"><br><sub><b>Add</b></sub></td>
+    <td align="center"><img src="docs/screenshots/play.png" alt="Play mode: one song full screen, with Previous and Next" width="240"><br><sub><b>Play</b></sub></td>
+  </tr>
+</table>
 
 ## Why Setlist?
 
-Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and most music apps need a connection exactly when the venue Wi-Fi fails. Setlist aims to be the one simple place for your songs that just works on stage.
+I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and most music apps need a connection exactly when the venue Wi-Fi fails. I built Setlist as the one simple place for my songs that just works on stage — and I am sharing it with other guitarists and musicians.
 
-## Planned features
+## What you get
 
-- 🎸 **Songbook** — keep your songs with lyrics and chords in one place.
-- 📋 **Setlists** — build setlists for gigs, rehearsals or jam sessions and reorder them in seconds.
-- ▶️ **Gig mode** — a distraction-free, stage-friendly view to move from song to song.
-- 📴 **Offline first** — everything works without an internet connection.
-- 📱 **Installable** — a Progressive Web App (PWA) that runs on phone, tablet and desktop, no app store required.
+- **Songbook** — your songs with lyrics and chords in one place, with search. Write songs as plain text or ChordPro; chords are highlighted.
+- **Transpose and notation** — move a song to another key one semitone at a time, and show chords the international way (`B`) or the German one (`H`).
+- **Bring songs in** — paste a ChordPro text and the form fills itself in. A ready-made AI prompt helps you turn a photo or a PDF of a song into such a text in any AI chat.
+- **Setlists** — build setlists for gigs, rehearsals or jam sessions and put the songs in order.
+- **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
+- **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
+- **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, everything works without a connection.
+- **Export and import** — share songs and setlists as files, and back up everything to one file.
+- **Color theme** — light, dark or automatic, and a choice of accent colours.
+- **Sync (optional)** — keep your devices the same through your own Google Drive; the app has no server of its own and no accounts.
+
+## How to install
+
+Setlist is a Progressive Web App (PWA), so there is nothing to download from a store. You can use it either way:
+
+- **In the browser** — open **[setlist.halitestudios.workers.dev](https://setlist.halitestudios.workers.dev/)** on any phone, tablet or computer and start.
+- **Installed like an app** — it then opens in its own window, with its own icon, and works offline.
+  - **Android (Chrome):** menu → *Install app*.
+  - **iPhone / iPad (Safari):** *Share* → *Add to Home Screen*.
+  - **Windows, macOS, Linux (Chrome or Edge):** the install icon in the address bar, or menu → *Install Setlist*.
+
+Open the app once with a connection so it can store itself; after that it starts without one. A few sample songs and a sample setlist are there for you to try.
 
 ## Principles
 
@@ -28,14 +71,13 @@ Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and mos
 
 - **Your songs live only on this device**, in this browser. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
-- **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube (`youtube-nocookie.com`), which learns the video and the app's address — not your songs. Videos need an internet connection.
+- **Sync** is not a backup (a deleted song is deleted everywhere), and Google sign-in works in a test mode only. If you would like to try it, let me know.
+- **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube. Videos need an internet connection.
 
 ## Contributing
 
-Ideas and feedback are welcome: write to skippovic@gmail.com (in the app: **⋯ → About Setlist**), or see [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas and feedback are welcome: write to skippovic@gmail.com or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-[MIT](LICENSE) © 2026 Slavomir Hudak · Halite Studios
-
-Made by Slavomir Hudak · Halite Studios.
+[MIT](LICENSE) © 2026 Slavomir Hudak
