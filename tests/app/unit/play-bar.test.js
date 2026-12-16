@@ -35,7 +35,7 @@ test('the position shows the count and the next title or the end label', () => {
 
 // Rules (Full screen): the bottom corners have the position, and Previous and Next with
 // the play bar's actions and names, disabled the same way; the Full screen toggle is the
-// shared corner one (full-screen-toggle.test.js).
+// shared corner one (song-view.test.js).
 test('the corners of full screen have the position and the two buttons', () => {
   const corners = String(playCorners(place(2, 4, 'When the Saints')));
   assert.doesNotMatch(corners, /toggle-full-screen/);
