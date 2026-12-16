@@ -8,12 +8,14 @@
 
 import { test, expect } from '@playwright/test';
 
-test.use({ viewport: { width: 844, height: 390 } });
+// A touch screen: taps are touches; the mouse is used only in its own step.
+test.use({ viewport: { width: 844, height: 390 }, hasTouch: true });
 
 const PLAY = '#/play/setlist/sample-setlist/sample-greensleeves';
 const fullScreen = (page) => page.getByRole('button', { name: 'Full screen' });
 const corner = (page, which) => page.locator(`.play-corner${which === 'next' ? '.play-corner--next' : ':not(.play-corner--next)'}`);
 const cornerPosition = (page) => page.locator('.play-corners__position');
+const leave = (page) => page.locator('.play-corner-exit');
 const title = (page) => page.locator('.song-header h1');
 
 // Whether a bar is inside the window (shown) or moved off it (hidden), once it has settled.
@@ -30,19 +32,20 @@ async function expectBars(page, shown) {
 // themselves after 4 s; the corner buttons and the arrow keys move and full screen stays;
 // the keyboard in a hidden bar shows it; the choice survives a reload; off brings the bars
 // back; leaving play mode in full screen leaves nothing of it, and the Song view has no
-// Full screen button.
+// Full screen button; the corner button leaves full screen; a moving mouse shows the bars.
 test('full screen hides the bars, a tap brings them back, and the choice is remembered', async ({ page }) => {
-  const tapSong = () => page.locator('.song-sheet').click({ position: { x: 5, y: 5 } });
+  const tapSong = () => page.locator('.song-sheet').tap({ position: { x: 5, y: 5 } });
 
   await test.step('on: the bars hide, the corners show', async () => {
     await page.goto(`./${PLAY}`);
     await expect(fullScreen(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(cornerPosition(page)).toBeHidden();
     await expectBars(page, true);
-    await fullScreen(page).click();
+    await fullScreen(page).tap();
     await expectBars(page, false);
     await expect(cornerPosition(page)).toHaveText('2 / 4');
     await expect(corner(page, 'next')).toBeVisible();
+    await expect(leave(page)).toBeVisible();
   });
 
   await test.step('a tap shows the bars, a second hides them, and they hide by themselves', async () => {
@@ -58,10 +61,10 @@ test('full screen hides the bars, a tap brings them back, and the choice is reme
   });
 
   await test.step('the corners and the keys move, full screen stays', async () => {
-    await corner(page, 'next').click();
+    await corner(page, 'next').tap();
     await expect(title(page)).toHaveText('House of the Rising Sun');
     await expect(cornerPosition(page)).toHaveText('3 / 4');
-    await corner(page, 'previous').click();
+    await corner(page, 'previous').tap();
     await expect(title(page)).toHaveText('Greensleeves');
     await page.keyboard.press('ArrowRight');
     await expect(title(page)).toHaveText('House of the Rising Sun');
@@ -95,16 +98,28 @@ test('full screen hides the bars, a tap brings them back, and the choice is reme
     await expect(page.locator('.stage-bar')).toBeInViewport();
   });
 
-  await test.step('off: the bars stay, also after a reload', async () => {
+  await test.step('the corner button leaves full screen with one tap', async () => {
     await page.goto(`./${PLAY}`);
-    await tapSong();
-    await expectBars(page, true);
-    await fullScreen(page).click();
+    await expectBars(page, false);
+    await leave(page).tap();
     await expect(fullScreen(page)).toHaveAttribute('aria-pressed', 'false');
     await expect(cornerPosition(page)).toBeHidden();
     await expectBars(page, true);
     await page.reload();
     await expect(title(page)).toHaveText('Greensleeves');
     await expect(cornerPosition(page)).toBeHidden();
+  });
+
+  await test.step('with a mouse: moving shows the bars, the pressed toggle leaves', async () => {
+    await fullScreen(page).tap();
+    await expectBars(page, false);
+    await page.mouse.move(400, 200);
+    await page.mouse.move(450, 220);
+    await expectBars(page, true);
+    await page.mouse.click(450, 220); // a click on the song keeps the bars
+    await expectBars(page, true);
+    await fullScreen(page).click();
+    await expect(fullScreen(page)).toHaveAttribute('aria-pressed', 'false');
+    await expectBars(page, true);
   });
 });

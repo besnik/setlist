@@ -122,11 +122,11 @@
   padding-bottom: calc(56px + 2 * var(--space-3) + env(safe-area-inset-bottom));
 }
 
-/* The header keeps clear of the position in the top right corner (on a phone the column
-   reaches the corner). */
+/* The header keeps clear of the position and Leave full screen in the top right corner
+   (on a phone the column reaches the corner). */
 #app.play--full .song-header {
   margin-top: var(--space-2);
-  padding-right: 48px;
+  padding-right: 96px;
 }
 
 /* The top bar over the song, the window wide; its row lines up with the column. */
@@ -172,11 +172,39 @@
   display: none;
 }
 
-.play-corners__position {
+.play-corners__top {
   position: fixed;
   top: calc(var(--notice-height, 0px) + var(--space-2));
   right: max(var(--space-2), env(safe-area-inset-right));
   z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Leave full screen: one tap, always there while the bars are hidden. */
+.play-corner-exit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  opacity: 0.7;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.play-corner-exit:active,
+.play-corner-exit:hover {
+  opacity: 1;
+}
+
+.play-corners__position {
   padding: 2px var(--space-2);
   border-radius: var(--radius-pill);
   background: var(--color-surface);
@@ -223,4 +251,15 @@
 .play-corner[aria-disabled="true"] {
   opacity: 0.25;
   cursor: default;
+}
+
+/* The Full screen toggle shows the frame while off and the corners turned inwards (leave
+   full screen) while on. */
+.full-screen-icon {
+  display: inline-flex;
+}
+
+[aria-pressed="true"] > .full-screen-icon--enter,
+[aria-pressed="false"] > .full-screen-icon--leave {
+  display: none;
 }

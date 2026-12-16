@@ -37,3 +37,7 @@ export const COLUMNS_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24"
 /** The full screen icon: the four corners of a frame, a 24 px line icon in the text color. */
 export const FULL_SCREEN_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>`;
+
+/** The leave full screen icon: the four corners turned inwards, a 24 px line icon in the text color. */
+export const LEAVE_FULL_SCREEN_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>`;

@@ -8,7 +8,9 @@
 // - `play--bars`: in full screen, the bars are shown over the song for a moment.
 //
 // A tap on the song (not on a button, a link, a field or an open panel, and not the end
-// of a swipe or a scroll) shows the bars, or hides them when they show. They hide by
+// of a swipe or a scroll) shows the bars, or hides them when they show; so does moving
+// the mouse (a computer has no finger to tap with; a click then only shows them). The button in the top right corner
+// (components/play-bar.js, playCorners) leaves full screen with one tap. They hide by
 // themselves BARS_MS after the last tap on the song or in a bar, unless the keyboard
 // focus is in them (Tab into a hidden bar shows it). The choice is remembered on the
 // device (data/settings-repository.js) and stays when moving to another song: the
@@ -39,8 +41,10 @@ const TAP_SLOP_PX = 10;
 export function startFullScreen(root, on) {
   let full = on;
   let timer = 0;
-  /** @type {{ x: number, y: number } | null} */
+  /** @type {{ x: number, y: number, mouse: boolean } | null} */
   let down = null;
+  /** @type {{ x: number, y: number } | null} */
+  let moveFrom = null; // where the mouse was last (onPointerMove)
 
   const bars = () => /** @type {HTMLElement[]} */ ([...root.querySelectorAll(BARS_SELECTOR)]);
   const keyboardInBars = () => {
@@ -65,19 +69,30 @@ export function startFullScreen(root, on) {
 
   const toggle = () => {
     full = !full;
+    moveFrom = null;
     apply();
     // Turned on from the keyboard: the focus stays on the button, so its bar stays shown.
     if (full && keyboardInBars()) showBars();
     setPlayFullScreen(full);
   };
 
+  // The mouse moved: the bars show (a pointer that only rests does nothing). The first
+  // move after a change of full screen only sets the start point.
+  const onPointerMove = (/** @type {PointerEvent} */ event) => {
+    if (!full || event.pointerType !== 'mouse') return;
+    const from = moveFrom;
+    moveFrom = { x: event.clientX, y: event.clientY };
+    if (from && Math.hypot(event.clientX - from.x, event.clientY - from.y) > TAP_SLOP_PX) showBars();
+  };
+
   const onPointerDown = (/** @type {PointerEvent} */ event) => {
-    down = { x: event.clientX, y: event.clientY };
+    down = { x: event.clientX, y: event.clientY, mouse: event.pointerType === 'mouse' };
   };
   const onClick = (/** @type {MouseEvent} */ event) => {
     if (!full) return;
     const target = /** @type {Element} */ (event.target);
     const moved = down && Math.hypot(event.clientX - down.x, event.clientY - down.y) > TAP_SLOP_PX;
+    const mouse = Boolean(down?.mouse);
     down = null;
     if (target.closest(BARS_SELECTOR)) {
       if (root.classList.contains(BARS)) showBars(); // a tap in a bar keeps it a while longer
@@ -85,7 +100,8 @@ export function startFullScreen(root, on) {
     }
     if (target.closest(INTERACTIVE)) return;
     if (moved || String(window.getSelection?.() ?? '') !== '') return;
-    if (root.classList.contains(BARS)) hideBars();
+    // A mouse has already shown the bars by moving: its click keeps them, never hides them.
+    if (root.classList.contains(BARS) && !mouse) hideBars();
     else showBars();
   };
   // The keyboard in a hidden bar shows it; leaving the bars starts the time again.
@@ -104,15 +120,20 @@ export function startFullScreen(root, on) {
 
   apply();
   root.addEventListener('pointerdown', onPointerDown);
+  root.addEventListener('pointermove', onPointerMove);
   root.addEventListener('click', onClick);
   root.addEventListener('focusin', onFocusIn);
   root.addEventListener('focusout', onFocusOut);
-  const stopToggle = delegate(root, 'click', { 'toggle-full-screen': toggle });
+  const stopToggle = delegate(root, 'click', {
+    'toggle-full-screen': toggle,
+    'leave-full-screen': () => { if (full) toggle(); },
+  });
   return () => {
     full = false;
     clearTimeout(timer);
     stopToggle();
     root.removeEventListener('pointerdown', onPointerDown);
+    root.removeEventListener('pointermove', onPointerMove);
     root.removeEventListener('click', onClick);
     root.removeEventListener('focusin', onFocusIn);
     root.removeEventListener('focusout', onFocusOut);
