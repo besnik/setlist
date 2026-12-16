@@ -151,9 +151,9 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 Browse screens ([guidelines](../design/guidelines.md#principles)): full attention, before or between gigs; the usual touch targets and type scale. The page and column come from the [app shell](app-shell.md#ux-and-visual-design). The shared components (tab bar, back button, list top bar, screen top bar, card list, checkbox row, row buttons, bottom action bar) and their values are in the [design guidelines](../design/guidelines.md#components-m006); the screens' values are in `app/styles/` (one file per screen).
 
-*Look of the four screens below from T-152 (M201).* Based on the T-152 prototype (CEO, 2026-12-15): of three variants the CEO took the layout of **B, "play first"** (a Play button on each setlist; Play and Add songs in a bar at the bottom; Edit in the top bar; the move buttons side by side) with the look of **C, "grouped cards"** (each setlist and each song on the surface background, not a flat list), and no line under the top bars. Rejected: **A**, the flat list of the Songs screen (T-150) with today's pills — the CEO prefers rows set apart by their background, so the Songs screen got the card list too ([songs.md](songs.md#songs-screen-m001)); the parts of **C** that B replaced (one big Play button under the heading, Add songs and Edit as round buttons, the first song titles on each setlist card).
+Chosen by the CEO from two T-152 prototypes (2026-12-15): the layout **"play first"** — a Play button on each setlist card, Play and Add songs in a bar at the bottom, Edit in the top bar, the move buttons side by side — with each setlist as its own card and the songs in one card list, no line under the top bars. Why the card list: it sets the song lists apart from the setlist cards (setlists are cards with their own action, songs are a list), fits more songs on a phone and looks calmer than separate song cards. Why the bottom bar: Play (or Continue) is in reach however far the list is scrolled — on stage the guitarist never scrolls back up to start. Rejected: the flat list of rows divided only by lines; one big Play button under the heading; separate song cards with a gap, and Play and Add songs under the heading (they scroll away).
 
-*Revised in the same task (CEO, 2026-12-15), after trying the PR, from a second prototype.* The CEO first found the song lists cramped and asked for each song as its own card with a gap (variant **E**: cards 8 px apart, the key chip back, Play and Add songs as pills under the heading again; **E2**: the same, denser). Comparing them with the card list (**D**), the CEO kept the card list and the bottom bar and chose **D2**: the card list with the key back in its chip, rows 90 px high instead of 64 and 20 px side padding instead of 16 (CEO, after trying the revision and a prototype of four heights, 78, 84, 90 and 96 px: 90 px reads airy and still shows about six songs on a phone; the tokens `--row-height` and `--row-inset`). *T-156 (CEO, 2026-12-16):* on a computer 90 px felt too tall, so with a mouse or touchpad (`(hover: hover) and (pointer: fine)`) the rows are 86 px; touch screens keep 90 px whatever their size. The input decides, not the screen width: the height is room for a finger, and a tablet in landscape is wide but still touched. The setlist cards, still 64 px high with 16 px padding from the first version, take the same two tokens, so every list of the app has one row height. Why the card list stays: it sets the song lists apart from the setlist cards (setlists are cards with their own action, songs are a list), fits more songs on a phone, and looks calmer than a stack of separate cards. Why the bottom bar stays: Play (or Continue) is in reach however far the list is scrolled — on stage the guitarist never scrolls back up to start. Rejected: **E** and **E2** (separate song cards; Play and Add songs under the heading scroll away). The prototype also showed that the 24 px position column was too narrow for a setlist of 100 songs or more (up to 500 are allowed): "100" pushed into the row's edge and the title. The column now takes the width of the setlist's longest number.
+Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — song rows and setlist cards — has one row height, tall enough to read airy and still show about six songs on a phone. With a mouse or touchpad the rows are a little lower; touch screens keep the taller rows at any size — the input decides, not the screen width, because the height is room for a finger and a tablet in landscape is wide but still touched (guidelines, `--row-height`).
 
 ### Tab bar
 
@@ -190,7 +190,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 ```
 
 - **Top bar:** the list top bar of the Songs screen without the search field (guidelines, *List top bar*): "Setlists" and the count on one line, Add (round, accent, "New setlist") and More on the right.
-- **Setlist card:** `--color-surface`, `--radius-card`, cards `--space-2` apart, `--row-height` high (90 px; 86 px with a mouse) with `--row-inset` (20 px) at both sides, like a song row (T-156; 64 px, 16 px and 10 px before), the content centered. The name (`row`) and the count (`small`, muted) on one line each with an ellipsis; the whole card left of the Play button is the link to the setlist (pressed and hover: the card turns `--color-line`; keyboard focus: the accent outline inside the card). **Play:** round, 44 × 44 px, `--row-inset` (20 px) from the card's right edge, the same as the name from the left (CEO, T-156), a filled triangle (20 px) in `--color-chord` on `--color-tint` — the key chip's colors, so it is the card's action without outshouting the Add button; pressed `--color-line`; name "Play <name>" (or "Continue <name>") as a tooltip.
+- **Setlist card:** `--color-surface`, `--radius-card`, cards apart, `--row-height` high with `--row-inset` at both sides, like a song row, the content centered. The name (`row`) and the count (`small`, muted) on one line each with an ellipsis; the whole card left of the Play button is the link to the setlist (pressed and hover: the card turns `--color-line`; keyboard focus: the accent outline inside the card). **Play:** round, `--row-inset` from the card's right edge, the same as the name from the left (CEO, T-156), a filled triangle in `--color-chord` on `--color-tint` — the key chip's colors, so it is the card's action without outshouting the Add button; pressed `--color-line`; name "Play <name>" (or "Continue <name>") as a tooltip.
 - **Empty state:** the empty state with actions (guidelines): a 40 px numbered-list icon, "No setlists yet", the line, and the accent pill *New setlist*.
 - No search field.
 
@@ -204,8 +204,8 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 │ Note                           │
 │ 12 songs                       │  count muted
 │ ┌────────────────────────────┐ │
-│ │ 1  Wonderwall        [F#m] │ │  card list: one surface card, rows of at
-│ │    Oasis                   │ │  least 90 px (86 with a mouse), 1 px line between them;
+│ │ 1  Wonderwall        [F#m] │ │  card list: one surface card, rows of
+│ │    Oasis                   │ │  --row-height, a line between them;
 │ ├────────────────────────────┤ │  the key in its chip
 │ │ 2  Hallelujah          [C] │ │
 │ │    Leonard Cohen           │ │
@@ -217,7 +217,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 
 - **No tab bar.** The screen top bar (guidelines, *Screen top bar*) stays at the top while the list scrolls: Back at the left; Edit (a pencil, a link, "Edit setlist") and More (*Export setlist*, [import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)) at the right.
 - **Heading:** the name in the `title` step, 8 px below the bar, the count below it.
-- **Song rows:** the card list (guidelines, *Card list*): position (muted, right-aligned, just `10`), title and artist, the key chip. The position column is as wide as the setlist's longest number — one, two or three digits (a setlist holds up to 500 songs), the digits all one width — so the numbers line up and a three-digit number keeps the row's 20 px padding and its 12 px gap to the title.
+- **Song rows:** the card list (guidelines, *Card list*): position (muted, right-aligned, just `10`), title and artist, the key chip. The position column is as wide as the setlist's longest number — one, two or three digits (a setlist holds up to 500 songs), the digits all one width — so the numbers line up and a three-digit number never pushes into the row's edge or the title.
 - **Bar at the bottom:** the bottom action bar with two links: *Add songs* (plain outline pill with the plus) and *Play* (accent pill with ▶, the wider one, on the right thumb's side; *Continue* when there is a place). The page gets bottom padding for it. Not shown for an empty setlist.
 - **Continue (play-mode.md):** the Play pill reads "Continue". The row to continue with has `--color-tint` and a 4 px `--color-accent` edge inside its left side, so it stands out while scrolling without a text label; it also has `aria-current="true"`. It is scrolled to the middle of the window, so the songs before and after it are in view and Continue is below it in the bar (near the end of a long setlist the list scrolls only to its end).
 - **Empty setlist:** the empty state with actions: a 40 px note icon, "No songs yet", the line, and the accent pill *+ Add songs*.
@@ -247,7 +247,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 - **Top bar:** the screen top bar with "Edit setlist" as its heading (`h1`, `--font-display` 700 at the `heading` size, one line with an ellipsis) between Back and Rename (a pencil with a line under it, plain, 44 px, "Rename setlist").
 - **Name and count:** below the bar, the name in the `heading` step (it wraps, never shortened), the count (`small`, muted) below it.
 - **Delete setlist:** the danger outline pill at full column width, 32 px (`--space-6`) below the list, as Delete song in the song form (CEO, 2026-12-01: consistent), so it is far from the top bar and the row buttons.
-- **Edit row:** a row of the card list with Remove (×) at its left edge, then the position (its column sized as on the Setlist screen), the text, and Move up and Move down side by side at its right edge, in place of the key (names as tooltips "Move up", "Move down", "Remove from setlist"); the row's padding is 4 px on all sides, so the round buttons sit near its edges. Remove and the moves are at opposite ends of the row, so a thumb on the moves does not hit Remove (CEO, 2026-12-01; × left as in the edit mode of phone lists). Side by side (T-152, CEO's choice of variant B) the row is 64 px high instead of about 100 px, so about twice as many songs fit on a phone; the title and the artist stay on one line each with an ellipsis (on a 320 px phone about 14 characters — accepted: the edit screen is for moving, the title only needs to be recognizable). The keyboard order follows the row: Remove, Move up, Move down. The row itself is not a link (no hover or pressed state).
+- **Edit row:** a row of the card list with Remove (×) at its left edge, then the position (its column sized as on the Setlist screen), the text, and Move up and Move down side by side at its right edge, in place of the key (names as tooltips "Move up", "Move down", "Remove from setlist"); the row's padding is 4 px on all sides, so the round buttons sit near its edges. Remove and the moves are at opposite ends of the row, so a thumb on the moves does not hit Remove (CEO, 2026-12-01; × left as in the edit mode of phone lists). Side by side (T-152, CEO) the move buttons keep the row low, so about twice as many songs fit on a phone as with the buttons stacked; the title and the artist stay on one line each with an ellipsis (on a 320 px phone about 14 characters — accepted: the edit screen is for moving, the title only needs to be recognizable). The keyboard order follows the row: Remove, Move up, Move down. The row itself is not a link (no hover or pressed state).
 - **Failure message:** below the top bar, above the name. After a failed change the page scrolls to the top so the message is seen; the keyboard focus stays on the pressed button.
 
 ### Name question (create, rename)
@@ -290,7 +290,7 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 ```
 
 - No tab bar and no back button: Cancel is the way back. The heading, the line and the search field stay at the top while the list scrolls (T-152), so the count of checked songs and the search are always in view. The page gets extra bottom padding for the bar.
-- The rows are checkbox rows in the card list (the key chip; rows at least 90 px, 86 px with a mouse); a checked row has a tinted background, so checked songs stand out while scrolling.
+- The rows are checkbox rows in the card list (the key chip; rows of `--row-height`); a checked row has a tinted background, so checked songs stand out while scrolling.
 - The failure message after a failed Done sits below the top bar.
 
 ### Add to setlist (Song view)
@@ -298,9 +298,9 @@ Browse screens ([guidelines](../design/guidelines.md#principles)): full attentio
 ```
 │ House of the Rising Sun        │  song header: the title
 │ Traditional · ┌────┐ ┌────────┐│  the artist row: artist, key chip, then
-│               │Am ⌄│ │+ Setlist││  a small outline pill "+ Setlist" (T-151):
-│               └────┘ └────────┘│  44 px high, 1 px --color-line, small 600 ink,
-│                                │  name "Add to setlist"; 24 px
+│               │Am ⌄│ │+ Setlist││  a small outline pill "+ Setlist" (T-151),
+│               └────┘ └────────┘│  name "Add to setlist"
+│                                │
 │    Am      C        D          │  the song text
 ```
 

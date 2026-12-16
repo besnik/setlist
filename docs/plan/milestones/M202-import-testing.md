@@ -32,7 +32,9 @@ Made a milestone by the CEO (2026-12-15):
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+IDs of the import tasks are given when the CEO approves the spec.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-159 | **Cleanup carried over from the M201 review** (approved by the CEO, 2026-12-16): split `styles/components.css` (~1930 lines) by area without a change of look — e.g. the list screens and the card list into `styles/lists.css`, the stage parts into `styles/stage.css`; `index.html`, the service worker's `FILES` and `VERSION` and `ARCHITECTURE.md` (*Styles*) follow; the e2e suite covers the look. Do it first in M202, before M203 adds the tag pills | standard — mechanical move of CSS rules, no new mechanism | — | approved | — |
+| T-160 | **Export songs with the card list** (CEO, 2026-12-16, after the M201 review): the song list of the Export songs screen takes the card list of T-152 (one surface card, rows of `--row-height`, a line between them), as the song picker already does, so every song list looks the same; no change of behavior. The look in [import-export.md — Export songs screen](../../product/specs/import-export.md#export-songs-screen) follows; a row-height check where an existing e2e test fits, else none (look only). Do it after T-159 | standard — one shared class on one list, no new mechanism | [import-export.md — Export songs screen](../../product/specs/import-export.md#export-songs-screen) | approved | — |

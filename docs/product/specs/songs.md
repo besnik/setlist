@@ -109,7 +109,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 
 The Song view gets the full screen of play mode ([play-mode.md — Full screen](play-mode.md#full-screen-m201)), so a song opened from the Songs screen can use the whole window too: on a phone on its side, on a tablet on a music stand, on a laptop (CEO, 2026-12-16). It looks and works as in play mode, without what exists only in a setlist.
 
-- Rule: the More menu of the Song view has an item **Full screen** ([import-export.md — The More menu](import-export.md#the-more-menu)). The stage top bar gets no button: on a phone it has no room next to More (see the self-check of the [Song view screen](#song-view-screen-m003)).
+- Rule: the More menu of the Song view has an item **Full screen** ([import-export.md — The More menu](import-export.md#the-more-menu)). The stage top bar gets no button: on a phone it has no room next to More (see the [Song view screen](#song-view-screen-m003)).
 - Rule: given full screen is off, when the user chooses Full screen in the More menu, then the menu closes, the stage top bar is hidden and the song text uses the whole height of the window. Instead of the bar, the Song view shows only the **Full screen** button in the top right corner, shown as on, over the song text, as in play mode. There are no Previous and Next buttons and no position (they belong to a setlist).
 - Rule: full screen is turned on and off only by hand, as in play mode: given full screen is on, when the user taps the Full screen button, then full screen turns off and the bar comes back. Nothing shows the bar by itself (a tap on the song, a move of the mouse).
 - Rule: given full screen is on, when the user presses Escape, then full screen turns off and the Song view stays; a second Escape closes the Song view as usual. An open transpose or unreadable chords panel closes with Escape first, as without full screen. The ×, the browser's Back and the Android back gesture close the Song view at once, also in full screen.
@@ -199,7 +199,7 @@ At home the musician plays along with a recording of the song without leaving th
 - Rule: given the device is offline when the song opens or goes offline before the tap, then the box shows "The video needs an internet connection." and the play button is disabled (shown faded, a tap does nothing). When the device is online again, the button works again without reopening the song. A player that is already loaded stays as it is when the connection drops (YouTube shows its own message). The browser can count a network without internet (e.g. a hotel login page) as online; then the player shows YouTube's or the browser's own error, and the *Open in YouTube* icon is the way out (accepted).
 - Rule: the player is never remembered: closing the song, opening another song, saving the song form or reloading shows the box again, and a playing video stops when the Song view closes.
 - Rule: transposing the song or switching its notation in the Song view leaves a loaded player alone: a playing video goes on.
-- Rule: the video block does not change with the font size (A− / A+) and is not part of the columns on a wide screen: it stays below the source line, at most 360 px wide (T-151; 640 px before); with columns it is centered under them, as the whole page is (T-151).
+- Rule: the video block does not change with the font size (A− / A+) and is not part of the columns on a wide screen: it stays below the source line, at most 360 px wide; with columns it is centered under them, as the whole page is.
 - Rule: the video is never stored for offline use; the app's offline files do not change.
 - Rule: given the song is opened in play mode, then the video block shows only when *Show videos in play mode* is on ([settings.md](settings.md#play-mode-t-095)); see [play-mode.md](play-mode.md#content).
 
@@ -549,17 +549,13 @@ A browse screen. Tokens and components: [design guidelines](../design/guidelines
 
 ### Songs screen (M001)
 
-*Look from T-150 (M201); the card list, 90 px rows with the key chip and no line under the top bar from T-152.*
-
-Based on the T-150 prototype (CEO, 2026-12-15): of three variants, the CEO chose **C, a compact top bar and a flat list**, with the Add button kept in the header next to More (as variant A) and the empty songbook of variant A. Rejected: **A**, today's cards refined (kept only its Add button and empty songbook); **B**, rows grouped under letter headings (A, B, Č …); and the floating "+ Add song" button of C, because it covers the version line and a row's key, and adding a song is rarer than looking through the list.
-
-Changed in T-152 (CEO, 2026-12-15, while choosing the look of the Setlists screens): the flat rows divided only by lines gave way to the **card list** — the rows sit on the surface background in one card, a line between them — because the CEO prefers rows set apart by their background; and the line under the top bar was dropped. The same list is used by a setlist, Edit setlist and the song picker ([setlists.md](setlists.md#ux-and-visual-design)). After trying it, the CEO found the rows cramped: the key went back into its chip (plain text in the first version of T-152) and the rows grew from 64 to 90 px. Separate song cards with a gap were tried in a second prototype and rejected — the card list sets the song lists apart from the setlist cards, fits more songs and looks calmer (details in [setlists.md](setlists.md#ux-and-visual-design)).
+Chosen by the CEO from the T-150 prototype (2026-12-15): a compact top bar (the heading and the count on one line, Add and More beside them, the search field below) and, since T-152, the card list that a setlist, Edit setlist and the song picker share. Rejected: rows grouped under letter headings; a floating "+ Add song" button (it covers the version line and a row's key, and adding a song is rarer than looking through the list); separate song cards with a gap (the card list sets the song lists apart from the setlist cards, fits more songs and looks calmer; [setlists.md](setlists.md#ux-and-visual-design)).
 
 Phone, 320 px wide:
 
 ```
 ┌────────────────────────────────┐
-│                                │  12 px
+│                                │
 │ Songs  42 songs      (+)  (⋯)  │  title 28 px display + count (small, muted)
 │                                │  on one line; Add and More 44 px, 8 px apart
 │ ┌────────────────────────────┐ │  10 px
@@ -605,15 +601,15 @@ Searching, no match, no songs:
 │ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 ```
 
-- **Top bar:** the page header and the search field stay at the top of the window while the list scrolls (sticky, below the notice bar when it shows), on an opaque `--color-bg`, with no line below (T-152); it spans the column and its gutters. The screen has no top padding: the bar's 12 px is the space above the heading.
+- **Top bar:** the page header and the search field stay at the top of the window while the list scrolls (sticky, below the notice bar when it shows), on an opaque `--color-bg`, with no line below (T-152); it spans the column and its gutters.
 - **Page header:** "Songs" and the count on one line (the count after the heading, `--space-2` apart, on the heading's baseline; on a very narrow screen it wraps below). Add (round, accent) and More on the right, centered on the line.
 - **Search field:** the shared search field with a magnifier (see the guidelines). It is not focused on start, because the phone keyboard would cover the list.
 - **Backup reminder:** when due, the card sits below the top bar, above the list (it scrolls with the list).
-- **Song list:** the card list (T-152; guidelines, *Card list*): one `--color-surface` card at the column's width with `--radius-card`, the rows inside it divided by a 1 px `--color-line` line, `--space-2` below the top bar. A row, `--row-height` (90 px on a touch screen, 86 px with a mouse or touchpad, T-156) high, `--row-inset` (20 px) at the sides: title and artist on one line each with an ellipsis; the key chip at the right (guidelines, *Song row*; it never shrinks); a song without a key has no chip. The whole row opens the Song view; pressed (and hover with a mouse): `--color-line`; keyboard focus: the accent outline inside the row.
+- **Song list:** the card list (T-152; guidelines, *Card list*): one `--color-surface` card at the column's width with `--radius-card`, the rows inside it divided by a 1 px `--color-line` line, `--space-2` below the top bar. A row is `--row-height` high (a little lower with a mouse than on a touch screen; guidelines), with `--row-inset` at the sides: title and artist on one line each with an ellipsis; the key chip at the right (guidelines, *Song row*; it never shrinks); a song without a key has no chip. The whole row opens the Song view; pressed (and hover with a mouse): `--color-line`; keyboard focus: the accent outline inside the row.
 - **Empty states:** both in the dashed empty-state box, centered; see the rules for the texts.
 - **Wide screens:** the same layout in the 720 px column.
 
-Self-check (320 px to 720 px, portrait and landscape): the header line holds "Songs", "999 songs" and the two buttons at 288 px (a longer count wraps below the heading); touch targets are 44 px (buttons) and at least 90 px (rows; 86 px with a mouse); the key chip is `--color-chord` on `--color-tint` (contrast in the guidelines' table); the sticky bar is about 125 px high, so a 320 × 568 phone still shows about four rows above the tab bar (in landscape, about two — accepted, the list is a browse screen).
+- **Short windows:** the sticky top bar leaves about four rows in view on a 320 × 568 phone and about two in landscape — accepted, the list is a browse screen.
 
 The exact values live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
 
@@ -621,13 +617,13 @@ The exact values live in `app/styles/songs-screen.css`, `app/styles/components.c
 
 A stage screen ([guidelines](../design/guidelines.md#principles)): content first, few large controls, no tab bar.
 
-The look was polished in T-151 from a throwaway clickable prototype (CEO, 2026-12-15). Of three variants the CEO chose **B, a grouped top bar**: it follows the Songs screen of T-150 (More at the top right), saves a row above the song and keeps Edit one tap away. The key chip shows only the key with a down arrow (no "Key" label; CEO's change to the prototype). Rejected: **A, tidy** (today's bar and More beside the title; it kept the four equal round buttons and the More button apart from the other actions) and **C, stage first** (a slim bar of icons, the key as an always visible −/+ stepper, Edit in More and Add to setlist as a filled button; it hid Edit in a menu and added a second accent button next to the key). The chord color stays the accent orange (blue and ink bold were tried; the colour becomes a setting in T-154). A variant with tags (**B2**) prepared the place for song tags (M203), see below.
+Chosen by the CEO from the T-151 prototype (2026-12-15): a **grouped top bar** — Close and Edit at the left, the font size group and More at the right (More at the top right, as on the Songs screen) — and one header row under the title; the key chip shows only the key with a down arrow. Rejected: the four equal round buttons with More beside the title, and a slim bar with Edit hidden in More and the key as an always visible −/+ stepper. The chords keep the accent colour (a setting since T-154).
 
 Phone, 320 px wide (288 px column):
 
 ```
 ┌────────────────────────────────┐
-│                ┌────────┐ ┌──┐ │  stage top bar, sticky: 73 px
+│                ┌────────┐ ┌──┐ │  stage top bar, sticky
 │  ×    ✎        │ A− │ A+│ │⋯ │ │  × and ✎ plain icons (56 px targets);
 │                └────────┘ └──┘ │  A− / A+ one group; More last
 ├────────────────────────────────┤  1 px --color-line
@@ -649,12 +645,13 @@ Phone, 320 px wide (288 px column):
 
 - **Page:** the same column, gutters and background as every screen ([app shell](app-shell.md#ux-and-visual-design)), but the bar sits at the very top of the screen from the start. The Songs screen is replaced, not covered.
 - **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m007) (also used by play mode, without More). Left: Close and Edit as plain icons. Right: the Columns button on a wide screen, the A− / A+ group, the More button. From 480 px wide the bar shows the song's title while the header's title is scrolled away (on a phone in portrait there is no room).
-- **Song header:** the title wraps (never shortened); below it one row: the artist (small, muted) and a ·, the key chip (with a down arrow, see [Transpose panel](#transpose-panel-t-098)), the warning chip when there is one ([Unreadable chords](#unreadable-chords-t-101)) and *Add to setlist* — a small outline pill "+ Setlist" (44 px high, 1 px `--color-line`, `small` 600 ink, the plus 16 px; name "Add to setlist"). The row wraps when it does not fit. The header scrolls with the text.
-- **Tags (planned, M203; prepared in T-151):** a song with tags shows them in a quiet row below the artist row (8–10 px below): small pills with a 1 px `--color-line` border, `--color-muted` text at 13 px, 28 px high (44 px tap area), 6 px apart, on one line. At most **3 tags** show (CEO, 2026-12-15); the rest hide behind a pill "+N" in ink 600, and a tap on it shows all of them, wrapping onto more lines. A song without tags has no row. What a tap on a tag does (e.g. the Songs screen filtered by it) is decided in M203.
+- **Song header:** the title wraps (never shortened); below it one row: the artist (small, muted) and a ·, the key chip (with a down arrow, see [Transpose panel](#transpose-panel-t-098)), the warning chip when there is one ([Unreadable chords](#unreadable-chords-t-101)) and *Add to setlist* — a small outline pill "+ Setlist" (name "Add to setlist"). The row wraps when it does not fit. The header scrolls with the text.
+- **Tags (planned, M203):** a song with tags shows them in a quiet row below the artist row (8–10 px below): small pills with a 1 px `--color-line` border, `--color-muted` text at 13 px, 28 px high (44 px tap area), 6 px apart, on one line. At most **3 tags** show (CEO, 2026-12-15); the rest hide behind a pill "+N" in ink 600, and a tap on it shows all of them, wrapping onto more lines. A song without tags has no row. What a tap on a tag does (e.g. the Songs screen filtered by it) is decided in M203.
 - **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color with 0.3 em of air above each chord line (a chord and its lyric line read as a pair). An empty line keeps its height (a gap between verses).
 - **Landscape phone and tablet / desktop:** the same layout; in the 720 px column the bar spans the column only.
 
-- **Full screen (T-157):** the look of play mode's full screen ([play-mode.md — UX](play-mode.md#ux-and-visual-design)) without its bottom corners: the bar is gone, the Full screen button (a stage button with the drawn frame of four corners, marked as on by the 2 px `--color-accent` ring inside its edge) sits `--space-2` from the top right corner and the safe area; the column has no top padding, the song header starts `--space-2` from the top with 56 px free on its right for the button; the bottom padding stays as without full screen (no corner buttons to scroll above). The menu item *Full screen* has the same frame icon, 20 px in the muted color, as the other menu items.
+- **Full screen (T-157):** the look of play mode's full screen ([play-mode.md — UX](play-mode.md#ux-and-visual-design)) without its bottom corners: the bar is gone and only the Full screen button (the stage button with the frame of four corners, marked as on by an accent ring inside its edge) sits in the top right corner; the song header keeps room on its right, so a long title never runs under the button. The menu item *Full screen* has the same frame icon as its menu icon.
+- **No Full screen button in the stage top bar:** it does not fit next to the other buttons on a 320–360 px phone, so full screen is in the More menu (CEO, 2026-12-16).
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -669,10 +666,6 @@ Phone, 320 px wide (288 px column):
 │ And it's been the ruin of many a poor boy    │  no corner buttons at the bottom
 └──────────────────────────────────────────────┘
 ```
-
-**Self-check (T-157):** a Full screen button in the stage top bar would need 56 px and a 4 px gap: 337 px of the 288 px column at 320 px and 377 of 328 at 360 px, so it goes into the More menu (CEO, 2026-12-16). The corner button is 56 px (a target of at least 44 px) and the header's 56 px on the right keep a long title from running under it at every width. In full screen the header's artist row wraps as without it.
-
-**Self-check (T-151):** the top bar at 320 px: 56 + 56 + 97 (the group: 48 + 1 + 48) + 56 + 3 gaps of 4 px = 277 px of the 288 px column, so it fits with the title hidden; at 360 px 317 of 328. The artist row at 320 px: "Traditional ·" (≈ 85 px) + the chip "Am ⌄" (≈ 70 px) + "+ Setlist" (≈ 85 px) + 2 gaps of 8 px ≈ 256 px — one line; a transposed chip "Am → Cm ⌄" (≈ 110 px) or a long artist wraps the pill to a second line, which is allowed. Every target stays at least 44 px. Contrast: unchanged tokens (muted 4.5 : 1, chord on tint 4.5 : 1, ink on surface).
 
 The exact values (sizes, paddings, line height, states) live in `app/styles/components.css` and `app/styles/song-screen.css`; the tokens in the [design guidelines](../design/guidelines.md).
 
@@ -722,36 +715,7 @@ The exact values (sizes, gaps, line heights, custom properties) live in `app/sty
 
 The song form is a **browse screen** (full attention, before or between gigs): touch targets ≥ `--touch-min` (44 px), the usual type scale. New shared components (pill button, round add button, text field, radio choice, help button, dialog, notice bar) are in the [design guidelines](../design/guidelines.md#components-m005).
 
-**Songs screen: Add button and empty songbook** *(look replaced by T-150: see [Songs screen](#songs-screen-m001))*
-
-```
-┌────────────────────────────────┐
-│ Songs                    ┌──┐  │  page header: heading and count left,
-│ 7 songs                  │+ │  │  Add button right (round 44 px, accent),
-│                          └──┘  │  centered on the header's height
-│ ┌────────────────────────────┐ │
-│ │ Search title, artist       │ │
-│ └────────────────────────────┘ │
-│ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │  no songs at all: the empty state reads
-│   No songs yet. Tap + to add   │  "No songs yet. Tap + to add one."
-│ │ one.                       │ │
-│ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
-```
-
-- The page header becomes a row: the heading and the count on the left (as before), the Add button on the right. The button's name (tooltip with a mouse) is "Add song". It scrolls with the page, like the header.
-- The empty songbook uses the existing empty state component with the new text.
-
-**Song view: Edit button**
-
-```
-┌────────────────────────────────┐
-│ ┌──┐ ┌──┐          ┌──┐  ┌──┐  │  stage top bar: × and Edit left,
-│ │× │ │✎ │          │A−│  │A+│  │  A− and A+ right; stage buttons
-│ └──┘ └──┘          └──┘  └──┘  │
-├────────────────────────────────┤
-```
-
-- Edit is a stage button next to the close button: a pencil drawn as an inline SVG; name "Edit song" ([stage top bar](../design/guidelines.md#stage-top-bar)).
+The Add button and the empty songbook of the Songs screen and the Edit button of the Song view: see [Songs screen](#songs-screen-m001) and [Song view screen](#song-view-screen-m003).
 
 **Song form screen**
 
@@ -1102,16 +1066,7 @@ Bringing songs in (M011): the header reader, the autofill, the start block, the 
 
 Leaving by Back: a draft (M102): the router no longer stops a screen from being left; the song form keeps its draft in `ui/song-draft.js` when it is hidden, and asks on Cancel and Escape and in `beforeunload` itself — see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the two modules. A dialog may put its safe choice last (`safeLast`, the draft question).
 
-Full screen in the Song view (T-157):
-- `data/settings-repository.js`: `getSongFullScreen` / `setSongFullScreen` under its own key `setlist.songFullScreen` (a boolean, default `false`, in memory when storage refuses), next to `setlist.playFullScreen` of play mode — two keys, so the two choices stay apart.
-- `ui/full-screen.js` serves both stage screens: today it knows play mode (the `play--full` class, `setPlayFullScreen`, the corners of `components/play-bar.js`); it takes what differs as arguments (the stored setter, the place of the corner toggle) and sets one shared class (e.g. `stage--full`), so the module keeps one job — the full screen state of a stage screen. No second copy for the Song view.
-- The corner Full screen toggle is its own small component shared by both views (it is in `playCorners` today; Previous, Next and the position stay play mode's). `ui/components/menu.js`: the *Full screen* item and its icon in `SONG_MENU_ITEMS`.
-- Styles: what both screens share (the hidden stage top bar, the corner toggle with its ring, the header's top spacing) moves out of `styles/play-screen.css` into a shared place (`styles/components.css`, next to the stage bar); play mode keeps its play bar, the bottom corners and the bottom padding.
-- `ui/views/song-view.js`: renders the corner toggle with the stored choice, as `views/play-view.js` does; it passes no `fullScreen` to `stageBar`, so the bar has no toggle. The menu action `full-screen` goes into `songMenuActions` of `ui/library-actions.js`, which the screen's click delegate already takes.
-- `ui/screens/song-screen.js`: reads the stored choice and starts full screen. Escape: today a bare `onKeys(document, { Escape: navigation.close })`; it becomes `fullScreen.leave() || navigation.close()` as in `play-screen.js`, but must not run when an open transpose or unreadable chords panel has already used the key (their own Escape handlers in `ui/transpose.js` and `ui/unreadable.js`), so one Escape closes only the panel.
-- Focus: `ui/full-screen.js` today moves the focus to "the other toggle"; in the Song view the bar has no toggle, so turning off moves the focus to the More button (the screen gives the module the element to focus), or the focus is lost.
-- Styles in detail: the rules of `styles/play-screen.css` under *Full screen* that both screens need move — the hidden `.stage-bar`, the column's top padding and the header's spacing, the corner toggle's place and the accent ring rule `[data-action="toggle-full-screen"][aria-pressed="true"]` — from `#app.play--full` to the shared class; the play bar, `.play-corners` (Previous, Next, position) and the bottom padding stay.
-- Tests: a unit test of the stored choice (as for play mode); the flow as steps of an existing e2e test where it fits (More → Full screen, the bar hidden and the toggle shown, a reload keeps it, Escape leaves it, play mode stays off) — a new e2e file only if no existing one has the Song view flow. `app/sw.js`: `VERSION` bumped; the new corner toggle component (e.g. `ui/components/full-screen-toggle.js`) into `FILES`.
+Full screen (T-153, T-157): one module `ui/full-screen.js` and one corner toggle component serve both stage screens; the shared styles and the two stored keys are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the modules.
 
 Print a song (M101): the print stylesheet `app/styles/print.css` (its two columns without a script and why it uses `!important`) is described in its header comments and in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the menu item's action in `ui/library-actions.js` only calls `window.print()`.
 

@@ -62,12 +62,18 @@ export function playCorners(place) {
     <div class="play-corners">
       <button class="play-corner" type="button" data-action="previous-song" aria-label="Previous song"
         title="Previous song" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
-      <div class="play-corners__position" id="${PLAY_CORNER_POSITION_ID}">${place.index + 1} / ${place.total}</div>
+      <div class="play-corners__position" id="${PLAY_CORNER_POSITION_ID}">${positionText(place)}</div>
       <button class="play-corner play-corner--next" type="button" data-action="next-song" aria-label="Next song"
         title="Next song" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
     </div>
   `;
 }
+
+/**
+ * The position in the setlist as it is shown: `3 / 12` (one format for the play bar and the corners).
+ * @param {{ index: number, total: number }} place
+ */
+export const positionText = ({ index, total }) => `${index + 1} / ${total}`;
 
 /** The id of the position in the corners, which the screen renders again on a move. */
 export const PLAY_CORNER_POSITION_ID = 'play-corner-position';
@@ -81,7 +87,7 @@ export const PLAY_POSITION_ID = 'play-position';
  */
 export function playPosition({ index, total, nextTitle, endLabel }) {
   return html`
-    <div class="play-bar__count">${index + 1} / ${total}</div>
+    <div class="play-bar__count">${positionText({ index, total })}</div>
     <div class="play-bar__next">${nextTitle === null ? endLabel : `Next: ${nextTitle}`}</div>
   `;
 }

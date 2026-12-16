@@ -49,7 +49,7 @@ import {
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { setlistSongs, songAfterDelete } from '../../domain/setlists.js';
-import { PLAY_CORNER_POSITION_ID, PLAY_POSITION_ID, playButtonsDisabled, playPosition } from '../components/play-bar.js';
+import { PLAY_CORNER_POSITION_ID, PLAY_POSITION_ID, playButtonsDisabled, playPosition, positionText } from '../components/play-bar.js';
 import { stageSong } from '../components/stage-song.js';
 import { delegate, onKeys } from '../events.js';
 import { startFullScreen } from '../full-screen.js';
@@ -202,7 +202,7 @@ function showPlace(root, at, song, fontSize, { playVideo, notation }) {
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_VIDEO_ID}`)), playVideoBlock(song, playVideo, navigator.onLine));
   root.querySelector('.stage-bar a.stage-button')?.setAttribute('href', editSongHash(song.id));
   render(/** @type {HTMLElement} */ (root.querySelector(`#${PLAY_POSITION_ID}`)), playPosition(at));
-  root.querySelector(`#${PLAY_CORNER_POSITION_ID}`).textContent = `${at.index + 1} / ${at.total}`;
+  root.querySelector(`#${PLAY_CORNER_POSITION_ID}`).textContent = positionText(at);
   const disabled = playButtonsDisabled(at);
   for (const button of root.querySelectorAll('[data-action="previous-song"]')) button.setAttribute('aria-disabled', String(disabled.previous));
   for (const button of root.querySelectorAll('[data-action="next-song"]')) button.setAttribute('aria-disabled', String(disabled.next));
