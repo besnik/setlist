@@ -75,6 +75,9 @@ const playVideo = preference('setlist.playVideo', (stored) => stored === 'true')
 
 const playFullScreen = preference('setlist.playFullScreen', (stored) => stored === 'true');
 
+// A key of its own: the Song view's choice stays apart from play mode's (songs.md, Full screen; T-157).
+const songFullScreen = preference('setlist.songFullScreen', (stored) => stored === 'true');
+
 const chordNotation = preference('setlist.chordNotation', (stored) => (isChordNotation(stored) ? stored : DEFAULT_CHORD_NOTATION));
 
 // The key is read by app/theme-start.js as well (the first picture): keep the two in sync.
@@ -133,6 +136,20 @@ export const getPlayFullScreen = () => playFullScreen.get();
  * @returns {Promise<void>}
  */
 export const setPlayFullScreen = (on) => playFullScreen.set(on);
+
+/**
+ * Whether the Song view is in full screen (songs.md, Song view, Full screen; T-157),
+ * apart from play mode's; off when nothing is stored or the stored text is not valid.
+ * @returns {Promise<boolean>}
+ */
+export const getSongFullScreen = () => songFullScreen.get();
+
+/**
+ * Remembers full screen in the Song view on the device (in memory only when storage fails).
+ * @param {boolean} on
+ * @returns {Promise<void>}
+ */
+export const setSongFullScreen = (on) => songFullScreen.set(on);
 
 /**
  * The chord notation the chords are shown in (Chord notation, M10); As written when

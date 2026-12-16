@@ -50,9 +50,12 @@ test('the More menu of the Setlists screen offers Export setlists and no backup'
   ]);
 });
 
+// Rule (songs.md, Song view, Full screen; T-157): the Song view's menu has Full screen last.
 test('the More menu of the Setlist screen and of the Song view has one export each', () => {
   assert.deepEqual(itemsOf(String(moreMenu(SETLIST_MENU_ITEMS))), [['export-setlist', 'Export setlist']]);
-  assert.deepEqual(itemsOf(String(moreMenu(SONG_MENU_ITEMS))), [['export-song', 'Export song'], ['print-song', 'Print song']]);
+  assert.deepEqual(itemsOf(String(moreMenu(SONG_MENU_ITEMS))), [
+    ['export-song', 'Export song'], ['print-song', 'Print song'], ['full-screen', 'Full screen'],
+  ]);
 });
 
 test('the arrows move to the next and the previous item, from the ends round to the other end', () => {
@@ -84,9 +87,9 @@ test('every item has an icon, aria-hidden, and the same action has the same icon
   }
   const byIcon = new Map();
   for (const { icon, value } of all) byIcon.set(icon, new Set([...(byIcon.get(icon) ?? []), value.replace(/-(songs|setlists|setlist|song)$/, '')]));
-  assert.deepEqual([...byIcon.keys()].sort(), ['backup', 'export', 'import', 'info', 'print', 'settings']);
+  assert.deepEqual([...byIcon.keys()].sort(), ['backup', 'export', 'full-screen', 'import', 'info', 'print', 'settings']);
   assert.ok([...byIcon.values()].every((values) => values.size === 1), 'one icon per action');
-  assert.equal(new Set(iconsOf(all)).size, 6);
+  assert.equal(new Set(iconsOf(all)).size, 7);
 });
 
 test('Songs and Setlists menus have a divider before Settings; the one-group menus have none', () => {

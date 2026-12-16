@@ -15,7 +15,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.16.6';
+const VERSION = '2026.12.16.7';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -106,6 +106,7 @@ const FILES = [
   'src/ui/components/name-dialog.js',
   'src/ui/components/plain-sheet.js',
   'src/ui/components/play-bar.js',
+  'src/ui/components/full-screen-toggle.js',
   'src/ui/components/play-icon.js',
   'src/ui/components/plus-icon.js',
   'src/ui/components/row-buttons.js',

@@ -2,7 +2,7 @@
 // screen with the stage top bar (components/stage-bar.js: close, Edit, Columns, A− and A+), the
 // current song as the Song view shows it (components/stage-song.js) and the play bar at
 // the bottom (components/play-bar.js), and the corners of full screen (play-mode.md,
-// Full screen; T-153). No Add to setlist button and no tab bar. When
+// Full screen; T-153; the top right one shared with the Song view, components/full-screen-toggle.js). No Add to setlist button and no tab bar. When
 // Show videos in play mode is on (settings.md, T-095), the song's video block
 // (components/video-block.js) follows the song part in a place of its own, so a
 // transposition, which renders only the song part again, leaves a playing video alone.
@@ -11,6 +11,7 @@
 // type: the repository checked it when reading.
 
 import { html } from '../html.js';
+import { fullScreenCorner } from '../components/full-screen-toggle.js';
 import { playBar, playCorners } from '../components/play-bar.js';
 import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
@@ -33,6 +34,7 @@ export function playView(song, place, fontSize, columns = 'one', playVideo = fal
     <div id="${PLAY_VIDEO_ID}">${playVideoBlock(song, playVideo)}</div>
     ${playBar(place)}
     ${playCorners(place)}
+    ${fullScreenCorner()}
   `;
 }
 
