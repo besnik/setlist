@@ -38,4 +38,4 @@ The three main screens (Songs, Song view, Setlists) polished one at a time from 
 
 ## Architecture review
 
-Engineering lead, 2026-12-16: the full screen module and the accent colour fit `ARCHITECTURE.md`; one new e2e file for one new flow. Fixed in the close PR: the position text `3 / 12` was formatted in three places, now one `positionText` in `components/play-bar.js`. Proposed: split `styles/components.css` (~1930 lines) by area — cleanup task T-159 in [M202](M202-import-testing.md), a [tech-debt](../tech-debt.md) entry.
+Engineering lead, 2026-12-16: the full screen module and the accent colour fit `ARCHITECTURE.md`; one new e2e file for one new flow. Fixed in the close PR: the position text `3 / 12` was formatted in three places, now one `positionText` in `components/play-bar.js`. Proposed: split `styles/components.css` (~1930 lines) by area — cleanup task T-159 in [M202](M202-import-testing.md), a [tech-debt](../tech-debt.md) entry. The Export songs screen still had the old rows: task T-160 in M202 (CEO).
