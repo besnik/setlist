@@ -298,14 +298,14 @@ Used first by the Song view ([songs.md](../specs/songs.md#song-view-screen-m003)
 - The screen's column has no top padding, so the bar sits at the very top from the start.
 - Items `--space-1` apart, so the bar fits a 320 px phone (T-151).
 - Left: Close (×) and Edit (✎) as **plain** stage buttons. Close and Edit both leave the screen, so a mis-tap between them is harmless.
-- Right: on a wide screen the Columns button first, with a 1 px separator after it ([songs.md](../specs/songs.md#columns-on-a-wide-screen-t-093)); then the **font size group**: A− and A+ joined in one 56 px high pill (`--color-surface`, each half 48 px wide, a 1 px × 24 px `--color-line` divider between them); last the screen's More button, when it has one (the Song view; play mode has none).
+- Right: on a wide screen the Columns button first, with a 1 px separator after it ([songs.md](../specs/songs.md#columns-on-a-wide-screen-t-093)); in play mode the Full screen toggle ([play-mode.md](../specs/play-mode.md#full-screen-m201)); then the **font size group**: A− and A+ joined in one 56 px high pill (`--color-surface`, each half 48 px wide, a 1 px × 24 px `--color-line` divider between them); last the screen's More button, when it has one (the Song view; play mode has none).
 - Middle: the **song's title** while the title of the song header is scrolled under the bar — `--font-display` at the `heading` size, 700, one line with an ellipsis, `--space-2` padding; hidden from screen readers (the heading is in the page). Only from 480 px wide: on a phone in portrait there is no room. At the top of the song the middle is empty; the header's title wraps there (T-151, CEO's choice of prototype variant B, 2026-12-15).
 
 ### Stage button
 
 - Round, `--touch-stage` (56 px), `--color-surface`, no border; content in `--color-ink`. **Plain** (Close, Edit; T-151): the same 56 px target with no surface, only the icon; the surface shows while pressed. In the font size group the buttons take the group's surface. Close is a drawn ×, Edit a drawn pencil (inline SVG, 24 px, 2 px stroke); A− / A+ are text in the `row` step with a real minus sign (−).
-- Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Columns", "Smaller text", "Larger text".
-- A toggle (Columns) shows its pressed state with `--color-accent-fill` and its content in `--color-on-accent`.
+- Each has a name shown as a tooltip with a mouse — "Close", "Edit song", "Columns", "Full screen", "Smaller text", "Larger text".
+- A toggle (Columns) shows its pressed state with `--color-accent-fill` and its content in `--color-on-accent`. Full screen is the exception: on, it keeps its look and gets a 2 px `--color-accent` ring inside its edge ([play-mode.md](../specs/play-mode.md#full-screen-m201)).
 - Pressed: `--color-line` background. Keyboard focus: the 2 px accent outline, offset 2 px. Disabled (a font size limit): faded to 40 %, a tap does nothing.
 - With an address it is a link that looks the same (Edit opens the edit form).
 

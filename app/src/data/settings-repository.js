@@ -1,6 +1,7 @@
 // Settings repository: the device's preferences (ARCHITECTURE.md, data layer): the font
 // size of the song text (songs.md, "Song view (M3)", Font size), the choice of one
-// column or columns (songs.md, Columns on a wide screen), Show videos in play mode
+// column or columns (songs.md, Columns on a wide screen), full screen in play mode
+// (play-mode.md, Full screen; T-153), Show videos in play mode
 // (settings.md, Play mode; T-095), the chord notation (settings.md, Chord notation; M10),
 // the theme (settings.md, Theme; M101; its key is read by theme-start.js too),
 // the place where a setlist was left in play mode (play-mode.md, "Continue") and the
@@ -72,6 +73,8 @@ const columns = preference('setlist.columns', (stored) => (isColumnsChoice(store
 
 const playVideo = preference('setlist.playVideo', (stored) => stored === 'true');
 
+const playFullScreen = preference('setlist.playFullScreen', (stored) => stored === 'true');
+
 const chordNotation = preference('setlist.chordNotation', (stored) => (isChordNotation(stored) ? stored : DEFAULT_CHORD_NOTATION));
 
 // The key is read by app/theme-start.js as well (the first picture): keep the two in sync.
@@ -116,6 +119,20 @@ export const getPlayVideo = () => playVideo.get();
  * @returns {Promise<void>}
  */
 export const setPlayVideo = (on) => playVideo.set(on);
+
+/**
+ * Whether play mode is in full screen (play-mode.md, Full screen; T-153); off when
+ * nothing is stored or the stored text is not valid.
+ * @returns {Promise<boolean>}
+ */
+export const getPlayFullScreen = () => playFullScreen.get();
+
+/**
+ * Remembers full screen in play mode on the device (in memory only when storage fails).
+ * @param {boolean} on
+ * @returns {Promise<void>}
+ */
+export const setPlayFullScreen = (on) => playFullScreen.set(on);
 
 /**
  * The chord notation the chords are shown in (Chord notation, M10); As written when
