@@ -41,9 +41,10 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Transpose and notation** — move a song to another key one semitone at a time, and show chords the international way (`B`) or the German one (`H`).
 - **Setlists** — build setlists for gigs, rehearsals or jam sessions and put the songs in order.
 - **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
-- **Readable on stage** — adjustable font size, columns on wide screens, full screen, light and dark theme, and printing a song.
+- **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song.
 - **Offline first** — once loaded, everything works without a connection.
-- **Yours to keep** — back up all your songs and setlists to one file, and share single songs or setlists as files.
+- **Export and import** — share songs and setlists as files, and back up everything to one file.
+- **Color theme** — light, dark or automatic, and a choice of accent colours.
 - **Sync (optional)** — keep your devices the same through your own Google Drive; the app has no server of its own and no accounts.
 
 ## How to install
@@ -70,7 +71,7 @@ Open the app once with a connection so it can store itself; after that it starts
 - **Your songs live only on this device**, in this browser. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
 - **Sync** is not a backup (a deleted song is deleted everywhere), and Google sign-in works in a test mode only. If you would like to try it, let me know.
-- **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube (`youtube-nocookie.com`), which learns the video and the app's address — not your songs. Videos need an internet connection.
+- **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube. Videos need an internet connection.
 
 ## Contributing
 
