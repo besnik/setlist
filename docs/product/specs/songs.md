@@ -553,7 +553,7 @@ Phone, 320 px wide:
 │ │ 🔍 Search title, artist    │ │  search field with a magnifier, 48 px
 │ └────────────────────────────┘ │  10 px: the end of the top bar (no line)
 │ ┌────────────────────────────┐ │  8 px
-│ │ A od Prešova           [G] │ │  card list: rows of at least 90 px on
+│ │ A od Prešova           [G] │ │  card list: rows of at least 90 px (86 with a mouse) on
 │ │ Traditional                │ │  --color-surface, title (row), artist
 │ ├────────────────────────────┤ │  (small, muted); the key chip right;
 │ │ Amazing Grace          [G] │ │  1 px line between rows
@@ -596,11 +596,11 @@ Searching, no match, no songs:
 - **Page header:** "Songs" and the count on one line (the count after the heading, `--space-2` apart, on the heading's baseline; on a very narrow screen it wraps below). Add (round, accent) and More on the right, centered on the line.
 - **Search field:** the shared search field with a magnifier (see the guidelines). It is not focused on start, because the phone keyboard would cover the list.
 - **Backup reminder:** when due, the card sits below the top bar, above the list (it scrolls with the list).
-- **Song list:** the card list (T-152; guidelines, *Card list*): one `--color-surface` card at the column's width with `--radius-card`, the rows inside it divided by a 1 px `--color-line` line, `--space-2` below the top bar. A row, `--row-height` (90 px) high, `--row-inset` (20 px) at the sides: title and artist on one line each with an ellipsis; the key chip at the right (guidelines, *Song row*; it never shrinks); a song without a key has no chip. The whole row opens the Song view; pressed (and hover with a mouse): `--color-line`; keyboard focus: the accent outline inside the row.
+- **Song list:** the card list (T-152; guidelines, *Card list*): one `--color-surface` card at the column's width with `--radius-card`, the rows inside it divided by a 1 px `--color-line` line, `--space-2` below the top bar. A row, `--row-height` (90 px on a touch screen, 86 px with a mouse or touchpad, T-156) high, `--row-inset` (20 px) at the sides: title and artist on one line each with an ellipsis; the key chip at the right (guidelines, *Song row*; it never shrinks); a song without a key has no chip. The whole row opens the Song view; pressed (and hover with a mouse): `--color-line`; keyboard focus: the accent outline inside the row.
 - **Empty states:** both in the dashed empty-state box, centered; see the rules for the texts.
 - **Wide screens:** the same layout in the 720 px column.
 
-Self-check (320 px to 720 px, portrait and landscape): the header line holds "Songs", "999 songs" and the two buttons at 288 px (a longer count wraps below the heading); touch targets are 44 px (buttons) and at least 90 px (rows); the key chip is `--color-chord` on `--color-tint` (contrast in the guidelines' table); the sticky bar is about 125 px high, so a 320 × 568 phone still shows about four rows above the tab bar (in landscape, about two — accepted, the list is a browse screen).
+Self-check (320 px to 720 px, portrait and landscape): the header line holds "Songs", "999 songs" and the two buttons at 288 px (a longer count wraps below the heading); touch targets are 44 px (buttons) and at least 90 px (rows; 86 px with a mouse); the key chip is `--color-chord` on `--color-tint` (contrast in the guidelines' table); the sticky bar is about 125 px high, so a 320 × 568 phone still shows about four rows above the tab bar (in landscape, about two — accepted, the list is a browse screen).
 
 The exact values live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
 
