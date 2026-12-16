@@ -6,7 +6,7 @@
 // never changed. Pure logic, no browser APIs.
 
 import { formatChord, isMinor, parseChord } from './chord-name.js';
-import { isChordLine } from './chords.js';
+import { chordLineWords, isChordLine } from './chords.js';
 import { parseChordPro } from './chordpro.js';
 import { splitLines } from './songs.js';
 
@@ -163,7 +163,7 @@ export function songChords(song) {
 /** @param {string} text */
 function* plainChords(text) {
   for (const line of splitLines(text)) {
-    if (isChordLine(line)) yield* line.trim().split(/[ \t]+/);
+    if (isChordLine(line)) yield* chordLineWords(line);
   }
 }
 

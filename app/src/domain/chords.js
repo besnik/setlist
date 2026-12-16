@@ -8,17 +8,59 @@ import { isChord } from './chord-name.js';
 
 // The chord pattern lives in domain/chord-name.js, shared with the transposer.
 
-// Bar marks: bar lines, repeat signs, repeat bar, beat marks, repeat counts, no chord.
-const BAR_MARK = /^(?:\||\|\||\|:|:\||%|\/|-|x\d+|\d+x|N\.C\.)$/;
+// Words are separated by spaces and tabs; a non-breaking space and the other Unicode
+// spaces (as copied from a web page) count as spaces (M202).
+const SPACE = '[ \\t\\p{Zs}]';
+const WORDS = new RegExp(`${SPACE}+`, 'u');
+const WORD = new RegExp(`[^ \\t\\p{Zs}]+`, 'gu');
+const SPACE_END = new RegExp(`[ \\p{Zs}]$`, 'u');
+
+// Bar marks: bar lines, repeat signs, repeat bar, beat marks, repeat counts (also with
+// `×` or in parentheses), no chord (`N.C.`, `NC`, `N.C`, `(N.C.)`).
+const REPEAT = '(?:x\\d+|\\d+x|×\\d+|\\d+×)';
+const BAR_MARK = new RegExp(`^(?:\\||\\|\\||\\|:|:\\||%|/|-|${REPEAT}|\\(${REPEAT}\\)|N\\.C\\.|NC|N\\.C|\\(N\\.C\\.\\))$`);
+
+// A label at the start of a chord line (M202): a number and a dot, or a name of a
+// section, optionally with a number, ending with `:`, `.:` or `.`.
+const LABEL = /^(?:\d+\.|(?:R|Ref|Refr|Refrén|Refrain|Chorus|Verse|Sloka|Intro|Outro|Solo|Bridge|Mezihra|Medzihra|Předehra|Predohra|Dohra|Coda|Interlude|Instr)\d*(?:\.:|:|\.))$/iu;
+
+/**
+ * The words of a line, separated by spaces, tabs and Unicode spaces.
+ * @param {string} line
+ * @returns {string[]}
+ */
+function wordsOf(line) {
+  return line.trim().split(WORDS).filter(Boolean);
+}
+
+/**
+ * True when the word can be the label of a chord line (`R:`, `1.`, `Intro:`).
+ * @param {string} word
+ * @returns {boolean}
+ */
+export function isLabel(word) {
+  return LABEL.test(word);
+}
+
+/**
+ * The words of a chord line without its label: the label counts only when a word
+ * follows it (a line `R:` has no label).
+ * @param {string} line
+ * @returns {string[]}
+ */
+export function chordLineWords(line) {
+  const words = wordsOf(line);
+  return words.length > 1 && isLabel(words[0]) ? words.slice(1) : words;
+}
 
 /**
  * True when the line has at least one chord and every word on it is a chord or a
- * bar mark. Words are separated by spaces or tabs.
+ * bar mark, after an optional label.
  * @param {string} line
  * @returns {boolean}
  */
 export function isChordLine(line) {
-  const words = line.trim().split(/[ \t]+/).filter(Boolean);
+  const words = chordLineWords(line);
   return words.some((word) => isChord(word)) && words.every((word) => isChord(word) || isBarMark(word));
 }
 
@@ -55,7 +97,7 @@ export function chordLineParts(line, change) {
     if (text !== '') parts.push({ text, word });
     length += text.length;
   };
-  for (const match of line.matchAll(/[^ \t]+/g)) {
+  for (const match of line.matchAll(WORD)) {
     const start = /** @type {number} */ (match.index);
     let gap = line.slice(end, start);
     const drift = length - end; // how far the changed text runs ahead (+) or behind (−)
@@ -78,6 +120,6 @@ export function chordLineParts(line, change) {
  */
 function trimSpaces(gap, count, keep) {
   let result = gap;
-  for (let i = 0; i < count && result.length > keep && result.endsWith(' '); i++) result = result.slice(0, -1);
+  for (let i = 0; i < count && result.length > keep && SPACE_END.test(result); i++) result = result.slice(0, -1);
   return result;
 }
