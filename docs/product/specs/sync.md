@@ -112,7 +112,7 @@ The Sync section is part of the Settings screen, a browse screen ([guidelines](.
 
 ### Sync section
 
-Sizes and colours live in the app's styles (`settings-screen.css`, `components.css`). The section heading **Sync** and one card, as the other sections of Settings ([settings.md](settings.md#settings-screen)), between *Theme* and *Data*. The card shows one of three states.
+Sizes and colours live in the app's styles (`settings-screen.css`, `forms.css`). The section heading **Sync** and one card, as the other sections of Settings ([settings.md](settings.md#settings-screen)), between *Theme* and *Data*. The card shows one of three states.
 
 ```
 Not connected                         Connected

@@ -1,7 +1,7 @@
 /* The Setlist screen (product spec setlists.md, "Setlist" and "Setlist screen" in "UX and
    visual design", look from T-152): the bar with Add songs and Play. The screen top bar,
    the heading, the card list of song rows with their positions, the empty state and the
-   bottom action bar are shared components (components.css). */
+   bottom action bar are shared components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* Room below the last row for the fixed bar (as the song picker). */
 #app[data-screen="setlist"] {

@@ -2,7 +2,7 @@
    M101): the card with the icon, the name, the line and the version chip; the sections
    Help and feedback (the line, the address and Copy address) and Links as in the
    Settings screen; the note at the bottom. The back button, the pill button and the link row
-   are shared components (components.css). */
+   are shared components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* No tab bar: the base bottom padding of a browse screen plus the safe area. */
 #app[data-screen="about"] {

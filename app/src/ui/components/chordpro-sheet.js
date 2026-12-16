@@ -13,7 +13,7 @@
 // domain/unreadable-chords.js decides which, on the chord as written.
 // A component, because the Song view and play mode (M7) show the same sheet.
 //
-// Layout (components.css): a line is a block of words separated by real spaces,
+// Layout (stage.css): a line is a block of words separated by real spaces,
 // so the browser wraps it between words. A word is an inline-block of pieces
 // (chord above, text below), so it does not break inside, and its baseline is the
 // baseline of its lyrics: words of one row stay level whether they have a chord

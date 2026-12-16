@@ -2,7 +2,7 @@
    screen"): the heading with the count line and the failure message. It looks like the
    song picker but has its own styles, so the two may change apart. The search field,
    the checkbox rows, the empty state and the bottom action bar are shared components
-   (components.css). */
+   (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* The failure message above the heading. */
 .export-failure {
