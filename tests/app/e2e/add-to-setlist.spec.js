@@ -10,7 +10,7 @@ import { inStore } from '../stored.js';
 
 const later = { createdAt: '2099-01-01T09:00:00.000Z', updatedAt: '2099-01-01T09:00:00.000Z' }; // after the sample setlist's times
 const SAMPLE = 'sample-setlist';
-const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
+const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova'];
 
 const question = (page) => page.getByRole('dialog', { name: 'Add to setlist' });
 const addButton = (page) => page.getByRole('button', { name: 'Add to setlist' });
@@ -49,7 +49,7 @@ test('Add to setlist opens the question with the setlists', async ({ page }) => 
   await addButton(page).click();
   await expect(question(page)).toBeVisible();
   await expect(rows(page).locator('.checkbox-row__name')).toHaveText(['Friday gig', 'Party', 'Sample setlist']);
-  await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['1 song', '1 song', '4 songs']);
+  await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['1 song', '1 song', '5 songs']);
   await expect(boxOf(page, 'Friday gig')).toBeChecked();
   await expect(boxOf(page, 'Party')).not.toBeChecked();
   await expect(boxOf(page, 'Sample setlist')).toBeChecked();

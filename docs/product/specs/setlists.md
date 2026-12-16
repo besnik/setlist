@@ -120,7 +120,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 
 ### Sample setlist
 
-- Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m009) saves it again, together with the sample songs.
+- Rule: given the very first start (nothing stored yet), then one setlist is saved together with the sample songs: name "Sample setlist", songs in this order: *Amazing Grace*, *Greensleeves*, *House of the Rising Sun*, *When the Saints Go Marching In*, *A od Prešova*. From then on it is an ordinary setlist: it can be changed and deleted, and it never comes back by itself — only *Reset data…* in [Settings](settings.md#reset-data-m009) saves it again, together with the sample songs.
 - Rule: the sample setlist is saved as created and last changed at a fixed old time, 1 January 2000, like the sample songs ([songs.md](songs.md#manage-songs-m005), M104): so the Setlists screen, which shows the most recently changed first, shows it after every setlist the user created or changed.
 - Rule: given the app was used before setlists existed (songs are stored), when the updated app starts, then no sample setlist is added (the sample songs may already be deleted or changed); the Setlists screen shows its empty state ("No setlists yet"). The songs stay exactly as they were.
 

@@ -10,7 +10,7 @@ import { inStore } from '../stored.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
-const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In'];
+const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova'];
 const FAILURE = "Could not save the change. The device's storage is full or not available.";
 
 const hash = (page) => page.evaluate(() => location.hash);
@@ -74,18 +74,18 @@ test('Edit opens the Edit setlist screen with the songs and their buttons', asyn
   await expect(editHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/edit`);
   expect(await historyLength(page)).toBe(length + 1);
-  await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '4 songs']);
+  await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '5 songs']);
   await expect(back(page)).toBeVisible();
   await expect(back(page)).toHaveAttribute('title', 'Back to setlist');
   await expect(page.getByRole('button', { name: /^(Done|Cancel|Save)$/ })).toHaveCount(0);
-  await expect(page.locator('.song-row__position')).toHaveText(['1', '2', '3', '4']);
+  await expect(page.locator('.song-row__position')).toHaveText(['1', '2', '3', '4', '5']);
   await expect(titles(page)).toHaveText(SAMPLE_TITLES);
   await expect(row(page, 0).locator('.song-row__artist')).toHaveText('Traditional');
   await expect(page.locator('.song-row .key-chip')).toHaveCount(0);
   await expect(page.locator('a.song-row, .song-row a')).toHaveCount(0);
-  for (let index = 0; index < 4; index += 1) {
+  for (let index = 0; index < 5; index += 1) {
     await expect(rowButton(page, index, 'Move up')).toBeEnabled({ enabled: index !== 0 });
-    await expect(rowButton(page, index, 'Move down')).toBeEnabled({ enabled: index !== 3 });
+    await expect(rowButton(page, index, 'Move down')).toBeEnabled({ enabled: index !== 4 });
     await expect(rowButton(page, index, 'Remove from setlist')).toBeEnabled();
   }
   await expect(rowButton(page, 0, 'Move up')).toHaveAttribute('title', 'Move up');
@@ -116,29 +116,30 @@ test('Edit opens the Edit setlist screen with the songs and their buttons', asyn
 test('move up and move down save at once and keep the focus', async ({ page }) => {
   await openEdit(page);
   await rowButton(page, 1, 'Move down').click();
-  await expect(titles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'Greensleeves', 'When the Saints Go Marching In']);
+  await expect(titles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'Greensleeves', 'When the Saints Go Marching In', 'A od Prešova']);
   await expect(rowButton(page, 2, 'Move down')).toBeFocused();
 
-  await rowButton(page, 2, 'Move down').click(); // Greensleeves becomes the last song
-  await expect(titles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'Greensleeves']);
-  await expect(rowButton(page, 3, 'Move down')).toBeDisabled();
-  await expect(rowButton(page, 3, 'Move up')).toBeFocused();
+  await rowButton(page, 2, 'Move down').click();
+  await rowButton(page, 3, 'Move down').click(); // Greensleeves becomes the last song
+  await expect(titles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova', 'Greensleeves']);
+  await expect(rowButton(page, 4, 'Move down')).toBeDisabled();
+  await expect(rowButton(page, 4, 'Move up')).toBeFocused();
 
   await rowButton(page, 1, 'Move up').click(); // House of the Rising Sun becomes the first
-  await expect(titles(page)).toHaveText(['House of the Rising Sun', 'Amazing Grace', 'When the Saints Go Marching In', 'Greensleeves']);
+  await expect(titles(page)).toHaveText(['House of the Rising Sun', 'Amazing Grace', 'When the Saints Go Marching In', 'A od Prešova', 'Greensleeves']);
   await expect(rowButton(page, 0, 'Move down')).toBeFocused();
-  await expect(page.locator('.song-row__position')).toHaveText(['1', '2', '3', '4']);
+  await expect(page.locator('.song-row__position')).toHaveText(['1', '2', '3', '4', '5']);
 
   await page.keyboard.press('Enter'); // the focused Move down: back to the second place
   await expect(row(page, 1).locator('.song-row__title')).toHaveText('House of the Rising Sun');
   await expect(rowButton(page, 1, 'Move down')).toBeFocused();
 
   const stored = await inStore(page, 'setlists', 'get', SAMPLE);
-  expect(stored.songIds).toEqual(['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-greensleeves']);
+  expect(stored.songIds).toEqual(['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova', 'sample-greensleeves']);
   expect(stored.updatedAt > stored.createdAt).toBe(true);
   await back(page).click();
   await expect(page.getByRole('heading', { name: 'Sample setlist' })).toBeVisible();
-  await expect(page.locator('.song-row__title')).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'Greensleeves']);
+  await expect(page.locator('.song-row__title')).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova', 'Greensleeves']);
 
   // Rules (Order and remove): Remove takes the song out at once without a question, the
   // song stays in the library; the next row's Remove gets the focus, or the back button
@@ -148,15 +149,16 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     await expect(editHeading(page)).toBeVisible();
     await rowButton(page, 1, 'Remove from setlist').click();
     await expect(question(page)).toHaveCount(0);
-    await expect(titles(page)).toHaveText(['Amazing Grace', 'When the Saints Go Marching In', 'Greensleeves']);
-    await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '3 songs']);
+    await expect(titles(page)).toHaveText(['Amazing Grace', 'When the Saints Go Marching In', 'A od Prešova', 'Greensleeves']);
+    await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '4 songs']);
     await expect(rowButton(page, 1, 'Remove from setlist')).toBeFocused();
-    await expect(rowButton(page, 2, 'Move down')).toBeDisabled();
+    await expect(rowButton(page, 3, 'Move down')).toBeDisabled();
 
-    await rowButton(page, 2, 'Remove from setlist').click(); // the last row: the back button gets the focus
-    await expect(rows(page)).toHaveCount(2);
+    await rowButton(page, 3, 'Remove from setlist').click(); // the last row: the back button gets the focus
+    await expect(rows(page)).toHaveCount(3);
     await expect(back(page)).toBeFocused();
 
+    await rowButton(page, 0, 'Remove from setlist').click();
     await rowButton(page, 0, 'Remove from setlist').click();
     await rowButton(page, 0, 'Remove from setlist').click();
     await expect(page.locator('.empty-state')).toHaveText('No songs in this setlist.');
@@ -210,7 +212,7 @@ test('rename saves the name with the name question', async ({ page }) => {
   await nameField(page).fill(name);
   await nameField(page).press('Enter');
   await expect(question(page)).toHaveCount(0);
-  await expect(headerLine(page).locator('p')).toHaveText(['<b>Friday</b> gig', '4 songs']);
+  await expect(headerLine(page).locator('p')).toHaveText(['<b>Friday</b> gig', '5 songs']);
   await expect(page.locator('#edit-header-line b')).toHaveCount(0);
   await expect(renameButton(page)).toBeFocused();
   const renamed = await inStore(page, 'setlists', 'get', SAMPLE);
@@ -228,7 +230,7 @@ test('rename saves the name with the name question', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(question(page)).toHaveCount(0);
   await expect(editHeading(page)).toBeVisible(); // Escape closed only the question
-  await expect(headerLine(page).locator('p')).toHaveText(['<b>Friday</b> gig', '4 songs']);
+  await expect(headerLine(page).locator('p')).toHaveText(['<b>Friday</b> gig', '5 songs']);
 
   await back(page).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('<b>Friday</b> gig');
@@ -301,12 +303,12 @@ test('a failed change shows the message until the next change', async ({ page })
   await expect(question(page).getByRole('alert')).toHaveText(FAILURE);
   await expect(nameField(page)).toHaveValue('Friday gig');
   await question(page).getByRole('button', { name: 'Cancel' }).click();
-  await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '4 songs']);
+  await expect(headerLine(page).locator('p')).toHaveText(['Sample setlist', '5 songs']);
 
   await page.evaluate(() => { window.full = false; });
   await rowButton(page, 0, 'Move down').click(); // the next change clears the message
   await expect(failure(page)).toHaveCount(0);
-  await expect(titles(page)).toHaveText(['Greensleeves', 'Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In']);
+  await expect(titles(page)).toHaveText(['Greensleeves', 'Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova']);
 
   // Rule (Saved on the device): without storage the screen shows the sample setlist and
   // every change fails with the message too. (The other causes of a failed save have no test of their own.)

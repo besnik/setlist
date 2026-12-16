@@ -10,7 +10,7 @@ import { inStore } from '../stored.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
 const SAMPLE = 'sample-setlist';
-const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In'];
+const SAMPLE_TITLES = ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova'];
 
 const hash = (page) => page.evaluate(() => location.hash);
 const historyLength = (page) => page.evaluate(() => history.length);
@@ -60,7 +60,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
   await expect(pickerHeading(page)).toBeVisible();
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}/add`);
   expect(await historyLength(page)).toBe(length + 1);
-  await expect(headerLine(page)).toHaveText('Sample setlist · 4 selected');
+  await expect(headerLine(page)).toHaveText('Sample setlist · 5 selected');
   await expect(search(page)).toHaveValue('');
   await expect(rows(page).locator('.song-row__title')).toHaveText(libraryTitles);
   expect(libraryTitles).toHaveLength(7);
@@ -79,14 +79,14 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
     const unchecked = await background('Tichá noc');
     await rowOf(page, 'Tichá noc').locator('.song-row__title').click();
     await expect(boxOf(page, 'Tichá noc')).toBeChecked();
-    await expect(headerLine(page)).toHaveText('Sample setlist · 5 selected');
+    await expect(headerLine(page)).toHaveText('Sample setlist · 6 selected');
     expect(await background('Tichá noc')).not.toBe(unchecked);
 
     await rowOf(page, 'Tichá noc').locator('.key-chip').click();
     await expect(boxOf(page, 'Tichá noc')).not.toBeChecked();
     await rowOf(page, 'Amazing Grace').locator('.song-row__artist').click();
     await expect(boxOf(page, 'Amazing Grace')).not.toBeChecked();
-    await expect(headerLine(page)).toHaveText('Sample setlist · 3 selected');
+    await expect(headerLine(page)).toHaveText('Sample setlist · 4 selected');
     expect(await background('Tichá noc')).toBe(unchecked);
 
     await boxOf(page, 'Amazing Grace').press('Space'); // the keyboard works too
@@ -106,7 +106,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
     await search(page).fill('');
     await expect(rows(page)).toHaveCount(7);
     await expect(boxOf(page, 'Tancuj, tancuj, vykrúcaj')).toBeChecked();
-    await expect(headerLine(page)).toHaveText('Sample setlist · 5 selected');
+    await expect(headerLine(page)).toHaveText('Sample setlist · 6 selected');
 
     await search(page).fill('grace'); // the search starts empty each time the picker opens
     await cancel(page).click();
@@ -119,17 +119,17 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
   await test.step('Done saves the selection and shows the setlist', async () => {
     const afterOpen = await historyLength(page);
     await boxOf(page, 'Tichá noc').check();
-    await boxOf(page, 'A od Prešova').check();
+    await boxOf(page, 'Tancuj, tancuj, vykrúcaj').check();
     await boxOf(page, 'Greensleeves').uncheck();
     await done(page).click();
 
     await expect(sampleHeading(page)).toBeVisible();
     expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
     expect(await historyLength(page)).toBe(afterOpen); // back to the setlist's entry, no new one
-    await expect(setlistTitles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'Tichá noc', 'A od Prešova']);
-    await expect(page.locator('.screen-header__count')).toHaveText('5 songs');
+    await expect(setlistTitles(page)).toHaveText(['Amazing Grace', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova', 'Tichá noc', 'Tancuj, tancuj, vykrúcaj']);
+    await expect(page.locator('.screen-header__count')).toHaveText('6 songs');
     const stored = await storedSample(page);
-    expect(stored.songIds).toEqual(['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-ticha-noc', 'sample-a-od-presova']);
+    expect(stored.songIds).toEqual(['sample-amazing-grace', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova', 'sample-ticha-noc', 'sample-tancuj-tancuj-vykrucaj']);
     expect(stored.updatedAt > times.updatedAt).toBe(true);
   });
 });
