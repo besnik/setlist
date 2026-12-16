@@ -65,7 +65,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 ### Close
 
-- Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key end play mode and return to the Setlist screen it was started from, with that screen's scroll position.
+- Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key (in full screen: a second Escape, see *Full screen*) end play mode and return to the Setlist screen it was started from, with that screen's scroll position.
 - Rule: given play mode was opened directly by its address (no screen of the app before it), when the user taps × or presses Escape, then the Setlist screen shows; the app does not leave to the previous website.
 
 ### Font size and screen lock
@@ -95,7 +95,8 @@ A phone on its side shows only about 2–3 lines of the song, because the stage 
 - Rule: a tap on **Leave full screen** turns full screen off at once: the bars come back, as without full screen (CEO, 2026-12-16: full screen must show plainly how to leave it).
 - Rule: given full screen is on, when the mouse moves over the screen, then the bars show as after a tap and hide by themselves in the same way; a click on the song then keeps them shown (a computer has no finger to tap with, CEO 2026-12-16).
 - Rule: while the bars are shown in full screen, the Full screen button is shown as pressed, with the icon of leaving (the corners turned inwards). A tap on it turns full screen off: the bars stay, as without full screen.
-- Rule: in full screen every action stays reachable: Previous and Next with one tap (the corner buttons, at the thumbs), the key chip and Leave full screen with one tap, close, Edit, A− and A+ with two (a tap on the song, then the button). The swipe and the keys (← → Escape) work as without full screen; a swipe that starts on a corner button is not a swipe.
+- Rule: in full screen every action stays reachable: Previous and Next with one tap (the corner buttons, at the thumbs), the key chip and Leave full screen with one tap, close, Edit, A− and A+ with two (a tap on the song, then the button). The swipe and the arrow keys work as without full screen; a swipe that starts on a corner button is not a swipe.
+- Rule: given full screen is on, when the user presses Escape, then full screen turns off (as Leave full screen) and play mode stays; a second Escape closes play mode as usual (CEO, 2026-12-16: on a computer Escape is expected to leave full screen first).
 - Rule: given the keyboard focus moves into a hidden bar (Tab), then the bars show and stay while the focus is in them.
 - Rule: moving to another song keeps full screen on.
 - Rule: the choice is remembered on the device, like the font size: play mode opens in full screen the next time when it was on when it was left, also after closing the app, a restart and an update. *Reset data…* does not change it. Given the browser does not allow storage, the choice is kept while the app is open; given the stored value is damaged, full screen is off.

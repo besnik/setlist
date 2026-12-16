@@ -32,7 +32,8 @@ async function expectBars(page, shown) {
 // themselves after 4 s; the corner buttons and the arrow keys move and full screen stays;
 // the keyboard in a hidden bar shows it; the choice survives a reload; off brings the bars
 // back; leaving play mode in full screen leaves nothing of it, and the Song view has no
-// Full screen button; the corner button leaves full screen; a moving mouse shows the bars.
+// Full screen button; the corner button and Escape leave full screen; a moving mouse shows
+// the bars.
 test('full screen hides the bars, a tap brings them back, and the choice is remembered', async ({ page }) => {
   const tapSong = () => page.locator('.song-sheet').tap({ position: { x: 5, y: 5 } });
 
@@ -88,8 +89,20 @@ test('full screen hides the bars, a tap brings them back, and the choice is reme
     await expectBars(page, false);
   });
 
-  await test.step('leaving play mode leaves nothing of it; the Song view has no button', async () => {
+  await test.step('Escape leaves full screen first, a second one closes play mode', async () => {
     await page.keyboard.press('Escape');
+    await expect(fullScreen(page)).toHaveAttribute('aria-pressed', 'false');
+    await expect(title(page)).toHaveText('Greensleeves');
+    await expectBars(page, true);
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/#\/setlist\//);
+  });
+
+  await test.step('leaving play mode leaves nothing of it; the Song view has no button', async () => {
+    await page.goto(`./${PLAY}`);
+    await fullScreen(page).tap();
+    await page.locator('.song-sheet').tap({ position: { x: 5, y: 5 } });
+    await page.getByRole('button', { name: 'Close' }).tap();
     await expect(page).toHaveURL(/#\/setlist\//);
     await expect(page.locator('#app')).not.toHaveClass(/play--/);
     await page.goto('./#/song/sample-greensleeves');

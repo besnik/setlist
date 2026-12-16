@@ -147,15 +147,17 @@ export function createPlayScreen() {
         moving = moving.then(() => go(step)).catch((error) => log.error('Could not move to another song', error));
       };
 
+      const fullScreen = startFullScreen(root, data.fullScreen);
       const stops = [
         delegate(root, 'click', {
           'close-stage': navigation.close,
           'previous-song': move(-1),
           'next-song': move(1),
         }),
-        onKeys(document, { Escape: navigation.close, ArrowLeft: move(-1), ArrowRight: move(1) }),
+        // Escape leaves full screen first, and closes play mode only when it is off.
+        onKeys(document, { Escape: () => fullScreen.leave() || navigation.close(), ArrowLeft: move(-1), ArrowRight: move(1) }),
         onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .transpose-panel' }),
-        startFullScreen(root, data.fullScreen),
+        fullScreen.stop,
         startTranspose(root, part),
         startVideo(root, part.song),
         part.stop,

@@ -10,7 +10,8 @@
 // A tap on the song (not on a button, a link, a field or an open panel, and not the end
 // of a swipe or a scroll) shows the bars, or hides them when they show; so does moving
 // the mouse (a computer has no finger to tap with; a click then only shows them). The button in the top right corner
-// (components/play-bar.js, playCorners) leaves full screen with one tap. They hide by
+// (components/play-bar.js, playCorners) leaves full screen with one tap; so does Escape
+// (the play screen asks `leave` first and closes play mode only when it was off). They hide by
 // themselves BARS_MS after the last tap on the song or in a bar, unless the keyboard
 // focus is in them (Tab into a hidden bar shows it). The choice is remembered on the
 // device (data/settings-repository.js) and stays when moving to another song: the
@@ -36,7 +37,8 @@ const TAP_SLOP_PX = 10;
  * Starts the Full screen toggle of play mode.
  * @param {HTMLElement} root the play screen, with the stage top bar and the play bar
  * @param {boolean} on full screen was on when the screen was rendered
- * @returns {() => void} stops and turns the classes off
+ * @returns {{ leave: () => boolean, stop: () => void }} leave: turns full screen off when it
+ *   is on (Escape) and says whether it was; stop: stops and turns the classes off
  */
 export function startFullScreen(root, on) {
   let full = on;
@@ -124,11 +126,16 @@ export function startFullScreen(root, on) {
   root.addEventListener('click', onClick);
   root.addEventListener('focusin', onFocusIn);
   root.addEventListener('focusout', onFocusOut);
+  const leave = () => {
+    if (!full) return false;
+    toggle();
+    return true;
+  };
   const stopToggle = delegate(root, 'click', {
     'toggle-full-screen': toggle,
-    'leave-full-screen': () => { if (full) toggle(); },
+    'leave-full-screen': leave,
   });
-  return () => {
+  const stop = () => {
     full = false;
     clearTimeout(timer);
     stopToggle();
@@ -139,4 +146,5 @@ export function startFullScreen(root, on) {
     root.removeEventListener('focusout', onFocusOut);
     root.classList.remove(FULL, BARS);
   };
+  return { leave, stop };
 }
