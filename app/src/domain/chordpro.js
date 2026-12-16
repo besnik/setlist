@@ -23,9 +23,11 @@ import { splitLines } from './songs.js';
  */
 
 /**
- * A verse or the chorus. `mark` is shown in the margin: '1.', '2.' … for verses,
- * 'R:' for the chorus, or the value of the start directive (e.g. '3a', 'Ref.').
- * @typedef {{ type: 'section', kind: 'verse' | 'chorus', mark: string, lines: SectionLine[] }} SectionBlock
+ * A verse, the chorus or a bridge. `mark` is shown in the margin: '1.', '2.' … for
+ * verses, 'R:' for the chorus, or the value of the start directive (e.g. '3a', 'Ref.',
+ * a `label="…"`); a bridge without a value has no mark ('').
+ * @typedef {'verse' | 'chorus' | 'bridge'} SectionKind
+ * @typedef {{ type: 'section', kind: SectionKind, mark: string, lines: SectionLine[] }} SectionBlock
  */
 
 /** @typedef {SectionLine | SectionBlock} Block */
@@ -35,15 +37,22 @@ const CHORUS_MARK = 'R:';
 // The start and end directives of the sections, long and short names. Maps, not
 // plain objects, so a directive named like an object property ({constructor})
 // is not found in them and stays hidden.
-/** @type {Map<string, 'verse' | 'chorus'>} */
-const SECTION_STARTS = new Map([['start_of_verse', 'verse'], ['sov', 'verse'], ['start_of_chorus', 'chorus'], ['soc', 'chorus']]);
-/** @type {Map<string, 'verse' | 'chorus'>} */
-const SECTION_ENDS = new Map([['end_of_verse', 'verse'], ['eov', 'verse'], ['end_of_chorus', 'chorus'], ['eoc', 'chorus']]);
+/** @type {Map<string, SectionKind>} */
+const SECTION_STARTS = new Map([
+  ['start_of_verse', 'verse'], ['sov', 'verse'], ['start_of_chorus', 'chorus'], ['soc', 'chorus'], ['start_of_bridge', 'bridge'], ['sob', 'bridge'],
+]);
+/** @type {Map<string, SectionKind>} */
+const SECTION_ENDS = new Map([
+  ['end_of_verse', 'verse'], ['eov', 'verse'], ['end_of_chorus', 'chorus'], ['eoc', 'chorus'], ['end_of_bridge', 'bridge'], ['eob', 'bridge'],
+]);
 
-// A directive line, once trimmed: '{name}' or '{name: value}'. Names are the ChordPro
-// ones (letters, digits, '_', '-'); a braced line of another form stays a lyric line,
-// so its text is still shown.
-const DIRECTIVE = /^\{\s*([\w-]+)\s*(?::(.*))?\}$/;
+// A directive line, once trimmed: '{name}', '{name: value}' or (ChordPro 6) '{name
+// attributes}'. Names are the ChordPro ones (letters, digits, '_', '-'); a braced line
+// of another form stays a lyric line, so its text is still shown.
+const DIRECTIVE = /^\{\s*([\w-]+)\s*(?::(.*)|\s(.*))?\}$/;
+// One attribute, `name="value"`; a list of them (and spaces) is the attributes of a directive.
+const ATTRIBUTE = /([\w-]+)="([^"]*)"/g;
+const ATTRIBUTES = /^(?:\s*[\w-]+="[^"]*")+\s*$/;
 
 /**
  * Reads the text of a `chordpro` song into blocks.
@@ -73,12 +82,14 @@ export function parseChordPro(text) {
       add(parseLine(line));
       continue;
     }
-    const { name, value } = directive;
+    const { name, value, attributes } = directive;
     const startKind = SECTION_STARTS.get(name);
     if (startKind) {
       if (section?.kind === startKind) continue;
-      // A value replaces the mark; such a verse does not count for the numbering.
-      const mark = value || (startKind === 'chorus' ? CHORUS_MARK : `${++verseNumber}.`);
+      // A value (or a label) replaces the mark; such a verse does not count for the
+      // numbering. A bridge without a value has no mark.
+      const own = attributes ? (attributes.get('label') ?? '') : unquote(value);
+      const mark = own || (startKind === 'chorus' ? CHORUS_MARK : startKind === 'bridge' ? '' : `${++verseNumber}.`);
       section = { type: 'section', kind: startKind, mark, lines: [] };
       blocks.push(section);
     } else if (SECTION_ENDS.has(name)) {
@@ -105,15 +116,33 @@ function songLines(text) {
 /**
  * The directive on the line, or null when the line is not one. The name ignores
  * letter case (it is given in lower case); the value is trimmed, and an empty value
- * counts as none. The one rule of what a directive line is, shared with the reader
- * of the song header (domain/song-header.js).
+ * counts as none. A value that is only attributes (`label="Verse 1"`, after a colon or
+ * not) is no value: `attributes` holds them by name, else it is null. Text after the
+ * name without a colon that is not attributes makes the line no directive. The one
+ * rule of what a directive line is, shared with the reader of the song header
+ * (domain/song-header.js).
  * @param {string} line
- * @returns {{ name: string, value: string } | null}
+ * @returns {{ name: string, value: string, attributes: Map<string, string> | null } | null}
  */
 export function parseDirective(line) {
   const match = DIRECTIVE.exec(line.trim());
   if (!match) return null;
-  return { name: match[1].toLowerCase(), value: (match[2] ?? '').trim() };
+  const name = match[1].toLowerCase();
+  const value = (match[2] ?? match[3] ?? '').trim();
+  if (ATTRIBUTES.test(value)) {
+    const attributes = new Map([...value.matchAll(ATTRIBUTE)].map(([, key, text]) => [key.toLowerCase(), text.trim()]));
+    return { name, value: '', attributes };
+  }
+  if (match[2] === undefined && value !== '') return null;
+  return { name, value, attributes: null };
+}
+
+/**
+ * A value wholly in double quotes, without them; any other value as it is.
+ * @param {string} value
+ */
+function unquote(value) {
+  return /^"[^"]*"$/.test(value) ? value.slice(1, -1).trim() : value;
 }
 
 /**

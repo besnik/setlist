@@ -44,9 +44,11 @@ export function chordproSheet(text, fontSize, chord = (word) => word, unreadable
   // Marked on the chords as written; an unreadable chord is never changed.
   const blocks = mapChordProChords(markChords(parseChordPro(text), unreadable), chord);
   const markChars = longestMark(blocks);
-  // A song with sections has the margin: every line starts right of it.
-  const marked = markChars > 0 ? 'chordpro-sheet--marked' : '';
-  const style = markChars > 0 ? `--sheet-size: ${fontSize}px; --mark-chars: ${Math.max(markChars, MIN_MARK_CHARS)}` : `--sheet-size: ${fontSize}px`;
+  // A song with sections has the margin: every line starts right of it (also when no
+  // mark shows, as with a bridge without a value).
+  const hasSections = blocks.some((block) => block.type === 'section');
+  const marked = hasSections ? 'chordpro-sheet--marked' : '';
+  const style = hasSections ? `--sheet-size: ${fontSize}px; --mark-chars: ${Math.max(markChars, MIN_MARK_CHARS)}` : `--sheet-size: ${fontSize}px`;
   return html`<div class="song-sheet chordpro-sheet ${marked}" style="${style}">${columnBlocks(blocks)}</div>`;
 }
 

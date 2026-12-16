@@ -36,6 +36,15 @@ test('a line of chords only has no lyric row', () => {
   assert.doesNotMatch(markup, /chordpro-text/);
 });
 
+// Rule (M202): a bridge without a value has no mark, only the margin; the song has the margin even when no mark shows.
+test('a bridge without a value shows no mark but keeps the margin', () => {
+  const markup = sheet('{sob}\n[G]bridge\n{eob}');
+  assert.deepEqual(marks(markup), []);
+  assert.match(markup, /chordpro-sheet--marked" style="--sheet-size: 16px; --mark-chars: 2"/);
+  assert.match(markup, /chordpro-section--bridge/);
+  assert.deepEqual(marks(sheet('{sob: B}\nx\n{eob}\n{start_of_verse: label="Verse 1"}\ny')), ['B', 'Verse 1']);
+});
+
 // Rules (`chordpro`, UX): the chorus mark is 'R:', verses are numbered, a value
 // replaces the mark; the margin is as wide as the longest mark, at least 2.
 test('sections show their marks and set the margin', () => {

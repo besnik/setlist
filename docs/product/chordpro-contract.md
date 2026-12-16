@@ -1,6 +1,6 @@
 # ChordPro for Setlist — the song contract
 
-- **Contract version:** 2 (M202, 2026-12: more chord shapes are read)
+- **Contract version:** 2 (M202, 2026-12: more chord shapes, labelled sections and the bridge are read)
 - **Status:** approved (the CEO, with the M011 spec)
 
 This document says which ChordPro text Setlist reads and what it does with each part. It is written for **anyone who makes songs for Setlist**: a person, an AI chat with the [AI prompt](#the-ai-prompt), or a script — above all the owner's private scripts that turn a song from a website, a photo or a PDF into ChordPro. It is self-contained: read it without the rest of this repository.
@@ -49,7 +49,8 @@ Setlist reads a subset of [ChordPro](https://www.chordpro.org).
 | `[G] [C] [D]` on a line of its own | an instrumental line | the chords in one row |
 | `{start_of_verse}` … `{end_of_verse}` (short `{sov}` … `{eov}`) | a verse | numbered `1.`, `2.` … in the margin |
 | `{start_of_chorus}` … `{end_of_chorus}` (short `{soc}` … `{eoc}`) | the chorus | `R:` in the margin |
-| `{sov: 3a}`, `{soc: Ref.}` | a section with its own mark | the mark as written |
+| `{sov: 3a}`, `{soc: Ref.}`; also ChordPro 6 `{start_of_verse: label="Verse 1"}`, `{start_of_chorus label="Chorus"}` | a section with its own mark (its `label`) | the mark as written; other attributes are ignored |
+| `{start_of_bridge}` … `{end_of_bridge}` (short `{sob}` … `{eob}`), `{sob: B}` | a bridge | in the margin, without a mark of its own unless it has a value; not numbered |
 | `{chorus}` | "sing the chorus here" | only the mark `R:` on a line, not the chorus again |
 | `{comment: Capo 2}` (short `{c: …}`) | a note for the player: capo, repeats, tempo | a muted line |
 | an empty line | a gap between verses | an empty line |

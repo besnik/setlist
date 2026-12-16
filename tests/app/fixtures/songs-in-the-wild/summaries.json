@@ -1633,13 +1633,11 @@
     "directives": {
       "end_of_chorus": 1,
       "end_of_verse": 2,
-      "start_of_verse": 1,
+      "start_of_chorus": 1,
+      "start_of_verse": 2,
       "title": 1
     },
-    "lyricBraceLines": [
-      5,
-      8
-    ],
+    "lyricBraceLines": [],
     "chords": [
       "C",
       "D",
@@ -1651,13 +1649,14 @@
       "international": []
     },
     "sections": {
-      "verse": 1
+      "verse": 2,
+      "chorus": 1
     },
     "chordLines": 3,
     "comments": 0,
     "chorusRefs": 0,
-    "customMarks": 1,
-    "marksWithEquals": 1
+    "customMarks": 3,
+    "marksWithEquals": 0
   },
   "shapes/s06-bridge.cho": {
     "format": "chordpro",
@@ -1693,12 +1692,13 @@
       "international": []
     },
     "sections": {
-      "verse": 1
+      "verse": 1,
+      "bridge": 2
     },
     "chordLines": 3,
     "comments": 0,
     "chorusRefs": 0,
-    "customMarks": 0,
+    "customMarks": 2,
     "marksWithEquals": 0
   },
   "shapes/s07-tab-and-grid.cho": {
