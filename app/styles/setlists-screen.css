@@ -1,7 +1,7 @@
 /* The Setlists screen (product spec setlists.md, "Setlists screen" and "UX and visual
    design", look from T-152): the setlist cards with their Play buttons. The list top bar,
    the page header, the Add button, the empty state, the name question and the tab bar
-   are shared components (components.css). */
+   are shared components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* The list or the empty state, a little below the top bar. */
 #setlist-list {

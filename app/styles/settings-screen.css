@@ -1,6 +1,6 @@
 /* The Settings screen (product spec settings.md, "Settings screen" in "UX and visual
    design"): the header, the section headings and the section cards. The back button,
-   the page header and the pill button are shared components (components.css). */
+   the page header and the pill button are shared components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* No tab bar: the base bottom padding of a browse screen plus the safe area. */
 #app[data-screen="settings"] {
@@ -35,7 +35,7 @@
   display: none;
 }
 
-/* The radio choices of the Chords (M10) and the Theme (M101) sections, and the fieldset of Accent colour (T-154) (components.css) in a
+/* The radio choices of the Chords (M10) and the Theme (M101) sections, and the fieldset of Accent colour (T-154) (forms.css) in a
    fieldset without its frame; the legend in ink at the row step. Each row's label in
    body ink and its text below in small muted text (.settings-option__text); both wrap
    and start after the radio, which sits by the label's first line. The whole row is

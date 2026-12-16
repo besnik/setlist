@@ -2,7 +2,7 @@
    screen" in "UX and visual design", look from T-152): the setlist's name, the edit rows,
    the Delete setlist button and the failure message. The screen top bar, the back
    button, the round button, the card list, the row buttons, the empty state and the
-   dialogs are shared components (components.css). */
+   dialogs are shared components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* The failure message below the top bar. */
 .edit-failure {
@@ -21,7 +21,7 @@
    state); Remove at the left edge and Move up and Move down side by side at the right
    edge, 4 px from the row's sides, so a move is never next to Remove. Lower than the
    other card list rows (64 px), so more songs fit while moving. The card list selector
-   overrides the list's row height and padding (components.css), as this file loads later. */
+   overrides the list's row height and padding (lists.css), as this file loads later. */
 .card-list .song-row--edit {
   gap: var(--space-2);
   min-height: 64px;

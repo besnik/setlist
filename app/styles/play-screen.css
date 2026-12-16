@@ -1,7 +1,7 @@
 /* Play mode (product spec play-mode.md, "UX and visual design"; docs/product/design/guidelines.md,
    "Components (M7)", Play bar): the stage layout and the play bar. The stage top bar and
    buttons, the song header, the song sheet and the source line are shared components
-   (components.css). */
+   (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* The play bar's height without the safe area: padding, the 64 px buttons and its top border. */
 #app[data-screen^="play-"] {
@@ -113,7 +113,7 @@
 
 /* Full screen (product spec play-mode.md, Full screen; T-153; ui/full-screen.js): what
    both stage screens share (the hidden stage top bar, the corner toggle) is in
-   components.css; here play mode's own: the play bar is gone too, and the bottom corners
+   stage.css; here play mode's own: the play bar is gone too, and the bottom corners
    show Previous and Next and the position between them. */
 .play-corners {
   display: none;

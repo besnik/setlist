@@ -1,7 +1,7 @@
 /* The song form screen (product spec songs.md, "Manage songs (M5)", UX "Song form
    screen"): the sticky form bar, the fields and the text area. The pill buttons, text
    fields, radio choices, help button, dialog and failure message are shared
-   components (components.css). */
+   components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* Like the Song view, the form bar sits at the very top: no top padding of the column. */
 #app[data-screen="new-song"],
