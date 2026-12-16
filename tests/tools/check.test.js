@@ -3,7 +3,8 @@
 // files HTML and CSS load, HTML written into the page only by the renderer, the
 // offline file list of the service worker, a new version for every app change, and
 // statuses that agree across milestones, the roadmap, the ADRs and the specs, and
-// consistent task tables, links to existing headings and functions of a limited length.
+// consistent task tables, links to existing headings, functions of a limited length,
+// and a new dbVersion with an upgrade step for every change of the stored shape.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,6 +13,7 @@ import {
   mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
   adrFileProblems, adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows, taskTableProblems,
   headingAnchors, headingLinkProblems, FUNCTION_LIMIT, functionLengthProblems, functionsOf, maskCode,
+  stepsOf, storedShape, storedShapeProblems, typedefFields,
 } from '../../tools/check.js';
 
 const all = () => true;
@@ -325,4 +327,54 @@ test('links to headings point to existing headings', () => {
   assert.match(problems[0], /b\.md#removed points to a heading that does not exist in docs\/b\.md/);
   assert.match(problems[1], /docs\/c\.md, which does not exist/);
   assert.match(problems[2], /#nothing/);
+});
+
+// Rule 17 (stored data): the steps, the stored shape and its snapshot.
+const MIGRATIONS = (steps) => `// Steps.\n${steps.map((v) => `function toVersion${v}(db) {\n  db.createObjectStore('s${v}', { keyPath: 'id' });\n}\n`).join('')}export const STEPS = Object.freeze([${steps.map((v) => `toVersion${v}`).join(', ')}]);\n`;
+const RECORDS = { Song: ['id: string', '[video]: string'] };
+const stateOf = (source, records = RECORDS) => ({ steps: stepsOf(source), shape: storedShape(source, records) });
+
+test('typedef fields keep their types and mark optional ones', () => {
+  const source = '/**\n * A song.\n * @typedef {object} Song\n * @property {string} id\n * @property {string} [video] a link\n *   on two lines\n */\n/** @typedef {object} Other\n * @property {number} n */';
+  assert.deepEqual(typedefFields(source, 'Song'), ['id: string', '[video]: string']);
+  assert.equal(typedefFields(source, 'Setlist'), null);
+});
+
+test('steps and store calls are read from the migrations source', () => {
+  const steps = stepsOf(MIGRATIONS([1, 2]));
+  assert.deepEqual(steps.versions, [1, 2]);
+  assert.deepEqual(steps.listed, ['toVersion1', 'toVersion2']);
+  assert.match(steps.texts.get(2), /^function toVersion2\(db\) \{\n.*s2.*\n\}$/);
+  assert.deepEqual(storedShape(MIGRATIONS([1]), {}).stores, ["createObjectStore('s1', { keyPath: 'id' })"]);
+});
+
+test('a matching snapshot passes; a missing step or a step out of STEPS fails', () => {
+  const current = stateOf(MIGRATIONS([1, 2]));
+  assert.deepEqual(storedShapeProblems({ ...current, snapshot: { dbVersion: 2, shape: current.shape } }, null), []);
+  const gap = stateOf(MIGRATIONS([1, 3]));
+  assert.match(storedShapeProblems({ ...gap, snapshot: { dbVersion: 2, shape: gap.shape } }, null)[0], /toVersion1 … toVersionN/);
+  const unlisted = stateOf(MIGRATIONS([1, 2]).replace('toVersion1, toVersion2', 'toVersion1'));
+  assert.match(storedShapeProblems({ ...unlisted, snapshot: { dbVersion: 2, shape: unlisted.shape } }, null)[0], /STEPS lists toVersion1\)/);
+});
+
+test('a changed shape without a new dbVersion fails, with one that updates the snapshot it passes', () => {
+  const before = stateOf(MIGRATIONS([1]));
+  const snapshot = { dbVersion: 1, shape: before.shape };
+  const field = stateOf(MIGRATIONS([1]), { Song: ['id: string', '[video]: string', '[tempo]: number'] });
+  assert.match(storedShapeProblems({ ...field, snapshot }, null)[0], /stored shape changed.*Add a step toVersion2/);
+  const stepped = stateOf(MIGRATIONS([1, 2]));
+  assert.match(storedShapeProblems({ ...stepped, snapshot }, null)[0], /says dbVersion 1, but .* has 2 steps/);
+  assert.deepEqual(storedShapeProblems({ ...stepped, snapshot: { dbVersion: 2, shape: stepped.shape } }, { steps: before.steps, snapshot }), []);
+  assert.match(storedShapeProblems({ ...before, snapshot: null }, null)[0], /missing/);
+  assert.match(storedShapeProblems({ ...before, shape: { stores: [], records: { Song: null } }, snapshot }, null)[0], /no '@typedef \{object\} Song'/);
+});
+
+test('a snapshot rewritten without a new dbVersion and a changed released step fail against the base', () => {
+  const base = stateOf(MIGRATIONS([1]));
+  const baseState = { steps: base.steps, snapshot: { dbVersion: 1, shape: base.shape } };
+  const field = stateOf(MIGRATIONS([1]), { Song: ['id: string'] });
+  assert.match(storedShapeProblems({ ...field, snapshot: { dbVersion: 1, shape: field.shape } }, baseState)[0], /shape changed but its dbVersion \(1\) did not/);
+  const edited = stateOf(MIGRATIONS([1]).replace("keyPath: 'id'", "keyPath: 'uid'"));
+  const problems = storedShapeProblems({ ...edited, snapshot: { dbVersion: 1, shape: edited.shape } }, baseState);
+  assert.ok(problems.some((problem) => /released step toVersion1 changed/.test(problem)));
 });

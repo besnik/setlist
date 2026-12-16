@@ -1,0 +1,45 @@
+{
+  "dbVersion": 3,
+  "shape": {
+    "stores": [
+      "createObjectStore('songs', { keyPath: 'id' })",
+      "createObjectStore('setlists', { keyPath: 'id' })",
+      "createObjectStore('deleted', { keyPath: ['kind', 'id'] })",
+      "createObjectStore('syncBase', { keyPath: ['kind', 'id'] })"
+    ],
+    "records": {
+      "Song": [
+        "id: string",
+        "title: string",
+        "artist: string",
+        "key: string",
+        "text: string",
+        "format: SongFormat",
+        "notation: Notation",
+        "[source]: string",
+        "[video]: string",
+        "[importedAt]: string",
+        "[transpose]: number",
+        "createdAt: string",
+        "updatedAt: string"
+      ],
+      "Setlist": [
+        "id: string",
+        "name: string",
+        "songIds: string[]",
+        "createdAt: string",
+        "updatedAt: string"
+      ],
+      "DeletionMark": [
+        "kind: 'song' | 'setlist'",
+        "id: string",
+        "deletedAt: string"
+      ],
+      "SyncBaseEntry": [
+        "kind: 'song' | 'setlist'",
+        "id: string",
+        "updatedAt: string"
+      ]
+    }
+  }
+}

@@ -7,7 +7,7 @@
 // tasks, so the tests reach the repositories and IndexedDB from the page.
 
 import { test, expect } from '@playwright/test';
-import { inStore } from '../stored.js';
+import { inStore, seedDatabase, storedVersion } from '../stored.js';
 
 // Relative to the app's address (Playwright's baseURL), resolved in the page.
 const SETLISTS = 'src/data/setlist-repository.js';
@@ -46,21 +46,14 @@ test('a new install gets the sample setlist, once', async ({ page }) => {
 // songs only) keep their songs exactly and get no sample setlist.
 test('an upgrade from version 1 keeps the songs and adds no setlist', async ({ page }) => {
   const song = { id: 'mine', title: 'My Song', artist: 'Me', key: 'Am', text: 'Am\nla la', format: 'plain', notation: 'german', ...times };
-  // A page of the app's site that does not start the app writes the old data.
-  await page.goto('manifest.webmanifest');
-  await page.evaluate((record) => new Promise((resolve, reject) => {
-    const open = indexedDB.open('setlist', 1);
-    open.onupgradeneeded = () => open.result.createObjectStore('songs', { keyPath: 'id' }).put(record);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => { open.result.close(); resolve(); };
-  }), song);
+  await seedDatabase(page, 1, { songs: [song] });
 
   await page.goto('./');
   await expect(page.getByText('1 song', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: /My Song/ })).toBeVisible();
   expect(await inStore(page, 'songs', 'getAll')).toEqual([song]);
   expect(await inStore(page, 'setlists', 'getAll')).toEqual([]);
-  expect(await page.evaluate(async () => (await indexedDB.databases()).find((db) => db.name === 'setlist').version)).toBe(3);
+  expect(await storedVersion(page)).toBe(3);
 });
 
 // Rules (Saved on the device): a new setlist has a random id and its times; a rename

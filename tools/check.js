@@ -44,6 +44,12 @@
 // 16. No function in app/ and tools/ is longer than FUNCTION_LIMIT lines (its inner
 //     functions included), unless the line above it says why:
 //     `// check: long function — <reason>`.
+// 17. Stored data (ARCHITECTURE.md, "Stored data and dbVersion"): the upgrade steps in
+//     app/src/data/migrations.js are toVersion1 … toVersionN, listed in that order in
+//     STEPS (dbVersion = N); the stored shape — the stores the steps create, and every
+//     field of the stored record types (STORED_TYPES) — matches tools/stored-shape.json;
+//     a change of the shape comes with a new dbVersion, and a step that is on the base
+//     (released) never changes. Base as in rule 8.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -59,6 +65,15 @@ const SONG_REPORT = 'tools/song-report.js'; // the one tool that may import the 
 const RENDERER = 'app/src/ui/html.js';
 const WORKER = 'app/sw.js';
 const DEFAULT_BASE = 'origin/main';
+const MIGRATIONS = 'app/src/data/migrations.js';
+const STORED_SHAPE = 'tools/stored-shape.json';
+// The types of the records the database stores, by the file that defines each.
+const STORED_TYPES = [
+  ['Song', 'app/src/domain/songs.js'],
+  ['Setlist', 'app/src/domain/setlists.js'],
+  ['DeletionMark', 'app/src/domain/sync-file.js'],
+  ['SyncBaseEntry', 'app/src/data/database.js'],
+];
 
 /**
  * Returns a problem message when the file does not start with a header comment.
@@ -773,6 +788,89 @@ function statusCheck() {
 }
 
 /** Runs git in the repository and returns its output, or null when git fails or is missing. */
+/**
+ * The fields of a JSDoc `@typedef {object} <name>` as 'name: type' (an optional field
+ * keeps its brackets: '[source]: string'), or null when the file has no such typedef.
+ * @param {string} source
+ * @param {string} name
+ * @returns {string[] | null}
+ */
+export function typedefFields(source, name) {
+  const start = source.search(new RegExp(`@typedef\\s+\\{object\\}\\s+${name}\\b`));
+  if (start < 0) return null;
+  const block = source.slice(start, source.indexOf('*/', start));
+  return [...block.matchAll(/@property\s+\{([^}]*)\}\s+(\[[\w$]+\]|[\w$]+)/g)].map(([, type, field]) => `${field}: ${type.trim()}`);
+}
+
+/**
+ * The upgrade steps of migrations.js: the dbVersion of each `toVersionN` function in
+ * the order they are written, the names listed in STEPS, and each step's source text.
+ * @param {string} source
+ * @returns {{ versions: number[], listed: string[], texts: Map<number, string> }}
+ */
+export function stepsOf(source) {
+  const lines = source.split('\n');
+  const texts = new Map();
+  const versions = [];
+  for (const fn of functionsOf(source)) {
+    const match = /^toVersion(\d+)$/.exec(fn.name);
+    if (!match) continue;
+    versions.push(Number(match[1]));
+    texts.set(Number(match[1]), lines.slice(fn.line - 1, fn.line - 1 + fn.lines).join('\n'));
+  }
+  const list = /\bSTEPS\s*=\s*Object\.freeze\(\[([^\]]*)\]\)/.exec(stripComments(source));
+  const listed = list ? list[1].split(',').map((item) => item.trim()).filter(Boolean) : [];
+  return { versions, listed, texts };
+}
+
+/**
+ * The stored shape: the store calls of the steps (create or delete a store or an
+ * index, with their arguments, in order) and the fields of each stored record type.
+ * @param {string} migrations source of migrations.js
+ * @param {Record<string, string[] | null>} records fields by type name
+ * @returns {{ stores: string[], records: Record<string, string[] | null> }}
+ */
+export function storedShape(migrations, records) {
+  const calls = [...stripComments(migrations).matchAll(/\b(createObjectStore|deleteObjectStore|createIndex|deleteIndex)\(([^)]*)\)/g)];
+  return { stores: calls.map(([, call, args]) => `${call}(${args.replace(/\s+/g, ' ').trim()})`), records };
+}
+
+/**
+ * Checks rule 17 on the current steps, shape and snapshot, and on the base's (null
+ * when the base has none).
+ * @param {{ steps: ReturnType<typeof stepsOf>, shape: object, snapshot: { dbVersion: number, shape: object } | null }} current
+ * @param {{ steps: ReturnType<typeof stepsOf>, snapshot: { dbVersion: number, shape: object } | null } | null} base
+ * @returns {string[]} problem messages
+ */
+export function storedShapeProblems(current, base) {
+  const { steps, shape, snapshot } = current;
+  const version = steps.versions.length;
+  const expected = Array.from({ length: version }, (_, i) => `toVersion${i + 1}`);
+  const problems = [];
+  if (steps.versions.some((v, i) => v !== i + 1) || steps.listed.join() !== expected.join()) {
+    problems.push(`${MIGRATIONS}: the steps must be functions toVersion1 … toVersionN, written and listed in STEPS in that order (found ${steps.versions.map((v) => `toVersion${v}`).join(', ') || 'none'}; STEPS lists ${steps.listed.join(', ') || 'nothing'}). One step per dbVersion, appended at the end.`);
+  }
+  for (const [type, fields] of Object.entries(shape.records)) {
+    if (fields === null) problems.push(`check: the stored record type ${type} has no '@typedef {object} ${type}' in its file. Restore it or fix STORED_TYPES in tools/check.js.`);
+  }
+  const wanted = JSON.stringify({ dbVersion: version, shape }, null, 2);
+  if (!snapshot) {
+    problems.push(`${STORED_SHAPE}: missing. Write the stored shape into it:\n${wanted}`);
+  } else if (snapshot.dbVersion !== version) {
+    problems.push(`${STORED_SHAPE}: says dbVersion ${snapshot.dbVersion}, but ${MIGRATIONS} has ${version} steps. After adding a step, write the new version and shape into it:\n${wanted}`);
+  } else if (JSON.stringify(snapshot.shape) !== JSON.stringify(shape)) {
+    problems.push(`The stored shape changed (a store, index or field of ${Object.keys(shape.records).join(', ')}), but dbVersion is still ${version}. Add a step toVersion${version + 1} to ${MIGRATIONS} that converts the old records without losing any (a missing value gets a reasonable default), test it on an old database (seedDatabase in tests/app/stored.js) and with a unit test, then write the new version and shape into ${STORED_SHAPE} (ARCHITECTURE.md, "Stored data and dbVersion").`);
+  }
+  if (!base) return problems;
+  if (base.snapshot && snapshot && base.snapshot.dbVersion === snapshot.dbVersion && JSON.stringify(base.snapshot.shape) !== JSON.stringify(snapshot.shape)) {
+    problems.push(`${STORED_SHAPE}: its shape changed but its dbVersion (${snapshot.dbVersion}) did not. A change of the stored shape needs a new step and dbVersion; a released version never changes its shape.`);
+  }
+  for (const [v, text] of base.steps.texts) {
+    if (steps.texts.get(v) !== text) problems.push(`${MIGRATIONS}: the released step toVersion${v} changed or is gone. Released steps are history: restore it and put the change into a new step.`);
+  }
+  return problems;
+}
+
 function git(...args) {
   try {
     return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
@@ -799,6 +897,21 @@ function versionCheck() {
   const baseSource = git('show', `${base}:${WORKER}`);
   const version = versionOf(readFileSync(join(ROOT, WORKER), 'utf8'));
   return { problems: versionProblems(changed, version, baseSource === null ? null : versionOf(baseSource), base) };
+}
+
+/** Rule 17 against the files and, when it is there, the base. */
+function storedShapeCheck() {
+  const read = (path) => readFileSync(join(ROOT, path), 'utf8');
+  const parseSnapshot = (text) => (text === null ? null : JSON.parse(text));
+  const migrations = read(MIGRATIONS);
+  const records = Object.fromEntries(STORED_TYPES.map(([type, path]) => [type, typedefFields(read(path), type)]));
+  const snapshotPath = join(ROOT, STORED_SHAPE);
+  const snapshot = statSync(snapshotPath, { throwIfNoEntry: false }) ? parseSnapshot(readFileSync(snapshotPath, 'utf8')) : null;
+  const current = { steps: stepsOf(migrations), shape: storedShape(migrations, records), snapshot };
+  const base = process.env.CHECK_VERSION_BASE || DEFAULT_BASE;
+  const baseMigrations = git('show', `${base}:${MIGRATIONS}`);
+  const baseState = baseMigrations === null ? null : { steps: stepsOf(baseMigrations), snapshot: parseSnapshot(git('show', `${base}:${STORED_SHAPE}`)) };
+  return storedShapeProblems(current, baseState);
 }
 
 /** Repository-relative paths of all files under app/. */
@@ -833,6 +946,7 @@ function main() {
   problems.push(...statusCheck());
   problems.push(...taskTableCheck());
   problems.push(...headingLinkCheck());
+  problems.push(...storedShapeCheck());
   const version = versionCheck();
   problems.push(...(version.problems ?? []));
   if (version.note) console.log(version.note);
