@@ -124,7 +124,7 @@ test('Back up everything downloads every song and setlist', async ({ page }) => 
 
   const { name, file } = await downloadBackup(page);
   expect(name).toBe(`setlist-backup-${await today(page)}.json`);
-  expect(file).toMatchObject({ app: 'setlist', fileVersion: 1 });
+  expect(file).toMatchObject({ app: 'setlist', jsonVersion: 1 });
   expect(Date.parse(file.exportedAt)).not.toBeNaN();
   expect(file.songs).toHaveLength(8);
   expect(file.songs.map((song) => song.id)).not.toContain('damaged');
@@ -168,7 +168,7 @@ test.describe('on a touch device', () => {
     const [shared] = await page.evaluate(() => window.shared);
     expect(shared.name).toBe(`setlist-backup-${await today(page)}.json`);
     expect(shared.type).toBe('application/json');
-    expect(JSON.parse(shared.text)).toMatchObject({ app: 'setlist', fileVersion: 1 });
+    expect(JSON.parse(shared.text)).toMatchObject({ app: 'setlist', jsonVersion: 1 });
     expect(JSON.parse(shared.text).songs).toHaveLength(7);
     expect(downloads).toBe(0);
     expect(await openDialogs(page)).toBe(0);

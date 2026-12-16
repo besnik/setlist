@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  FILE_LIMITS, FILE_MARKER, FILE_VERSION, fileSizeError, readLibraryFile, writeLibraryFile,
+  FILE_LIMITS, FILE_MARKER, JSON_VERSION, fileSizeError, readLibraryFile, writeLibraryFile,
 } from '../../../app/src/domain/library-file.js';
 import { checkFileSetlist, checkFileSong, checkFileSongs } from '../../../app/src/domain/library-file-records.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
@@ -21,7 +21,7 @@ const song = (changes = {}) => ({
 const setlist = (changes = {}) => ({
   id: 'l1', name: 'Friday gig', songIds: ['s1'], createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
 });
-const fileText = (changes = {}) => JSON.stringify({ app: 'setlist', fileVersion: 1, exportedAt: TIME, songs: [song()], setlists: [setlist()], ...changes });
+const fileText = (changes = {}) => JSON.stringify({ app: 'setlist', jsonVersion: 1, exportedAt: TIME, songs: [song()], setlists: [setlist()], ...changes });
 const read = (changes) => readLibraryFile(fileText(changes));
 const errorOf = (text) => {
   const result = readLibraryFile(text);
@@ -58,9 +58,9 @@ test('writeLibraryFile writes the marker, the version and the records with their
   const withSource = song({ id: 's2', source: 'akordy.sk', importedAt: '2026-11-01' });
   const text = writeLibraryFile({ songs: [{ ...song(), extra: 'not written' }, withSource], setlists: [setlist()] }, TIME);
   const data = JSON.parse(text);
-  assert.deepEqual(Object.keys(data), ['app', 'fileVersion', 'exportedAt', 'songs', 'setlists']);
+  assert.deepEqual(Object.keys(data), ['app', 'jsonVersion', 'exportedAt', 'songs', 'setlists']);
   assert.equal(data.app, FILE_MARKER);
-  assert.equal(data.fileVersion, FILE_VERSION);
+  assert.equal(data.jsonVersion, JSON_VERSION);
   assert.equal(data.exportedAt, TIME);
   assert.deepEqual(Object.keys(data.songs[0]), ['id', 'title', 'artist', 'key', 'format', 'notation', 'text', 'createdAt', 'updatedAt']);
   assert.deepEqual(Object.keys(data.songs[1]),
@@ -113,7 +113,7 @@ test('fileSizeError refuses a file over 20 MB with its size rounded up', () => {
   assert.deepEqual(fileSizeError(24.2 * MB), { code: 'too-big', megabytes: 25 });
 });
 
-// Rule (Checking the file): not JSON, no marker, a missing or wrong fileVersion, or a
+// Rule (Checking the file): not JSON, no marker, a missing or wrong jsonVersion, or a
 // list missing or not a list — "This is not a Setlist file."
 test('a file that is not JSON or not a Setlist file is refused', () => {
   const notSetlistFile = { code: 'not-setlist-file' };
@@ -121,9 +121,9 @@ test('a file that is not JSON or not a Setlist file is refused', () => {
     '', 'not json', '{', '{"app":"setlist",}', 'null', '42', '"setlist"', '[]', '[{"app":"setlist"}]',
     '<html><script>alert(1)</script></html>',
     fileText({ app: undefined }), fileText({ app: 'Setlist' }), fileText({ app: 'other' }),
-    fileText({ fileVersion: undefined }), fileText({ fileVersion: 0 }), fileText({ fileVersion: -1 }),
-    fileText({ fileVersion: 1.5 }), fileText({ fileVersion: '1' }), fileText({ fileVersion: null }),
-    fileText({ fileVersion: 1e300 }),
+    fileText({ jsonVersion: undefined }), fileText({ jsonVersion: 0 }), fileText({ jsonVersion: -1 }),
+    fileText({ jsonVersion: 1.5 }), fileText({ jsonVersion: '1' }), fileText({ jsonVersion: null }),
+    fileText({ jsonVersion: 1e300 }),
     fileText({ songs: undefined }), fileText({ setlists: undefined }), fileText({ songs: {} }),
     fileText({ setlists: 'x' }), fileText({ songs: null }),
   ];
@@ -138,8 +138,8 @@ test('a byte order mark at the start is ignored', () => {
 // Rule (Checking the file): a newer version of the file format — "made by a newer
 // version of Setlist"; refused before its lists are looked at.
 test('a file of a newer version is refused, whatever its lists hold', () => {
-  assert.deepEqual(errorOf(fileText({ fileVersion: 2 })), { code: 'newer-version' });
-  assert.deepEqual(errorOf(fileText({ fileVersion: 2, songs: undefined, setlists: 'renamed' })), { code: 'newer-version' });
+  assert.deepEqual(errorOf(fileText({ jsonVersion: 2 })), { code: 'newer-version' });
+  assert.deepEqual(errorOf(fileText({ jsonVersion: 2, songs: undefined, setlists: 'renamed' })), { code: 'newer-version' });
 });
 
 // Rule (Checking the file): more than 5000 songs or 1000 setlists, with the number.
@@ -236,7 +236,7 @@ test('unknown fields are dropped and a missing format or notation gets its fallb
   assert.deepEqual(Object.keys(checked).sort(), ['artist', 'createdAt', 'format', 'id', 'key', 'notation', 'text', 'title', 'updatedAt']);
   assert.equal(checked.format, 'plain');
   assert.equal(checked.notation, 'unknown');
-  const fromJson = readLibraryFile('{"app":"setlist","fileVersion":1,"songs":[{"__proto__":{"polluted":true},"id":"s1","title":"T","artist":"","key":"","text":"","createdAt":"2026-11-28T09:30:00.000Z","updatedAt":"2026-11-28T09:30:00.000Z","constructor":{"x":1}}],"setlists":[]}');
+  const fromJson = readLibraryFile('{"app":"setlist","jsonVersion":1,"songs":[{"__proto__":{"polluted":true},"id":"s1","title":"T","artist":"","key":"","text":"","createdAt":"2026-11-28T09:30:00.000Z","updatedAt":"2026-11-28T09:30:00.000Z","constructor":{"x":1}}],"setlists":[]}');
   assert.equal(fromJson.ok, true);
   assert.equal(Object.getPrototypeOf(fromJson.file.songs[0]), Object.prototype);
   assert.equal(fromJson.file.songs[0].polluted, undefined);
@@ -276,9 +276,9 @@ test('attack strings in a file are read as plain data', () => {
 // Robustness: a malformed or hostile JSON text never throws, also when deeply nested.
 test('malformed and hostile texts are refused without throwing', () => {
   const texts = [
-    '{"app":"setlist","fileVersion":1,"songs":[', '{"app":"setlist" "fileVersion":1}', "{'app':'setlist'}",
-    `${'['.repeat(100000)}${']'.repeat(100000)}`, '{"app":"setlist","fileVersion":1,"songs":[],"setlists":[]}x',
-    '\u0000', 'NaN', 'undefined', '{"app":"setlist","fileVersion":Infinity,"songs":[],"setlists":[]}',
+    '{"app":"setlist","jsonVersion":1,"songs":[', '{"app":"setlist" "jsonVersion":1}', "{'app':'setlist'}",
+    `${'['.repeat(100000)}${']'.repeat(100000)}`, '{"app":"setlist","jsonVersion":1,"songs":[],"setlists":[]}x',
+    '\u0000', 'NaN', 'undefined', '{"app":"setlist","jsonVersion":Infinity,"songs":[],"setlists":[]}',
   ];
   for (const text of texts) assert.equal(readLibraryFile(text).ok, false, text.slice(0, 40));
 });

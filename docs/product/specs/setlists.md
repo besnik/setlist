@@ -309,7 +309,7 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 
 ## Notes for Design / Engineering
 
-The modules, data version 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the storage follows [ADR P-0009](../decisions/P-0009-song-storage.md).
+The modules, dbVersion 2, routes and the save-at-once screens are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the storage follows [ADR P-0009](../decisions/P-0009-song-storage.md).
 
 ## Out of scope
 

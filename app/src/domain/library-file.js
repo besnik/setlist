@@ -2,7 +2,7 @@
 // the file"; ADR P-0010): the one file format of every export and of the import. Writes
 // songs and setlists into the file's JSON text, and reads a file's text back into
 // checked songs and setlists or one error. This is a lasting contract: every later
-// version of the app reads version 1 files. The records inside are checked in
+// version of the app reads files of jsonVersion 1 (ADR P-0015). The records inside are checked in
 // library-file-records.js, the file names are in export-file-names.js. Pure logic, no
 // browser APIs: reading the file from the device and saving the import are other
 // layers' work.
@@ -12,8 +12,8 @@ import { checkFileSetlists, checkFileSongs } from './library-file-records.js';
 /** The marker of a Setlist file (its `app` field). */
 export const FILE_MARKER = 'setlist';
 
-/** The version of the file format this app writes and the newest it reads. */
-export const FILE_VERSION = 1;
+/** jsonVersion: the version of the file's JSON that this app writes and the newest it reads (ADR P-0015). */
+export const JSON_VERSION = 1;
 
 /**
  * The limits of an imported file: its size in bytes (checked before it is read) and
@@ -25,7 +25,7 @@ export const FILE_LIMITS = Object.freeze({ megabytes: 20, bytes: 20 * 1024 * 102
 /**
  * Why a file cannot be imported; the screen turns it into its message.
  * - `too-big`: larger than FILE_LIMITS.bytes; `megabytes` is its size, rounded up.
- * - `not-setlist-file`: not JSON, no marker, no valid `fileVersion`, or `songs` or
+ * - `not-setlist-file`: not JSON, no marker, no valid `jsonVersion`, or `songs` or
  *   `setlists` missing or not a list.
  * - `newer-version`: made by a newer version of the file format.
  * - `too-many-songs`, `too-many-setlists`: `count` is the number in the file.
@@ -99,7 +99,7 @@ export const setlistEntry = ({ id, name, songIds, createdAt, updatedAt }) => ({ 
 export function writeLibraryFile({ songs, setlists }, exportedAt) {
   const file = {
     app: FILE_MARKER,
-    fileVersion: FILE_VERSION,
+    jsonVersion: JSON_VERSION,
     exportedAt,
     songs: songs.map(songEntry),
     setlists: setlists.map(setlistEntry),
@@ -137,9 +137,9 @@ export function readLibraryFile(text) {
   const notSetlistFile = { ok: false, error: { code: 'not-setlist-file' } };
   const data = parseJson(text);
   if (!isObject(data) || data.app !== FILE_MARKER) return notSetlistFile;
-  const { fileVersion, songs, setlists } = data;
-  if (!Number.isSafeInteger(fileVersion) || fileVersion < 1) return notSetlistFile;
-  if (fileVersion > FILE_VERSION) return { ok: false, error: { code: 'newer-version' } };
+  const { jsonVersion, songs, setlists } = data;
+  if (!Number.isSafeInteger(jsonVersion) || jsonVersion < 1) return notSetlistFile;
+  if (jsonVersion > JSON_VERSION) return { ok: false, error: { code: 'newer-version' } };
   if (!Array.isArray(songs) || !Array.isArray(setlists)) return notSetlistFile;
   if (songs.length > FILE_LIMITS.songs) return { ok: false, error: { code: 'too-many-songs', count: songs.length } };
   if (setlists.length > FILE_LIMITS.setlists) return { ok: false, error: { code: 'too-many-setlists', count: setlists.length } };

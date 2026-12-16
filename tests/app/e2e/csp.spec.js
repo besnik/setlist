@@ -60,7 +60,7 @@ test('using every screen causes no violation', async ({ page }) => {
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Import file' }).click();
   const times = { createdAt: '2026-11-01T08:00:00.000Z', updatedAt: '2026-11-01T08:00:00.000Z' };
-  const file = { app: 'setlist', fileVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [] };
+  const file = { app: 'setlist', jsonVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [] };
   await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
   // The same song with other words: the conflict question (stacked buttons), Keep both.

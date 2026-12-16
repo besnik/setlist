@@ -132,7 +132,7 @@ A reminder so the songbook does not live on one device for months without a back
   |---|---|
   | The file is larger than 20 MB (a megabyte is 1024 × 1024 bytes; checked before it is read) | "The file is too big: 25 MB, at most 20 MB." (with the file's size, rounded up) |
   | The file cannot be read | "Could not read the file." |
-  | The file is JSON but not a Setlist file: the marker of [ADR P-0010](../decisions/P-0010-setlist-file.md) is missing, `fileVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
+  | The file is JSON but not a Setlist file: the marker of [ADR P-0010](../decisions/P-0010-setlist-file.md) is missing, `jsonVersion` is missing or not a whole number from 1, or `songs` or `setlists` is missing or not a list | "This is not a Setlist file." |
   | The file was made by a newer version of the file format | "This file was made by a newer version of Setlist. Update the app, then import it again." |
   | More than 5000 songs or 1000 setlists | "The file holds too many songs: 6200, at most 5000." (or "too many setlists: …, at most 1000.") |
   | No song and no setlist in it can be read | "The file has no songs or setlists." |

@@ -1,6 +1,6 @@
 # P-0015. Three data versions and their names
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-16
 - **Decided by:** CEO
 - **Area:** product
@@ -17,18 +17,18 @@ T-170 turns the database upgrade into a list of steps and makes the check requir
 
 ## Options considered
 
-1. **Independent versions with names that say what they version** (recommended, CEO 2026-12-16) — `dbVersion` (the database on the device), `jsonVersion` (the JSON of the Setlist file, today `fileVersion`), `syncVersion` (what a sync file adds). A change of the database (e.g. a new store for sync) does not touch the file, and the other way round. An older file is read by the file's reader, which turns it into today's `Song` and `Setlist`; it never goes through the database steps. Where one change hits both (e.g. a renamed field), the conversion of one record is one pure function in the domain layer, used by the database step and by the reader of the older file — one source of truth.
+1. **Independent versions with names that say what they version** (chosen) — `dbVersion` (the database on the device), `jsonVersion` (the JSON of the Setlist file, today `fileVersion`), `syncVersion` (what a sync file adds). A change of the database (e.g. a new store for sync) does not touch the file, and the other way round. An older file is read by the file's reader, which turns it into today's `Song` and `Setlist`; it never goes through the database steps. Where one change hits both (e.g. a renamed field), the conversion of one record is one pure function in the domain layer, used by the database step and by the reader of the older file — one source of truth.
 2. **One version for the file and the database** — simple to explain, but every internal change of storage would raise the file's version, and older apps would refuse files they could read.
 3. **Import through the database steps** — reuses the steps, but they work on IndexedDB stores, not on records of a file, and would tie the domain's file reader to the data layer.
 
 Open within option 1 — files that already carry the old name `fileVersion` (the CEO's own exports and backups, and the sync file in the CEO's Google Drive, which the app would otherwise report as damaged and never overwrite):
 
-- **a. The reader also accepts `fileVersion` as the old name of `jsonVersion` 1** (recommended) — one line in the reader of the Setlist file, kept forever as part of version 1; the app writes only `jsonVersion`, and the sync file gets the new name at the next sync that writes it. Old files keep working.
-- **b. A clean rename** — no trace of the old name; old exports must be made again and the sync file in Google Drive deleted by hand before the next sync.
+- **a. The reader also accepts `fileVersion` as the old name of `jsonVersion` 1** — one line in the reader of the Setlist file, kept forever as part of version 1; the app writes only `jsonVersion`, and the sync file gets the new name at the next sync that writes it. Old files keep working.
+- **b. A clean rename** (chosen) — no trace of the old name; old exports must be made again and the sync file in Google Drive deleted by hand before the next sync (Drive: Settings → Manage apps → Setlist → Options → Delete hidden app data).
 
 ## Decision
 
-Option 1: three independent versions named `dbVersion`, `jsonVersion` and `syncVersion`, in the files, the code (`DB_VERSION`, `JSON_VERSION`, `SYNC_VERSION`) and the docs. The way old files with `fileVersion` are handled (a or b) is for the CEO to decide.
+Option 1 with a clean rename (b), decided by the CEO on 2026-12-16 while the app is not shared yet: three independent versions named `dbVersion`, `jsonVersion` and `syncVersion`, in the files, the code (`DB_VERSION`, `JSON_VERSION`, `SYNC_VERSION`) and the docs. A file with `fileVersion` is not a Setlist file any more (the CEO deleted the sync file in Google Drive).
 
 - `dbVersion` rises with every change of the stored shape (ARCHITECTURE.md, rule 17 of the check).
 - `jsonVersion` rises with a change of the file that an older reader would read wrongly (P-0010); a new optional field does not raise it.

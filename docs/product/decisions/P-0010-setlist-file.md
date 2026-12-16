@@ -31,7 +31,7 @@ The file is UTF-8 JSON, extension `.json`:
 ```json
 {
   "app": "setlist",
-  "fileVersion": 1,
+  "jsonVersion": 1,
   "exportedAt": "2026-11-30T18:04:00.000Z",
   "songs": [
     { "id": "…", "title": "…", "artist": "…", "key": "G", "format": "chordpro", "notation": "german",
@@ -45,14 +45,14 @@ The file is UTF-8 JSON, extension `.json`:
 }
 ```
 
-- `app: "setlist"` marks a Setlist file. `fileVersion` is a whole number; this ADR defines version 1.
+- `app: "setlist"` marks a Setlist file. `jsonVersion` is a whole number; this ADR defines version 1. Amended by [ADR P-0015](P-0015-data-versions-and-their-names.md) (CEO, 2026-12-16): the field was called `fileVersion` before; files with the old name are no longer read.
 - Songs and setlists have the fields of the stored records (`Song` and `Setlist` types), checked on import exactly as records read from storage. `source` and `importedAt` are left out when a song has none.
-- Readers ignore fields they do not know, so a later version may add optional fields without raising `fileVersion`. A change that an older reader would read wrongly (a field renamed, its meaning changed) raises `fileVersion`; the app refuses a file with a version higher than it knows and asks the user to update.
+- Readers ignore fields they do not know, so a later version may add optional fields without raising `jsonVersion`. A change that an older reader would read wrongly (a field renamed, its meaning changed) raises `jsonVersion`; the app refuses a file with a version higher than it knows and asks the user to update.
 - Limits on import: 20 MB, 5000 songs, 1000 setlists.
 
 ## Consequences
 
 - One reader and writer in `domain/library-file.js`; the import, every export and a later importer use it.
 - Every later version of the app must read version 1 files (a test with a fixed version 1 file guards it).
-- Changing the stored shape of a song or setlist (the database version) means deciding what the file does: usually nothing (extra fields are ignored) or a new `fileVersion` with a reader for both.
+- Changing the stored shape of a song or setlist (`dbVersion`) means deciding what the file does: usually nothing (extra fields are ignored) or a new `jsonVersion` with a reader for both.
 - Files contain the user's songs in plain text; they are as private as the place the user sends them to.
