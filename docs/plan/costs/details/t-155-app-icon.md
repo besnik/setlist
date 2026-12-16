@@ -1,7 +1,7 @@
 # T-155 — App icon
 
 - **Description:** A prototype of four icon variants (today's, a gradient S, a dark tile, a list mark); variant A built as the four PNGs in `app/assets/icons/`; the spec and the icons' README updated.
-- **PR:** PR_LINK
+- **PR:** [#250](https://github.com/besnik/setlist/pull/250)
 - **Date:** 2026-12-16
 
 ## Lead runs
