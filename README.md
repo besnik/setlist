@@ -13,9 +13,9 @@ Keep all your songs in one searchable list. Open a song to read it with highligh
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/songs.png" alt="The Songs screen: a searchable list of songs with their keys" width="240"><br><sub><b>Songs</b></sub></td>
-    <td align="center"><img src="docs/screenshots/song.png" alt="A song with lyrics and highlighted chords" width="240"><br><sub><b>Song with chords</b></sub></td>
-    <td align="center"><img src="docs/screenshots/song-edit.png" alt="The Edit song form with title, artist, key, format, notation and text" width="240"><br><sub><b>Edit song</b></sub></td>
+    <td align="center"><img src="docs/screenshots/songs.png" alt="The Songs screen: a searchable list of songs with their keys" width="240"><br><sub><b>List</b></sub></td>
+    <td align="center"><img src="docs/screenshots/song.png" alt="A song with lyrics and highlighted chords" width="240"><br><sub><b>Song</b></sub></td>
+    <td align="center"><img src="docs/screenshots/song-edit.png" alt="The Edit song form with title, artist, key, format, notation and text" width="240"><br><sub><b>Edit</b></sub></td>
   </tr>
 </table>
 
@@ -25,9 +25,9 @@ Build a setlist for a gig, add songs to it and put them in order. Play it song b
 
 <table>
   <tr>
-    <td align="center"><img src="docs/screenshots/setlist.png" alt="A setlist with the second song marked as current and a Continue button" width="240"><br><sub><b>Setlist with Continue</b></sub></td>
-    <td align="center"><img src="docs/screenshots/setlist-add.png" alt="Choose songs: songs to add to a setlist, with checkboxes" width="240"><br><sub><b>Add songs</b></sub></td>
-    <td align="center"><img src="docs/screenshots/play.png" alt="Play mode: one song full screen, with Previous and Next" width="240"><br><sub><b>Play mode</b></sub></td>
+    <td align="center"><img src="docs/screenshots/setlist.png" alt="A setlist with the second song marked as current and a Continue button" width="240"><br><sub><b>Setlist</b></sub></td>
+    <td align="center"><img src="docs/screenshots/setlist-add.png" alt="Choose songs: songs to add to a setlist, with checkboxes" width="240"><br><sub><b>Add</b></sub></td>
+    <td align="center"><img src="docs/screenshots/play.png" alt="Play mode: one song full screen, with Previous and Next" width="240"><br><sub><b>Play</b></sub></td>
   </tr>
 </table>
 
