@@ -1744,7 +1744,10 @@
     "lines": 5,
     "empty": 1,
     "header": {
-      "fields": [],
+      "fields": [
+        "artist",
+        "title"
+      ],
       "key": ""
     },
     "directives": {

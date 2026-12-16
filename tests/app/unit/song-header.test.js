@@ -123,3 +123,31 @@ test('a chord among other brackets is found', () => {
   assert.equal(format('[Verse 1] [G]Amazing'), 'chordpro');
   assert.equal(format('[[G]]'), 'chordpro');
 });
+
+// Rule (M202, ChordPro 6): {meta: <name> <value>} counts as {<name>: <value>}.
+test('{meta: name value} fills the field of the directive of that name', () => {
+  assert.deepEqual(read('{meta: artist Robert Plant}'), { artist: 'Robert Plant' });
+  assert.deepEqual(read('{meta: title Lorem Ipsum}', '{meta: key Am}'), { title: 'Lorem Ipsum', key: 'Am' });
+  assert.deepEqual(read('{meta: t Short}'), { title: 'Short' });
+  assert.deepEqual(read('{meta: x_source akordy.sk}', '{meta: x_notation German}'), { source: 'akordy.sk', notation: 'german' });
+});
+
+test('{meta} ignores letter case and takes any number of spaces between name and value', () => {
+  assert.deepEqual(read('{Meta:   ARTIST    Dolor Amet  }'), { artist: 'Dolor Amet' });
+});
+
+test('the first directive of a field counts, whichever form it has', () => {
+  assert.deepEqual(read('{artist: First}', '{meta: artist Second}'), { artist: 'First' });
+  assert.deepEqual(read('{meta: artist First}', '{artist: Second}'), { artist: 'First' });
+  assert.deepEqual(read('{meta: artist}', '{artist: Second}'), {});
+});
+
+test('{meta} with another name, no name or no value gives no field', () => {
+  assert.deepEqual(read('{meta: album Lorem}', '{meta: capo 2}', '{meta:}', '{meta: }', '{meta: artist}'), {});
+});
+
+test('a {meta} header directive makes the text ChordPro, one with another name does not', () => {
+  assert.equal(format('{meta: artist Dolor}'), 'chordpro');
+  assert.equal(format('{meta: artist}'), 'chordpro');
+  assert.equal(format('{meta: album Lorem}'), null);
+});
