@@ -19,7 +19,7 @@
 }
 
 /* A card: the name and the song count (a link to the setlist), then the Play button at
-   the right, 10 px from the card's edge. The whole card shows the pressed color of its
+   the right, --row-inset from the card's edge as the name is on the left (T-156). The whole card shows the pressed color of its
    link, as the song rows do. */
 .setlist-row {
   display: flex;
@@ -93,7 +93,7 @@
   justify-content: center;
   width: var(--touch-min);
   height: var(--touch-min);
-  margin-right: 10px;
+  margin-right: var(--row-inset);
   border-radius: var(--radius-pill);
   background: var(--color-tint);
   color: var(--color-chord);
