@@ -73,3 +73,30 @@ test('lines with spelled names and other words are lyric lines', () => {
 test('a lyric line As or Es is a chord line', () => {
   chordLines(['As', 'Es', 'Des']);
 });
+
+// Rule (M202): a non-breaking space and the other Unicode spaces count as spaces.
+test('Unicode spaces separate the words of a chord line', () => {
+  chordLines(['Am\u00a0\u00a0C\u00a0\u00a0D', '\u00a0G\u00a0\u00a0C\u00a0', 'Am\u2003C\u202fG\u3000D', 'G\u00a0|\u00a0C']);
+  lyricLines(['\u00a0', '\u00a0\u00a0\t', 'Am\u00a0man']);
+});
+
+// Rule (M202): a chord line may start with one label; the label needs a chord after it.
+test('a label at the start of a chord line', () => {
+  chordLines([
+    'R: G C', '1. G C', '12. Am', 'Intro: G C D', 'Ref.: Am G', 'Ref. Am', 'R2: C', 'r: G', 'REFRÉN: G C', 'Chorus: Em',
+    'Verse: G', 'Sloka: D', 'Outro: G', 'Solo: Am', 'Bridge. C', 'Mezihra: G', 'Medzihra: G', 'Předehra: Am', 'Predohra: Am',
+    'Dohra: D', 'Coda. G', 'Interlude: C', 'Instr: G', 'Refr: G', 'Refrain: G', 'R:\u00a0G\u00a0C', 'Intro: G x2',
+  ]);
+  lyricLines(['Note: A', 'Sing: E', 'G R: C', 'Intro:', 'R: |', '1. x2', 'Intro: N.C.', 'Verse 2 G', 'Verse G', 'R:G C', 'R G C', '1 G C', 'R: G R:']);
+});
+
+// Rule (M202): accepted false positive.
+test('a lyric line 1. A is a chord line', () => {
+  chordLines(['1. A']);
+});
+
+// Rule (M202): repeat counts with × or in parentheses, and no chord written NC.
+test('more repeat counts and no chord marks', () => {
+  chordLines(['G C D (x2)', 'G C 2×', 'G C ×2', 'G C (2x)', 'G C (2×)', 'G C (x3)', 'NC G', 'G NC', 'N.C G', 'G (N.C.) C']);
+  lyricLines(['NC', '(x2)', '2×', '(N.C.)', 'G (x)', 'G (2)', 'G ×', 'G (x2', 'G nc']);
+});

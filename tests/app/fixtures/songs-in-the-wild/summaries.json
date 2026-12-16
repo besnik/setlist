@@ -1513,16 +1513,18 @@
     },
     "directives": {},
     "lyricBraceLines": [],
-    "chords": [],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
     "unreadable": {
       "german": [],
       "international": []
     },
-    "chordLines": 0,
-    "nearChordLines": [
-      2,
-      4
-    ]
+    "chordLines": 2,
+    "nearChordLines": []
   },
   "shapes/s02-labels-on-chord-lines.txt": {
     "format": "plain",
@@ -1536,17 +1538,20 @@
     },
     "directives": {},
     "lyricBraceLines": [],
-    "chords": [],
+    "chords": [
+      "(x2)",
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
     "unreadable": {
       "german": [],
       "international": []
     },
-    "chordLines": 0,
+    "chordLines": 4,
     "nearChordLines": [
-      2,
-      3,
-      4,
-      5
+      7
     ]
   },
   "shapes/s03-extended-chords.txt": {

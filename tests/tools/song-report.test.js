@@ -16,7 +16,7 @@ test('a ChordPro text: format, header, directives, sections and chords', () => {
 });
 
 test('a chords-over-lyrics text: chord lines, near-misses and directives shown as lyrics', () => {
-  const summary = summarize('Am   G\nHidden words\nR: Am G\n{c: Intro}\n');
+  const summary = summarize('Am   G\nHidden words\nNote: Am G\n{c: Intro}\n');
   assert.equal(summary.format, 'plain');
   assert.equal(summary.chordLines, 1);
   assert.deepEqual(summary.nearChordLines, [3]);

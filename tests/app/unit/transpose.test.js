@@ -244,3 +244,13 @@ test('chordpro: spelled names in brackets move', () => {
   const [line] = movedBlocks('[Es]Hello [Fis]world', by(2, 'C'));
   assert.deepEqual(/** @type {any} */ (line).pieces.map((/** @type {any} */ piece) => piece.chord), ['F', 'G#']);
 });
+
+// Rule (M202): a non-breaking space counts as one column; a label is never moved or changed.
+test('a chord line with non-breaking spaces and a label keeps its columns', () => {
+  const t = by(2, 'C');
+  assert.equal(moved('C    G    Am', t), 'D    A    Bm');
+  assert.equal(moved('R:  C    G    Am', t), 'R:  D    A    Bm');
+  assert.equal(moved('1. C  G (x2)', t), '1. D  A (x2)');
+  // a longer chord takes the spaces after it, also when they are non-breaking
+  assert.equal(moved('B   C', by(1, 'B')), 'C   C#');
+});
