@@ -101,3 +101,22 @@ test('sections and groups of lines are blocks', () => {
   assert.match(blocks[2], /chordpro-section--chorus[\s\S]*chordpro-empty/);
   assert.match(blocks[3], /c<\/span>[\s\S]*d<\/span>/);
 });
+
+// Rule (M202): a tab block is shown as written in the monospaced font, without a chord row, escaped.
+test('a tab block is one preformatted element with its lines as written', () => {
+  const markup = sheet('{sot: Intro}\ne|-0-|\n\n[G] <b>\n{eot}');
+  assert.match(markup, /<div class="chordpro-comment">Intro<\/div><div class="chordpro-tab">e\|-0-\|\n\n\[G\] &lt;b&gt;<\/div>/);
+  assert.doesNotMatch(markup, /chordpro-chord|chordpro-word/);
+  assert.doesNotMatch(sheet('{sot}\n{eot}'), /chordpro-tab/);
+});
+
+// Rule (M202): a tab block is kept whole in columns, also with an empty line inside it.
+test('a tab block with an empty line is one sheet block', () => {
+  assert.equal(sheet('a\n{sot}\nx\n\ny\n{eot}\n').match(/class="sheet-block"/g).length, 1);
+});
+
+// Rule (M202): a section that starts with a tab block shows its mark on a line of its own.
+test('a section starting with a tab block has its mark on its own line', () => {
+  assert.deepEqual(marks(sheet('{sov}\n{sot}\nx\n{eot}\n{eov}')), ['1.']);
+  assert.match(sheet('{sov}\n{sot}\nx\n{eot}\n{eov}'), /<div class="chordpro-empty"><span class="chordpro-mark">.*<\/span><\/div><div class="chordpro-tab">x<\/div>/);
+});

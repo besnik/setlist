@@ -19,7 +19,8 @@ import { splitLines } from './songs.js';
  * @typedef {{ type: 'empty' }} EmptyBlock an empty line (a gap between verses)
  * @typedef {{ type: 'comment', text: string }} CommentBlock `{comment: …}`, e.g. 'Capo 2'
  * @typedef {{ type: 'chorus-ref', mark: string }} ChorusRefBlock `{chorus}`: "sing the chorus here"
- * @typedef {LineBlock | EmptyBlock | CommentBlock | ChorusRefBlock} SectionLine
+ * @typedef {{ type: 'tab', lines: string[] }} TabBlock a tab or grid block (`{start_of_tab}`, `{start_of_grid}`): its lines as written
+ * @typedef {LineBlock | EmptyBlock | CommentBlock | ChorusRefBlock | TabBlock} SectionLine
  */
 
 /**
@@ -33,6 +34,14 @@ import { splitLines } from './songs.js';
 /** @typedef {SectionLine | SectionBlock} Block */
 
 const CHORUS_MARK = 'R:';
+
+// The start directives of a tab block and the end directive that closes each: a tab
+// ends at its own end directive only. Maps, as above.
+/** @type {Map<string, string>} */
+const TAB_ENDS = new Map([
+  ['start_of_tab', 'end_of_tab'], ['sot', 'end_of_tab'], ['start_of_grid', 'end_of_grid'], ['sog', 'end_of_grid'],
+]);
+const TAB_END_NAMES = new Map([['end_of_tab', 'end_of_tab'], ['eot', 'end_of_tab'], ['end_of_grid', 'end_of_grid'], ['eog', 'end_of_grid']]);
 
 // The start and end directives of the sections, long and short names. Maps, not
 // plain objects, so a directive named like an object property ({constructor})
@@ -57,7 +66,8 @@ const ATTRIBUTES = /^(?:\s*[\w-]+="[^"]*")+\s*$/;
 /**
  * Reads the text of a `chordpro` song into blocks.
  *
- * Steps per line: a `#` line is dropped; a directive starts or ends a section, adds
+ * Steps per line: inside a tab block the line is kept as written, up to the block's
+ * own end directive (nothing in it is read); a `#` line is dropped; a directive starts or ends a section, adds
  * a comment or a chorus reference, or is dropped; any other line becomes a line of
  * pieces (or an empty line). Lines go into the open section, else to the top level.
  * Sections do not nest: a section ends at its end directive, at the start of the
@@ -75,7 +85,16 @@ export function parseChordPro(text) {
   /** @param {SectionLine} block */
   const add = (block) => (section ? section.lines : blocks).push(block);
 
+  /** @type {{ end: string, lines: string[] } | null} */
+  let tab = null;
+
   for (const line of songLines(text)) {
+    if (tab) {
+      const closing = parseDirective(line);
+      if (closing && TAB_END_NAMES.get(closing.name) === tab.end) tab = null;
+      else tab.lines.push(line);
+      continue;
+    }
     if (line.startsWith('#')) continue;
     const directive = parseDirective(line);
     if (!directive) {
@@ -94,12 +113,20 @@ export function parseChordPro(text) {
       blocks.push(section);
     } else if (SECTION_ENDS.has(name)) {
       if (section?.kind === SECTION_ENDS.get(name)) section = null;
+    } else if (TAB_ENDS.has(name)) {
+      // A value (not a label) is a comment line above the block; the block belongs to
+      // the open section, and does not start or end one.
+      if (value) add({ type: 'comment', text: value });
+      /** @type {TabBlock} */
+      const block = { type: 'tab', lines: [] };
+      add(block);
+      tab = { end: TAB_ENDS.get(name), lines: block.lines };
     } else if (name === 'chorus') {
       add({ type: 'chorus-ref', mark: value || CHORUS_MARK });
     } else if ((name === 'comment' || name === 'c') && value) {
       add({ type: 'comment', text: value });
     }
-    // Any other directive (title, key, tabs …) stays in the text but is not shown.
+    // Any other directive (title, key …) stays in the text but is not shown.
   }
   return blocks;
 }

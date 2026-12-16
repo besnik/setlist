@@ -92,8 +92,8 @@ function sheetBlock(block) {
   if (block.type !== 'section') return sheetLine(block, '');
   const [first, ...rest] = block.lines;
   // The mark goes before the first line. A section that is empty or starts with a
-  // chorus reference (which shows its own mark) gets its mark on a line of its own.
-  const lines = first && first.type !== 'chorus-ref'
+  // chorus reference (which shows its own mark) or a tab block gets its mark on a line of its own.
+  const lines = first && first.type !== 'chorus-ref' && first.type !== 'tab'
     ? [sheetLine(first, block.mark), ...rest.map((line) => sheetLine(line, ''))]
     : [sheetLine({ type: 'empty' }, block.mark), ...block.lines.map((line) => sheetLine(line, ''))];
   return html`<div class="chordpro-section chordpro-section--${block.kind}">${lines}</div>`;
@@ -111,6 +111,9 @@ function sheetLine(line, mark) {
       return html`<div class="chordpro-line">${markHtml}${lineWords(line.pieces)}</div>`;
     case 'comment':
       return html`<div class="chordpro-comment">${markHtml}${line.text}</div>`;
+    case 'tab':
+      // Shown as written (T-165): one preformatted element, so the lines are kept whole.
+      return line.lines.length === 0 ? '' : html`<div class="chordpro-tab">${line.lines.join('\n')}</div>`;
     case 'chorus-ref':
       // "Sing the chorus here": the chorus mark only, never the chorus text again.
       return html`<div class="chordpro-empty chordpro-chorus-ref">${sectionMark(line.mark)}</div>`;
