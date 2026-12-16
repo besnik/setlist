@@ -1,8 +1,8 @@
 // Export setlists (product spec import-export.md, "Export setlists" and "Export
 // setlists screen"): the failure message after an Export that could not read the
 // data, the heading "Export setlists", the number of checked setlists below it, then
-// every setlist as a checkbox row — its name and the number of its songs that exist,
-// none checked when it opens — or the empty state, and the bottom action bar with
+// every setlist as a checkbox row in the card list (T-169) — its name and the number
+// of its songs that exist, none checked when it opens — or the empty state, and the bottom action bar with
 // Cancel and Export (disabled while no setlist is checked). No search, no tab bar, no
 // back button. The count and the message sit in their own elements, so the screen
 // renders only them again.
@@ -55,7 +55,7 @@ export function exportSetlistsCount(count) {
  */
 function exportSetlistList(rows, checked) {
   if (rows.length === 0) return html`<p class="empty-state">No setlists yet.</p>`;
-  return html`<ul class="export-setlist-list">${rows.map(({ setlist, songCount }) => checkboxRow({
+  return html`<ul class="export-setlist-list card-list">${rows.map(({ setlist, songCount }) => checkboxRow({
     action: 'toggle',
     item: setlist.id,
     checked: checked.has(setlist.id),

@@ -280,7 +280,7 @@
   line-height: var(--text-small-leading);
 }
 
-/* Card list (the Songs screen, a setlist, Edit setlist, the song picker): the rows sit in
+/* Card list (the Songs screen, a setlist, Edit setlist, the song picker, Export songs, Export setlists): the rows sit in
    one surface card at the column's width, a 1 px line between them. The row's height is
    set once, by --row-height; the content is centered in it (the rows are flex rows with
    align-items: center), and the 12 px top and bottom padding is only the least room

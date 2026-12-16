@@ -1,7 +1,7 @@
 /* Export setlists (product spec import-export.md, "Export setlists" and "Export
    setlists screen"): the heading with the count line, the failure message and the
    list. It looks like Export songs but has its own styles, so the two may change
-   apart. The checkbox rows (with the name and the count lines), the empty state and
+   apart. The card list of checkbox rows (with the name and the count lines), the empty state and
    the bottom action bar are shared components (the shared styles by area, ARCHITECTURE.md "Styles"). */
 
 /* The failure message above the heading. */
@@ -18,11 +18,10 @@
   line-height: var(--text-small-leading);
 }
 
-/* The list (or the empty state), 16 px below the heading; rows separated by a gap. */
+/* The card list (or the empty state), 16 px below the heading (T-169). */
 .export-setlist-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
   margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;

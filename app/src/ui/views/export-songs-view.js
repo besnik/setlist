@@ -1,8 +1,8 @@
 // Export songs (product spec import-export.md, "Export songs" and "Export songs
 // screen"): the failure message after an Export that could not read the songs, the
 // heading "Export songs", the number of checked songs below it, the search field, then
-// the whole library as checkbox rows — title, artist and key chip, none checked when
-// it opens — or an empty state, and the bottom action bar with Cancel and Export
+// the whole library as checkbox rows in the card list — title, artist and key chip,
+// none checked when it opens (T-160) — or an empty state, and the bottom action bar with Cancel and Export
 // (disabled while no song is checked). No tab bar, no back button. The count, the
 // list and the message sit in their own elements, so the screen renders only them
 // again and the search field keeps its focus.
@@ -68,7 +68,7 @@ export function exportCount(count) {
 export function exportSongList(songs, shown, checked, notation = DEFAULT_CHORD_NOTATION) {
   if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
   if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
-  return html`<ul class="song-list">${shown.map((song) => checkboxRow({
+  return html`<ul class="song-list card-list">${shown.map((song) => checkboxRow({
     action: 'toggle',
     item: song.id,
     checked: checked.has(song.id),
