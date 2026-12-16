@@ -60,7 +60,7 @@
   --radius-pill: 999px;
   --touch-min: 44px;
   --touch-stage: 56px;
-  --row-height: 90px; /* a row of a card list: two lines of text and room for a finger (T-152) */
+  --row-height: 90px; /* a row of a card list: two lines of text and room for a finger (T-152); 86 px with a mouse (T-156) */
   --row-inset: 20px; /* the side padding of a card list row (T-152) */
   --tab-bar-height: 56px; /* the tab bar of the list screens, without the safe area */
   --content-max: 720px;
@@ -70,6 +70,14 @@
 @media (min-width: 600px) {
   :root {
     --gutter: var(--space-5);
+  }
+}
+
+/* A mouse or touchpad needs no room for a finger: card list rows are a little denser
+   (T-156). Touch screens keep 90 px, whatever their size. */
+@media (hover: hover) and (pointer: fine) {
+  :root {
+    --row-height: 86px;
   }
 }
 
