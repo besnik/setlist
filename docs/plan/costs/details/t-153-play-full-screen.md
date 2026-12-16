@@ -9,7 +9,7 @@
 | Step | Who | Model | Tokens | Time | Tool uses | Note |
 |---|---|---|---|---|---|---|
 | Prototype, spec, build | GM | n/a | n/a | n/a | n/a | not measured; 2 CEO stops (a fourth variant D asked; D chosen, remembered) |
-| Revision after the CEO tried the PR | GM | n/a | n/a | n/a | n/a | not measured; 3 CEO stops (a plain way to leave full screen, also with a mouse; Escape leaves full screen first; the bars hide after 2 s, not 4 s) |
+| Revision after the CEO tried the PR | GM | n/a | n/a | n/a | n/a | not measured; 4 CEO stops (a plain way to leave full screen, also with a mouse; Escape leaves full screen first; the bars hide after 2 s, not 4 s; then no automatic bars at all: on and off only by the toggle, with an accent ring) |
 | Light QA and structure questions | qa-lead | standard | 48,080 | 1:33 | 12 | 0 blocking, 1 should fix (three e2e tests merged into one flow), 3 nits (all fixed); added a step that leaving play mode leaves no full-screen look |
 | **Total (recorded)** | | | **48,080** | **1:33** | **12** | |
 

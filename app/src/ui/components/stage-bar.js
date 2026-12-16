@@ -12,7 +12,7 @@
 
 import { html } from '../html.js';
 import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
-import { CLOSE_ICON, COLUMNS_ICON, EDIT_ICON, FULL_SCREEN_ICON, LEAVE_FULL_SCREEN_ICON, stageButton } from './stage-button.js';
+import { CLOSE_ICON, COLUMNS_ICON, EDIT_ICON, FULL_SCREEN_ICON, stageButton } from './stage-button.js';
 
 /**
  * @param {{ editHash: string, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, fullScreen?: boolean, more?: ReturnType<typeof html> | string }} bar
@@ -31,7 +31,7 @@ export function stageBar({ editHash, fontSize, columns, fullScreen, more = '' })
           ${stageButton({ name: 'Columns', action: 'toggle-columns', content: COLUMNS_ICON, pressed: columns === 'columns' })}
           <span class="stage-bar__separator"></span>
         </div>
-        ${fullScreen !== undefined && stageButton({ name: 'Full screen', action: 'toggle-full-screen', content: FULL_SCREEN_TOGGLE, pressed: fullScreen })}
+        ${fullScreen !== undefined && stageButton({ name: 'Full screen', action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: fullScreen })}
         <div class="stage-bar__size" role="group" aria-label="Text size">
           ${stageButton({ name: 'Smaller text', action: 'smaller-text', content: 'A−', disabled: !canShrinkFontSize(fontSize) })}
           <span class="stage-bar__divider"></span>
@@ -43,6 +43,3 @@ export function stageBar({ editHash, fontSize, columns, fullScreen, more = '' })
   `;
 }
 
-// Both icons; styles/play-screen.css shows the frame while off and the corners turned
-// inwards (leave full screen) while on.
-const FULL_SCREEN_TOGGLE = html`<span class="full-screen-icon full-screen-icon--enter">${FULL_SCREEN_ICON}</span><span class="full-screen-icon full-screen-icon--leave">${LEAVE_FULL_SCREEN_ICON}</span>`;

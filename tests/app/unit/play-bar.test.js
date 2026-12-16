@@ -33,13 +33,14 @@ test('the position shows the count and the next title or the end label', () => {
   assert.match(String(playPosition(place(0, 2, '<b>&'))), /Next: &lt;b&gt;&amp;</);
 });
 
-// Rules (Full screen): the corners have the position, Leave full screen, and Previous and Next with the play
-// bar's actions, disabled the same way; hidden from screen readers, which have the play bar.
-test('the corners of full screen have the position and the two buttons', () => {
+// Rules (Full screen): the corners have the Full screen toggle (on), the position, and
+// Previous and Next with the play bar's actions and names, disabled the same way.
+test('the corners of full screen have the toggle, the position and the two buttons', () => {
   const corners = String(playCorners(place(2, 4, 'When the Saints')));
-  assert.match(corners, /class="play-corners" aria-hidden="true"/);
+  assert.match(corners, /data-action="toggle-full-screen" aria-pressed="true"/);
   assert.match(corners, />3 \/ 4</);
-  assert.match(corners, /data-action="leave-full-screen"/);
+  assert.match(corners, /aria-label="Previous song"/);
+  assert.match(corners, /aria-label="Next song"/);
   assert.deepEqual(disabled(corners), { previous: false, next: false });
   assert.deepEqual(disabled(playCorners(place(3, 4))), { previous: false, next: true });
   assert.deepEqual(disabled(playCorners(place(0, 1))), { previous: true, next: true });

@@ -8,12 +8,12 @@
 // (playPosition).
 //
 // Full screen (play-mode.md, Full screen; T-153): the play bar is hidden, and the corners
-// (playCorners) show the position and a button that leaves full screen at the top right
-// (ui/full-screen.js registers its action), and small Previous and Next buttons with the
-// play bar's actions; the screen updates both the same way (PLAY_CORNER_POSITION_ID).
+// (playCorners) show the Full screen toggle (ui/full-screen.js registers its action), the
+// position and small Previous and Next buttons with the play bar's actions; the screen
+// updates both the same way (PLAY_CORNER_POSITION_ID).
 
 import { html } from '../html.js';
-import { LEAVE_FULL_SCREEN_ICON } from './stage-button.js';
+import { FULL_SCREEN_ICON, stageButton } from './stage-button.js';
 
 /**
  * Where play mode is in its queue.
@@ -51,23 +51,23 @@ export function playButtonsDisabled({ index, total }) {
 }
 
 /**
- * The corners of full screen: the position and Leave full screen at the top right,
- * Previous and Next at the bottom. Shown only in full screen while the bars are hidden (styles/play-screen.css);
- * hidden from screen readers, which have the play bar.
+ * The corners of full screen: the Full screen toggle (on) at the top right, Previous and
+ * Next in the bottom corners and the position between them. Shown only in full screen,
+ * where the bars are hidden (styles/play-screen.css), so the buttons keep their names
+ * without a duplicate for screen readers.
  * @param {PlayPlace} place
  */
 export function playCorners(place) {
   const disabled = playButtonsDisabled(place);
   return html`
-    <div class="play-corners" aria-hidden="true">
-      <div class="play-corners__top">
-        <div class="play-corners__position" id="${PLAY_CORNER_POSITION_ID}">${place.index + 1} / ${place.total}</div>
-        <button class="play-corner-exit" type="button" data-action="leave-full-screen" tabindex="-1"
-          title="Leave full screen">${LEAVE_FULL_SCREEN_ICON}</button>
+    <div class="play-corners">
+      <div class="play-corners__toggle">
+        ${stageButton({ name: 'Full screen', action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: true })}
       </div>
-      <button class="play-corner" type="button" data-action="previous-song" tabindex="-1"
+      <button class="play-corner" type="button" data-action="previous-song" aria-label="Previous song"
         title="Previous song" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
-      <button class="play-corner play-corner--next" type="button" data-action="next-song" tabindex="-1"
+      <div class="play-corners__position" id="${PLAY_CORNER_POSITION_ID}">${place.index + 1} / ${place.total}</div>
+      <button class="play-corner play-corner--next" type="button" data-action="next-song" aria-label="Next song"
         title="Next song" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
     </div>
   `;

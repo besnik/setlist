@@ -31,9 +31,9 @@
 //   part (ui/video.js does the tap and the connection); a move renders it again, so a
 //   playing video stops and the new song shows the box. Off, nothing of the video shows.
 // - Full screen (play-mode.md, Full screen; T-153): read with the other preferences;
-//   ui/full-screen.js hides and shows the bars. The corner buttons (components/play-bar.js)
-//   have the play bar's actions and are updated with it on a move; a move does not start
-//   on them.
+//   ui/full-screen.js turns it on and off (the toggles; Escape leaves it before it
+//   closes). The corner buttons (components/play-bar.js) have the play bar's actions and
+//   are updated with it on a move; a swipe does not start on them.
 // - Edit is a link to the current song's form; Save and Cancel go back to this entry
 //   (screens/song-form-screen.js), which loads the song again with its changes. The
 //   screen remembers the place it showed last (its address, the queue's song ids and
