@@ -1,7 +1,7 @@
 # T-157 spec — Full screen in the Song view
 
 - **Description:** Analysis (Song view vs. play mode: what each has, why columns seemed missing in play mode) and the spec of full screen in the Song view: the *Full screen* item in the More menu, only the corner toggle in full screen, Escape leaves it first, a choice remembered apart from play mode's; task T-157.
-- **PR:** PR_LINK
+- **PR:** [#246](https://github.com/besnik/setlist/pull/246)
 - **Date:** 2026-12-16
 
 ## Lead runs
