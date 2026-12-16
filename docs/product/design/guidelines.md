@@ -45,9 +45,29 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-tint` | `#fdece5` | `#2a1a14` | Key chip background |
 | `--color-danger` | `#c8372a` | `#ff6b5e` | Destructive actions, error messages (from M005) |
 | `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M005); darker than the accent in light, so white text reads |
+| `--color-accent-fill-end` | `#c2410c` | `#ff7a4d` | The end of the fill's diagonal blend (`--color-accent-fill-gradient`, painted over the fill); the fill itself for a colour of its own, the pair's other colour for a pair (T-154) |
 | `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M005) |
 | `--color-warn` | `#a15c07` | `#f5b83d` | Warnings that are not errors: the warning chip and the ring of an unreadable chord (from T-101) |
 | `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord and of the open warning chip (from T-101) |
+
+#### Accent colours *(T-154)*
+
+The five accent tokens above (`--color-accent`, `--color-chord`, `--color-tint`, `--color-accent-fill`, `--color-accent-fill-end`) are Orange's; the user can choose another accent colour in Settings ([settings.md — Accent colour](../specs/settings.md#accent-colour-m201)). Each colour is one block in `tokens.css` with its light (`--light-*`) and dark (`--dark-*`) values; a component uses only the `--color-*` tokens, never a colour of one accent. Filled accent buttons use `background-color: var(--color-accent-fill)` and `background-image: var(--color-accent-fill-gradient)`. Values, light / dark (accent · chord · tint · fill · fill end):
+
+| Colour | Light | Dark |
+|---|---|---|
+| Orange (default) | `#e8501f` · `#c2410c` · `#fdece5` · `#c2410c` · `#c2410c` | `#ff7a4d` · `#ffa27d` · `#2a1a14` · `#ff7a4d` · `#ff7a4d` |
+| Blue | `#2563eb` · `#1d4ed8` · `#e6eefd` · `#1d4ed8` · `#1d4ed8` | `#5b9bff` · `#93bbff` · `#14203a` · `#5b9bff` · `#5b9bff` |
+| Teal | `#0d9488` · `#0f766e` · `#dff4f1` · `#0f766e` · `#0f766e` | `#2dd4bf` · `#7ee5d6` · `#10282a` · `#2dd4bf` · `#2dd4bf` |
+| Violet | `#7c3aed` · `#6d28d9` · `#efe7fd` · `#6d28d9` · `#6d28d9` | `#a78bfa` · `#c4b5fd` · `#211a38` · `#a78bfa` · `#a78bfa` |
+| Pink | `#db2777` · `#be185d` · `#fce7f1` · `#be185d` · `#be185d` | `#f472b6` · `#f9a8d4` · `#2e1522` · `#f472b6` · `#f472b6` |
+| Graphite | `#475569` · `#334155` · `#e9edf2` · `#334155` · `#334155` | `#cbd5e1` · `#e2e8f0` · `#232830` · `#cbd5e1` · `#cbd5e1` |
+| Ocean (pair) | `#2563eb` · `#1e40af` · `#e0f2fe` · `#1e3a8a` · `#0369a1` | `#38bdf8` · `#7dd3fc` · `#0c2433` · `#60a5fa` · `#38bdf8` |
+| Forest (pair) | `#15803d` · `#166534` · `#d1fae5` · `#14532d` · `#047857` | `#34d399` · `#86efac` · `#0f2a1e` · `#4ade80` · `#6ee7b7` |
+| Sunset (pair) | `#dc4a0c` · `#c2410c` · `#fef3c7` · `#c2410c` · `#b45309` | `#fb923c` · `#fdba74` · `#2e1c12` · `#fb923c` · `#fbbf24` |
+| Berry (pair) | `#be185d` · `#9f1239` · `#fce7f3` · `#881337` · `#be185d` | `#f472b6` · `#f9a8d4` · `#2e1522` · `#f472b6` · `#fda4af` |
+
+A new accent colour passes the same contrast as Orange (the table below: chord on tint, surface and bg; on-accent on the fill and its end; the fill on the surface — at least 4.5 : 1; the accent on bg at least 3 : 1); `tests/app/unit/accent-colours.test.js` checks every colour. A swatch of a colour in the Settings picker is a picture in `settings-screen.css`, not a token.
 
 #### Contrast
 
@@ -232,6 +252,10 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 ### Radio choice
 
 - The native radio button and its label in one row at least 44 px high; the whole row is the target. `accent-color: var(--color-accent)`; label in `body`, ink. Choices stack vertically.
+
+### Swatch choice *(T-154)*
+
+- A radio choice of colours shown as a grid of round swatches (Settings, Accent colour): columns of at least 56 px, 8 px gap; each item a 40 px circle with its name below in the chip size, muted. The native radio is unseen and covers the item, so the whole item (at least 44 px high) is the target and the keyboard works as with any radio. Chosen: a 2 px ring in ink with a 2 px gap of the surface, the name in ink at 600; keyboard focus: the accent ring. For a long list of short choices that are best told apart by sight; other choices use the radio choice above.
 
 ### Help button
 

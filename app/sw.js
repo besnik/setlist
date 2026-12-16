@@ -15,7 +15,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.16.7';
+const VERSION = '2026.12.16.8';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -50,6 +50,7 @@ const FILES = [
   'src/domain/library-file-records.js',
   'src/domain/library-file.js',
   'src/domain/resume.js',
+  'src/domain/accent.js',
   'src/domain/backup-reminder.js',
   'src/domain/change-time.js',
   'src/domain/setlists.js',

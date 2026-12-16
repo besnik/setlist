@@ -3,12 +3,13 @@
 // the header "Settings" and the settings grouped in sections, each with a section
 // heading and a card: Chords (M10) with the radio choice Chord notation, Play mode
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
-// choice Theme, Sync (M104, components/sync-section.js), then Data: a short text and
+// choice Theme and below it the round swatches of Accent colour (T-154), Sync (M104, components/sync-section.js), then Data: a short text and
 // Reset data…, with its question (its line about the cloud shown only while a cloud
 // is connected) and its failure message, and the empty dialog of a sync's conflict
 // questions (components/sync-conflicts.js). No tab bar, no More button,
 // no Save or Cancel (a setting is saved as soon as it is changed). A pure view: HTML out.
 
+import { ACCENTS } from '../../domain/accent.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { checkboxRow } from '../components/checkbox-row.js';
@@ -33,6 +34,9 @@ export const CHORD_NOTATION_ACTION = 'choose-chord-notation';
 /** The action of the Theme radios (their `change` event); a radio's value is the theme. */
 export const THEME_ACTION = 'choose-theme';
 
+/** The action of the Accent colour radios (their `change` event); a radio's value is the accent. */
+export const ACCENT_ACTION = 'choose-accent';
+
 /**
  * The values of Chord notation in order, with their labels and texts (settings.md).
  * @type {{ value: import('../../domain/chord-notation.js').ChordNotation, label: string, text: string }[]}
@@ -54,12 +58,22 @@ const THEME_CHOICES = [
 ];
 
 /**
+ * The names of the accent colours, in the order of domain/accent.js (settings.md).
+ * @type {Record<import('../../domain/accent.js').Accent, string>}
+ */
+const ACCENT_NAMES = {
+  orange: 'Orange', blue: 'Blue', teal: 'Teal', violet: 'Violet', pink: 'Pink', graphite: 'Graphite',
+  ocean: 'Ocean', forest: 'Forest', sunset: 'Sunset', berry: 'Berry',
+};
+
+/**
  * The whole screen.
  * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
- *   theme: import('../../domain/theme.js').Theme, sync: import('../components/sync-section.js').SyncCard }} settings
+ *   theme: import('../../domain/theme.js').Theme, accent: import('../../domain/accent.js').Accent,
+ *   sync: import('../components/sync-section.js').SyncCard }} settings
  *   the device's preferences shown, and the first state of the Sync card
  */
-export function settingsView({ chordNotation, playVideo, theme, sync }) {
+export function settingsView({ chordNotation, playVideo, theme, accent, sync }) {
   return html`
     ${backButton('Back')}
     <header class="page-header settings-header">
@@ -69,7 +83,7 @@ export function settingsView({ chordNotation, playVideo, theme, sync }) {
     </header>
     ${section('chords', 'Chords', chordsContent(chordNotation))}
     ${section('play-mode', 'Play mode', playModeContent(playVideo))}
-    ${section('theme', 'Theme', radioChoice({ name: 'theme', legend: 'Theme', action: THEME_ACTION, choices: THEME_CHOICES, value: theme }))}
+    ${section('theme', 'Theme', themeContent(theme, accent))}
     ${section('sync', 'Sync', syncSection(sync))}
     ${section('data', 'Data', dataContent())}
     ${resetQuestion()}
@@ -83,6 +97,38 @@ function chordsContent(chordNotation) {
   return html`
     ${radioChoice({ name: 'chord-notation', legend: 'Chord notation', action: CHORD_NOTATION_ACTION, choices: CHORD_NOTATION_CHOICES, value: chordNotation })}
     <p class="settings-choice__note">Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written.</p>
+  `;
+}
+
+// The Theme section: the radio choice Theme, then Accent colour.
+function themeContent(theme, accent) {
+  return html`
+    ${radioChoice({ name: 'theme', legend: 'Theme', action: THEME_ACTION, choices: THEME_CHOICES, value: theme })}
+    ${accentChoice(accent)}
+  `;
+}
+
+/**
+ * Accent colour (T-154): a radio choice shown as a grid of round swatches, each with its
+ * name below. The radio covers its swatch and name, unseen, so the whole item is the
+ * target and the keyboard and screen readers use it as any radio; the swatch is a picture.
+ * @param {import('../../domain/accent.js').Accent} value
+ */
+function accentChoice(value) {
+  return html`
+    <fieldset class="settings-choice accent-choice">
+      <legend class="settings-option__label">Accent colour</legend>
+      <div class="accent-choice__list">
+        ${ACCENTS.map((accent) => html`
+          <label class="accent-choice__item">
+            <input class="accent-choice__input" type="radio" name="accent" value="${accent}" data-action="${ACCENT_ACTION}"
+              ${accent === value && 'checked'}>
+            <span class="accent-choice__swatch accent-choice__swatch--${accent}" aria-hidden="true"></span>
+            <span class="accent-choice__name">${ACCENT_NAMES[accent]}</span>
+          </label>
+        `)}
+      </div>
+    </fieldset>
   `;
 }
 

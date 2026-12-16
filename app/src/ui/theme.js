@@ -6,8 +6,12 @@
 // again (its media query), so both switch with the system while the app is open.
 // The first picture gets the stored choice from theme-start.js (same rule, kept in
 // sync); startTheme applies it again once the app runs, for when that script could not.
+// The accent colour (settings.md, "Accent colour (M201)") goes the same way: data-accent
+// on <html> picks its colours in styles/tokens.css, for the light and the dark theme;
+// Orange, the default, needs none.
 
-import { getTheme } from '../data/settings-repository.js';
+import { getAccent, getTheme } from '../data/settings-repository.js';
+import { DEFAULT_ACCENT } from '../domain/accent.js';
 
 /**
  * Puts the theme on the page at once; every screen takes its colors (no reload).
@@ -25,9 +29,21 @@ export function applyTheme(theme) {
 }
 
 /**
- * Applies the stored theme (Automatic when none is stored or it is not valid).
+ * Puts the accent colour on the page at once; every screen takes it (no reload), in the
+ * shade of the theme shown.
+ * @param {import('../domain/accent.js').Accent} accent
+ */
+export function applyAccent(accent) {
+  const root = document.documentElement;
+  if (accent === DEFAULT_ACCENT) delete root.dataset.accent;
+  else root.dataset.accent = accent;
+}
+
+/**
+ * Applies the stored theme and accent colour (the defaults when none is stored or it is not valid).
  * @returns {Promise<void>}
  */
 export async function startTheme() {
   applyTheme(await getTheme());
+  applyAccent(await getAccent());
 }

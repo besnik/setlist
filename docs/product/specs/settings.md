@@ -1,6 +1,6 @@
 # Settings
 
-- **Status:** draft — M201 adds *Accent colour*
+- **Status:** approved
 
 ## Purpose
 
@@ -53,14 +53,15 @@ Which colors the app uses. The colors of both themes are in the [design guidelin
 
 ### Accent colour *(M201)*
 
-*Planned (T-154).* So not everyone has to live with orange (CEO, 2026-12-15). The accent is the colour of the main actions, the focus ring and the marks (today orange); the other colours of the app do not change.
+So not everyone has to live with orange (CEO, 2026-12-15). The accent is the colour of the main actions, the focus ring, the chords and the marks (today orange); the other colours of the app do not change. The colours were chosen by the CEO from a throwaway prototype of today's screens in every candidate colour (T-154, 2026-12-16), see *UX and visual design*.
 
-- Rule: the *Theme* section has a second setting below *Theme*: **Accent colour**, a radio choice of 5–6 colours (the radio component of the [guidelines](../design/guidelines.md), one row of at least 44 px per colour, a swatch of the colour beside its name), today's orange first and the default. The exact colours and names are chosen by the CEO from the T-154 prototype and then written here.
-- Rule: every colour supplies both accent tokens (`--color-accent` and `--color-accent-fill`, with the text colour on them) for the light and for the dark theme, and in each theme passes the contrast the orange passes today ([guidelines — contrast](../design/guidelines.md)): text on a filled accent button and accent-fill text on the surface (an accent outline button) at least 4.5 : 1; the focus ring, the marks and a text-sized use of the accent (the active tab) at least 3 : 1 against the background.
+- Rule: the *Theme* section has a second setting below *Theme*: **Accent colour**, a choice of ten colours shown as round swatches, each with its name below, in this order: **Orange** (the default), **Blue**, **Teal**, **Violet**, **Pink**, **Graphite** (one colour each), then **Ocean** (navy and sky blue), **Forest** (deep green and mint), **Sunset** (red-orange and yellow) and **Berry** (burgundy and pink), each a pair of a deep and a light colour. The swatch of a pair is split on the diagonal.
+- Rule: every colour supplies the accent tokens (`--color-accent`, `--color-chord`, `--color-tint`, `--color-accent-fill` and the end of the fill's blend `--color-accent-fill-end`) for the light and for the dark theme, and in each theme passes the contrast the orange passes ([guidelines — contrast](../design/guidelines.md#contrast)): text on a filled accent button (at both ends of its blend), chords and the key chip, and accent-fill text on the surface at least 4.5 : 1; the focus ring, the marks and a text-sized use of the accent (the active tab) at least 3 : 1 against the background. Checked by a unit test that reads the colours from the tokens.
+- Rule: a pair shows its two colours in a quiet way: in the light theme the deep colour fills the buttons and colours the chords, and the light one is the background of the key chip; in the dark theme the light colour colours the chords and the buttons and the deep one is the key chip's background. Filled accent buttons blend from the fill colour to the pair's other colour on the diagonal (CEO, 2026-12-16: *gradient*); a colour of its own has no blend (its end is its fill). Sunset's chords in the dark theme are light orange rather than yellow, so they never look like the warning colour of an unreadable chord.
 - Rule: the setting is saved as soon as a colour is chosen (no Save), and the whole app takes the new colour at once, also the screens below it and the one Back returns to; no reload is needed. A change of the theme keeps the chosen accent, in that theme's shade.
 - Rule: given a stored colour other than the default, then the very first picture of the app on every start already has it (no flash of orange), by the same means and with the same fallback as the theme.
 - Rule: the setting belongs to the device, as the theme: remembered across restarts and updates, not in exported files, the backup or the sync, and *Reset data…* does not change it. Given the stored value cannot be read or is not one of the colours, then the default is used; given the browser does not allow storage, the choice is kept while the app is open.
-- Rule: the accent colour does not change the app icon, the page background and the browser bar's colour (`theme-color`, which follows the background, [app-shell.md](app-shell.md#theme)), the danger colour, the mark of a preview ([environments.md](environments.md)) or a printed song.
+- Rule: the accent colour does not change the app icon, the page background and the browser bar's colour (`theme-color`, which follows the background, [app-shell.md](app-shell.md#theme)), the danger colour, the warning colour, the mark of a preview ([environments.md](environments.md)) or a printed song.
 
 ### About and feedback *(M101)*
 
@@ -157,6 +158,12 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │ ○ Dark                     │ │
 │ │   Dark colors, also when   │ │
 │ │   the system is light.     │ │
+│ │                            │ │
+│ │ Accent colour              │ │  legend, 16 px below Theme (M201)
+│ │  ●    ●    ●    ●    ●     │ │  round swatches, 40 px, five to a row
+│ │ Orng Blue Teal Vio. Pink   │ │  on a phone; the name below each
+│ │  ●    ◩    ◩    ◩    ◩     │ │  (chip size, muted; the chosen one ink)
+│ │ Grph Ocean Frst Snst Berry │ │  a pair's swatch split on the diagonal
 │ └────────────────────────────┘ │
 │                                │
 │ Data                           │  section heading (an existing text step)
@@ -176,6 +183,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
 - **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
 - **Theme** (M101): the same radio choice and the same rows as Chord notation, with its own section heading; no sample of the colors beside it (the whole screen is the sample).
+- **Accent colour** (T-154): a `fieldset` with the legend "Accent colour" (`row`, ink) 16 px below the Theme choice, then a grid of swatches 12 px below it: columns of at least 56 px with an 8 px gap (five to a row in a phone's card). Each item is a radio with its name: the native radio is unseen and covers the item, so the whole item (at least 44 px high) is the target and the keyboard moves through it as through any radio. The swatch is a 40 px circle with a faint inner line; a colour of its own is one colour, a pair is split on the diagonal (deep top left, light bottom right); the swatch is the same in both themes. The name below it is in the chip size, muted; the chosen item's name in ink at 600 and its swatch ringed in ink with a 2 px gap of the surface; keyboard focus is the accent ring around the swatch. Chosen by the CEO from the prototype (2026-12-16) after the colour picker of a desktop browser: a compact row of circles instead of a radio row per colour (the earlier plan), as ten rows would make the section long. Rejected in the prototype: Green (too close to Teal and the weakest contrast in the light theme), Amber and Yellow (too little contrast on white, and they read as a warning).
 - **Chord notation** (M010): the radio choice of the guidelines, as the Notation field of the song form (the same labels "International — B, Bb" and "German — H, B", so the two read as one vocabulary); a `fieldset` with the legend "Chord notation" (`row`, ink). Each label in `body` (wraps, never cut off), its text below in `small` muted, starting after the radio; the whole row (label and text) is the target, at least `--touch-min` high. The note below the last row in `small` muted. No new component, token or text style.
 - **Sync** (M104): its card is described in [sync.md — Sync section](sync.md#sync-section).
 - **Reset data…** is a danger **outline** pill, not a filled danger button: the filled danger button is kept for the final step in the question (as Delete song → Delete).
@@ -261,6 +269,8 @@ The dialog component ([guidelines — Dialog](../design/guidelines.md#dialog)): 
 The Settings screen, its closing rule, `resetLibrary`, `forgetResumes` and the wiring of the list screens' `forget()` are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of the modules it names.
 
 Chord notation (M010): the setting is a keyed preference of `settings-repository.js`; see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the *Chord notation* note in [songs.md](songs.md#notes-for-design--engineering).
+
+Accent colour (T-154): the values in `domain/accent.js`, the colours in `styles/tokens.css` (`data-accent` on `<html>`), the swatches in `styles/settings-screen.css`; see [ARCHITECTURE.md](../../../ARCHITECTURE.md#theme).
 
 About and Theme (M101): the About screen, its address and `domain/feedback-mail.js`, the theme preference, its first picture (`app/theme-start.js`) and `ui/theme.js` are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#theme) and the header comments of the modules it names.
 
