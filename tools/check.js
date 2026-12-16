@@ -787,7 +787,6 @@ function statusCheck() {
   ];
 }
 
-/** Runs git in the repository and returns its output, or null when git fails or is missing. */
 /**
  * The fields of a JSDoc `@typedef {object} <name>` as 'name: type' (an optional field
  * keeps its brackets: '[source]: string'), or null when the file has no such typedef.
@@ -799,7 +798,7 @@ export function typedefFields(source, name) {
   const start = source.search(new RegExp(`@typedef\\s+\\{object\\}\\s+${name}\\b`));
   if (start < 0) return null;
   const block = source.slice(start, source.indexOf('*/', start));
-  return [...block.matchAll(/@property\s+\{([^}]*)\}\s+(\[[\w$]+\]|[\w$]+)/g)].map(([, type, field]) => `${field}: ${type.trim()}`);
+  return [...block.matchAll(/@property\s+\{([^}]*)\}\s+(\[[\w$]+(?:=[^\]]*)?\]|[\w$]+)/g)].map(([, type, field]) => `${field.replace(/=[^\]]*/, '')}: ${type.trim()}`);
 }
 
 /**
@@ -871,6 +870,7 @@ export function storedShapeProblems(current, base) {
   return problems;
 }
 
+/** Runs git in the repository and returns its output, or null when git fails or is missing. */
 function git(...args) {
   try {
     return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

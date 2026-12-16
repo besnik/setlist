@@ -335,8 +335,8 @@ const RECORDS = { Song: ['id: string', '[video]: string'] };
 const stateOf = (source, records = RECORDS) => ({ steps: stepsOf(source), shape: storedShape(source, records) });
 
 test('typedef fields keep their types and mark optional ones', () => {
-  const source = '/**\n * A song.\n * @typedef {object} Song\n * @property {string} id\n * @property {string} [video] a link\n *   on two lines\n */\n/** @typedef {object} Other\n * @property {number} n */';
-  assert.deepEqual(typedefFields(source, 'Song'), ['id: string', '[video]: string']);
+  const source = '/**\n * A song.\n * @typedef {object} Song\n * @property {string} id\n * @property {string} [video] a link\n *   on two lines\n * @property {number} [tempo=120]\n */\n/** @typedef {object} Other\n * @property {number} n */';
+  assert.deepEqual(typedefFields(source, 'Song'), ['id: string', '[video]: string', '[tempo]: number']);
   assert.equal(typedefFields(source, 'Setlist'), null);
 });
 
