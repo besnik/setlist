@@ -203,7 +203,38 @@ test('comments, also inside a section', () => {
 
 // Rule: any other directive is kept in the text but not shown; it takes no space.
 test('other directives are hidden', () => {
-  assert.deepEqual(parse('{title: Song}', '{key: G}', '{start_of_tab}', 'a', '{end_of_tab}', '{x_custom-1: y}'), [lyric('a')]);
+  assert.deepEqual(parse('{title: Song}', '{key: G}', '{start_of_intro}', 'a', '{end_of_intro}', '{x_custom-1: y}'), [lyric('a')]);
+});
+
+const tab = (...lines) => ({ type: 'tab', lines });
+
+// Rule (M202): a tab or grid block shows its lines as written; nothing in it is read.
+test('a tab block keeps its lines as written', () => {
+  assert.deepEqual(parse('a', '{start_of_tab}', 'e|--0--|', '', '  [G] # x {c: y}', '{end_of_tab}', 'b'), [
+    lyric('a'), tab('e|--0--|', '', '  [G] # x {c: y}'), lyric('b'),
+  ]);
+  assert.deepEqual(parse('{sot}', 'x', '{eot}', '{SOG}', '| G . |', '{ EOG }'), [tab('x'), tab('| G . |')]);
+});
+
+// Rule (M202): a value of the start is a comment line above the block.
+test('a tab block with a value has a comment above it', () => {
+  assert.deepEqual(parse('{sot: Intro}', 'x', '{eot}'), [{ type: 'comment', text: 'Intro' }, tab('x')]);
+});
+
+// Rule (M202): a tab ends only at its own end directive, or with the song.
+test('a tab block ends at its own end directive only', () => {
+  assert.deepEqual(parse('{sot}', '{end_of_grid}', '{sot}', '{start_of_verse}', '{eov}', 'x', '{eot}'), [
+    tab('{end_of_grid}', '{sot}', '{start_of_verse}', '{eov}', 'x'),
+  ]);
+  assert.deepEqual(parse('{sog}', '{eot}', 'x'), [tab('{eot}', 'x')]);
+  assert.deepEqual(parse('{sot}', 'x'), [tab('x')]);
+});
+
+// Rule (M202): a tab block does not start or end a section; inside one it belongs to it.
+test('a tab block belongs to the open section', () => {
+  assert.deepEqual(parse('{sov}', 'a', '{sot}', 'x', '{eot}', 'b', '{eov}'), [verse('1.', lyric('a'), tab('x'), lyric('b'))]);
+  // A section open before the block stays open after it; a section's start inside is text.
+  assert.deepEqual(parse('{sov}', '{sot}', '{soc}', '{eot}', '{sov}', 'b'), [verse('1.', tab('{soc}'), lyric('b'))]);
 });
 
 // Rule: a line that starts with `#` is a comment for the writer and is not shown; it takes no space.
