@@ -1,7 +1,7 @@
 # T-159 — Split the shared styles
 
 - **Description:** `styles/components.css` (~1930 lines) split by area into `stage.css`, `forms.css`, `lists.css` and a smaller `components.css`; rules unchanged, loaded in their old order; `index.html`, the service worker, `ARCHITECTURE.md`, spec and comment references follow.
-- **PR:** #PR
+- **PR:** [#253](https://github.com/besnik/setlist/pull/253)
 - **Date:** 2026-12-16
 
 ## Lead runs
