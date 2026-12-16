@@ -11,6 +11,7 @@ const lyric = (text) => line(['', text]);
 const EMPTY = { type: 'empty' };
 const verse = (mark, ...lines) => ({ type: 'section', kind: 'verse', mark, lines });
 const chorus = (mark, ...lines) => ({ type: 'section', kind: 'chorus', mark, lines });
+const bridge = (mark, ...lines) => ({ type: 'section', kind: 'bridge', mark, lines });
 const parse = (...lines) => parseChordPro(lines.join('\n'));
 
 // Rule: text in square brackets is a chord, above the text that follows it; content not checked.
@@ -109,6 +110,49 @@ test('a section with its own mark', () => {
   ]);
   // An empty value counts as none.
   assert.deepEqual(parse('{sov: }', 'a', '{soc:}', 'b'), [verse('1.', lyric('a')), chorus('R:', lyric('b'))]);
+});
+
+// Rule (M202): a bridge is a section; its mark is its value, without one it has none; it does not count for the numbering.
+test('a bridge is a section without a mark of its own', () => {
+  assert.deepEqual(parse('{sov}', 'a', '{eov}', '{start_of_bridge}', 'b', '{end_of_bridge}', '{sob: B}', 'c', '{eob}', '{sov}', 'd', '{eov}'), [
+    verse('1.', lyric('a')),
+    bridge('', lyric('b')),
+    bridge('B', lyric('c')),
+    verse('2.', lyric('d')),
+  ]);
+  // Sections do not nest: the end of another kind does not close a bridge, a repeated start is ignored.
+  assert.deepEqual(parse('{sob}', 'a', '{eov}', '{sob: X}', 'b', '{eob}', 'c'), [bridge('', lyric('a'), lyric('b')), lyric('c')]);
+});
+
+// Rule (M202, ChordPro 6): attributes after the name, with or without the colon; only `label` is read on a start.
+test('the label attribute is the mark of a section', () => {
+  assert.deepEqual(parse('{start_of_verse: label="Verse 1"}', 'a', '{end_of_verse}', '{start_of_chorus label="Chorus"}', 'r', '{end_of_chorus}'), [
+    verse('Verse 1', lyric('a')),
+    chorus('Chorus', lyric('r')),
+  ]);
+  // A labelled verse does not count for the numbering; other attributes are ignored; the name ignores letter case.
+  assert.deepEqual(parse('{sov label="V1" id="x"}', 'a', '{eov}', '{sov id="x"}', 'b', '{eov}', '{SOB: LABEL="Bridge"}', 'c'), [
+    verse('V1', lyric('a')),
+    verse('1.', lyric('b')),
+    bridge('Bridge', lyric('c')),
+  ]);
+  assert.deepEqual(parse('{sob label=""}', 'a'), [bridge('', lyric('a'))]);
+});
+
+// Rule (M202): a value wholly in double quotes without `label=` is read without them.
+test('a quoted value of a section start', () => {
+  assert.deepEqual(parse('{sov: "2"}', 'a', '{eov}', '{soc: "Ref." }', 'r'), [verse('2', lyric('a')), chorus('Ref.', lyric('r'))]);
+  // Not wholly quoted: as written.
+  assert.deepEqual(parse('{sov: "a" b}', 'a'), [verse('"a" b', lyric('a'))]);
+});
+
+// Rule (M202): attributes on any other directive change nothing; text after a name without a colon is no directive.
+test('attributes on other directives', () => {
+  assert.deepEqual(parse('{chorus label="x"}', '{c: Capo 2}', '{end_of_verse label="x"}', '{title label="x"}'), [
+    { type: 'chorus-ref', mark: 'R:' },
+    { type: 'comment', text: 'Capo 2' },
+  ]);
+  assert.deepEqual(parse('{sov Verse 1}', '{sov label="x" and more}'), [lyric('{sov Verse 1}'), lyric('{sov label="x" and more}')]);
 });
 
 // Rule: `{chorus}` shows only the chorus mark R: (or its value), not the chorus text again.
