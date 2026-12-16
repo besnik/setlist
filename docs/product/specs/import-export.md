@@ -301,7 +301,7 @@ The look of the Export songs screen without the search field: heading "Export se
 
 ### Export songs screen
 
-The look of the song picker screen of [setlists.md](setlists.md#song-picker-screen), built from the same shared components (search field, checkbox row, bottom action bar), with other texts: heading "Export songs", the line below it "3 selected" (no setlist name), the bottom bar Cancel (plain) and Export (accent; faded while disabled). Styles in its own file.
+The look of the song picker screen of [setlists.md](setlists.md#song-picker-screen), built from the same shared components (search field, the card list of checkbox rows — one surface card, rows of the card list's height, a line between them, as on every song list (T-160) — bottom action bar), with other texts: heading "Export songs", the line below it "3 selected" (no setlist name), the bottom bar Cancel (plain) and Export (accent; faded while disabled). Styles in its own file.
 
 ### More on the Setlist screen and the Song view
 

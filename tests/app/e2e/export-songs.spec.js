@@ -41,8 +41,8 @@ test.beforeEach(async ({ page }) => {
 
 // Rules (The More menu; Export songs; UX): the item opens the screen at #/export as a
 // new history entry; the heading, "0 selected", an empty search field, all songs
-// sorted as on the Songs screen and none checked; Cancel and a disabled Export in the
-// bar at the bottom of the window; no tab bar, no back button. Checking a song counts
+// sorted as on the Songs screen and none checked, in the card list's rows (T-160);
+// Cancel and a disabled Export in the bar at the bottom of the window; no tab bar, no back button. Checking a song counts
 // it and enables Export; unchecking the last disables it again. Rules (Export songs;
 // File names): the search filters the rows and a checked song filtered out stays
 // checked; Export downloads setlist-songs-<date>.json with the checked songs in the
@@ -69,6 +69,9 @@ test('Export downloads the checked songs and closes the screen', async ({ page }
     await expect(page.locator('.back-button')).toHaveCount(0);
     await expect(exportButton(page)).toBeDisabled();
     for (const button of [cancel(page), exportButton(page)]) await expect(button).toBeInViewport({ ratio: 1 });
+    // The card list (T-160): each row at least --row-height (90 px, 86 px with a mouse).
+    const mouse = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    expect((await rows(page).first().boundingBox()).height).toBeGreaterThanOrEqual(mouse ? 86 : 90);
   });
 
   await test.step('checking and unchecking a song', async () => {
