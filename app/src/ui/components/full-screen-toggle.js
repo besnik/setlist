@@ -1,7 +1,7 @@
 // The corner Full screen toggle of a stage screen (product specs play-mode.md and songs.md,
 // Full screen; T-153, T-157): the same stage button as the toggle of play mode's stage top
 // bar, always shown as on, in the top right corner over the song. Shown only in full
-// screen, where the stage top bar is hidden (styles/components.css), so it keeps its name
+// screen, where the stage top bar is hidden (styles/stage.css), so it keeps its name
 // without a duplicate for screen readers. ui/full-screen.js registers its action.
 
 import { html } from '../html.js';

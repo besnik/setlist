@@ -639,7 +639,7 @@ Searching, no match, no songs:
 
 - **Short windows:** the sticky top bar leaves about four rows in view on a 320 × 568 phone and about two in landscape — accepted, the list is a browse screen.
 
-The exact values live in `app/styles/songs-screen.css`, `app/styles/components.css` and the [design guidelines](../design/guidelines.md).
+The exact values live in `app/styles/songs-screen.css`, `app/styles/lists.css` and the [design guidelines](../design/guidelines.md).
 
 ### Song view screen (M003)
 
@@ -695,7 +695,7 @@ Phone, 320 px wide (288 px column):
 └──────────────────────────────────────────────┘
 ```
 
-The exact values (sizes, paddings, line height, states) live in `app/styles/components.css` and `app/styles/song-screen.css`; the tokens in the [design guidelines](../design/guidelines.md).
+The exact values (sizes, paddings, line height, states) live in `app/styles/stage.css` and `app/styles/song-screen.css`; the tokens in the [design guidelines](../design/guidelines.md).
 
 ### Song sheet by format and source line (M004)
 
@@ -737,7 +737,7 @@ The Song view screen stays as in M003 (bar, header, sheet); only the sheet chang
   - Comment: body font, muted.
 - **Source line:** small, muted, after the sheet; plain text (not a link, not focusable); wraps anywhere, scrolls with the sheet and does not change with the font size.
 
-The exact values (sizes, gaps, line heights, custom properties) live in `app/styles/components.css` and `app/styles/song-screen.css`.
+The exact values (sizes, gaps, line heights, custom properties) live in `app/styles/stage.css` and `app/styles/song-screen.css`.
 
 ### Manage songs (M005)
 
@@ -818,7 +818,7 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 - **Landscape phone** (640 × 360): the same layout; with the keyboard open little of the form shows. The sticky bar should keep Save and Cancel visible while the keyboard is open — best effort: iPhone Safari moves the visible area with the keyboard, so the CEO checks it on a phone. A dialog never fills the whole screen; its content scrolls inside.
 - **Tablet / desktop:** the same layout in the wide column; the dialogs are centered cards (see the guidelines).
 
-The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/components.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m005).
+The exact values (sizes, gaps, fonts, colors, custom properties) live in `app/styles/forms.css`, `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md#components-m005).
 
 ### Start block of the New song form (M011)
 
@@ -1057,7 +1057,7 @@ Columns on a wide screen (T-093):
 - `ui/components/plain-sheet.js` and `ui/components/chordpro-sheet.js`: wrap each block in an element so it can be kept whole (`break-inside: avoid`); the `chordpro` sections already are one; lines outside sections are grouped by empty lines.
 - `ui/components/stage-button.js` and `stage-bar.js`: the Columns icon, a pressed (`aria-pressed`) state, the separator.
 - `ui/stage.js`: the Columns action next to A− / A+; measures the longest line, decides whether the button shows and how many columns, and applies it; again on a window resize, a font size change and a new song (play mode). Stored with `setColumns`.
-- `styles/components.css` (columns of the sheet, the button's pressed state, the separator) and `song-screen.css` / `play-screen.css` (the wide page).
+- `styles/stage.css` (columns of the sheet, the button's pressed state, the separator) and `song-screen.css` / `play-screen.css` (the wide page).
 - The columns are CSS multi-column layout (`column-count`, balanced, `break-inside: avoid` on the blocks); the count is set by `ui/stage.js` from the measurement, so it follows the longest line and the number of blocks, not a fixed width. No new dependency, no ADR.
 
 Transpose (T-098):
@@ -1074,7 +1074,7 @@ Unreadable chords (T-101):
 - `ui/components/unreadable-panel.js` (new): the warning chip and the panel. `ui/components/stage-song.js`: places the chip after the key chip and the panel in the header (Song view only; play mode passes no chip).
 - `ui/unreadable.js` (new, next to `ui/transpose.js`): the chip's and the panel's actions — toggle, Escape, the switch (saved at once, the song part rendered again, focus to the key chip). Edit song is a link to the song form styled as a pill, as the Edit link of the stage top bar, so it needs no code. Only one header panel is open at a time: the open panel is held in one place the two modules share (`startSongPart` in `ui/stage.js`: the song shown and the header's open panel), not in each module.
 - `data/song-repository.js`: `setSongNotation(id, notation)` saves the notation and the time of the last edit in one transaction, as `setSongTranspose`.
-- `styles/tokens.css`: `--color-warn`, `--color-warn-tint`; `styles/components.css`: the mark, the chip, the panel.
+- `styles/tokens.css`: `--color-warn`, `--color-warn-tint`; `styles/stage.css`: the mark, the chip, the panel.
 - No new dependency, no ADR: the notation is an existing field (P-0008), the switch only sets it.
 
 Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
@@ -1085,7 +1085,7 @@ Video (T-095), decision [ADR P-0011](../decisions/P-0011-embedded-video.md):
 - `ui/components/video-block.js` (new, pure): the box with the play button and the link, and the `<iframe>` of the player (`allow="autoplay; encrypted-media; picture-in-picture; fullscreen"`, `allowfullscreen`, `referrerpolicy="strict-origin-when-cross-origin"`, a `title`; no `sandbox` attribute, on purpose: the player needs scripts, its own origin and popups, so a sandbox would only break it), built from the id only with the safe rendering. `ui/video.js` (new, next to `ui/transpose.js`; components use no browser globals): on tap it puts the player in place of the box and focuses it; while the screen is shown it follows `navigator.onLine` and the `online` / `offline` events, and removes its listeners when the screen closes. The Song view places the block after its song part, outside it, so a transposition or a switch of the notation (which render only the song part again) leave a playing video alone (T-103); play mode places it at the end of its song (T-104).
 - `app/index.html`: the Content Security Policy gets `frame-src https://www.youtube-nocookie.com` (without it `default-src 'self'` blocks the frame). `app/sw.js`: the new files (`domain/youtube.js`, `ui/components/video-block.js`) go into `FILES` and every task that changes app files bumps `VERSION`, as always (also for the new CSP in `index.html`); nothing else changes — it answers only from its cache of the app's files, and a frame from another site is not its client. An e2e test checks that opening a song with a video makes no request to YouTube before the tap.
 - `data/settings-repository.js`: `getPlayVideo` / `setPlayVideo` under the key `setlist.playVideo` (a boolean, default `false`, in memory when storage refuses), as the font size. `ui/screens/settings-screen.js`: the *Play mode* section with a checkbox row ([settings.md](settings.md#play-mode-t-095)). `ui/screens/play-screen.js` reads the setting when its entry loads; `views/play-view.js` puts the block (only when the setting is on) in a place of its own after the song part, as the Song view does, so a transposition leaves a playing video alone; a move to another song renders that place again, so the player goes away (T-104).
-- `styles/components.css`: the block (box, button, offline text, link). README: one line in the privacy notes that playing a video loads it from YouTube.
+- `styles/stage.css`: the block (box, button, offline text, link). README: one line in the privacy notes that playing a video loads it from YouTube.
 - No new dependency; no YouTube script in the page (a plain `<iframe>`, not the IFrame Player API).
 
 Chord notation (M010): the chord pattern with the German spelled names, the converter and `chordDisplay` (transposition first, then the conversion; unreadable chords marked as written), the keyed preference of `settings-repository.js` and the rule that screens read the setting and pass it down are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/chord-name.js`, `domain/chord-notation.js` and the sheets. No ADR: [ADR P-0008](../decisions/P-0008-song-format.md) stores the text as written.

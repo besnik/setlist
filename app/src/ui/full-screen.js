@@ -4,7 +4,7 @@
 // shows instead, on, with an accent ring; play mode adds its own corners
 // (components/play-bar.js). It is turned on and off only by hand: a toggle, the Song
 // view's menu item, or Escape to leave (CEO, 2026-12-16); nothing shows the bar by itself.
-// The look is in styles/components.css (and play mode's own in styles/play-screen.css);
+// The look is in styles/stage.css (and play mode's own in styles/play-screen.css);
 // this module only sets the `stage--full` class on the screen's root, the toggles'
 // pressed state and the focus. Each screen remembers its own choice on the device
 // (data/settings-repository.js, the `save` it passes), and play mode keeps it when

@@ -1,0 +1,772 @@
+/* Stage parts (songs.md, "Song view screen (M3)" and "Song sheet by format and source line
+   (M4)"; play-mode.md): the key chip (also in the song list), the transpose and unreadable
+   chords panels, the stage top bar and buttons, full screen, the song header, the sheets, the
+   source line and the video block — the Song view and play mode. Loaded right after base.css,
+   before forms.css, lists.css and components.css (the order of the one file they came from). */
+
+/* Key chip: the song's key, in the song list and the Song view. */
+.key-chip {
+  flex-shrink: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--color-tint);
+  color: var(--color-chord);
+  font-family: var(--font-mono);
+  font-size: var(--text-chip-size);
+  font-weight: var(--text-chip-weight);
+  line-height: var(--text-chip-leading);
+}
+
+/* Key chip as a button (songs.md, "Transpose panel (T-098)"): the chip's look, at least
+   44 px high, with a small down arrow after the key (up while the panel is open; T-151); transposed: the original in a lighter weight and
+   a 1 px outline in the chord color. The border is always there, so the size never jumps. */
+.key-chip--button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  font-size: var(--text-small-size);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key-chip--transposed {
+  border-color: var(--color-chord);
+}
+
+.key-chip__from {
+  font-weight: 400;
+}
+
+.key-chip__arrow {
+  display: inline-flex;
+  transition: transform 0.15s;
+}
+
+[aria-expanded="true"] > .key-chip__arrow {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .key-chip__arrow {
+    transition: none;
+  }
+}
+
+.key-chip--button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Songs without a key: a plain pill "Transpose" (or "+3") in place of the chip. */
+.transpose-pill {
+  gap: var(--space-2);
+  border: 1px solid var(--color-line);
+  font-size: var(--text-small-size);
+}
+
+/* Transpose panel (T-151): inline in the song header, below the artist row, the full
+   column width; a light surface strip. −1, the result and +1 in one group, Reset and
+   Done in another; both in one row where they fit (from about 480 px), else Reset and
+   Done wrap below. */
+.transpose-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-2);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.transpose-panel__failure {
+  flex-basis: 100%;
+}
+
+.transpose-panel__row {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.transpose-panel__step {
+  flex-shrink: 0;
+  width: var(--touch-stage);
+  height: var(--touch-stage);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.transpose-panel__step:active {
+  background: var(--color-line);
+}
+
+.transpose-panel__step:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.transpose-panel__result {
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.transpose-panel__keys {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.transpose-panel__from {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.transpose-panel__to {
+  color: var(--color-chord);
+}
+
+.transpose-panel__shift {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.transpose-panel__actions {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* Reset: a quiet text button at the left, faded while disabled (the original key), so
+   Done never moves. */
+.transpose-panel .transpose-panel__reset {
+  margin-right: auto;
+  background: none;
+  font-size: var(--text-small-size);
+}
+
+.transpose-panel__done {
+  font-size: var(--text-small-size);
+  font-weight: 700;
+}
+
+/* Chords the app cannot read (songs.md, "Unreadable chords (T-101)"). A marked chord:
+   as written, on the warn tint with a soft 1 px ring drawn as a shadow, so it takes no
+   space and nothing moves (the same in the Song view and play mode, both formats). */
+.unreadable-chord {
+  border-radius: 3px;
+  background: var(--color-warn-tint);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-warn) 55%, transparent);
+}
+
+/* Warning chip: after the key chip in the artist row, a pill at least 44 px high with a
+   1 px warn line; open: the warn tint. */
+.unreadable-chip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-warn);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-warn);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.unreadable-chip--open {
+  background: var(--color-warn-tint);
+}
+
+.unreadable-chip:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Unreadable chords panel: as the transpose panel, inline in the song header. */
+.unreadable-panel {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.unreadable-panel__failure {
+  margin-bottom: var(--space-3);
+}
+
+.unreadable-panel__heading {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.unreadable-panel__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unreadable-panel__item {
+  padding: 4px 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.unreadable-panel__hint {
+  margin: 6px 0 10px;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+.unreadable-panel__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.unreadable-panel__switch {
+  min-height: 48px;
+  font-weight: 700;
+}
+
+.unreadable-panel__edit {
+  border: 1px solid var(--color-line);
+  text-decoration: none;
+}
+
+/* Stage top bar: sticky at the top of a stage screen; opaque, so the song text
+   scrolls under it unseen. Close and Edit (plain icons) on the left; the song's title
+   while the header's title is scrolled away; the font size group and More on the right
+   (T-151). The gaps are 4 px, so the bar fits a 320 px phone (288 px column). */
+.stage-bar {
+  position: sticky;
+  top: var(--notice-height, 0px); /* below the notice bar when it shows */
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+
+/* The song's title (ui/stage.js): one line, shortened with …, shown only while the
+   header's title is scrolled under the bar, and only where it has room (from 480 px). */
+.stage-bar__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-heading-leading);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  visibility: hidden;
+}
+
+@media (min-width: 480px) {
+  .stage-bar__title {
+    padding: 0 var(--space-2);
+  }
+
+  .stage-bar--titled .stage-bar__title {
+    visibility: visible;
+  }
+}
+
+/* The font size group and More, at the right end of the bar. */
+.stage-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+
+/* A− and A+ joined in one 56 px high pill, a 1 px line between them; each half 48 px
+   wide, so the bar with More fits a 320 px phone (2 × 56 + 97 + 56 px + 3 gaps of 4 px). */
+.stage-bar__size {
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.stage-bar__size .stage-button {
+  width: 48px;
+  background: none;
+}
+
+.stage-bar__size .stage-button:active:not(:disabled) {
+  background: var(--color-line);
+}
+
+.stage-bar__divider {
+  width: 1px;
+  height: 24px;
+  background: var(--color-line);
+}
+
+/* The screen's More button: a stage button's size. */
+.stage-bar .more-button {
+  width: var(--touch-stage);
+  height: var(--touch-stage);
+}
+
+/* Full screen of a stage screen (product specs play-mode.md and songs.md, Full screen;
+   T-153, T-157; ui/full-screen.js): the stage top bar is gone and the song uses the whole
+   window; only the Full screen toggle (components/full-screen-toggle.js) shows, on, in
+   the top right corner over the song. Turned on and off only by hand. Play mode adds its
+   own (styles/play-screen.css). */
+.full-screen-corner {
+  display: none;
+}
+
+#app.stage--full .stage-bar {
+  display: none;
+}
+
+/* The header starts near the top and keeps clear of the toggle in the top right corner
+   (on a phone the column reaches the corner). On the screen only: full screen does not
+   change the print (print.css). */
+@media screen {
+  #app.stage--full .song-header {
+    margin-top: var(--space-2);
+    padding-right: 56px;
+  }
+}
+
+#app.stage--full .full-screen-corner {
+  display: block;
+  position: fixed;
+  top: calc(var(--notice-height, 0px) + var(--space-2));
+  right: max(var(--space-2), env(safe-area-inset-right));
+  z-index: 1;
+}
+
+/* The Full screen toggle while on (in the corner): its usual look with an accent ring,
+   not the accent fill of other toggles (CEO, 2026-12-16). */
+.stage-button[data-action="toggle-full-screen"][aria-pressed="true"],
+.stage-button[data-action="toggle-full-screen"][aria-pressed="true"]:active {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  filter: none;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* Stage button: a round 56 px button, one tap on stage; text content (A−, A+) in the row step. */
+.stage-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-stage);
+  height: var(--touch-stage);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stage-button:active:not(:disabled) {
+  background: var(--color-line);
+}
+
+/* Plain (Close, Edit): only the icon; the round surface shows while pressed. */
+.stage-button--plain {
+  background: none;
+}
+
+/* A toggle that is on (Columns): the accent fill, the icon on it. */
+.stage-button[aria-pressed="true"] {
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
+  color: var(--color-on-accent);
+}
+
+.stage-button[aria-pressed="true"]:active {
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
+  filter: brightness(0.85);
+}
+
+/* The Columns toggle and its separator (songs.md, Columns on a wide screen): first on
+   the right, hidden until two columns of the song fit (ui/stage.js). */
+.stage-bar__columns {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: var(--space-1);
+}
+
+.stage-bar__columns[hidden] {
+  display: none;
+}
+
+/* A 1 px line that keeps the toggle apart from the font size buttons. */
+.stage-bar__separator {
+  width: 1px;
+  height: 40px;
+  background: var(--color-line);
+}
+
+/* Disabled (a font size limit): faded, no press state. */
+.stage-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.stage-button:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Song header: the title wraps (never shortened on stage); below it one row (T-151):
+   the artist and a ·, the key chip, the warning chip and the screen's action
+   (Add to setlist in the Song view); the row wraps when it does not fit. */
+.song-header {
+  margin-top: var(--space-5);
+}
+
+.song-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.song-header__artist {
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+}
+
+/* The · only when something follows (play mode may show the artist alone). */
+.song-header__artist:not(:last-child)::after {
+  content: "·";
+  margin-left: var(--space-2);
+}
+
+/* The screen's action in the artist row: a small outline pill, as high as the key
+   chip (44 px). */
+.song-header__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3) 0 var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-ink);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-header__action svg {
+  width: 16px;
+  height: 16px;
+}
+
+.song-header__action:active {
+  background: var(--color-line);
+}
+
+.song-header__action:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Source line: quiet, plain text after the sheet; a long source wraps. */
+.song-source {
+  margin-top: var(--space-5);
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+  overflow-wrap: anywhere;
+}
+
+/* The video block (songs.md, "Video block (T-095)"): below the source line, as wide as
+   the song column but at most 360 px (T-151: a size that fits a song's usual lines on a
+   wide screen and a phone on its side), left-aligned; with columns centered in the page
+   column, so under the columns; a light "Video" title row with the
+   Open in YouTube icon at its right end, then the 16:9 box, one play button, later the
+   player at the same size (T-120). It does not follow the font
+   size and is never part of the columns. */
+.video-block {
+  margin-top: var(--space-6);
+  max-width: 360px;
+}
+
+/* Columns: centered in the page column, which is as wide as the columns (base.css). */
+.stage--columns .video-block {
+  margin-inline: auto;
+}
+
+/* The title row stays about 20 px high; the icon's 44 px tap area reaches over the row's
+   right edge and empty space (negative margin), so the icon sits on the box's edge. */
+.video-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--text-small-size) * var(--text-small-leading));
+  margin-bottom: var(--space-1);
+}
+
+.video-block__title {
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: var(--text-small-leading);
+}
+
+.video-block__box {
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.video-block__play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  font-weight: var(--text-small-weight);
+  line-height: var(--text-small-leading);
+  text-align: center;
+  cursor: pointer;
+}
+
+.video-block__play:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+}
+
+.video-block__play:disabled {
+  cursor: default;
+}
+
+.video-block__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-stage);
+  height: var(--touch-stage);
+  border-radius: 50%;
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
+  color: var(--color-on-accent);
+}
+
+.video-block__play:disabled .video-block__icon {
+  opacity: 0.5;
+}
+
+.video-block__player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* The icon link: 18 px icon in a --touch-min square tap area. */
+.video-block__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: calc((var(--touch-min) - 1.35 * var(--text-small-size)) / -2) 0;
+  padding-right: 0;
+  color: var(--color-muted);
+}
+
+.video-block__link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -4px;
+  border-radius: var(--radius-card);
+}
+
+/* Plain sheet (ui/components/plain-sheet.js), in the Song view and later play mode:
+   the text as written — spaces kept, so chords stay above their words,
+   and long lines wrap instead of widening the page. */
+.song-sheet {
+  margin-top: var(--space-5);
+  font-family: var(--font-mono);
+  font-size: var(--sheet-size, 16px);
+  font-weight: 400;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Columns (songs.md, Columns on a wide screen): ui/stage.js sets how many and the
+   sheet's width (that many columns as wide as the longest line, with the gaps), so the
+   page column around them is centered (base.css). Balanced columns; a block is never split. */
+.song-sheet--columns {
+  column-count: var(--sheet-columns);
+  column-gap: calc(var(--space-6) + var(--space-4));
+  column-rule: 1px solid var(--color-line);
+}
+
+.sheet-block {
+  break-inside: avoid;
+}
+
+/* Chord lines: bold in the chord color; lyric lines keep the sheet's ink and weight.
+   A little air (0.3 em) above each chord line keeps a chord and lyric pair together
+   and apart from the lyric line above it (T-151). */
+.chord-line {
+  display: inline-block;
+  max-width: 100%;
+  padding-top: 0.3em;
+  color: var(--color-chord);
+  font-weight: 700;
+}
+
+/* ChordPro sheet (ui/components/chordpro-sheet.js): the box of .song-sheet in the
+   body font. A line wraps between words (real spaces); a word is an inline-block of
+   pieces, so it stays whole and sits on the lyric baseline: words of one row are
+   level whether they have a chord or not, and a row without chords has no chord row.
+   A word wider than the line wraps between its pieces, and one piece wider than the
+   line breaks inside its text, so the page never scrolls sideways. */
+.chordpro-sheet {
+  /* Gap between a mark and the lyrics: small on phones, roomier from 600 px (as --gutter). */
+  --mark-gap: 0.35em;
+  /* A mark character is a mono character (0.6 em) of the 0.8 em mark. */
+  --mark-width: calc(var(--mark-chars, 2) * 0.48em + var(--mark-gap));
+  font-family: var(--font-body);
+  white-space: normal;
+}
+
+@media (min-width: 600px) {
+  .chordpro-sheet {
+    --mark-gap: 1em;
+  }
+}
+
+/* With sections every line starts right of the margin: kept by each block, so every
+   column has it. */
+.chordpro-sheet--marked > .sheet-block {
+  padding-left: var(--mark-width);
+}
+
+.chordpro-word,
+.chordpro-piece {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: baseline;
+}
+
+.chordpro-chord,
+.chordpro-text {
+  display: block;
+  white-space: pre;
+}
+
+/* Chord: as the plain sheet's chords; the 0.5 em gap keeps two chords from touching. */
+.chordpro-chord {
+  padding-right: 0.5em;
+  color: var(--color-chord);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.chordpro-text {
+  white-space: pre-wrap;
+}
+
+/* A chord at the end of a word has no text below it, but the lyric row stays. */
+.chordpro-text:empty::before {
+  content: "\200b";
+}
+
+.chordpro-comment {
+  color: var(--color-muted);
+}
+
+/* An empty line (a gap between verses) and a chorus reference: one lyric line high. */
+.chordpro-empty {
+  min-height: 1.5em;
+}
+
+/* Section mark (1., R:): in the margin, level with the lyrics of the first line;
+   small, bold mono and muted, so it is never taken for a chord. */
+.chordpro-mark {
+  display: inline-block;
+  width: var(--mark-width);
+  margin-left: calc(-1 * var(--mark-width));
+  vertical-align: baseline;
+}
+
+.chordpro-mark__text {
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  font-weight: 700;
+}
