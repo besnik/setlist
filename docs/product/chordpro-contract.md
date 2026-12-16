@@ -1,6 +1,6 @@
 # ChordPro for Setlist — the song contract
 
-- **Contract version:** 2 (M202, 2026-12: more chord shapes, labelled sections and the bridge are read)
+- **Contract version:** 2 (M202, 2026-12: more chord shapes, labelled sections, the bridge, and tab and grid blocks are read)
 - **Status:** approved (the CEO, with the M011 spec)
 
 This document says which ChordPro text Setlist reads and what it does with each part. It is written for **anyone who makes songs for Setlist**: a person, an AI chat with the [AI prompt](#the-ai-prompt), or a script — above all the owner's private scripts that turn a song from a website, a photo or a PDF into ChordPro. It is self-contained: read it without the rest of this repository.
@@ -55,7 +55,8 @@ Setlist reads a subset of [ChordPro](https://www.chordpro.org).
 | `{comment: Capo 2}` (short `{c: …}`) | a note for the player: capo, repeats, tempo | a muted line |
 | an empty line | a gap between verses | an empty line |
 | `# …` at the start of a line | a note for the writer | not shown |
-| any other directive (`{subtitle}`, `{capo}`, `{start_of_tab}`, …) | — | kept in the text, not shown |
+| `{start_of_tab}` … `{end_of_tab}` (short `{sot}` … `{eot}`), `{start_of_grid}` … `{end_of_grid}` (short `{sog}` … `{eog}`) | guitar tablature or a grid of chords | its lines exactly as written, in the monospaced font; nothing in it is read or transposed; a value is shown as a muted line above it |
+| any other directive (`{subtitle}`, `{capo}`, …) | — | kept in the text, not shown |
 
 Rules of the body:
 
@@ -63,7 +64,7 @@ Rules of the body:
 - **Lyrics as in the original.** Same language, spelling and diacritics; do not translate, correct or complete them.
 - Sections do not nest. A section ends at its end directive, at the start of the next section, or with the song.
 - The app shows a chord it cannot read (e.g. `CΔ7`, `C7alt`) with a warning; it is still kept.
-- Use no other features (tabs, grids, chord diagrams, several songs in one text): they are kept but not shown.
+- Use no other features (chord diagrams, several songs in one text): they are kept but not shown. Tabs and grids are shown as written, but never drawn or read.
 
 ## Limits
 
