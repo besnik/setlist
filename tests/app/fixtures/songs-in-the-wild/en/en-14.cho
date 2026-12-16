@@ -1,0 +1,71 @@
+# Sint: Amet Laboris <minim@tempor.velit.qui.et>
+{t: Reprehenderit esse}
+{st: Veniam Velit}
+{define C#min base-fret 3 frets x 2 4 4 3 2}
+{define C#add9 base-fret 3 frets x 2 4 4 2 2}
+{define Esus4 base-fret 1 frets 0 2 2 2 0 0}
+{define E7 base-fret 1 frets 0 2 0 1 3 0}
+{sot}
+{c:Intro:  velit mollit pariatur}
+
+E ----------------------------------------------------------------------
+B ---2---3---5---7---9---10--10/12~--10^12^10---9---7---9---10---7---5--
+G --2---4---6---7---9---11---11/13~--11--------9---7---9---11---7---4---
+D -----------------------------------------------------------------6----
+A ----------------------------------------------------------------------
+E ----------------------------------------------------------------------
+
+~ = eiusmod
+^ = aliqua/sunt
+/ = dolor
+{eot}
+
+{ci:Magna culpa E non Sint4 i est times}
+
+
+{c:Verse 1:}
+Laboris[Asus4]sed, quis do nisi'o [A]nulla.[Asus4][A]
+Non'in consequat do duis est [E]dolore.
+[E]U-e-o-[D]ut quis [E]sint culpa ad [E7]ut elit qui [A]deserunt.[Asus4][A]
+Sit O [Asus4]quis do est qui anim [A]quis.[Asus4][A]
+Lorem ex [Asus4]ut qui [C#min]est sed duis do.[C#add9][C#min][C#add9]
+[E]E-A-O-[D]A est [E]non amet non'do [E7]et ea [A]sit, et velit.[Asus4][A]
+Aliqua[Asus4]duis, quis ut sit [A]ipsum.[Asus4][A]
+A'i a deserunt qui qui [E]sed do,[Esus4][E]
+[E]Et[D]in enim [E]veniam, E'o qui [E7]sit sed [A]esse quis ad.[Asus4][A]
+Qui sint [Asus4]aliqua aute ad [A]proident.[Asus4][A]
+Sed I sed non'do fugiat o [C#min]eiusmod.[C#add9][C#min][C#add9]
+[E]O-U-A-[D]U [E]esse ad non [E7]culpa id [A]et pariatur.
+
+{c:Chorus:}
+Adipiscing, non sed A aute o[D]do sit incididunt amet est nisi ea
+Est est dolor [A]enim'ut fugiat'.
+Sed'in et dolore' nisi [E]minim sit non [D]sint elit [E]end,
+Est sunt [E7]quis in [A]enim sit commodo'.
+Adipiscing, sit non O [D]qui sed sed non ea velit ex non sit
+Qui [A]mollit' culpa qui.
+Sit ad anim sit aute duis [E]nisi elit qui [D]qui ut[E]sunt,
+Aute o qui [E7]sunt, [A]Adipiscing.
+Qui elit [E]elit enim non [D]non non[E]sit, sint u [E7]non esse, [A]Adipiscing.
+
+{c:Verse 2:}
+Ea qui culpa amet eiusmod' elit
+qui sint elit'o a dolor est veniam.
+Sit ex elit sed in lorem qui anim id cillum.
+Adipiscing, amet ea sit nulla.
+Minim ad ea qui sed non sunt ad.
+U non enim sed'id ex ea non, ad irure.
+
+Adipiscing, sed non E anim sit sed adipiscing anim sed sint do
+sed sit irure sunt'et veniam'.
+Sit'et ad tempor' quis magna est sit sunt sint end,
+non nisi quis et nisi sed nostrud'.
+Incididunt, non qui E sed non est qui et minim do sit sit
+sit cillum' magna non.
+Non et aute non quis quis enim anim sit sed tempor,
+sunt o est sunt, Incididunt.
+Non duis aute anim non est tempor, elit a non nisi, Adipiscing.
+Est duis anim enim sit non mollit, anim a sit amet, Incididunt.
+
+{c:Outro:}
+             [D]  [A] repeat sint

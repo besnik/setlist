@@ -1,0 +1,2913 @@
+{
+  "cz/cz-01.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 53,
+    "empty": 7,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "Ami7",
+      "C",
+      "C-",
+      "D",
+      "D+",
+      "D-",
+      "D7",
+      "Emi",
+      "G",
+      "G-D-G",
+      "Hmi"
+    ],
+    "unreadable": {
+      "german": [
+        "G-D-G",
+        "C-",
+        "D-"
+      ],
+      "international": [
+        "G-D-G",
+        "Hmi",
+        "C-",
+        "D-"
+      ]
+    },
+    "sections": {},
+    "chordLines": 15,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-02.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 55,
+    "empty": 4,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C",
+      "D",
+      "Emi",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 24,
+    "nearChordLines": []
+  },
+  "cz/cz-03.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 30,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "G"
+    },
+    "directives": {
+      "c": 4,
+      "define": 2,
+      "key": 1,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "Cmaj7",
+      "D",
+      "D7",
+      "Dmaj7",
+      "Dmi7",
+      "E",
+      "Emi",
+      "Emi/D",
+      "G",
+      "Hdim7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hdim7"
+      ]
+    },
+    "sections": {},
+    "chordLines": 13,
+    "comments": 4,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-04.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 28,
+    "empty": 6,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "As",
+      "Des",
+      "Es",
+      "Ges"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 5,
+    "nearChordLines": []
+  },
+  "cz/cz-05.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 26,
+    "empty": 12,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "define": 1,
+      "subtitle": 1,
+      "tempo": 1,
+      "time": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A7",
+      "C",
+      "C7",
+      "D7",
+      "D7+",
+      "Dmi7",
+      "Emi",
+      "Emi7",
+      "G",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 8,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-06.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 44,
+    "empty": 8,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C",
+      "Emi",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 15,
+    "nearChordLines": []
+  },
+  "cz/cz-07.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 47,
+    "empty": 15,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 7,
+      "eoc": 1,
+      "soc": 1,
+      "st": 1,
+      "t": 1,
+      "tag": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C7",
+      "E",
+      "Emi",
+      "H7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "H7"
+      ]
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 8,
+    "comments": 7,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-08.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 52,
+    "empty": 11,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Ami",
+      "C",
+      "F",
+      "G",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 10,
+    "nearChordLines": []
+  },
+  "cz/cz-09.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 34,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "Ami7"
+    },
+    "directives": {
+      "define": 1,
+      "key": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "Ami-",
+      "Ami7",
+      "D7",
+      "Dmi7",
+      "E7",
+      "F",
+      "F/Dm7",
+      "G",
+      "G+"
+    ],
+    "unreadable": {
+      "german": [
+        "F/Dm7",
+        "Ami-"
+      ],
+      "international": [
+        "F/Dm7",
+        "Ami-"
+      ]
+    },
+    "sections": {},
+    "chordLines": 20,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-10.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 68,
+    "empty": 11,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "G",
+      "Hmi"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hmi"
+      ]
+    },
+    "chordLines": 12,
+    "nearChordLines": [
+      13,
+      15,
+      17,
+      40,
+      41,
+      42
+    ]
+  },
+  "cz/cz-11.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 44,
+    "empty": 10,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "eot": 1,
+      "sot": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C",
+      "D",
+      "Emi",
+      "Emi/C",
+      "Emi/D",
+      "Emi/D#",
+      "Emi/Db",
+      "G",
+      "H",
+      "Hsus4"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "H",
+        "Hsus4"
+      ]
+    },
+    "sections": {},
+    "chordLines": 13,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-12.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 57,
+    "empty": 9,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "D",
+      "E",
+      "G",
+      "Hmi"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hmi"
+      ]
+    },
+    "chordLines": 15,
+    "nearChordLines": []
+  },
+  "cz/cz-13.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 21,
+    "empty": 4,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A7",
+      "C7",
+      "E7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 6,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-14.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 60,
+    "empty": 10,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "A7",
+      "B",
+      "C",
+      "D",
+      "E7",
+      "Emi",
+      "G",
+      "Gmi6",
+      "Hmi7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hmi7"
+      ]
+    },
+    "chordLines": 15,
+    "nearChordLines": []
+  },
+  "cz/cz-15.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 33,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "C"
+    },
+    "directives": {
+      "c": 2,
+      "end_of_chorus": 1,
+      "key": 1,
+      "st": 1,
+      "start_of_chorus": 1,
+      "tempo": 1,
+      "time": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "B",
+      "C",
+      "C7",
+      "C9",
+      "Dmi7",
+      "F",
+      "F/A",
+      "G",
+      "G11",
+      "G7",
+      "Gmi7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 16,
+    "comments": 2,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-16.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 54,
+    "empty": 7,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C",
+      "Cmaj7",
+      "D7",
+      "Dmi",
+      "E",
+      "F",
+      "G",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 23,
+    "nearChordLines": []
+  },
+  "cz/cz-17.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 46,
+    "empty": 16,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C",
+      "Dmi",
+      "E",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 8,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-18.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 29,
+    "empty": 8,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Ami",
+      "Dmi",
+      "Gmi"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 9,
+    "nearChordLines": []
+  },
+  "cz/cz-19.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 55,
+    "empty": 9,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 3,
+      "define": 4,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "B6",
+      "C4",
+      "F2/A",
+      "gm7"
+    ],
+    "unreadable": {
+      "german": [
+        "gm7"
+      ],
+      "international": [
+        "gm7"
+      ]
+    },
+    "sections": {},
+    "chordLines": 34,
+    "comments": 3,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "cz/cz-20.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 56,
+    "empty": 6,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Ami",
+      "C",
+      "C/A",
+      "D",
+      "D/A",
+      "Emi",
+      "Emi7",
+      "Emi9",
+      "H/A",
+      "Hmi/A"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "H/A",
+        "Hmi/A"
+      ]
+    },
+    "chordLines": 24,
+    "nearChordLines": []
+  },
+  "en/en-01.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 31,
+    "empty": 6,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 3,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Bm",
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 20,
+    "comments": 3,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-02.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 32,
+    "empty": 7,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "define": 3,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A7",
+      "Ab7",
+      "Am",
+      "C",
+      "C/G",
+      "C7",
+      "D9",
+      "Dm",
+      "E",
+      "F",
+      "G",
+      "G7",
+      "G7/6"
+    ],
+    "unreadable": {
+      "german": [
+        "G7/6"
+      ],
+      "international": [
+        "G7/6"
+      ]
+    },
+    "sections": {},
+    "chordLines": 20,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-03.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 81,
+    "empty": 10,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Bm",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 29,
+    "nearChordLines": [
+      28,
+      49
+    ]
+  },
+  "en/en-04.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 72,
+    "empty": 7,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "d": 10,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Asus2",
+      "Asus4",
+      "D",
+      "Dsus2",
+      "E",
+      "Esus2",
+      "Esus4",
+      "bm",
+      "f#m"
+    ],
+    "unreadable": {
+      "german": [
+        "f#m",
+        "bm"
+      ],
+      "international": [
+        "f#m",
+        "bm"
+      ]
+    },
+    "sections": {},
+    "chordLines": 50,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-05.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 54,
+    "empty": 8,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Bm",
+      "C",
+      "D",
+      "F#",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 17,
+    "nearChordLines": []
+  },
+  "en/en-06.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 44,
+    "empty": 7,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "chordsize": 1,
+      "st": 1,
+      "t": 1,
+      "textsize": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Asus",
+      "D",
+      "E",
+      "F#m",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 31,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-07.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 31,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "D",
+      "E",
+      "E7",
+      "F"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 2,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-08.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 84,
+    "empty": 11,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Bm",
+      "D",
+      "E",
+      "Em",
+      "F#",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 32,
+    "nearChordLines": []
+  },
+  "en/en-09.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 57,
+    "empty": 11,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "F",
+      "G",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 13,
+    "nearChordLines": []
+  },
+  "en/en-10.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 35,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "ci": 2,
+      "define": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "A7",
+      "A7add9",
+      "D7",
+      "E7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 7,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-11.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 53,
+    "empty": 6,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "define": 1,
+      "end_of_chorus": 2,
+      "start_of_chorus": 2,
+      "subtitle": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Am",
+      "Bm",
+      "C",
+      "C/G",
+      "D",
+      "Em",
+      "G",
+      "G9",
+      "Gmaj7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "chorus": 2
+    },
+    "chordLines": 40,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-12.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 35,
+    "empty": 3,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "eoc": 1,
+      "eot": 1,
+      "soc": 1,
+      "sot": 1,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A7",
+      "B7",
+      "C7",
+      "E"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 11,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-13.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 65,
+    "empty": 10,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "E"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 7,
+    "nearChordLines": [
+      17,
+      31
+    ]
+  },
+  "en/en-14.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 72,
+    "empty": 10,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 5,
+      "ci": 1,
+      "eot": 1,
+      "sot": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [
+      4,
+      5,
+      6,
+      7
+    ],
+    "chords": [
+      "A",
+      "Asus4",
+      "C#add9",
+      "C#min",
+      "D",
+      "E",
+      "E7",
+      "Esus4"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 22,
+    "comments": 5,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-15.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 86,
+    "empty": 18,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "D",
+      "Em",
+      "F#m",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 13,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-16.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 33,
+    "empty": 6,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "eot": 1,
+      "sot": 1,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "A7",
+      "Am",
+      "Am7/B",
+      "C",
+      "Csus4",
+      "D",
+      "Dsus4",
+      "F",
+      "G",
+      "G(frm2)",
+      "Gsus4"
+    ],
+    "unreadable": {
+      "german": [
+        "G(frm2)"
+      ],
+      "international": [
+        "G(frm2)"
+      ]
+    },
+    "sections": {},
+    "chordLines": 9,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-17.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 56,
+    "empty": 9,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "eoc": 1,
+      "eonc": 1,
+      "nc": 1,
+      "soc": 1,
+      "sonc": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [
+      3
+    ],
+    "chords": [
+      "Am7",
+      "Bb",
+      "C",
+      "D",
+      "Dm",
+      "Em",
+      "G",
+      "Ut*"
+    ],
+    "unreadable": {
+      "german": [
+        "Bb",
+        "Ut*"
+      ],
+      "international": [
+        "Ut*"
+      ]
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 20,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-18.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 35,
+    "empty": 10,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "comment": 3,
+      "eoc": 1,
+      "soc": 1,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [
+      4,
+      5
+    ],
+    "chords": [
+      "A7",
+      "Am",
+      "C7",
+      "Em",
+      "Em+7",
+      "Em6",
+      "Em7",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 9,
+    "comments": 3,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-19.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 14,
+    "empty": 4,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "subtitle": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Bb",
+      "C7",
+      "F"
+    ],
+    "unreadable": {
+      "german": [
+        "Bb"
+      ],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 7,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "en/en-20.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 55,
+    "empty": 13,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 5,
+      "eot": 1,
+      "sot": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "A.U.",
+      "Asus",
+      "B",
+      "Bsus",
+      "E",
+      "Esus"
+    ],
+    "unreadable": {
+      "german": [
+        "A.U."
+      ],
+      "international": [
+        "A.U."
+      ]
+    },
+    "sections": {},
+    "chordLines": 8,
+    "comments": 5,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s01-nbsp-chord-line.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 0,
+    "nearChordLines": [
+      2,
+      4
+    ]
+  },
+  "shapes/s02-labels-on-chord-lines.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 9,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 0,
+    "nearChordLines": [
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  "shapes/s03-extended-chords.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 8,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 0,
+    "nearChordLines": [
+      2,
+      4,
+      6
+    ]
+  },
+  "shapes/s04-extended-chords.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 5,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A-7",
+      "A7(#9)",
+      "B♭",
+      "C6/9",
+      "CM7",
+      "Cm7(b5)",
+      "C°",
+      "Cø",
+      "F♯m"
+    ],
+    "unreadable": {
+      "german": [
+        "CM7",
+        "C6/9",
+        "Cm7(b5)",
+        "A7(#9)",
+        "C°",
+        "Cø",
+        "A-7",
+        "F♯m",
+        "B♭"
+      ],
+      "international": [
+        "CM7",
+        "C6/9",
+        "Cm7(b5)",
+        "A7(#9)",
+        "C°",
+        "Cø",
+        "A-7",
+        "F♯m",
+        "B♭"
+      ]
+    },
+    "sections": {},
+    "chordLines": 3,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s05-chordpro6-labels.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 11,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "end_of_chorus": 1,
+      "end_of_verse": 2,
+      "start_of_verse": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [
+      5,
+      8
+    ],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "verse": 1
+    },
+    "chordLines": 3,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 1,
+    "marksWithEquals": 1
+  },
+  "shapes/s06-bridge.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 11,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "end_of_bridge": 1,
+      "end_of_verse": 1,
+      "eob": 1,
+      "sob": 1,
+      "start_of_bridge": 1,
+      "start_of_verse": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "verse": 1
+    },
+    "chordLines": 3,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s07-tab-and-grid.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 12,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "end_of_grid": 1,
+      "end_of_tab": 1,
+      "start_of_grid": 1,
+      "start_of_tab": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 1,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s08-meta-and-subtitle.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 5,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {
+      "meta": 2,
+      "subtitle": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 1,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s09-bracket-section-names.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "Chorus",
+      "D",
+      "Em",
+      "G",
+      "Verse 1"
+    ],
+    "unreadable": {
+      "german": [
+        "Verse 1",
+        "Chorus"
+      ],
+      "international": [
+        "Verse 1",
+        "Chorus"
+      ]
+    },
+    "sections": {},
+    "chordLines": 4,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s10-lowercase-chords.cho": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 4,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 0,
+    "nearChordLines": []
+  },
+  "shapes/s11-bom-and-key.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": true,
+    "lines": 4,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "Am"
+    },
+    "directives": {
+      "key": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 1,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s12-bars-and-repeats.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      ":|",
+      "C",
+      "D",
+      "G",
+      "x2",
+      "|",
+      "|:"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 2,
+    "nearChordLines": []
+  },
+  "shapes/s13-german-names.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Emi",
+      "Es",
+      "Fis",
+      "Gmaj7/H",
+      "H7",
+      "Hmi"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hmi",
+        "Gmaj7/H",
+        "H7"
+      ]
+    },
+    "chordLines": 2,
+    "nearChordLines": []
+  },
+  "shapes/s14-rows-of-chords-only.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 9,
+    "empty": 3,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 3,
+    "nearChordLines": []
+  },
+  "shapes/s15-intro-tempo-time-tag.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 9,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 2,
+      "tag": 1,
+      "tempo": 1,
+      "time": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 2,
+    "comments": 2,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s16-several-titles.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 5,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "title": 2
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 2,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s17-label-without-colon.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 0,
+    "nearChordLines": [
+      2,
+      4
+    ]
+  },
+  "shapes/s18-other-kinds-of-section.cho": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 8,
+    "empty": 1,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "end_of_intro": 1,
+      "end_of_part": 1,
+      "start_of_intro": 1,
+      "start_of_part": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 2,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "shapes/s19-crlf.txt": {
+    "format": "plain",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 2,
+    "nearChordLines": []
+  },
+  "shapes/s20-lone-cr.txt": {
+    "format": "plain",
+    "eol": "CR",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 2,
+    "nearChordLines": []
+  },
+  "shapes/s21-windows-1250.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 6,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "Emi",
+      "G",
+      "Hmi"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hmi"
+      ]
+    },
+    "chordLines": 2,
+    "nearChordLines": []
+  },
+  "shapes/s22-long-song.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 122,
+    "empty": 1,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 60,
+    "nearChordLines": []
+  },
+  "sk/sk-01.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 36,
+    "empty": 7,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Am",
+      "B",
+      "C",
+      "Dm",
+      "F",
+      "G",
+      "H"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "H"
+      ]
+    },
+    "sections": {},
+    "chordLines": 27,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-02.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 54,
+    "empty": 9,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "B",
+      "Cm",
+      "Dm",
+      "Dm/F",
+      "Eb",
+      "Ebmaj7",
+      "F",
+      "F/C",
+      "Fsus4",
+      "G7sus4",
+      "Gm",
+      "Gsus4"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 12,
+    "nearChordLines": []
+  },
+  "sk/sk-03.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 36,
+    "empty": 6,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "Dmi9"
+    },
+    "directives": {
+      "key": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [
+      5
+    ],
+    "chords": [
+      "Ami",
+      "C",
+      "Dmi9",
+      "Emi",
+      "F",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 5,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-04.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 53,
+    "empty": 4,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "D",
+      "Em",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 24,
+    "nearChordLines": []
+  },
+  "sk/sk-05.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 35,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "define": 1,
+      "st": 1,
+      "t": 1,
+      "tempo": 1,
+      "time": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "Am-",
+      "Am7",
+      "D7",
+      "Dm7",
+      "E7",
+      "F",
+      "F/Dm7",
+      "G",
+      "G+"
+    ],
+    "unreadable": {
+      "german": [
+        "F/Dm7",
+        "Am-"
+      ],
+      "international": [
+        "F/Dm7",
+        "Am-"
+      ]
+    },
+    "sections": {},
+    "chordLines": 20,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-06.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 57,
+    "empty": 11,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Ami",
+      "C",
+      "F",
+      "G",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 10,
+    "nearChordLines": []
+  },
+  "sk/sk-07.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 35,
+    "empty": 7,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "st": 1,
+      "t": 1,
+      "tag": 1
+    },
+    "lyricBraceLines": [
+      5,
+      6
+    ],
+    "chords": [
+      "A#",
+      "Am",
+      "C",
+      "D",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 6,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-08.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 41,
+    "empty": 8,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "Em",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 15,
+    "nearChordLines": []
+  },
+  "sk/sk-09.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 55,
+    "empty": 17,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "C"
+    },
+    "directives": {
+      "c": 3,
+      "eoc": 1,
+      "key": 1,
+      "soc": 1,
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "C",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 17,
+    "comments": 3,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-10.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 59,
+    "empty": 16,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C7",
+      "E",
+      "Em",
+      "H7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "H7"
+      ]
+    },
+    "chordLines": 8,
+    "nearChordLines": []
+  },
+  "sk/sk-11.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 41,
+    "empty": 4,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "st": 1,
+      "t": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "D",
+      "Em",
+      "Em7",
+      "F",
+      "G",
+      "H",
+      "Hm"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hm",
+        "H"
+      ]
+    },
+    "sections": {},
+    "chordLines": 21,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-12.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 52,
+    "empty": 9,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A/D",
+      "A7sus4",
+      "C/D",
+      "Csus2",
+      "D",
+      "G/D",
+      "G6/H",
+      "Gmi/B"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "G6/H"
+      ]
+    },
+    "chordLines": 15,
+    "nearChordLines": [
+      25,
+      42,
+      46
+    ]
+  },
+  "sk/sk-13.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 29,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 4,
+      "define": 2,
+      "st": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "Cmaj7",
+      "D",
+      "D7",
+      "Dm7",
+      "Dmaj7",
+      "E",
+      "Em",
+      "Em/D",
+      "G",
+      "Hdim7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hdim7"
+      ]
+    },
+    "sections": {},
+    "chordLines": 13,
+    "comments": 4,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-14.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 57,
+    "empty": 8,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "C",
+      "D",
+      "Em",
+      "G",
+      "Hm"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": [
+        "Hm"
+      ]
+    },
+    "chordLines": 12,
+    "nearChordLines": [
+      5,
+      41,
+      43
+    ]
+  },
+  "sk/sk-15.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 64,
+    "empty": 10,
+    "header": {
+      "fields": [
+        "key",
+        "title"
+      ],
+      "key": "Dmi"
+    },
+    "directives": {
+      "c": 4,
+      "eoc": 1,
+      "eot": 1,
+      "key": 1,
+      "soc": 1,
+      "sot": 1,
+      "st": 1,
+      "t": 1,
+      "tempo": 1,
+      "time": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "C",
+      "Dmi",
+      "E.O.",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [
+        "E.O."
+      ],
+      "international": [
+        "E.O."
+      ]
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 17,
+    "comments": 4,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-16.crd": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 39,
+    "empty": 9,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "A",
+      "Cism",
+      "D",
+      "E"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 9,
+    "nearChordLines": []
+  },
+  "sk/sk-17.cho": {
+    "format": "chordpro",
+    "eol": "CRLF",
+    "bom": false,
+    "lines": 30,
+    "empty": 8,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 2,
+      "end_of_chorus": 1,
+      "st": 1,
+      "start_of_chorus": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "B",
+      "C",
+      "C7",
+      "C9",
+      "Dm7",
+      "F",
+      "F/A",
+      "G",
+      "G11",
+      "G7",
+      "Gm7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {
+      "chorus": 1
+    },
+    "chordLines": 16,
+    "comments": 2,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-18.txt": {
+    "format": "plain",
+    "eol": "LF",
+    "bom": false,
+    "lines": 57,
+    "empty": 8,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Ami",
+      "Ami7",
+      "C",
+      "D",
+      "Emi",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "chordLines": 20,
+    "nearChordLines": []
+  },
+  "sk/sk-19.pro": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 36,
+    "empty": 11,
+    "header": {
+      "fields": [
+        "title"
+      ],
+      "key": ""
+    },
+    "directives": {
+      "c": 1,
+      "subtitle": 1,
+      "title": 1
+    },
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "Dm",
+      "E",
+      "Em",
+      "F",
+      "G",
+      "G7"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 6,
+    "comments": 1,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  },
+  "sk/sk-20.crd": {
+    "format": "chordpro",
+    "eol": "LF",
+    "bom": false,
+    "lines": 64,
+    "empty": 10,
+    "header": {
+      "fields": [],
+      "key": ""
+    },
+    "directives": {},
+    "lyricBraceLines": [],
+    "chords": [
+      "Am",
+      "C",
+      "F",
+      "G"
+    ],
+    "unreadable": {
+      "german": [],
+      "international": []
+    },
+    "sections": {},
+    "chordLines": 4,
+    "comments": 0,
+    "chorusRefs": 0,
+    "customMarks": 0,
+    "marksWithEquals": 0
+  }
+}

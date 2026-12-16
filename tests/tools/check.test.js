@@ -61,6 +61,9 @@ test('parts are isolated', () => {
   assert.deepEqual(importProblems('importer/parse.js', `import x from '../app/src/domain/song.js';`, all), []);
   assert.match(importProblems('importer/parse.js', `import x from '../app/src/ui/songs.js';`, all)[0], /another part/);
   assert.match(importProblems('tools/x.js', `import x from '../app/src/domain/song.js';`, all)[0], /another part/);
+  // The one exception: the song report reads songs with the domain layer's readers.
+  assert.deepEqual(importProblems('tools/song-report.js', `import x from '../app/src/domain/song.js';`, all), []);
+  assert.match(importProblems('tools/song-report.js', `import x from '../app/src/ui/a.js';`, all)[0], /another part/);
   assert.match(importProblems('app/src/ui/a.js', `import x from '../../../tools/serve.js';`, all)[0], /another part/);
   assert.deepEqual(importProblems('tests/app/unit/a.test.js', `import x from '../../../app/src/ui/a.js';`, all), []);
 });
