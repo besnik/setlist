@@ -67,13 +67,13 @@ test('validateSetlist rejects damaged records', () => {
   assert.notEqual(validateSetlist(record({ songIds: Array.from({ length: 500 }, (_, i) => `s${i}`) })), null);
 });
 
-// Rule (Sample setlist): the sample setlist is valid and names four sample songs in order.
+// Rule (Sample setlist): the sample setlist is valid and names five sample songs in order.
 test('the sample setlist is valid and names sample songs', () => {
   const [sample] = SAMPLE_SETLISTS;
   const now = '2026-11-29T10:00:00.000Z';
   assert.notEqual(validateSetlist({ ...sample, createdAt: now, updatedAt: now }), null);
   const titles = setlistSongs({ ...sample, createdAt: now, updatedAt: now }, SAMPLE_SONGS).map((song) => song.title);
-  assert.deepEqual(titles, ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In']);
+  assert.deepEqual(titles, ['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'When the Saints Go Marching In', 'A od Prešova']);
   assert.equal(sample.name, 'Sample setlist');
 });
 

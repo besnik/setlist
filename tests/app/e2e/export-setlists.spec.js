@@ -79,7 +79,7 @@ test('Export downloads the checked setlists with their songs and closes the scre
     expect(await entryIndex(page)).toBe(index + 1);
     await expect(count(page)).toHaveText('0 selected');
     await expect(rows(page).locator('.checkbox-row__name')).toHaveText(['Wedding', 'Sample setlist', 'Empty']);
-    await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['2 songs', '4 songs', '0 songs']);
+    await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['2 songs', '5 songs', '0 songs']);
     await expect(rows(page).getByRole('checkbox', { checked: true })).toHaveCount(0);
     await expect(page.getByRole('searchbox')).toHaveCount(0);
     await expect(page.locator('.tab-bar')).toHaveCount(0);
@@ -107,7 +107,7 @@ test('Export downloads the checked setlists with their songs and closes the scre
   expect(file).toMatchObject({ app: 'setlist', fileVersion: 1 });
   expect(file.setlists.map((setlist) => setlist.name)).toEqual(['Wedding', 'Sample setlist', 'Empty']);
   expect(file.setlists[0]).toEqual({ ...WEDDING, songIds: ['sample-ticha-noc', 'sample-amazing-grace'] });
-  expect(file.songs.map((song) => song.title)).toEqual(['Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'Tichá noc', 'When the Saints Go Marching In']);
+  expect(file.songs.map((song) => song.title)).toEqual(['A od Prešova', 'Amazing Grace', 'Greensleeves', 'House of the Rising Sun', 'Tichá noc', 'When the Saints Go Marching In']);
 
   await expect(setlistsHeading(page)).toBeVisible();
   expect(await entryIndex(page)).toBe(index);

@@ -1,4 +1,4 @@
-// The sample setlist (product spec setlists.md, "Sample setlist"): four of the sample
+// The sample setlist (product spec setlists.md, "Sample setlist"): five of the sample
 // songs (data/sample-songs.js) in the order of a short gig. data/database.js writes it
 // as an ordinary setlist on the very first start only (a new install, together with
 // the sample songs) and again when the user resets the data (settings.md), created and
@@ -10,6 +10,6 @@ export const SAMPLE_SETLISTS = [
   {
     id: 'sample-setlist',
     name: 'Sample setlist',
-    songIds: ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'],
+    songIds: ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova'],
   },
 ];

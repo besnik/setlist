@@ -117,7 +117,7 @@ test('a new setlist is created with the name question', async ({ page }) => {
   expect(await historyLength(page)).toBe(length + 1);
   await page.goBack();
   await expect(page.getByText('2 setlists')).toBeVisible();
-  expect(await rowTexts(page)).toEqual([['Friday gig', '0 songs'], ['Sample setlist', '4 songs']]);
+  expect(await rowTexts(page)).toEqual([['Friday gig', '0 songs'], ['Sample setlist', '5 songs']]);
 
   await page.getByRole('button', { name: 'New setlist' }).click();
   await expect(nameField(page)).toHaveValue(''); // empty again

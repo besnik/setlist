@@ -46,12 +46,13 @@ async function openSample(page) {
 test('a row opens the setlist with its songs in order', async ({ page }) => {
   await openSample(page);
   expect(await hash(page)).toBe(`#/setlist/${SAMPLE}`);
-  await expect(page.getByText('4 songs')).toBeVisible();
+  await expect(page.getByText('5 songs')).toBeVisible();
   expect(await rowTexts(page)).toEqual([
     ['1', 'Amazing Grace', 'Traditional', 'G'],
     ['2', 'Greensleeves', 'Traditional', 'Em'],
     ['3', 'House of the Rising Sun', 'Traditional', 'Am'],
     ['4', 'When the Saints Go Marching In', 'Traditional', 'C'],
+    ['5', 'A od Prešova', 'Traditional', 'G'],
   ]);
 
   await inStore(page, 'setlists', 'put', [{

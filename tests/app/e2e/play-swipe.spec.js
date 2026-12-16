@@ -9,7 +9,7 @@
 import { test, expect } from '@playwright/test';
 
 const SAMPLE = 'sample-setlist';
-const IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
+const IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova'];
 const playHash = (songId) => `#/play/setlist/${SAMPLE}/${songId}`;
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'touch moves need the Chrome DevTools Protocol');
@@ -65,7 +65,7 @@ test('a swipe left shows the next song, a swipe right the one before', async ({ 
 
   await swipe(page, [300, 300], [-120, 10]);
   await expect(title(page)).toHaveText('House of the Rising Sun');
-  await expect(count(page)).toHaveText('3 / 4');
+  await expect(count(page)).toHaveText('3 / 5');
   expect(await hash(page)).toBe(playHash(IDS[2]));
 
   await swipe(page, [100, 300], [60, 0]);
@@ -84,6 +84,6 @@ test('a swipe left shows the next song, a swipe right the one before', async ({ 
 
     await swipe(page, [200, 350], [10, -250]);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
-    await expectStays(page, 'House of the Rising Sun', '3 / 4');
+    await expectStays(page, 'House of the Rising Sun', '3 / 5');
   });
 });
