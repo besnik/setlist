@@ -57,12 +57,12 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: given the Songs screen, when the user taps a song row, then the Song view of that song opens, scrolled to the top.
 - Rule: every song has its own address, `#/song/<song id>` (e.g. `…/app/#/song/sample-amazing-grace`). Given that address is opened or reloaded, then the Song view of that song shows.
 - Rule: given an address with a song id that does not exist, then the Songs screen shows and the address becomes the Songs screen address (`…/app/`).
-- Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard. All of them return to the Songs screen.
+- Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard (in full screen: a second Escape, see *Full screen*). All of them return to the Songs screen.
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
 - Rule *(M006)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
 - Rule *(M006)*: the Song view has an Add to setlist button in the song header, at the end of the artist row after the key (T-151; see [setlists.md](setlists.md#add-to-setlist-from-a-song)).
-- Rule *(M008)*: the Song view has a More button (⋯), last in the stage top bar (T-151), with *Export song* ([import-export.md](import-export.md#the-more-menu)).
+- Rule *(M008)*: the Song view has a More button (⋯), last in the stage top bar (T-151), with *Export song*, *Print song* (M101) and *Full screen* (T-157) ([import-export.md](import-export.md#the-more-menu)).
 
 **Content**
 
@@ -70,7 +70,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the song text keeps its lines and spaces as written, so a chord stays above the word it belongs to.
 - Rule: a long line wraps onto the next line; the page never scrolls horizontally. How chords behave when a line wraps depends on the song's format (see *Song format*).
 - Rule: a long title wraps; it is never shortened on the stage screen.
-- Rule: the close button and the font size buttons stay visible at the top of the screen while the song text scrolls.
+- Rule: the close button and the font size buttons stay visible at the top of the screen while the song text scrolls (except in full screen, see *Full screen*).
 
 **Chord lines** (the `plain` format, see *Song format*)
 
@@ -104,6 +104,19 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: the columns are about equally long. Given the song is longer than one screen even in columns, then the whole page scrolls down as with one column (the columns do not scroll on their own).
 - Rule: the blocks run down the first column, then the second, and so on, in the order of the song.
 - Rule: with columns the song header (title, artist, key, Add to setlist) and the source line stay as with one column: the header above all columns, the source line below them.
+
+**Full screen** *(T-157)*
+
+The Song view gets the full screen of play mode ([play-mode.md — Full screen](play-mode.md#full-screen-m201)), so a song opened from the Songs screen can use the whole window too: on a phone on its side, on a tablet on a music stand, on a laptop (CEO, 2026-12-16). It looks and works as in play mode, without what exists only in a setlist.
+
+- Rule: the More menu of the Song view has an item **Full screen** ([import-export.md — The More menu](import-export.md#the-more-menu)). The stage top bar gets no button: on a phone it has no room next to More (see the self-check of the [Song view screen](#song-view-screen-m003)).
+- Rule: given full screen is off, when the user chooses Full screen in the More menu, then the menu closes, the stage top bar is hidden and the song text uses the whole height of the window. Instead of the bar, the Song view shows only the **Full screen** button in the top right corner, shown as on, over the song text, as in play mode. There are no Previous and Next buttons and no position (they belong to a setlist).
+- Rule: full screen is turned on and off only by hand, as in play mode: given full screen is on, when the user taps the Full screen button, then full screen turns off and the bar comes back. Nothing shows the bar by itself (a tap on the song, a move of the mouse).
+- Rule: given full screen is on, when the user presses Escape, then full screen turns off and the Song view stays; a second Escape closes the Song view as usual. An open transpose or unreadable chords panel closes with Escape first, as without full screen. The ×, the browser's Back and the Android back gesture close the Song view at once, also in full screen.
+- Rule (focus): given full screen is turned on from the More menu, then the keyboard focus goes to the corner Full screen button; given it is turned off (the corner button or Escape), then the focus goes to the More button in the bar that comes back.
+- Rule: in full screen, the song header stays as it is and scrolls with the text: the key chip (Transpose), the warning chip and *Add to setlist* are one tap away. Close, Edit, Columns, A−, A+ and More come back with the bar (a tap on Full screen, then the button). The columns of a wide screen stay as chosen.
+- Rule: the choice is remembered on the device, like the font size, but **apart from play mode** (CEO, 2026-12-16: on stage play mode is wanted in full screen, a song looked up in the list not always): given full screen was on when the Song view was left, then the next song opened in the Song view (from the Songs screen, a search, a new or edited song, an address) opens in full screen, also after closing the app, a restart and an update. Turning full screen on or off in the Song view does not change play mode, and the other way round. *Reset data…* does not change it. Given the browser does not allow storage, the choice is kept while the app is open; given the stored value is damaged, full screen is off.
+- Rule: full screen does not change the print ([Print a song](#print-a-song-m101)) and hides only the app's own bar, not the browser's.
 
 **Transpose** *(T-098)*
 
@@ -641,6 +654,24 @@ Phone, 320 px wide (288 px column):
 - **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color with 0.3 em of air above each chord line (a chord and its lyric line read as a pair). An empty line keeps its height (a gap between verses).
 - **Landscape phone and tablet / desktop:** the same layout; in the 720 px column the bar spans the column only.
 
+- **Full screen (T-157):** the look of play mode's full screen ([play-mode.md — UX](play-mode.md#ux-and-visual-design)) without its bottom corners: the bar is gone, the Full screen button (a stage button with the drawn frame of four corners, marked as on by the 2 px `--color-accent` ring inside its edge) sits `--space-2` from the top right corner and the safe area; the column has no top padding, the song header starts `--space-2` from the top with 56 px free on its right for the button; the bottom padding stays as without full screen (no corner buttons to scroll above). The menu item *Full screen* has the same frame icon, 20 px in the muted color, as the other menu items.
+
+```
+┌──────────────────────────────────────────────┐
+│ House of the Rising Sun                 (⛶)  │  phone on its side, full screen;
+│ Traditional · ┌────┐┌─────────┐              │  (⛶) with an accent ring = on
+│               │Am ⌄││+ Setlist│              │  the header scrolls with the text
+│    Am      C        D          F             │
+│ There is a house in New Orleans              │
+│    Am       C         E                      │
+│ They call the Rising Sun                     │
+│      Am       C        D        F            │
+│ And it's been the ruin of many a poor boy    │  no corner buttons at the bottom
+└──────────────────────────────────────────────┘
+```
+
+**Self-check (T-157):** a Full screen button in the stage top bar would need 56 px and a 4 px gap: 337 px of the 288 px column at 320 px and 377 of 328 at 360 px, so it goes into the More menu (CEO, 2026-12-16). The corner button is 56 px (a target of at least 44 px) and the header's 56 px on the right keep a long title from running under it at every width. In full screen the header's artist row wraps as without it.
+
 **Self-check (T-151):** the top bar at 320 px: 56 + 56 + 97 (the group: 48 + 1 + 48) + 56 + 3 gaps of 4 px = 277 px of the 288 px column, so it fits with the title hidden; at 360 px 317 of 328. The artist row at 320 px: "Traditional ·" (≈ 85 px) + the chip "Am ⌄" (≈ 70 px) + "+ Setlist" (≈ 85 px) + 2 gaps of 8 px ≈ 256 px — one line; a transposed chip "Am → Cm ⌄" (≈ 110 px) or a long artist wraps the pill to a second line, which is allowed. Every target stays at least 44 px. Contrast: unchanged tokens (muted 4.5 : 1, chord on tint 4.5 : 1, ink on surface).
 
 The exact values (sizes, paddings, line height, states) live in `app/styles/components.css` and `app/styles/song-screen.css`; the tokens in the [design guidelines](../design/guidelines.md).
@@ -1071,6 +1102,17 @@ Bringing songs in (M011): the header reader, the autofill, the start block, the 
 
 Leaving by Back: a draft (M102): the router no longer stops a screen from being left; the song form keeps its draft in `ui/song-draft.js` when it is hidden, and asks on Cancel and Escape and in `beforeunload` itself — see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the two modules. A dialog may put its safe choice last (`safeLast`, the draft question).
 
+Full screen in the Song view (T-157):
+- `data/settings-repository.js`: `getSongFullScreen` / `setSongFullScreen` under its own key `setlist.songFullScreen` (a boolean, default `false`, in memory when storage refuses), next to `setlist.playFullScreen` of play mode — two keys, so the two choices stay apart.
+- `ui/full-screen.js` serves both stage screens: today it knows play mode (the `play--full` class, `setPlayFullScreen`, the corners of `components/play-bar.js`); it takes what differs as arguments (the stored setter, the place of the corner toggle) and sets one shared class (e.g. `stage--full`), so the module keeps one job — the full screen state of a stage screen. No second copy for the Song view.
+- The corner Full screen toggle is its own small component shared by both views (it is in `playCorners` today; Previous, Next and the position stay play mode's). `ui/components/menu.js`: the *Full screen* item and its icon in `SONG_MENU_ITEMS`.
+- Styles: what both screens share (the hidden stage top bar, the corner toggle with its ring, the header's top spacing) moves out of `styles/play-screen.css` into a shared place (`styles/components.css`, next to the stage bar); play mode keeps its play bar, the bottom corners and the bottom padding.
+- `ui/views/song-view.js`: renders the corner toggle with the stored choice, as `views/play-view.js` does; it passes no `fullScreen` to `stageBar`, so the bar has no toggle. The menu action `full-screen` goes into `songMenuActions` of `ui/library-actions.js`, which the screen's click delegate already takes.
+- `ui/screens/song-screen.js`: reads the stored choice and starts full screen. Escape: today a bare `onKeys(document, { Escape: navigation.close })`; it becomes `fullScreen.leave() || navigation.close()` as in `play-screen.js`, but must not run when an open transpose or unreadable chords panel has already used the key (their own Escape handlers in `ui/transpose.js` and `ui/unreadable.js`), so one Escape closes only the panel.
+- Focus: `ui/full-screen.js` today moves the focus to "the other toggle"; in the Song view the bar has no toggle, so turning off moves the focus to the More button (the screen gives the module the element to focus), or the focus is lost.
+- Styles in detail: the rules of `styles/play-screen.css` under *Full screen* that both screens need move — the hidden `.stage-bar`, the column's top padding and the header's spacing, the corner toggle's place and the accent ring rule `[data-action="toggle-full-screen"][aria-pressed="true"]` — from `#app.play--full` to the shared class; the play bar, `.play-corners` (Previous, Next, position) and the bottom padding stay.
+- Tests: a unit test of the stored choice (as for play mode); the flow as steps of an existing e2e test where it fits (More → Full screen, the bar hidden and the toggle shown, a reload keeps it, Escape leaves it, play mode stays off) — a new e2e file only if no existing one has the Song view flow. `app/sw.js`: `VERSION` bumped; the new corner toggle component (e.g. `ui/components/full-screen-toggle.js`) into `FILES`.
+
 Print a song (M101): the print stylesheet `app/styles/print.css` (its two columns without a script and why it uses `!important`) is described in its header comments and in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the menu item's action in `ui/library-actions.js` only calls `window.print()`.
 
 ## Out of scope
@@ -1079,7 +1121,7 @@ Print a song (M101): the print stylesheet `app/styles/print.css` (its two column
 - Categories or tags of songs (an idea in the inbox).
 - Print (M101): printing a setlist or several songs at once, a print preview of our own, settings for the paper (size, margins, columns, chords on or off) and the font size of the print — the system's print dialog has the paper settings.
 - Filters, tags, sorting options, favorites.
-- In the Song view: previous / next song (that is play mode), a display of the current font size.
+- In the Song view: previous / next song (that is play mode), a display of the current font size; a Full screen button in the stage top bar (T-157 puts it in the More menu), one full screen choice shared with play mode.
 - Transpose (T-098): picking a target key from a list or a grid; a different key per setlist; a capo suggestion; rewriting the text in the new key; transposing songs with the notation `unknown`; showing the transposition in lists.
 - Unreadable chords (T-101): fixing a chord in place or automatically (e.g. `CM7` → `Cmaj7`); jumping to the chord in the song form; hiding the warning for a song; marking in lists; marking songs with the notation `unknown`; lyric lines of a `plain` song that are almost chord lines.
 - Video (T-095): other video sites; more than one video per song; a start time, a loop, a slower speed or any control of the video from the app (YouTube's own controls or *Open in YouTube*); a picture of the video before the tap; remembering an open player; a mini player that stays on screen while scrolling; a mark of songs with a video in the lists; searching by the video; a `{x_video}` directive in ChordPro (the video is a field of the song, in the Setlist file, whatever the format; CEO, 2026-12-06).
