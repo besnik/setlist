@@ -87,6 +87,7 @@ test('an unexpected storage error is not hidden', async () => {
 
 // Rule: Reset data does not change the accent colour (it forgets only the resume places and the backup state).
 test('what Reset data forgets leaves the accent colour', async () => {
+  globalThis.localStorage.removeItem = (key) => delete globalThis.localStorage.items[key];
   const repository = await freshRepository();
   await repository.setAccent('forest');
   await repository.forgetResumes();
