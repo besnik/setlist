@@ -107,13 +107,13 @@ test('the Add to setlist question with no setlists has only Close', () => {
 });
 
 // Rules (import-export.md, The More menu; T-151): the More button last in the stage top
-// bar, after A− and A+; its menu holds Export song and Print song (M101).
+// bar, after A− and A+; its menu holds Export song, Print song (M101) and Full screen (T-157).
 test('the More button is last in the stage top bar and its menu exports and prints the song', () => {
   const markup = String(songView(song, 16));
   assert.match(markup, /aria-label="Larger text"[^>]*>A\+<\/button>\s*<\/div>\s*<button class="more-button"[^]*?<\/button>\s*<\/div>\s*<\/div>/);
   assert.ok(markup.indexOf('more-button') < markup.indexOf('song-header'));
   assert.equal(markup.match(/class="more-button"/g).length, 1);
-  assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-song', 'print-song']);
+  assert.deepEqual([...markup.matchAll(/role="menuitem" value="([^"]*)"/g)].map((m) => m[1]), ['export-song', 'print-song', 'full-screen']);
 });
 
 // Rules (Columns on a wide screen, T-093): the Columns toggle and its separator come
@@ -123,4 +123,14 @@ test('the stage bar has the Columns toggle, hidden at first, with the choice', (
   const one = String(songView(song, 16));
   assert.match(one, /<div class="stage-bar__end">\s*<div class="stage-bar__columns" hidden>\s*<button class="stage-button"[^>]*aria-label="Columns"[^>]*data-action="toggle-columns" aria-pressed="false"[^>]*><svg[\s\S]*?<\/button>\s*<span class="stage-bar__separator"><\/span>\s*<\/div>\s*<div class="stage-bar__size" role="group" aria-label="Text size">\s*<button[^>]*aria-label="Smaller text"/);
   assert.match(String(songView(song, 16, 'columns')), /data-action="toggle-columns" aria-pressed="true"/);
+});
+
+// Rules (Full screen; T-157): the stage top bar has no Full screen toggle (it is in the
+// More menu); the view has the shared corner toggle, shown as on, outside the song part.
+test('the Song view has the corner Full screen toggle and none in the bar', () => {
+  const markup = String(songView({ ...song, key: 'Am' }, 16));
+  const bar = markup.slice(markup.indexOf('class="stage-bar"'), markup.indexOf('id="song-part"'));
+  assert.doesNotMatch(bar, /toggle-full-screen/);
+  assert.match(markup, /<div class="full-screen-corner">\s*<button[^>]*data-action="toggle-full-screen" aria-pressed="true"/);
+  assert.equal(markup.match(/toggle-full-screen/g).length, 1);
 });

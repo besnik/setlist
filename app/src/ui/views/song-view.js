@@ -1,6 +1,6 @@
 // The Song view (product spec songs.md, "Song view screen (M3)"): a stage screen
 // with the stage top bar (components/stage-bar.js: close and Edit; Columns, A− and A+
-// for the font size; last the More button, its menu: Export song, Print song; T-151)
+// for the font size; last the More button, its menu: Export song, Print song, Full screen; T-151)
 // above the song (components/stage-song.js: the header, the sheet chosen by the song's
 // format at the user's font size, the source line, all shared with play mode). In the
 // song header's artist row, after the key, the Add to setlist button (a small outline
@@ -10,7 +10,9 @@
 // (ui/transpose.js, ui/unreadable.js); its header has the warning chip of unreadable
 // chords (songs.md, T-101). After the song part, outside it, the video block (songs.md,
 // Video; components/video-block.js), so a transposition or a switch of the notation,
-// which render only the song part again, leave a playing video alone. A pure view: state in,
+// which render only the song part again, leave a playing video alone. The corner Full
+// screen toggle (components/full-screen-toggle.js) shows only in full screen (songs.md,
+// Full screen; T-157), without play mode's bottom corners. A pure view: state in,
 // HTML out. It trusts the `Song` and `Setlist` types: the repositories checked them
 // when reading.
 
@@ -20,6 +22,7 @@ import { songCountLabel } from '../../domain/songs.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
+import { fullScreenCorner } from '../components/full-screen-toggle.js';
 import { SONG_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { stageBar } from '../components/stage-bar.js';
@@ -40,6 +43,7 @@ export function songView(song, fontSize, columns = 'one', notation) {
     ${videoBlock(song)}
     ${moreMenu(SONG_MENU_ITEMS)}
     <div id="add-to-setlist-question"></div>
+    ${fullScreenCorner()}
   `;
 }
 

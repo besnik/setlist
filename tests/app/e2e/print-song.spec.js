@@ -51,7 +51,7 @@ test('the print holds only the song, dark on white at a fixed size', async ({ pa
   await openSong(page);
   await test.step('Print song closes the menu and opens the print dialog', async () => {
     await page.getByRole('button', { name: 'More' }).click();
-    await expect(page.getByRole('menuitem')).toHaveText(['Export song', 'Print song']);
+    await expect(page.getByRole('menuitem')).toHaveText(['Export song', 'Print song', 'Full screen']);
     await page.getByRole('menuitem', { name: 'Print song' }).click();
     await expect(page.getByRole('menu')).toBeHidden();
     expect(await page.evaluate(() => window.printCalls)).toBe(1);
@@ -84,6 +84,22 @@ test('the print holds only the song, dark on white at a fixed size', async ({ pa
   const unreadable = app.locator('.unreadable-chord');
   expect(await style(unreadable, 'boxShadow')).toBe('none');
   expect(await style(unreadable, 'color')).toBe(BLACK);
+
+  await test.step('full screen (T-157) does not change the print', async () => {
+    const header = app.locator('.song-header');
+    const printed = await header.evaluate((element) => {
+      const { marginTop, paddingRight } = getComputedStyle(element);
+      return { marginTop, paddingRight };
+    });
+    await page.emulateMedia({ media: 'screen' });
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Full screen' }).click();
+    await expect(app).toHaveClass(/stage--full/);
+    await page.emulateMedia({ media: 'print' });
+    await expect(app.locator('.full-screen-corner')).toBeHidden();
+    expect(await style(header, 'marginTop')).toBe(printed.marginTop);
+    expect(await style(header, 'paddingRight')).toBe(printed.paddingRight);
+  });
 
   // Rule: another screen prints as it shows: the app does not change it.
   await page.goto('./#/');

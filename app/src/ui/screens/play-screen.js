@@ -43,7 +43,9 @@
 //   still leaves play mode. After a reload nothing is remembered: the rule for a song
 //   not in the queue applies.
 
-import { getChordNotation, getColumns, getFontSize, getPlayFullScreen, getPlayVideo, setResume } from '../../data/settings-repository.js';
+import {
+  getChordNotation, getColumns, getFontSize, getPlayFullScreen, getPlayVideo, setPlayFullScreen, setResume,
+} from '../../data/settings-repository.js';
 import { getSetlist } from '../../data/setlist-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { setlistSongs, songAfterDelete } from '../../domain/setlists.js';
@@ -147,7 +149,10 @@ export function createPlayScreen() {
         moving = moving.then(() => go(step)).catch((error) => log.error('Could not move to another song', error));
       };
 
-      const fullScreen = startFullScreen(root, data.fullScreen);
+      const fullScreen = startFullScreen(root, data.fullScreen, {
+        save: setPlayFullScreen,
+        offFocus: () => root.querySelector('.stage-bar [data-action="toggle-full-screen"]'),
+      });
       const stops = [
         delegate(root, 'click', {
           'close-stage': navigation.close,
@@ -156,7 +161,7 @@ export function createPlayScreen() {
         }),
         // Escape leaves full screen first, and closes play mode only when it is off.
         onKeys(document, { Escape: () => fullScreen.leave() || navigation.close(), ArrowLeft: move(-1), ArrowRight: move(1) }),
-        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .transpose-panel' }),
+        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .full-screen-corner, .transpose-panel' }),
         fullScreen.stop,
         startTranspose(root, part),
         startVideo(root, part.song),

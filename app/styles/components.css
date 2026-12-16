@@ -350,6 +350,47 @@
   height: var(--touch-stage);
 }
 
+/* Full screen of a stage screen (product specs play-mode.md and songs.md, Full screen;
+   T-153, T-157; ui/full-screen.js): the stage top bar is gone and the song uses the whole
+   window; only the Full screen toggle (components/full-screen-toggle.js) shows, on, in
+   the top right corner over the song. Turned on and off only by hand. Play mode adds its
+   own (styles/play-screen.css). */
+.full-screen-corner {
+  display: none;
+}
+
+#app.stage--full .stage-bar {
+  display: none;
+}
+
+/* The header starts near the top and keeps clear of the toggle in the top right corner
+   (on a phone the column reaches the corner). On the screen only: full screen does not
+   change the print (print.css). */
+@media screen {
+  #app.stage--full .song-header {
+    margin-top: var(--space-2);
+    padding-right: 56px;
+  }
+}
+
+#app.stage--full .full-screen-corner {
+  display: block;
+  position: fixed;
+  top: calc(var(--notice-height, 0px) + var(--space-2));
+  right: max(var(--space-2), env(safe-area-inset-right));
+  z-index: 1;
+}
+
+/* The Full screen toggle while on (in the corner): its usual look with an accent ring,
+   not the accent fill of other toggles (CEO, 2026-12-16). */
+.stage-button[data-action="toggle-full-screen"][aria-pressed="true"],
+.stage-button[data-action="toggle-full-screen"][aria-pressed="true"]:active {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  filter: none;
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
 /* Stage button: a round 56 px button, one tap on stage; text content (A−, A+) in the row step. */
 .stage-button {
   display: inline-flex;

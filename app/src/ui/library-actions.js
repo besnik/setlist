@@ -83,9 +83,10 @@ export function setlistMenuActions(setlistId, navigation) {
  * The delegated click action of the More button of the Song view.
  * @param {string} songId the shown song's
  * @param {import('./router.js').Navigation} navigation the screen's
+ * @param {() => unknown} fullScreen turns the screen's full screen on (ui/full-screen.js, enter)
  * @returns {Record<string, import('./events.js').Action>}
  */
-export function songMenuActions(songId, navigation) {
+export function songMenuActions(songId, navigation, fullScreen) {
   return moreButtonAction({
     'export-song': async (button) => {
       if ((await exportSong(songId, button)) === 'gone') navigation.home();
@@ -93,6 +94,9 @@ export function songMenuActions(songId, navigation) {
     // Print song (songs.md, Print a song): the system's print dialog, once the menu has
     // closed; what the paper holds is styles/print.css, so Ctrl+P prints the same.
     'print-song': () => window.print(),
+    // Full screen (songs.md, Song view, Full screen; T-157): once the menu has closed
+    // (its focus back on More), the focus goes to the corner toggle.
+    'full-screen': () => fullScreen(),
   });
 }
 

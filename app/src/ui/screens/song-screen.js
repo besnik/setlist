@@ -11,7 +11,11 @@
 // `check`); a failed save keeps it open with its boxes and the message inside it. A
 // song deleted meanwhile changes nothing and shows the Songs screen. Damaged stored
 // setlists left out are logged as a count, as on the Setlists screen.
-// The More button's menu (Export song, Print song) is in ui/library-actions.js.
+// The More button's menu (Export song, Print song, Full screen) is in ui/library-actions.js.
+// Full screen (songs.md, Full screen; T-157): the choice is read with the other
+// preferences and stored apart from play mode's; ui/full-screen.js turns it on and off
+// (the menu item, the corner toggle; Escape leaves it before it closes the screen, after
+// an open panel: ui/transpose.js and ui/unreadable.js keep their Escape from the document).
 // The key chip and the transpose panel (songs.md, Transpose) are in ui/transpose.js, the
 // warning chip and the unreadable chords panel (songs.md, T-101) in ui/unreadable.js; both
 // share the song part (ui/stage.js). The song saved with a new transposition or notation
@@ -21,13 +25,14 @@
 // The video block (songs.md, Video) and what its tap and the connection do are in
 // ui/video.js.
 
-import { getChordNotation, getColumns, getFontSize } from '../../data/settings-repository.js';
+import { getChordNotation, getColumns, getFontSize, getSongFullScreen, setSongFullScreen } from '../../data/settings-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { listSetlists, setSongSetlists } from '../../data/setlist-repository.js';
 import { getSong, listSongs } from '../../data/song-repository.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
+import { startFullScreen } from '../full-screen.js';
 import { songMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
@@ -44,11 +49,13 @@ export function createSongScreen() {
   return {
     // null for an unknown id: the router shows the list
     async load({ id }) {
-      const [song, fontSize, columns, notation] = await Promise.all([getSong(id), getFontSize(), getColumns(), getChordNotation()]);
-      return song && { song, fontSize, columns, notation };
+      const [song, fontSize, columns, notation, fullScreen] = await Promise.all([
+        getSong(id), getFontSize(), getColumns(), getChordNotation(), getSongFullScreen(),
+      ]);
+      return song && { song, fontSize, columns, notation, fullScreen };
     },
 
-    show(root, { song: loaded, fontSize, columns, notation }, navigation) {
+    show(root, { song: loaded, fontSize, columns, notation, fullScreen: full }, navigation) {
       let song = loaded;
       render(root, songView(song, fontSize, columns, notation));
       window.scrollTo(0, 0);
@@ -75,13 +82,19 @@ export function createSongScreen() {
         gone: () => { if (shown) navigation.home(); },
       });
 
+      const fullScreen = startFullScreen(root, full, {
+        save: setSongFullScreen,
+        offFocus: () => root.querySelector('.stage-bar [data-action="open-more"]'),
+      });
       const stops = [
         delegate(root, 'click', {
           'close-stage': navigation.close,
           'add-to-setlist': addToSetlist,
-          ...songMenuActions(song.id, navigation),
+          ...songMenuActions(song.id, navigation, fullScreen.enter),
         }),
-        onKeys(document, { Escape: navigation.close }),
+        // Escape leaves full screen first, and closes the Song view only when it is off.
+        onKeys(document, { Escape: () => fullScreen.leave() || navigation.close() }),
+        fullScreen.stop,
         startTranspose(root, part),
         startUnreadable(root, part),
         startVideo(root, part.song),
