@@ -1,6 +1,6 @@
 # Play mode
 
-- **Status:** draft — M201 adds *Short landscape window*
+- **Status:** draft — M201 adds *Full screen*
 
 ## Purpose
 
@@ -65,7 +65,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 ### Close
 
-- Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key end play mode and return to the Setlist screen it was started from, with that screen's scroll position.
+- Rule: play mode has a close button (×). The close button, the browser's Back, the Android back gesture and the Escape key (in full screen: a second Escape, see *Full screen*) end play mode and return to the Setlist screen it was started from, with that screen's scroll position.
 - Rule: given play mode was opened directly by its address (no screen of the app before it), when the user taps × or presses Escape, then the Setlist screen shows; the app does not leave to the previous website.
 
 ### Font size and screen lock
@@ -85,16 +85,18 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: given play mode → Edit → Delete song, then play mode shows the song that came after the deleted one, and the position counts without it (`3 / 12` becomes `3 / 11`). Given the deleted song was the last one, then the song before it shows. Given it was the only song, then play mode ends and the Setlist screen shows, now empty.
 - Rule: after the delete, Back from play mode leads to where play mode was started from, as usual.
 
-### Short landscape window *(M201)*
+### Full screen *(M201)*
 
-*Planned (T-153).* A phone on its side shows only about 2–3 lines of the song today, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15).
+A phone on its side shows only about 2–3 lines of the song, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15). Full screen hides the bars in any window, so the song gets the whole screen: on its side, upright, on a tablet or a laptop. It is turned on by the player, not by the size of the window (CEO's choice of prototype variant D, 2026-12-15).
 
-- Rule: a window is **short** when its height is at most 500 px and it is wider than it is high. A phone on its side is the expected case, but the rules below apply to any window that passes this test (also a laptop window made that small); every other window, a tablet and a phone held upright keep today's play mode.
-- Rule: given a short window, then the song text gets at least three quarters of the viewport's height (`100dvh`, without the browser's own bars) (measured on a 844 × 390 window at the default font size), so that clearly more lines fit than today.
-- Rule: given a short window, then every action of play mode stays reachable with at most one tap from what is shown: close, Edit, A− and A+, the key chip, Previous and Next. Previous and Next stay reachable by a thumb at the sides of the screen. The swipe and the keys work as in any window.
-- Rule: given a short window, then the position ("3 / 12") can still be seen or brought back with one tap.
-- Rule: turning the phone between upright and on its side keeps the song, the place in the setlist and the scroll position.
-- Whether the bars are made smaller, hidden and brought back with a tap, or moved to the sides is chosen by the CEO from the T-153 prototype (2–3 variants) and then written in *UX and visual design*.
+- Rule: the stage top bar of play mode has a **Full screen** button (a toggle). The Song view has none.
+- Rule: given full screen is off, when the user taps Full screen, then the stage top bar and the play bar are hidden and the song text uses the whole height of the window. Instead of the bars, play mode shows only the **Full screen** button in the top right corner, shown as on, two small round **Previous** and **Next** buttons in the bottom left and bottom right corners and the **position** (`3 / 12`) between them, over the song text.
+- Rule: full screen is turned on and off only by hand: given full screen is on, when the user taps the Full screen button, then full screen turns off and the bars come back. Nothing shows the bars by itself: a tap on the song or a move of the mouse does nothing to them (CEO, 2026-12-16: opened and closed by hand, the same way both times; bars that slid in and out by themselves were confusing).
+- Rule: given full screen is on, when the user presses Escape, then full screen turns off and play mode stays; a second Escape closes play mode as usual (CEO, 2026-12-16: on a computer Escape is expected to leave full screen first).
+- Rule: in full screen, Previous, Next, the key chip and the Full screen button are one tap away; close, Edit, A− and A+ come back with the bars (a tap on Full screen, then the button). The swipe and the arrow keys work as without full screen; a swipe that starts on a corner button is not a swipe.
+- Rule: moving to another song keeps full screen on.
+- Rule: the choice is remembered on the device, like the font size: play mode opens in full screen the next time when it was on when it was left, also after closing the app, a restart and an update. *Reset data…* does not change it. Given the browser does not allow storage, the choice is kept while the app is open; given the stored value is damaged, full screen is off.
+- Rule: full screen hides only the app's own bars; the browser's own bars and the browser's fullscreen mode are not changed (an installed app has no address bar anyway).
 
 ## UX and visual design
 
@@ -133,6 +135,25 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 - **Stage top bar:** the Song view's without the More button (×, Edit, the A− / A+ group; on a wide screen also the Columns button, see [songs.md](songs.md#columns-on-a-wide-screen-t-093); from 480 px the song's title while the header is scrolled away, T-151). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
 - **Song sheet:** the Song view's; the last line can scroll above the play bar.
 - **Changing the song:** the new song replaces the old one at once, scrolled to the top; no animation.
+- **Full screen (T-153):** the Full screen button is a stage button in the stage top bar, after the Columns button and before the font size group (a drawn frame of four corners). In full screen the bars are gone and the same button (same look and icon) sits `--space-2` from the top right corner, marked as on by a 2 px `--color-accent` ring inside its edge (not the accent fill of other toggles; CEO, 2026-12-16). The column has no top padding and the song header starts `--space-2` from the top, with 56 px free on its right for the button. The corner buttons are 56 px round, `--space-3` from the edges and the safe areas, at 70 % opacity: Previous `--color-surface` with an ink chevron, Next `--color-accent-fill` with an `--color-on-accent` chevron; faded further (25 %) with no song in that direction. The position is a small pill (`small`, `--color-muted` on `--color-surface`, tabular figures) centered between them. The bottom padding of the column leaves room for the corner buttons, so the last line can scroll above them.
+
+```
+┌──────────────────────────────────────────────┐
+│ House of the Rising Sun                 (⛶)  │  phone on its side, full screen;
+│ Traditional · ┌────┐                         │  (⛶) with an accent ring = on
+│               │Am ⌄│                         │
+│    Am      C        D          F             │
+│ There is a house in New Orleans              │
+│    Am       C         E                      │
+│ They call the Rising Sun                     │
+│      Am       C        D        F            │
+│ And it's been the ruin of many a poor boy    │
+│ ( ‹ )   Am      E    3 / 12            ( › ) │  corner buttons over the text
+└──────────────────────────────────────────────┘
+```
+
+Based on a prototype of four variants (T-153, 2026-12-15). Not chosen: **A** — one compact bar at the bottom with all the buttons (always shown, but still takes a strip of the short window); **B** — the bars hidden by themselves in a short window on its side (≤ 500 px high and wider than high) and brought back for a moment by a tap (the CEO preferred a choice that works in any window; the tap-to-show bars, first built into D, were removed after the CEO tried them); **C** — the bars moved to the left and right sides in a short window (the screen changes its look when turned).
+
 - **Setlist screen:** a Play pill comes first in the row of pills under the heading: accent, a drawn ▶ and the text "Play". Add songs becomes a plain pill (one accent pill per row), Edit stays plain. No Play pill when the setlist is empty.
 
 ```
@@ -152,7 +173,8 @@ The play screen, its queue and remembered place, the routes, the stage parts and
 - Bluetooth page-turner pedals (PageUp / PageDown keys; in the [inbox](../../plan/inbox.md)), auto-scroll, metronome, timers, song durations.
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
-- A "fullscreen" toggle that hides the bars in any window (only the short landscape window changes them, M201), and the browser's own fullscreen API.
+- The browser's own fullscreen API; hiding the bars by the size or the orientation of the window (a full screen that turns on by itself on a phone on its side was prototyped and not chosen, T-153).
+- Full screen in the Song view.
 - Remembering several places per setlist, or the scroll position inside a song; a "from the start" button next to Continue.
 - A swipe with a mouse.
 - A video that keeps playing across songs, or a video control in the play bar (T-095).

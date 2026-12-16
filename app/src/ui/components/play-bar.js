@@ -6,8 +6,14 @@
 // The screen registers the actions (`previous-song`, `next-song`) and, on a move,
 // updates the buttons (playButtonsDisabled) and renders the position block in place
 // (playPosition).
+//
+// Full screen (play-mode.md, Full screen; T-153): the play bar is hidden, and the corners
+// (playCorners) show the Full screen toggle (ui/full-screen.js registers its action), the
+// position and small Previous and Next buttons with the play bar's actions; the screen
+// updates both the same way (PLAY_CORNER_POSITION_ID).
 
 import { html } from '../html.js';
+import { FULL_SCREEN_ICON, stageButton } from './stage-button.js';
 
 /**
  * Where play mode is in its queue.
@@ -43,6 +49,32 @@ export function playBar(place) {
 export function playButtonsDisabled({ index, total }) {
   return { previous: index === 0, next: index === total - 1 };
 }
+
+/**
+ * The corners of full screen: the Full screen toggle (on) at the top right, Previous and
+ * Next in the bottom corners and the position between them. Shown only in full screen,
+ * where the bars are hidden (styles/play-screen.css), so the buttons keep their names
+ * without a duplicate for screen readers.
+ * @param {PlayPlace} place
+ */
+export function playCorners(place) {
+  const disabled = playButtonsDisabled(place);
+  return html`
+    <div class="play-corners">
+      <div class="play-corners__toggle">
+        ${stageButton({ name: 'Full screen', action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: true })}
+      </div>
+      <button class="play-corner" type="button" data-action="previous-song" aria-label="Previous song"
+        title="Previous song" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
+      <div class="play-corners__position" id="${PLAY_CORNER_POSITION_ID}">${place.index + 1} / ${place.total}</div>
+      <button class="play-corner play-corner--next" type="button" data-action="next-song" aria-label="Next song"
+        title="Next song" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
+    </div>
+  `;
+}
+
+/** The id of the position in the corners, which the screen renders again on a move. */
+export const PLAY_CORNER_POSITION_ID = 'play-corner-position';
 
 /** The id of the position block, which the screen renders again on a move. */
 export const PLAY_POSITION_ID = 'play-position';

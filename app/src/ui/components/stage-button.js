@@ -1,7 +1,7 @@
 // Stage button (product spec songs.md, "Song view screen (M3)"): a round 56 px
 // button for stage screens, one tap on stage. Its name is the accessible name and
 // the tooltip shown with a mouse. A disabled button is shown faded and ignores taps.
-// A toggle (Columns) shows whether it is on with aria-pressed.
+// A toggle (Columns, Full screen) shows whether it is on with aria-pressed.
 // With an address it is a link that looks the same (e.g. Edit opens the edit form).
 // Plain (Close, Edit; T-151): the same 56 px target without the round surface, only the icon.
 
@@ -33,3 +33,7 @@ export const EDIT_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fi
 /** The columns icon: a page split into two columns, a 24 px line icon in the text color. */
 export const COLUMNS_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M12 4v16M6 8h3M6 12h3M6 16h3M15 8h3M15 12h3M15 16h3"/></svg>`;
+
+/** The full screen icon: the four corners of a frame, a 24 px line icon in the text color. */
+export const FULL_SCREEN_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>`;
