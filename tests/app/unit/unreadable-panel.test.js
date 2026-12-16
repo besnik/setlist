@@ -30,10 +30,10 @@ test('a plain sheet marks the unreadable chords in place', () => {
 });
 
 test('a chordpro sheet marks the unreadable brackets', () => {
-  const markup = String(stageSong(song({ format: 'chordpro', text: '[Intro]\n[E]Ama[H7]zing [|] [CM7]', transpose: 2 }), 16));
+  const markup = String(stageSong(song({ format: 'chordpro', text: '[Intro]\n[E]Ama[H7]zing [|] [CΔ7]', transpose: 2 }), 16));
   assert.match(markup, new RegExp(`<span class="chordpro-chord">${MARK}Intro</span></span>`));
   assert.match(markup, new RegExp(`<span class="chordpro-chord">${MARK}H7</span></span>`));
-  assert.match(markup, new RegExp(`<span class="chordpro-chord">${MARK}CM7</span></span>`));
+  assert.match(markup, new RegExp(`<span class="chordpro-chord">${MARK}CΔ7</span></span>`));
   assert.match(markup, /<span class="chordpro-chord">F#<\/span>/);
   assert.match(markup, /<span class="chordpro-chord">\|<\/span>/);
 });
@@ -76,7 +76,7 @@ test('the panel lists the chords and offers the switch when it fixes everything'
 });
 
 test('without the switch the hint asks to fix them in Edit', () => {
-  assert.equal(text(panelOf({ format: 'chordpro', text: '[CM7]la [Intro]' })), "2 chords can't be transposed CM7 Intro The app doesn't know these chords. Fix them in Edit. Edit song");
+  assert.equal(text(panelOf({ format: 'chordpro', text: '[CΔ7]la [Intro]' })), "2 chords can't be transposed CΔ7 Intro The app doesn't know these chords. Fix them in Edit. Edit song");
   assert.equal(text(panelOf({ text: 'H7  Bb' })), "1 chord can't be transposed H7 In International notation H is not a note name. Fix them in Edit. Edit song");
 });
 

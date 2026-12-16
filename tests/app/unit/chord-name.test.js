@@ -20,7 +20,7 @@ test('a chord in parentheses keeps them', () => {
 });
 
 test('words outside the pattern are not chords', () => {
-  for (const word of ['CM7', 'C6/9', 'es', 'fis', 'ES', 'Esb', 'Fis#', 'Eis', 'Hes', 'Fisis', 'am', 'add', '(chorus)', 'x2', '|', 'N.C.', '', 'C/', '(C']) {
+  for (const word of ['CΔ7', 'C7alt', 'Co', 'CM', 'C-D', 'A--', 'C()', 'C(b5', 'C(,b5)', 'C(b5)(b9)', 'es', 'fis', 'ES', 'Esb', 'Fis#', 'Eis', 'Hes', 'Fisis', 'am', 'add', '(chorus)', 'x2', '|', 'N.C.', '', 'C/', '(C']) {
     assert.equal(parseChord(word), null, word);
     assert.equal(isChord(word), false, word);
   }
@@ -67,4 +67,51 @@ test('Asus4 and Esus2 are still a letter with sus', () => {
   assert.deepEqual(parseChord('Esus2'), { root: { letter: 'E', accidental: '' }, rest: 'sus2', bass: null, parens: false });
   assert.equal(isMinor(/** @type {any} */ (parseChord('Fism'))), true);
   assert.equal(isMinor(/** @type {any} */ (parseChord('Esmaj7'))), false);
+});
+
+// Rule (M202, T-163): the shapes of song websites — `M` before a number for major, `-`
+// for minor, `°` and `ø`, `6/9`, one group of extensions in parentheses at the end.
+test('every example of the shapes of song websites is a chord and is written back as written', () => {
+  const examples = ['CM7', 'CM9', 'A-', 'A-7', 'C°', 'C°7', 'Cø', 'Cø7', 'C6/9', 'Am6/9', 'Cm7(b5)', 'A7(#9)', 'C(add9)', 'G7(b9,#5)', 'Cm7(b5)/G', '(A7(#9))', 'Fis-7', 'Hmi7(b5)'];
+  for (const word of examples) {
+    assert.equal(isChord(word), true, word);
+    assert.equal(formatChord(/** @type {any} */ (parseChord(word))), word);
+  }
+  assert.deepEqual(parseChord('G7(b9,#5)/H'), {
+    root: { letter: 'G', accidental: '' }, rest: '7(b9,#5)', bass: { letter: 'H', accidental: '' }, parens: false,
+  });
+  assert.deepEqual(parseChord('Am6/9'), { root: { letter: 'A', accidental: '' }, rest: 'm6/9', bass: null, parens: false });
+});
+
+test('the shapes stay strict: M only before a number, one group in parentheses at the end', () => {
+  for (const word of ['CM', 'CMaj7', 'C-D', 'A--', 'C()', 'C(b5', 'C(,b5)', 'C(b5,)', 'C(b5)(b9)', 'C(b5)7', 'C°°x', 'C6/', 'CΔ7', 'C7alt', 'Co', 'A- ']) {
+    assert.equal(isChord(word), false, word);
+  }
+});
+
+test('a chord with - is minor; M is major', () => {
+  for (const word of ['A-', 'A-7', 'C-6/9']) assert.equal(isMinor(/** @type {any} */ (parseChord(word))), true, word);
+  for (const word of ['CM7', 'C°', 'Cø7', 'C6/9', 'C(add9)']) assert.equal(isMinor(/** @type {any} */ (parseChord(word))), false, word);
+});
+
+// Rule (M202, T-163): ♯ and ♭ mean # and b wherever those stand; a chord is shown as
+// written while it does not change.
+test('the signs ♯ and ♭ are read as # and b and written back as written', () => {
+  assert.deepEqual(parseChord('F♯m'), { root: { letter: 'F', accidental: '#' }, rest: 'm', bass: null, parens: false, written: 'F♯m' });
+  assert.deepEqual(parseChord('E♭/G')?.root, { letter: 'E', accidental: 'b' });
+  assert.deepEqual(parseChord('C/B♭')?.bass, { letter: 'B', accidental: 'b' });
+  assert.equal(parseChord('G7♭9')?.rest, '7b9');
+  assert.equal(parseChord('A7(♯9)')?.rest, '7(#9)');
+  for (const word of ['F♯m', 'B♭', 'E♭/G', 'G7♭9', 'A7(♯9)', '(B♭)', 'F♯m7b5']) {
+    assert.equal(isChord(word), true, word);
+    assert.equal(formatChord(/** @type {any} */ (parseChord(word))), word);
+  }
+  for (const word of ['♯', 'F♯♯', 'f♯m', 'Es♭']) assert.equal(isChord(word), false, word);
+});
+
+test('a chord with ♯ or ♭ whose note changes is written with # and b', () => {
+  const chord = /** @type {any} */ (parseChord('E♭/G'));
+  assert.equal(formatChord({ ...chord, bass: { letter: 'A', accidental: '' } }), 'Eb/A');
+  const seventh = /** @type {any} */ (parseChord('B♭7♭9'));
+  assert.equal(formatChord({ ...seventh, root: { letter: 'C', accidental: '' } }), 'C7b9');
 });
