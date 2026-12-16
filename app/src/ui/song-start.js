@@ -22,6 +22,10 @@
 // paste that becomes the whole text; an empty clipboard or a refused read changes
 // nothing but the status.
 //
+// A song text from Import file (M202) comes in through fromFile: put into the Text
+// field and filled from as by a paste into the empty form, with its own status words
+// and no Undo paste (the form opens with it; Cancel empties the form).
+//
 // The AI prompt window (its link in the paste area) has its own module, ui/ai-prompt.js.
 
 import { aiPromptActions } from './ai-prompt.js';
@@ -47,6 +51,8 @@ const FIELD_OF_ID = new Map(Object.entries(FIELD_IDS).map(([field, id]) => [id, 
  *   the block shows now and the fields marked "from text", for a redraw of the whole form
  * @property {() => boolean} sourceFromAutofill whether Source holds what autofill put
  *   there (the date of import at Save)
+ * @property {(text: string) => void} fromFile puts a song text from Import file into
+ *   the drawn form and fills the form from it, as a paste into the empty form
  * @property {() => void} stop removes the listeners
  */
 
@@ -123,11 +129,23 @@ export function startSongStart(root, readFields, opensWith = '') {
   function pasted(textBefore) {
     const fields = readFields();
     beforePaste = { fields: { ...fields, text: textBefore }, filled, status };
-    const result = autofill({ fields, filled, byHand });
+    fill('paste');
+  }
+
+  // Fills the form from the header of the Text field's text (domain/song-autofill.js).
+  function fill(/** @type {'paste' | 'file'} */ from) {
+    const result = autofill({ fields: readFields(), filled, byHand });
     writeFields(root, result.fields, result.changed);
     filled = result.filled;
-    status = autofillStatus(result.changed);
+    status = autofillStatus(result.changed, from);
     update();
+  }
+
+  // A song text from Import file: the whole text, without Undo paste.
+  function fromFile(fileText) {
+    textArea().value = fileText; // exactly as read
+    beforePaste = null;
+    fill('file');
   }
 
   // Undo paste: the whole form as it was just before the paste, in one step.
@@ -184,6 +202,7 @@ export function startSongStart(root, readFields, opensWith = '') {
   return {
     view: () => ({ status, undo: beforePaste !== null, filled: [...filled] }),
     sourceFromAutofill: () => filled.has('source'),
+    fromFile,
     stop() {
       stopped = true;
       root.removeEventListener('beforeinput', rememberText);

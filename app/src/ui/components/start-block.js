@@ -46,14 +46,17 @@ export const CLIPBOARD_STATUS = Object.freeze({
 const LABELS = Object.freeze({ title: 'Title', artist: 'Artist', key: 'Key', format: 'Format', notation: 'Notation', source: 'Source' });
 
 /**
- * The status after a paste that ran autofill: the fields that changed, in the form's order.
+ * The status after a paste that ran autofill, or after a song text from Import file
+ * (M202): the fields that changed, in the form's order.
  * @param {readonly import('../../domain/song-autofill.js').AutofillField[]} changed
+ * @param {'paste' | 'file'} [from] where the text came from
  * @returns {string}
  */
-export function autofillStatus(changed) {
+export function autofillStatus(changed, from = 'paste') {
+  const start = from === 'file' ? 'Text from the file.' : 'Text pasted.';
   return changed.length === 0
-    ? 'Text pasted. Nothing to fill in.'
-    : `Text pasted. Filled in: ${changed.map((field) => LABELS[field]).join(', ')}.`;
+    ? `${start} Nothing to fill in.`
+    : `${start} Filled in: ${changed.map((field) => LABELS[field]).join(', ')}.`;
 }
 
 /**

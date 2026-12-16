@@ -158,6 +158,7 @@ One song from a file — e.g. a `.cho` file downloaded from a website or written
 
 - Rule: otherwise the New song form opens with the file's text in the Text field and autofill runs as for a paste into an empty form: the header fills the fields and the format is selected ([Autofill](songs.md#bringing-songs-in-m011)), and the filled fields are marked "from text". The result line of the start block reads "Text from the file. Filled in: Title, Artist, …" (or "Text from the file. Nothing to fill in.") and offers *Paste again*, not *Undo paste* (an undo would only empty the form; Cancel does that).
 - Rule: the form is the ordinary New song form: the text and the filled fields are unsaved changes (Cancel asks *Discard changes?*); Save adds the song as any new song; Cancel and Back return to the screen where Import file was tapped. With a Source from the text (`{x_source}`), the date of import is the day of saving.
+- Rule: given the New song form has a draft (it was left by Back with unsaved changes, [songs.md — Unsaved changes](songs.md#manage-songs-m005)), then the song text takes its place: the form opens with the file's text only, and the draft is gone (GM, T-167: the user chose a new song to bring in; an empty form plus the file's text is what a paste into an empty form gives).
 - Rule: one file is one song: the whole text goes into the Text field, also when it holds several songs. The file's name is not used (a song without `{title}` gets its title typed by the user).
 - Rule: the text is data from outside like a pasted one (see *Security*): shown as plain text, nothing in it runs.
 
@@ -378,11 +379,7 @@ All use the dialog component ([guidelines](../design/guidelines.md#dialog)).
 
 The layers and modules of import and export, sending a file out and the transaction of an import are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) and in the header comments of the modules it names; test techniques in [docs/harness/testing.md](../../harness/testing.md).
 
-Song text (M202, T-167):
-- `domain/library-file.js` or a new pure `domain/import-kind.js`: what a chosen file is (`setlist-file` when its text parses as JSON, else `song-text`) and the checks of a song text (zero byte, empty, too long) as error codes; the words in `ui/components/import-message.js`.
-- `ui/files.js`: the chooser's `accept` list; reading the bytes and decoding them with `TextDecoder('utf-8', { fatal: true })` (an invalid file is an error code, not a replaced character), the byte order mark dropped.
-- `ui/import-flow.js`: a song text leaves the Setlist path and hands the text to the New song form. The form gets it the way it already keeps a draft (`ui/song-draft.js`), then runs the one autofill of a paste (`domain/song-autofill.js`) with its own status words; no second autofill path. Where Cancel goes back to follows the router's history state.
-- One e2e test for the new flow (import a `.cho` file → the form filled → Save); the error cases as unit tests.
+Song text (M202, T-167): the modules and how the text reaches the form are described in [ARCHITECTURE.md — Import and export](../../../ARCHITECTURE.md#import-and-export) (*A song text*); one e2e test for the flow (`import-song-text.spec.js`), the checks and messages as unit tests (`import-kind`, `import-message`).
 
 Backup reminder (M101): the pure rule, the stored state, the one place that marks a change and where the time of a backup is saved are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/backup-reminder.js`, `data/database.js` and `ui/screens/songs-screen.js`.
 

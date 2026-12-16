@@ -5,8 +5,12 @@
 // (components/import-message.js); it holds no rules of the file or of the matching.
 //
 // 1. The device's file chooser; closed without a file, nothing happens.
-// 2. The chosen file's size is checked before it is read, then its text. A file that
-//    cannot be imported shows its message and saves nothing.
+// 2. The chosen file's size is checked before it is read, then what it is
+//    (domain/import-kind.js). A song text (M202) leaves here: checked, it is handed to
+//    the New song form (ui/song-draft.js), which opens as a new history entry, so
+//    Cancel and Back return to this screen; nothing is saved until the form's Save.
+//    A Setlist file is checked as such. A file that cannot be imported shows its
+//    message and saves nothing.
 // 3. The import is planned against the stored data (previewImport). Given conflicts,
 //    the conflict question shows: Keep both, Replace mine, Skip or Cancel. Cancel
 //    (also Escape, a tap outside, Back, the screen hidden) saves nothing.
@@ -19,12 +23,15 @@
 
 import { STORAGE_FAILURES } from '../data/database.js';
 import { previewImport, saveImport } from '../data/library-repository.js';
+import { importKind, songTextError } from '../domain/import-kind.js';
 import { fileSizeError, readLibraryFile } from '../domain/library-file.js';
 import { chooseFile, readFileText } from './files.js';
 import { html } from './html.js';
 import { askInLibrary, showMessage } from './library-message.js';
+import { NEW_SONG_HASH } from './routes.js';
+import { handText } from './song-draft.js';
 import {
-  FILE_READ_FAILURE, IMPORT_SAVE_FAILURE, IMPORT_TITLE, conflictQuestion, fileErrorText, importResultMessage,
+  FILE_READ_FAILURE, IMPORT_SAVE_FAILURE, IMPORT_TITLE, conflictQuestion, fileErrorText, importResultMessage, songTextErrorText,
 } from './components/import-message.js';
 
 /** The buttons of the conflict question, stacked: the recommended first, the safe one last. */
@@ -36,8 +43,8 @@ const CONFLICT_BUTTONS = [
 ];
 
 /**
- * Import file: choose, read and check a file, ask about its conflicts, save it,
- * show the result.
+ * Import file: choose, read and check a file; a song text goes to the New song form;
+ * a Setlist file: ask about its conflicts, save it, show the result.
  * @param {Element} button the tapped button (the More button, or Import file of the empty songbook)
  * @param {import('./router.js').Navigation} navigation the screen's; it shows the screen again
  */
@@ -49,12 +56,23 @@ export async function importFile(button, navigation) {
     await showMessage(IMPORT_TITLE, [fileErrorText(sizeError)], button);
     return;
   }
-  const text = await readFileText(chosen);
-  if (text === null) {
+  const file = await readFileText(chosen);
+  if (file === null) {
     await showMessage(IMPORT_TITLE, [FILE_READ_FAILURE], button);
     return;
   }
-  const read = readLibraryFile(text);
+  if (importKind(chosen.name, file.text) === 'song-text') {
+    const error = songTextError(file);
+    if (error) {
+      await showMessage(IMPORT_TITLE, [songTextErrorText(error)], button);
+      return;
+    }
+    if (!button.isConnected) return; // the screen was left while the file was read
+    handText(file.text);
+    navigation.open(NEW_SONG_HASH);
+    return;
+  }
+  const read = readLibraryFile(file.text);
   if (!read.ok) {
     await showMessage(IMPORT_TITLE, [fileErrorText(read.error)], button);
     return;

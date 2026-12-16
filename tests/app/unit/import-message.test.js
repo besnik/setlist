@@ -1,10 +1,10 @@
 // The words of the import messages (product spec import-export.md, "Checking the
-// file", "Conflicts", "Result"): every file error code, the conflict question and the
+// file", "Conflicts", "Result", "A song text"): every file error code, every song text error code, the conflict question and the
 // lines of the result.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CONFLICT_LINES, conflictQuestion, fileErrorText, importResultMessage } from '../../../app/src/ui/components/import-message.js';
+import { CONFLICT_LINES, conflictQuestion, fileErrorText, importResultMessage, songTextErrorText } from '../../../app/src/ui/components/import-message.js';
 
 const none = { songs: 0, setlists: 0 };
 const result = (parts) => ({ added: none, replaced: none, already: none, skipped: none, damaged: none, ...parts });
@@ -17,6 +17,16 @@ test('each file error has its message', () => {
   assert.equal(fileErrorText({ code: 'too-many-setlists', count: 1001 }), 'The file holds too many setlists: 1001, at most 1000.');
   assert.equal(fileErrorText({ code: 'empty' }), 'The file has no songs or setlists.');
   assert.throws(() => fileErrorText({ code: 'unknown' }), /unknown error code/);
+});
+
+// Rule (A song text, M202): the messages of a song text that cannot go into the form.
+test('each song text error has its message', () => {
+  assert.equal(songTextErrorText({ code: 'not-text' }), 'This is not a Setlist file or a song text.');
+  assert.equal(songTextErrorText({ code: 'not-utf8' }), 'Could not read the song text. Save the file as UTF-8 text, then import it again.');
+  assert.equal(songTextErrorText({ code: 'empty' }), 'The file is empty.');
+  assert.equal(songTextErrorText({ code: 'too-long', length: 61200 }), 'The song text is too long: 61 200 characters, at most 50 000.');
+  assert.equal(songTextErrorText({ code: 'too-long', length: 1234567 }), 'The song text is too long: 1 234 567 characters, at most 50 000.');
+  assert.throws(() => songTextErrorText({ code: 'unknown' }), /unknown error code/);
 });
 
 test('the result has one line for each number that is not zero, in the order of the spec', () => {

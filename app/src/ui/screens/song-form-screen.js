@@ -25,6 +25,9 @@
 // with unsaved changes gets the browser's own question (beforeunload).
 // The add form begins with the start block and fills itself from a pasted ChordPro
 // text (M11, ui/song-start.js); a Source filled that way sets the date of import.
+// Opened by Import file with a song text (M202, handed over by ui/song-draft.js), the
+// add form shows that text, filled from as by a paste, in place of its draft (which
+// goes); the text and the filled fields are unsaved changes.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
 import { addSong, deleteSong, getSong, updateSong } from '../../data/song-repository.js';
@@ -34,7 +37,7 @@ import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { songHash } from '../routes.js';
-import { NEW_FORM, draftOf, dropDraft, keepDraft } from '../song-draft.js';
+import { NEW_FORM, draftOf, dropDraft, keepDraft, takeHandedText } from '../song-draft.js';
 import { startSongStart } from '../song-start.js';
 import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, DRAFT_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
 
@@ -70,7 +73,10 @@ export function createSongFormScreen() {
     show(root, { song }, navigation) {
       const opened = song ? fieldsOf(song) : NEW_SONG;
       const form = song ? song.id : NEW_FORM;
-      const draft = draftOf(form, opened);
+      // A song text from Import file replaces the add form's draft.
+      const fromFile = song ? null : takeHandedText();
+      if (fromFile !== null) dropDraft(form);
+      const draft = fromFile === null ? draftOf(form, opened) : null;
       /** @type {import('../views/song-form-view.js').SongFormState} */
       let state = { heading: song ? 'Edit song' : 'New song', song, fields: draft ?? opened, errors: [], failure: null };
       let saving = false; // a second tap on Save (or Delete) while busy does not write twice
@@ -172,6 +178,7 @@ export function createSongFormScreen() {
       }
 
       draw();
+      if (fromFile !== null) start?.fromFile(fromFile);
       window.scrollTo(0, 0);
       if (draft) askAboutDraft();
       const stopKeys = onKeys(document, {

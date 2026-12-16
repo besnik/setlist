@@ -89,6 +89,12 @@ test('the status names the changed fields', () => {
   assert.equal(autofillStatus([]), 'Text pasted. Nothing to fill in.');
 });
 
+// Rule (import-export.md, A song text, M202): a song text from Import file has its own words.
+test('the status after a song text from Import file says the text came from the file', () => {
+  assert.equal(autofillStatus(['title', 'artist', 'format'], 'file'), 'Text from the file. Filled in: Title, Artist, Format.');
+  assert.equal(autofillStatus([], 'file'), 'Text from the file. Nothing to fill in.');
+});
+
 // The parts around the status are those of the whole block.
 test('the parts are those of the whole block', () => {
   const parts = startBlockParts({ text: 'la', status: '', undo: true });
