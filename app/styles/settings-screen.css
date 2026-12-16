@@ -35,7 +35,7 @@
   display: none;
 }
 
-/* The radio choices of the Chords (M10) and the Theme (M101) sections (also the fieldset of Accent colour) (components.css) in a
+/* The radio choices of the Chords (M10) and the Theme (M101) sections, and the fieldset of Accent colour (T-154) (components.css) in a
    fieldset without its frame; the legend in ink at the row step. Each row's label in
    body ink and its text below in small muted text (.settings-option__text); both wrap
    and start after the radio, which sits by the label's first line. The whole row is
@@ -156,7 +156,7 @@
 .accent-choice__swatch--ocean { --swatch-deep: #1e3a8a; --swatch-light: #38bdf8; }
 .accent-choice__swatch--forest { --swatch-deep: #14532d; --swatch-light: #6ee7b7; }
 .accent-choice__swatch--sunset { --swatch-deep: #c2410c; --swatch-light: #fbbf24; }
-.accent-choice__swatch--berry { --swatch-deep: #881337; --swatch-light: #f9a8d4; }
+.accent-choice__swatch--berry { --swatch-deep: #881337; --swatch-light: #fda4af; }
 
 /* The Play mode section (T-095): the checkbox row as in a dialog (components.css), its
    label in ink at the row step and the text below it in small muted text; both wrap and

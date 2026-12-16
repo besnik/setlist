@@ -70,3 +70,19 @@ test('every accent colour passes the contrast of the guidelines in both themes',
     }
   }
 });
+
+// The swatches of the Settings picker (styles/settings-screen.css) are pictures of the
+// colours: a colour of its own shows its light accent (Graphite a lighter grey, so it
+// reads on the dark surface too), a pair its light fill (deep) and the end of its dark blend (light).
+test('the swatch of every accent colour shows its colours', () => {
+  const swatches = readFileSync(new URL('../../../app/styles/settings-screen.css', import.meta.url), 'utf8');
+  for (const accent of ACCENTS) {
+    const match = new RegExp(`\\.accent-choice__swatch--${accent} \\{ --swatch-deep: (#[0-9a-f]{6}); --swatch-light: (#[0-9a-f]{6}); \\}`).exec(swatches);
+    assert.ok(match, `no swatch for ${accent}`);
+    const values = colours(accent);
+    const pair = values['--light-fill-end'] !== values['--light-fill'];
+    const expected = pair ? [values['--light-fill'], values['--dark-fill-end']]
+      : accent === 'graphite' ? ['#64748b', '#64748b'] : [values['--light-accent'], values['--light-accent']];
+    assert.deepEqual([match[1], match[2]], expected, accent);
+  }
+});
