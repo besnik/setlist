@@ -39,10 +39,11 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 
 - **Songbook** — your songs with lyrics and chords in one place, with search. Write songs as plain text or ChordPro; chords are highlighted.
 - **Transpose and notation** — move a song to another key one semitone at a time, and show chords the international way (`B`) or the German one (`H`).
+- **Bring songs in** — paste a ChordPro text and the form fills itself in. A ready-made AI prompt turns a photo or a PDF of a song into such a text.
 - **Setlists** — build setlists for gigs, rehearsals or jam sessions and put the songs in order.
 - **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
-- **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song.
-- **Offline first** — once loaded, everything works without a connection.
+- **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
+- **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, everything works without a connection.
 - **Export and import** — share songs and setlists as files, and back up everything to one file.
 - **Color theme** — light, dark or automatic, and a choice of accent colours.
 - **Sync (optional)** — keep your devices the same through your own Google Drive; the app has no server of its own and no accounts.
