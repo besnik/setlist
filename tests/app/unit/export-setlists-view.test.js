@@ -57,7 +57,7 @@ test('names and ids are shown as text', () => {
     const markup = view({ rows: [row(ATTACK_ID, attack)] });
     assert.ok(markup.includes(`<div class="checkbox-row__name">${escapeHtml(attack)}</div>`), attack);
     assert.ok(markup.includes(`data-item="${escapeHtml(ATTACK_ID)}"`), attack);
-    const list = /<ul class="export-setlist-list">([\s\S]*)<\/ul>/.exec(markup)[1];
+    const list = /<ul class="export-setlist-list card-list">([\s\S]*)<\/ul>/.exec(markup)[1];
     assert.doesNotMatch(list, /<(?!\/?(li|label|input|div)\b)/, attack);
   }
 });

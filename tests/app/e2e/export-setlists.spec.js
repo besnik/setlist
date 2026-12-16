@@ -86,6 +86,9 @@ test('Export downloads the checked setlists with their songs and closes the scre
     await expect(page.locator('.back-button')).toHaveCount(0);
     await expect(exportButton(page)).toBeDisabled();
     for (const button of [cancel(page), exportButton(page)]) await expect(button).toBeInViewport({ ratio: 1 });
+    // The card list (T-169): each row at least --row-height (90 px, 86 px with a mouse).
+    const mouse = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches);
+    expect((await rows(page).first().boundingBox()).height).toBeGreaterThanOrEqual(mouse ? 86 : 90);
   });
 
   await test.step('checking and unchecking a setlist', async () => {
