@@ -1,6 +1,6 @@
 # Play mode
 
-- **Status:** draft — M201 adds *Full screen*
+- **Status:** approved
 
 ## Purpose
 
@@ -135,7 +135,7 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 - **Stage top bar:** the Song view's without the More button (×, Edit, the A− / A+ group; on a wide screen also the Columns button, see [songs.md](songs.md#columns-on-a-wide-screen-t-093); from 480 px the song's title while the header is scrolled away, T-151). No setlist name in it: on a 320 px phone there is no room, and the position block already says where you are.
 - **Song sheet:** the Song view's; the last line can scroll above the play bar.
 - **Changing the song:** the new song replaces the old one at once, scrolled to the top; no animation.
-- **Full screen (T-153):** the Full screen button is a stage button in the stage top bar, after the Columns button and before the font size group (a drawn frame of four corners). In full screen the bars are gone and the same button (same look and icon) sits `--space-2` from the top right corner, marked as on by a 2 px `--color-accent` ring inside its edge (not the accent fill of other toggles; CEO, 2026-12-16). The column has no top padding and the song header starts `--space-2` from the top, with 56 px free on its right for the button. The corner buttons are 56 px round, `--space-3` from the edges and the safe areas, at 70 % opacity: Previous `--color-surface` with an ink chevron, Next `--color-accent-fill` with an `--color-on-accent` chevron; faded further (25 %) with no song in that direction. The position is a small pill (`small`, `--color-muted` on `--color-surface`, tabular figures) centered between them. The bottom padding of the column leaves room for the corner buttons, so the last line can scroll above them.
+- **Full screen (T-153):** the Full screen button is a stage button in the stage top bar, after the Columns button and before the font size group (a drawn frame of four corners). In full screen the bars are gone and the same button (same look and icon) sits `--space-2` from the top right corner, marked as on by an accent ring inside its edge (not the accent fill of other toggles; CEO, 2026-12-16). The song header keeps room on its right, so a long title never runs under the button. The corner buttons are round, clear of the edges and the safe areas, and partly transparent over the text: Previous in the surface colour, Next in the accent fill (the colours of the play bar); faded further with no song in that direction. The position is a small muted pill centered between them. The column leaves room at the bottom, so the last line can scroll above the corner buttons. The values are in `styles/components.css` and `styles/play-screen.css`.
 
 ```
 ┌──────────────────────────────────────────────┐
@@ -152,28 +152,18 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 └──────────────────────────────────────────────┘
 ```
 
-Based on a prototype of four variants (T-153, 2026-12-15). Not chosen: **A** — one compact bar at the bottom with all the buttons (always shown, but still takes a strip of the short window); **B** — the bars hidden by themselves in a short window on its side (≤ 500 px high and wider than high) and brought back for a moment by a tap (the CEO preferred a choice that works in any window; the tap-to-show bars, first built into D, were removed after the CEO tried them); **C** — the bars moved to the left and right sides in a short window (the screen changes its look when turned).
-
-- **Setlist screen:** a Play pill comes first in the row of pills under the heading: accent, a drawn ▶ and the text "Play". Add songs becomes a plain pill (one accent pill per row), Edit stays plain. No Play pill when the setlist is empty.
-
-```
-│ Friday gig                     │
-│ 3 songs                        │
-│ ┌────────┐ ┌────────────┐ ┌──────┐
-│ │▶ Play  │ │+ Add songs │ │ Edit │   pills wrap onto a second line
-│ └────────┘ └────────────┘ └──────┘   when the column is too narrow
-```
+Chosen by the CEO from a prototype of four variants (T-153, 2026-12-15). Not chosen: one compact bar at the bottom with all the buttons (it still takes a strip of the short window); the bars hidden by themselves in a short window and brought back for a moment by a tap (a choice that works in any window was preferred; bars that came back with a tap were built first and removed after the CEO tried them); the bars moved to the sides in a short window (the screen changes its look when turned).
 
 ## Notes for Design / Engineering
 
-The play screen, its queue and remembered place, the routes, the stage parts and the swipe are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
+The play screen, its queue and remembered place, the routes, the stage parts, full screen and the swipe are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and in the header comments of `screens/play-screen.js`, `ui/stage.js` and `ui/swipe.js`.
 
 ## Out of scope
 
 - Bluetooth page-turner pedals (PageUp / PageDown keys; in the [inbox](../../plan/inbox.md)), auto-scroll, metronome, timers, song durations.
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
-- The browser's own fullscreen API; hiding the bars by the size or the orientation of the window (a full screen that turns on by itself on a phone on its side was prototyped and not chosen, T-153).
+- The browser's own fullscreen API; hiding the bars by the size or the orientation of the window (prototyped and not chosen, T-153).
 - Remembering several places per setlist, or the scroll position inside a song; a "from the start" button next to Continue.
 - A swipe with a mouse.
 - A video that keeps playing across songs, or a video control in the play bar (T-095).
