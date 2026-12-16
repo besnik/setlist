@@ -111,8 +111,8 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 | `--radius-pill` | 999 px | Pill buttons (from M005) |
 | `--touch-min` | 44 px | Minimum touch target on browse screens |
 | `--touch-stage` | 56 px | Minimum key control on stage screens (from M003) |
-| `--row-height` | 90 px; 86 px with a mouse | Height of a card list row (T-152): two lines of text and room for a finger. With a mouse or touchpad (`(hover: hover) and (pointer: fine)`) 86 px, as no finger needs the room (T-156); touch screens keep 90 px at any size |
-| `--row-inset` | 20 px | Side padding of a card list row (T-152) |
+| `--row-height` | 90 px; 86 px with a mouse | Height of a card list row (T-152) and of a setlist card (T-156): two lines of text and room for a finger. With a mouse or touchpad (`(hover: hover) and (pointer: fine)`) 86 px, as no finger needs the room (T-156); touch screens keep 90 px at any size |
+| `--row-inset` | 20 px | Side padding of a card list row (T-152) and the left padding of a setlist card (T-156) |
 | `--content-max` | 720 px | Max width of the content column |
 | `--gutter` | 16 px (< 600 px), 24 px (≥ 600 px) | Space between the column and the screen edge |
 
