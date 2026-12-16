@@ -12,7 +12,7 @@ import { inStore } from '../stored.js';
 // Relative to the app's address (Playwright's baseURL), resolved in the page.
 const SETLISTS = 'src/data/setlist-repository.js';
 const SONGS = 'src/data/song-repository.js';
-const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
+const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova'];
 const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
 
 // Calls a function of a repository in the page and returns its result, or the name
@@ -92,16 +92,16 @@ test('changes through the setlist repository survive a reload', async ({ page })
   // Add to setlist: added at the end of the setlists checked, taken out of the others;
   // the unchanged ones keep their changed time.
   const sampleBefore = await call(page, SETLISTS, 'getSetlist', 'sample-setlist');
-  expect(await call(page, SETLISTS, 'setSongSetlists', 'sample-a-od-presova', [added.id, 'sample-setlist'])).toBe(true);
+  expect(await call(page, SETLISTS, 'setSongSetlists', 'sample-ticha-noc', [added.id, 'sample-setlist'])).toBe(true);
   expect(await call(page, SETLISTS, 'setSongSetlists', 'sample-greensleeves', ['sample-setlist'])).toBe(true);
   expect(await call(page, SETLISTS, 'setSongSetlists', 'no-such-song', [added.id])).toBe(false);
 
   await page.reload();
   await expect(page.getByText('7 songs')).toBeVisible();
   const mine = await call(page, SETLISTS, 'getSetlist', added.id);
-  expect(mine.songIds).toEqual(['sample-amazing-grace', 'sample-a-od-presova']);
+  expect(mine.songIds).toEqual(['sample-amazing-grace', 'sample-ticha-noc']);
   const sample = await call(page, SETLISTS, 'getSetlist', 'sample-setlist');
-  expect(sample.songIds).toEqual([...SAMPLE_IDS, 'sample-a-od-presova']);
+  expect(sample.songIds).toEqual([...SAMPLE_IDS, 'sample-ticha-noc']);
   expect(sample.updatedAt > sampleBefore.updatedAt).toBe(true);
 
   // Deleted meanwhile (e.g. in another tab): a change does not bring it back.

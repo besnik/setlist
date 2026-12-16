@@ -87,7 +87,7 @@ test('the Song view holds the screen lock until it is closed', async ({ page }) 
     await expect.poll(() => log(page)).toEqual({ requests: 1, held: 1 });
     await next.click();
     await next.click();
-    await expect(page.locator('.play-bar__count')).toHaveText('3 / 4');
+    await expect(page.locator('.play-bar__count')).toHaveText('3 / 5');
     expect(await log(page)).toEqual({ requests: 1, held: 1 });
 
     await page.getByRole('button', { name: 'Close' }).click();

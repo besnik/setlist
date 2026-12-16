@@ -13,7 +13,7 @@
 import { test, expect } from '@playwright/test';
 
 const SAMPLE = 'sample-setlist';
-const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints'];
+const SAMPLE_IDS = ['sample-amazing-grace', 'sample-greensleeves', 'sample-house-of-the-rising-sun', 'sample-when-the-saints', 'sample-a-od-presova'];
 const playHash = (songId, id = SAMPLE) => `#/play/setlist/${encodeURIComponent(id)}/${encodeURIComponent(songId)}`;
 
 const hash = (page) => page.evaluate(() => location.hash);
@@ -48,7 +48,7 @@ test('a play address shows that song at its place, also after a reload', async (
   await expect(page.locator('.song-header__artist')).toHaveText('Traditional');
   await expect(page.locator('.song-header .key-chip')).toHaveText('Am'); // the Transpose button (T-100)
   await expect(page.locator('.song-sheet')).toBeVisible();
-  await expect(count(page)).toHaveText('3 / 4');
+  await expect(count(page)).toHaveText('3 / 5');
   await expect(nextLine(page)).toHaveText('Next: When the Saints Go Marching In');
   await expect(page.getByRole('button', { name: 'Add to setlist' })).toHaveCount(0);
   await expect(page.locator('.tab-bar')).toHaveCount(0);
@@ -56,7 +56,7 @@ test('a play address shows that song at its place, also after a reload', async (
 
   await page.reload();
   await expect(title(page)).toHaveText('House of the Rising Sun');
-  await expect(count(page)).toHaveText('3 / 4');
+  await expect(count(page)).toHaveText('3 / 5');
 });
 
 // Rules (Previous and next, Close): Next and Previous move one song, open it at the top
@@ -69,7 +69,7 @@ test('Next and Previous move through the setlist and stop at its ends', async ({
   await playFromSetlist(page);
   const entries = await historyLength(page);
 
-  expect(await shown(page)).toEqual(['Amazing Grace', '1 / 4', 'Next: Greensleeves']);
+  expect(await shown(page)).toEqual(['Amazing Grace', '1 / 5', 'Next: Greensleeves']);
   await expect(previous(page)).toHaveAttribute('aria-disabled', 'true');
   await previous(page).click({ force: true }); // Playwright waits for an enabled button otherwise
   await expect(title(page)).toHaveText('Amazing Grace');
@@ -77,33 +77,34 @@ test('Next and Previous move through the setlist and stop at its ends', async ({
   await page.evaluate(() => window.scrollTo(0, 200));
   await next(page).click();
   await expect(title(page)).toHaveText('Greensleeves');
-  expect(await shown(page)).toEqual(['Greensleeves', '2 / 4', 'Next: House of the Rising Sun']);
+  expect(await shown(page)).toEqual(['Greensleeves', '2 / 5', 'Next: House of the Rising Sun']);
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   expect(await hash(page)).toBe(playHash('sample-greensleeves'));
   await expect(previous(page)).toHaveAttribute('aria-disabled', 'false');
 
   await next(page).click();
   await next(page).click();
-  await expect(title(page)).toHaveText('When the Saints Go Marching In');
-  expect(await shown(page)).toEqual(['When the Saints Go Marching In', '4 / 4', 'End of setlist']);
+  await next(page).click();
+  await expect(title(page)).toHaveText('A od Prešova');
+  expect(await shown(page)).toEqual(['A od Prešova', '5 / 5', 'End of setlist']);
   await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
   await next(page).click({ force: true });
-  await expect(count(page)).toHaveText('4 / 4');
-  expect(await hash(page)).toBe(playHash('sample-when-the-saints'));
+  await expect(count(page)).toHaveText('5 / 5');
+  expect(await hash(page)).toBe(playHash('sample-a-od-presova'));
 
   await previous(page).click();
-  await expect(title(page)).toHaveText('House of the Rising Sun');
+  await expect(title(page)).toHaveText('When the Saints Go Marching In');
   expect(await historyLength(page)).toBe(entries);
 
   await test.step('the arrow keys move, a disabled button keeps the focus', async () => {
     await page.keyboard.press('ArrowRight');
-    await expect(title(page)).toHaveText('When the Saints Go Marching In');
+    await expect(title(page)).toHaveText('A od Prešova');
     await page.keyboard.press('ArrowLeft');
-    await expect(title(page)).toHaveText('House of the Rising Sun');
+    await expect(title(page)).toHaveText('When the Saints Go Marching In');
 
     await next(page).focus();
     await page.keyboard.press('Enter');
-    await expect(title(page)).toHaveText('When the Saints Go Marching In');
+    await expect(title(page)).toHaveText('A od Prešova');
     await expect(next(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(next(page)).toBeFocused();
   });

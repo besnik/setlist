@@ -60,7 +60,7 @@ test('Save shows the same song with the changes, then × closes as usual', async
 
   await field(page, 'Artist').fill('Henry VIII');
   await page.getByRole('button', { name: 'Save' }).click();
-  await expectShown(page, ['Greensleeves', '2 / 4', 'Next: House of the Rising Sun']);
+  await expectShown(page, ['Greensleeves', '2 / 5', 'Next: House of the Rising Sun']);
   await expect(page.locator('.song-header')).toContainText('Henry VIII');
   expect(await hash(page)).toBe(playHash('sample-greensleeves'));
 
@@ -76,10 +76,10 @@ test('Delete moves on to the next song, then Back leaves play mode', async ({ pa
   await edit(page);
   await deleteSong(page);
 
-  await expectShown(page, ['House of the Rising Sun', '2 / 3', 'Next: When the Saints Go Marching In']);
+  await expectShown(page, ['House of the Rising Sun', '2 / 4', 'Next: When the Saints Go Marching In']);
   expect(await hash(page)).toBe(playHash('sample-house-of-the-rising-sun'));
   await previous(page).click();
-  await expectShown(page, ['Amazing Grace', '1 / 3', 'Next: House of the Rising Sun']);
+  await expectShown(page, ['Amazing Grace', '1 / 4', 'Next: House of the Rising Sun']);
 
   await page.goBack();
   await expect(setlistHeading(page)).toBeVisible();

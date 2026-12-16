@@ -32,7 +32,7 @@ test('full screen is turned on and off by hand and remembered', async ({ page })
     await expectFull(page, false);
     await fullScreen(page).click();
     await expectFull(page, true);
-    await expect(cornerPosition(page)).toHaveText('2 / 4');
+    await expect(cornerPosition(page)).toHaveText('2 / 5');
   });
 
   await test.step('a tap on the song or a mouse move does not bring the bars back', async () => {
@@ -46,7 +46,7 @@ test('full screen is turned on and off by hand and remembered', async ({ page })
   await test.step('the corner buttons and the keys move, full screen stays', async () => {
     await next(page).click();
     await expect(title(page)).toHaveText('House of the Rising Sun');
-    await expect(cornerPosition(page)).toHaveText('3 / 4');
+    await expect(cornerPosition(page)).toHaveText('3 / 5');
     await previous(page).click();
     await expect(title(page)).toHaveText('Greensleeves');
     await page.keyboard.press('ArrowRight');
