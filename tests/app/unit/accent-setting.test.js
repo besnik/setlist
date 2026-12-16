@@ -84,3 +84,13 @@ test('an unexpected storage error is not hidden', async () => {
   await assert.rejects(repository.getAccent(), TypeError);
   await assert.rejects(repository.setAccent('blue'), TypeError);
 });
+
+// Rule: Reset data does not change the accent colour (it forgets only the resume places and the backup state).
+test('what Reset data forgets leaves the accent colour', async () => {
+  const repository = await freshRepository();
+  await repository.setAccent('forest');
+  await repository.forgetResumes();
+  await repository.forgetBackupState();
+  assert.equal(await repository.getAccent(), 'forest');
+  assert.equal(globalThis.localStorage.items['setlist.accent'], 'forest');
+});
