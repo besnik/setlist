@@ -29,7 +29,7 @@ async function expectBars(page, shown) {
 
 // One flow (testing.md, one test per flow): the toggle hides both bars and the corners
 // show; a tap on the song shows the bars, a second hides them at once, and they hide by
-// themselves after 4 s; the corner buttons and the arrow keys move and full screen stays;
+// themselves after 2 s; the corner buttons and the arrow keys move and full screen stays;
 // the keyboard in a hidden bar shows it; the choice survives a reload; off brings the bars
 // back; leaving play mode in full screen leaves nothing of it, and the Song view has no
 // Full screen button; the corner button and Escape leave full screen; a moving mouse shows

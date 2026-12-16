@@ -91,7 +91,7 @@ A phone on its side shows only about 2–3 lines of the song, because the stage 
 
 - Rule: the stage top bar of play mode has a **Full screen** button (a toggle). The Song view has none.
 - Rule: given full screen is off, when the user taps Full screen, then the stage top bar and the play bar are hidden and the song text uses the whole height of the window. Instead of the bars, play mode shows only a small **position** (`3 / 12`) and a **Leave full screen** button in the top right corner, and two small round **Previous** and **Next** buttons in the bottom left and bottom right corners, over the song text.
-- Rule: given full screen is on, when the user taps the song (anywhere that is not a button, a link or an open panel), then both bars show again over the song text, and the corner buttons and the position hide. They hide by themselves 4 seconds after the last tap on the song or on a button of the bars; a second tap on the song hides them at once.
+- Rule: given full screen is on, when the user taps the song (anywhere that is not a button, a link or an open panel), then both bars show again over the song text, and the corner buttons and the position hide. They hide by themselves 2 seconds after the last tap on the song, a button of the bars or a move of the mouse (CEO, 2026-12-16: 4 s was too long to see what happens); a second tap on the song hides them at once.
 - Rule: a tap on **Leave full screen** turns full screen off at once: the bars come back, as without full screen (CEO, 2026-12-16: full screen must show plainly how to leave it).
 - Rule: given full screen is on, when the mouse moves over the screen, then the bars show as after a tap and hide by themselves in the same way; a click on the song then keeps them shown (a computer has no finger to tap with, CEO 2026-12-16).
 - Rule: while the bars are shown in full screen, the Full screen button is shown as pressed, with the icon of leaving (the corners turned inwards). A tap on it turns full screen off: the bars stay, as without full screen.
@@ -154,7 +154,7 @@ Sizes, colors and states of the play bar, the stage top bar and the stage button
 │ And it's been the ruin of many a poor boy    │
 │ ( ‹ )   Am      E        Am            ( › ) │  corner buttons over the text
 └──────────────────────────────────────────────┘
-  a tap on the song: both bars slide in over the text for 4 s
+  a tap on the song: both bars slide in over the text for 2 s
 ```
 
 Based on a prototype of four variants (T-153, 2026-12-15). Not chosen: **A** — one compact bar at the bottom with all the buttons (always shown, but still takes a strip of the short window); **B** — the same hiding as D, turned on by itself in a short window on its side (≤ 500 px high and wider than high; the CEO preferred a choice that works in any window); **C** — the bars moved to the left and right sides in a short window (the screen changes its look when turned).

@@ -21,7 +21,7 @@ import { setPlayFullScreen } from '../data/settings-repository.js';
 import { delegate } from './events.js';
 
 /** How long the bars stay shown in full screen after the last tap, in ms. */
-export const BARS_MS = 4000;
+export const BARS_MS = 2000; // short, so it is plain that they hide by themselves (CEO, 2026-12-16)
 
 const FULL = 'play--full';
 const BARS_SELECTOR = '.stage-bar, .play-bar';
