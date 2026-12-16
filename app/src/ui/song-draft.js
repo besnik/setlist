@@ -7,6 +7,10 @@
 // and remembers the fields that form opened with. It is given back only while the
 // form still opens with the same fields: a song that was deleted, or changed since
 // (e.g. by an import), drops its draft, so a draft never covers newer stored data.
+//
+// A song text from Import file (M202, ui/import-flow.js) is handed to the add form the
+// same way: kept here in memory until the add form opens and takes it, once. The add
+// form then shows that text in place of its draft.
 
 import { sameFields } from '../domain/song-fields.js';
 
@@ -51,4 +55,25 @@ export function draftOf(form, opened) {
  */
 export function dropDraft(form) {
   if (draft?.form === form) draft = null;
+}
+
+/** @type {string | null} a song text from Import file, until the add form takes it */
+let handed = null;
+
+/**
+ * Hands a song text from Import file to the add form, which takes it when it opens next.
+ * @param {string} text
+ */
+export function handText(text) {
+  handed = text;
+}
+
+/**
+ * The song text handed to the add form, or null; it is given once.
+ * @returns {string | null}
+ */
+export function takeHandedText() {
+  const text = handed;
+  handed = null;
+  return text;
 }

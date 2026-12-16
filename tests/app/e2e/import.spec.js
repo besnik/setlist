@@ -85,13 +85,13 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
   const added = song({ id: 'friend-1', title: 'From a friend', artist: 'Friend', key: 'G', format: 'chordpro', notation: 'german', text: '[G]la', source: 'a book', importedAt: '2026-08-30' });
   const setlist = (fields) => ({ id: 'set', name: 'Set', songIds: [], ...TIMES, ...fields });
 
-  await test.step('the file chooser takes one Setlist file', async () => {
+  await test.step('the file chooser takes one Setlist file or song text', async () => {
     const choosing = page.waitForEvent('filechooser');
     await moreButton(page).click();
     await page.getByRole('menuitem', { name: 'Import file' }).click();
     const chooser = await choosing;
     expect(chooser.isMultiple()).toBe(false);
-    expect(await chooser.element().getAttribute('accept')).toBe('.json,application/json');
+    expect(await chooser.element().getAttribute('accept')).toBe('.json,application/json,.cho,.chordpro,.chopro,.crd,.pro,.txt');
     await chooser.setFiles({
       name: 'songs.json',
       mimeType: 'application/json',

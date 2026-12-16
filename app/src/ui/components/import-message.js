@@ -1,13 +1,14 @@
 // Import messages (product spec import-export.md, "Checking the file", "Conflicts",
-// "Result", "Saving fails"): the words of the messages and of the conflict question an
+// "Result", "Saving fails", "A song text"): the words of the messages and of the conflict question an
 // import shows, from the codes and numbers of the domain (domain/library-file.js,
-// domain/import-plan.js), which never word anything themselves. Every message has a
+// domain/import-plan.js, domain/import-kind.js), which never word anything themselves. Every message has a
 // title and one or more lines; the flow (ui/import-flow.js) shows it in a dialog with
 // one button, Close. The messages hold only numbers; the conflict question also holds
 // the names of the songs and setlists that differ, as plain text (they are escaped
 // where the flow renders them). Pure: codes and numbers in, texts out.
 
 import { FILE_LIMITS } from '../../domain/library-file.js';
+import { SONG_FIELD_LIMITS } from '../../domain/song-fields.js';
 
 /** @typedef {{ title: string, lines: string[] }} Message */
 
@@ -36,6 +37,24 @@ export function fileErrorText(error) {
     default: throw new Error(`fileErrorText: unknown error code '${/** @type {{ code: string }} */ (error).code}'.`);
   }
 }
+
+/**
+ * The message of a song text that cannot go into the New song form (M202).
+ * @param {import('../../domain/import-kind.js').SongTextError} error
+ * @returns {string}
+ */
+export function songTextErrorText(error) {
+  switch (error.code) {
+    case 'not-text': return 'This is not a Setlist file or a song text.';
+    case 'not-utf8': return 'Could not read the song text. Save the file as UTF-8 text, then import it again.';
+    case 'empty': return 'The file is empty.';
+    case 'too-long': return `The song text is too long: ${thousands(error.length)} characters, at most ${thousands(SONG_FIELD_LIMITS.text)}.`;
+    default: throw new Error(`songTextErrorText: unknown error code '${/** @type {{ code: string }} */ (error).code}'.`);
+  }
+}
+
+// 61200 → "61 200": the thousands apart, as the spec writes long numbers.
+const thousands = (number) => String(number).replace(/\B(?=(\d{3})+$)/g, ' ');
 
 // "1 song", "2 songs"; with a word between: "1 damaged song".
 const count = (number, noun, adjective = '') => `${number} ${adjective && `${adjective} `}${noun}${number === 1 ? '' : 's'}`;
