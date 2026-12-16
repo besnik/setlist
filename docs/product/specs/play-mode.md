@@ -89,13 +89,13 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 
 A phone on its side shows only about 2–3 lines of the song, because the stage top bar and the play bar take most of the short window (CEO, 2026-12-15). Full screen hides the bars in any window, so the song gets the whole screen: on its side, upright, on a tablet or a laptop. It is turned on by the player, not by the size of the window (CEO's choice of prototype variant D, 2026-12-15).
 
-- Rule: the stage top bar of play mode has a **Full screen** button (a toggle). The Song view has none.
+- Rule: the stage top bar of play mode has a **Full screen** button (a toggle). The Song view has full screen too, in its More menu, with its own remembered choice (T-157, [songs.md — Full screen](songs.md#song-view-m003)).
 - Rule: given full screen is off, when the user taps Full screen, then the stage top bar and the play bar are hidden and the song text uses the whole height of the window. Instead of the bars, play mode shows only the **Full screen** button in the top right corner, shown as on, two small round **Previous** and **Next** buttons in the bottom left and bottom right corners and the **position** (`3 / 12`) between them, over the song text.
 - Rule: full screen is turned on and off only by hand: given full screen is on, when the user taps the Full screen button, then full screen turns off and the bars come back. Nothing shows the bars by itself: a tap on the song or a move of the mouse does nothing to them (CEO, 2026-12-16: opened and closed by hand, the same way both times; bars that slid in and out by themselves were confusing).
 - Rule: given full screen is on, when the user presses Escape, then full screen turns off and play mode stays; a second Escape closes play mode as usual (CEO, 2026-12-16: on a computer Escape is expected to leave full screen first).
 - Rule: in full screen, Previous, Next, the key chip and the Full screen button are one tap away; close, Edit, A− and A+ come back with the bars (a tap on Full screen, then the button). The swipe and the arrow keys work as without full screen; a swipe that starts on a corner button is not a swipe.
 - Rule: moving to another song keeps full screen on.
-- Rule: the choice is remembered on the device, like the font size: play mode opens in full screen the next time when it was on when it was left, also after closing the app, a restart and an update. *Reset data…* does not change it. Given the browser does not allow storage, the choice is kept while the app is open; given the stored value is damaged, full screen is off.
+- Rule: the choice is remembered on the device, like the font size, apart from the Song view's (T-157): play mode opens in full screen the next time when it was on when it was left, also after closing the app, a restart and an update. *Reset data…* does not change it. Given the browser does not allow storage, the choice is kept while the app is open; given the stored value is damaged, full screen is off.
 - Rule: full screen hides only the app's own bars; the browser's own bars and the browser's fullscreen mode are not changed (an installed app has no address bar anyway).
 
 ## UX and visual design
@@ -174,7 +174,6 @@ The play screen, its queue and remembered place, the routes, the stage parts and
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
 - The browser's own fullscreen API; hiding the bars by the size or the orientation of the window (a full screen that turns on by itself on a phone on its side was prototyped and not chosen, T-153).
-- Full screen in the Song view.
 - Remembering several places per setlist, or the scroll position inside a song; a "from the start" button next to Continue.
 - A swipe with a mouse.
 - A video that keeps playing across songs, or a video control in the play bar (T-095).
