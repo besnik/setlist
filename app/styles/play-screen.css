@@ -61,7 +61,8 @@
 
 .play-button--next {
   width: 96px;
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   color: var(--color-on-accent);
 }
 
@@ -70,7 +71,8 @@
 }
 
 .play-button--next:active:not([aria-disabled="true"]) {
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   filter: brightness(0.85);
 }
 
@@ -172,7 +174,8 @@
 
 .play-corner--next {
   right: max(var(--space-3), env(safe-area-inset-right));
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   color: var(--color-on-accent);
 }
 

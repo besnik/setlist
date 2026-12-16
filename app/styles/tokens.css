@@ -3,7 +3,11 @@
    the rest are added with the screen that needs them. Light values are the default;
    dark values follow the system setting and switch without a reload, unless the user
    chose Light or Dark in Settings (data-theme on <html>, set by theme-start.js and
-   src/ui/theme.js; settings.md, "Theme (M101)"), which wins over the system. */
+   src/ui/theme.js; settings.md, "Theme (M101)"), which wins over the system.
+   The accent colours (--color-accent, -chord, -tint, -accent-fill, -accent-fill-end) take
+   their values from --light-* and --dark-*: Orange here, another accent colour chosen in
+   Settings from its own block at the end (data-accent on <html>; settings.md,
+   "Accent colour (M201)"). */
 
 :root {
   color-scheme: light dark;
@@ -14,12 +18,28 @@
   --color-ink: #14171c;
   --color-muted: #677081;
   --color-line: #e1e4e9;
-  --color-accent: #e8501f;
-  --color-chord: #c2410c;
-  --color-tint: #fdece5;
+  --color-accent: var(--light-accent);
+  --color-chord: var(--light-chord);
+  --color-tint: var(--light-tint);
   --color-danger: #c8372a;
-  --color-accent-fill: #c2410c;
+  --color-accent-fill: var(--light-fill);
+  --color-accent-fill-end: var(--light-fill-end);
   --color-on-accent: #ffffff;
+  /* Filled accent buttons: a soft diagonal blend of a pair's two colours; one colour
+     for an accent of one colour (its end is its fill). */
+  --color-accent-fill-gradient: linear-gradient(135deg, var(--color-accent-fill), var(--color-accent-fill-end));
+
+  /* The accent colour Orange, the default, in the light and the dark theme. */
+  --light-accent: #e8501f;
+  --light-chord: #c2410c;
+  --light-tint: #fdece5;
+  --light-fill: #c2410c;
+  --light-fill-end: #c2410c;
+  --dark-accent: #ff7a4d;
+  --dark-chord: #ffa27d;
+  --dark-tint: #2a1a14;
+  --dark-fill: #ff7a4d;
+  --dark-fill-end: #ff7a4d;
   --color-warn: #a15c07; /* warnings that are not errors: the warning chip, the ring of an unreadable chord (T-101) */
   --color-warn-tint: #fdf3d8;
 
@@ -96,11 +116,12 @@
   --color-ink: #eceef2;
   --color-muted: #9aa1ad;
   --color-line: #2a2f38;
-  --color-accent: #ff7a4d;
-  --color-chord: #ffa27d;
-  --color-tint: #2a1a14;
+  --color-accent: var(--dark-accent);
+  --color-chord: var(--dark-chord);
+  --color-tint: var(--dark-tint);
   --color-danger: #ff6b5e;
-  --color-accent-fill: #ff7a4d;
+  --color-accent-fill: var(--dark-fill);
+  --color-accent-fill-end: var(--dark-fill-end);
   --color-on-accent: #0e1013;
   --color-warn: #f5b83d;
   --color-warn-tint: #2a2210;
@@ -114,13 +135,146 @@
     --color-ink: #eceef2;
     --color-muted: #9aa1ad;
     --color-line: #2a2f38;
-    --color-accent: #ff7a4d;
-    --color-chord: #ffa27d;
-    --color-tint: #2a1a14;
+    --color-accent: var(--dark-accent);
+    --color-chord: var(--dark-chord);
+    --color-tint: var(--dark-tint);
     --color-danger: #ff6b5e;
-    --color-accent-fill: #ff7a4d;
+    --color-accent-fill: var(--dark-fill);
+    --color-accent-fill-end: var(--dark-fill-end);
     --color-on-accent: #0e1013;
     --color-warn: #f5b83d;
     --color-warn-tint: #2a2210;
   }
+}
+
+/* Accent colours chosen in Settings (settings.md, "Accent colour (M201)"; T-154), in the
+   order of src/domain/accent.js; Orange, the default, is in :root above. Each gives the
+   light and the dark theme its values; tests/app/unit/accent-colours.test.js checks that
+   every one is here and passes the contrast of the design guidelines. A pair (Ocean,
+   Forest, Sunset, Berry) has a fill end of its other colour: its filled buttons blend. */
+
+/* Blue, one colour */
+:root[data-accent="blue"] {
+  --light-accent: #2563eb;
+  --light-chord: #1d4ed8;
+  --light-tint: #e6eefd;
+  --light-fill: #1d4ed8;
+  --light-fill-end: #1d4ed8;
+  --dark-accent: #5b9bff;
+  --dark-chord: #93bbff;
+  --dark-tint: #14203a;
+  --dark-fill: #5b9bff;
+  --dark-fill-end: #5b9bff;
+}
+
+/* Teal, one colour */
+:root[data-accent="teal"] {
+  --light-accent: #0d9488;
+  --light-chord: #0f766e;
+  --light-tint: #dff4f1;
+  --light-fill: #0f766e;
+  --light-fill-end: #0f766e;
+  --dark-accent: #2dd4bf;
+  --dark-chord: #7ee5d6;
+  --dark-tint: #10282a;
+  --dark-fill: #2dd4bf;
+  --dark-fill-end: #2dd4bf;
+}
+
+/* Violet, one colour */
+:root[data-accent="violet"] {
+  --light-accent: #7c3aed;
+  --light-chord: #6d28d9;
+  --light-tint: #efe7fd;
+  --light-fill: #6d28d9;
+  --light-fill-end: #6d28d9;
+  --dark-accent: #a78bfa;
+  --dark-chord: #c4b5fd;
+  --dark-tint: #211a38;
+  --dark-fill: #a78bfa;
+  --dark-fill-end: #a78bfa;
+}
+
+/* Pink, one colour */
+:root[data-accent="pink"] {
+  --light-accent: #db2777;
+  --light-chord: #be185d;
+  --light-tint: #fce7f1;
+  --light-fill: #be185d;
+  --light-fill-end: #be185d;
+  --dark-accent: #f472b6;
+  --dark-chord: #f9a8d4;
+  --dark-tint: #2e1522;
+  --dark-fill: #f472b6;
+  --dark-fill-end: #f472b6;
+}
+
+/* Graphite, one colour */
+:root[data-accent="graphite"] {
+  --light-accent: #475569;
+  --light-chord: #334155;
+  --light-tint: #e9edf2;
+  --light-fill: #334155;
+  --light-fill-end: #334155;
+  --dark-accent: #cbd5e1;
+  --dark-chord: #e2e8f0;
+  --dark-tint: #232830;
+  --dark-fill: #cbd5e1;
+  --dark-fill-end: #cbd5e1;
+}
+
+/* Ocean, navy and sky blue */
+:root[data-accent="ocean"] {
+  --light-accent: #2563eb;
+  --light-chord: #1e40af;
+  --light-tint: #e0f2fe;
+  --light-fill: #1e3a8a;
+  --light-fill-end: #0369a1;
+  --dark-accent: #38bdf8;
+  --dark-chord: #7dd3fc;
+  --dark-tint: #0c2433;
+  --dark-fill: #60a5fa;
+  --dark-fill-end: #38bdf8;
+}
+
+/* Forest, deep green and mint */
+:root[data-accent="forest"] {
+  --light-accent: #15803d;
+  --light-chord: #166534;
+  --light-tint: #d1fae5;
+  --light-fill: #14532d;
+  --light-fill-end: #047857;
+  --dark-accent: #34d399;
+  --dark-chord: #86efac;
+  --dark-tint: #0f2a1e;
+  --dark-fill: #4ade80;
+  --dark-fill-end: #6ee7b7;
+}
+
+/* Sunset, red-orange and yellow */
+:root[data-accent="sunset"] {
+  --light-accent: #dc4a0c;
+  --light-chord: #c2410c;
+  --light-tint: #fef3c7;
+  --light-fill: #c2410c;
+  --light-fill-end: #b45309;
+  --dark-accent: #fb923c;
+  --dark-chord: #fdba74;
+  --dark-tint: #2e1c12;
+  --dark-fill: #fb923c;
+  --dark-fill-end: #fbbf24;
+}
+
+/* Berry, burgundy and pink */
+:root[data-accent="berry"] {
+  --light-accent: #be185d;
+  --light-chord: #9f1239;
+  --light-tint: #fce7f3;
+  --light-fill: #881337;
+  --light-fill-end: #be185d;
+  --dark-accent: #f472b6;
+  --dark-chord: #f9a8d4;
+  --dark-tint: #2e1522;
+  --dark-fill: #f472b6;
+  --dark-fill-end: #fda4af;
 }

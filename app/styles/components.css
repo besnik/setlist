@@ -423,12 +423,14 @@
 
 /* A toggle that is on (Columns): the accent fill, the icon on it. */
 .stage-button[aria-pressed="true"] {
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   color: var(--color-on-accent);
 }
 
 .stage-button[aria-pressed="true"]:active {
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   filter: brightness(0.85);
 }
 
@@ -613,7 +615,8 @@
   width: var(--touch-stage);
   height: var(--touch-stage);
   border-radius: 50%;
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   color: var(--color-on-accent);
 }
 
@@ -805,7 +808,8 @@
 }
 
 .pill-button--accent {
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   color: var(--color-on-accent);
 }
 
@@ -868,7 +872,8 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--color-accent-fill);
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
   color: var(--color-on-accent);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;

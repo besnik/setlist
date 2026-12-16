@@ -5,7 +5,8 @@
 // in play mode (Play mode, T-095) is saved as soon as the box is changed
 // (setPlayVideo); play mode reads it each time a setlist is played. Theme (M101) is
 // saved and put on the page as soon as a value is chosen (setTheme, applyTheme): the
-// whole app takes the new colors at once.
+// whole app takes the new colors at once. Accent colour (T-154) the same way
+// (setAccent, applyAccent).
 // The back button and Escape close it: back in the history when it was opened from
 // the Songs or the Setlists screen (that screen then shows its search text and scroll
 // position as they were), else the Songs screen in place of this address, so the app
@@ -27,15 +28,17 @@
 
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { forgetBackupState, forgetResumes, getChordNotation, getPlayVideo, getTheme, setChordNotation, setPlayVideo, setTheme } from '../../data/settings-repository.js';
+import {
+  forgetBackupState, forgetResumes, getAccent, getChordNotation, getPlayVideo, getTheme, setAccent, setChordNotation, setPlayVideo, setTheme,
+} from '../../data/settings-repository.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
-import { applyTheme } from '../theme.js';
+import { applyAccent, applyTheme } from '../theme.js';
 import { forgetSyncConnection, isSyncConnected, startSyncFlow, syncCard } from '../sync-flow.js';
 import { getSyncState } from '../../data/sync/sync-state.js';
 import {
-  CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, RESET_SYNC_LINE_ID, SYNC_CARD_ID, THEME_ACTION, settingsView,
+  ACCENT_ACTION, CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, RESET_SYNC_LINE_ID, SYNC_CARD_ID, THEME_ACTION, settingsView,
 } from '../views/settings-view.js';
 
 /**
@@ -47,7 +50,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
     async load() {
       const syncState = await getSyncState();
-      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), syncState };
+      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), accent: await getAccent(), syncState };
     },
 
     show(root, /** @type {Omit<Parameters<typeof settingsView>[0], 'sync'> & { syncState: import('../../data/sync/sync-state.js').SyncState }} */ settings, navigation) {
@@ -91,6 +94,10 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
           [THEME_ACTION]: (_event, radio) => {
             applyTheme(radio.value);
             return setTheme(radio.value);
+          },
+          [ACCENT_ACTION]: (_event, radio) => {
+            applyAccent(radio.value);
+            return setAccent(radio.value);
           },
         }),
         onKeys(document, { Escape: navigation.close }),
