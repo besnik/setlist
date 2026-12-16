@@ -121,7 +121,7 @@ A reminder so the songbook does not live on one device for months without a back
 #### Choosing the file
 
 - Rule: Import file opens the device's file chooser. Given the user chooses a file, then the app reads and checks it (see *Checking the file*); given the user closes the chooser without a file, nothing happens.
-- Rule *(M202)*: Import file takes two kinds of file: a **Setlist file** (many songs and setlists, the rest of this section) and a **song text** (one song as ChordPro or chords over lyrics, see *A song text*). The app tells them apart by the content, not by the file's name or extension: a file whose text is JSON is a Setlist file; any other file is a song text (CEO, 2026-12-16: the item keeps its name, the app finds out what the file is). The chooser offers `.json`, `.cho`, `.chordpro`, `.chopro`, `.crd`, `.pro` and `.txt` files; where the device lets the user choose any file, the content still decides.
+- Rule *(M202)*: Import file takes two kinds of file: a **Setlist file** (many songs and setlists, the rest of this section) and a **song text** (one song as ChordPro or chords over lyrics, see *A song text*). The app tells them apart mostly by the content (CEO, 2026-12-16: the item keeps its name, the app finds out what the file is): the file is read as UTF-8 and a byte order mark at its start is dropped; then, given the file's name ends with `.json` (letter case ignored) or its text is JSON (any JSON value, also a list or a number), it is checked as a Setlist file exactly as before — so a damaged backup still gets "This is not a Setlist file.", never the song form; otherwise it is a song text. The name is used only for this choice, never shown or stored. The chooser offers `.json`, `.cho`, `.chordpro`, `.chopro`, `.crd`, `.pro` and `.txt` files; where the device lets the user choose any file, the content still decides.
 - Rule: nothing is saved before the file has been checked and, when there are conflicts, the user has chosen what to do. A whole import is saved at once: all of it, or nothing.
 
 #### Checking the file
@@ -146,7 +146,7 @@ A reminder so the songbook does not live on one device for months without a back
 
 One song from a file — e.g. a `.cho` file downloaded from a website or written by the private scripts — comes in as if its text were pasted into the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m011)). Nothing is saved until the user saves the form.
 
-- Rule: the file is read as UTF-8 text; a byte order mark at its start is dropped (it marks the file, it is not part of the song); everything else is kept exactly as written.
+- Rule: the text is kept exactly as read (UTF-8, without the byte order mark, which marks the file and is not part of the song).
 - Rule: given one of these, then nothing changes and a message shows, titled "Import file", with one button, Close:
 
   | When | Message |
