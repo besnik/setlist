@@ -23,7 +23,7 @@ test('in a german song a chord with B#, Bb or Hb as root or bass is unreadable',
 // Rule: in a chordpro song, brackets that are neither a chord nor a bar mark.
 test('chordpro brackets that are neither a chord nor a bar mark are unreadable', () => {
   const chordpro = { format: 'chordpro' };
-  assert.deepEqual(marked(chordpro, ['CM7', 'C6/9', 'Intro', 'fis', 'Fis', 'Es7', 'G', 'Am7', '|', 'x2', 'N.C.', '%']), ['CM7', 'C6/9', 'Intro', 'fis']);
+  assert.deepEqual(marked(chordpro, ['CΔ7', 'C7alt', 'Intro', 'fis', 'Fis', 'Es7', 'G', 'Am7', '|', 'x2', 'N.C.', '%']), ['CΔ7', 'C7alt', 'Intro', 'fis']);
   assert.deepEqual(marked(chordpro, ['H7']), ['H7']);
 });
 
@@ -35,7 +35,7 @@ test('a chord in parentheses counts by its content', () => {
 
 // Rule: in a plain song only words of chord lines can be unreadable.
 test('in a plain song only chord lines count', () => {
-  const text = 'H7   E\nHere is H in a lyric line\nCM7 G\n';
+  const text = 'H7   E\nHere is H in a lyric line\nCΔ7 G\n';
   assert.deepEqual(unreadableReport(song({ text })).chords, ['H7']);
 });
 
@@ -57,8 +57,8 @@ test('the list has each written form once, in order of first appearance', () => 
 });
 
 test('a chordpro song lists its brackets in order', () => {
-  const text = '{title: X}\n[Intro]\n[G]Amazing [H7]grace\n[CM7]how [H7]sweet';
-  assert.deepEqual(unreadableReport(song({ format: 'chordpro', text })).chords, ['Intro', 'H7', 'CM7']);
+  const text = '{title: X}\n[Intro]\n[G]Amazing [H7]grace\n[CΔ7]how [H7]sweet';
+  assert.deepEqual(unreadableReport(song({ format: 'chordpro', text })).chords, ['Intro', 'H7', 'CΔ7']);
 });
 
 // Rule: an ambiguous key counts as one more item; a key that is not a chord does not.
@@ -79,8 +79,8 @@ test('a song with nothing unreadable has an empty report', () => {
 // Rule: the hint by the reason — ambiguous or unknown chords.
 test('ambiguous is true only when an item is an ambiguous chord of the pattern', () => {
   assert.equal(unreadableReport(song({ text: 'H7 E' })).ambiguous, true);
-  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[CM7]la [Intro]' })).ambiguous, false);
-  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[CM7]la [H]' })).ambiguous, true);
+  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[CΔ7]la [Intro]' })).ambiguous, false);
+  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[CΔ7]la [H]' })).ambiguous, true);
 });
 
 // Rule: the switch is offered only when the other notation leaves nothing unreadable.
@@ -90,8 +90,8 @@ test('the switch is offered only when the other notation fixes everything', () =
   assert.equal(unreadableReport(song({ notation: 'german', text: 'Bb F/Bb' })).fix, 'international');
   // H7 is fixed by German, but Bb is then ambiguous.
   assert.equal(unreadableReport(song({ text: 'H7 Bb' })).fix, null);
-  // CM7 is unreadable in any notation.
-  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[H7]la [CM7]' })).fix, null);
+  // CΔ7 is unreadable in any notation.
+  assert.equal(unreadableReport(song({ format: 'chordpro', text: '[H7]la [CΔ7]' })).fix, null);
   assert.equal(unreadableReport(song({ text: 'G C' })).fix, null);
 });
 
@@ -103,4 +103,13 @@ test('German spelled names are never unreadable', () => {
     assert.deepEqual(marked({ notation, format: 'chordpro' }, words), [], notation);
   }
   assert.equal(unreadableReport(song({ format: 'chordpro', text: '[Fis]la [Es]la', key: 'Es' })).count, 0);
+});
+
+// Rule (M202, T-163): the shapes of song websites are chords of the pattern; ♯ and ♭
+// count as # and b, so a ♭ chord is ambiguous where its b chord is.
+test('the shapes of song websites are readable; ♭ counts as b', () => {
+  const words = ['CM7', 'C6/9', 'Cm7(b5)', 'A7(#9)', 'C°', 'Cø', 'A-7', 'F♯m', 'E♭/G'];
+  assert.deepEqual(marked({ format: 'chordpro', notation: 'international' }, words), []);
+  assert.deepEqual(marked({ format: 'chordpro', notation: 'german' }, [...words, 'B♭', 'H♭7', 'F/B♭']), ['B♭', 'H♭7', 'F/B♭']);
+  assert.deepEqual(marked({ format: 'chordpro', notation: 'international' }, ['H♭', 'Hø7']), ['H♭', 'Hø7']);
 });

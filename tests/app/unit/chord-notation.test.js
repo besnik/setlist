@@ -56,7 +56,7 @@ test('only B and H change, and only between the two notations', () => {
   assert.equal(convertChord('H', 'german', 'german'), 'H');
   assert.equal(convertChord('B', 'unknown', 'german'), 'B');
   assert.equal(convertChord('H', 'unknown', 'international'), 'H');
-  for (const word of ['CM7', 'C6/9', 'Intro', '|', 'x2', 'N.C.', 'Bass']) assert.equal(convertChord(word, 'german', 'international'), word);
+  for (const word of ['CΔ7', 'C7alt', 'Intro', '|', 'x2', 'N.C.', 'Bass']) assert.equal(convertChord(word, 'german', 'international'), word);
 });
 
 // Rule: ambiguous chords are shown as written, a slash chord with one ambiguous note whole.
@@ -199,4 +199,22 @@ test('a transposed song with spelled names: moved first, then converted', () => 
   const asWritten = chordDisplay(song({ key: 'Es', text: 'Es  B\nla', transpose: 2 }), 'as-written');
   assert.equal(asWritten.key, 'Es');
   assert.equal(asWritten.chord('Fis'), 'Ab'); // F major is written with flats
+});
+
+// Rule (M202, T-163): ♯ and ♭ count as # and b; a converted chord is written with # and
+// b, a chord whose letters do not change is shown as written.
+test('converting a chord with ♯ or ♭ writes # and b', () => {
+  assert.equal(convertChord('B♭7', 'international', 'german'), 'B7');
+  assert.equal(convertChord('E♭/B', 'international', 'german'), 'Eb/H');
+  assert.equal(convertChord('F♯m7', 'international', 'german'), 'F♯m7');
+  assert.equal(convertChord('H♭', 'german', 'international'), 'H♭'); // ambiguous: as written
+  assert.equal(convertChord('B♭', 'german', 'international'), 'B♭'); // ambiguous: as written
+  assert.equal(convertChord('B♭', 'international', 'as-written'), 'B♭');
+});
+
+test('the shapes of song websites are converted like other chords', () => {
+  assert.equal(convertChord('BM7', 'international', 'german'), 'HM7');
+  assert.equal(convertChord('B-7(b5)', 'international', 'german'), 'H-7(b5)');
+  assert.equal(convertChord('H6/9', 'german', 'international'), 'B6/9');
+  assert.equal(convertChord('Hø7/F#', 'german', 'international'), 'Bø7/F#');
 });

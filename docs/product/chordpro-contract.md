@@ -1,6 +1,6 @@
 # ChordPro for Setlist — the song contract
 
-- **Contract version:** 1 (M011, 2026-12)
+- **Contract version:** 2 (M202, 2026-12: more chord shapes are read)
 - **Status:** approved (the CEO, with the M011 spec)
 
 This document says which ChordPro text Setlist reads and what it does with each part. It is written for **anyone who makes songs for Setlist**: a person, an AI chat with the [AI prompt](#the-ai-prompt), or a script — above all the owner's private scripts that turn a song from a website, a photo or a PDF into ChordPro. It is self-contained: read it without the rest of this repository.
@@ -44,7 +44,7 @@ Setlist reads a subset of [ChordPro](https://www.chordpro.org).
 
 | Write | Meaning | Shown as |
 |---|---|---|
-| `[G]`, `[F#m7]`, `[H7]`, `[C/G]`, `[(D)]` | a chord, right before the syllable it is played on: `Ama[C]zing` | the chord above its syllable, as written |
+| `[G]`, `[F#m7]`, `[H7]`, `[C/G]`, `[(D)]`; also `[CM7]`, `[A-7]`, `[C°]`, `[Cø7]`, `[C6/9]`, `[Cm7(b5)]`, `[B♭]` | a chord, right before the syllable it is played on: `Ama[C]zing` | the chord above its syllable, as written |
 | `[N.C.]`, `[x2]`, `[%]` | no chord, a repeat | above the text, as written (not counted as a chord when the app selects the format) |
 | `[G] [C] [D]` on a line of its own | an instrumental line | the chords in one row |
 | `{start_of_verse}` … `{end_of_verse}` (short `{sov}` … `{eov}`) | a verse | numbered `1.`, `2.` … in the margin |
@@ -61,7 +61,7 @@ Rules of the body:
 - **Chords as in the original.** Do not transpose, simplify, "fix" or add chords; `H` stays `H`, `Ami` stays `Ami`. A song without chords in the original has no chords.
 - **Lyrics as in the original.** Same language, spelling and diacritics; do not translate, correct or complete them.
 - Sections do not nest. A section ends at its end directive, at the start of the next section, or with the song.
-- The app shows a chord it cannot read (e.g. `CM7`) with a warning; it is still kept.
+- The app shows a chord it cannot read (e.g. `CΔ7`, `C7alt`) with a warning; it is still kept.
 - Use no other features (tabs, grids, chord diagrams, several songs in one text): they are kept but not shown.
 
 ## Limits

@@ -6,7 +6,10 @@
 // Knows letters only, not what they mean: which note `B` or `H` is depends on the
 // song's notation and is decided by the caller. German spelled names ("Chord notation
 // (M10)", T-089) are read as their letter and accidental (`Es` is E and b) and keep
-// how they were written. Pure logic, no browser APIs.
+// how they were written. The shapes of song websites (M202, T-163) — `M7`, `-`, `°`,
+// `ø`, `6/9`, extensions in parentheses, the signs `♯` and `♭` — are part of the same
+// pattern, so the transposer, the notation and the unreadable chords follow it. Pure
+// logic, no browser APIs.
 
 // German spelled names and the letter and accidental each stands for. Never B or H,
 // so none of them is ambiguous in either notation.
@@ -16,15 +19,20 @@ const SPELLED = new Map([
 ]);
 const SPELLED_NAMES = new Map([...SPELLED].map(([name, [letter, accidental]]) => [`${letter}${accidental}`, name]));
 
-// A chord: root (H = B in Central Europe), optional accidental, any sequence of
-// qualities and extensions, optional slash bass note. A spelled name stands for the
-// root and its accidental; it comes first, so that 'Asus4' still reads as A + 'sus4'
-// by backtracking. Letter case matters, so lyric words such as 'a', 'am', 'add' or
-// 'es' never match. Parentheses mark an optional chord.
+// A chord: root (H = B in Central Europe), optional accidental, an optional `-` for
+// minor, any sequence of qualities and extensions, one optional group of extensions in
+// parentheses separated by commas, optional slash bass note. A spelled name stands for
+// the root and its accidental; it comes first, so that 'Asus4' still reads as A +
+// 'sus4' by backtracking. `6/9` comes before `6`, and `M` is major only directly before
+// a number. Letter case matters, so lyric words such as 'a', 'am', 'add' or 'es' never
+// match. Parentheses around the whole word mark an optional chord. The signs `♯` and
+// `♭` are read as `#` and `b` before the pattern (see parseChord).
 const ROOT = `(?:(${[...SPELLED.keys()].join('|')})|([A-H])([#b]?))`;
-const EXTENSION = '(?:min|mi|maj|m|dim|aug|sus|add|\\+|[#b]?(?:11|13|2|4|5|6|7|9))';
-const BODY = `${ROOT}(${EXTENSION}*)(?:/${ROOT})?`;
+const EXTENSION = '(?:min|mi|maj|m|M(?=\\d)|dim|aug|sus|add|\\+|°|ø|6/9|[#b]?(?:11|13|2|4|5|6|7|9))';
+const GROUP = `\\(${EXTENSION}+(?:,${EXTENSION}+)*\\)`;
+const BODY = `${ROOT}(-?${EXTENSION}*(?:${GROUP})?)(?:/${ROOT})?`;
 const CHORD = new RegExp(`^(?:${BODY}|\\(${BODY}\\))$`);
+const SIGNS = /[♯♭]/;
 
 /**
  * A letter name with its accidental, e.g. `F` and `#`. `spelled` is true when it was
@@ -34,18 +42,22 @@ const CHORD = new RegExp(`^(?:${BODY}|\\(${BODY}\\))$`);
 
 /**
  * The parts of a chord. `F#m7/C#` is root F#, rest 'm7', bass C#; `(E)` is root E in
- * parentheses. `rest` is kept as written.
- * @typedef {{ root: NoteName, rest: string, bass: NoteName | null, parens: boolean }} ChordName
+ * parentheses. `rest` is kept as written, with `♯` and `♭` read as `#` and `b`.
+ * `written` is the word as written when it has the signs `♯` or `♭` (`B♭`): formatChord
+ * gives it back while the chord is unchanged, and writes `#` and `b` once a note moves
+ * or is converted.
+ * @typedef {{ root: NoteName, rest: string, bass: NoteName | null, parens: boolean, written?: string }} ChordName
  */
 
 /**
  * Reads a chord, or returns null when the word is not a chord of the pattern
- * (e.g. 'CM7', 'C6/9', 'es', 'am', '(chorus)').
+ * (e.g. 'CΔ7', 'C7alt', 'Co', 'es', 'am', '(chorus)'). `♯` and `♭` count as `#` and
+ * `b` (`F♯m` is F# + 'm').
  * @param {string} word one word, without spaces
  * @returns {ChordName | null}
  */
 export function parseChord(word) {
-  const match = CHORD.exec(word);
+  const match = CHORD.exec(withAsciiSigns(word));
   if (!match) return null;
   const parens = word.startsWith('(');
   const [spelled, letter, accidental, rest, bassSpelled, bassLetter, bassAccidental] = match.slice(parens ? 8 : 1, parens ? 15 : 8);
@@ -54,6 +66,7 @@ export function parseChord(word) {
     rest,
     bass: bassSpelled === undefined && bassLetter === undefined ? null : noteName(bassSpelled, bassLetter, bassAccidental),
     parens,
+    ...(SIGNS.test(word) ? { written: word } : {}),
   };
 }
 
@@ -63,27 +76,39 @@ export function parseChord(word) {
  * @returns {boolean}
  */
 export function isChord(word) {
-  return CHORD.test(word);
+  return CHORD.test(withAsciiSigns(word));
 }
 
 /**
- * Writes a chord back; `formatChord(parseChord(word))` is the word as written.
+ * Writes a chord back; `formatChord(parseChord(word))` is the word as written. A chord
+ * written with `♯` or `♭` is written with `#` and `b` once its root or bass note
+ * changes (`B♭` moved up 2 → `C`, `E♭/B` converted to German → `Eb/H`).
  * @param {ChordName} chord
  * @returns {string}
  */
-export function formatChord({ root, rest, bass, parens }) {
+export function formatChord({ root, rest, bass, parens, written }) {
   const body = `${writeName(root)}${rest}${bass ? `/${writeName(bass)}` : ''}`;
-  return parens ? `(${body})` : body;
+  const chord = parens ? `(${body})` : body;
+  return written !== undefined && withAsciiSigns(written) === chord ? written : chord;
 }
 
 /**
- * True when the chord is minor: its root is followed by `m`, `mi` or `min` but not
- * `maj` ('Am', 'Ami', 'Am7' are minor; 'Cmaj7' is major).
+ * True when the chord is minor: its root is followed by `m`, `mi`, `min` (but not
+ * `maj`) or `-` ('Am', 'Ami', 'Am7', 'A-7' are minor; 'Cmaj7' and 'CM7' are major).
  * @param {ChordName} chord
  * @returns {boolean}
  */
 export function isMinor({ rest }) {
-  return /^m(?!aj)/.test(rest);
+  return /^(?:m(?!aj)|-)/.test(rest);
+}
+
+/**
+ * The word with the signs `♯` and `♭` written as `#` and `b`.
+ * @param {string} word
+ * @returns {string}
+ */
+function withAsciiSigns(word) {
+  return word.replaceAll('♯', '#').replaceAll('♭', 'b');
 }
 
 /**

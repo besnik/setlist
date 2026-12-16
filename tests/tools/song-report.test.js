@@ -24,8 +24,8 @@ test('a chords-over-lyrics text: chord lines, near-misses and directives shown a
 });
 
 test('unreadable chords are listed for the default and the international notation', () => {
-  const summary = summarize('[H7]Hidden [Bb]words [CM7]x');
-  assert.deepEqual(summary.unreadable, { german: ['Bb', 'CM7'], international: ['H7', 'CM7'] });
+  const summary = summarize('[H7]Hidden [Bb]words [CΔ7]x');
+  assert.deepEqual(summary.unreadable, { german: ['Bb', 'CΔ7'], international: ['H7', 'CΔ7'] });
 });
 
 // Rule: the summary holds no lyrics — nothing of the text outside chords and directive names.

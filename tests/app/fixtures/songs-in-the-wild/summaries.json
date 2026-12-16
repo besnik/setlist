@@ -32,15 +32,11 @@
     ],
     "unreadable": {
       "german": [
-        "G-D-G",
-        "C-",
-        "D-"
+        "G-D-G"
       ],
       "international": [
         "G-D-G",
-        "Hmi",
-        "C-",
-        "D-"
+        "Hmi"
       ]
     },
     "sections": {},
@@ -351,25 +347,21 @@
     "lyricBraceLines": [],
     "chords": [
       "C",
+      "CM7",
       "D",
       "G",
-      "Hmi"
+      "Hmi",
+      "Hmi7"
     ],
     "unreadable": {
       "german": [],
       "international": [
-        "Hmi"
+        "Hmi",
+        "Hmi7"
       ]
     },
-    "chordLines": 12,
-    "nearChordLines": [
-      13,
-      15,
-      17,
-      40,
-      41,
-      42
-    ]
+    "chordLines": 18,
+    "nearChordLines": []
   },
   "cz/cz-11.pro": {
     "format": "chordpro",
@@ -1566,17 +1558,25 @@
     },
     "directives": {},
     "lyricBraceLines": [],
-    "chords": [],
+    "chords": [
+      "A-7",
+      "A7(#9)",
+      "B♭",
+      "C6/9",
+      "CM7",
+      "Cm7(b5)",
+      "C°",
+      "Cø",
+      "F♯m"
+    ],
     "unreadable": {
-      "german": [],
+      "german": [
+        "B♭"
+      ],
       "international": []
     },
-    "chordLines": 0,
-    "nearChordLines": [
-      2,
-      4,
-      6
-    ]
+    "chordLines": 3,
+    "nearChordLines": []
   },
   "shapes/s04-extended-chords.cho": {
     "format": "chordpro",
@@ -1607,27 +1607,9 @@
     ],
     "unreadable": {
       "german": [
-        "CM7",
-        "C6/9",
-        "Cm7(b5)",
-        "A7(#9)",
-        "C°",
-        "Cø",
-        "A-7",
-        "F♯m",
         "B♭"
       ],
-      "international": [
-        "CM7",
-        "C6/9",
-        "Cm7(b5)",
-        "A7(#9)",
-        "C°",
-        "Cø",
-        "A-7",
-        "F♯m",
-        "B♭"
-      ]
+      "international": []
     },
     "sections": {},
     "chordLines": 3,
@@ -2679,8 +2661,14 @@
     "directives": {},
     "lyricBraceLines": [],
     "chords": [
+      "Am",
+      "Am7",
       "C",
+      "C-",
       "D",
+      "D+",
+      "D-",
+      "D7",
       "Em",
       "G",
       "Hm"
@@ -2691,11 +2679,9 @@
         "Hm"
       ]
     },
-    "chordLines": 12,
+    "chordLines": 14,
     "nearChordLines": [
-      5,
-      41,
-      43
+      5
     ]
   },
   "sk/sk-15.pro": {

@@ -14,7 +14,7 @@ const record = (id, changes = {}) => ({
 });
 const SONGS = [
   record('ambiguous', { title: 'Ambiguous song' }),
-  record('chordpro', { title: 'ChordPro song', format: 'chordpro', key: 'G', text: '[Intro]\n[G]Ama[CM7]zing [D]grace' }),
+  record('chordpro', { title: 'ChordPro song', format: 'chordpro', key: 'G', text: '[Intro]\n[G]Ama[CΔ7]zing [D]grace' }),
   record('clean', { title: 'Clean song', key: 'G', text: 'G  C\nla la' }),
   record('unknown', { title: 'Unknown song', notation: 'unknown' }),
 ];
@@ -52,7 +52,7 @@ test('unreadable chords are marked in place', async ({ page }) => {
   expect(Math.abs(offset)).toBeLessThan(1);
 
   await page.goto('./#/song/chordpro');
-  await expect(marks(page)).toHaveText(['Intro', 'CM7']);
+  await expect(marks(page)).toHaveText(['Intro', 'CΔ7']);
 
   await page.goto('./#/song/clean');
   await expect(marks(page)).toHaveCount(0);

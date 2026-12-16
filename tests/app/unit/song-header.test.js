@@ -106,7 +106,7 @@ test('a header directive makes the text ChordPro, also with an empty value', () 
 });
 
 test('brackets without a chord do not make the text ChordPro', () => {
-  assert.equal(format('[Verse 1]', 'Lyrics', '[Refrén]', '[x2]', '[N.C.]', '[%]', '[]', '[CM7]', '[am]'), null);
+  assert.equal(format('[Verse 1]', 'Lyrics', '[Refrén]', '[x2]', '[N.C.]', '[%]', '[]', '[CΔ7]', '[am]'), null);
   assert.equal(format('[G', 'and]'), null, 'a chord does not span lines');
 });
 

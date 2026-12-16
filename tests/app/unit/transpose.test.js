@@ -80,7 +80,7 @@ test('minor and major keys on the same note may differ in spelling', () => {
 });
 
 test('a key that cannot be read as a chord has no new key', () => {
-  for (const key of ['G dur', '', 'h', 'CM7']) assert.equal(newKey(key, by(2)), null, key);
+  for (const key of ['G dur', '', 'h', 'CΔ7']) assert.equal(newKey(key, by(2)), null, key);
   assert.equal(newKey('H', by(2, 'C', 'international')), null); // ambiguous
   assert.equal(newKey('Bb', by(2, 'C', 'german')), null); // ambiguous
 });
@@ -128,9 +128,9 @@ test('ambiguous chords stay as written', () => {
   assert.equal(transposeChord('B', g), 'C');
 });
 
-// Rule: words outside the pattern stay as written (CM7, C6/9, German spelled names until T-089).
+// Rule: words outside the pattern stay as written (CΔ7, C7alt, lowercase names).
 test('words outside the chord pattern stay as written', () => {
-  for (const word of ['CM7', 'C6/9', 'es', 'fis', 'Eis', '|', 'x2', 'N.C.', 'Capo']) assert.equal(transposeChord(word, by(2)), word);
+  for (const word of ['CΔ7', 'C7alt', 'es', 'fis', 'Eis', '|', 'x2', 'N.C.', 'Capo']) assert.equal(transposeChord(word, by(2)), word);
 });
 
 // Rule: in a plain song a moved chord keeps its column; the spaces after it take the difference.
@@ -168,13 +168,13 @@ test('tabs on a chord line stay', () => {
 
 // Rule: in a chordpro song only bracket chords of the pattern move.
 test('chordpro: bracket chords move, comments and text stay', () => {
-  const text = '{comment: Capo 2}\n{start_of_chorus}\n[G]Amazing [C]grace, [(D)]how [CM7]sweet\n{end_of_chorus}\nNo [H]chords | x2';
+  const text = '{comment: Capo 2}\n{start_of_chorus}\n[G]Amazing [C]grace, [(D)]how [CΔ7]sweet\n{end_of_chorus}\nNo [H]chords | x2';
   const blocks = movedBlocks(text, by(2, 'G'));
   assert.deepEqual(blocks, [
     { type: 'comment', text: 'Capo 2' },
     {
       type: 'section', kind: 'chorus', mark: 'R:', lines: [
-        { type: 'line', pieces: [{ chord: 'A', text: 'Amazing ' }, { chord: 'D', text: 'grace, ' }, { chord: '(E)', text: 'how ' }, { chord: 'CM7', text: 'sweet' }] },
+        { type: 'line', pieces: [{ chord: 'A', text: 'Amazing ' }, { chord: 'D', text: 'grace, ' }, { chord: '(E)', text: 'how ' }, { chord: 'CΔ7', text: 'sweet' }] },
       ],
     },
     { type: 'line', pieces: [{ chord: '', text: 'No ' }, { chord: 'H', text: 'chords | x2' }] },
@@ -192,8 +192,8 @@ test('without a key the first chord decides sharps or flats', () => {
   const plain = song({ text: 'Intro\nAmazing grace\n   F     C\nla la\nG D' });
   assert.equal(transpositionOf(plain, 5)?.flats, true); // F +5 = Bb
   assert.equal(transpositionOf(plain, 1)?.flats, false); // F +1 = F#
-  const pro = song({ format: 'chordpro', text: '{comment: Capo 2}\n[CM7]la [Dm]la [G]la' });
-  assert.equal(transpositionOf(pro, 5)?.flats, true); // CM7 does not count; Dm +5 = Gm
+  const pro = song({ format: 'chordpro', text: '{comment: Capo 2}\n[CΔ7]la [Dm]la [G]la' });
+  assert.equal(transpositionOf(pro, 5)?.flats, true); // CΔ7 does not count; Dm +5 = Gm
   assert.equal(transpositionOf(song({ text: 'Em/G' }), 1)?.flats, true); // slash chord by its root, minor: Fm
 });
 
@@ -253,4 +253,29 @@ test('a chord line with non-breaking spaces and a label keeps its columns', () =
   assert.equal(moved('1. C  G (x2)', t), '1. D  A (x2)');
   // a longer chord takes the spaces after it, also when they are non-breaking
   assert.equal(moved('B   C', by(1, 'B')), 'C   C#');
+});
+
+// Rule (M202, T-163): the shapes of song websites move like other chords; a moved chord
+// with ♯ or ♭ is written with # and b.
+test('the shapes of song websites move, the rest stays', () => {
+  const cases = { CM7: 'DM7', 'A-7': 'H-7', 'C°7': 'D°7', Cø: 'Dø', 'C6/9': 'D6/9', 'Cm7(b5)': 'Dm7(b5)', 'A7(#9)/E': 'H7(#9)/F#', '(C(add9))': '(D(add9))' };
+  for (const [word, moved] of Object.entries(cases)) assert.equal(transposeChord(word, by(2, 'C', 'german')), moved, word);
+});
+
+test('transposing a chord with ♯ or ♭ writes # and b', () => {
+  const up = by(2, 'F');
+  assert.equal(transposeChord('B♭', up), 'C');
+  assert.equal(transposeChord('E♭/G', up), 'F/A');
+  assert.equal(transposeChord('G7♭9', up), 'A7b9');
+  assert.equal(transposeChord('F♯m', up), 'G#m');
+  assert.equal(newKey('B♭', up), 'C');
+  assert.equal(newKey('E♭', by(1, 'E♭')), 'E');
+});
+
+// Rule: a key with `-` is minor for the choice of sharps or flats (`A-` +3 is C minor: flats).
+test('a key with - is minor', () => {
+  assert.equal(by(3, 'A-').flats, true);
+  assert.equal(newKey('A-', by(3, 'A-')), 'C-');
+  assert.equal(by(3, 'A').flats, false); // C major: sharps
+  assert.equal(newKey('A-7', by(1, 'A-7')), 'Bb-7');
 });

@@ -17,9 +17,9 @@ test('every chord example of the spec is a chord', () => {
   ]);
 });
 
-// Rule: not chords in M003 — capital M for major, a slash followed by a number.
-test('CM7 and C6/9 are not chords', () => {
-  lyricLines(['CM7', 'C6/9', 'Am CM7', 'G C6/9']);
+// Rule: not chords (rare, accepted) — a triangle for major, alt, a letter o for diminished.
+test('CΔ7, C7alt and Co are not chords', () => {
+  lyricLines(['CΔ7', 'C7alt', 'Co', 'Am CΔ7', 'G C7alt']);
 });
 
 // Rule: words are separated by spaces or tabs; spaces at the start and end are ignored.
@@ -99,4 +99,11 @@ test('a lyric line 1. A is a chord line', () => {
 test('more repeat counts and no chord marks', () => {
   chordLines(['G C D (x2)', 'G C 2×', 'G C ×2', 'G C (2x)', 'G C (2×)', 'G C (x3)', 'NC G', 'G NC', 'N.C G', 'G (N.C.) C']);
   lyricLines(['NC', '(x2)', '2×', '(N.C.)', 'G (x)', 'G (2)', 'G ×', 'G (x2', 'G nc']);
+});
+
+// Rule (M202, T-163): the shapes of song websites make chord lines; a word that is only
+// `-` stays a bar mark; `A- E-` is an accepted false positive, `A- men` a lyric line.
+test('chord lines with the shapes of song websites', () => {
+  chordLines(['CM7     C6/9     Cm7(b5)', 'A7(#9)     C°     Cø', 'A-7     F♯m     B♭', 'G - C', 'E♭/G  G7♭9', 'R: CM7 A-', 'A- E-']);
+  lyricLines(['A- men', 'C- and', 'Co je to', 'CΔ7 G']);
 });
