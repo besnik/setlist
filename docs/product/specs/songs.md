@@ -1104,7 +1104,7 @@ Songs from the wild (M202):
 - **ChordPro** (T-164, T-165): `domain/chordpro.js` — attributes in the one directive rule `parseDirective` (shared with the header reader), the bridge, and a `tab` block type; `ui/components/chordpro-sheet.js` shows it in the monospaced font; the styles in the stage stylesheet made by T-159.
 - **Header** (T-166): `domain/song-header.js` — `{meta}`.
 - **Song text file** (T-167): see [import-export.md](import-export.md#notes-for-design--engineering).
-- The contract [ChordPro for Setlist](../chordpro-contract.md) follows each task that changes what the app reads (version 2 since T-163).
+- The contract [ChordPro for Setlist](../chordpro-contract.md) follows each task that changes what the app reads (version 3 since T-166).
 
 Leaving by Back: a draft (M102): the router no longer stops a screen from being left; the song form keeps its draft in `ui/song-draft.js` when it is hidden, and asks on Cancel and Escape and in `beforeunload` itself — see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the two modules. A dialog may put its safe choice last (`safeLast`, the draft question).
 

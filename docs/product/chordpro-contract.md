@@ -1,6 +1,6 @@
 # ChordPro for Setlist — the song contract
 
-- **Contract version:** 2 (M202, 2026-12: more chord shapes, labelled sections, the bridge, and tab and grid blocks are read)
+- **Contract version:** 3 (M202, 2026-12: more chord shapes, labelled sections, the bridge, tab and grid blocks, and `{meta: …}` in the header are read)
 - **Status:** approved (the CEO, with the M011 spec)
 
 This document says which ChordPro text Setlist reads and what it does with each part. It is written for **anyone who makes songs for Setlist**: a person, an AI chat with the [AI prompt](#the-ai-prompt), or a script — above all the owner's private scripts that turn a song from a website, a photo or a PDF into ChordPro. It is self-contained: read it without the rest of this repository.
@@ -34,6 +34,7 @@ Rules of the header:
 
 - A directive is a line of its own: `{name: value}`; spaces around the name and the value are ignored; the name ignores letter case (`{Title: …}` works).
 - The **first** occurrence of a directive counts; a later one is ignored. Put the header at the top.
+- `{meta: <name> <value>}` (ChordPro 6) counts as `{<name>: <value>}`, e.g. `{meta: artist Robert}` fills Artist; the first directive of a field counts, whichever form it has. `{meta}` with another name is ignored. Write the plain form; `{meta}` is only read.
 - An empty value (`{key:}`) counts as missing.
 - A value longer than its maximum still fills the field; the form then asks the user to shorten it before saving. Keep within the maximums.
 - `x_` is the prefix ChordPro reserves for custom directives, so other ChordPro programs ignore `{x_notation}` and `{x_source}`.

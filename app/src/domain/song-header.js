@@ -77,9 +77,24 @@ export function detectFormat(text) {
 function* headerDirectives(text) {
   for (const line of splitLines(text)) {
     const directive = parseDirective(line);
-    const field = directive && HEADER_DIRECTIVES.get(directive.name);
-    if (field) yield { field, value: directive.value };
+    if (!directive) continue;
+    // ChordPro 6: {meta: artist Robert} counts as {artist: Robert}. A {meta} with
+    // another name (or none) gives no field.
+    const { name, value } = directive.name === 'meta' ? splitMeta(directive.value) : directive;
+    const field = HEADER_DIRECTIVES.get(name);
+    if (field) yield { field, value };
   }
+}
+
+/**
+ * The name and the value of a `{meta: <name> <value>}` directive; the name ignores
+ * letter case, one or more spaces stand between it and the value.
+ * @param {string} text the trimmed value of the directive
+ * @returns {{ name: string, value: string }}
+ */
+function splitMeta(text) {
+  const match = /^(\S+)\s*(.*)$/.exec(text);
+  return match ? { name: match[1].toLowerCase(), value: match[2].trim() } : { name: '', value: '' };
 }
 
 /**
