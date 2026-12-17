@@ -82,7 +82,8 @@ export function isBarMark(word) {
 /**
  * The parts of a chord line with each word changed by `change`. Each word keeps the
  * column where it starts; the spaces after it take a change of length, and at least
- * one space stays between two words (then the rest of the line moves right). A gap
+ * one space stays between two words (then the rest of the line moves right). A non-breaking
+ * space or another Unicode space counts as one column, as a space (M202). A gap
  * with a tab is not padded. Joined, the parts are the line as shown.
  * @param {string} line a chord line
  * @param {(word: string) => string} change e.g. moves a chord; returns a word as it is when it does not change it

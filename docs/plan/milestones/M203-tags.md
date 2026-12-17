@@ -27,6 +27,7 @@ From the [inbox](../inbox.md) (the idea of *Song categories or tags*), made a mi
 - Where does the filter live on the Songs screen on a phone without crowding it, and does the setlist's song picker also filter by a tag?
 - Does a tag rename or delete (for all songs at once) belong to the first version?
 - The file format version: does a new optional field need a new version or only a tolerant reader?
+- Where does a new song field go (M202 architecture review)? Name each place in the analysis: the two "same content" rules (`contentKey` in `domain/import-plan.js`, `contentOf` in `domain/sync-merge.js`, different on purpose), `domain/song-fields.js`, the Setlist file format and the stored shape (a new data version step, [ARCHITECTURE.md](../../../ARCHITECTURE.md)).
 
 ## Depends on
 
@@ -34,7 +35,8 @@ From the [inbox](../inbox.md) (the idea of *Song categories or tags*), made a mi
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+The tag tasks get IDs when the CEO approves the spec.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-175 | **One default notation** (cleanup proposed by the M202 architecture review, approved by the CEO, 2026-12-17): the default notation of a new song (`german`) becomes one constant in `domain/songs.js`, used by `NEW_SONG` of the song form and by `tools/song-report.js`; no change of behavior; the row of [tech-debt.md](../tech-debt.md) goes in the same PR | standard — one constant, two users | — | approved | |

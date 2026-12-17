@@ -1,7 +1,8 @@
 // ChordPro reader (product spec songs.md, "Song format (M4)", `chordpro` format):
 // turns the text of a `chordpro` song into blocks for its sheet — lines of chord and
-// text pieces, verses and the chorus as sections with their marks, chorus references,
-// comments and empty lines. Hidden directives and `#` lines leave no block. Also
+// text pieces, verses, the chorus and the bridge as sections with their marks (a `label`
+// attribute is read, M202), chorus references, comments, tab blocks (`{start_of_tab}` and
+// `{start_of_grid}`: lines kept as written, nothing read in them, M202) and empty lines. Hidden directives and `#` lines leave no block. Also
 // changes the chords of the blocks (mapChordProChords), for the transposer and the
 // chord notation.
 // Pure logic, no browser APIs; knows nothing of HTML (the sheet escapes the text).

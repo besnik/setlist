@@ -566,7 +566,7 @@ Songs a musician finds on websites, in files and from an AI chat come into the a
 **Known limits** (the app does not read these; accepted, CEO 2026-12-16)
 
 - Rule: in a `chordpro` text, a section name in square brackets (`[Verse 1]`, `[Chorus]`, the style of some websites) is shown as an unreadable chord above an empty line and counted by the warning chip. Written as `{start_of_verse: Verse 1}` it is a section.
-- Rule: lowercase chords (`[am]`, `fis`) are not chords; a text whose only brackets hold them is not detected as ChordPro.
+- Rule: lowercase chords (`[am]`, `fis`) are not chords; a text whose only brackets hold them is not detected as ChordPro, and next to real chords in a `chordpro` text they stay unreadable and the warning chip counts them.
 - Rule: a label without its `:` or `.` (`Intro G C D`, `Ref G C`) makes a lyric line.
 - Rule: a section of another kind (`{start_of_intro}`, `{start_of_part}`) is shown without a mark.
 - Rule: `{subtitle}` and `{st}` do not fill Artist (a subtitle is not always the artist); chord diagrams (`{define}`, `{chord}`) are not drawn.
@@ -578,7 +578,6 @@ Songs a musician finds on websites, in files and from an AI chat come into the a
 - Rule: a damaged copy is read as it stands: chords written together (`CGD`) or joined by a comma (`Fmi,D`) are one unreadable word and the line is a lyric line; a plain text with one stray bracketed chord (a leftover of a web page) is detected as `chordpro`, and its chord lines are shown as lyrics.
 - Rule: several chords in one bracket (`[Emi, Ami, D, G]`) are one unreadable chord, counted by the warning chip; ChordPro does not define it. `N.C./B` is unreadable too.
 - Rule: in German notation (the default), `Bb` is not a chord (a B flat is written `B`); the unreadable chords warning shows it, and the notation is never guessed (above).
-- Rule: lowercase chords stay unreadable also next to real chords in a `chordpro` text; the warning chip counts them.
 - Rule: the chords that a report lists for a `plain` text include its bar marks (`/`, `-`, `|`, `N.C.`) and repeat marks (`22444x` looks like `2x`); they are never moved or counted as unreadable, so this changes no result in the app.
 
 ## UX and visual design
@@ -1102,19 +1101,7 @@ Chord notation (M010): the chord pattern with the German spelled names, the conv
 
 Bringing songs in (M011): the header reader, the autofill, the start block, the clipboard and the AI prompt window are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the header is the contract [ChordPro for Setlist](../chordpro-contract.md) (its version changes with any change of the header), and a unit test keeps the app's AI prompt equal to the contract's.
 
-Songs from the wild (M202):
-- **Corpus** (T-161; CEO, 2026-12-16: at least 20 songs per language, chords kept, varied formats): `tests/app/fixtures/songs-in-the-wild/`, with `summaries.json` (the expected summaries) next to the song files (`.cho`, `.pro`, `.crd`, `.txt`):
-  - `en/` — 20 songs. The structure of songs from a public ChordPro archive: the chords, directives (`{t}`, `{title}`, `{st}`, `{subtitle}`, `{soc}`, `{start_of_chorus}`, `{sot}` tabs, `{ci}`, `{cb}`, `{define}`) and layout as written; **every word of titles, lyrics, comments and `#` lines replaced by a dummy (lorem ipsum) word of the same length**, so each chord stays above the same syllable. No real title, artist, source or link is stored. Five of the twenty are turned into chords over lyrics (`.txt`, `.crd`) with section labels.
-  - `cz/`, `sk/` — 20 songs each, **derived, not copied**: no site with Czech or Slovak chords could be read within the sites' rules (robots.txt and bot checks; none is bypassed). They take the structure of other songs of the same archive, written as such files look in Central Europe: the German notation (`H`, `B`, `Hmi`, spelled names `Fis`, `Es`), chords over lyrics with `Ref:` / `1.` labels, `{artist}`, `{key}`, `{tempo}`, `{time}`, `{tag}`, CRLF, dummy words with Czech or Slovak diacritics. Real Czech and Slovak files come with T-168.
-  - `shapes/` — 22 hand-written files, one per shape of the analysis (F1–F8), the shapes that already work and the known limits; dummy text.
-  - One unit test (`songs-in-the-wild.test.js`) reads each file with the real readers and compares its summary (format, line ends, header fields, directives, sections and marks, chord lines, the chords, the unreadable chords in the German and the international notation, lines that look like chord lines but are not read as such, braced lines shown as lyrics) with `summaries.json`: today's results, so each later task changes the expectations it fixes (`UPDATE_SONG_SUMMARIES=1 npm run test:unit`, then the diff of `summaries.json` shows what the task changed).
-- **Report** (T-161): `node tools/song-report.js <folder> [--json]` (Node, no dependency) reads every song file of a folder and its subfolders (UTF-8, else Windows-1250) with the same readers and prints the same summary per file, **without any lyrics** (counts, chord names, directive names, line numbers), so the CEO runs it on real files on their computer and can share the output. It writes nothing. It is the one tool that imports from `app/` (the domain layer; [ARCHITECTURE.md](../../../ARCHITECTURE.md)).
-- **Chord lines** (T-162): `domain/chords.js` — Unicode spaces and the label; bar marks. The column rule (`chordLineParts`) counts a non-breaking space as one column, as a space.
-- **Chord pattern** (T-163, T-173): `domain/chord-name.js` stays the one pattern (T-173 adds `-` before a number, `^` and `alt` to its extensions); `♯`/`♭` are read as `#`/`b` there (the parts hold `#` and `b`, and the chord keeps the word as written while its notes do not change), so the transposer, the notation and the unreadable chords follow without changes of their own. `isMinor` counts `-` as minor.
-- **ChordPro** (T-164, T-165): `domain/chordpro.js` — attributes in the one directive rule `parseDirective` (shared with the header reader), the bridge, and a `tab` block type; `ui/components/chordpro-sheet.js` shows it in the monospaced font; the styles in the stage stylesheet made by T-159.
-- **Header** (T-166): `domain/song-header.js` — `{meta}`.
-- **Song text file** (T-167): see [import-export.md](import-export.md#notes-for-design--engineering).
-- The contract [ChordPro for Setlist](../chordpro-contract.md) follows each task that changes what the app reads (version 3 since T-166).
+Songs from the wild (M202): the readers are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of `domain/chords.js`, `chord-name.js`, `chordpro.js` and `song-header.js`; the corpus, how it was made and how its expectations are updated in the header of `tests/app/unit/songs-in-the-wild.test.js`; the report tool `node tools/song-report.js <folder> [--json]` (no lyrics in its output) in its own header; a song text file in [import-export.md](import-export.md#notes-for-design--engineering). The contract [ChordPro for Setlist](../chordpro-contract.md) follows each change of what the app reads.
 
 Leaving by Back: a draft (M102): the router no longer stops a screen from being left; the song form keeps its draft in `ui/song-draft.js` when it is hidden, and asks on Cancel and Escape and in `beforeunload` itself — see [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of the two modules. A dialog may put its safe choice last (`safeLast`, the draft question).
 
