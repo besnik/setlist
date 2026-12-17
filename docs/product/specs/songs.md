@@ -570,6 +570,14 @@ Songs a musician finds on websites, in files and from an AI chat come into the a
 - Rule: `{subtitle}` and `{st}` do not fill Artist (a subtitle is not always the artist); chord diagrams (`{define}`, `{chord}`) are not drawn.
 - Rule: the notation is never guessed: a text without `{x_notation}` keeps the form's choice (`german` by default).
 - Rule: one text is one song; a text with several `{title}` lines gives one song with the first title.
+- Rule: the app reads ChordPro as [the ChordPro site](https://www.chordpro.org/chordpro/chordpro-introduction/) defines it and the common clean form of chords above lyrics; it does not repair damaged or off-format copies (CEO, 2026-12-17: "we cannot support every combination in the world"). What follows is that rule applied.
+- Rule: a text whose lines all start with `#` is a comment in ChordPro (`#` lines are ignored by the format) and in the app a text of lyrics; the chord lines in it are not read.
+- Rule: a chord line with a remark after the chords (`F5...`, `[Repeat 2x]`) or a legend of fingerings (`A - x0222x`) is a lyric line, as is a line of ASCII tablature (`e|---0---|`) or a marker such as `>Riff E`; none of these is read, moved or put in the monospaced font.
+- Rule: a damaged copy is read as it stands: chords written together (`CGD`) or joined by a comma (`Fmi,D`) are one unreadable word and the line is a lyric line; a plain text with one stray bracketed chord (a leftover of a web page) is detected as `chordpro`, and its chord lines are shown as lyrics.
+- Rule: several chords in one bracket (`[Emi, Ami, D, G]`) are one unreadable chord, counted by the warning chip; ChordPro does not define it. `N.C./B` is unreadable too.
+- Rule: in German notation (the default), `Bb` is not a chord (a B flat is written `B`); the unreadable chords warning shows it, and the notation is never guessed (above).
+- Rule: lowercase chords stay unreadable also next to real chords in a `chordpro` text; the warning chip counts them.
+- Rule: the chords that a report lists for a `plain` text include its bar marks (`/`, `-`, `|`, `N.C.`) and repeat marks (`22444x` looks like `2x`); they are never moved or counted as unreadable, so this changes no result in the app.
 
 ## UX and visual design
 

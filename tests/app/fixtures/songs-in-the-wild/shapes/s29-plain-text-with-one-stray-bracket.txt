@@ -1,0 +1,8 @@
+Lorem ipsum
+  Dmi         F
+Dolor sit amet consectetur
+   C          Dmi
+Adipiscing elit sed do eiusmod
+  ]elit sed [F]do eiusmod [C]tempor [Dmi]ut
+   Dmi         F
+Tempor incididunt ut labore</pre>
