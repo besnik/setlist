@@ -37,6 +37,10 @@
 //
 // Repeating a sync with the result saved on both sides changes nothing (a unit test
 // guards it).
+//
+// The merge runs in three phases, one function each: decideAll (every entry, and the
+// conflicts with their choices), keepBothCopies (this device's versions of Keep both
+// under new ids), buildResult (the writes on both sides, the base and the counts).
 
 import { changeTime, SAMPLE_TIME } from './change-time.js';
 import { numberedName, songNameKey } from './import-plan.js';
@@ -216,107 +220,120 @@ function withoutDeletedSongs(entry, deletedSongs) {
 const collator = new Intl.Collator('en', { usage: 'sort' });
 
 /**
- * Merges the library on this device with the library in the cloud (sync.md, "Merge").
- * Without a choice for every conflict, `result` is null and only the conflicts are
- * returned; called again with the choices (by the conflicts' `key`), it returns the
- * result. Choices for keys that are not conflicts are ignored.
- * @param {object} input
- * @param {DeviceSyncLibrary} input.device
- * @param {SyncLibrary | null} input.cloud the checked cloud file (sync-file.js); null
- *   when the cloud has no file yet
- * @param {BaseEntry[]} input.base what was remembered at the last sync; empty on the
- *   first sync of the device
- * @param {Map<string, ConflictChoice>} [input.choices] the user's choices by conflict key
- * @param {string} input.now the time of the sync, an ISO date-time (Keep mine gives the
- *   kept version a change time later than both versions: domain/change-time.js)
- * @param {() => string} input.newId makes a new random id (Keep both)
- * @returns {SyncMerge}
+ * One decided song or setlist: its entries on both sides as read, the entries as
+ * compared (a setlist without the deleted songs), and the merged entry.
+ * @typedef {object} Decided
+ * @property {Kind} kind
+ * @property {string} id
+ * @property {Entry | undefined} mine
+ * @property {Entry | undefined} cloud
+ * @property {{ mine: Entry | undefined, cloud: Entry | undefined }} counted
+ * @property {Entry} merged
  */
-export function mergeLibraries({ device, cloud, base, choices = new Map(), now, newId }) {
-  const remote = cloud ?? { songs: [], setlists: [], deleted: [] };
-  const remembered = new Map(base.map((entry) => [keyOf(entry.kind, entry.id), entry.updatedAt]));
 
-  /** @type {SyncConflict[]} */
-  const songConflicts = [];
-  /** @type {SyncConflict[]} */
-  const setlistConflicts = [];
-  /** @type {Array<{ kind: Kind, id: string, mine: Entry | undefined, cloud: Entry | undefined, counted: { mine: Entry | undefined, cloud: Entry | undefined }, merged: Entry }>} */
-  const decided = [];
-  /** @type {Array<{ kind: Kind, mine: Song | Setlist }>} */
-  const copies = [];
-  /** @type {Array<{ kind: Kind, id: string, entry: Entry }>} the cloud's entries left as they are (damaged on this device) */
-  const keptInCloud = [];
-  let undecided = false;
+/**
+ * What the decisions of every entry give (phase 1 of the merge).
+ * @typedef {object} Decisions
+ * @property {SyncConflict[]} songConflicts
+ * @property {SyncConflict[]} setlistConflicts
+ * @property {Decided[]} decided the decided entries, songs first, each kind by id
+ * @property {Array<{ kind: Kind, mine: Song | Setlist }>} copies this device's versions
+ *   of the conflicts decided by Keep both, to add under new ids
+ * @property {Array<{ kind: Kind, id: string, entry: Entry }>} keptInCloud the cloud's
+ *   entries left as they are (damaged on this device)
+ * @property {boolean} undecided a conflict has no choice yet
+ */
 
-  /**
-   * Merges one kind.
-   * @param {Kind} kind
-   * @param {Map<string, Entry>} mineEntries
-   * @param {Map<string, Entry>} cloudEntries
-   * @param {Set<string>} damaged
-   * @param {(entry: Entry | undefined) => Entry | undefined} clean the change made before the comparison
-   */
-  const mergeKind = (kind, mineEntries, cloudEntries, damaged, clean) => {
-    const ids = [...new Set([...mineEntries.keys(), ...cloudEntries.keys(), ...damaged])].sort();
-    for (const id of ids) {
-      const key = keyOf(kind, id);
-      if (damaged.has(id)) {
-        const entry = cloudEntries.get(id);
-        if (entry !== undefined) keptInCloud.push({ kind, id, entry });
-        continue;
-      }
-      const mine = mineEntries.get(id);
-      const theirs = cloudEntries.get(id);
-      const counted = { mine: clean(mine), cloud: clean(theirs) };
-      const outcome = decide(kind, counted.mine, counted.cloud, remembered.get(key));
-      if ('entry' in outcome) {
-        decided.push({ kind, id, mine, cloud: theirs, counted, merged: outcome.entry });
-        continue;
-      }
-      const mineRecord = /** @type {any} */ (/** @type {{ record: Song | Setlist }} */ (counted.mine).record);
-      const cloudRecord = /** @type {any} */ (/** @type {{ record: Song | Setlist }} */ (counted.cloud).record);
-      (kind === 'song' ? songConflicts : setlistConflicts).push({ key, kind, mine: mineRecord, cloud: cloudRecord });
-      const choice = choices.get(key);
-      if (!CONFLICT_CHOICES.includes(/** @type {ConflictChoice} */ (choice))) {
-        undecided = true;
-        continue;
-      }
-      /** @type {Entry} */
-      let merged = { type: 'record', record: cloudRecord };
-      if (choice === 'keep-mine') {
-        merged = { type: 'record', record: { ...mineRecord, updatedAt: changeTime(now, mineRecord.updatedAt, cloudRecord.updatedAt) } };
-      } else if (choice === 'keep-both') {
-        copies.push({ kind, mine: mineRecord });
-      }
-      decided.push({ kind, id, mine, cloud: theirs, counted, merged });
-    }
-  };
-
-  mergeKind(
+/**
+ * Phase 1: decides every song, then every setlist without the songs that end up
+ * deleted; a conflict is decided by its choice, if it has one.
+ * @param {DeviceSyncLibrary} device
+ * @param {SyncLibrary} remote
+ * @param {Map<string, string>} remembered the base's times by key
+ * @param {Map<string, ConflictChoice>} choices
+ * @param {string} now
+ * @returns {Decisions}
+ */
+function decideAll(device, remote, remembered, choices, now) {
+  /** @type {Decisions} */
+  const decisions = { songConflicts: [], setlistConflicts: [], decided: [], copies: [], keptInCloud: [], undecided: false };
+  const context = { decisions, remembered, choices, now };
+  decideKind(
+    context,
     'song',
     entriesOf('song', device.songs, device.deleted),
     entriesOf('song', remote.songs, remote.deleted),
     new Set(device.damaged.songs),
     (entry) => entry,
   );
-  const deletedSongs = new Set(decided.filter((item) => item.merged.type === 'mark').map((item) => item.id));
-  mergeKind(
+  const deletedSongs = new Set(decisions.decided.filter((item) => item.merged.type === 'mark').map((item) => item.id));
+  decideKind(
+    context,
     'setlist',
     entriesOf('setlist', device.setlists, device.deleted),
     entriesOf('setlist', remote.setlists, remote.deleted),
     new Set(device.damaged.setlists),
     (entry) => withoutDeletedSongs(entry, deletedSongs),
   );
+  return decisions;
+}
 
-  // Songs by title (as the song list), then setlists by name.
-  const conflicts = [
-    ...songConflicts.sort((a, b) => collator.compare(a.mine.title, b.mine.title) || collator.compare(a.mine.artist, b.mine.artist) || collator.compare(a.key, b.key)),
-    ...setlistConflicts.sort((a, b) => collator.compare(a.mine.name, b.mine.name) || collator.compare(a.key, b.key)),
-  ];
-  if (undecided) return { conflicts, result: null };
+/**
+ * Decides every entry of one kind, in the order of the ids, into `context.decisions`.
+ * @param {{ decisions: Decisions, remembered: Map<string, string>, choices: Map<string, ConflictChoice>, now: string }} context
+ * @param {Kind} kind
+ * @param {Map<string, Entry>} mineEntries
+ * @param {Map<string, Entry>} cloudEntries
+ * @param {Set<string>} damaged
+ * @param {(entry: Entry | undefined) => Entry | undefined} clean the change made before the comparison
+ */
+function decideKind({ decisions, remembered, choices, now }, kind, mineEntries, cloudEntries, damaged, clean) {
+  const ids = [...new Set([...mineEntries.keys(), ...cloudEntries.keys(), ...damaged])].sort();
+  for (const id of ids) {
+    const key = keyOf(kind, id);
+    if (damaged.has(id)) {
+      const entry = cloudEntries.get(id);
+      if (entry !== undefined) decisions.keptInCloud.push({ kind, id, entry });
+      continue;
+    }
+    const mine = mineEntries.get(id);
+    const theirs = cloudEntries.get(id);
+    const counted = { mine: clean(mine), cloud: clean(theirs) };
+    const outcome = decide(kind, counted.mine, counted.cloud, remembered.get(key));
+    if ('entry' in outcome) {
+      decisions.decided.push({ kind, id, mine, cloud: theirs, counted, merged: outcome.entry });
+      continue;
+    }
+    const mineRecord = /** @type {any} */ (/** @type {{ record: Song | Setlist }} */ (counted.mine).record);
+    const cloudRecord = /** @type {any} */ (/** @type {{ record: Song | Setlist }} */ (counted.cloud).record);
+    (kind === 'song' ? decisions.songConflicts : decisions.setlistConflicts).push({ key, kind, mine: mineRecord, cloud: cloudRecord });
+    const choice = choices.get(key);
+    if (!CONFLICT_CHOICES.includes(/** @type {ConflictChoice} */ (choice))) {
+      decisions.undecided = true;
+      continue;
+    }
+    /** @type {Entry} */
+    let merged = { type: 'record', record: cloudRecord };
+    if (choice === 'keep-mine') {
+      merged = { type: 'record', record: { ...mineRecord, updatedAt: changeTime(now, mineRecord.updatedAt, cloudRecord.updatedAt) } };
+    } else if (choice === 'keep-both') {
+      decisions.copies.push({ kind, mine: mineRecord });
+    }
+    decisions.decided.push({ kind, id, mine, cloud: theirs, counted, merged });
+  }
+}
 
-  // Keep both: this device's versions are added under new ids, with a number after
-  // the title or name that no song or setlist of the merged library has.
+/**
+ * Phase 2, Keep both: this device's versions become new songs and setlists under new
+ * ids, with a number after the title or name that no song or setlist of the merged
+ * library has. A copy is new on both sides; it holds this device's content, so it
+ * counts as sent only.
+ * @param {Decided[]} decided the decided entries
+ * @param {Array<{ kind: Kind, mine: Song | Setlist }>} copies
+ * @param {() => string} newId
+ * @returns {Decided[]} the copies, in the order of `copies`
+ */
+function keepBothCopies(decided, copies, newId) {
   const songNames = new Set();
   const setlistNames = new Set();
   for (const { kind, merged } of decided) {
@@ -327,11 +344,12 @@ export function mergeLibraries({ device, cloud, base, choices = new Map(), now, 
     }
     else setlistNames.add(foldText(/** @type {Setlist} */ (merged.record).name));
   }
-  // A copy is new on both sides; it holds this device's content, so it counts as sent only.
+  /** @type {Decided[]} */
+  const added = [];
   const addCopy = (kind, id, record) => {
     /** @type {Entry} */
     const merged = { type: 'record', record };
-    decided.push({ kind, id, mine: undefined, cloud: undefined, counted: { mine: merged, cloud: undefined }, merged });
+    added.push({ kind, id, mine: undefined, cloud: undefined, counted: { mine: merged, cloud: undefined }, merged });
   };
   for (const { kind, mine } of copies) {
     const id = newId();
@@ -347,7 +365,20 @@ export function mergeLibraries({ device, cloud, base, choices = new Map(), now, 
       addCopy(kind, id, { ...setlist, id, name });
     }
   }
+  return added;
+}
 
+/**
+ * Phase 3: the writes on both sides, the base and the counts of a merge with every
+ * entry decided.
+ * @param {Decided[]} decided every decided entry, the copies of Keep both included
+ * @param {Array<{ kind: Kind, id: string, entry: Entry }>} keptInCloud
+ * @param {DeviceSyncLibrary} device
+ * @param {SyncLibrary | null} cloud the cloud's file as read
+ * @param {BaseEntry[]} base the stored base
+ * @returns {SyncResult}
+ */
+function buildResult(decided, keptInCloud, device, cloud, base) {
   /** @type {SyncResult} */
   const result = {
     device: { songs: [], setlists: [], deleted: [] },
@@ -379,5 +410,38 @@ export function mergeLibraries({ device, cloud, base, choices = new Map(), now, 
     else library.deleted.push({ kind, id, deletedAt: entry.mark.deletedAt });
   }
   if (cloudChanged) result.cloud = library;
-  return { conflicts, result };
+  return result;
+}
+
+/**
+ * Merges the library on this device with the library in the cloud (sync.md, "Merge").
+ * Without a choice for every conflict, `result` is null and only the conflicts are
+ * returned; called again with the choices (by the conflicts' `key`), it returns the
+ * result. Choices for keys that are not conflicts are ignored.
+ * @param {object} input
+ * @param {DeviceSyncLibrary} input.device
+ * @param {SyncLibrary | null} input.cloud the checked cloud file (sync-file.js); null
+ *   when the cloud has no file yet
+ * @param {BaseEntry[]} input.base what was remembered at the last sync; empty on the
+ *   first sync of the device
+ * @param {Map<string, ConflictChoice>} [input.choices] the user's choices by conflict key
+ * @param {string} input.now the time of the sync, an ISO date-time (Keep mine gives the
+ *   kept version a change time later than both versions: domain/change-time.js)
+ * @param {() => string} input.newId makes a new random id (Keep both)
+ * @returns {SyncMerge}
+ */
+export function mergeLibraries({ device, cloud, base, choices = new Map(), now, newId }) {
+  const remote = cloud ?? { songs: [], setlists: [], deleted: [] };
+  const remembered = new Map(base.map((entry) => [keyOf(entry.kind, entry.id), entry.updatedAt]));
+  const { songConflicts, setlistConflicts, decided, copies, keptInCloud, undecided } = decideAll(device, remote, remembered, choices, now);
+
+  // Songs by title (as the song list), then setlists by name.
+  const conflicts = [
+    ...songConflicts.sort((a, b) => collator.compare(a.mine.title, b.mine.title) || collator.compare(a.mine.artist, b.mine.artist) || collator.compare(a.key, b.key)),
+    ...setlistConflicts.sort((a, b) => collator.compare(a.mine.name, b.mine.name) || collator.compare(a.key, b.key)),
+  ];
+  if (undecided) return { conflicts, result: null };
+
+  const all = [...decided, ...keepBothCopies(decided, copies, newId)];
+  return { conflicts, result: buildResult(all, keptInCloud, device, cloud, base) };
 }
