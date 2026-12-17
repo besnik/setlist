@@ -8,8 +8,9 @@
 // (M10)", T-089) are read as their letter and accidental (`Es` is E and b) and keep
 // how they were written. The shapes of song websites (M202, T-163) — `M7`, `-`, `°`,
 // `ø`, `6/9`, extensions in parentheses, the signs `♯` and `♭` — are part of the same
-// pattern, so the transposer, the notation and the unreadable chords follow it. Pure
-// logic, no browser APIs.
+// pattern, so the transposer, the notation and the unreadable chords follow it. So are
+// the forms of the ChordPro chord list (T-173): `-` before a number for flat (`7-5`,
+// `m7-5`), `^` for major seventh (`C^`, `C^7`) and `alt`. Pure logic, no browser APIs.
 
 // German spelled names and the letter and accidental each stands for. Never B or H,
 // so none of them is ambiguous in either notation.
@@ -21,14 +22,15 @@ const SPELLED_NAMES = new Map([...SPELLED].map(([name, [letter, accidental]]) =>
 
 // A chord: root (H = B in Central Europe), optional accidental, an optional `-` for
 // minor, any sequence of qualities and extensions, one optional group of extensions in
-// parentheses separated by commas, optional slash bass note. A spelled name stands for
+// parentheses separated by commas, optional slash bass note. A `-` directly after the
+// root is minor; before a number elsewhere it is a flat, as `b` (`Cm7-5`). A spelled name stands for
 // the root and its accidental; it comes first, so that 'Asus4' still reads as A +
 // 'sus4' by backtracking. `6/9` comes before `6`, and `M` is major only directly before
 // a number. Letter case matters, so lyric words such as 'a', 'am', 'add' or 'es' never
 // match. Parentheses around the whole word mark an optional chord. The signs `♯` and
 // `♭` are read as `#` and `b` before the pattern (see parseChord).
 const ROOT = `(?:(${[...SPELLED.keys()].join('|')})|([A-H])([#b]?))`;
-const EXTENSION = '(?:min|mi|maj|m|M(?=\\d)|dim|aug|sus|add|\\+|°|ø|6/9|[#b]?(?:11|13|2|4|5|6|7|9))';
+const EXTENSION = '(?:min|mi|maj|m|M(?=\\d)|dim|aug|alt|sus|add|\\+|\\^|°|ø|6/9|[#b-]?(?:11|13|2|4|5|6|7|9))';
 const GROUP = `\\(${EXTENSION}+(?:,${EXTENSION}+)*\\)`;
 const BODY = `${ROOT}(-?${EXTENSION}*(?:${GROUP})?)(?:/${ROOT})?`;
 const CHORD = new RegExp(`^(?:${BODY}|\\(${BODY}\\))$`);
@@ -51,7 +53,7 @@ const SIGNS = /[♯♭]/;
 
 /**
  * Reads a chord, or returns null when the word is not a chord of the pattern
- * (e.g. 'CΔ7', 'C7alt', 'Co', 'es', 'am', '(chorus)'). `♯` and `♭` count as `#` and
+ * (e.g. 'CΔ7', 'Ch7', 'Co', 'es', 'am', '(chorus)'). `♯` and `♭` count as `#` and
  * `b` (`F♯m` is F# + 'm').
  * @param {string} word one word, without spaces
  * @returns {ChordName | null}

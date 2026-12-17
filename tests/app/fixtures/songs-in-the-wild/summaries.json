@@ -2287,14 +2287,19 @@
     },
     "directives": {},
     "lyricBraceLines": [],
-    "chords": [],
+    "chords": [
+      "Am",
+      "Am7/G",
+      "Dm",
+      "Dm7-5/G",
+      "G7"
+    ],
     "unreadable": {
       "german": [],
       "international": []
     },
-    "chordLines": 0,
+    "chordLines": 1,
     "nearChordLines": [
-      2,
       4,
       6,
       8,

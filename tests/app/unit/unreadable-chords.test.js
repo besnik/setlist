@@ -23,7 +23,7 @@ test('in a german song a chord with B#, Bb or Hb as root or bass is unreadable',
 // Rule: in a chordpro song, brackets that are neither a chord nor a bar mark.
 test('chordpro brackets that are neither a chord nor a bar mark are unreadable', () => {
   const chordpro = { format: 'chordpro' };
-  assert.deepEqual(marked(chordpro, ['CΔ7', 'C7alt', 'Intro', 'fis', 'Fis', 'Es7', 'G', 'Am7', '|', 'x2', 'N.C.', '%']), ['CΔ7', 'C7alt', 'Intro', 'fis']);
+  assert.deepEqual(marked(chordpro, ['CΔ7', 'Ch7', 'Intro', 'fis', 'Fis', 'Es7', 'G', 'Am7', 'Cm7-5', 'C^7', 'G7alt', '|', 'x2', 'N.C.', '%']), ['CΔ7', 'Ch7', 'Intro', 'fis']);
   assert.deepEqual(marked(chordpro, ['H7']), ['H7']);
 });
 

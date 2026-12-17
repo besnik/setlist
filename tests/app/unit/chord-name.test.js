@@ -20,7 +20,7 @@ test('a chord in parentheses keeps them', () => {
 });
 
 test('words outside the pattern are not chords', () => {
-  for (const word of ['CΔ7', 'C7alt', 'Co', 'CM', 'C-D', 'A--', 'C()', 'C(b5', 'C(,b5)', 'C(b5)(b9)', 'es', 'fis', 'ES', 'Esb', 'Fis#', 'Eis', 'Hes', 'Fisis', 'am', 'add', '(chorus)', 'x2', '|', 'N.C.', '', 'C/', '(C']) {
+  for (const word of ['CΔ7', 'Ch7', 'Co', 'CM', 'C-D', 'A--', 'C()', 'C(b5', 'C(,b5)', 'C(b5)(b9)', 'es', 'fis', 'ES', 'Esb', 'Fis#', 'Eis', 'Hes', 'Fisis', 'am', 'add', '(chorus)', 'x2', '|', 'N.C.', '', 'C/', '(C']) {
     assert.equal(parseChord(word), null, word);
     assert.equal(isChord(word), false, word);
   }
@@ -84,7 +84,7 @@ test('every example of the shapes of song websites is a chord and is written bac
 });
 
 test('the shapes stay strict: M only before a number, one group in parentheses at the end', () => {
-  for (const word of ['CM', 'CMaj7', 'C-D', 'A--', 'C()', 'C(b5', 'C(,b5)', 'C(b5,)', 'C(b5)(b9)', 'C(b5)7', 'C°°x', 'C6/', 'CΔ7', 'C7alt', 'Co', 'A- ']) {
+  for (const word of ['CM', 'CMaj7', 'C-D', 'A--', 'C()', 'C(b5', 'C(,b5)', 'C(b5,)', 'C(b5)(b9)', 'C(b5)7', 'C°°x', 'C6/', 'CΔ7', 'Ch7', 'Co', 'A- ']) {
     assert.equal(isChord(word), false, word);
   }
 });
@@ -114,4 +114,23 @@ test('a chord with ♯ or ♭ whose note changes is written with # and b', () =>
   assert.equal(formatChord({ ...chord, bass: { letter: 'A', accidental: '' } }), 'Eb/A');
   const seventh = /** @type {any} */ (parseChord('B♭7♭9'));
   assert.equal(formatChord({ ...seventh, root: { letter: 'C', accidental: '' } }), 'C7b9');
+});
+
+// Rule (M202, T-173): the forms of the ChordPro chord list — `-` before a number for a
+// flat, `^` for major seventh, `alt`.
+test('every example of the ChordPro chord list is a chord and is written back as written', () => {
+  const examples = ['C7-5', 'Cm7-5', 'Cm7-5/F', 'Dm7-5/G', 'G7-9', 'C^', 'C^7', 'C^9', 'Am^7', 'G7alt', 'Galt', '(F^7)', 'Hmi7-5', 'Fis^7', 'B♭^7'];
+  for (const word of examples) {
+    assert.equal(isChord(word), true, word);
+    assert.equal(formatChord(/** @type {any} */ (parseChord(word))), word);
+  }
+  assert.deepEqual(parseChord('Cm7-5/F'), {
+    root: { letter: 'C', accidental: '' }, rest: 'm7-5', bass: { letter: 'F', accidental: '' }, parens: false,
+  });
+  for (const word of ['C7-', 'C7-x', 'C-^-', 'Calt-', 'C7ALT', 'C7Alt', 'C^^x']) assert.equal(isChord(word), false, word);
+});
+
+test('a - after a number is a flat, not minor; ^ and alt are not minor', () => {
+  for (const word of ['C7-5', 'G7-9', 'C^7', 'G7alt']) assert.equal(isMinor(/** @type {any} */ (parseChord(word))), false, word);
+  for (const word of ['Cm7-5', 'C-7-5', 'Am^7']) assert.equal(isMinor(/** @type {any} */ (parseChord(word))), true, word);
 });
