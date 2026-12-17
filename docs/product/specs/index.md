@@ -14,12 +14,12 @@ The **source of truth for what Setlist does.** One file per functional area, des
 |---|---|---|
 | [app-shell.md](app-shell.md) | Start, address, language, theme, screen sizes, navigation | approved |
 | [install-offline.md](install-offline.md) | Install as an app, offline use, updates | approved |
-| [songs.md](songs.md) | Song list, search, song view (transpose, video), song format, chord notation, managing songs, bringing songs in (autofill, Paste from clipboard, AI prompt) | draft |
-| [setlists.md](setlists.md) | Navigation, setlists, choosing songs, sample setlist | approved |
+| [songs.md](songs.md) | Song list, search, song view (transpose, video), song format, chord notation, managing songs, bringing songs in (autofill, Paste from clipboard, AI prompt), song tags | draft |
+| [setlists.md](setlists.md) | Navigation, setlists, choosing songs (with a tag filter, M203), sample setlist | draft |
 | [play-mode.md](play-mode.md) | Playing a setlist song by song; full screen | approved |
 | [import-export.md](import-export.md) | More menu, backup, export and import of songs and setlists | draft |
 | [environments.md](environments.md) | Previews and prod: addresses, previews, publishing, search engines, the marks of a preview | approved |
-| [sync.md](sync.md) | Sync between devices through the user's own cloud: connect, Sync now, merge, conflicts, disconnect | approved |
+| [sync.md](sync.md) | Sync between devices through the user's own cloud: connect, Sync now, merge, conflicts, disconnect | draft |
 | [settings.md](settings.md) | Settings screen, chord notation, play mode, theme and accent colour settings, reset data | approved |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).

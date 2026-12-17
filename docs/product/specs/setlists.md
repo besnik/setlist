@@ -1,6 +1,6 @@
 # Setlists
 
-- **Status:** approved
+- **Status:** draft
 
 <!-- Based on the CEO's prototype ("playlists" there) — see docs/product/design/prototype-reference.md. -->
 
@@ -15,7 +15,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active.
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
 - Rule: switching tabs does not add to the history: the new screen's address replaces the current one. Back after a switch goes where Back went before the switch (e.g. out of the app), not to the other tab (CEO, 2026-11-29).
-- Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
+- Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text, a tag filter (M203) and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
 - Rule: the tab bar is shown only on these two screens — not in a setlist, the song picker, the Song view or the song form.
 - Rule: the app still opens on the Songs screen ([app shell](app-shell.md#start-and-address)); the Setlists screen has the address `#/setlists`.
 
@@ -94,6 +94,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 - Rule: the heading reads "Choose songs"; below it the name of the setlist and the number of checked songs, e.g. "Friday gig · 3 selected".
 - Rule: the list shows all songs, sorted as on the Songs screen. Each row has a checkbox, the title, the artist and the key. The songs that are in the setlist are checked when the picker opens. Tapping anywhere on the row checks or unchecks it.
 - Rule: a search field above the list filters the list exactly as the search of the Songs screen (same fields, same rules, see [Search](songs.md#search)). A checked song that is filtered out stays checked. The search text starts empty each time the picker opens.
+- Rule *(M203)*: given at least one song has a tag, then the picker shows the row of tag chips of the Songs screen below the search field, with the same rules ([songs.md — Song tags](songs.md#song-tags-m203)): one tag on at a time, together with the search text. The filter starts off each time the picker opens; a checked song that the filter hides stays checked, and the number of checked songs counts it.
 - Rule: given a search with no match, then the list area shows "No songs found."; given the library has no songs at all, it shows "No songs yet." (Cancel and Done still work).
 - Rule: the picker has two buttons, always visible at the bottom: Cancel and Done.
 - Rule: when the user taps Done, the setlist is saved: songs that stay checked keep their order, songs that were unchecked are removed, newly checked songs are added at the end in the order they were checked. Then the setlist shows again. Given nothing changed, then nothing is saved and the time of the last change does not change.
@@ -275,7 +276,7 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 │ Choose songs                   │  list top bar (sticky, no line below):
 │ Friday gig · 3 selected        │  title, the line (muted, 1 line: the name is
 │ ┌────────────────────────────┐ │  shortened, the count stays), the search
-│ │ 🔍 Search title, artist    │ │  field of the Songs screen
+│ │ 🔍 Search title, artist, tag│ │  field of the Songs screen
 │ └────────────────────────────┘ │
 │ ┌────────────────────────────┐ │
 │ │ ☑  Amazing Grace         G │ │  checkbox rows in the card list; a checked

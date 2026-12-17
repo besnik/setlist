@@ -30,7 +30,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
 What every export writes and the import reads. Details of the format: [ADR P-0010](../decisions/P-0010-setlist-file.md).
 
 - Rule: there is one file format for everything — one song, chosen songs, a setlist, chosen setlists and a backup: a JSON file with the extension `.json`. It holds a list of songs and a list of setlists (either may be empty), so the import does not need to know what kind of export made it.
-- Rule: each song is in the file with all of its stored fields: id, title, artist, key, format, notation, transposition (T-098; only when the song is transposed), text, source and date of import (when it has them), video (T-095; when it has one), and the times it was added and last edited. Each setlist with its id, name, its songs' ids in order, and the times it was created and last changed.
+- Rule: each song is in the file with all of its stored fields: id, title, artist, key, format, notation, transposition (T-098; only when the song is transposed), text, source and date of import (when it has them), video (T-095; when it has one), tags (M203; when it has any, as a list of texts), and the times it was added and last edited. Each setlist with its id, name, its songs' ids in order, and the times it was created and last changed.
 - Rule: a file with a setlist always holds the setlist's songs too, so it works on another device.
 - Rule: the font size and other preferences of the device are not in the file (they belong to the device; CEO, 2026-11-30).
 - Rule: an export never changes anything in the app (no song or setlist gets a new time).
@@ -137,9 +137,9 @@ A reminder so the songbook does not live on one device for months without a back
   | More than 5000 songs or 1000 setlists | "The file holds too many songs: 6200, at most 5000." (or "too many setlists: …, at most 1000.") |
   | No song and no setlist in it can be read | "The file has no songs or setlists." |
 
-- Rule: every song and setlist in the file is checked exactly as a record read from storage ([songs.md — Saved on the device](songs.md#manage-songs-m005), [setlists.md — Saved on the device](setlists.md#saved-on-the-device)): the same types, maximum lengths and allowed values. In addition, the one-line fields (title, artist, key, source, setlist name) are cleaned as the song form cleans them ([Song form](songs.md#manage-songs-m005)), and a song whose title is empty after cleaning is damaged. The text is kept exactly as in the file.
+- Rule: every song and setlist in the file is checked exactly as a record read from storage ([songs.md — Saved on the device](songs.md#manage-songs-m005), [setlists.md — Saved on the device](setlists.md#saved-on-the-device)): the same types, maximum lengths and allowed values. In addition, the one-line fields (title, artist, key, source, setlist name) are cleaned as the song form cleans them, and the tags as [Song tags](songs.md#song-tags-m203) cleans them (empty and repeated tags dropped, sorted; M203; more than 10 tags or a tag longer than 30 characters after cleaning makes the song damaged) ([Song form](songs.md#manage-songs-m005)), and a song whose title is empty after cleaning is damaged. The text is kept exactly as in the file.
 - Rule: a damaged song or setlist is left out of the import (the rest is imported) and counted in the result. A song or setlist whose id is in the file twice: the first one counts, the next ones are damaged (a damaged record does not count as the first: given the first record with an id is damaged, the next good one with that id is imported).
-- Rule: fields the app does not know are ignored. A missing or bad transposition counts as 0 (T-098). A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m004) (`plain`, `unknown`).
+- Rule: fields the app does not know are ignored; an older app ignores the tags (M203), so a file with tags still imports there, without them. A file without tags (made before M203) imports as songs without tags. A missing or bad transposition counts as 0 (T-098). A missing or unknown format or notation gets the fallback of [Song format](songs.md#song-format-m004) (`plain`, `unknown`).
 - Rule: a setlist is checked on the ids as they are in the file (so 501 ids, or an id twice, make it damaged); only then are ids left out that name neither a song of the file nor a song on the device. Damaged songs of the file count as not in the file.
 
 #### A song text *(M202)*
@@ -164,7 +164,7 @@ One song from a file — e.g. a `.cho` file downloaded from a website or written
 
 #### Is it the same song?
 
-- Rule: two songs have the **same content** when their title, artist, key, format, notation, transposition (T-098; a missing one counts as 0; it counts also for a song with the notation `unknown`, which keeps it unused), video (T-095; a missing one counts as empty, compared as written: the video is the user's own content, so a different video is a conflict and is never dropped without a question; CEO, 2026-12-06) and text are the same. Spaces at the start and the end of the text and the kind of line breaks (`\r\n`, `\r`, `\n`) are ignored; letter case and accents count. The source, the dates and the id do not count.
+- Rule: two songs have the **same content** when their title, artist, key, format, notation, transposition (T-098; a missing one counts as 0; it counts also for a song with the notation `unknown`, which keeps it unused), video (T-095; a missing one counts as empty, compared as written: the video is the user's own content, so a different video is a conflict and is never dropped without a question; CEO, 2026-12-06) tags (M203; none counts as an empty list; compared as the sorted lists as written, so `Folk` and `folk` differ: a spelling is the user's content, as the video; the order does not count) and text are the same. Spaces at the start and the end of the text and the kind of line breaks (`\r\n`, `\r`, `\n`) are ignored; letter case and accents count. The source, the dates and the id do not count.
 - Rule: two songs have the **same name** when their titles and their artists are the same, ignoring letter case and accents as the search does ([Search](songs.md#search)): *Tichá noc* is the same name as *ticha noc*.
 - Rule: each song of the file falls into one of these cases (the first that applies):
 
@@ -206,7 +206,7 @@ One song from a file — e.g. a `.cho` file downloaded from a website or written
 
 #### Replace mine
 
-- Rule: your song gets the title, artist, key, format, notation, transposition, text, source, date of import and video (T-095; none when the file's song has none) from the file. It keeps its id and the time it was added; the time of its last edit is now. It stays in all your setlists.
+- Rule: your song gets the title, artist, key, format, notation, transposition, text, source, date of import and video (T-095; none when the file's song has none) from the file. It keeps its id and the time it was added; the time of its last edit is now. It stays in all your setlists. The tags (M203) are taken from the file too (none when the file's song has none).
 - Rule: your setlist gets the name and the songs from the file; it keeps its id and the time it was created; the time of its last change is now.
 
 #### Skip
@@ -258,7 +258,7 @@ Songs screen (the Setlists screen the same):
 │ 12 songs           │+ │ │⋯ │   │  + (accent, round) and ⋯ (plain, round)
 │                    └──┘ └──┘   │
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist       │ │
+│ │ Search title, artist, tag  │ │
 ```
 
 - **More button:** right-most in the header; the Add button moves left of it. On a 320 px phone "Songs" and "Setlists" fit beside both buttons.
@@ -359,7 +359,7 @@ Songs screen, when the reminder is due:
 │ ┃ your songs off this device.  │
 │ ┃          Not now  (Back up)  │  plain pill without fill · accent outline pill
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist       │ │
+│ │ Search title, artist, tag  │ │
 ```
 
 - The [reminder card](../design/guidelines.md#reminder-card) of the guidelines. It is in the flow of the page and scrolls with it; it covers nothing.
