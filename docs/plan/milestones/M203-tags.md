@@ -1,6 +1,6 @@
 # M203 — Song tags
 
-- **Status:** in progress — the analysis and the spec are in the spec PR (2026-12-17); the tasks are approved by merging it. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
+- **Status:** in progress — the analysis and the spec are in the spec PR [#273](https://github.com/besnik/setlist/pull/273) (2026-12-17); the tasks are approved by merging it. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
 - **Spec:** [songs.md — Song tags](../../product/specs/songs.md#song-tags-m203) (and its UX section and notes), with changes to [import-export.md](../../product/specs/import-export.md), [sync.md](../../product/specs/sync.md) and [setlists.md](../../product/specs/setlists.md).
 - **ADR:** none (CEO, 2026-12-17): a new optional field; the versions follow [P-0015](../../product/decisions/P-0015-data-versions-and-their-names.md) — `dbVersion` 3 → 4 and `syncVersion` 1 → 2 rise, `jsonVersion` stays 1 (an older app ignores the field, so a friend's older app still imports the songs, without tags; the sync file is refused instead, so an older device never drops the tags of the others). [P-0008](../../product/decisions/P-0008-song-format.md) gets a one-line note.
 

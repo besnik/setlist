@@ -1,7 +1,7 @@
 # M203 spec — Song tags
 
 - **Description:** Analysis and spec of song tags: several free-text tags per song (at most 10 of 30 characters, one tag regardless of letter case and accents, sorted), the form field with suggestions, a tag filter on the Songs screen and in the song picker, search by tag, the tag row of the Song view, tags in files, backup and sync (`dbVersion` 4, `syncVersion` 2, `jsonVersion` unchanged), tagged sample songs; tasks T-176–T-179. No prototype in the planning session: the filter row and the form field get one in their task sessions.
-- **PR:** [#PR](https://github.com/besnik/setlist/pulls)
+- **PR:** [#273](https://github.com/besnik/setlist/pull/273)
 - **Date:** 2026-12-17
 
 ## Lead runs
