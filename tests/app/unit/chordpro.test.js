@@ -201,6 +201,16 @@ test('comments, also inside a section', () => {
   assert.deepEqual(parse('a', '{c:}', '{c:   }', '{c}', '{comment}', 'b'), [lyric('a'), lyric('b')]);
 });
 
+// Rule (T-174): the italic and boxed comments are shown as a comment, the same way.
+test('italic and boxed comments are comments', () => {
+  assert.deepEqual(parse('{ci: Capo 3}', '{comment_italic: Slowly}', '{cb: Capo 4}', '{comment_box: Fine}', '{ci:}', '{cb}'), [
+    { type: 'comment', text: 'Capo 3' },
+    { type: 'comment', text: 'Slowly' },
+    { type: 'comment', text: 'Capo 4' },
+    { type: 'comment', text: 'Fine' },
+  ]);
+});
+
 // Rule: any other directive is kept in the text but not shown; it takes no space.
 test('other directives are hidden', () => {
   assert.deepEqual(parse('{title: Song}', '{key: G}', '{start_of_intro}', 'a', '{end_of_intro}', '{x_custom-1: y}'), [lyric('a')]);
