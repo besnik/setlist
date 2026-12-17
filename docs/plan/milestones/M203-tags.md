@@ -39,4 +39,4 @@ The tag tasks get IDs when the CEO approves the spec.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-175 | **One default notation** (cleanup proposed by the M202 architecture review, 2026-12-17): the default notation of a new song (`german`) becomes one constant in `domain/songs.js`, used by `NEW_SONG` of the song form and by `tools/song-report.js`; no change of behavior; the row of [tech-debt.md](../tech-debt.md) goes in the same PR | standard — one constant, two users | — | proposed | |
+| T-175 | **One default notation** (cleanup proposed by the M202 architecture review, approved by the CEO, 2026-12-17): the default notation of a new song (`german`) becomes one constant in `domain/songs.js`, used by `NEW_SONG` of the song form and by `tools/song-report.js`; no change of behavior; the row of [tech-debt.md](../tech-debt.md) goes in the same PR | standard — one constant, two users | — | approved | |
