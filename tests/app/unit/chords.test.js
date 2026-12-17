@@ -17,9 +17,14 @@ test('every chord example of the spec is a chord', () => {
   ]);
 });
 
-// Rule: not chords (rare, accepted) — a triangle for major, alt, a letter o for diminished.
-test('CΔ7, C7alt and Co are not chords', () => {
-  lyricLines(['CΔ7', 'C7alt', 'Co', 'Am CΔ7', 'G C7alt']);
+// Rule: not chords (rare, accepted) — a triangle for major, h for half-diminished, a letter o for diminished.
+test('CΔ7, Ch7 and Co are not chords', () => {
+  lyricLines(['CΔ7', 'Ch7', 'Co', 'Am CΔ7', 'G Ch7']);
+});
+
+// Rule (M202, T-173): the forms of the ChordPro chord list make a chord line.
+test('a line with 7-5, ^7 and alt is a chord line', () => {
+  chordLines(['Dm7-5/G  G7  Am', 'C^7 G7alt', 'Cm7-5  F7-9  B^']);
 });
 
 // Rule: words are separated by spaces or tabs; spaces at the start and end are ignored.

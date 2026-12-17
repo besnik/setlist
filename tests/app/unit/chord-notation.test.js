@@ -56,7 +56,7 @@ test('only B and H change, and only between the two notations', () => {
   assert.equal(convertChord('H', 'german', 'german'), 'H');
   assert.equal(convertChord('B', 'unknown', 'german'), 'B');
   assert.equal(convertChord('H', 'unknown', 'international'), 'H');
-  for (const word of ['CΔ7', 'C7alt', 'Intro', '|', 'x2', 'N.C.', 'Bass']) assert.equal(convertChord(word, 'german', 'international'), word);
+  for (const word of ['CΔ7', 'Ch7', 'Intro', '|', 'x2', 'N.C.', 'Bass']) assert.equal(convertChord(word, 'german', 'international'), word);
 });
 
 // Rule: ambiguous chords are shown as written, a slash chord with one ambiguous note whole.
@@ -217,4 +217,11 @@ test('the shapes of song websites are converted like other chords', () => {
   assert.equal(convertChord('B-7(b5)', 'international', 'german'), 'H-7(b5)');
   assert.equal(convertChord('H6/9', 'german', 'international'), 'B6/9');
   assert.equal(convertChord('Hø7/F#', 'german', 'international'), 'Bø7/F#');
+});
+
+// Rule (M202, T-173): the forms of the ChordPro chord list are converted like other chords.
+test('the forms of the ChordPro chord list are converted like other chords', () => {
+  assert.equal(convertChord('Bm7-5/F', 'international', 'german'), 'Hm7-5/F');
+  assert.equal(convertChord('B^7', 'international', 'german'), 'H^7');
+  assert.equal(convertChord('H7alt', 'german', 'international'), 'B7alt');
 });

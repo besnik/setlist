@@ -45,7 +45,7 @@ Setlist reads a subset of [ChordPro](https://www.chordpro.org).
 
 | Write | Meaning | Shown as |
 |---|---|---|
-| `[G]`, `[F#m7]`, `[H7]`, `[C/G]`, `[(D)]`; also `[CM7]`, `[A-7]`, `[C°]`, `[Cø7]`, `[C6/9]`, `[Cm7(b5)]`, `[B♭]` | a chord, right before the syllable it is played on: `Ama[C]zing` | the chord above its syllable, as written |
+| `[G]`, `[F#m7]`, `[H7]`, `[C/G]`, `[(D)]`; also `[CM7]`, `[A-7]`, `[C°]`, `[Cø7]`, `[C6/9]`, `[Cm7(b5)]`, `[B♭]`, `[Cm7-5]`, `[C^7]`, `[G7alt]` | a chord, right before the syllable it is played on: `Ama[C]zing` | the chord above its syllable, as written |
 | `[N.C.]`, `[x2]`, `[%]` | no chord, a repeat | above the text, as written (not counted as a chord when the app selects the format) |
 | `[G] [C] [D]` on a line of its own | an instrumental line | the chords in one row |
 | `{start_of_verse}` … `{end_of_verse}` (short `{sov}` … `{eov}`) | a verse | numbered `1.`, `2.` … in the margin |
@@ -64,7 +64,7 @@ Rules of the body:
 - **Chords as in the original.** Do not transpose, simplify, "fix" or add chords; `H` stays `H`, `Ami` stays `Ami`. A song without chords in the original has no chords.
 - **Lyrics as in the original.** Same language, spelling and diacritics; do not translate, correct or complete them.
 - Sections do not nest. A section ends at its end directive, at the start of the next section, or with the song.
-- The app shows a chord it cannot read (e.g. `CΔ7`, `C7alt`) with a warning; it is still kept.
+- The app shows a chord it cannot read (e.g. `CΔ7`, `Ch7`) with a warning; it is still kept.
 - Use no other features (chord diagrams, several songs in one text): they are kept but not shown. Tabs and grids are shown as written, but never drawn or read.
 
 ## Limits

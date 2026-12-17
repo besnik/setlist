@@ -128,9 +128,9 @@ test('ambiguous chords stay as written', () => {
   assert.equal(transposeChord('B', g), 'C');
 });
 
-// Rule: words outside the pattern stay as written (CΔ7, C7alt, lowercase names).
+// Rule: words outside the pattern stay as written (CΔ7, Ch7, lowercase names).
 test('words outside the chord pattern stay as written', () => {
-  for (const word of ['CΔ7', 'C7alt', 'es', 'fis', 'Eis', '|', 'x2', 'N.C.', 'Capo']) assert.equal(transposeChord(word, by(2)), word);
+  for (const word of ['CΔ7', 'Ch7', 'es', 'fis', 'Eis', '|', 'x2', 'N.C.', 'Capo']) assert.equal(transposeChord(word, by(2)), word);
 });
 
 // Rule: in a plain song a moved chord keeps its column; the spaces after it take the difference.
@@ -260,6 +260,13 @@ test('a chord line with non-breaking spaces and a label keeps its columns', () =
 test('the shapes of song websites move, the rest stays', () => {
   const cases = { CM7: 'DM7', 'A-7': 'H-7', 'C°7': 'D°7', Cø: 'Dø', 'C6/9': 'D6/9', 'Cm7(b5)': 'Dm7(b5)', 'A7(#9)/E': 'H7(#9)/F#', '(C(add9))': '(D(add9))' };
   for (const [word, moved] of Object.entries(cases)) assert.equal(transposeChord(word, by(2, 'C', 'german')), moved, word);
+});
+
+// Rule (M202, T-173): the forms of the ChordPro chord list move like other chords.
+test('the forms of the ChordPro chord list move, the rest stays', () => {
+  const cases = { 'Cm7-5/F': 'Dm7-5/G', 'C7-5': 'D7-5', 'C^7': 'D^7', 'A7alt': 'H7alt', '(F^)': '(G^)' };
+  for (const [word, moved] of Object.entries(cases)) assert.equal(transposeChord(word, by(2, 'C', 'german')), moved, word);
+  assert.equal(moved('Dm7-5/G  G7  Am', by(2)), 'Em7-5/A  A7  Bm');
 });
 
 test('transposing a chord with ♯ or ♭ writes # and b', () => {
