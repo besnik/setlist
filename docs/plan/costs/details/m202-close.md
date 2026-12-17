@@ -1,7 +1,7 @@
 # M202 close — Import testing with real song files
 
 - **Description:** Close of M202: end-of-milestone architecture review, statuses, compaction of the M202 notes of the songs spec and of the milestone file.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#272](https://github.com/besnik/setlist/pull/272)
 - **Date:** 2026-12-17
 
 ## Lead runs
