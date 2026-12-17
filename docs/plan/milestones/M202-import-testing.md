@@ -16,6 +16,8 @@ Paste a song copied from a chord website into the New song form, or choose a `.c
 
 A synthetic corpus in the shapes of songs from websites and a lyrics-free report tool; tolerant readers for the common shapes (chord lines from web pages, more chord forms, ChordPro labelled sections, the bridge, tab and grid blocks, `{meta}`); *Import file* takes one song text; a check with the CEO's real files; the rest written down as known limits. Plus two cleanups from M201 (T-159, T-160) and two from the tech debt (T-171, T-172).
 
+Built on [M004](M004-song-format.md), [M008](M008-import-export.md) and [M011](M011-bringing-songs-in.md); second in phase 2, before [M210](M210-starter-content.md) (CEO, 2026-12-15), so the starter songs are read by a tested parser.
+
 ## Key decisions
 
 - **No real songs in the repository** (CEO, 2026-12-15): real files stay on the CEO's computer; only an invented, anonymised corpus is committed (every word replaced by a dummy word, no title, artist, source or link). Fetching songs is done by hand or a private script, never by the app.
