@@ -1,7 +1,8 @@
 // Keeps the screen on (product spec songs.md, "Song view (M3)", Screen stays on)
 // with the Screen Wake Lock API. The browser releases the lock when the page is
 // hidden (another app, a locked phone), so it is requested again when the page
-// becomes visible. Without the API, or when the browser refuses (battery saver,
+// becomes visible; it may also release it while the page stays visible (battery
+// saver), so the lock's own release event asks again. Without the API, or when the browser refuses (battery saver,
 // a policy), nothing happens and no message is shown; any other failure is logged.
 
 import { log } from './log.js';
@@ -21,7 +22,11 @@ export function keepScreenOn() {
       const granted = await navigator.wakeLock.request('screen');
       // Stopped meanwhile, or a second request won the race: keep only one lock.
       if (stopped || (lock && !lock.released)) release(granted);
-      else lock = granted;
+      else {
+        lock = granted;
+        // Released by the browser while the page is visible: ask again (a refusal ends it).
+        granted.addEventListener('release', request);
+      }
     } catch (error) {
       // Expected: the browser may refuse; the screen then turns off as usual.
       if (error?.name === 'NotAllowedError') return;

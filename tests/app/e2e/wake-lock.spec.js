@@ -1,7 +1,7 @@
 // Screen stays on (product spec songs.md, "Song view (M003)", Screen stays on;
 // play-mode.md, Font size and screen lock): the Song view and play mode hold a screen
 // wake lock while shown — play mode one lock across moves — release it on close and
-// ask again when the page becomes visible; an unexpected failure is logged as a
+// ask again when the page becomes visible or the browser releases it while the page stays visible; an unexpected failure is logged as a
 // warning (ARCHITECTURE.md, "Errors and logging"). Without the API, or when the browser
 // refuses, nothing happens (ui/wake-lock.js returns early or ignores NotAllowedError).
 // Headless browsers have no real screen lock, so a fake navigator.wakeLock records
@@ -26,11 +26,15 @@ function fakeWakeLock() {
         if (type !== 'screen') throw new TypeError('unexpected type');
         log.requests += 1;
         log.held += 1;
+        const listeners = [];
         const lock = {
           released: false,
+          addEventListener: (type, listener) => type === 'release' && listeners.push(listener),
           async release() {
-            if (!lock.released) log.held -= 1;
+            if (lock.released) return;
+            log.held -= 1;
             lock.released = true;
+            listeners.forEach((listener) => listener(new Event('release')));
           },
         };
         locks.push(lock);
@@ -75,6 +79,11 @@ test('the Song view holds the screen lock until it is closed', async ({ page }) 
     // A visibility event while the lock is still held asks for nothing more.
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
     expect(await log(page)).toEqual({ requests: 2, held: 1 });
+  });
+
+  await test.step('released by the browser while the page stays visible, the lock is requested again', async () => {
+    await page.evaluate(() => window.releaseWakeLocks());
+    await expect.poll(() => log(page)).toEqual({ requests: 3, held: 1 });
   });
 
   await test.step('play mode holds one lock across moves', async () => {
