@@ -628,6 +628,7 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 
 - Rule: the search ([Search](#search)) also matches tags: a song matches when its title, its artist **or one of its tags** contains the typed text, by the same rules (letter case, accents, spaces around).
 - Rule: the rows do not show tags, so a song found only by its tag shows without an underline.
+- Rule: the placeholder of every song search field (the Songs screen, the song picker, Export songs) reads "Search title, artist, tag" (before M203: "Search title, artist"); about 190 px at 16 px, so it fits the 320 px phone next to the magnifier.
 
 **Tags in the song picker**
 
@@ -658,7 +659,7 @@ Phone, 320 px wide:
 │ Songs  42 songs      (+)  (⋯)  │  title 28 px display + count (small, muted)
 │                                │  on one line; Add and More 44 px, 8 px apart
 │ ┌────────────────────────────┐ │  10 px
-│ │ 🔍 Search title, artist    │ │  search field with a magnifier, 48 px
+│ │ 🔍 Search title, artist, tag│ │  search field with a magnifier, 48 px
 │ └────────────────────────────┘ │  10 px: the end of the top bar (no line)
 │ ┌────────────────────────────┐ │  8 px
 │ │ A od Prešova           [G] │ │  card list: rows of at least 90 px (86 with a mouse) on
@@ -1099,7 +1100,7 @@ Phone, 320 px wide:
 ```
 │ Songs  5 of 42       (+)  (⋯)  │
 │ ┌────────────────────────────┐ │
-│ │ 🔍 Search title, artist, tag│ │  search field (placeholder with "tag" — fits at 320 px?)
+│ │ 🔍 Search title, artist, tag│ │  search field, the placeholder with "tag" (M203)
 │ └────────────────────────────┘ │  8 px
 │ (Christmas)(English)[folk](Sl→ │  tag chips, one line, the row scrolls sideways;
 │                                │  [folk] = on (accent fill); the last chip cut at the
@@ -1224,11 +1225,12 @@ Song tags (M203), places in the code (from the M202 architecture review: name ea
 - `domain/sync-file.js`: `SYNC_VERSION` 1 → 2 (a new field of `Song`, P-0015), so an older app refuses the cloud file and never drops the tags of other devices.
 - `data/migrations.js`: `toVersion4` — the stored shape gets the optional field; no record changes (a song without `tags` has none). `tools/stored-shape.json` gets dbVersion 4. Tests: the step's unit test and the upgrade of a version-3 database in e2e.
 - `data/sample-songs.js`: the tags of the samples (new installs and Reset data only).
+- `ui/components/search-field.js`: the placeholder (one place for every song search); `ui/views/songs-view.js`: the no-match texts.
 - `domain/song-search.js`: `SongQuery` gets `tag: string` (a `tagKey`, `''` for none); `songMatcher` matches the tags for the text and checks the tag — as its header comment planned, the callers do not change but pass the tag.
 - `ui/components/tag-filter.js` (new): the row of chips (one component for the Songs screen and the picker); the two screens keep the tag that is on next to their search text (the Songs screen: in the state kept while the app is open).
 - `ui/screens/song-form-screen.js` and `ui/components/tag-field.js` (new): the field, its suggestions and its messages; `ui/song-draft.js` keeps `tags` with the other fields.
 - `ui/components/stage-song.js`: the tag row of the Song view (play mode passes none); a tag sets the tag that is on in the Songs screen's kept state (the same state as its search text) and goes to the Songs screen; no new address (`#/?tag=` was rejected: a reload would keep a filter the spec says starts off, and the address would carry user text).
-- `ui/sync-conflicts.js` (the conflict steps): the tags line of a version box ([sync.md — Conflicts](sync.md#conflicts)).
+- `ui/components/sync-conflicts.js` (the version box of a conflict step): the tags line; the flow `ui/sync-conflicts.js` does not change ([sync.md — Conflicts](sync.md#conflicts)).
 - `app/sw.js`: the new files in `FILES`, `VERSION` bumped by every task that changes app files.
 - `docs/chordpro-contract.md` and the AI prompt do not change (tags are not in the header, M011).
 - No new dependency. **No new ADR** (CEO, 2026-12-17): tags are one more optional field of the song; the versions follow P-0015 (`dbVersion` and `syncVersion` rise, `jsonVersion` does not). P-0008 gets a one-line note that `tags` is a field stored next to the text.

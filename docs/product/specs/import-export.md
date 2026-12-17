@@ -258,7 +258,7 @@ Songs screen (the Setlists screen the same):
 │ 12 songs           │+ │ │⋯ │   │  + (accent, round) and ⋯ (plain, round)
 │                    └──┘ └──┘   │
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist       │ │
+│ │ Search title, artist, tag  │ │
 ```
 
 - **More button:** right-most in the header; the Add button moves left of it. On a 320 px phone "Songs" and "Setlists" fit beside both buttons.
@@ -359,7 +359,7 @@ Songs screen, when the reminder is due:
 │ ┃ your songs off this device.  │
 │ ┃          Not now  (Back up)  │  plain pill without fill · accent outline pill
 │ ┌────────────────────────────┐ │
-│ │ Search title, artist       │ │
+│ │ Search title, artist, tag  │ │
 ```
 
 - The [reminder card](../design/guidelines.md#reminder-card) of the guidelines. It is in the flow of the page and scrolls with it; it covers nothing.

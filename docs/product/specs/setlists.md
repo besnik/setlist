@@ -15,7 +15,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active.
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
 - Rule: switching tabs does not add to the history: the new screen's address replaces the current one. Back after a switch goes where Back went before the switch (e.g. out of the app), not to the other tab (CEO, 2026-11-29).
-- Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
+- Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text, a tag filter (M203) and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
 - Rule: the tab bar is shown only on these two screens — not in a setlist, the song picker, the Song view or the song form.
 - Rule: the app still opens on the Songs screen ([app shell](app-shell.md#start-and-address)); the Setlists screen has the address `#/setlists`.
 
@@ -276,7 +276,7 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 │ Choose songs                   │  list top bar (sticky, no line below):
 │ Friday gig · 3 selected        │  title, the line (muted, 1 line: the name is
 │ ┌────────────────────────────┐ │  shortened, the count stays), the search
-│ │ 🔍 Search title, artist    │ │  field of the Songs screen
+│ │ 🔍 Search title, artist, tag│ │  field of the Songs screen
 │ └────────────────────────────┘ │
 │ ┌────────────────────────────┐ │
 │ │ ☑  Amazing Grace         G │ │  checkbox rows in the card list; a checked
