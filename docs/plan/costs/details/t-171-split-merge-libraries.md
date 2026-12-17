@@ -1,7 +1,7 @@
 # T-171 — Split `mergeLibraries`
 
 - **Description:** `mergeLibraries` in `domain/sync-merge.js` split into three named phases (`decideAll`, `keepBothCopies`, `buildResult`) with no change of behavior; `sync-merge.test.js` unchanged.
-- **PR:** see the summary table
+- **PR:** [#271](https://github.com/besnik/setlist/pull/271)
 - **Date:** 2026-12-17
 
 ## Lead runs
