@@ -53,7 +53,7 @@ Setlist reads a subset of [ChordPro](https://www.chordpro.org).
 | `{sov: 3a}`, `{soc: Ref.}`; also ChordPro 6 `{start_of_verse: label="Verse 1"}`, `{start_of_chorus label="Chorus"}` | a section with its own mark (its `label`) | the mark as written; other attributes are ignored |
 | `{start_of_bridge}` … `{end_of_bridge}` (short `{sob}` … `{eob}`), `{sob: B}` | a bridge | in the margin, without a mark of its own unless it has a value; not numbered |
 | `{chorus}` | "sing the chorus here" | only the mark `R:` on a line, not the chorus again |
-| `{comment: Capo 2}` (short `{c: …}`) | a note for the player: capo, repeats, tempo | a muted line |
+| `{comment: Capo 2}` (short `{c: …}`); also `{comment_italic}` (`{ci}`) and `{comment_box}` (`{cb}`) | a note for the player: capo, repeats, tempo | a muted line (also for `{ci}` and `{cb}`: no italics, no box) |
 | an empty line | a gap between verses | an empty line |
 | `# …` at the start of a line | a note for the writer | not shown |
 | `{start_of_tab}` … `{end_of_tab}` (short `{sot}` … `{eot}`), `{start_of_grid}` … `{end_of_grid}` (short `{sog}` … `{eog}`) | guitar tablature or a grid of chords | its lines exactly as written, in the monospaced font; nothing in it is read or transposed; a value is shown as a muted line above it |

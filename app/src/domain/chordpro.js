@@ -8,6 +8,11 @@
 
 import { splitLines } from './songs.js';
 
+
+// The comment directives: `{comment}` and its italic and boxed forms (T-174), all
+// shown the same, as one muted line.
+const COMMENTS = new Set(['comment', 'c', 'comment_italic', 'ci', 'comment_box', 'cb']);
+
 /**
  * A chord and the text that follows it, up to the next chord. `chord` is '' for the
  * text before the first chord of a line. Both are kept as written.
@@ -17,7 +22,7 @@ import { splitLines } from './songs.js';
 /**
  * @typedef {{ type: 'line', pieces: Piece[] }} LineBlock a line of lyrics and chords
  * @typedef {{ type: 'empty' }} EmptyBlock an empty line (a gap between verses)
- * @typedef {{ type: 'comment', text: string }} CommentBlock `{comment: …}`, e.g. 'Capo 2'
+ * @typedef {{ type: 'comment', text: string }} CommentBlock `{comment: …}` (also `{ci}`, `{cb}`), e.g. 'Capo 2'
  * @typedef {{ type: 'chorus-ref', mark: string }} ChorusRefBlock `{chorus}`: "sing the chorus here"
  * @typedef {{ type: 'tab', lines: string[] }} TabBlock a tab or grid block (`{start_of_tab}`, `{start_of_grid}`): its lines as written
  * @typedef {LineBlock | EmptyBlock | CommentBlock | ChorusRefBlock | TabBlock} SectionLine
@@ -123,7 +128,7 @@ export function parseChordPro(text) {
       tab = { end: TAB_ENDS.get(name), lines: block.lines };
     } else if (name === 'chorus') {
       add({ type: 'chorus-ref', mark: value || CHORUS_MARK });
-    } else if ((name === 'comment' || name === 'c') && value) {
+    } else if (COMMENTS.has(name) && value) {
       add({ type: 'comment', text: value });
     }
     // Any other directive (title, key …) stays in the text but is not shown.
