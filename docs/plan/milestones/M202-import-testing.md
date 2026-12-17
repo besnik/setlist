@@ -43,4 +43,4 @@ A synthetic corpus in the shapes of songs from websites and a lyrics-free report
 
 ## Architecture review
 
-ARCH_REVIEW_PLACEHOLDER
+Engineering lead, 2026-12-17: the readers, the Import file layering, the `mergeLibraries` split and the screen lock fit `ARCHITECTURE.md`; one e2e test for one new flow. Fixed in the close PR: `.gitattributes` keeps the corpus files as bytes (the corpus test failed on a Windows checkout with `core.autocrlf`), and the corpus, the column of a non-breaking space and the tab blocks are now documented in the code. Proposed: cleanup task T-175 in [M203](M203-tags.md) (one default notation, a [tech-debt](../tech-debt.md) entry), and a question for the M203 analysis on where a new song field goes. `styles/stage.css` (~780 lines) is watched: its sheets move to their own file if tags push it past ~900.

@@ -1,7 +1,7 @@
 // ChordPro sheet (product spec songs.md, "Song format (M4)", `chordpro` format, and
 // the UX "Song sheet by format and source line (M4)"): the sheet of a `chordpro`
 // song — chords above their syllables in the body font, section marks in a left
-// margin, comments, chorus references and empty lines. Renders the blocks of
+// margin, comments, chorus references, tab blocks in the monospaced font (M202) and empty lines. Renders the blocks of
 // domain/chordpro.js; every text goes through the escaping `html` template.
 // The reader's blocks are grouped into the blocks a column never splits (songs.md,
 // Columns on a wide screen), each an element of its own.
