@@ -4,6 +4,8 @@
 // summaries.json — today's results. A task that changes what the app makes of a shape
 // changes the expectations it fixes: run `UPDATE_SONG_SUMMARIES=1 npm run test:unit`,
 // then read the diff of summaries.json — it is the list of what the task changed.
+// The expectations are written for LF line ends in the checkout, as on CI: on Windows with
+// git's core.autocrlf the files are checked out with CRLF and the `eol` of the summaries differs.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

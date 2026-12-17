@@ -566,7 +566,7 @@ Songs a musician finds on websites, in files and from an AI chat come into the a
 **Known limits** (the app does not read these; accepted, CEO 2026-12-16)
 
 - Rule: in a `chordpro` text, a section name in square brackets (`[Verse 1]`, `[Chorus]`, the style of some websites) is shown as an unreadable chord above an empty line and counted by the warning chip. Written as `{start_of_verse: Verse 1}` it is a section.
-- Rule: lowercase chords (`[am]`, `fis`) are not chords; a text whose only brackets hold them is not detected as ChordPro.
+- Rule: lowercase chords (`[am]`, `fis`) are not chords; a text whose only brackets hold them is not detected as ChordPro, and next to real chords in a `chordpro` text they stay unreadable and the warning chip counts them.
 - Rule: a label without its `:` or `.` (`Intro G C D`, `Ref G C`) makes a lyric line.
 - Rule: a section of another kind (`{start_of_intro}`, `{start_of_part}`) is shown without a mark.
 - Rule: `{subtitle}` and `{st}` do not fill Artist (a subtitle is not always the artist); chord diagrams (`{define}`, `{chord}`) are not drawn.
@@ -578,7 +578,6 @@ Songs a musician finds on websites, in files and from an AI chat come into the a
 - Rule: a damaged copy is read as it stands: chords written together (`CGD`) or joined by a comma (`Fmi,D`) are one unreadable word and the line is a lyric line; a plain text with one stray bracketed chord (a leftover of a web page) is detected as `chordpro`, and its chord lines are shown as lyrics.
 - Rule: several chords in one bracket (`[Emi, Ami, D, G]`) are one unreadable chord, counted by the warning chip; ChordPro does not define it. `N.C./B` is unreadable too.
 - Rule: in German notation (the default), `Bb` is not a chord (a B flat is written `B`); the unreadable chords warning shows it, and the notation is never guessed (above).
-- Rule: lowercase chords stay unreadable also next to real chords in a `chordpro` text; the warning chip counts them.
 - Rule: the chords that a report lists for a `plain` text include its bar marks (`/`, `-`, `|`, `N.C.`) and repeat marks (`22444x` looks like `2x`); they are never moved or counted as unreadable, so this changes no result in the app.
 
 ## UX and visual design
