@@ -213,6 +213,7 @@ At home the musician plays along with a recording of the song without leaving th
 - Rule: given the browser supports it, while the Song view is shown the screen does not turn off or lock by itself.
 - Rule: when the Song view is closed, the screen turns off again after the device's usual time.
 - Rule: given the user switched to another app and comes back to the Song view, then the screen stays on again.
+- Rule *(T-172)*: given the browser releases the lock while the Song view stays shown (e.g. battery saver), then the app asks for it again, so the screen stays on; if the browser refuses, the screen turns off as usual and no message is shown.
 - Rule: given the browser does not support it, then the Song view works as usual and shows no message.
 ### Print a song *(M101)*
 
