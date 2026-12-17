@@ -1,6 +1,6 @@
 # Setlists
 
-- **Status:** approved
+- **Status:** draft
 
 <!-- Based on the CEO's prototype ("playlists" there) — see docs/product/design/prototype-reference.md. -->
 
@@ -94,6 +94,7 @@ A screen, address `#/setlist/<setlist id>/add`, opened by Add songs. It shows th
 - Rule: the heading reads "Choose songs"; below it the name of the setlist and the number of checked songs, e.g. "Friday gig · 3 selected".
 - Rule: the list shows all songs, sorted as on the Songs screen. Each row has a checkbox, the title, the artist and the key. The songs that are in the setlist are checked when the picker opens. Tapping anywhere on the row checks or unchecks it.
 - Rule: a search field above the list filters the list exactly as the search of the Songs screen (same fields, same rules, see [Search](songs.md#search)). A checked song that is filtered out stays checked. The search text starts empty each time the picker opens.
+- Rule *(M203)*: given at least one song has a tag, then the picker shows the row of tag chips of the Songs screen below the search field, with the same rules ([songs.md — Song tags](songs.md#song-tags-m203)): one tag on at a time, together with the search text. The filter starts off each time the picker opens; a checked song that the filter hides stays checked, and the number of checked songs counts it.
 - Rule: given a search with no match, then the list area shows "No songs found."; given the library has no songs at all, it shows "No songs yet." (Cancel and Done still work).
 - Rule: the picker has two buttons, always visible at the bottom: Cancel and Done.
 - Rule: when the user taps Done, the setlist is saved: songs that stay checked keep their order, songs that were unchecked are removed, newly checked songs are added at the end in the order they were checked. Then the setlist shows again. Given nothing changed, then nothing is saved and the time of the last change does not change.
