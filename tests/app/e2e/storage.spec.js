@@ -12,7 +12,7 @@ import { inStore } from '../stored.js';
 const REPOSITORY = 'src/data/song-repository.js';
 const rowTitles = (page) => page.locator('.song-row__title').allTextContents();
 
-const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '', video: '' };
+const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', tags: [], source: '', video: '' };
 
 // Rules: the sample songs are saved on the very first start only, added and edited at
 // the fixed old time (sync.md, "Reset data and samples"); a deleted one never comes back.

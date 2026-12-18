@@ -16,7 +16,7 @@ const SETLISTS = 'src/data/setlist-repository.js';
 // or this device's clock is behind now.
 const FUTURE = '2099-01-01T00:00:00.000Z';
 const later = (ms) => `2099-01-01T00:00:00.00${ms}Z`;
-const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', source: '', video: '' };
+const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la la', tags: [], source: '', video: '' };
 const times = { createdAt: FUTURE, updatedAt: FUTURE };
 const songs = ['a', 'b', 'c'].map((id) => ({ id, ...fields, ...times }));
 const setlists = [
@@ -46,7 +46,7 @@ test('deletion marks and change times', async ({ page }) => {
     expect(await inStore(page, 'setlists', 'getAll')).toEqual(setlists);
     expect(await marks(page)).toEqual([]);
     expect(await inStore(page, 'syncBase', 'getAll')).toEqual([]);
-    expect(await storedVersion(page)).toBe(3);
+    expect(await storedVersion(page)).toBe(4);
   });
 
   // Rule: a new change time is later than the stored one (at least 1 ms), even when

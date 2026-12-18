@@ -48,7 +48,7 @@ import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, DRAFT_DIALOG_ID, FIELD_IDS, songFo
  * users are Slovak and Czech musicians).
  * @type {Readonly<SongFields>}
  */
-const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '' });
+const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', tags: [], format: 'plain', notation: 'german', text: '', source: '', video: '' });
 
 /**
  * The screens an edit form goes back to after Save and Delete (the screens with an
@@ -79,11 +79,14 @@ export function createSongFormScreen() {
       const draft = fromFile === null ? draftOf(form, opened) : null;
       /** @type {import('../views/song-form-view.js').SongFormState} */
       let state = { heading: song ? 'Edit song' : 'New song', song, fields: draft ?? opened, errors: [], failure: null };
+      // The form's values now. The tags have no field yet (T-178): they stay those the
+      // form opened with, so an edit keeps them.
+      const read = () => readFields(root, state.fields.tags);
       let saving = false; // a second tap on Save (or Delete) while busy does not write twice
       let shown = true;
       // The start block of the add form (none in the edit form); started again when the
       // form drops its draft.
-      const startOf = (fields) => (song ? null : startSongStart(root, () => readFields(root), fields.text));
+      const startOf = (fields) => (song ? null : startSongStart(root, read, fields.text));
       let start = startOf(state.fields);
 
       const draw = () => {
@@ -91,7 +94,7 @@ export function createSongFormScreen() {
         render(root, songFormView({ ...state, start: start && start.view() }));
       };
 
-      const leave = unsavedChanges(root, form, opened, () => shown);
+      const leave = unsavedChanges(read, form, opened, () => shown);
       const cancel = () => leave.cancel(navigation.close);
 
       // The form opened with its draft: Continue editing (also Escape, a tap outside and
@@ -133,7 +136,7 @@ export function createSongFormScreen() {
 
       async function save() {
         if (saving) return;
-        const typed = readFields(root);
+        const typed = read();
         const fields = cleanFields(typed);
         const errors = songFieldErrors(fields);
         // The form keeps showing what was typed; the failure message goes until this Save fails.
@@ -171,7 +174,7 @@ export function createSongFormScreen() {
       // and gives the focus back to the redrawn button that was pressed (Save or Delete song).
       /** @param {'save' | 'delete'} failure */
       function showFailure(failure) {
-        state = { ...state, fields: readFields(root), failure };
+        state = { ...state, fields: read(), failure };
         draw();
         window.scrollTo(0, 0);
         /** @type {HTMLElement} */ (root.querySelector(`[data-action="${failure}"]`)).focus({ preventScroll: true });
@@ -212,15 +215,15 @@ export function createSongFormScreen() {
  * The unsaved changes of a form: it has them while a field differs from what it
  * opened with (as typed, before cleaning). Asks before the tab is reloaded or
  * closed with them (the browser's own question) until stop.
- * @param {ParentNode} root
+ * @param {() => SongFields} read the form's values now
  * @param {string} form the draft's form (song-draft.js)
  * @param {SongFields} opened what the form opened with
  * @param {() => boolean} shown whether the screen is still shown
  * @returns {{ cancel: (close: () => void) => Promise<void>, finish: () => void, stop: () => void }}
  */
-function unsavedChanges(root, form, opened, shown) {
+function unsavedChanges(read, form, opened, shown) {
   let done = false; // left by Save, Discard or Delete: no draft is kept
-  const unsaved = () => !sameFields(readFields(root), opened);
+  const unsaved = () => !sameFields(read(), opened);
   const onBeforeUnload = (event) => {
     if (!unsaved()) return;
     event.preventDefault(); // the browser asks "Leave site?"
@@ -251,7 +254,7 @@ function unsavedChanges(root, form, opened, shown) {
     // are kept as the draft, or its draft goes when nothing is unsaved.
     stop() {
       if (!done) {
-        if (unsaved()) keepDraft(form, opened, readFields(root));
+        if (unsaved()) keepDraft(form, opened, read());
         else dropDraft(form);
       }
       window.removeEventListener('beforeunload', onBeforeUnload);
@@ -273,15 +276,17 @@ function importedAt(start, fields) {
 /**
  * The fields as the form shows them now (text area values have `\n` line breaks).
  * @param {ParentNode} root
+ * @param {readonly string[]} tags the song's tags (no field shows them yet)
  * @returns {SongFields}
  */
-function readFields(root) {
+function readFields(root, tags) {
   const value = (field) => /** @type {HTMLInputElement} */ (root.querySelector(`#${FIELD_IDS[field]}`)).value;
   const choice = (name) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[name="${name}"]:checked`))?.value ?? '';
   return {
     title: value('title'),
     artist: value('artist'),
     key: value('key'),
+    tags: [...tags],
     format: /** @type {SongFields['format']} */ (choice('format')),
     notation: /** @type {SongFields['notation']} */ (choice('notation')),
     text: value('text'),

@@ -32,7 +32,7 @@ function runStep(version, stores) {
 // Rule: dbVersion is the number of steps, so every version has a step.
 test('dbVersion is the version after the last step', () => {
   assert.equal(DB_VERSION, STEPS.length);
-  assert.equal(DB_VERSION, 3);
+  assert.equal(DB_VERSION, 4);
 });
 
 // Step 0 → 1 (M5): the store of songs.
@@ -57,6 +57,18 @@ test('step to version 3 adds the deletion marks and the sync base and keeps the 
     deleted: { options: { keyPath: ['kind', 'id'] }, records: [] },
     syncBase: { options: { keyPath: ['kind', 'id'] }, records: [] },
   });
+});
+
+// Step 3 → 4 (M203): songs get the optional field `tags`; nothing stored changes (a
+// song without tags has none).
+test('step to version 4 keeps every store and record as it is', () => {
+  const stores = () => ({
+    songs: { options: { keyPath: 'id' }, records: [{ id: 'mine', title: 'Song' }] },
+    setlists: { options: { keyPath: 'id' }, records: [{ id: 'gig' }] },
+    deleted: { options: { keyPath: ['kind', 'id'] }, records: [] },
+    syncBase: { options: { keyPath: ['kind', 'id'] }, records: [] },
+  });
+  assert.deepEqual(runStep(4, stores()), stores());
 });
 
 // Rule: an upgrade runs only the steps after the old version, in order, so every old

@@ -99,6 +99,24 @@ test('Replace mine takes the video from the file', () => {
   assert.equal(kept.writes.songs[0].video, video);
 });
 
+// Same content (M203): the tags count, as written (a spelling is the user's content);
+// none is an empty list.
+test('the tags count in the same content; none is an empty list', () => {
+  assert.equal(plan({ songs: [song('s1', { tags: ['folk'] })] }, { songs: [deviceSong('s1')] }).summary.songs.differ, 1);
+  assert.equal(plan({ songs: [song('s1')] }, { songs: [deviceSong('s1', { tags: ['folk'] })] }).summary.songs.differ, 1);
+  assert.equal(plan({ songs: [song('s1', { tags: ['Folk'] })] }, { songs: [deviceSong('s1', { tags: ['folk'] })] }).summary.songs.differ, 1);
+  assert.deepEqual(plan({ songs: [song('s1', { tags: ['a', 'folk'] })] }, { songs: [deviceSong('s1', { tags: ['a', 'folk'] })] }).result.already, counts(1, 0));
+  assert.deepEqual(plan({ songs: [song('s1', { tags: ['folk'] })] }, { songs: [deviceSong('mine', { title: 'Song s1', tags: ['folk'] })] }).result.already, counts(1, 0));
+});
+
+// Replace mine (M203): your song takes the tags of the file, also none.
+test('Replace mine takes the tags from the file', () => {
+  const taken = plan({ songs: [song('s1', { tags: ['folk'] })] }, { songs: [deviceSong('s1', { tags: ['slow'] })] }, 'replace');
+  assert.deepEqual(taken.writes.songs[0].tags, ['folk']);
+  const dropped = plan({ songs: [song('s1')] }, { songs: [deviceSong('s1', { tags: ['folk'] })] }, 'replace');
+  assert.equal('tags' in dropped.writes.songs[0], false);
+});
+
 // Replace mine (T-098): your song takes the transposition of the file, also none.
 test('Replace mine takes the transposition from the file', () => {
   const taken = plan({ songs: [song('s1', { transpose: 4 })] }, { songs: [deviceSong('s1')] }, 'replace');

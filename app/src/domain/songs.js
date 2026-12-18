@@ -16,6 +16,8 @@
  * @property {string} [source] where the song came from, as plain text (e.g. 'akordy.sk'); never a link
  * @property {string} [video] a YouTube link to a recording, as the user wrote it
  *   (songs.md, "Video"); may be a text that is not one (from a file): then no video
+ * @property {string[]} [tags] short labels the user groups songs by (songs.md, "Song tags",
+ *   M203): 1–10 cleaned tags, never the same tag twice, sorted (song-tags.js); left out when none
  * @property {string} [importedAt] the date of import, 'YYYY-MM-DD'
  * @property {number} [transpose] the transposition, whole semitones −11…+11 other than 0
  *   (songs.md, Transpose); left out when the song is not transposed
@@ -102,6 +104,14 @@ export function splitLines(text) {
 const collator = new Intl.Collator('en', { usage: 'sort' });
 
 /**
+ * Compares two texts in the order of the song list (letters, ignoring letter case;
+ * accented letters with their base letter), the same on every device. Also the order
+ * of tags (song-tags.js).
+ * @type {(a: string, b: string) => number}
+ */
+export const compareText = collator.compare;
+
+/**
  * Returns the songs sorted by title, ignoring letter case and accents; songs with
  * the same title keep a stable order by artist, then id. The input is not changed.
  * @param {Song[]} songs
@@ -109,7 +119,7 @@ const collator = new Intl.Collator('en', { usage: 'sort' });
  */
 export function sortSongs(songs) {
   return [...songs].sort(
-    (a, b) => collator.compare(a.title, b.title) || collator.compare(a.artist, b.artist) || collator.compare(a.id, b.id),
+    (a, b) => compareText(a.title, b.title) || compareText(a.artist, b.artist) || compareText(a.id, b.id),
   );
 }
 

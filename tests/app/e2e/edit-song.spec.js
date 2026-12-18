@@ -50,6 +50,8 @@ test('an edited song is saved and still there after a reload', async ({ page }) 
   expect(await hash(page)).toBe(`#/song/${GRACE}`);
   const after = await storedSong(page, GRACE);
   expect(after).toMatchObject({ title: 'Amazing Grace (in A)', key: 'A', notation: 'german', text: before.text, createdAt: before.createdAt });
+  // The form has no tags field yet (T-178): an edit keeps the song's tags (M203).
+  expect(after.tags).toEqual(['English']);
   expect(after.updatedAt > before.updatedAt).toBe(true);
 
   await page.reload();

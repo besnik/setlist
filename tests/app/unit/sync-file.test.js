@@ -20,7 +20,7 @@ const setlist = (changes = {}) => ({
   id: 'l1', name: 'Friday gig', songIds: ['s1'], createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
 });
 const mark = (changes = {}) => ({ kind: 'song', id: 's9', deletedAt: '2026-12-03T08:00:00.000Z', ...changes });
-const fullSong = song({ transpose: 2, source: 'akordy.sk', video: 'https://youtu.be/abcdefghijk', importedAt: '2026-11-01' });
+const fullSong = song({ transpose: 2, source: 'akordy.sk', video: 'https://youtu.be/abcdefghijk', tags: ['Christmas', 'folk'], importedAt: '2026-11-01' });
 const fileText = (changes = {}) => JSON.stringify({
   app: 'setlist', jsonVersion: 1, syncVersion: 1, exportedAt: TIME, songs: [song()], setlists: [setlist()], deleted: [mark()], ...changes,
 });
@@ -39,6 +39,12 @@ const errorOf = (text) => {
 const FIELDS = {
   1: {
     song: ['id', 'title', 'artist', 'key', 'format', 'notation', 'transpose', 'text', 'source', 'video', 'importedAt', 'createdAt', 'updatedAt'],
+    setlist: ['id', 'name', 'songIds', 'createdAt', 'updatedAt'],
+    mark: ['kind', 'id', 'deletedAt'],
+  },
+  // M203: the song's tags.
+  2: {
+    song: ['id', 'title', 'artist', 'key', 'format', 'notation', 'transpose', 'text', 'source', 'video', 'tags', 'importedAt', 'createdAt', 'updatedAt'],
     setlist: ['id', 'name', 'songIds', 'createdAt', 'updatedAt'],
     mark: ['kind', 'id', 'deletedAt'],
   },
@@ -75,6 +81,17 @@ test('a fixed syncVersion 1 file is read with all its fields', () => {
     { kind: 'song', id: '3f2a91c4-0000-4000-8000-000000000003', deletedAt: '2026-12-01T08:00:00.000Z' },
     { kind: 'setlist', id: '7c1d0e2b-0000-4000-8000-000000000002', deletedAt: '2026-12-02T08:00:00.000Z' },
   ]);
+});
+
+// M203: a syncVersion 2 file carries the songs' tags; this file is fixed too.
+test('a fixed syncVersion 2 file is read with the tags of its songs', () => {
+  const text = readFileSync(new URL('./fixtures/sync-file-v2.json', import.meta.url), 'utf8');
+  const result = readSyncFile(text);
+  assert.equal(result.ok, true);
+  const [first, second] = result.library.songs;
+  assert.deepEqual(first.tags, ['Christmas', 'Slovak']);
+  assert.equal(second.tags, undefined);
+  assert.equal(JSON.parse(writeSyncFile(result.library, TIME)).songs[0].tags.join(), 'Christmas,Slovak');
 });
 
 test('writeSyncFile writes a Setlist file with the sync version and the marks', () => {

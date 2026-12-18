@@ -8,7 +8,7 @@ import { SONG_FIELD_LIMITS, cleanFields, cleanLine, fieldsOf, sameFields, songFi
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
 import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
 
-const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '', ...changes });
+const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', tags: [], format: 'plain', notation: 'german', text: '', source: '', video: '', ...changes });
 const record = (changes = {}) => ({
   id: '3f2a91c4-0000-4000-8000-000000000000', title: 'Song', artist: 'Band', key: 'Am', text: 'Am\nla la',
   format: 'plain', notation: 'german', createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
@@ -39,13 +39,56 @@ test('an empty title stops the save', () => {
 test('each field may be as long as its maximum and no longer', () => {
   // The video must be a YouTube link: a link padded with a long query.
   const filler = (field, length) => (field === 'video' ? `https://youtu.be/dQw4w9WgXcQ?si=${'x'.repeat(length - 32)}` : 'x'.repeat(length));
-  for (const [field, max] of Object.entries(SONG_FIELD_LIMITS)) {
+  // The limits of the tags are tested below.
+  for (const [field, max] of Object.entries(SONG_FIELD_LIMITS).filter(([field]) => field !== 'tag' && field !== 'tags')) {
     assert.equal(filler(field, max).length, max);
     assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max) })), [], `${field} at ${max}`);
     assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max + 1) })), [{ field, message: `Too long: ${max + 1} characters, at most ${max}.` }], `${field} at ${max + 1}`);
   }
   assert.deepEqual(songFieldErrors(fields({ title: `${'x'.repeat(199)}🎸` })), [{ field: 'title', message: 'Too long: 201 characters, at most 200.' }]);
-  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, source: 100, video: 300, text: 50000 });
+  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, tag: 30, tags: 10, source: 100, video: 300, text: 50000 });
+});
+
+// Rules (Song tags, M203): at most 10 tags ("At most 10 tags.") of at most 30
+// characters ("Too long: 34 characters, at most 30."), one message on the field `tags`,
+// in the order of the form (after Key); the count is told first.
+test('the tags stop a save past 10 tags or 30 characters', () => {
+  const ten = Array.from({ length: 10 }, (_, i) => `tag ${i}`);
+  assert.deepEqual(songFieldErrors(fields({ tags: ten })), []);
+  assert.deepEqual(songFieldErrors(fields({ tags: [...ten, 'more'] })), [{ field: 'tags', message: 'At most 10 tags.' }]);
+  assert.deepEqual(songFieldErrors(fields({ tags: ['x'.repeat(30)] })), []);
+  assert.deepEqual(songFieldErrors(fields({ tags: ['ok', 'x'.repeat(34)] })), [{ field: 'tags', message: 'Too long: 34 characters, at most 30.' }]);
+  assert.deepEqual(songFieldErrors(fields({ tags: [...ten, 'x'.repeat(34)] })), [{ field: 'tags', message: 'At most 10 tags.' }]);
+  assert.deepEqual(
+    songFieldErrors(fields({ title: '', key: 'x'.repeat(21), tags: ['x'.repeat(31)], format: 'tabs' })).map((error) => error.field),
+    ['title', 'key', 'tags', 'format'],
+  );
+});
+
+// Rules (Song tags): the tags are cleaned and sorted when saved; the form opened on a
+// song without tags has none; a change of their order alone is no change.
+test('the tags are cleaned on save and compare without their order', () => {
+  assert.deepEqual(cleanFields(fields({ tags: ['  slow \t dance ', 'Folk', 'folk', '', 'Christmas'] })).tags, ['Christmas', 'Folk', 'slow dance']);
+  assert.deepEqual(fieldsOf(record()).tags, []);
+  assert.deepEqual(fieldsOf(record({ tags: ['folk'] })).tags, ['folk']);
+  assert.equal(sameFields(fields({ tags: ['b', 'a'] }), fields({ tags: ['a', 'b'] })), true);
+  assert.equal(sameFields(fields({ tags: ['Folk'] }), fields({ tags: ['folk'] })), false);
+  assert.equal(sameFields(fields({ tags: ['a'] }), fields({ tags: ['a', 'b'] })), false);
+});
+
+// Rules (Song tags; Saved on the device): a missing list is no tags; the list is
+// cleaned, without repeats and sorted; no tags are left out; not a list of texts, more
+// than 10 or a tag over 30 after cleaning is a damaged record.
+test('a stored song keeps its tags cleaned and sorted, and broken tags are damage', () => {
+  assert.equal('tags' in validateSong(record()), false);
+  assert.equal('tags' in validateSong(record({ tags: [] })), false);
+  assert.equal('tags' in validateSong(record({ tags: [' ', ''] })), false);
+  assert.deepEqual(validateSong(record({ tags: ['slow', ' Folk ', 'FOLK', 'Čaj', 'cab'] })).tags, ['cab', 'Čaj', 'Folk', 'slow']);
+  assert.deepEqual(validateSong(record({ tags: Array.from({ length: 12 }, (_, i) => (i < 10 ? `t${i}` : 'T0')) })).tags.length, 10);
+  assert.deepEqual(validateSong(record({ tags: [`${'x'.repeat(30)}  `] })).tags, ['x'.repeat(30)]);
+  for (const tags of ['folk', [1], [null], { 0: 'folk' }, Array.from({ length: 11 }, (_, i) => `t${i}`), ['x'.repeat(31)]]) {
+    assert.equal(validateSong(record({ tags })), null, JSON.stringify(tags));
+  }
 });
 
 // Rule (Song form): the format takes two values and the notation three; nothing else is saved.
@@ -141,6 +184,20 @@ test('validateSong keeps attack strings in every field as written', () => {
       assert.deepEqual(validateSong(structuredClone(stored)), stored, `${format}, id ${id}`);
     }
   }
+});
+
+// Rule (Song tags, Sample songs, M203): the English songs `English`, the Slovak ones
+// `Slovak`, the folk songs also `folk`, Tichá noc also `Christmas`.
+test('the sample songs have their tags', () => {
+  assert.deepEqual(Object.fromEntries(SAMPLE_SONGS.map((song) => [song.title, song.tags])), {
+    'Amazing Grace': ['English'],
+    'House of the Rising Sun': ['English', 'folk'],
+    Greensleeves: ['English', 'folk'],
+    'When the Saints Go Marching In': ['English'],
+    'A od Prešova': ['folk', 'Slovak'],
+    'Tichá noc': ['Christmas', 'Slovak'],
+    'Tancuj, tancuj, vykrúcaj': ['folk', 'Slovak'],
+  });
 });
 
 // Rule (Sample songs): every sample song, with the times of the first start, is a valid song.
