@@ -152,6 +152,8 @@
 
 .tag-field__suggestion {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   isolation: isolate;
   flex: none;
   max-width: 100%;
@@ -198,11 +200,6 @@
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.tag-field__suggestion {
-  display: inline-flex;
-  align-items: center;
 }
 
 .tag-field__plus {

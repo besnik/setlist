@@ -164,6 +164,8 @@ export function startTagEntry(root, tags, songs) {
   return {
     view: () => ({ tags: current, text, message, suggestions: suggestions() }),
     read() {
+      // A typed text over a limit is left out on purpose: only a text that Add would
+      // take counts (songs.md, Tags in the song form); Save still stops on it.
       const result = addTag(current, text, songs);
       return result.message === '' ? result.tags : [...current];
     },

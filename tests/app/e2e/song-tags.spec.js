@@ -175,8 +175,10 @@ test('the song form adds and removes tags', async ({ page }) => {
 
 // Rules (Tags in the song form): an 11th tag or one over 30 characters is not added and
 // its message shows, the text kept; Save adds a typed tag first, and stops with the
-// message when it breaks a limit; a typed tag is an unsaved change.
+// message when it breaks a limit; a typed tag is an unsaved change and goes into the
+// draft (kept as the other fields).
 test('the song form keeps the tag limits and adds a typed tag on Save', async ({ page }) => {
+  await page.goto('./');
   await page.goto('./#/song/sample-greensleeves/edit');
   const long = 'x'.repeat(34);
   await tagsInput(page).fill(long);
@@ -202,21 +204,14 @@ test('the song form keeps the tag limits and adds a typed tag on Save', async ({
   await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toBeVisible();
   await formButton(page, 'Keep editing').click();
 
-  await formButton(page, 'Save').click();
-  await expect(page).toHaveURL(/#\/song\/sample-greensleeves$/);
-  const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
-  expect(stored.tags).toEqual(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
-});
-
-// Rule (Tags in the song form): the tags are kept in a draft as the other fields.
-test('the draft keeps the tags', async ({ page }) => {
-  await page.goto('./');
-  await page.goto('./#/song/sample-greensleeves/edit');
-  await formButton(page, 'Remove tag English').click();
-  await tagsInput(page).fill('lute');
   await page.goBack();
   await page.goForward();
   await expect(page.getByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
   await formButton(page, 'Continue editing').click();
-  await expect(songChips(page)).toHaveText(['folk', 'lute']);
+  await expect(songChips(page)).toHaveText(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
+
+  await formButton(page, 'Save').click();
+  await expect(page).toHaveURL(/#\/song\/sample-greensleeves$/);
+  const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
+  expect(stored.tags).toEqual(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
 });
