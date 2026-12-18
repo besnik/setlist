@@ -31,7 +31,48 @@ A friend who opens the app for the first time has the seven sample songs ([songs
 
 ### Songs of the pack *(T-183)*
 
-Written by task T-183 and approved by the CEO. Until then: none.
+Written by task T-183; the CEO approves it by merging the PR (2026-12-18). Twelve songs, in the format of the sample songs ([songs.md — Sample songs](songs.md#sample-songs)): English songs `plain`, `international`; Slovak and Czech songs `chordpro`, `german` (verses and chorus as sections). The key is the proposal for a plain accompaniment on the guitar; T-184 may move it when the two sources agree on another one (then this table changes in the same PR).
+
+| # | Id (after `starter-`) | Song | Artist | Lang. | Key | Format | Notation | Tags |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `oh-susanna` | *Oh! Susanna* | Stephen Foster | English | G | `plain` | `international` | English, campfire |
+| 2 | `scarborough-fair` | *Scarborough Fair* | Traditional | English | Em | `plain` | `international` | English, folk |
+| 3 | `swing-low` | *Swing Low, Sweet Chariot* | Traditional | English | D | `plain` | `international` | English, spiritual |
+| 4 | `auld-lang-syne` | *Auld Lang Syne* | Robert Burns | English | C | `plain` | `international` | English, New Year |
+| 5 | `danny-boy` | *Danny Boy* | Frederic Weatherly | English | D | `plain` | `international` | English, ballad |
+| 6 | `jingle-bells` | *Jingle Bells* | James Lord Pierpont | English | G | `chordpro` | `international` | English, Christmas |
+| 7 | `kopala-studienku` | *Kopala studienku* | Traditional | Slovak | Am | `chordpro` | `german` | Slovak, folk |
+| 8 | `horela-lipka` | *Horela lipka* | Traditional | Slovak | Am | `chordpro` | `german` | Slovak, folk |
+| 9 | `nesiem-vam-noviny` | *Nesiem vám noviny* | Traditional | Slovak | C | `chordpro` | `german` | Slovak, Christmas |
+| 10 | `tece-voda-tece` | *Teče voda, teče* | Traditional | Czech | Am | `chordpro` | `german` | Czech, folk |
+| 11 | `ach-synku-synku` | *Ach, synku, synku* | Traditional | Czech | Em | `chordpro` | `german` | Czech, folk |
+| 12 | `narodil-se-kristus-pan` | *Narodil se Kristus Pán* | Traditional | Czech | C | `chordpro` | `german` | Czech, Christmas |
+
+**Setlists** (ids `starter-setlist-…`; each holds songs of the pack only):
+
+| Setlist | Id | Songs in order |
+|---|---|---|
+| Campfire evening | `starter-setlist-campfire` | 1 *Oh! Susanna*, 7 *Kopala studienku*, 2 *Scarborough Fair*, 10 *Teče voda, teče*, 3 *Swing Low, Sweet Chariot*, 8 *Horela lipka*, 11 *Ach, synku, synku*, 5 *Danny Boy*, 4 *Auld Lang Syne* |
+| Christmas carols | `starter-setlist-christmas` | 6 *Jingle Bells*, 9 *Nesiem vám noviny*, 12 *Narodil se Kristus Pán* |
+
+**Why each song is free** (rule: *What may be in the pack*; the dates are from public encyclopedias and library catalogues and are to be checked again against the sources of T-184):
+
+| Song | Words | Melody | Reason |
+|---|---|---|---|
+| *Oh! Susanna* | Stephen Foster (died 1864) | the same | author died more than 70 years ago |
+| *Scarborough Fair* | traditional English ballad | traditional | folk; the modern counter-melody ("Canticle") and any recent arrangement are not used |
+| *Swing Low, Sweet Chariot* | spiritual attributed to Wallace Willis (died about 1883) | the same | folk spiritual; only the plain traditional words, no choral arrangement |
+| *Auld Lang Syne* | Robert Burns (died 1796) | traditional Scottish tune | author died long ago; the tune is folk |
+| *Danny Boy* | Frederic Weatherly (died 1929) | *Londonderry Air*, collected 1851 | words: author died more than 70 years ago; tune: traditional |
+| *Jingle Bells* | James Lord Pierpont (died 1893) | the same | author died more than 70 years ago |
+| *Kopala studienku*, *Horela lipka* | folk | folk | folk songs, author unknown |
+| *Nesiem vám noviny* | old carol | old carol | Slovak form of an old Czech and Slovak carol, anonymous, centuries old |
+| *Teče voda, teče*, *Ach, synku, synku* | folk | folk | Moravian and Bohemian folk songs, author unknown |
+| *Narodil se Kristus Pán* | old carol | old carol | Czech carol of the 14th–15th century, anonymous |
+
+- Rule: the songs are written in versions that are plain folk or old texts; no verse of a modern lyricist, no modern translation and no modern arrangement is used. Given a source shows an author who may have died less than 70 years ago for a verse (as often with Slovak and Czech songbooks), then that verse is left out of the song (*when in doubt, out*), or the song is swapped for another free one by a change of this list.
+- Rule: no title and artist equals a sample song ([songs.md — Sample songs](songs.md#sample-songs)); *Tichá noc* is the sample, so the pack has no *Silent Night*.
+- Rule: tags follow [songs.md — Song tags](songs.md#song-tags-m203): the language and `folk` and `Christmas` as the samples have them, so the tag filter works across samples and pack.
 
 ### Add starter songs *(M210)*
 
