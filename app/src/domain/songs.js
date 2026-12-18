@@ -44,6 +44,13 @@ export const SONG_FORMATS = Object.freeze(['plain', 'chordpro']);
 export const NOTATIONS = Object.freeze(['international', 'german', 'unknown']);
 
 /**
+ * The notation a new song starts with (`german`: most of the app's users are Slovak and
+ * Czech musicians); the app never guesses another (songs.md).
+ * @type {Notation}
+ */
+export const DEFAULT_NOTATION = 'german';
+
+/**
  * The song's format; a missing or unknown one counts as `plain`, which shows every
  * line as written, so nothing is lost.
  * @param {unknown} format

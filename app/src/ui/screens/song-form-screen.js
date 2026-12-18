@@ -37,6 +37,7 @@ import { STORAGE_FAILURES } from '../../data/database.js';
 import { addSong, deleteSong, getSong, listSongs, updateSong } from '../../data/song-repository.js';
 import { localDate } from '../../domain/export-file-names.js';
 import { cleanFields, fieldsOf, sameFields, songFieldErrors } from '../../domain/song-fields.js';
+import { DEFAULT_NOTATION } from '../../domain/songs.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -49,11 +50,10 @@ import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, DRAFT_DIALOG_ID, FIELD_IDS, songFo
 /** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
 
 /**
- * What the add form shows when it opens (the notation `german`: most of the app's
- * users are Slovak and Czech musicians).
+ * What the add form shows when it opens (the default notation, domain/songs.js).
  * @type {Readonly<SongFields>}
  */
-const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', tags: [], format: 'plain', notation: 'german', text: '', source: '', video: '' });
+const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', tags: [], format: 'plain', notation: DEFAULT_NOTATION, text: '', source: '', video: '' });
 
 /**
  * The screens an edit form goes back to after Save and Delete (the screens with an
