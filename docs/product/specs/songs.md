@@ -32,7 +32,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 
 ### Sample songs
 
-- Rule: the app contains eleven public-domain sample songs with chords (M210, CEO 2026-12-18):
+- Rule: the app contains eleven public-domain sample songs with chords:
 
   | Song | Artist | Key | Format | Notation |
   |---|---|---|---|---|
@@ -48,8 +48,8 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
   | *Teče voda, teče* (Czech folk song) | Traditional | Am | `chordpro` | `german` |
   | *Narodil se Kristus Pán* (Czech carol) | Traditional | C | `chordpro` | `german` |
 
-- Rule: the four first English songs stay as they are (`plain`); the sample songs are a collection that grows over time. The mix is six English, three Slovak and two Czech songs, so a friend from Slovakia or Czechia finds songs to play at the first start (CEO, 2026-12-18).
-- Rule: the Slovak and Czech songs are written from at least two public sources each, checked against each other, and only in a version that is free to use (a folk song, or words whose author died more than 70 years ago or is unknown and old). The same holds for the new English songs: *Shenandoah* is a traditional American river song, *Oh! Susanna* is by Stephen Foster (died 1864). When a source has a verse by a modern author, the verse is left out (*when in doubt, out*); keys are as found in the sources, and the table may be corrected to them. The sample songs have no source (CEO, 2026-11-27, for *A od Prešova*), so the source line is tested with test songs.
+- Rule: the sample songs are a collection that grows over time. The mix is six English, three Slovak and two Czech songs, so a friend from Slovakia or Czechia finds songs to play at the first start (CEO, 2026-12-18).
+- Rule: the Slovak and Czech songs are written from at least two public sources each, checked against each other, and only in a version that is free to use (a folk song, or words whose author died more than 70 years ago or is unknown and old). The same holds for every sample song: *Shenandoah* is a traditional American river song, *Oh! Susanna* is by Stephen Foster (died 1864). When a source has a verse by a modern author, the verse is left out (*when in doubt, out*); keys are as found in the sources, and the table may be corrected to them. The sample songs have no source (CEO, 2026-11-27, for *A od Prešova*), so the source line is tested with test songs.
 - Rule: the sample songs are saved as songs on the very first start; from then on they are ordinary songs that can be edited and deleted (see *Manage songs*).
 
 ### Song view *(M003)*
@@ -645,7 +645,7 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 
 **Sample songs**
 
-- Rule: the sample songs get tags: the four English songs `English`, the three Slovak songs `Slovak`, the two Czech songs `Czech`, the folk songs (*A od Prešova*, *Tancuj, tancuj, vykrúcaj*, *Teče voda, teče*, *Shenandoah*, *House of the Rising Sun*, *Greensleeves*) also `folk`, *Tichá noc* and *Narodil se Kristus Pán* also `Christmas`. They show the filter at the first start.
+- Rule: the sample songs get tags: the six English songs `English`, the three Slovak songs `Slovak`, the two Czech songs `Czech`, the folk songs (*A od Prešova*, *Tancuj, tancuj, vykrúcaj*, *Teče voda, teče*, *Shenandoah*, *House of the Rising Sun*, *Greensleeves*) also `folk`, *Tichá noc* and *Narodil se Kristus Pán* also `Christmas`. They show the filter at the first start.
 - Rule: the samples already stored on a device do not get the tags by themselves (they are the user's songs; *Saved on the device*): only a new install and *Reset data…* write the tagged samples.
 
 ## UX and visual design
