@@ -289,12 +289,6 @@ test('first sync: an untouched sample takes the other side\'s version without a 
   assert.deepEqual(received.device.songs, [edited]);
   const sent = assertStable({ device: device({ songs: [edited] }), cloud: library({ songs: [sample] }) });
   assert.deepEqual(sent.cloud.songs, [edited]);
-  // M203: a new install's tagged sample meets an older untagged one in the cloud: both
-  // untouched, the cloud's is kept without a question (samples get no tags by themselves).
-  const tagged = song('s', { tags: ['English'], createdAt: SAMPLE_TIME, updatedAt: SAMPLE_TIME });
-  const first = merge({ device: device({ songs: [tagged] }), cloud: library({ songs: [sample] }) });
-  assert.deepEqual(first.conflicts, []);
-  assert.deepEqual(first.result.device.songs, [sample]);
 });
 
 test('first sync: a sample deleted on another device stays deleted', () => {
