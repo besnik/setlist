@@ -19,14 +19,14 @@ From the [inbox](../inbox.md) (CEO, 2026-12-02), made a milestone by the CEO (20
 ## Questions for the analysis
 
 - Which free sources exist, and which licenses allow us to ship them?
+- Where does the spec go? `songs.md` has ~1270 lines: a new spec file (e.g. `starter-content.md`) is recommended (M203 architecture review).
 - Is the pack a part of the app (bigger, offline) or a file the user imports (the app stays small)?
 - What do the terms of [M213](M213-terms-and-privacy.md) say about the content users bring in?
 - How do starter songs survive the first sync of two devices ([sync.md — Merge](../../product/specs/sync.md#merge))? Only records at the samples' fixed old time count as untouched samples; starter songs written at first launch with another time or random ids would come back as duplicates or conflicts. Fixed ids and the samples' time, or delivery as an import (M104 architecture review).
 
 ## Tasks
 
-The starter content tasks get their IDs when the CEO approves the spec. First, a cleanup proposed by the [M203](M203-tags.md) architecture review (2026-12-18), built before the starter content while the tag code is fresh:
+None yet. IDs are given when the CEO approves the spec.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-180 | **Tidy the tag code** (cleanup from the M203 review; entries in [tech-debt.md](../tech-debt.md)): make `ui/components/tag-filter.js` and `song-tags.js` pure (`toggleTag` into `domain/song-search.js`, `markTagOn` and `showAllTags` into `ui/`) and rename the row component (`tag-row.js`, `tagRow`); `songRecord` of `domain/import-plan.js` reuses `songEntry`; the comma splitting of the Tags field into `domain/song-tags.js` with unit tests; one shared tag-pill class in `components.css` with tokens instead of literals; the 3 variant e2e tests of `song-tags.spec.js` become steps of their flows (7 → 4 there); the dead `?? ''` of `SongQuery.tag` goes. No change of behavior or look | hard — refactoring of components and a shared CSS part | — | proposed | — |

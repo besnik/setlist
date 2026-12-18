@@ -1,6 +1,6 @@
 # M203 close — Song tags
 
-- **Description:** Close of M203: end-of-milestone architecture review, statuses, compaction of the M203 notes of the songs spec and of the milestone file, `ARCHITECTURE.md` brought up to date, the proposed cleanup task T-180 in M210, the missing cost record of T-177.
+- **Description:** Close of M203: end-of-milestone architecture review, statuses, compaction of the M203 notes of the songs spec and of the milestone file, `ARCHITECTURE.md` brought up to date, the proposed cleanup task T-180 in M204 (a new tech-debt milestone, CEO 2026-12-18), the missing cost record of T-177.
 - **PR:** [#279](https://github.com/besnik/setlist/pull/279)
 - **Date:** 2026-12-18
 
