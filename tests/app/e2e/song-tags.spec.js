@@ -1,8 +1,8 @@
 // Song tags in storage (product spec songs.md, "Song tags", M203; data/database.js
 // version 4): an upgrade from version 3 keeps every record as it is (a song without
-// tags has none), a stored song keeps its tags, and a new install has the tagged
-// sample songs. The rules of a tag are unit tests (song-tags.test.js,
-// song-fields.test.js); an edit that keeps the tags is in edit-song.spec.js.
+// tags has none). The rules of a tag and the tags of the sample songs are unit tests
+// (song-tags.test.js, song-fields.test.js); an edit that keeps the tags of a stored
+// sample is in edit-song.spec.js.
 
 import { test, expect } from '@playwright/test';
 import { inStore, seedDatabase, storedVersion } from '../stored.js';
@@ -26,22 +26,4 @@ test('an upgrade from version 3 keeps the data', async ({ page }) => {
   expect(await inStore(page, 'setlists', 'getAll')).toEqual(setlists);
   expect(await inStore(page, 'deleted', 'getAll')).toEqual(deleted);
   expect(await inStore(page, 'syncBase', 'getAll')).toEqual(syncBase);
-});
-
-// Rules (Sample songs): a new install writes the samples with their tags: the English
-// songs `English`, the Slovak ones `Slovak`, the folk songs also `folk`, Tichá noc
-// also `Christmas`.
-test('a new install has the tagged sample songs', async ({ page }) => {
-  await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  const tags = Object.fromEntries((await inStore(page, 'songs', 'getAll')).map((stored) => [stored.title, stored.tags]));
-  expect(tags).toEqual({
-    'Amazing Grace': ['English'],
-    'House of the Rising Sun': ['English', 'folk'],
-    Greensleeves: ['English', 'folk'],
-    'When the Saints Go Marching In': ['English'],
-    'A od Prešova': ['folk', 'Slovak'],
-    'Tichá noc': ['Christmas', 'Slovak'],
-    'Tancuj, tancuj, vykrúcaj': ['folk', 'Slovak'],
-  });
 });

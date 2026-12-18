@@ -186,6 +186,20 @@ test('validateSong keeps attack strings in every field as written', () => {
   }
 });
 
+// Rule (Song tags, Sample songs, M203): the English songs `English`, the Slovak ones
+// `Slovak`, the folk songs also `folk`, Tichá noc also `Christmas`.
+test('the sample songs have their tags', () => {
+  assert.deepEqual(Object.fromEntries(SAMPLE_SONGS.map((song) => [song.title, song.tags])), {
+    'Amazing Grace': ['English'],
+    'House of the Rising Sun': ['English', 'folk'],
+    Greensleeves: ['English', 'folk'],
+    'When the Saints Go Marching In': ['English'],
+    'A od Prešova': ['folk', 'Slovak'],
+    'Tichá noc': ['Christmas', 'Slovak'],
+    'Tancuj, tancuj, vykrúcaj': ['folk', 'Slovak'],
+  });
+});
+
 // Rule (Sample songs): every sample song, with the times of the first start, is a valid song.
 test('the sample songs are valid songs', () => {
   const now = new Date().toISOString();
