@@ -12,13 +12,17 @@ test('the first start lists the sample songs', async ({ page }) => {
   await page.goto('./');
 
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   expect(await rowTitles(page)).toEqual([
     'A od Prešova',
     'Amazing Grace',
     'Greensleeves',
     'House of the Rising Sun',
+    'Narodil se Kristus Pán',
+    'Oh! Susanna',
+    'Shenandoah',
     'Tancuj, tancuj, vykrúcaj',
+    'Teče voda, teče',
     'Tichá noc',
     'When the Saints Go Marching In',
   ]);
@@ -31,12 +35,12 @@ test('the first start lists the sample songs', async ({ page }) => {
     await search(page).pressSequentially('am');
     expect(await rowTitles(page)).toEqual(['Amazing Grace']);
     await expect(search(page)).toBeFocused();
-    await expect(page.locator('.page-header__count')).toHaveText('1 of 7');
+    await expect(page.locator('.page-header__count')).toHaveText('1 of 11');
     await expect(page.locator('.song-row__match')).toHaveText('Am');
 
     await search(page).fill('');
-    await expect(page.locator('.song-row')).toHaveCount(7);
-    await expect(page.locator('.page-header__count')).toHaveText('7 songs');
+    await expect(page.locator('.song-row')).toHaveCount(11);
+    await expect(page.locator('.page-header__count')).toHaveText('11 songs');
   });
 
   // Rule (Search, T-150): no match names the text; Clear search shows all songs again
@@ -47,7 +51,7 @@ test('the first start lists the sample songs', async ({ page }) => {
     await page.getByRole('button', { name: 'Clear search' }).click();
     await expect(search(page)).toHaveValue('');
     await expect(search(page)).toBeFocused();
-    await expect(page.locator('.song-row')).toHaveCount(7);
-    await expect(page.locator('.page-header__count')).toHaveText('7 songs');
+    await expect(page.locator('.song-row')).toHaveCount(11);
+    await expect(page.locator('.page-header__count')).toHaveText('11 songs');
   });
 });

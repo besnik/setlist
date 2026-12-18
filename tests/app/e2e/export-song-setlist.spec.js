@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
 // download with '_' in place of a space; the names are unit-tested in export-file-names.)
 test('Export setlist downloads the setlist with its songs in its order', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'songs', 'put', [{ id: 'mine', title: 'Mine', artist: 'Me', key: 'Am', text: 'la', ...times }]);
   await inStore(page, 'setlists', 'put', [
     { id: 'gig', name: 'Friday:gig/2', songIds: ['sample-greensleeves', 'gone', 'mine'], ...times },
@@ -64,7 +64,7 @@ test('Export setlist downloads the setlist with its songs in its order', async (
 // system has no UTF-8 locale, as in some containers.)
 test('Export song downloads the song; play mode has no More button', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const [stored] = (await inStore(page, 'songs', 'getAll')).filter((song) => song.id === 'sample-greensleeves');
   await page.goto('./#/song/sample-greensleeves');
   await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();

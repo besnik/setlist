@@ -25,7 +25,7 @@ const historyLength = (page) => page.evaluate(() => history.length);
 // Opens the app once so the database exists (with the samples), then puts these setlists in.
 async function withSetlists(page, setlists) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'setlists', 'put', setlists);
 }
 
@@ -68,31 +68,31 @@ test('the tab bar switches screens without adding to the history', async ({ page
     await withSetlists(page, many);
     await page.reload();
     // The Songs screen sets its scroll position when it shows: scroll only after that.
-    await expect(page.getByText('7 songs')).toBeVisible();
+    await expect(page.getByText('11 songs')).toBeVisible();
 
     await page.evaluate(() => window.scrollTo(0, 150));
     await tab(page, 'Setlists').click();
-    await expect(rows(page)).toHaveCount(13);
+    await expect(rows(page)).toHaveCount(14);
     await page.evaluate(() => window.scrollTo(0, 300));
     await tab(page, 'Songs').click();
     await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
     expectNear(await page.evaluate(() => window.scrollY), 150, 'Songs scroll position');
     await tab(page, 'Setlists').click();
-    await expect(rows(page)).toHaveCount(13);
+    await expect(rows(page)).toHaveCount(14);
     expectNear(await page.evaluate(() => window.scrollY), 300, 'Setlists scroll position');
 
     await tab(page, 'Songs').click();
     await page.getByRole('searchbox', { name: 'Search songs' }).fill('am');
     await tab(page, 'Setlists').click();
     // Wait for the Setlists screen: until it shows, the Songs tab is still the active one and does nothing.
-    await expect(rows(page)).toHaveCount(13);
+    await expect(rows(page)).toHaveCount(14);
     await tab(page, 'Songs').click();
     await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('am');
     await expect(page.locator('.song-row')).toHaveCount(1);
 
     await page.reload();
     await expect(page.getByRole('searchbox', { name: 'Search songs' })).toHaveValue('');
-    await expect(page.locator('.song-row')).toHaveCount(7);
+    await expect(page.locator('.song-row')).toHaveCount(11);
   });
 });
 
@@ -102,7 +102,7 @@ test('the tab bar switches screens without adding to the history', async ({ page
 // Escape and a tap outside save nothing and add no history entry.
 test('a new setlist is created with the name question', async ({ page }) => {
   await page.goto('./#/setlists');
-  await expect(rows(page)).toHaveCount(1);
+  await expect(rows(page)).toHaveCount(2);
   const length = await historyLength(page);
 
   await page.getByRole('button', { name: 'New setlist' }).click();
@@ -116,8 +116,8 @@ test('a new setlist is created with the name question', async ({ page }) => {
   expect(await page.evaluate(() => location.hash)).toMatch(/^#\/setlist\/[0-9a-f-]{36}$/);
   expect(await historyLength(page)).toBe(length + 1);
   await page.goBack();
-  await expect(page.getByText('2 setlists')).toBeVisible();
-  expect(await rowTexts(page)).toEqual([['Friday gig', '0 songs'], ['Sample setlist', '5 songs']]);
+  await expect(page.getByText('3 setlists')).toBeVisible();
+  expect(await rowTexts(page)).toEqual([['Friday gig', '0 songs'], ['Campfire evening', '4 songs'], ['Sample setlist', '5 songs']]);
 
   await page.getByRole('button', { name: 'New setlist' }).click();
   await expect(nameField(page)).toHaveValue(''); // empty again
@@ -125,7 +125,7 @@ test('a new setlist is created with the name question', async ({ page }) => {
   await question(page).getByRole('button', { name: 'Create' }).click();
   await expect(page.getByRole('heading', { name: 'Friday gig' })).toBeVisible();
   await page.getByRole('button', { name: 'Back to setlists' }).click();
-  await expect(page.getByText('3 setlists')).toBeVisible();
+  await expect(page.getByText('4 setlists')).toBeVisible();
   const settled = await historyLength(page);
 
   for (const close of [
@@ -139,12 +139,12 @@ test('a new setlist is created with the name question', async ({ page }) => {
     await expect(question(page)).toBeHidden();
   }
   await expect(page.getByRole('button', { name: 'New setlist' })).toBeFocused();
-  await expect(page.getByText('3 setlists')).toBeVisible();
+  await expect(page.getByText('4 setlists')).toBeVisible();
   expect(await historyLength(page)).toBe(settled);
 
   await page.reload();
-  await expect(page.getByText('3 setlists')).toBeVisible(); // the list is read from storage after the reload
-  expect((await rowTexts(page)).map(([name]) => name).sort()).toEqual(['Friday gig', 'Friday gig', 'Sample setlist']);
+  await expect(page.getByText('4 setlists')).toBeVisible(); // the list is read from storage after the reload
+  expect((await rowTexts(page)).map(([name]) => name).sort()).toEqual(['Campfire evening', 'Friday gig', 'Friday gig', 'Sample setlist']);
   const stored = await inStore(page, 'setlists', 'getAll');
   const created = stored.filter((setlist) => setlist.name === 'Friday gig');
   expect(created).toHaveLength(2);

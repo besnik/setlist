@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => {
 // the Songs screen shows again; nothing changes.
 test('Export downloads the checked songs and closes the screen', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.song-row__title')).toHaveCount(7);
+  await expect(page.locator('.song-row__title')).toHaveCount(11);
   const titles = await page.locator('.song-row__title').allTextContents();
   const index = await entryIndex(page);
   const storedBefore = await inStore(page, 'songs', 'getAll');

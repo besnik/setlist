@@ -69,7 +69,7 @@ async function storedSong(page, id) {
 // songs that exist nowhere left out.
 test('new songs are added, the same songs skipped, damaged ones left out', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const grace = await storedSong(page, 'sample-amazing-grace');
 
   // Backup reminder (import-export.md): an import that saved nothing is no change; one
@@ -81,7 +81,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
   });
   const greensleeves = await storedSong(page, 'sample-greensleeves');
   const saints = await storedSong(page, 'sample-when-the-saints');
-  const [sample] = await inStore(page, 'setlists', 'getAll');
+  const sample = (await inStore(page, 'setlists', 'getAll')).find((setlist) => setlist.id === 'sample-setlist');
   const added = song({ id: 'friend-1', title: 'From a friend', artist: 'Friend', key: 'G', format: 'chordpro', notation: 'german', text: '[G]la', source: 'a book', importedAt: '2026-08-30' });
   const setlist = (fields) => ({ id: 'set', name: 'Set', songIds: [], ...TIMES, ...fields });
 
@@ -124,10 +124,10 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
     'Left out: 2 damaged songs, 1 damaged setlist.',
   ]);
 
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   await expect(page.locator('.song-row', { hasText: 'From a friend' })).toBeVisible();
   const songs = await inStore(page, 'songs', 'getAll');
-  expect(songs).toHaveLength(8);
+  expect(songs).toHaveLength(12);
   expect(songs.find((record) => record.id === 'friend-1')).toEqual(added);
   expect(await storedSong(page, 'sample-amazing-grace')).toEqual(grace);
   expect(await storedSong(page, 'sample-when-the-saints')).toEqual(saints);
@@ -135,7 +135,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
 
   await test.step('the setlists of the file point to their songs', async () => {
     const setlists = await inStore(page, 'setlists', 'getAll');
-    expect(setlists).toHaveLength(3);
+    expect(setlists).toHaveLength(4);
     expect(setlists.find((record) => record.id === 'gig')).toEqual(
       setlist({ id: 'gig', name: 'Friday gig', songIds: ['friend-1', 'sample-greensleeves', 'sample-when-the-saints'] }),
     );
@@ -148,7 +148,7 @@ test('new songs are added, the same songs skipped, damaged ones left out', async
 // of the file is saved.
 test('full storage saves nothing of the import', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const before = await stored(page);
   // The second write of the import fails, as on a full device.
   await page.evaluate(() => {
@@ -166,5 +166,5 @@ test('full storage saves nothing of the import', async ({ page }) => {
   }));
   await expectMessage(page, 'Import file', ["Could not import. The device's storage is full or not available. Nothing was changed."]);
   expect(await stored(page)).toEqual(before);
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
 });

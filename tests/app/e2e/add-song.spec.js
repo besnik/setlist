@@ -18,7 +18,7 @@ const backupState = (page) => page.evaluate(() => JSON.parse(localStorage.getIte
 // Opens the add form from the Songs screen.
 async function openForm(page) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await addButton(page).click();
   await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
 }
@@ -61,7 +61,7 @@ test('a new song is saved and still there after a reload', async ({ page }) => {
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(songsHeading(page)).toBeVisible();
     expect(await hash(page)).toBe('');
-    await expect(page.getByText('8 songs')).toBeVisible();
+    await expect(page.getByText('12 songs')).toBeVisible();
     // The Songs screen is the first entry again: one more Back leaves the app's history.
     expect(await page.evaluate(() => history.state)).toEqual({ index: 0, from: null });
   });

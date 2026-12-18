@@ -38,7 +38,7 @@ const reads = (page) => page.evaluate(() => window.clipboardReads);
 
 async function openNewForm(page) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await page.getByRole('link', { name: 'Add song' }).click();
   await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
 }

@@ -28,17 +28,19 @@ function call(page, url, name, ...args) {
 // songs, in order; once deleted it never comes back.
 test('a new install gets the sample setlist, once', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
-  const [sample] = await inStore(page, 'setlists', 'getAll');
+  await expect(page.getByText('11 songs')).toBeVisible();
+  const stored = await inStore(page, 'setlists', 'getAll');
+  expect(stored.map((setlist) => setlist.name).sort()).toEqual(['Campfire evening', 'Sample setlist']);
+  const sample = stored.find((setlist) => setlist.id === 'sample-setlist');
   expect(sample).toMatchObject({ id: 'sample-setlist', name: 'Sample setlist', songIds: SAMPLE_IDS });
   expect(sample.createdAt).toBe('2000-01-01T00:00:00.000Z');
   expect(sample.updatedAt).toBe(sample.createdAt);
-  expect(await call(page, SETLISTS, 'listSetlists')).toEqual({ setlists: [sample], skipped: 0 });
+  expect(await call(page, SETLISTS, 'listSetlists')).toEqual({ setlists: expect.arrayContaining([sample]), skipped: 0 });
 
   await call(page, SETLISTS, 'deleteSetlist', 'sample-setlist');
   await page.reload();
-  await expect(page.getByText('7 songs')).toBeVisible();
-  expect(await call(page, SETLISTS, 'listSetlists')).toEqual({ setlists: [], skipped: 0 });
+  await expect(page.getByText('11 songs')).toBeVisible();
+  expect((await call(page, SETLISTS, 'listSetlists')).setlists.map((setlist) => setlist.id)).toEqual(['sample-campfire-evening']);
   expect(await call(page, SETLISTS, 'getSetlist', 'sample-setlist')).toBeNull();
 });
 
@@ -62,7 +64,7 @@ test('an upgrade from version 1 keeps the songs and adds no setlist', async ({ p
 // meanwhile is not saved again; all of it survives a reload.
 test('changes through the setlist repository survive a reload', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const added = await call(page, SETLISTS, 'addSetlist', 'Friday gig');
   expect(added.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   expect(added).toMatchObject({ name: 'Friday gig', songIds: [] });
@@ -90,7 +92,7 @@ test('changes through the setlist repository survive a reload', async ({ page })
   expect(await call(page, SETLISTS, 'setSongSetlists', 'no-such-song', [added.id])).toBe(false);
 
   await page.reload();
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const mine = await call(page, SETLISTS, 'getSetlist', added.id);
   expect(mine.songIds).toEqual(['sample-amazing-grace', 'sample-ticha-noc']);
   const sample = await call(page, SETLISTS, 'getSetlist', 'sample-setlist');
@@ -109,7 +111,7 @@ test('changes through the setlist repository survive a reload', async ({ page })
 // to setlists.
 test('a damaged setlist is left out and stays stored', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const damaged = [
     { id: 'twice', name: 'Twice', songIds: ['sample-greensleeves', 'sample-greensleeves'], ...times },
     { id: 'long', name: 'x'.repeat(101), songIds: [], ...times },
@@ -123,13 +125,13 @@ test('a damaged setlist is left out and stays stored', async ({ page }) => {
     const warnings = [];
     page.on('console', (message) => { if (message.type() === 'warning') warnings.push(message.text()); });
     await page.goto('./#/setlists');
-    await expect(page.locator('.setlist-row')).toHaveCount(1);
+    await expect(page.locator('.setlist-row')).toHaveCount(2);
     await expect.poll(() => warnings).toEqual(['[setlist] Damaged setlists in storage left out: 4']);
     expect(warnings.join(' ')).not.toContain('Twice');
   });
 
   const { setlists, skipped } = await call(page, SETLISTS, 'listSetlists');
-  expect(setlists.map((setlist) => setlist.id)).toEqual(['sample-setlist']);
+  expect(setlists.map((setlist) => setlist.id).sort()).toEqual(['sample-campfire-evening', 'sample-setlist']);
   expect(skipped).toBe(4);
   expect(await call(page, SETLISTS, 'getSetlist', 'twice')).toBeNull();
   expect(await call(page, SETLISTS, 'renameSetlist', 'twice', 'Fixed')).toEqual({ failed: 'TypeError' });
@@ -148,11 +150,11 @@ test('without storage the sample setlist shows and a change fails', async ({ pag
     IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
   });
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const { setlists, skipped } = await call(page, SETLISTS, 'listSetlists');
   expect(skipped).toBe(0);
-  expect(setlists).toHaveLength(1);
-  expect(setlists[0]).toMatchObject({ id: 'sample-setlist', name: 'Sample setlist', songIds: SAMPLE_IDS });
+  expect(setlists).toHaveLength(2);
+  expect(setlists.find((setlist) => setlist.id === 'sample-setlist')).toMatchObject({ name: 'Sample setlist', songIds: SAMPLE_IDS });
   expect(await call(page, SETLISTS, 'getSetlist', 'sample-setlist')).toMatchObject({ songIds: SAMPLE_IDS });
 
   const failed = { failed: 'StorageUnavailableError' };
@@ -167,7 +169,7 @@ test('without storage the sample setlist shows and a change fails', async ({ pag
 // it move up, and those setlists keep their changed time (not a change of them).
 test('a deleted song is gone from every setlist', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const other = await call(page, SETLISTS, 'addSetlist', 'Rehearsal');
   const filled = await call(page, SETLISTS, 'setSetlistSongs', other.id, ['sample-amazing-grace', 'sample-when-the-saints']);
   const sampleBefore = await call(page, SETLISTS, 'getSetlist', 'sample-setlist');
@@ -177,7 +179,7 @@ test('a deleted song is gone from every setlist', async ({ page }) => {
   await page.getByRole('link', { name: 'Edit song' }).click();
   await page.getByRole('button', { name: 'Delete song' }).click();
   await page.getByRole('dialog', { name: 'Delete “Amazing Grace”?' }).getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('6 songs')).toBeVisible();
+  await expect(page.getByText('10 songs')).toBeVisible();
 
   expect(await call(page, SETLISTS, 'getSetlist', other.id)).toEqual({ ...filled, songIds: ['sample-when-the-saints'] });
   expect(await call(page, SETLISTS, 'getSetlist', 'sample-setlist')).toEqual({ ...sampleBefore, songIds: SAMPLE_IDS.slice(1) });
@@ -189,7 +191,7 @@ test('a deleted song is gone from every setlist', async ({ page }) => {
 // it in the same save as they were.
 test('a failed change of several setlists saves none of them', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const first = { id: 'a-first', name: 'First', songIds: [], ...times };
   const second = { id: 'b-second', name: 'Second', songIds: [], ...times };
   await inStore(page, 'setlists', 'put', [first, second]);
@@ -214,7 +216,7 @@ test('a failed change of several setlists saves none of them', async ({ page }) 
 // (its ids of deleted songs stay), and a setlist that changes drops them.
 test('a full setlist does not get the song; only changed setlists are written', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const songs = Array.from({ length: 500 }, (_, i) => ({
     id: `song-${i}`, title: `Song ${i}`, artist: '', key: '', text: '', format: 'plain', notation: 'international', ...times,
   }));

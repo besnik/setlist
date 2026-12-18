@@ -49,7 +49,7 @@ async function openPicker(page) {
 // selection (the order rules are in setlists.test.js) and shows the setlist.
 test('Add songs opens the picker with all songs and the setlist\'s songs checked', async ({ page }) => {
   await page.goto('./');
-  await expect(page.locator('.song-row__title')).toHaveCount(7); // the list is shown before it is read
+  await expect(page.locator('.song-row__title')).toHaveCount(11); // the list is shown before it is read
   const libraryTitles = await page.locator('.song-row__title').allTextContents();
   await page.goto('./#/setlists');
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
@@ -63,7 +63,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
   await expect(headerLine(page)).toHaveText('Sample setlist · 5 selected');
   await expect(search(page)).toHaveValue('');
   await expect(rows(page).locator('.song-row__title')).toHaveText(libraryTitles);
-  expect(libraryTitles).toHaveLength(7);
+  expect(libraryTitles).toHaveLength(11);
   expect(await checkedTitles(page)).toEqual(libraryTitles.filter((title) => SAMPLE_TITLES.includes(title)));
   await expect(rowOf(page, 'Tichá noc').locator('.song-row__artist')).toHaveText('Franz X. Gruber, Joseph Mohr');
   await expect(rowOf(page, 'Tichá noc').locator('.key-chip')).toHaveText('C');
@@ -104,7 +104,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
     await expect(page.locator('.empty-state')).toHaveText('No songs found.');
     await expect(search(page)).toBeFocused();
     await search(page).fill('');
-    await expect(rows(page)).toHaveCount(7);
+    await expect(rows(page)).toHaveCount(11);
     await expect(boxOf(page, 'Tancuj, tancuj, vykrúcaj')).toBeChecked();
     await expect(headerLine(page)).toHaveText('Sample setlist · 6 selected');
 
@@ -113,7 +113,7 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
     await expect(sampleHeading(page)).toBeVisible();
     await page.getByRole('link', { name: 'Add songs', exact: true }).click();
     await expect(search(page)).toHaveValue('');
-    await expect(rows(page)).toHaveCount(7);
+    await expect(rows(page)).toHaveCount(11);
   });
 
   await test.step('Done saves the selection and shows the setlist', async () => {

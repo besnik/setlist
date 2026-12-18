@@ -109,7 +109,7 @@ test('the More menu on the Songs screen opens and closes without doing anything'
 // export changes nothing.
 test('Back up everything downloads every song and setlist', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const times = { createdAt: '2026-10-01T08:00:00.000Z', updatedAt: '2026-10-02T08:00:00.000Z' };
   await inStore(page, 'songs', 'put', [
     { id: 'mine', title: 'Mine', artist: '<b>Me</b>', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la', source: 'book', importedAt: '2026-10-01', ...times },
@@ -126,13 +126,13 @@ test('Back up everything downloads every song and setlist', async ({ page }) => 
   expect(name).toBe(`setlist-backup-${await today(page)}.json`);
   expect(file).toMatchObject({ app: 'setlist', jsonVersion: 1 });
   expect(Date.parse(file.exportedAt)).not.toBeNaN();
-  expect(file.songs).toHaveLength(8);
+  expect(file.songs).toHaveLength(12);
   expect(file.songs.map((song) => song.id)).not.toContain('damaged');
   expect(file.songs.find((song) => song.id === 'mine')).toEqual({
     id: 'mine', title: 'Mine', artist: '<b>Me</b>', key: 'Am', format: 'chordpro', notation: 'german', text: '[Am]la',
     source: 'book', importedAt: '2026-10-01', ...times,
   });
-  expect(file.setlists.map((setlist) => setlist.id).sort()).toEqual(['gig', 'sample-setlist']);
+  expect(file.setlists.map((setlist) => setlist.id).sort()).toEqual(['gig', 'sample-campfire-evening', 'sample-setlist']);
   expect(file.setlists.find((setlist) => setlist.id === 'gig')).toEqual({ id: 'gig', name: 'Friday gig', songIds: ['mine', 'sample-amazing-grace'], ...times });
 
   expect(await inStore(page, 'songs', 'getAll')).toEqual(storedBefore);
@@ -169,7 +169,7 @@ test.describe('on a touch device', () => {
     expect(shared.name).toBe(`setlist-backup-${await today(page)}.json`);
     expect(shared.type).toBe('application/json');
     expect(JSON.parse(shared.text)).toMatchObject({ app: 'setlist', jsonVersion: 1 });
-    expect(JSON.parse(shared.text).songs).toHaveLength(7);
+    expect(JSON.parse(shared.text).songs).toHaveLength(11);
     expect(downloads).toBe(0);
     expect(await openDialogs(page)).toBe(0);
 

@@ -29,7 +29,7 @@ const rowTexts = (page) => songRows(page).evaluateAll((rows) => rows.map((row) =
 // Opens the app once so the database exists (with the samples), then puts these setlists in.
 async function withSetlists(page, setlists) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'setlists', 'put', setlists);
 }
 
@@ -86,7 +86,7 @@ test('a row opens the setlist with its songs in order', async ({ page }) => {
 test('the rows keep the key chip and room for a three-digit position', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const songs = Array.from({ length: 100 }, (_, i) => ({
     id: `many-${i + 1}`, title: `Song number ${i + 1}`, artist: 'Band', key: 'Am', format: 'plain', notation: 'international', text: 'Am', ...times,
   }));

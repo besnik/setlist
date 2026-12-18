@@ -31,7 +31,7 @@ const nameField = (page) => question(page).getByRole('textbox', { name: 'Name' }
 // Opens the app once so the database exists (with the samples), then puts these setlists in.
 async function withSetlists(page, setlists) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'setlists', 'put', setlists);
 }
 
@@ -168,7 +168,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     expect((await inStore(page, 'setlists', 'get', SAMPLE)).songIds).toEqual([]);
 
     await page.goto('./');
-    await expect(page.getByText('7 songs')).toBeVisible(); // the songs stay in the library
+    await expect(page.getByText('11 songs')).toBeVisible(); // the songs stay in the library
   });
 
   // Rule (Order and remove): the screen keeps its scroll position after each change.
@@ -177,7 +177,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     const songIds = await inStore(page, 'songs', 'getAllKeys');
     await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds, ...times }]);
     await page.goto('./#/setlist/long/edit');
-    await expect(rows(page)).toHaveCount(7);
+    await expect(rows(page)).toHaveCount(11);
 
     // Rows 4 and 5 in the middle of the window, so a click does not scroll to reach them.
     await row(page, 4).evaluate((el) => el.scrollIntoView({ block: 'center' }));
@@ -187,7 +187,7 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     await expect(rowButton(page, 3, 'Move up')).toBeFocused();
     expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
     await rowButton(page, 3, 'Remove from setlist').click();
-    await expect(rows(page)).toHaveCount(6);
+    await expect(rows(page)).toHaveCount(10);
     expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
   });
 });

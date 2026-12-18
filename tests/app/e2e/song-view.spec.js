@@ -58,7 +58,7 @@ test('tapping a row opens the Song view', async ({ page }) => {
     await expect(songsHeading(page)).toBeVisible();
     expect(await hash(page)).toBe('');
     await expect(search(page)).toHaveValue('Traditional');
-    await expect(page.locator('.song-row')).toHaveCount(6);
+    await expect(page.locator('.song-row')).toHaveCount(9);
     expectNear(await page.evaluate(() => window.scrollY), before, 'scroll position');
   });
 });

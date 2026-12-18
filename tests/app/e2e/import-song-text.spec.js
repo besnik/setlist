@@ -22,7 +22,7 @@ async function importFile(page, name, content) {
 
 test('a song text opens the New song form filled from it, and Save adds the song', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
 
   await test.step('a damaged .json file is still a Setlist file', async () => {
     await importFile(page, 'backup.json', '{title: Morning Road}');
@@ -48,7 +48,7 @@ test('a song text opens the New song form filled from it, and Save adds the song
     await page.getByRole('button', { name: 'Cancel' }).click();
     const question = message(page, 'Discard changes?');
     await question.getByRole('button', { name: 'Discard' }).click();
-    await expect(page.getByText('7 songs')).toBeVisible();
+    await expect(page.getByText('11 songs')).toBeVisible();
   });
 
   await test.step('imported again, Save adds the song', async () => {
@@ -59,6 +59,6 @@ test('a song text opens the New song form filled from it, and Save adds the song
     const added = (await inStore(page, 'songs', 'getAll')).find((song) => song.title === 'Morning Road');
     expect(added).toMatchObject({ artist: 'The Walkers', key: 'G', format: 'chordpro', text: SONG.slice(1).replaceAll('\r\n', '\n') });
     await page.goBack();
-    await expect(page.getByText('8 songs')).toBeVisible();
+    await expect(page.getByText('12 songs')).toBeVisible();
   });
 });
