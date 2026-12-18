@@ -208,6 +208,93 @@
   margin: 10px 0 0;
 }
 
+/* Tag filter (components/tag-filter.js; songs.md, "Song tags (M203)", look chosen in
+   T-177): one row of chips below the search field, in the list top bar, that scrolls
+   sideways and reaches the edges of the window, so the chip cut at the edge shows there
+   is more; the page itself never scrolls sideways. No scrollbar on a touch screen; a
+   thin one with a mouse. The pills sit 8 px below the search field and 10 px above the
+   end of the bar (the 4 px around a pill belong to its tap area). */
+.tag-filter {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-1) calc(-1 * var(--gutter)) calc(-1 * var(--space-1));
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: thin;
+}
+
+@media (pointer: coarse) {
+  .tag-filter {
+    scrollbar-width: none;
+  }
+
+  .tag-filter::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A chip: the button is the 44 px tap area; the pill inside it (::before, behind the
+   text) is 36 px high, surface with a line border, small text in ink at 600; on
+   (aria-pressed): the accent fill, as an accent pill. It never shrinks; a 30-character
+   tag fits the 320 px phone as one chip. Keyboard focus: the accent ring around the pill. */
+.tag-filter__chip {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: var(--touch-min);
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tag-filter__chip::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1) 0;
+  z-index: -1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.tag-filter__chip:active::before {
+  background: var(--color-line);
+}
+
+.tag-filter__chip[aria-pressed="true"] {
+  color: var(--color-on-accent);
+}
+
+.tag-filter__chip[aria-pressed="true"]::before {
+  border-color: transparent;
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
+}
+
+.tag-filter__chip:focus-visible {
+  outline: none;
+}
+
+.tag-filter__chip:focus-visible::before {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .tag-filter__chip:hover:not([aria-pressed="true"])::before {
+    background: var(--color-line);
+  }
+}
+
 /* Page header on one line: the count after the heading, on its baseline; it wraps
    below the heading on a very narrow screen. */
 .page-header--inline .page-header__text {

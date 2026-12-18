@@ -70,8 +70,9 @@ test('a row without artist or key shows "Unknown artist" and no chip; song data 
 // Clear search; an empty songbook shows "No songs yet" with Import file and Add song
 // instead, also while a search text is typed. The searched text is escaped.
 test('the empty states: no match, and no songs at all', () => {
-  const noMatch = String(songList([song('A')], [], undefined, { text: '  <x> ' }));
+  const noMatch = String(songList([song('A')], [], undefined, { text: '  <x> ', tag: '' }));
   assert.match(noMatch, /<p class="empty-state__title">No songs match “&lt;x&gt;”<\/p>/);
+  assert.match(noMatch, /<p class="empty-state__text">Search looks in titles, artists and tags\.<\/p>/);
   assert.match(noMatch, /data-action="clear-search">Clear search</);
 
   const empty = String(songList([], [], undefined, { text: 'abc' }));
@@ -81,6 +82,15 @@ test('the empty states: no match, and no songs at all', () => {
   assert.match(empty, /<a class="pill-button pill-button--accent" href="#\/new">Add song<\/a>/);
 });
 
+// Rule (Song tags, M203): with a tag filter on, no match names the text and the tag,
+// as the filter row names it (the most used spelling); both escaped.
+test('no match with a tag filter names the tag', () => {
+  const tags = [{ tag: '<i>Folk</i>', key: '<i>folk</i>', count: 2 }];
+  const noMatch = String(songList([song('A')], [], undefined, { text: ' zzz ', tag: '<i>folk</i>' }, tags));
+  assert.match(noMatch, /<p class="empty-state__title">No songs match “zzz” in “&lt;i&gt;Folk&lt;\/i&gt;”<\/p>/);
+  assert.match(noMatch, /data-action="clear-search">Clear search</);
+});
+
 // Rule (Song list, T-150): the count is the total, or "<shown> of <total>" while searching.
 test('the count line: all songs, or how many match while searching', () => {
   const songs = [song('A'), song('B'), song('C')];
@@ -88,6 +98,8 @@ test('the count line: all songs, or how many match while searching', () => {
   assert.equal(songCount(songs, songs, { text: '   ' }), '3 songs');
   assert.equal(songCount(songs, [songs[0]], { text: 'a' }), '1 of 3');
   assert.equal(songCount([songs[0]], [songs[0]], { text: '' }), '1 song');
+  // Song tags (M203): a tag filter on counts as a search.
+  assert.equal(songCount(songs, songs.slice(0, 2), { text: '', tag: 'folk' }), '2 of 3');
 });
 
 // Rule (Search, T-150): while searching, the first match in the title and the artist is

@@ -278,6 +278,8 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 │ ┌────────────────────────────┐ │  shortened, the count stays), the search
 │ │ 🔍 Search title, artist, tag│ │  field of the Songs screen
 │ └────────────────────────────┘ │
+│ (Christmas)(English)(folk)(Slo │  the tag filter row of the Songs screen (M203,
+│                                │  songs.md — Song tags), all off when it opens
 │ ┌────────────────────────────┐ │
 │ │ ☑  Amazing Grace         G │ │  checkbox rows in the card list; a checked
 │ │    Traditional             │ │  row is tinted

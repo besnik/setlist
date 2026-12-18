@@ -1,7 +1,8 @@
 // The Songs screen (product spec songs.md, "Song list", "Search" and "Manage songs
 // (M5)", Add and Delete; setlists.md, Navigation; import-export.md, The More menu): a
 // sticky list top bar with the page header (the song count, the Add button and the More
-// button, its menu next to it) and the search field (T-150), the backup reminder when
+// button, its menu next to it), the search field (T-150) and the row of tag chips
+// (songs.md, Song tags, M203; components/tag-filter.js), the backup reminder when
 // it is due (import-export.md, "Backup reminder"; M101), then the card list (T-152) or an empty
 // state, and the tab bar. The count and the list sit in their own elements, so typing
 // re-renders only them and the search field keeps its focus and cursor. The app version
@@ -14,7 +15,8 @@ import { NEW_SONG_HASH } from '../routes.js';
 import { searchField } from '../components/search-field.js';
 import { songRow } from '../components/song-row.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
-import { EMPTY_QUERY } from '../../domain/song-search.js';
+import { EMPTY_QUERY, isFiltered } from '../../domain/song-search.js';
+import { tagFilter } from '../components/tag-filter.js';
 import { SONGS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
 import { songCountLabel } from '../../domain/songs.js';
@@ -26,12 +28,13 @@ export const BACKUP_REMINDER_ID = 'backup-reminder';
 
 /**
  * The whole screen.
- * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, version: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation, reminder?: { due: boolean, days: number | null } }} state
+ * @param {{ songs: import('../../domain/songs.js').Song[], shown: import('../../domain/songs.js').Song[], query: import('../../domain/song-search.js').SongQuery, tags?: readonly import('../../domain/song-tags.js').LibraryTag[], version: string | null, notation?: import('../../domain/chord-notation.js').ChordNotation, reminder?: { due: boolean, days: number | null } }} state
  *   songs: all songs (for the count); shown: the songs that match the query, in list order;
+ *   tags: the songbook's tags (libraryTags) for the filter row; none when not given;
  *   version: the app version once known, else null; notation: the Chord notation setting (As written when not given);
  *   reminder: the backup reminder (domain/backup-reminder.js), shown when due (none when not given)
  */
-export function songsView({ songs, shown, query, version, notation = DEFAULT_CHORD_NOTATION, reminder }) {
+export function songsView({ songs, shown, query, tags = [], version, notation = DEFAULT_CHORD_NOTATION, reminder }) {
   return html`
     <div class="list-bar">
       <header class="page-header page-header--inline">
@@ -45,10 +48,11 @@ export function songsView({ songs, shown, query, version, notation = DEFAULT_CHO
         </div>
       </header>
       ${searchField(query.text)}
+      ${tagFilter(tags, query.tag)}
     </div>
     ${moreMenu(SONGS_MENU_ITEMS)}
     <div id="${BACKUP_REMINDER_ID}">${reminder?.due ? backupReminder(reminder.days) : ''}</div>
-    <div id="song-list">${songList(songs, shown, notation, query)}</div>
+    <div id="song-list">${songList(songs, shown, notation, query, tags)}</div>
     <div id="app-version">${version ? versionLine(version) : ''}</div>
     ${tabBar('songs')}
   `;
@@ -79,14 +83,14 @@ export function versionLine(version) {
 }
 
 /**
- * The count line: all songs ("42 songs"), or while searching how many match of all
- * ("3 of 42"; songs.md, Song list, T-150).
+ * The count line: all songs ("42 songs"), or while a search text or a tag filter is on
+ * how many show of all ("3 of 42"; songs.md, Song list, T-150, and Song tags).
  * @param {import('../../domain/songs.js').Song[]} songs all songs
  * @param {import('../../domain/songs.js').Song[]} shown the songs that match the search
  * @param {import('../../domain/song-search.js').SongQuery} query
  */
 export function songCount(songs, shown, query) {
-  return query.text.trim() === '' ? songCountLabel(songs.length) : `${shown.length} of ${songs.length}`;
+  return isFiltered(query) ? `${shown.length} of ${songs.length}` : songCountLabel(songs.length);
 }
 
 // The empty songbook's icon: a music note, 40 px, the tab icon's lines (guidelines, Empty state).
@@ -102,8 +106,9 @@ const NOTE_ICON = html`<svg class="empty-state__icon" width="40" height="40" vie
  * @param {import('../../domain/songs.js').Song[]} shown the songs that match the search
  * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting; As written when not given
  * @param {import('../../domain/song-search.js').SongQuery} [query] the search; none when not given
+ * @param {readonly import('../../domain/song-tags.js').LibraryTag[]} [tags] the songbook's tags (the name of the tag that is on); none when not given
  */
-export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query = EMPTY_QUERY) {
+export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query = EMPTY_QUERY, tags = []) {
   if (songs.length === 0) {
     return html`<div class="empty-state empty-state--actions">
       ${NOTE_ICON}
@@ -117,12 +122,21 @@ export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query 
   }
   if (shown.length === 0) {
     return html`<div class="empty-state empty-state--actions">
-      <p class="empty-state__title">No songs match “${query.text.trim()}”</p>
-      <p class="empty-state__text">Search looks in titles and artists.</p>
+      <p class="empty-state__title">${noMatchTitle(query.text.trim(), tags.find(({ key }) => key === query.tag)?.tag ?? '')}</p>
+      <p class="empty-state__text">Search looks in titles, artists and tags.</p>
       <div class="empty-state__buttons">
         <button class="pill-button pill-button--plain-outline" type="button" data-action="clear-search">Clear search</button>
       </div>
     </div>`;
   }
   return html`<ul class="song-list card-list">${shown.map((song) => songRow(song, { query }, notation))}</ul>`;
+}
+
+/**
+ * The title of the no-match state: the text, and the tag when one is on.
+ * @param {string} text the search text without the spaces around it
+ * @param {string} tagName the name of the tag that is on; '' for none
+ */
+function noMatchTitle(text, tagName) {
+  return tagName === '' ? `No songs match “${text}”` : `No songs match “${text}” in “${tagName}”`;
 }

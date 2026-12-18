@@ -1,8 +1,9 @@
 // The song picker (product spec setlists.md, Choose songs; Saved on the device — Save
 // fails): loads one setlist and the songs and lets the user check the songs the
 // setlist should have. The setlist's songs are checked when it opens; the search
-// (domain/song-search.js) filters the rows as the user types and starts empty each
-// time; a checked song that is filtered out stays checked. Checking and unchecking
+// (domain/song-search.js) filters the rows as the user types, and a tap on a tag chip
+// filters them by the tag (setlists.md, M203; components/tag-filter.js); both start
+// empty each time; a checked song that is filtered out stays checked. Checking and unchecking
 // only change the screen's state (the browser toggles the box), and only the header
 // line is rendered again, so nothing is lost while typing or scrolling.
 // Done applies the selection (domain/setlists.js, applySelection): the songs that stay
@@ -24,9 +25,11 @@ import { getChordNotation } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
 import { applySelection, sameSongs, setlistSongs, setlistSongsError } from '../../domain/setlists.js';
+import { libraryTags } from '../../domain/song-tags.js';
 import { sortSongs } from '../../domain/songs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
+import { markTagOn, toggleTag } from '../components/tag-filter.js';
 import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
@@ -51,7 +54,7 @@ export function createSongPickerScreen() {
       let shown = true;
       let saving = false; // a Done is being saved; another Done meanwhile is ignored
 
-      render(root, songPickerView({ setlist, songs, shown: songs, checked, notation }));
+      render(root, songPickerView({ setlist, songs, shown: songs, tags: libraryTags(songs), checked, notation }));
       window.scrollTo(0, 0);
 
       const { close } = navigation;
@@ -63,9 +66,19 @@ export function createSongPickerScreen() {
         window.scrollTo(0, 0);
       };
 
+      const showSearch = () => {
+        render(part('picker-song-list'), pickerSongList(songs, searchSongs(songs, query), checked, notation));
+        markTagOn(root, query.tag);
+      };
+
       const search = (_event, input) => {
         query = { ...query, text: input.value };
-        render(part('picker-song-list'), pickerSongList(songs, searchSongs(songs, query), checked, notation));
+        showSearch();
+      };
+
+      const filterByTag = (_event, chip) => {
+        query = toggleTag(query, chip.dataset.item ?? '');
+        showSearch();
       };
 
       const toggle = (_event, box) => {
@@ -110,7 +123,7 @@ export function createSongPickerScreen() {
       const stops = [
         delegate(root, 'input', { search }),
         delegate(root, 'change', { toggle }),
-        delegate(root, 'click', { cancel, done }),
+        delegate(root, 'click', { cancel, done, 'tag-filter': filterByTag }),
         onKeys(document, { Escape: cancel }),
       ];
       return () => {

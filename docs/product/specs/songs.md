@@ -622,7 +622,7 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 - Rule: given the filter and the text leave no song, then the list area shows "No songs match “<text>” in “<tag>”", the line "Search looks in titles, artists and tags." and the Clear search button. Clear search empties the text **and** turns the filter off.
 - Rule: the filter is kept while the app stays open, as the search text (switching to Setlists and back keeps it; [setlists.md](setlists.md#navigation-m006)); after a reload or a restart it starts off.
 - Rule: given the tag that is on is no longer on any song (e.g. its last song was deleted or edited, or a sync changed it), when the Songs screen shows, then the filter is off.
-- Rule: the row of chips never makes the page scroll sideways; when the chips do not fit, the row itself scrolls sideways (or wraps — decided by the prototype of T-177).
+- Rule: the row of chips is one line and never makes the page scroll sideways; when the chips do not fit, the row itself scrolls sideways (chosen from the prototype of T-177, CEO, 2026-12-18).
 
 **Search by tag**
 
@@ -689,8 +689,9 @@ Searching, no match, no songs:
 ...
 │ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
 │   No songs match “xyz”         │  no match: title (row, ink), line (body,
-│   Search looks in titles and   │  muted), Clear search (plain outline pill)
-│   artists.   (Clear search)    │
+│   Search looks in titles,      │  muted), Clear search (plain outline pill);
+│   artists and tags.            │  with a tag on: “… in “folk”” (Song tags)
+│        (Clear search)          │
 │ └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘ │
 ...
 │ ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐ │
@@ -1091,26 +1092,26 @@ After the tap: the YouTube player fills the box exactly (same size, same corner 
 
 ### Song tags (M203)
 
-The look of the new elements is chosen in the task that builds them, from a clickable prototype with 2–3 variants on the real screen (the `new-feature` skill, step 3): the filter row in T-177, the form field in T-178. Below is the starting point the prototypes vary; the chosen look replaces it in the task's PR.
+The look of the new elements is chosen in the task that builds them, from a clickable prototype with 2–3 variants on the real screen (the `new-feature` skill, step 3): the filter row in T-177 (chosen, below), the form field in T-178 (its starting point below; the chosen look replaces it in that task's PR).
 
-**Filter row (Songs screen, song picker) — starting point**
+**Filter row (Songs screen, song picker)** — chosen by the CEO from the T-177 prototype (2026-12-18): **one line of chips that scrolls sideways**. Why: a tag is one tap away, and the code stays the simplest (one row, nothing measured, no list to open). It costs one row of the list: on a 320 × 568 phone about three rows stay in view below the sticky top bar (four without tags) — accepted, as tags are used at home and at rehearsals, not on stage. Rejected: **B** — the chips wrap onto at most two lines, the rest behind "+N more" (more tags in sight, but the top bar grows by two lines and the row needs measuring); **C** — a "Tags ▾" button next to Add that opens a list of tags with their song counts, the tag that is on as a chip with × below the search field (the top bar keeps its height, but a tag takes two taps, and on a 320 px phone the count wraps below the heading).
 
 Phone, 320 px wide:
 
 ```
-│ Songs  5 of 42       (+)  (⋯)  │
+│ Songs  4 of 7        (+)  (⋯)  │
 │ ┌────────────────────────────┐ │
 │ │ 🔍 Search title, artist, tag│ │  search field, the placeholder with "tag" (M203)
 │ └────────────────────────────┘ │  8 px
-│ (Christmas)(English)[folk](Sl→ │  tag chips, one line, the row scrolls sideways;
-│                                │  [folk] = on (accent fill); the last chip cut at the
-│ ┌────────────────────────────┐ │  edge shows there is more
-│ │ A od Prešova           [G] │ │
+│(Christmas)(English)[folk](Slov │  tag chips, one line, the row scrolls sideways and
+│                                │  reaches the window's edges; [folk] = on (accent fill);
+│ ┌────────────────────────────┐ │  the chip cut at the edge shows there is more; 10 px
+│ │ A od Prešova           [G] │ │  to the end of the top bar
 ```
 
-- **Chip:** a pill 36 px high (44 px tap area), `--radius-pill`, `--color-surface` with a 1 px `--color-line` border, `small` text in ink; on: `--color-accent-fill` with `--color-on-accent` text, `aria-pressed="true"`. 8 px apart. Part of the sticky top bar, so the filter stays in reach while the list scrolls.
-- **Variants for the prototype (T-177):** A — one line that scrolls sideways (above); B — the chips wrap, at most two lines, then "+N more" opens all; C — a "Tags ▾" button next to the count that opens a list of tags (the top bar keeps its height; the tag that is on shows as a chip with × below the search field).
-- **Open question for the prototype:** the sticky top bar grows by ≈ 52 px in A; on a 320 × 568 phone about three rows stay in view (four today). C keeps four.
+- **Row:** part of the sticky list top bar, so the filter stays in reach while the list scrolls; 8 px below the search field, 10 px above the end of the bar. It spans the column and its gutters (the first chip starts at the gutter, the last scrolls up to the window's edge). No scrollbar on a touch screen; a thin one with a mouse. Name "Filter by tag" (a group of toggle buttons).
+- **Chip:** a toggle button 44 px high (the tap area) holding a pill 36 px high, `--radius-pill`, `--color-surface` with a 1 px `--color-line` border, `small` text at 600 in ink, 14 px at the sides; 8 px apart; never shrinks, so a 30-character tag shows whole. On: `--color-accent-fill` (the accent pill's fill) with `--color-on-accent` text, `aria-pressed="true"`. Pressed and hover (mouse): `--color-line` pill. Keyboard focus: the 2 px accent ring 2 px around the pill. The tag's name is the button's name.
+- **No match with a tag on:** the empty state of *Songs screen* with the title "No songs match “<text>” in “<tag>”" (the tag as the row names it); the song picker keeps its "No songs found.".
 
 **Tags field (song form) — starting point**
 
@@ -1131,7 +1132,7 @@ Phone, 320 px wide:
 - **Variants for the prototype (T-178):** A — chips above a separate input, suggestions as chips below (above); B — one box holding the chips and the input inline (a "token field"), suggestions as a list below it; C — the chips and a "+ Add tag" pill that opens a small dialog with the input and all tags of the songbook as checkable chips.
 - The × of a chip has a 44 px tap area; the chip's remove name is read as "Remove tag <tag>".
 
-**Self-check** (for the chosen variants, in T-177 and T-178): a 30-character tag (`small` 14 px ≈ 210 px + padding) fits as one chip in the 288 px column at 320 px; 10 tags wrap in the form without a sideways scroll of the page; the on chip meets 4.5 : 1 (`--color-on-accent` on `--color-accent-fill`, as the accent pills); the Song view row keeps the T-151 values (at most 3 pills + "+N" on one line at 320 px: three 30-character tags do not fit, so a pill shortens with an ellipsis — its width is set in T-179, the whole tag shows after "+N" or in the form).
+**Self-check** (for the chosen variants, in T-177 and T-178; the filter row checked in T-177: no sideways scroll of the page and 44 px targets at 320 px in the layout test, the on chip as the accent pill): a 30-character tag (`small` 14 px ≈ 210 px + padding) fits as one chip in the 288 px column at 320 px; 10 tags wrap in the form without a sideways scroll of the page; the on chip meets 4.5 : 1 (`--color-on-accent` on `--color-accent-fill`, as the accent pills); the Song view row keeps the T-151 values (at most 3 pills + "+N" on one line at 320 px: three 30-character tags do not fit, so a pill shortens with an ellipsis — its width is set in T-179, the whole tag shows after "+N" or in the form).
 
 ### Print a song (M101, T-124)
 

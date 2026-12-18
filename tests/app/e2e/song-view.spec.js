@@ -16,7 +16,7 @@ const hash = (page) => page.evaluate(() => location.hash);
 // song shows its Song view, also after a reload; × returns to the Songs screen with
 // the same search text, filtered list and scroll position.
 test('tapping a row opens the Song view', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 300 });
+  await page.setViewportSize({ width: 320, height: 360 });
   await page.goto('./');
   await page.getByRole('link', { name: /House of the Rising Sun/ }).click();
 
