@@ -946,7 +946,7 @@ after a paste (Text not empty):
 - **AI prompt window:** the dialog component (a bottom sheet on a phone, a centered card on a wide screen). The prompt in a read-only, scrolling text area in the mono font on the page background (as the examples of the help), with wrapping lines (it is prose, not a song); the copy failure message under it. Buttons Close (pill, the focus on open) and Copy to clipboard (accent pill); "Copied" never changes the button's width.
 - Accepted: in landscape on a phone the paste area pushes the Title field below the first screen — pasting is what a new song begins with.
 
-The exact values (sizes, gaps, radii, custom properties) live in `app/styles/song-form-screen.css` and the [design guidelines](../design/guidelines.md).
+The exact values (sizes, gaps, radii, custom properties) live in `app/styles/start-block.css` (the start block), `app/styles/ai-prompt.css` (the AI prompt window), `app/styles/song-form-screen.css` (the "from text" marks) and the [design guidelines](../design/guidelines.md).
 
 ### Columns on a wide screen (T-093)
 
@@ -1141,7 +1141,7 @@ Phone, 320 px wide:
 - **Input and Add:** the text field of the form and an accent outline pill "Add" to its right, which looks off while the input is empty; the input's error state and the message below the row while a tag is refused.
 - **Suggestion:** a pill with a dashed border, no fill and a muted "+" before the tag; its name is "Add tag <tag>". Shown while text is typed, and with an empty input while the field has the focus; none when nothing matches.
 
-The values (sizes, gaps, colours) live in `app/styles/lists.css` (the filter row), `app/styles/song-form-screen.css` (the field) and `app/styles/stage.css` (the Song view row); every target is at least 44 px, which the layout test checks at 320 px.
+The values (sizes, gaps, colours) live in `app/styles/lists.css` (the filter row), `app/styles/tag-field.css` (the field) and `app/styles/stage.css` (the Song view row); every target is at least 44 px, which the layout test checks at 320 px.
 
 ### Print a song (M101, T-124)
 

@@ -15,7 +15,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.18.7';
+const VERSION = '2026.12.18.8';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -70,6 +70,7 @@ const FILES = [
   'src/domain/youtube.js',
   'src/ui/ai-prompt.js',
   'src/ui/clipboard.js',
+  'src/ui/clipboard-paste.js',
   'src/ui/dialogs.js',
   'src/ui/events.js',
   'src/ui/full-screen.js',
@@ -85,6 +86,7 @@ const FILES = [
   'src/ui/router.js',
   'src/ui/song-draft.js',
   'src/ui/song-start.js',
+  'src/ui/from-text-marks.js',
   'src/ui/tag-entry.js',
   'src/ui/tag-chips.js',
   'src/ui/stage.js',
@@ -160,6 +162,7 @@ const FILES = [
   'src/ui/wake-lock.js',
   'theme-start.js',
   'styles/about-screen.css',
+  'styles/ai-prompt.css',
   'styles/base.css',
   'styles/components.css',
   'styles/export-setlists-screen.css',
@@ -178,6 +181,8 @@ const FILES = [
   'styles/song-screen.css',
   'styles/songs-screen.css',
   'styles/stage.css',
+  'styles/start-block.css',
+  'styles/tag-field.css',
   'styles/tokens.css',
   'assets/fonts/bricolage-grotesque-700.woff2',
   'assets/fonts/dm-sans-400.woff2',

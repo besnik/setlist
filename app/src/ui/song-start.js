@@ -10,17 +10,14 @@
 // with the value and the selection remembered on `beforeinput`. Every other input
 // in a field, and a tap on a radio choice, is a change by hand: the field no longer counts as filled by autofill,
 // and Undo paste is no longer offered (one step, until the next change). A field
-// filled from the text is marked "from text" until it is changed by hand or undone. Fields are
-// filled by setting their values, which fires no event, so a filled field is not a
-// change by hand.
+// filled from the text is marked "from text" until it is changed by hand or undone
+// (ui/from-text-marks.js). Fields are filled by setting their values, which fires no
+// event, so a filled field is not a change by hand.
 //
-// Paste from clipboard (and Paste again, the same action) reads the clipboard only
-// inside the tap's handler: readText() is called before anything else is awaited, so
-// the browser sees the tap (iPhone shows its Paste bubble). With text in the form the
-// question Replace the text? comes first, and the read then happens in the handler of
-// the tap on Replace. A text read is put into the Text field and fills the form as a
-// paste that becomes the whole text; an empty clipboard or a refused read changes
-// nothing but the status.
+// Paste from clipboard and Paste again (ui/clipboard-paste.js) read the clipboard on
+// the tap; a text read is put into the Text field and fills the form as a paste that
+// becomes the whole text, and an empty clipboard or a refused read changes nothing but
+// the status.
 //
 // A song text from Import file (M202) comes in through fromFile: put into the Text
 // field and filled from as by a paste into the empty form, with its own status words
@@ -29,11 +26,11 @@
 // The AI prompt window (its link in the paste area) has its own module, ui/ai-prompt.js.
 
 import { aiPromptActions } from './ai-prompt.js';
-import { AUTOFILL_FIELDS, autofill, pasteIsWholeText } from '../domain/song-autofill.js';
-import { CLIPBOARD_STATUS, START_BLOCK_IDS, TYPED_STATUS, autofillStatus, blockClass, partsKey, showsPasteArea, startBlockParts } from './components/start-block.js';
-import { FIELD_IDS, fromTextId } from './views/song-form-view.js';
-import { openDialog } from './dialogs.js';
-import { log } from './log.js';
+import { autofill, pasteIsWholeText } from '../domain/song-autofill.js';
+import { START_BLOCK_IDS, TYPED_STATUS, autofillStatus, blockClass, partsKey, showsPasteArea, startBlockParts } from './components/start-block.js';
+import { FIELD_IDS } from './views/song-form-view.js';
+import { clipboardPasteAction } from './clipboard-paste.js';
+import { markFilledFields } from './from-text-marks.js';
 import { delegate } from './events.js';
 import { html, render } from './html.js';
 
@@ -77,7 +74,6 @@ export function startSongStart(root, readFields, opensWith = '') {
   let beforeInput = null;
   /** which parts of the block are drawn (partsKey): an empty add form opens with the paste area */
   let drawnParts = partsKey({ text, status, undo: false });
-  let reading = false; // Paste from clipboard waits for the question or the clipboard
   let stopped = false;
 
   const textArea = () => /** @type {HTMLTextAreaElement} */ (root.querySelector(`#${FIELD_IDS.text}`));
@@ -161,32 +157,20 @@ export function startSongStart(root, readFields, opensWith = '') {
     /** @type {HTMLElement | null} */ (root.querySelector(`#${START_BLOCK_IDS.block} [data-action="paste-clipboard"]`))?.focus();
   }
 
-  // Paste from clipboard and Paste again: asks first when the Text has text, then reads
-  // the clipboard and pastes its text as the whole text.
-  async function pasteFromClipboard(_event, button) {
-    if (reading) return;
-    reading = true;
-    try {
-      if (!showsPasteArea(textArea().value)) {
-        const question = /** @type {HTMLDialogElement} */ (root.querySelector(`#${START_BLOCK_IDS.replace}`));
-        if ((await openDialog(question, button)) !== 'replace' || stopped) return;
-      }
-      const read = await readClipboard();
-      if (stopped) return;
-      if (read === null || showsPasteArea(read)) {
-        status = read === null ? CLIPBOARD_STATUS.failed : CLIPBOARD_STATUS.empty;
-        update();
-        return;
-      }
+  // Paste from clipboard and Paste again: a text read becomes the whole text, as a paste.
+  const pasteFromClipboard = clipboardPasteAction(root, {
+    stopped: () => stopped,
+    paste(read) {
       const area = textArea();
       const textBefore = area.value;
       area.value = read; // exactly as read
       pasted(textBefore);
-      /** @type {HTMLElement} */ (root.querySelector(`#${FIELD_IDS.title}`)).focus();
-    } finally {
-      reading = false;
-    }
-  }
+    },
+    notRead(clipboardStatus) {
+      status = clipboardStatus;
+      update();
+    },
+  });
 
   // Shows the block's state after a change (drawBlock).
   function update() {
@@ -258,42 +242,6 @@ function drawBlock(root, state, filled, drawnParts) {
       render(/** @type {HTMLElement} */ (root.querySelector(`#${START_BLOCK_IDS[part]}`)), html`${parts[part]}`);
     }
   }
-  for (const field of AUTOFILL_FIELDS) markField(root, field, filled.has(field));
+  markFilledFields(root, filled);
   return key;
-}
-
-/**
- * Shows or hides a field's "from text" mark (song-form-view.js): the wrapper's
- * class, the mark itself and the field's description for a screen reader.
- * @param {HTMLElement} root
- * @param {AutofillField} field
- * @param {boolean} on
- */
-function markField(root, field, on) {
-  const element = root.querySelector(`#${FIELD_IDS[field]}`);
-  const mark = root.querySelector(`#${fromTextId(FIELD_IDS[field])}`);
-  if (!element || !mark) return;
-  element.closest('.song-form__field')?.classList.toggle('song-form__field--filled', on);
-  mark.hidden = !on;
-  const ids = (element.getAttribute('aria-describedby') ?? '').split(' ').filter((id) => id && id !== mark.id);
-  element.setAttribute('aria-describedby', (on ? [mark.id, ...ids] : ids).join(' '));
-}
-
-/**
- * The text of the clipboard, or null when the browser does not give it (the API
- * missing, a refused permission, any error). Called in a tap's handler before
- * anything is awaited.
- * @returns {Promise<string | null>}
- */
-async function readClipboard() {
-  if (typeof navigator.clipboard?.readText !== 'function') return null;
-  try {
-    const text = await navigator.clipboard.readText();
-    return typeof text === 'string' ? text : null;
-  } catch (error) {
-    // Expected: the browser refused, or the user dismissed its Paste bubble (iPhone);
-    // the status says so. Anything else is logged too, and shown the same way.
-    if (error?.name !== 'NotAllowedError') log.warn('Could not read the clipboard', error);
-    return null;
-  }
 }

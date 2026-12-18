@@ -1,0 +1,114 @@
+/* Tags field of the song form (songs.md, "Song tags (M203)", UX "Tags field";
+   components/tag-field.js, ui/tag-entry.js; look chosen in T-178): the song's tags as
+   chips that wrap, below them the input with an Add button, below that the suggestions
+   as plain dashed chips. A chip and a suggestion are 36 px pills in a 44 px tap area
+   that wrap onto the next row, so 10 tags never scroll the page sideways. The tag pill
+   itself is shared (components.css). */
+
+.tag-field__chips,
+.tag-field__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tag-field__chips[hidden],
+.tag-field__suggestions[hidden] {
+  display: none;
+}
+
+/* A chip of the song: the tag and its ×, in a pill with a line border. */
+.tag-field__chip {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  height: calc(var(--touch-min) - 2 * var(--space-1));
+  margin: var(--space-1) 0;
+  padding-left: 14px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* × : a 44 × 44 px button that reaches 4 px above and below the 36 px pill and 6 px
+   past its end (into the gap to the next chip), the × drawn in its middle. */
+.tag-field__remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: calc(-1 * var(--space-1)) -6px calc(-1 * var(--space-1)) -6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: 18px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tag-field__remove:hover,
+.tag-field__remove:active {
+  color: var(--color-ink);
+}
+
+.tag-field__remove:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -6px;
+}
+
+/* The input and Add in one row; Add looks off while the input is empty (it then adds
+   nothing), without any script. */
+.tag-field__row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.tag-field__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.tag-field__add {
+  flex: none;
+}
+
+.tag-field__input:placeholder-shown + .tag-field__add {
+  opacity: 0.45;
+}
+
+/* A suggestion: a dashed tag pill (components.css) with a muted "+" before the tag. */
+.tag-field__suggestions {
+  margin-top: var(--space-1);
+}
+
+.tag-field__suggestion {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+/* A tag too wide for the column (wide letters) ends with an ellipsis; its × and the
+   suggestion's name still read the whole tag. */
+.tag-field__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tag-field__plus {
+  margin-right: var(--space-1);
+  color: var(--color-muted);
+}
