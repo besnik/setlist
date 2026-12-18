@@ -88,19 +88,19 @@ Start again from the sample data, as on the very first start (CEO, 2026-12-05: o
 - Rule: the *Data* section shows a short text, "Delete all songs and setlists on this device and start again with the sample songs.", and below it the button **Reset data…**.
 - Rule: given the user taps Reset data…, then a question asks:
   - title: "Reset data?"
-  - text: "All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo."
+  - text: "All songs and setlists on this device will be deleted, and the sample songs and the sample setlists come back, as on the first start. There is no undo."
   - text: "To keep a copy, choose Back up everything in the ⋯ menu of the Songs screen first."
   - only while a cloud is connected (M104): "This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back." ([sync.md — Reset data and samples](sync.md#reset-data-and-samples)).
   - buttons: **Cancel** and **Reset** (danger). Nothing has to be typed to confirm.
 - Rule: Cancel, Escape, a tap outside the question, the browser's Back button and the Android back gesture close the question and change nothing. The keyboard focus starts on Cancel.
 - Rule: given the user chooses Reset, then all at once (all or nothing):
   - every stored song and every stored setlist is deleted — also songs and setlists the app cannot read (damaged records, which the lists leave out); no deletion marks are written, and the stored ones and what was remembered at the last sync are forgotten (M104, [sync.md — Reset data and samples](sync.md#reset-data-and-samples)),
-  - the seven sample songs ([songs.md — Sample songs](songs.md#sample-songs)) and the sample setlist ([setlists.md — Sample setlist](setlists.md#sample-setlist)) are saved again, exactly as on the very first start: the same ids (so their addresses are the same as before), the same texts, added and last changed at the fixed old time of the samples (1 January 2000).
+  - the eleven sample songs ([songs.md — Sample songs](songs.md#sample-songs)) and the two sample setlists ([setlists.md — Sample setlist](setlists.md#sample-setlist)) are saved again, exactly as on the very first start: the same ids (so their addresses are the same as before), the same texts, added and last changed at the fixed old time of the samples (1 January 2000).
 - Rule: the reset also forgets every place remembered by play mode, so no setlist shows **Continue** (see [play-mode.md — Continue](play-mode.md#continue)). Those places belong to the songs and setlists, not to the device; without this, the new sample setlist could show Continue at a song the user never played in it.
 - Rule: the reset also disconnects the cloud (M104): the connection is forgotten; the copy in the cloud is not touched ([sync.md](sync.md#reset-data-and-samples)).
 - Rule: the reset also forgets the backup reminder's values (when the last backup was sent, whether the data changed since and the last *Not now*; [import-export.md — Backup reminder](import-export.md#backup-reminder-m101), M101): the data are the samples again, so there is nothing to remind of.
 - Rule: the reset does not change the preferences of the device: the font size of the song text, the choice of one column or columns, full screen in play mode (M201) and in the Song view (T-157), *Show videos in play mode* and the *Chord notation* (M010) stay as they were.
-- Rule: after a reset the Songs screen shows, with the sample songs, an empty search field and scrolled to the top. The Setlists screen then shows the sample setlist. An address of a deleted song or setlist (e.g. reached by Back) shows the Songs or the Setlists screen, as after any delete.
+- Rule: after a reset the Songs screen shows, with the sample songs, an empty search field and scrolled to the top. The Setlists screen then shows the sample setlists. An address of a deleted song or setlist (e.g. reached by Back) shows the Songs or the Setlists screen, as after any delete.
 - Rule: given the reset cannot be saved (the device's storage is full, the browser does not allow storage, or the app was updated in another tab), then nothing is changed — no song, setlist or remembered place — the question closes and a message shows: title "Reset data", text "Could not reset the data. The device's storage is full or not available. Nothing was changed.", one button, Close. The Settings screen stays.
 - Rule: a reset never asks for a file and never writes one.
 
