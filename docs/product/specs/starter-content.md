@@ -39,7 +39,7 @@ Written by task T-183; the CEO approves it by merging the PR (2026-12-18). Twelv
 | 2 | `scarborough-fair` | *Scarborough Fair* | Traditional | English | Em | `plain` | `international` | English, folk |
 | 3 | `swing-low` | *Swing Low, Sweet Chariot* | Traditional | English | D | `plain` | `international` | English, spiritual |
 | 4 | `auld-lang-syne` | *Auld Lang Syne* | Robert Burns | English | C | `plain` | `international` | English, New Year |
-| 5 | `danny-boy` | *Danny Boy* | Frederic Weatherly | English | D | `plain` | `international` | English, ballad |
+| 5 | `shenandoah` | *Shenandoah* | Traditional | English | G | `plain` | `international` | English, folk |
 | 6 | `jingle-bells` | *Jingle Bells* | James Lord Pierpont | English | G | `chordpro` | `international` | English, Christmas |
 | 7 | `kopala-studienku` | *Kopala studienku* | Traditional | Slovak | Am | `chordpro` | `german` | Slovak, folk |
 | 8 | `horela-lipka` | *Horela lipka* | Traditional | Slovak | Am | `chordpro` | `german` | Slovak, folk |
@@ -52,7 +52,7 @@ Written by task T-183; the CEO approves it by merging the PR (2026-12-18). Twelv
 
 | Setlist | Id | Songs in order |
 |---|---|---|
-| Campfire evening | `starter-setlist-campfire` | 1 *Oh! Susanna*, 7 *Kopala studienku*, 2 *Scarborough Fair*, 10 *Teče voda, teče*, 3 *Swing Low, Sweet Chariot*, 8 *Horela lipka*, 11 *Ach, synku, synku*, 5 *Danny Boy*, 4 *Auld Lang Syne* |
+| Campfire evening | `starter-setlist-campfire` | 1 *Oh! Susanna*, 7 *Kopala studienku*, 2 *Scarborough Fair*, 10 *Teče voda, teče*, 3 *Swing Low, Sweet Chariot*, 8 *Horela lipka*, 11 *Ach, synku, synku*, 5 *Shenandoah*, 4 *Auld Lang Syne* |
 | Christmas carols | `starter-setlist-christmas` | 6 *Jingle Bells*, 9 *Nesiem vám noviny*, 12 *Narodil se Kristus Pán* |
 
 **Why each song is free** (rule: *What may be in the pack*; the dates are from public encyclopedias and library catalogues and are to be checked again against the sources of T-184):
@@ -63,7 +63,7 @@ Written by task T-183; the CEO approves it by merging the PR (2026-12-18). Twelv
 | *Scarborough Fair* | traditional English ballad | traditional | folk; the modern counter-melody ("Canticle") and any recent arrangement are not used |
 | *Swing Low, Sweet Chariot* | spiritual attributed to Wallace Willis (died about 1883) | the same | folk spiritual; only the plain traditional words, no choral arrangement |
 | *Auld Lang Syne* | Robert Burns (died 1796) | traditional Scottish tune | author died long ago; the tune is folk |
-| *Danny Boy* | Frederic Weatherly (died 1929) | *Londonderry Air*, collected 1851 | words: author died more than 70 years ago; tune: traditional |
+| *Shenandoah* | traditional American river song (19th century) | traditional | folk; only the plain traditional words |
 | *Jingle Bells* | James Lord Pierpont (died 1893) | the same | author died more than 70 years ago |
 | *Kopala studienku*, *Horela lipka* | folk | folk | folk songs, author unknown |
 | *Nesiem vám noviny* | old carol | old carol | Slovak form of an old Czech and Slovak carol, anonymous, centuries old |
