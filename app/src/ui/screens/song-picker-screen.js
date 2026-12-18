@@ -23,13 +23,13 @@ import { SAVE_FAILURE } from '../components/failure-message.js';
 import { getSetlist, setSetlistSongs } from '../../data/setlist-repository.js';
 import { getChordNotation } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
-import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
+import { EMPTY_QUERY, searchSongs, toggleTag } from '../../domain/song-search.js';
 import { applySelection, sameSongs, setlistSongs, setlistSongsError } from '../../domain/setlists.js';
 import { libraryTags } from '../../domain/song-tags.js';
 import { sortSongs } from '../../domain/songs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
-import { markTagOn, toggleTag } from '../components/tag-filter.js';
+import { markTagOn } from '../tag-chips.js';
 import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */

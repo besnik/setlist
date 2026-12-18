@@ -18,7 +18,7 @@
 import { getBackupState, getChordNotation, setBackupSnoozed } from '../../data/settings-repository.js';
 import { backupReminder } from '../../domain/backup-reminder.js';
 import { listSongs } from '../../data/song-repository.js';
-import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
+import { EMPTY_QUERY, searchSongs, toggleTag } from '../../domain/song-search.js';
 import { libraryTags } from '../../domain/song-tags.js';
 import { sortSongs } from '../../domain/songs.js';
 import { closeDialogs } from '../dialogs.js';
@@ -27,7 +27,7 @@ import { html, render } from '../html.js';
 import { importFile } from '../import-flow.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
-import { markTagOn, toggleTag } from '../components/tag-filter.js';
+import { markTagOn } from '../tag-chips.js';
 import { tabActions } from '../tabs.js';
 import { BACKUP_REMINDER_ID, songCount, songList, songsView, versionLine } from '../views/songs-view.js';
 

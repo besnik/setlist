@@ -4,7 +4,8 @@
 // without drawing the input again, so typing, the caret and the phone keyboard stay.
 //
 // - Add, Enter, a typed comma or a tap on a suggestion adds the tag (domain/song-tags.js,
-//   addTag): cleaned, in the songbook's spelling, in its sorted place; the input empties.
+//   addTag, and addTypedTags for a comma): cleaned, in the songbook's spelling, in its
+//   sorted place; the input empties.
 //   A tag over a limit is not added: the input keeps the text and the message says why.
 // - × removes the tag from the song; the focus goes to the next chip's ×, the one before,
 //   or the input, so a keyboard user does not lose it.
@@ -16,7 +17,7 @@
 //   that Add would take, so it counts for Unsaved changes and the draft) and, on Save,
 //   for the tags with any typed text (typedTags), then settles the field with what Save found.
 
-import { addTag, songTags, spellingOf, suggestTags, cleanTag } from '../domain/song-tags.js';
+import { addTag, addTypedTags, songTags, spellingOf, suggestTags, cleanTag } from '../domain/song-tags.js';
 import { delegate } from './events.js';
 import { render } from './html.js';
 import { TAG_FIELD_IDS, tagChips, tagMessage, tagSuggestions } from './components/tag-field.js';
@@ -116,17 +117,7 @@ export function startTagEntry(root, tags, songs) {
     if (event.target !== input()) return;
     const value = /** @type {HTMLInputElement} */ (event.target).value;
     if (value.includes(',')) {
-      // Each part before a comma is added; the first that is not taken stays in the input
-      // with the rest (without the comma that ends the text).
-      const parts = value.split(',');
-      let rest = /** @type {string} */ (parts.pop());
-      for (let index = 0; index < parts.length; index += 1) {
-        if (!add(parts[index])) {
-          rest = [...parts.slice(index), rest].join(',').replace(/,$/u, '');
-          break;
-        }
-      }
-      text = rest;
+      ({ tags: current, text, message } = addTypedTags(current, value, songs));
       update({ chips: true });
       return;
     }

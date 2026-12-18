@@ -17,6 +17,7 @@
 //    known.
 
 import { changeTime } from './change-time.js';
+import { songEntry } from './library-file.js';
 import { foldText } from './song-search.js';
 import { SONG_FIELD_LIMITS } from './song-fields.js';
 import { SETLIST_LIMITS, sameSongs } from './setlists.js';
@@ -229,20 +230,9 @@ function songIdMapper(fileSongs, deviceSongs, destination) {
   };
 }
 
-// A song with the fields of `fields` and the id and times given.
-const songRecord = (fields, id, createdAt, updatedAt) => {
-  const { title, artist, key, format, notation, transpose, text, source, video, tags, importedAt } = fields;
-  return {
-    id, title, artist, key, format, notation,
-    ...(transpose !== undefined && { transpose }),
-    text,
-    ...(source !== undefined && { source }),
-    ...(video !== undefined && { video }),
-    ...(tags !== undefined && { tags: [...tags] }),
-    ...(importedAt !== undefined && { importedAt }),
-    createdAt, updatedAt,
-  };
-};
+// A song with the fields of `fields` and the id and times given, as written into a file
+// (songEntry: the stored record's fields in a fixed order).
+const songRecord = (fields, id, createdAt, updatedAt) => songEntry({ ...fields, id, createdAt, updatedAt });
 
 /**
  * Plans an import of a checked file into the device's data, for one choice. The

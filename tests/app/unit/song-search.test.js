@@ -8,7 +8,7 @@ import { EMPTY_QUERY, foldText, isFiltered, matchRange, matchesSong, searchSongs
 
 const song = (title, artist = '', key = '', id = title) => ({ id, title, artist, key, text: '' });
 const titles = (songs) => songs.map((s) => s.title);
-const query = (text) => ({ text });
+const query = (text) => ({ text, tag: '' });
 
 test('foldText lowercases and removes accents', () => {
   assert.equal(foldText('Pieseň Ľudová ČAJ'), 'piesen ludova caj');

@@ -1,11 +1,13 @@
 // Tag filter (product spec songs.md, "Song tags" — Filter by a tag; setlists.md, Choose
 // songs): the row of chips of components/tag-filter.js — none without tags, one toggle
 // button per tag with its key, the tag that is on pressed, every tag shown as text —
-// and the query after a tap (one tag on at a time; a second tap turns it off).
+// and the query after a tap (domain/song-search.js, toggleTag: one tag on at a time; a
+// second tap turns it off).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { tagFilter, toggleTag } from '../../../app/src/ui/components/tag-filter.js';
+import { tagFilter } from '../../../app/src/ui/components/tag-filter.js';
+import { toggleTag } from '../../../app/src/domain/song-search.js';
 import { songsView } from '../../../app/src/ui/views/songs-view.js';
 import { songPickerView } from '../../../app/src/ui/views/song-picker-view.js';
 import { escapeHtml } from '../../../app/src/ui/html.js';
@@ -17,7 +19,7 @@ const tags = libraryTags([
   { id: 'b', title: 'B', artist: '', tags: ['Christmas', 'Folk'] },
   { id: 'c', title: 'C', artist: '', tags: ['folk'] },
 ]);
-const chips = (markup) => [...markup.matchAll(/<button\s+class="tag-filter__chip" type="button" data-action="tag-filter" data-item="([^"]*)" aria-pressed="(true|false)">([^<]*)<\/button>/g)]
+const chips = (markup) => [...markup.matchAll(/<button\s+class="tag-pill tag-filter__chip" type="button" data-action="tag-filter" data-item="([^"]*)" aria-pressed="(true|false)">([^<]*)<\/button>/g)]
   .map(([, key, pressed, name]) => [key, pressed, name]);
 
 // Rule (Filter by a tag): given no song has a tag, there is no row.

@@ -64,7 +64,7 @@ export function tagChips(tags) {
  * @param {readonly string[]} suggestions
  */
 export function tagSuggestions(suggestions) {
-  return html`${suggestions.map((tag) => html`<button class="tag-field__suggestion" type="button"
+  return html`${suggestions.map((tag) => html`<button class="tag-pill tag-pill--dashed tag-field__suggestion" type="button"
     data-action="tag-suggest" data-item="${tag}" aria-label="Add tag ${tag}"><span class="tag-field__plus" aria-hidden="true">+</span><span class="tag-field__name">${tag}</span></button>`)}`;
 }
 
