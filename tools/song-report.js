@@ -18,15 +18,13 @@ import { isChord } from '../app/src/domain/chord-name.js';
 import { isBarMark, isChordLine } from '../app/src/domain/chords.js';
 import { splitLines } from '../app/src/domain/songs.js';
 import { songChords } from '../app/src/domain/transpose.js';
+import { DEFAULT_NOTATION } from '../app/src/domain/songs.js';
 import { unreadableReport } from '../app/src/domain/unreadable-chords.js';
 
 export const SONG_EXTENSIONS = ['.cho', '.chopro', '.pro', '.chordpro', '.crd', '.txt'];
 
 // A word that looks like a chord, also when the app's pattern does not know it.
 const LOOKS_LIKE_CHORD = /^\(?[A-H][#b♯♭]?(?:[#b♯♭+°ø()\-/\d]|maj|min|mi|m|M|dim|aug|sus|add)*\)?$/;
-
-// The notation the New song form starts with; the app never guesses another (songs.md).
-const DEFAULT_NOTATION = 'german';
 
 /**
  * What the app makes of a song text, without a word of its lyrics.
