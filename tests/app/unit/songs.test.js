@@ -36,7 +36,7 @@ test('the count label is singular for one song', () => {
 // Rule (Sample songs): the public-domain songs with chords, artist "Traditional".
 // Rule (Saved on the device): without storage (Node has no IndexedDB, like a browser
 // that refuses it) the repository reads the sample songs from memory.
-test('without storage the repository returns the seven sample songs', async () => {
+test('without storage the repository returns the eleven sample songs', async () => {
   const { songs, skipped } = await listSongs();
   assert.equal(skipped, 0);
   assert.deepEqual(
@@ -46,7 +46,11 @@ test('without storage the repository returns the seven sample songs', async () =
       ['Amazing Grace', 'G', 'Traditional'],
       ['Greensleeves', 'Em', 'Traditional'],
       ['House of the Rising Sun', 'Am', 'Traditional'],
+      ['Narodil se Kristus Pán', 'C', 'Traditional'],
+      ['Oh! Susanna', 'G', 'Stephen Foster'],
+      ['Shenandoah', 'G', 'Traditional'],
       ['Tancuj, tancuj, vykrúcaj', 'D', 'Traditional'],
+      ['Teče voda, teče', 'Am', 'Traditional'],
       ['Tichá noc', 'C', 'Franz X. Gruber, Joseph Mohr'],
       ['When the Saints Go Marching In', 'C', 'Traditional'],
     ],

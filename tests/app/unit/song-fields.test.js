@@ -187,7 +187,7 @@ test('validateSong keeps attack strings in every field as written', () => {
 });
 
 // Rule (Song tags, Sample songs, M203): the English songs `English`, the Slovak ones
-// `Slovak`, the folk songs also `folk`, Tichá noc also `Christmas`.
+// `Slovak`, the Czech ones `Czech`, the folk songs also `folk`, Tichá noc and Narodil se Kristus Pán also `Christmas`.
 test('the sample songs have their tags', () => {
   assert.deepEqual(Object.fromEntries(SAMPLE_SONGS.map((song) => [song.title, song.tags])), {
     'Amazing Grace': ['English'],
@@ -197,6 +197,10 @@ test('the sample songs have their tags', () => {
     'A od Prešova': ['folk', 'Slovak'],
     'Tichá noc': ['Christmas', 'Slovak'],
     'Tancuj, tancuj, vykrúcaj': ['folk', 'Slovak'],
+    Shenandoah: ['English', 'folk'],
+    'Oh! Susanna': ['English'],
+    'Teče voda, teče': ['Czech', 'folk'],
+    'Narodil se Kristus Pán': ['Christmas', 'Czech'],
   });
 });
 

@@ -30,7 +30,7 @@ const style = (locator, property) => locator.evaluate((element, name) => getComp
 /** Opens the stored song in the Song view. */
 async function openSong(page) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'songs', 'put', [SONG]);
   await page.goto('./#/song/printed');
   await expect(page.getByRole('heading', { name: 'Printed Song' })).toBeVisible();
@@ -103,7 +103,7 @@ test('the print holds only the song, dark on white at a fixed size', async ({ pa
 
   // Rule: another screen prints as it shows: the app does not change it.
   await page.goto('./#/');
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   await expect(page.getByRole('button', { name: 'More' })).toBeVisible();
   await expect(page.getByRole('navigation')).toBeVisible();
 });

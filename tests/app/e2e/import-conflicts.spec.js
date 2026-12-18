@@ -84,7 +84,7 @@ test('the question about a song with the same id, and Keep both', async ({ page 
 
   await question.getByRole('button', { name: 'Keep both' }).click();
   await expectResult(page, 'Import done', ['Added: 2 songs, 1 setlist.', 'Already on this device: 1 song.']);
-  await expect(page.getByText('9 songs')).toBeVisible();
+  await expect(page.getByText('13 songs')).toBeVisible();
   await expect(page.locator('.song-row', { hasText: `${SAINTS_TITLE} (2)` })).toBeVisible();
 
   expect(await storedSong(page, SAINTS), 'yours is kept').toEqual(saints);

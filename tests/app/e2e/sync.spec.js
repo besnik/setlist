@@ -101,11 +101,11 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
   // Settings, the cloud is connected and a first sync runs at once.
   await test.step('Connect signs in, connects and syncs at once', async () => {
     await button(page, 'Connect Google Drive').click();
-    await expect(line(page)).toHaveText('Synced. 0 changes received, 8 sent.');
+    await expect(line(page)).toHaveText('Synced. 0 changes received, 13 sent.');
     expect(new URL(page.url()).hash).toBe('#/settings');
-    await expect(card(page).locator('p')).toHaveText(['Google Drive', ACCOUNT, /^Last synced today at \d\d:\d\d$/, 'Synced. 0 changes received, 8 sent.']);
-    expect(cloudSongs(drive)).toHaveLength(7);
-    expect(await inStore(page, 'syncBase', 'getAll')).toHaveLength(8);
+    await expect(card(page).locator('p')).toHaveText(['Google Drive', ACCOUNT, /^Last synced today at \d\d:\d\d$/, 'Synced. 0 changes received, 13 sent.']);
+    expect(cloudSongs(drive)).toHaveLength(11);
+    expect(await inStore(page, 'syncBase', 'getAll')).toHaveLength(13);
   });
 
   // Rule (Sync now): while a sync runs the button shows it and both buttons are disabled.
@@ -209,7 +209,7 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
     await page.getByRole('dialog', { name: 'Reset data?' }).getByRole('button', { name: 'Reset' }).click();
     await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem('setlist.sync'))).toBeNull();
-    expect(cloudSongs(drive)).toHaveLength(8);
+    expect(cloudSongs(drive)).toHaveLength(12);
   });
 });
 
@@ -221,7 +221,7 @@ test('conflicts are decided one by one', async ({ page }) => {
   const drive = await fakeGoogle(page);
   await page.goto('./#/settings');
   await button(page, 'Connect Google Drive').click();
-  await expect(line(page)).toHaveText('Synced. 0 changes received, 8 sent.');
+  await expect(line(page)).toHaveText('Synced. 0 changes received, 13 sent.');
 
   const dialog = page.locator('#sync-conflicts-dialog');
   const songs = (await inStore(page, 'songs', 'getAll')).sort((a, b) => a.title.localeCompare(b.title, 'en'));

@@ -115,13 +115,13 @@ for (const format of ['plain', 'chordpro']) {
 test('a stored song with an attack string in its id shows as text and can be deleted', async ({ page }) => {
   const check = await watch(page);
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'songs', 'put', [{
     id: ATTACK_ID, ...ATTACK_FIELDS, text: ATTACK_TEXTS.chordpro, format: 'chordpro', notation: 'german',
     createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z',
   }]);
   await page.reload();
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   await expect(row(page).locator('.song-row__title')).toHaveText(ATTACK_FIELDS.title);
 
   await row(page).click();
@@ -132,7 +132,7 @@ test('a stored song with an attack string in its id shows as text and can be del
   await page.getByRole('button', { name: 'Delete song' }).click();
   await deleteQuestion(page).getByRole('button', { name: 'Delete' }).click();
   await expect(songsHeading(page)).toBeVisible();
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await expect(row(page)).toHaveCount(0);
   await check();
 });
@@ -145,7 +145,7 @@ test('a stored song with an attack string in its id shows as text and can be del
 test('a Setlist file with attack strings imports as text', async ({ page }) => {
   const check = await watch(page);
   await page.goto('./#/setlists');
-  await expect(page.getByText('1 setlist', { exact: true })).toBeVisible();
+  await expect(page.getByText('2 setlists', { exact: true })).toBeVisible();
   const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z' };
   const song = { id: ATTACK_ID, ...ATTACK_FIELDS, text: ATTACK_TEXTS.chordpro, format: 'chordpro', notation: 'german', ...times };
   // Written as text, so the `__proto__` key is in the file as JSON.parse reads it.

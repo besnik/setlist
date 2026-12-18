@@ -77,6 +77,17 @@ test('the sample setlist is valid and names sample songs', () => {
   assert.equal(sample.name, 'Sample setlist');
 });
 
+// Rule (Sample setlist, M210): the second sample setlist, "Campfire evening", is valid and names four sample songs in order.
+test('the Campfire evening sample setlist is valid and names sample songs', () => {
+  const campfire = SAMPLE_SETLISTS.find((setlist) => setlist.id === 'sample-campfire-evening');
+  assert.equal(SAMPLE_SETLISTS.length, 2);
+  const now = '2026-11-29T10:00:00.000Z';
+  assert.notEqual(validateSetlist({ ...campfire, createdAt: now, updatedAt: now }), null);
+  const titles = setlistSongs({ ...campfire, createdAt: now, updatedAt: now }, SAMPLE_SONGS).map((song) => song.title);
+  assert.deepEqual(titles, ['Oh! Susanna', 'Teče voda, teče', 'Shenandoah', 'Tancuj, tancuj, vykrúcaj']);
+  assert.equal(campfire.name, 'Campfire evening');
+});
+
 // Rule (Setlists screen): the last changed first; the same moment by name (case and
 // accents ignored), then by id.
 test('sortSetlists puts the last changed first, then by name and id', () => {

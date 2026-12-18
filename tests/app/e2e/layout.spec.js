@@ -102,7 +102,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await fakeClipboard(page);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'setlists', 'put', SETLISTS);
   await inStore(page, 'songs', 'put', SONGS);
 
@@ -123,11 +123,11 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await test.step('Setlists and the tab bar: long names shortened, the last row above the bar', async () => {
     await page.goto('./#/setlists');
     const rows = page.locator('.setlist-row');
-    await expect(rows).toHaveCount(SETLISTS.length + 1);
+    await expect(rows).toHaveCount(SETLISTS.length + 2);
     await expectShortened(rows.filter({ hasText: 'Very long' }).first().locator('.setlist-row__name'));
     // A setlist with songs: the long name shortened beside its Play button (T-152).
     const played = rows.filter({ has: page.locator('.setlist-row__play') });
-    await expect(played).toHaveCount(2);
+    await expect(played).toHaveCount(3);
     await expectShortened(played.filter({ hasText: LONG_NAME.slice(0, 20) }).locator('.setlist-row__name'));
     await expect(played.first().locator('.setlist-row__play')).toBeInViewport({ ratio: 1 });
     await expectFits(page);

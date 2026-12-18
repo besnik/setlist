@@ -19,7 +19,7 @@ const GRACE = 'sample-amazing-grace';
 // Opens Amazing Grace from the Songs screen and then its edit form.
 async function openForm(page) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await page.getByRole('link', { name: /Amazing Grace/ }).click();
   await page.getByRole('link', { name: 'Edit song' }).click();
   await expect(page.getByRole('heading', { name: 'Edit song' })).toBeVisible();
@@ -38,7 +38,7 @@ test('a deleted song is gone, also after a reload and by Back', async ({ page })
   await question(page).getByRole('button', { name: 'Delete' }).click();
 
   await expect(songsHeading(page)).toBeVisible();
-  await expect(page.getByText('6 songs')).toBeVisible();
+  await expect(page.getByText('10 songs')).toBeVisible();
   await expect(page.getByRole('link', { name: /Amazing Grace/ })).toHaveCount(0);
   expect(await hash(page)).toBe('');
   expect(await inStore(page, 'songs', 'get', GRACE)).toBeUndefined();
@@ -46,10 +46,10 @@ test('a deleted song is gone, also after a reload and by Back', async ({ page })
   // Back: the Song view's entry of the deleted song shows the Songs screen.
   await page.goBack();
   await expect.poll(() => hash(page)).toBe('');
-  await expect(page.getByText('6 songs')).toBeVisible();
+  await expect(page.getByText('10 songs')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByText('6 songs')).toBeVisible();
+  await expect(page.getByText('10 songs')).toBeVisible();
   await expect(page.getByRole('link', { name: /Amazing Grace/ })).toHaveCount(0);
 
   // The Songs screen is already shown before each address, so wait for the address

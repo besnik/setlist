@@ -18,9 +18,9 @@ const fields = { title: 'My Song', artist: 'Me', key: 'Am', format: 'chordpro', 
 // the fixed old time (sync.md, "Reset data and samples"); a deleted one never comes back.
 test('the sample songs are written once and stay deleted', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const stored = await inStore(page, 'songs', 'getAll');
-  expect(stored).toHaveLength(7);
+  expect(stored).toHaveLength(11);
   for (const song of stored) {
     expect(song.createdAt).toBe('2000-01-01T00:00:00.000Z');
     expect(song.updatedAt).toBe(song.createdAt);
@@ -28,7 +28,7 @@ test('the sample songs are written once and stay deleted', async ({ page }) => {
 
   await inStore(page, 'songs', 'delete', 'sample-greensleeves');
   await page.reload();
-  await expect(page.getByText('6 songs')).toBeVisible();
+  await expect(page.getByText('10 songs')).toBeVisible();
   expect(await rowTitles(page)).not.toContain('Greensleeves');
 });
 
@@ -37,14 +37,14 @@ test('the sample songs are written once and stay deleted', async ({ page }) => {
 // elsewhere is saved again by an edit.
 test('writes through the repository survive a reload', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const added = await page.evaluate(async ([url, song]) => (await import(new URL(url, document.baseURI).href)).addSong(song), [REPOSITORY, fields]);
   expect(added.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
   expect(added.updatedAt).toBe(added.createdAt);
   expect(added).not.toHaveProperty('source');
 
   await page.reload();
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   await page.getByRole('link', { name: /My Song/ }).click();
   await expect(page.getByRole('heading', { name: 'My Song' })).toBeVisible();
 
@@ -58,7 +58,7 @@ test('writes through the repository survive a reload', async ({ page }) => {
   expect(edited.source).toBe('akordy.sk');
 
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   expect(await rowTitles(page)).toContain('My Song, edited');
   expect(await rowTitles(page)).not.toContain('Amazing Grace');
 
@@ -78,7 +78,7 @@ test('a damaged record is left out and logged without its content', async ({ pag
   const warnings = [];
   page.on('console', (message) => { if (message.type() === 'warning') warnings.push(message.text()); });
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
   await inStore(page, 'songs', 'put', [
     { id: 'damaged', title: 12, artist: '', key: '', text: 'secret words', format: 'plain', notation: 'german', ...times },
@@ -86,7 +86,7 @@ test('a damaged record is left out and logged without its content', async ({ pag
   ]);
 
   await page.reload();
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   expect(await rowTitles(page)).toContain('Odd notation');
   await expect.poll(() => warnings).toEqual(['[setlist] Damaged songs in storage left out: 1']);
   expect(warnings.join(' ')).not.toContain('secret');
@@ -103,7 +103,7 @@ test('without storage the sample songs show and a save fails', async ({ page }) 
     IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
   });
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await page.getByRole('link', { name: /Amazing Grace/ }).click();
   await expect(page.getByRole('heading', { name: 'Amazing Grace' })).toBeVisible();
 

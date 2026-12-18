@@ -67,7 +67,7 @@ test('Export downloads the checked setlists with their songs and closes the scre
   await expect(page.locator('.setlist-row').first()).toBeVisible();
   await inStore(page, 'setlists', 'put', [WEDDING, EMPTY]);
   await page.reload();
-  await expect(page.locator('.setlist-row')).toHaveCount(3);
+  await expect(page.locator('.setlist-row')).toHaveCount(4);
   const index = await entryIndex(page);
   const storedBefore = await inStore(page, 'setlists', 'getAll');
 
@@ -78,8 +78,8 @@ test('Export downloads the checked setlists with their songs and closes the scre
     expect(await hash(page)).toBe('#/export-setlists');
     expect(await entryIndex(page)).toBe(index + 1);
     await expect(count(page)).toHaveText('0 selected');
-    await expect(rows(page).locator('.checkbox-row__name')).toHaveText(['Wedding', 'Sample setlist', 'Empty']);
-    await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['2 songs', '5 songs', '0 songs']);
+    await expect(rows(page).locator('.checkbox-row__name')).toHaveText(['Wedding', 'Campfire evening', 'Sample setlist', 'Empty']);
+    await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['2 songs', '4 songs', '5 songs', '0 songs']);
     await expect(rows(page).getByRole('checkbox', { checked: true })).toHaveCount(0);
     await expect(page.getByRole('searchbox')).toHaveCount(0);
     await expect(page.locator('.tab-bar')).toHaveCount(0);

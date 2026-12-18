@@ -47,12 +47,12 @@ test('an uncaught error shows the message once per start, keeps the screen, and 
     await expect(message(page)).toBeVisible();
     await page.goBack();
     await expect(message(page)).toHaveCount(0);
-    await expect(page.getByText('7 songs')).toBeVisible();
+    await expect(page.getByText('11 songs')).toBeVisible();
   });
 
   await test.step('Reload reloads the app', async () => {
     await page.reload();
-    await expect(page.getByText('7 songs')).toBeVisible();
+    await expect(page.getByText('11 songs')).toBeVisible();
     await rejectPromise(page);
     await expect(message(page)).toBeVisible();
     await page.evaluate(() => { window.beforeReload = true; });

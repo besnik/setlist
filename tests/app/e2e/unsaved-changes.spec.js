@@ -21,7 +21,7 @@ const storedSongs = (page) => inStore(page, 'songs', 'getAll');
 // Opens the add form from the Songs screen.
 async function openNewForm(page) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await page.getByRole('link', { name: 'Add song' }).click();
   await expect(newHeading(page)).toBeVisible();
 }
@@ -57,8 +57,8 @@ test('with changes, Cancel asks: Keep editing stays, Discard leaves', async ({ p
   await cancel.click();
   await question(page).getByRole('button', { name: 'Discard' }).click();
   await expect(songsHeading(page)).toBeVisible();
-  await expect(page.getByText('7 songs')).toBeVisible();
-  expect(await storedSongs(page)).toHaveLength(7);
+  await expect(page.getByText('11 songs')).toBeVisible();
+  expect(await storedSongs(page)).toHaveLength(11);
 });
 
 // Rules (Simpler leave): Back with changes leaves at once, also with a help open (it

@@ -36,28 +36,28 @@ const chip = (page, name) => page.getByRole('group', { name: 'Filter by tag' }).
 const titles = (page) => page.locator('.song-row__title');
 
 // Rules (Filter by a tag; Search; Song list; setlists.md, Navigation): the chips sorted;
-// one tag on at a time, with the count "4 of 7"; the tag and the text together; the
+// one tag on at a time, with the count "6 of 11"; the tag and the text together; the
 // no-match texts; Clear search empties the text and turns the filter off; the search
 // finds a tag. The filter is kept while the app is open (Setlists and back), starts off
 // after a reload, and is off when no song has the tag any more. A songbook without
 // tags has no row: tag-filter.test.js.
 test('the Songs screen filters by a tag, searches the tags and keeps the filter', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await expect(search(page)).toHaveAttribute('placeholder', 'Search title, artist, tag');
-  await expect(page.getByRole('group', { name: 'Filter by tag' }).getByRole('button')).toHaveText(['Christmas', 'English', 'folk', 'Slovak']);
+  await expect(page.getByRole('group', { name: 'Filter by tag' }).getByRole('button')).toHaveText(['Christmas', 'Czech', 'English', 'folk', 'Slovak']);
 
   await chip(page, 'folk').click();
   await expect(chip(page, 'folk')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('4 of 7')).toBeVisible();
-  await expect(titles(page)).toHaveText(['A od Prešova', 'Greensleeves', 'House of the Rising Sun', 'Tancuj, tancuj, vykrúcaj']);
+  await expect(page.getByText('6 of 11')).toBeVisible();
+  await expect(titles(page)).toHaveText(['A od Prešova', 'Greensleeves', 'House of the Rising Sun', 'Shenandoah', 'Tancuj, tancuj, vykrúcaj', 'Teče voda, teče']);
 
   await chip(page, 'Slovak').click();
   await expect(chip(page, 'folk')).toHaveAttribute('aria-pressed', 'false');
   await expect(chip(page, 'Slovak')).toHaveAttribute('aria-pressed', 'true');
   await search(page).fill('tich');
   await expect(titles(page)).toHaveText(['Tichá noc']);
-  await expect(page.getByText('1 of 7')).toBeVisible();
+  await expect(page.getByText('1 of 11')).toBeVisible();
 
   await search(page).fill('green');
   await expect(page.getByText('No songs match “green” in “Slovak”')).toBeVisible();
@@ -66,36 +66,38 @@ test('the Songs screen filters by a tag, searches the tags and keeps the filter'
   await expect(search(page)).toHaveValue('');
   await expect(search(page)).toBeFocused();
   await expect(chip(page, 'Slovak')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
 
   await search(page).fill('christ');
-  await expect(titles(page)).toHaveText(['Tichá noc']);
+  await expect(titles(page)).toHaveText(['Narodil se Kristus Pán', 'Tichá noc']);
   await search(page).fill('');
   await chip(page, 'English').click();
   await chip(page, 'English').click();
   await expect(chip(page, 'English')).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
 
   await chip(page, 'Christmas').click();
-  await expect(page.getByText('1 of 7')).toBeVisible();
+  await expect(page.getByText('2 of 11')).toBeVisible();
   await page.getByRole('link', { name: 'Setlists', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
   await page.getByRole('link', { name: 'Songs', exact: true }).click();
   await expect(chip(page, 'Christmas')).toHaveAttribute('aria-pressed', 'true');
-  await expect(titles(page)).toHaveText(['Tichá noc']);
+  await expect(titles(page)).toHaveText(['Narodil se Kristus Pán', 'Tichá noc']);
 
-  // Delete the only Christmas song: the filter is off when the Songs screen shows.
-  await page.getByRole('link', { name: /Tichá noc/ }).click();
-  await page.getByRole('link', { name: 'Edit song' }).click();
-  await page.getByRole('button', { name: 'Delete song' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
-  await expect(page.getByText('6 songs')).toBeVisible();
+  // Delete both Christmas songs: the filter is off when the Songs screen shows.
+  for (const [title, left] of [[/Narodil se Kristus Pán/, '1 of 10'], [/Tichá noc/, '9 songs']]) {
+    await page.getByRole('link', { name: title }).click();
+    await page.getByRole('link', { name: 'Edit song' }).click();
+    await page.getByRole('button', { name: 'Delete song' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click();
+    await expect(page.getByText(left)).toBeVisible();
+  }
   await expect(chip(page, 'Christmas')).toHaveCount(0);
   await expect(chip(page, 'Slovak')).toHaveAttribute('aria-pressed', 'false');
 
   await chip(page, 'Slovak').click();
   await page.reload();
-  await expect(page.getByText('6 songs')).toBeVisible();
+  await expect(page.getByText('9 songs')).toBeVisible();
   await expect(chip(page, 'Slovak')).toHaveAttribute('aria-pressed', 'false');
 });
 
@@ -109,19 +111,19 @@ test('the song picker filters by a tag and keeps hidden songs checked', async ({
   await expect(search(page)).toHaveAttribute('placeholder', 'Search title, artist, tag');
 
   await chip(page, 'Christmas').click();
-  await expect(titles(page)).toHaveText(['Tichá noc']);
-  await page.getByRole('checkbox').check();
+  await expect(titles(page)).toHaveText(['Narodil se Kristus Pán', 'Tichá noc']);
+  await page.locator('.checkbox-row', { hasText: 'Tichá noc' }).getByRole('checkbox').check();
   await expect(page.locator('.picker-header__line')).toContainText('6 selected');
   await chip(page, 'Slovak').click();
   await expect(titles(page)).toHaveText(['A od Prešova', 'Tancuj, tancuj, vykrúcaj', 'Tichá noc']);
   await chip(page, 'Slovak').click();
-  await expect(titles(page)).toHaveCount(7);
+  await expect(titles(page)).toHaveCount(11);
   await expect(page.locator('.checkbox-row', { hasText: 'Tichá noc' }).getByRole('checkbox')).toBeChecked();
 
   await page.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('link', { name: 'Add songs', exact: true }).click();
   await expect(chip(page, 'Christmas')).toHaveAttribute('aria-pressed', 'false');
-  await expect(titles(page)).toHaveCount(7);
+  await expect(titles(page)).toHaveCount(11);
 });
 
 // Tags in the song form (songs.md, "Song tags", T-178): the field after Key with the
@@ -146,7 +148,7 @@ test('the song form adds and removes tags within the limits', async ({ page }) =
 
   // The empty, focused input suggests the most used tags that the song does not have.
   await tagsInput(page).click();
-  await expect(page.getByRole('group', { name: 'Suggested tags' }).getByRole('button')).toHaveText(['+Slovak', '+Christmas']);
+  await expect(page.getByRole('group', { name: 'Suggested tags' }).getByRole('button')).toHaveText(['+Slovak', '+Christmas', '+Czech']);
 
   await tagsInput(page).fill('slow  dance ');
   await formButton(page, 'Add').click();

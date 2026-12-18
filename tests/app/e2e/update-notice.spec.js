@@ -35,7 +35,7 @@ async function openNewerVersion(page) {
 // Reload reloads the tab.
 test('the notice shows when another tab upgrades the data, and Reload reloads', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await expect(notice(page)).toHaveCount(0);
   // An error message is open: the notice takes its place (app-shell.md, Unexpected errors).
   await throwError(page);
@@ -46,7 +46,7 @@ test('the notice shows when another tab upgrades the data, and Reload reloads', 
   await expect(notice(page)).toHaveCount(1);
   await expect(errorMessage(page)).toHaveCount(0);
   // The screen below stays as it was, moved down below the bar: its buttons are not covered.
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const bar = await notice(page).boundingBox();
   const add = await page.getByRole('link', { name: 'Add song' }).boundingBox();
   expect(add.y).toBeGreaterThanOrEqual(bar.y + bar.height);
@@ -65,13 +65,13 @@ test('an old tab started after the upgrade shows the notice, not the sample song
   const messages = [];
   page.on('console', (message) => messages.push(message.text()));
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await openNewerVersion(page);
   await expect(notice(page)).toBeVisible();
 
   await page.reload();
   await expect(notice(page)).toBeVisible();
-  await expect(page.getByText('7 songs')).toHaveCount(0);
+  await expect(page.getByText('11 songs')).toHaveCount(0);
   expect(messages.some((text) => text.includes('The app was updated in another tab'))).toBe(true);
 
   // An error while the notice shows adds no error message (the notice wins).
@@ -86,7 +86,7 @@ test('an old tab started after the upgrade shows the notice, not the sample song
 test('an open form keeps its text and Save fails with the message', async ({ page }) => {
   // From the Songs screen, so the database is open when the newer version comes.
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await page.getByRole('link', { name: 'Add song' }).click();
   await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
   await field(page, 'Title').fill('Kept');

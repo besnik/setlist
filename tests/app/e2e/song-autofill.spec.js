@@ -33,7 +33,7 @@ const OTHER = '{title: Other song}\n{key: D}\n{x_notation: unknown}\n\n[D]la la'
 // Opens the add form from the Songs screen.
 async function openNewForm(page) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   await page.getByRole('link', { name: 'Add song' }).click();
   await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
 }

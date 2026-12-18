@@ -69,7 +69,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
     await expect(resetButton(page)).toHaveClass(/pill-button--danger-outline/);
   });
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const first = await stored(page);
   await storeMyData(page);
   // A deletion mark and what was remembered at a sync (sync.md, M104).
@@ -88,7 +88,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await expect(page.locator('.setlist-bar__play')).toHaveText('Continue');
 
   await page.goto('./');
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   await search(page).fill('a');
   await page.evaluate(() => window.scrollTo(0, 100));
   const index = await page.evaluate(() => history.state.index);
@@ -104,7 +104,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await question(page).getByRole('button', { name: 'Reset' }).click();
 
   await expect(songsHeading(page)).toBeVisible();
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   expect(await page.evaluate(() => location.hash)).toBe('');
   expect(await page.evaluate(() => history.state.index)).toBe(index);
   await expect(search(page)).toHaveValue('');
@@ -112,7 +112,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
 
   const after = await stored(page);
   expect(sortedIds(after.songs)).toEqual(sortedIds(first.songs));
-  expect(sortedIds(after.setlists)).toEqual(['sample-setlist']);
+  expect(sortedIds(after.setlists)).toEqual(['sample-campfire-evening', 'sample-setlist']);
   const withoutTimes = ({ createdAt, updatedAt, ...rest }) => rest;
   expect(after.songs.map(withoutTimes)).toEqual(first.songs.map(withoutTimes));
   expect(after.setlists.map(withoutTimes)).toEqual(first.setlists.map(withoutTimes));
@@ -132,9 +132,9 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   expect(await page.evaluate(() => localStorage.getItem('setlist.playVideo'))).toBe('true');
   expect(await page.evaluate(() => localStorage.getItem('setlist.chordNotation'))).toBe('german');
 
-  // The Setlists screen shows the sample setlist only; it has no Continue.
+  // The Setlists screen shows the two sample setlists only; it has no Continue.
   await page.getByRole('link', { name: 'Setlists' }).click();
-  await expect(page.locator('.setlist-row')).toHaveCount(1);
+  await expect(page.locator('.setlist-row')).toHaveCount(2);
   await page.locator('.setlist-row', { hasText: 'Sample setlist' }).click();
   await expect(page.locator('.setlist-bar__play')).toHaveText('Play');
 
@@ -152,7 +152,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
 // failure's name and changes nothing.
 test('resetLibrary clears damaged records and is all or nothing', async ({ page }) => {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const first = await stored(page);
   await storeMyData(page);
   const reset = () => page.evaluate(async (url) => (await import(new URL(url, document.baseURI).href)).resetLibrary().then(() => 'reset', (error) => error.name), LIBRARY);
@@ -163,18 +163,18 @@ test('resetLibrary clears damaged records and is all or nothing', async ({ page 
   expect(await stored(page)).toEqual(before);
 
   await page.reload();
-  await expect(page.getByText('8 songs')).toBeVisible();
+  await expect(page.getByText('12 songs')).toBeVisible();
   expect(await reset()).toBe('reset');
   const after = await stored(page);
   expect(sortedIds(after.songs)).toEqual(sortedIds(first.songs));
-  expect(sortedIds(after.setlists)).toEqual(['sample-setlist']);
+  expect(sortedIds(after.setlists)).toEqual(['sample-campfire-evening', 'sample-setlist']);
 
   await test.step('it rejects when storage is not allowed', async () => {
     await page.addInitScript(() => {
       IDBFactory.prototype.open = () => { throw new DOMException('Storage is not allowed', 'SecurityError'); };
     });
     await page.reload();
-    await expect(page.getByText('7 songs')).toBeVisible(); // the samples show from memory
+    await expect(page.getByText('11 songs')).toBeVisible(); // the samples show from memory
     expect(await reset()).toBe('StorageUnavailableError');
   });
 });

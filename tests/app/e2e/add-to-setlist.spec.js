@@ -22,7 +22,7 @@ const choose = (page, name) => question(page).getByRole('button', { name });
 // in, then opens the song from the Songs screen.
 async function openSong(page, title, setlists = []) {
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   if (setlists.length > 0) await inStore(page, 'setlists', 'put', setlists);
   await page.locator('.song-row', { hasText: title }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
@@ -36,7 +36,7 @@ test('Add to setlist opens the question with the setlists', async ({ page }) => 
   const gig = { id: 'gig', name: 'Friday gig', songIds: ['sample-greensleeves', 'gone'], ...later };
   const party = { id: 'party', name: 'Party', songIds: ['sample-a-od-presova'], ...later };
   await page.goto('./');
-  await expect(page.getByText('7 songs')).toBeVisible();
+  await expect(page.getByText('11 songs')).toBeVisible();
   const song = await inStore(page, 'songs', 'get', 'sample-greensleeves');
   await inStore(page, 'songs', 'put', [{ ...song, source: 'akordy.sk' }]);
   await openSong(page, 'Greensleeves', [gig, party]);
@@ -48,8 +48,8 @@ test('Add to setlist opens the question with the setlists', async ({ page }) => 
 
   await addButton(page).click();
   await expect(question(page)).toBeVisible();
-  await expect(rows(page).locator('.checkbox-row__name')).toHaveText(['Friday gig', 'Party', 'Sample setlist']);
-  await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['1 song', '1 song', '5 songs']);
+  await expect(rows(page).locator('.checkbox-row__name')).toHaveText(['Friday gig', 'Party', 'Campfire evening', 'Sample setlist']);
+  await expect(rows(page).locator('.checkbox-row__count')).toHaveText(['1 song', '1 song', '4 songs', '5 songs']);
   await expect(boxOf(page, 'Friday gig')).toBeChecked();
   await expect(boxOf(page, 'Party')).not.toBeChecked();
   await expect(boxOf(page, 'Sample setlist')).toBeChecked();
