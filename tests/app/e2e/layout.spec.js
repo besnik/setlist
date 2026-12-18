@@ -43,12 +43,14 @@ async function expectNoSidewaysScroll(page) {
   expect(overflow, 'sideways scroll of the page').toBe(0);
 }
 
-/** Every visible button and link (in `scope`, or the whole page) is a 44 × 44 px target inside the window. */
+/** Every visible button and link (in `scope`, or the whole page) is a 44 × 44 px target inside
+ * the window; in a row that scrolls sideways (the tag filter, T-177), inside the row's box. */
 async function expectTargets(page, scope = page.locator('body')) {
   const small = await scope.locator('button, a[href], [role="menuitem"]').evaluateAll((elements) => elements
     .filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden')
-    .map((element) => ({ element, box: element.getBoundingClientRect() }))
-    .filter(({ box }) => box.width < 43.5 || box.height < 43.5 || box.left < -0.5 || box.right > window.innerWidth + 0.5)
+    .map((element) => ({ element, box: element.getBoundingClientRect(), row: element.closest('.tag-filter')?.getBoundingClientRect() }))
+    .filter(({ box, row }) => box.width < 43.5 || box.height < 43.5
+      || (row ? box.top < row.top - 0.5 || box.bottom > row.bottom + 0.5 : box.left < -0.5 || box.right > window.innerWidth + 0.5))
     .map(({ element, box }) => `${element.textContent.trim() || element.getAttribute('aria-label')}: ${Math.round(box.width)} × ${Math.round(box.height)} at ${Math.round(box.left)}`));
   expect(small, 'touch targets smaller than 44 px or outside the window').toEqual([]);
 }

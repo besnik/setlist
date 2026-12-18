@@ -1,6 +1,7 @@
 // Search field (product spec songs.md, "Search"; design guidelines, "Search field"):
 // the native search input above a song list, with a magnifier in front of the text
-// (T-150). Shared by the Songs screen, the song picker and Export songs; the screen
+// (T-150); the placeholder names the tags the search also looks in (M203). Shared by
+// the Songs screen, the song picker and Export songs; the screen
 // filters its list on the field's `search` action as the user types. The clear button
 // is the browser's own, where it has one.
 
@@ -12,6 +13,6 @@ const MAGNIFIER = html`<svg class="search-box__icon" width="20" height="20" view
 
 /** @param {string} text the search text to show, e.g. the screen's kept query text */
 export function searchField(text) {
-  return html`<div class="search-box">${MAGNIFIER}<input class="search-field" type="search" placeholder="Search title, artist"
+  return html`<div class="search-box">${MAGNIFIER}<input class="search-field" type="search" placeholder="Search title, artist, tag"
     aria-label="Search songs" autocomplete="off" value="${text}" data-action="search"></div>`;
 }

@@ -1,16 +1,18 @@
-// The song search (product spec songs.md, "Search"; setlists.md, "Choose songs"):
-// one rule for every place that searches songs (the Songs screen, the song picker).
-// A query is an object, so a later filter (e.g. tags) is one more field and one more
-// condition here, without changes in the callers. Pure logic, no browser APIs.
+// The song search (product spec songs.md, "Search" and "Song tags"; setlists.md,
+// "Choose songs"): one rule for every place that searches songs (the Songs screen, the
+// song picker, Export songs). A query is the search text and the tag that is on (M203):
+// a song shows when it has the tag and matches the text. Pure logic, no browser APIs.
 
 /**
- * What the user searches for. `text` is the search field as typed.
+ * What the user searches for. `text` is the search field as typed; `tag` is the key of
+ * the tag that is on (`tagKey` of domain/song-tags.js, the same as `foldText`), '' for none.
  * @typedef {object} SongQuery
  * @property {string} text
+ * @property {string} tag
  */
 
-/** The query of an empty search field: every song matches. */
-export const EMPTY_QUERY = Object.freeze({ text: '' });
+/** The query of an empty search field without a tag: every song matches. */
+export const EMPTY_QUERY = Object.freeze({ text: '', tag: '' });
 
 /**
  * Lowercases the text and removes accents ('Pieseň' → 'piesen'), for matching.
@@ -23,16 +25,30 @@ export function foldText(text) {
 
 /**
  * Turns a query into a test of one song, so the query is prepared once per search.
- * A song matches when its title or artist contains the text, ignoring letter
- * case, accents and spaces around the text; an empty text matches every song.
+ * A song matches when it has the tag that is on (any spelling of the same tag) and
+ * its title, its artist or one of its tags contains the text, ignoring letter case,
+ * accents and spaces around the text; an empty text and no tag match every song.
  * The key is not searched: a key is one or two letters, so it matches by accident.
  * @param {SongQuery} query
  * @returns {(song: import('./songs.js').Song) => boolean}
  */
 function songMatcher(query) {
   const needle = foldText(query.text.trim());
-  if (needle === '') return () => true;
-  return (song) => [song.title, song.artist].some((field) => foldText(field).includes(needle));
+  const tag = query.tag ?? '';
+  return (song) => {
+    const tags = (song.tags ?? []).map(foldText);
+    if (tag !== '' && !tags.includes(tag)) return false;
+    return needle === '' || [foldText(song.title), foldText(song.artist), ...tags].some((field) => field.includes(needle));
+  };
+}
+
+/**
+ * Whether the text or the tag of the query narrows the list (the count then reads
+ * "5 of 42"; songs.md, Song list, Song tags).
+ * @param {SongQuery} query
+ */
+export function isFiltered(query) {
+  return query.text.trim() !== '' || (query.tag ?? '') !== '';
 }
 
 /**

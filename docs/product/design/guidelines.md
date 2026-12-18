@@ -181,6 +181,11 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 - **Magnifier (T-150):** a 20 px magnifier (inline SVG, 2 px stroke, `--color-muted`) 14 px from the left edge, vertically centered; the text starts after it (left padding 44 px). It is decoration (`aria-hidden`): the field's name stays "Search songs". Every search field has it (the Songs screen, the song picker, Export songs).
 - No custom clear button: the browser's own one, where it has one.
 
+### Tag filter row *(M203, T-177)*
+
+- One line of toggle chips below a song search field (the Songs screen, the song picker), in the list top bar: every tag of the songbook, sorted. When they do not fit, the row scrolls sideways and reaches the window's edges, so the chip cut at the edge shows there is more; the page never scrolls sideways. No scrollbar on a touch screen; a thin one with a mouse. 8 px below the search field, 10 px above the end of the bar.
+- **Chip:** a 44 px high button holding a 36 px pill: `--radius-pill`, `--color-surface`, 1 px `--color-line` border, `small` text at 600 in ink, 14 px at the sides, 8 px apart; it never shrinks. On (`aria-pressed="true"`): the accent pill's fill with `--color-on-accent` text. Pressed and hover (mouse): a `--color-line` pill. Keyboard focus: a 2 px `--color-accent` ring 2 px around the pill. Details and the rejected variants: [songs.md — Song tags (M203)](../specs/songs.md#song-tags-m203-1).
+
 ### Song row
 
 ```

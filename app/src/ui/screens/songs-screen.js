@@ -6,9 +6,11 @@
 // (import-export.md, "Backup reminder"; M101) is worked out from the stored backup
 // state and the device's clock each time the screen loads (domain/backup-reminder.js);
 // Not now saves the snooze and Back up sends the backup, and both, like a backup from
-// the More menu, take the card away. It keeps its state in memory while the app is open
-// — the search text, the scroll position (restored when the screen shows again;
-// forget() drops both, after Reset data) and the app version shown below the list. The
+// the More menu, take the card away. A tap on a tag chip turns the tag filter on or off
+// (songs.md, Song tags, M203; components/tag-filter.js); a tag that no song has any more
+// is off when the screen shows. It keeps its state in memory while the app is open
+// — the search text, the tag that is on, the scroll position (restored when the screen
+// shows again; forget() drops them, after Reset data) and the app version shown below the list. The
 // key chips follow the Chord notation setting (songs.md, M10), read each time the
 // screen loads. Damaged stored songs the repository left out are logged as a count,
 // without their content.
@@ -17,6 +19,7 @@ import { getBackupState, getChordNotation, setBackupSnoozed } from '../../data/s
 import { backupReminder } from '../../domain/backup-reminder.js';
 import { listSongs } from '../../data/song-repository.js';
 import { EMPTY_QUERY, searchSongs } from '../../domain/song-search.js';
+import { libraryTags } from '../../domain/song-tags.js';
 import { sortSongs } from '../../domain/songs.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
@@ -24,6 +27,7 @@ import { html, render } from '../html.js';
 import { importFile } from '../import-flow.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
+import { markTagOn, toggleTag } from '../components/tag-filter.js';
 import { tabActions } from '../tabs.js';
 import { BACKUP_REMINDER_ID, songCount, songList, songsView, versionLine } from '../views/songs-view.js';
 
@@ -42,7 +46,10 @@ export function createSongsScreen() {
     },
 
     show(root, { songs, notation, reminder }, navigation) {
-      render(root, songsView({ songs, shown: searchSongs(songs, query), query, version, notation, reminder }));
+      const tags = libraryTags(songs);
+      // The tag that is on is off when no song has it any more (deleted, edited, synced).
+      if (!tags.some(({ key }) => key === query.tag)) query = { ...query, tag: '' };
+      render(root, songsView({ songs, shown: searchSongs(songs, query), query, tags, version, notation, reminder }));
       // Takes the backup reminder away; the focus, when it was in the card, goes to the search field.
       const hideReminder = () => {
         const place = root.querySelector(`#${BACKUP_REMINDER_ID}`);
@@ -52,11 +59,13 @@ export function createSongsScreen() {
         if (hadFocus) /** @type {HTMLElement | null} */ (root.querySelector('.search-field'))?.focus();
       };
       window.scrollTo(0, scroll);
-      // Typing re-renders only the count and the list, so the search field keeps its focus and cursor.
+      // Typing or a tag re-renders only the count and the list (and marks the chip that is
+      // on), so the search field keeps its focus and cursor and the tag row its scroll.
       const showSearch = () => {
         const shown = searchSongs(songs, query);
         render(root.querySelector('#song-count'), html`${songCount(songs, shown, query)}`);
-        render(root.querySelector('#song-list'), songList(songs, shown, notation, query));
+        render(root.querySelector('#song-list'), songList(songs, shown, notation, query, tags));
+        markTagOn(root, query.tag);
       };
       const stops = [
         delegate(root, 'input', {
@@ -68,12 +77,16 @@ export function createSongsScreen() {
         delegate(root, 'click', {
           ...tabActions(navigation),
           ...moreMenuActions(navigation, { onBackedUp: hideReminder }),
+          'tag-filter': (_event, chip) => {
+            query = toggleTag(query, /** @type {HTMLElement} */ (chip).dataset.item ?? '');
+            showSearch();
+          },
           // The empty states (songs.md, T-150): Import file as in the More menu; Clear
-          // search empties the field and puts the focus in it.
+          // search empties the field, turns the tag filter off and puts the focus in the field.
           'import-file': (_event, button) => importFile(/** @type {HTMLElement} */ (button), navigation),
           'clear-search': () => {
             const field = /** @type {HTMLInputElement | null} */ (root.querySelector('.search-field'));
-            query = { ...query, text: '' };
+            query = EMPTY_QUERY;
             if (field) field.value = '';
             showSearch();
             field?.focus();
@@ -94,7 +107,7 @@ export function createSongsScreen() {
       };
     },
 
-    /** Forgets the kept search text and scroll position (Reset data): an empty search, at the top. */
+    /** Forgets the kept search text, tag and scroll position (Reset data): an empty search, at the top. */
     forget() {
       query = EMPTY_QUERY;
       scroll = 0;

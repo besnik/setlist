@@ -1,9 +1,10 @@
-// The song search (product spec songs.md, "Search"; setlists.md, "Choose songs"):
-// the query object, matchesSong, searchSongs and foldText of domain/song-search.js.
+// The song search (product spec songs.md, "Search" and "Song tags"; setlists.md, "Choose
+// songs"): the query object, matchesSong, searchSongs, isFiltered and foldText of
+// domain/song-search.js.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EMPTY_QUERY, foldText, matchRange, matchesSong, searchSongs } from '../../../app/src/domain/song-search.js';
+import { EMPTY_QUERY, foldText, isFiltered, matchRange, matchesSong, searchSongs } from '../../../app/src/domain/song-search.js';
 
 const song = (title, artist = '', key = '', id = title) => ({ id, title, artist, key, text: '' });
 const titles = (songs) => songs.map((s) => s.title);
@@ -56,6 +57,50 @@ test('matchesSong follows the same rule as searchSongs', () => {
 test('the empty query cannot be changed', () => {
   assert.ok(Object.isFrozen(EMPTY_QUERY));
   assert.equal(EMPTY_QUERY.text, '');
+  assert.equal(EMPTY_QUERY.tag, '');
+});
+
+// Song tags (M203): the songbook of the examples below.
+const tagged = (title, tags, artist = 'Traditional') => ({ ...song(title, artist), tags });
+const songbook = [
+  tagged('A od Prešova', ['folk', 'Slovak']),
+  tagged('Greensleeves', ['English', 'Folk']),
+  tagged('Ľúbim ťa', ['ľudovky']),
+  tagged('Tichá noc', ['Christmas', 'Slovak'], 'Franz X. Gruber'),
+  song('Untagged'),
+];
+
+// Rule (Search by tag): a song also matches when one of its tags contains the text,
+// by the same rules (letter case, accents, spaces around).
+test('search matches the tags too', () => {
+  assert.deepEqual(titles(searchSongs(songbook, query('CHRIST'))), ['Tichá noc']);
+  assert.deepEqual(titles(searchSongs(songbook, query(' ludov '))), ['Ľúbim ťa']);
+  assert.deepEqual(titles(searchSongs(songbook, query('olk'))), ['A od Prešova', 'Greensleeves']);
+});
+
+// Rule (Filter by a tag): only the songs with the tag show; every spelling of the
+// same tag counts (the query holds the tag's key).
+test('a tag filter shows the songs with that tag in any spelling', () => {
+  assert.deepEqual(titles(searchSongs(songbook, { text: '', tag: 'folk' })), ['A od Prešova', 'Greensleeves']);
+  assert.deepEqual(titles(searchSongs(songbook, { text: '', tag: 'ludovky' })), ['Ľúbim ťa']);
+  assert.deepEqual(searchSongs(songbook, { text: '', tag: 'rock' }), []);
+});
+
+// Rule (Filter by a tag): the filter and the search text work together — the tag and the text.
+test('the tag filter and the text work together', () => {
+  assert.deepEqual(titles(searchSongs(songbook, { text: 'tich', tag: 'slovak' })), ['Tichá noc']);
+  assert.deepEqual(titles(searchSongs(songbook, { text: 'green', tag: 'slovak' })), []);
+  assert.deepEqual(titles(searchSongs(songbook, { text: 'gruber', tag: 'christmas' })), ['Tichá noc']);
+  assert.equal(matchesSong(songbook[1], { text: 'sleeves', tag: 'folk' }), true);
+  assert.equal(matchesSong(songbook[4], { text: '', tag: 'folk' }), false);
+});
+
+// Rule (Song list, Filter by a tag): the count reads "5 of 42" while a text or a tag narrows the list.
+test('isFiltered tells when the text or the tag narrows the list', () => {
+  assert.equal(isFiltered(EMPTY_QUERY), false);
+  assert.equal(isFiltered({ text: '   ', tag: '' }), false);
+  assert.equal(isFiltered({ text: 'a', tag: '' }), true);
+  assert.equal(isFiltered({ text: '', tag: 'folk' }), true);
 });
 
 // Rule (Search, T-150): the place of the first match, as indexes into the original text,
