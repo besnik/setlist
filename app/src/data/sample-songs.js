@@ -13,6 +13,7 @@ export const SAMPLE_SONGS = [
     title: 'Amazing Grace',
     artist: 'Traditional',
     key: 'G',
+    tags: ['English'],
     format: 'plain',
     notation: 'international',
     text: [
@@ -31,6 +32,7 @@ export const SAMPLE_SONGS = [
     title: 'House of the Rising Sun',
     artist: 'Traditional',
     key: 'Am',
+    tags: ['English', 'folk'],
     format: 'plain',
     notation: 'international',
     text: [
@@ -49,6 +51,7 @@ export const SAMPLE_SONGS = [
     title: 'Greensleeves',
     artist: 'Traditional',
     key: 'Em',
+    tags: ['English', 'folk'],
     format: 'plain',
     notation: 'international',
     text: [
@@ -67,6 +70,7 @@ export const SAMPLE_SONGS = [
     title: 'When the Saints Go Marching In',
     artist: 'Traditional',
     key: 'C',
+    tags: ['English'],
     format: 'plain',
     notation: 'international',
     text: [
@@ -85,6 +89,7 @@ export const SAMPLE_SONGS = [
     title: 'A od Prešova',
     artist: 'Traditional',
     key: 'G',
+    tags: ['folk', 'Slovak'],
     format: 'chordpro',
     notation: 'german',
     // A Slovak folk song from eastern Slovakia (words in the Šariš dialect), written
@@ -118,6 +123,7 @@ export const SAMPLE_SONGS = [
     title: 'Tichá noc',
     artist: 'Franz X. Gruber, Joseph Mohr',
     key: 'C',
+    tags: ['Christmas', 'Slovak'],
     format: 'plain',
     notation: 'german',
     // The common Slovak words of Stille Nacht (the three verses sung in churches),
@@ -157,6 +163,7 @@ export const SAMPLE_SONGS = [
     title: 'Tancuj, tancuj, vykrúcaj',
     artist: 'Traditional',
     key: 'D',
+    tags: ['folk', 'Slovak'],
     format: 'chordpro',
     notation: 'german',
     // A Slovak folk song. The words are the same on two public sources checked against

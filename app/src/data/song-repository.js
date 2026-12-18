@@ -158,9 +158,11 @@ export async function deleteSong(id) {
 // The song record made of its stored part (id, times) and the fields, after the same
 // checks as when reading it (Security: checked when saved and when read). A record
 // that fails them is a bug in the caller, never written: it throws.
-function songRecord(stored, { title, artist, key, format, notation, text, source, video }) {
-  const fields = { title, artist, key, format, notation, text, source, video };
+function songRecord(stored, { title, artist, key, tags, format, notation, text, source, video }) {
+  const fields = { title, artist, key, tags, format, notation, text, source, video };
   const record = { ...stored, title, artist, key, format, notation, text };
+  delete record.tags;
+  if (tags.length > 0) record.tags = [...tags];
   if (source !== '') record.source = source;
   if (video !== '') record.video = video;
   if (record.importedAt === undefined) delete record.importedAt;

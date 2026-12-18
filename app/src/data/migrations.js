@@ -40,8 +40,14 @@ function toVersion3(db) {
   db.createObjectStore('syncBase', { keyPath: ['kind', 'id'] });
 }
 
+/**
+ * @type {Step} 3 → 4 (M203): songs get the optional field `tags`; no record changes (a
+ * song without `tags` has no tags), no store changes.
+ */
+function toVersion4() {}
+
 /** The steps in order: STEPS[i] brings version i to i + 1. */
-export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3]);
+export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4]);
 
 /** The dbVersion of this app: the version after the last step. */
 export const DB_VERSION = STEPS.length;

@@ -142,6 +142,19 @@ test('changed on both sides to the same content: no question, the later time is 
   assertStable(input);
 });
 
+// M203: the tags are content of the song, as written (no merge per field).
+test('a change of the tags on both sides is a conflict, the same tags are not', () => {
+  const run = (mine, theirs) => merge({
+    device: device({ songs: [song('a', { tags: mine, updatedAt: T1 })] }),
+    cloud: library({ songs: [song('a', { tags: theirs, updatedAt: T2 })] }),
+    base: [base('song', 'a', T0)],
+  }).conflicts.length;
+  assert.equal(run(['folk'], ['Christmas']), 1);
+  assert.equal(run(['folk'], ['Folk']), 1);
+  assert.equal(run(['folk'], undefined), 1);
+  assert.equal(run(['Christmas', 'folk'], ['Christmas', 'folk']), 0);
+});
+
 test('changed on both sides with different content: a conflict, nothing to save before the choice', () => {
   const mine = song('a', { text: 'mine', updatedAt: T1 });
   const theirs = song('a', { text: 'theirs', updatedAt: T2 });

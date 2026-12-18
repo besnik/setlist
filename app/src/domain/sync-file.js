@@ -25,7 +25,7 @@ import { isDateTime, validateSong } from './song-fields.js';
  * wider `transpose`): the checks of storage would turn an unknown value into the
  * default and sync would write that back (and update the pinned lists of the unit test).
  */
-export const SYNC_VERSION = 1;
+export const SYNC_VERSION = 2;
 
 /**
  * A deletion mark (sync.md, "Merge"): a song or setlist with this id was deleted at

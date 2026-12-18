@@ -12,7 +12,9 @@
 // - Cancel is the safe choice of every step (Escape, a tap outside, Back of the
 //   browser); Resolve, the choices and Back are actions (data-action): the dialog stays
 //   open and the flow renders the next content.
-// - Every title, artist, name and key is shown as plain text (html.js escapes it).
+// - A song's version box has a tags line only when the tags of the two versions differ
+//   (M203), so the user sees what changed without noise.
+// - Every title, artist, name, key and tag is shown as plain text (html.js escapes it).
 
 import { html } from '../html.js';
 import { keyChip } from './key-chip.js';
@@ -20,6 +22,7 @@ import { checkboxRow } from './checkbox-row.js';
 import { shiftText } from './transpose-panel.js';
 import { MONTHS, twoDigits } from './sync-section.js';
 import { splitLines } from '../../domain/songs.js';
+import { sameTags } from '../../domain/song-tags.js';
 
 /** The id of the dialog in the Settings screen. */
 export const SYNC_CONFLICTS_ID = 'sync-conflicts-dialog';
@@ -137,6 +140,16 @@ export function versionDetails(version, kind, now) {
 }
 
 /**
+ * The tags line of a song's version: "Tags: Christmas, folk" (in their kept order), or
+ * "No tags".
+ * @param {import('../../domain/songs.js').Song} song
+ * @returns {string}
+ */
+export function tagsLine(song) {
+  return song.tags?.length ? `Tags: ${song.tags.join(', ')}` : 'No tags';
+}
+
+/**
  * One step: conflict `index` of `conflicts`.
  * @param {readonly import('../../domain/sync-merge.js').SyncConflict[]} conflicts
  * @param {number} index
@@ -145,10 +158,12 @@ export function versionDetails(version, kind, now) {
 export function stepContent(conflicts, index, now) {
   const conflict = conflicts[index];
   const remaining = conflicts.length - index - 1;
+  const showTags = conflict.kind === 'song' && !sameTags(conflict.mine.tags ?? [], conflict.cloud.tags ?? []);
   const version = (label, record) => html`
     <div class="sync-version">
       <p class="sync-version__label">${label}</p>
       <p class="sync-version__details">${versionDetails(record, conflict.kind, now)}</p>
+      ${showTags && html`<p class="sync-version__details">${tagsLine(record)}</p>`}
     </div>`;
   return html`
     <p class="sync-conflicts__counter">${index + 1} of ${conflicts.length}</p>

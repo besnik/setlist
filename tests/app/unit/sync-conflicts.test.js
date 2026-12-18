@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  conflictTitle, lineCount, stepContent, summaryContent, summaryText, versionDetails, versionTime,
+  conflictTitle, lineCount, stepContent, summaryContent, summaryText, tagsLine, versionDetails, versionTime,
 } from '../../../app/src/ui/components/sync-conflicts.js';
 
 const NOW = new Date(2026, 11, 15, 20, 30);
@@ -81,4 +81,17 @@ test('a step', () => {
   const last = String(stepContent(conflicts, 3, NOW));
   assert.match(last, />Friday \(setlist\)</);
   assert.doesNotMatch(last, /Do the same/);
+});
+
+// Rule (Conflicts, M203): a song's version shows its tags ("Tags: Christmas, folk", or
+// "No tags") only when the tags of the two versions differ (as written); a tag is text.
+test('the tags line of a step shows only when the tags differ', () => {
+  assert.equal(tagsLine(song({ tags: ['Christmas', 'folk'] })), 'Tags: Christmas, folk');
+  assert.equal(tagsLine(song()), 'No tags');
+  const step = (mine, cloud) => String(stepContent([{ key: 'song:s1', kind: 'song', mine: song(mine), cloud: song(cloud) }], 0, NOW));
+  assert.match(step({ tags: ['Christmas', 'folk'] }, {}), /This device<\/p>[\s\S]*>Tags: Christmas, folk<[\s\S]*Your cloud<\/p>[\s\S]*>No tags</);
+  assert.match(step({ tags: ['folk'] }, { tags: ['Folk'] }), />Tags: folk<[\s\S]*>Tags: Folk</);
+  assert.doesNotMatch(step({ tags: ['folk'] }, { tags: ['folk'], text: 'other' }), /Tags:|No tags/);
+  assert.doesNotMatch(step({}, { text: 'other' }), /Tags:|No tags/);
+  assert.match(step({ tags: ['<img src=x onerror=alert(1)>'] }, {}), />Tags: &lt;img src=x onerror=alert\(1\)&gt;</);
 });

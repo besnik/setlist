@@ -222,6 +222,25 @@ test('the video is written when the song has one and read back as written', () =
   assert.deepEqual(readLibraryFile(writeLibraryFile({ songs, setlists: [] }, TIME)).file.songs, songs);
 });
 
+// Rules (The Setlist file and Checking the file, M203): the tags are written after the
+// video when the song has any; read, they are cleaned as the form cleans them (empty
+// and repeated dropped, sorted); more than 10 or one over 30 after cleaning is damage.
+// A file without tags imports as songs without tags.
+test('the tags are written when the song has any and cleaned when read', () => {
+  const data = JSON.parse(writeLibraryFile({ songs: [song({ video: 'https://youtu.be/dQw4w9WgXcQ', tags: ['Christmas', 'folk'] }), song({ id: 's2' })], setlists: [] }, TIME));
+  assert.deepEqual(Object.keys(data.songs[0]), ['id', 'title', 'artist', 'key', 'format', 'notation', 'text', 'video', 'tags', 'createdAt', 'updatedAt']);
+  assert.deepEqual(data.songs[0].tags, ['Christmas', 'folk']);
+  assert.equal('tags' in data.songs[1], false);
+  assert.deepEqual(checkFileSong(song({ tags: ['  slow   dance ', 'Folk', 'folk', ' '] })).tags, ['Folk', 'slow dance']);
+  assert.equal('tags' in checkFileSong(song({ tags: [' '] })), false);
+  assert.equal('tags' in checkFileSong(song()), false);
+  for (const bad of ['folk', [5], Array.from({ length: 11 }, (_, i) => `t${i}`), ['x'.repeat(31)]]) {
+    assert.equal(checkFileSong(song({ tags: bad })), null, JSON.stringify(bad));
+  }
+  const songs = [song({ tags: ['Christmas', 'Slovak'] })];
+  assert.deepEqual(readLibraryFile(writeLibraryFile({ songs, setlists: [] }, TIME)).file.songs, songs);
+});
+
 // "Source empty means no source": an empty source is not kept.
 test('a source that is empty after cleaning means no source', () => {
   assert.equal('source' in checkFileSong(song({ source: '  \t ' })), false);
@@ -232,7 +251,7 @@ test('a source that is empty after cleaning means no source', () => {
 // Rule: fields the app does not know are ignored; a missing or unknown format or
 // notation gets the fallback (plain, unknown).
 test('unknown fields are dropped and a missing format or notation gets its fallback', () => {
-  const checked = checkFileSong({ ...song({ format: 'abc', notation: undefined }), tags: ['x'], html: '<b>', __proto__: { polluted: true } });
+  const checked = checkFileSong({ ...song({ format: 'abc', notation: undefined }), color: 'red', html: '<b>', __proto__: { polluted: true } });
   assert.deepEqual(Object.keys(checked).sort(), ['artist', 'createdAt', 'format', 'id', 'key', 'notation', 'text', 'title', 'updatedAt']);
   assert.equal(checked.format, 'plain');
   assert.equal(checked.notation, 'unknown');
