@@ -168,7 +168,6 @@ test('the song form adds and removes tags within the limits', async ({ page }) =
   await expect(songChips(page)).toHaveText(['Christmas', 'English', 'folk', 'Slovak', 'slow dance']);
   await expect(formButton(page, 'Remove tag Christmas')).toBeFocused();
 
-
   // The limits.
   const long = 'x'.repeat(34);
   await tagsInput(page).fill(long);
