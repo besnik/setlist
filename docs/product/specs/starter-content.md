@@ -10,12 +10,13 @@ A friend who opens the app for the first time has the seven sample songs ([songs
 
 ### The starter pack *(M210)*
 
-- Rule: the starter pack is a fixed set of songs, delivered with the app as one Setlist file ([import-export.md — The Setlist file](import-export.md#the-setlist-file), [ADR P-0010](../decisions/P-0010-setlist-file.md)). It holds songs only: no setlists, no videos, no source line, nothing else (CEO, 2026-12-18).
+- Rule: the starter pack is a fixed set of songs, delivered with the app as one Setlist file ([import-export.md — The Setlist file](import-export.md#the-setlist-file), [ADR P-0010](../decisions/P-0010-setlist-file.md)). It holds songs and two sample setlists made of them, nothing else: no videos, no source line (CEO, 2026-12-18).
 - Rule: the pack is static: it changes only with a release of the app. The app never fetches it from anywhere but its own address, never updates songs already added from it, and never adds it by itself.
 - Rule: the list of songs, their keys, formats, notations and tags is defined in *Songs of the pack* (task T-183, approved by the CEO before the songs are written).
 - Rule: the pack does not hold the sample songs (they are on the device from the first start already).
-- Rule: every song has a fixed id that starts with `starter-` (e.g. `starter-kopala-studienku`), and is saved as added and last edited at the fixed old time of the samples, 1 January 2000 ([sync.md — Reset data and samples](sync.md#reset-data-and-samples)). So the pack added on two devices gives the same records on both: a sync finds them identical and makes no conflict and no copy. Every other case follows the general rules of sync ([sync.md — Merge](sync.md#merge)); e.g. a starter song edited on one device and added fresh on another is a conflict the user decides, and nothing is lost.
-- Rule: the pack holds at most 60 songs and the file is at most 200 KB (a ceiling; the number of songs is chosen in T-183), so the app stays small to download and to keep offline.
+- Rule: the pack has **two setlists**, each of some of its songs in an order for playing (names and songs in T-183). Their names differ from the app's "Sample setlist" ([setlists.md — Sample setlist](setlists.md#sample-setlist)) and from each other; a setlist holds only songs of the pack.
+- Rule: every song and setlist has a fixed id that starts with `starter-` (e.g. `starter-kopala-studienku`), and is saved as added (created) and last edited (changed) at the fixed old time of the samples, 1 January 2000 ([sync.md — Reset data and samples](sync.md#reset-data-and-samples)). So the pack added on two devices gives the same records on both: a sync finds them identical and makes no conflict and no copy. Every other case follows the general rules of sync ([sync.md — Merge](sync.md#merge)); e.g. a starter song edited on one device and added fresh on another is a conflict the user decides, and nothing is lost.
+- Rule: the pack is small, so it is easy to delete again by hand (CEO, 2026-12-18): **10–15 songs**, mostly in English, as the app is in English — about 9 English, 3 Slovak and 3 Czech songs (the exact list in T-183). The file is at most 50 KB.
 - Rule: no two songs of the pack have the same name (title and artist, as the import compares them), and none has the name of a sample song, so a fresh add never asks a question.
 
 ### What may be in the pack
@@ -36,12 +37,13 @@ Written by task T-183 and approved by the CEO. Until then: none.
 
 - Rule: the user adds the pack by one action, **Add starter songs** (where it sits: an open UX question, see *UX and visual design*).
 - Rule: the action imports the pack exactly as **Import file** imports a Setlist file the user chose ([import-export.md — Import](import-export.md#import)): the same checks, the same matching of songs (*Is it the same song?*), the same conflict question and the same result message. Only the file chooser is left out.
-- Rule: given the pack was added before and its songs are unchanged, when the user adds it again, then nothing is added and the result reads "Nothing to import" with "Already on this device: 42 songs." (case A of the import).
+- Rule: given the pack was added before and its songs are unchanged, when the user adds it again, then nothing is added and the result reads "Nothing to import" with "Already on this device: 12 songs, 2 setlists." (case A of the import).
 - Rule: given the user edited a starter song, when the pack is added again, then that song is a conflict (case B) and the user chooses as in any import (Keep both, Replace mine, Skip, Cancel); *Replace mine* gives the song back the pack's text with the time of its last edit now, as any *Replace mine*.
-- Rule: given the user deleted a starter song, when the pack is added again, then the song comes back (as any import of a deleted song; [sync.md — Other features with sync](sync.md#other-features-with-sync)).
-- Rule: the added songs are ordinary songs: they can be edited and deleted, they have their tags in the tag filter, and they go into backups, exports and sync as any song.
+- Rule: given the user changed a starter setlist, when the pack is added again, then it is a conflict as a song is (the same id, other content).
+- Rule: given the user deleted a starter song or setlist, when the pack is added again, then it comes back (as any import of a deleted song; [sync.md — Other features with sync](sync.md#other-features-with-sync)).
+- Rule: the added songs are ordinary songs: they can be edited and deleted, they have their tags in the tag filter, and they (and the two setlists) go into backups, exports and sync as any song.
 - Rule: the action works offline: the pack is kept with the app for offline use ([install-offline.md](install-offline.md)), as the app's other files. Given the pack cannot be read (a damaged install), then a message shows, titled "Add starter songs": "Could not read the starter songs." with one button, Close; nothing is saved.
-- Rule: *Reset data…* ([settings.md](settings.md#reset-data-m009)) removes the starter songs as any song and brings back the samples only; the user adds the pack again when wanted.
+- Rule: *Reset data…* ([settings.md](settings.md#reset-data-m009)) removes the starter songs and setlists as any others and brings back the samples only; the user adds the pack again when wanted.
 
 ## UX and visual design
 
@@ -57,7 +59,7 @@ The chosen look, its texts and its self-check go here and into the specs it touc
 
 - **Where the code goes:**
   - The pack: one Setlist file, `app/assets/starter-songs.json` (T-184). Static content, no code. It is the same file format as an export, so the import reads it unchanged.
-  - A unit test (T-184) reads the file and checks it as the import does (`library-file.js` / `library-file-records.js`): a valid Setlist file, no setlists, no damaged song, every id `starter-…` and unique, the times 1 January 2000, the size and count limits, no two songs with the same name and none with the name of a sample song, no unreadable chord (`unreadable-chords.js`), tags cleaned (`song-tags.js`). The list of titles in the spec and the file match.
+  - A unit test (T-184) reads the file and checks it as the import does (`library-file.js` / `library-file-records.js`): a valid Setlist file, no damaged song or setlist, exactly two setlists of songs of the pack with names other than "Sample setlist", every id `starter-…` and unique, the times 1 January 2000, the size and count limits, no two songs with the same name and none with the name of a sample song, no unreadable chord (`unreadable-chords.js`), tags cleaned (`song-tags.js`). The list of titles in the spec and the file match.
   - The action (T-185): `import-flow.js` gets a second entry point that starts the existing import with a file text it was given instead of the chooser; it reads the pack with `fetch` from the app's own address. The menu or button goes where the prototype decides; its screen module only calls the entry point. No new module is expected.
   - Offline: `sw.js` keeps `starter-songs.json` with the app's other files (one more line in its list of files); the existing build test (`tests/tools/build.test.js`) checks that every file of that list exists, and `tests/app/e2e/offline.spec.js` the offline start.
 - **Sync:** fixed ids and the samples' fixed time make the same starter song on two devices one record (identical on both sides, nothing to merge). No new sync rule: the untouched-sample exception of the first sync stays for samples only; other cases (an edit on one device, a delete on one and a fresh add on another) fall out of the general rules (no users yet, so no special handling).
@@ -66,7 +68,7 @@ The chosen look, its texts and its self-check go here and into the specs it touc
 
 ## Out of scope
 
-- Setlists in the pack, videos, sources or links.
+- Videos, sources or links in the pack; more than two setlists.
 - Songs whose rights are not clear, songs by living authors (also the CEO's own songs, CEO 2026-12-18: only songs with no problem of copyright or another law), modern arrangements and modern translations.
 - Downloading songs from other websites; a private importer of single songs (the CEO's private scripts repository, [inbox](../../plan/inbox.md)).
 - Several packs to choose from (e.g. by language), updates of a pack already added, adding the pack at the first start by itself.
@@ -75,5 +77,4 @@ The chosen look, its texts and its self-check go here and into the specs it touc
 
 ## Open questions
 
-- How many songs? Recommendation: **30–50** — enough for an evening by the fire or a carol night, small enough to check every song's rights one by one (decided with the list in T-183).
-- Which languages? Recommendation: **Slovak and Czech folk songs and carols first**, then a few English traditional songs (the users of phase 2 are Slovak friends).
+- *Easy to delete* (CEO, 2026-12-18): today a song is deleted one by one from its form, so 10–15 songs take a minute. Recommendation: **keep it so** (the pack is small for this reason); an action *Remove starter songs* (deletes the untouched starter songs and setlists at once) only if the CEO wants it — it would be one more task.
