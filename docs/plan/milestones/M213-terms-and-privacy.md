@@ -20,6 +20,8 @@ Agreed in chat (CEO, 2026-12-09):
 - **Prevention in the app and the guide:** a plain line in the guide: *before a gig open the setlist and check it; keep a backup (the M008 export) or a paper copy*. It lowers real damage more than any clause.
 - **Later features extend the notice:** a temporary room with a code (what goes to the server, how long it stays, when it is deleted) and sync through the user's cloud (what the app reads and writes there) add their own lines when they are built.
 
+- **Content strategy (moved here from [M210](M210-starter-content.md), CEO 2026-12-18):** how people get their own songs into the app in phase 2 (friends) and phase 3 (the Facebook group), and what the public app and the community may do without breaking copyright (sharing files between users, a shared room of [M300](M300-live-room.md)). The terms say what follows from it. The app's own starter pack holds only songs free of any rights ([starter-content.md](../../product/specs/starter-content.md#what-may-be-in-the-pack)).
+
 - **Operator and contact (CEO, 2026-12-13):** the operator named in the texts is *Slavomir Hudak · Halite Studios*, and the contact is `skippovic@gmail.com`; the same address is where problem content is reported. Whether this is enough for a private person who runs a free app, and the question about NBS (the employer), stay open — see the questions below.
 
 ## Questions for the analysis
@@ -28,6 +30,7 @@ Agreed in chat (CEO, 2026-12-09):
 - Do the rules of the CEO's employer on side activities and conflicts of interest apply (a question for the CEO, outside the repository)?
 - Which exclusions of liability does the law not allow (for example for intent), so that the text does not claim more than it may?
 - Does the app need a note about copyright of songs, and a contact to report content, before the temporary room exists?
+- The content strategy: how users bring in their own songs, and what the public app and the community may share without breaking copyright?
 - Is a lawyer's check needed before the public stage (stage 3 in [inbox](../inbox.md): the Slovak and Czech community)?
 
 ## Depends on
