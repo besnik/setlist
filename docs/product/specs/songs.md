@@ -25,8 +25,8 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 ### Search
 
 - Rule: a search field sits above the list. When the user types, the list is filtered immediately, without a submit button.
-- Rule: a song matches when its title, its artist or *(M203)* one of its tags contains the typed text, ignoring letter case and accents (`piesen` finds `Pieseň`). Leading and trailing spaces are ignored. The key is not searched (CEO, 2026-11-30): it is one or two letters, so `G` would find every song with a `g` in its title; a filter by key may come later, as its own control.
-- Rule: given a search with no match, then the list area shows "No songs match “<text>”" (the typed text without the spaces around it), the line "Search looks in titles, artists and tags." (M203; before: "titles and artists") and a Clear search button *(T-150)*; with a tag filter on, see *Song tags*. Clear search, or clearing the field, shows all songs again; Clear search puts the focus in the empty field.
+- Rule: a song matches when its title, its artist or one of its tags *(M203)* contains the typed text, ignoring letter case and accents (`piesen` finds `Pieseň`). Leading and trailing spaces are ignored. The key is not searched (CEO, 2026-11-30): it is one or two letters, so `G` would find every song with a `g` in its title; a filter by key may come later, as its own control.
+- Rule: given a search with no match, then the list area shows "No songs match “<text>”" (the typed text without the spaces around it), the line "Search looks in titles, artists and tags." and a Clear search button *(T-150)*; with a tag filter on, see *Song tags*. Clear search, or clearing the field, shows all songs again; Clear search puts the focus in the empty field.
 - Rule *(T-150)*: in the rows of a search, the first place where the text matches the title and the artist is underlined (ignoring letter case and accents, as the search does).
 - Rule: the search text is kept while the app stays open; it is not remembered after a restart.
 
@@ -597,7 +597,7 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 
 **Tags in the song form**
 
-- Rule: the song form has a field **Tags** after Key (the look: *UX and visual design*, chosen from the prototype of T-178). It shows the song's tags as chips, each with a remove button (×, name "Remove tag <tag>"), and an input "Add a tag" with an **Add** button next to it (so a tag can be added by mouse or touch alone, without knowing about Enter; CEO, 2026-12-18).
+- Rule: the song form has a field **Tags** after Key (the look: *UX and visual design*). It shows the song's tags as chips, each with a remove button (×, name "Remove tag <tag>"), and an input "Add a tag" with an **Add** button next to it (so a tag can be added by mouse or touch alone, without knowing about Enter; CEO, 2026-12-18).
 - Rule: when the user types in the input and taps Add, presses Enter, types a comma, or chooses a suggestion, then the tag is added to the song (cleaned, in its sorted place) and the input is emptied. A tag the song already has (the same tag, see above) is not added again; the input is emptied all the same.
 - Rule: while the user types, the app suggests the songbook's tags that contain the typed text (ignoring letter case and accents), at most 6, sorted, without the tags the song already has. With an empty input and the input focused, it suggests the songbook's tags used most (at most 6), so a common tag is one tap away. A tap on a suggestion adds it. Given the songbook has no tags, nothing is suggested.
 - Rule: tapping × on a chip removes the tag from the song (not from other songs).
@@ -623,13 +623,13 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 - Rule: given the filter and the text leave no song, then the list area shows "No songs match “<text>” in “<tag>”", the line "Search looks in titles, artists and tags." and the Clear search button. Clear search empties the text **and** turns the filter off.
 - Rule: the filter is kept while the app stays open, as the search text (switching to Setlists and back keeps it; [setlists.md](setlists.md#navigation-m006)); after a reload or a restart it starts off.
 - Rule: given the tag that is on is no longer on any song (e.g. its last song was deleted or edited, or a sync changed it), when the Songs screen shows, then the filter is off.
-- Rule: the row of chips is one line and never makes the page scroll sideways; when the chips do not fit, the row itself scrolls sideways (chosen from the prototype of T-177, CEO, 2026-12-18).
+- Rule: the row of chips is one line and never makes the page scroll sideways; when the chips do not fit, the row itself scrolls sideways (CEO, 2026-12-18).
 
 **Search by tag**
 
 - Rule: the search ([Search](#search)) also matches tags: a song matches when its title, its artist **or one of its tags** contains the typed text, by the same rules (letter case, accents, spaces around).
 - Rule: the rows do not show tags, so a song found only by its tag shows without an underline.
-- Rule: the placeholder of every song search field (the Songs screen, the song picker, Export songs) reads "Search title, artist, tag" (before M203: "Search title, artist"); about 190 px at 16 px, so it fits the 320 px phone next to the magnifier.
+- Rule: the placeholder of every song search field (the Songs screen, the song picker, Export songs) reads "Search title, artist, tag"; it fits a 320 px phone next to the magnifier.
 
 **Tags in the song picker**
 
@@ -748,7 +748,7 @@ Phone, 320 px wide (288 px column):
 - **Page:** the same column, gutters and background as every screen ([app shell](app-shell.md#ux-and-visual-design)), but the bar sits at the very top of the screen from the start. The Songs screen is replaced, not covered.
 - **Stage top bar and stage button:** shared components, specified in the [design guidelines](../design/guidelines.md#components-m007) (also used by play mode, without More). Left: Close and Edit as plain icons. Right: the Columns button on a wide screen, the A− / A+ group, the More button. From 480 px wide the bar shows the song's title while the header's title is scrolled away (on a phone in portrait there is no room).
 - **Song header:** the title wraps (never shortened); below it one row: the artist (small, muted) and a ·, the key chip (with a down arrow, see [Transpose panel](#transpose-panel-t-098)), the warning chip when there is one ([Unreadable chords](#unreadable-chords-t-101)) and *Add to setlist* — a small outline pill "+ Setlist" (name "Add to setlist"). The row wraps when it does not fit. The header scrolls with the text.
-- **Tags (M203):** a song with tags shows them in a quiet row below the artist row (8–10 px below): small pills with a 1 px `--color-line` border, `--color-muted` text at 13 px, 28 px high (44 px tap area), 6 px apart, on one line. At most **3 tags** show (CEO, 2026-12-15); the rest hide behind a pill "+N" in ink 600, and a tap on it shows all of them, wrapping onto more lines. A song without tags has no row. Each tag pill is a button: a tap opens the Songs screen filtered by it ([Song tags](#song-tags-m203)); pressed: `--color-line` background.
+- **Tags (M203):** a song with tags shows them in a quiet row below the artist row: small muted pills with a thin border, smaller than the key chip, on one line where they fit (a tag too wide for the column wraps inside its pill). At most **3 tags** show (CEO, 2026-12-15); the rest hide behind a pill "+N", and a tap on it shows all of them, wrapping onto more lines. A song without tags has no row. Each tag pill is a button: a tap opens the Songs screen filtered by it ([Song tags](#song-tags-m203)). The values live in `app/styles/stage.css`.
 - **Song sheet:** directly on the background, no card. The mono font at the user's size; spaces kept, long lines wrap and never widen the page. Lyric lines regular in the ink color, chord lines bold in the chord color with 0.3 em of air above each chord line (a chord and its lyric line read as a pair). An empty line keeps its height (a gap between verses).
 - **Landscape phone and tablet / desktop:** the same layout; in the 720 px column the bar spans the column only.
 
@@ -1098,9 +1098,7 @@ After the tap: the YouTube player fills the box exactly (same size, same corner 
 
 ### Song tags (M203)
 
-The look of the new elements is chosen in the task that builds them, from a clickable prototype with 2–3 variants on the real screen (the `new-feature` skill, step 3): the filter row in T-177 (chosen, below), the form field in T-178 (chosen, below).
-
-**Filter row (Songs screen, song picker)** — chosen by the CEO from the T-177 prototype (2026-12-18): **one line of chips that scrolls sideways**. Why: a tag is one tap away, and the code stays the simplest (one row, nothing measured, no list to open). It costs one row of the list: on a 320 × 568 phone about three rows stay in view below the sticky top bar (four without tags) — accepted, as tags are used at home and at rehearsals, not on stage. Rejected: **B** — the chips wrap onto at most two lines, the rest behind "+N more" (more tags in sight, but the top bar grows by two lines and the row needs measuring); **C** — a "Tags ▾" button next to Add that opens a list of tags with their song counts, the tag that is on as a chip with × below the search field (the top bar keeps its height, but a tag takes two taps, and on a 320 px phone the count wraps below the heading).
+**Filter row (Songs screen, song picker)** — chosen by the CEO from a prototype (2026-12-18): **one line of chips that scrolls sideways**, part of the sticky list top bar. Why: a tag is one tap away, and the code stays the simplest (one row, nothing measured, no list to open). It costs one row of the list on a small phone — accepted, as tags are used at home and at rehearsals, not on stage. Rejected: chips wrapping onto two lines with "+N more" (the top bar grows, the row needs measuring); a "Tags ▾" button opening a list of tags (a tag takes two taps).
 
 Phone, 320 px wide:
 
@@ -1108,18 +1106,18 @@ Phone, 320 px wide:
 │ Songs  4 of 7        (+)  (⋯)  │
 │ ┌────────────────────────────┐ │
 │ │ 🔍 Search title, artist, tag│ │  search field, the placeholder with "tag" (M203)
-│ └────────────────────────────┘ │  8 px
+│ └────────────────────────────┘ │
 │(Christmas)(English)[folk](Slov │  tag chips, one line, the row scrolls sideways and
 │                                │  reaches the window's edges; [folk] = on (accent fill);
-│ ┌────────────────────────────┐ │  the chip cut at the edge shows there is more; 10 px
-│ │ A od Prešova           [G] │ │  to the end of the top bar
+│ ┌────────────────────────────┐ │  the chip cut at the edge shows there is more
+│ │ A od Prešova           [G] │ │
 ```
 
-- **Row:** part of the sticky list top bar, so the filter stays in reach while the list scrolls; 8 px below the search field, 10 px above the end of the bar. It spans the column and its gutters (the first chip starts at the gutter, the last scrolls up to the window's edge). No scrollbar on a touch screen; a thin one with a mouse. Name "Filter by tag" (a group of toggle buttons).
-- **Chip:** a toggle button 44 px high (the tap area) holding a pill 36 px high, `--radius-pill`, `--color-surface` with a 1 px `--color-line` border, `small` text at 600 in ink, 14 px at the sides; 8 px apart; never shrinks, so a 30-character tag shows whole. On: `--color-accent-fill` (the accent pill's fill) with `--color-on-accent` text, `aria-pressed="true"`. Pressed and hover (mouse): `--color-line` pill. Keyboard focus: the 2 px accent ring 2 px around the pill. The tag's name is the button's name.
-- **No match with a tag on:** the empty state of *Songs screen* with the title "No songs match “<text>” in “<tag>”" (the tag as the row names it); the song picker keeps its "No songs found.".
+- **Row:** stays in reach while the list scrolls; it reaches the window's edges, so the chip cut at the edge shows there is more; the page never scrolls sideways. Name "Filter by tag" (a group of toggle buttons).
+- **Chip:** a toggle button, the tag's name its name; it never shrinks, so a 30-character tag shows whole. On: the accent pill's fill (`aria-pressed="true"`). The look is the [Tag filter row](../design/guidelines.md#tag-filter-row-m203-t-177) of the design guidelines.
+- **No match with a tag on:** the empty state of *Songs screen* with the title "No songs match “<text>” in “<tag>”"; the song picker keeps its "No songs found.".
 
-**Tags field (song form)** — chosen by the CEO from the T-178 prototype (2026-12-18): **A — the chips above a separate input, with an Add button next to the input, the suggestions as plain chips below**. Why: it looks like the other fields of the form, a tag is added by mouse or touch alone (the Add button; Enter and a comma stay as keyboard shortcuts), a common tag is one tap away, and the code stays the simplest. Rejected: **B** — one box holding the chips and the input (a "token field") with the suggestions as a list below (compact, but small targets on a phone and the most code: focus, keys and a list); **C** — the chips and a "+ Add tag" pill that opens a dialog with a find-or-add field and every tag of the songbook as on/off chips (easy to pick from all tags, but every change of the tags takes a dialog); **D** — A plus a link "All tags of the songbook…" that opens the dialog of C (a second way for the same thing; the suggestions already offer the most used tags and every tag that contains the typed text).
+**Tags field (song form)** — chosen by the CEO from a prototype (2026-12-18): **the chips above a separate input, with an Add button next to the input, the suggestions as plain chips below**. Why: it looks like the other fields of the form, a tag is added by mouse or touch alone (Enter and a comma stay as keyboard shortcuts), a common tag is one tap away, and the code stays the simplest. Rejected: one box holding the chips and the input (a "token field"; small targets on a phone, the most code); a "+ Add tag" pill opening a dialog with every tag as on/off chips (every change takes a dialog), also as a second way next to the suggestions.
 
 Phone, 320 px wide:
 
@@ -1130,20 +1128,20 @@ Phone, 320 px wide:
 │ └────────────────────────────┘ │
 │ Tags                           │  label as the other fields
 │ (Christmas ×) (Slovak ×)       │  chips of the song, wrapping
-│ ┌─────────────────────┐ (Add)  │  text field 48 px + accent outline pill
-│ │ sl                  │        │  Add looks off (45 %) while the input is empty
+│ ┌─────────────────────┐ (Add)  │  text field + accent outline pill
+│ │ sl                  │        │  Add looks off while the input is empty
 │ └─────────────────────┘        │
 │ At most 10 tags.               │  message (danger, small), when there is one
 │ (+ slow dances) (+ Slovak)     │  suggestions: dashed chips with a muted "+"
 │ Format (?)                     │
 ```
 
-- **Chip of the song:** a pill 36 px high in a 44 px row (4 px above and below), `--radius-pill`, `--color-surface` with a 1 px `--color-line` border, `small` text at 600 in ink, 14 px before the tag; chips wrap, 8 px apart. A tag too wide for the column (wide letters) ends with an ellipsis; its × reads the whole tag.
-- **×:** a 44 × 44 px button that reaches 4 px above and below the pill and 6 px past its end, the × (18 px, muted; ink on hover) in its middle; keyboard focus: the 2 px accent ring.
-- **Input and Add:** the text field of the form (48 px), and `pill-button--accent-outline` "Add" 8 px to its right; the input's error state (danger border) and the message below the row while a tag is refused.
-- **Suggestion:** a plain button 44 px high holding a pill 36 px high with a 1 px dashed `--color-line` border and no fill, a muted "+" before the tag, `small` text at 600 in ink; pressed and hover: `--color-line` fill; keyboard focus: the accent ring around the pill. Its name is "Add tag <tag>". Shown while text is typed, and with an empty input while the field has the focus; none when nothing matches.
+- **Chip of the song:** a pill like the filter chip, with a × button; chips wrap. A tag too wide for the column ends with an ellipsis; its × reads the whole tag.
+- **×:** a full-size tap target around the ×, reaching past its pill; it never shrinks to the pill.
+- **Input and Add:** the text field of the form and an accent outline pill "Add" to its right, which looks off while the input is empty; the input's error state and the message below the row while a tag is refused.
+- **Suggestion:** a pill with a dashed border, no fill and a muted "+" before the tag; its name is "Add tag <tag>". Shown while text is typed, and with an empty input while the field has the focus; none when nothing matches.
 
-**Self-check** (for the chosen variants, in T-177 and T-178; the filter row checked in T-177: no sideways scroll of the page and 44 px targets at 320 px in the layout test, the on chip as the accent pill): a 30-character tag (`small` 14 px ≈ 210 px + padding) fits as one chip in the 288 px column at 320 px; 10 tags wrap in the form without a sideways scroll of the page, every × a 44 px target (checked in T-178 by the layout test, also with 30 wide letters); the on chip meets 4.5 : 1 (`--color-on-accent` on `--color-accent-fill`, as the accent pills); the Song view row keeps the T-151 values (at most 3 pills + "+N" on one line at 320 px: three 30-character tags do not fit, so a pill shortens with an ellipsis — its width is set in T-179, the whole tag shows after "+N" or in the form).
+The values (sizes, gaps, colours) live in `app/styles/lists.css` (the filter row), `app/styles/song-form-screen.css` (the field) and `app/styles/stage.css` (the Song view row); every target is at least 44 px, which the layout test checks at 320 px.
 
 ### Print a song (M101, T-124)
 
@@ -1228,24 +1226,7 @@ Full screen (T-153, T-157): one module `ui/full-screen.js` and one corner toggle
 
 Print a song (M101): the print stylesheet `app/styles/print.css` (its two columns without a script and why it uses `!important`) is described in its header comments and in [ARCHITECTURE.md](../../../ARCHITECTURE.md); the menu item's action in `ui/library-actions.js` only calls `window.print()`.
 
-Song tags (M203), places in the code (from the M202 architecture review: name each place of a new song field):
-- `domain/songs.js`: the `Song` type gets `tags?: string[]` (left out when empty, as `video`). The default notation constant of T-175 lives here too.
-- `domain/song-tags.js` (new, pure): the one home of the tag rules — `cleanTag` (cleanLine of `song-fields.js` plus inner spaces), `tagKey` (`foldText` of `song-search.js`: the *same tag*), `songTags(list)` (clean, drop empty and repeated, sort), `libraryTags(songs)` (each tag once with its most used spelling and the number of songs, sorted), `spellingOf(tag, songs)` (the spelling already used), `suggestTags(text, songs, songTags)`, and `sameTags(a, b)` (as written, the order not counted: the form's *Unsaved changes* and the conflict step). Unit-tested with every example of the spec.
-- `domain/song-fields.js`: `SONG_FIELD_LIMITS` gets `tag: 30` and a count limit `tags: 10`; `SongFields` gets `tags: string[]`; `cleanFields`, `fieldsOf` (no tags = `[]`), `sameFields` (compares the sorted lists, not `===`), `songFieldErrors` ("At most 10 tags.", "Too long: … at most 30." on the field `tags`) and `validateSong` (a missing `tags` is none; not a list of texts, more than 10 or a tag over 30 after cleaning is damage; the list is cleaned and sorted with `songTags`).
-- **The two "same content" rules, different on purpose:** `contentKey` in `domain/import-plan.js` (import) and `contentOf` in `domain/sync-merge.js` (sync, the whole record without its times) both get the tags as the sorted list as written (`Folk` and `folk` differ: a spelling is the user's content, as the video). `contentOf` takes them by itself through `recordEntry`; `contentKey` lists its fields, so `tags` is added there and the import spec's *same content* rule names it.
-- `domain/library-file-records.js`: the field in the file (only when not empty), read with `validateSong` as every field. `jsonVersion` stays 1 (an older app ignores the field, P-0010, P-0015).
-- `domain/sync-file.js`: `SYNC_VERSION` 1 → 2 (a new field of `Song`, P-0015), so an older app refuses the cloud file and never drops the tags of other devices.
-- `data/migrations.js`: `toVersion4` — the stored shape gets the optional field; no record changes (a song without `tags` has none). `tools/stored-shape.json` gets dbVersion 4. Tests: the step's unit test and the upgrade of a version-3 database in e2e.
-- `data/sample-songs.js`: the tags of the samples (new installs and Reset data only).
-- `ui/components/search-field.js`: the placeholder (one place for every song search); `ui/views/songs-view.js`: the no-match texts.
-- `domain/song-search.js`: `SongQuery` gets `tag: string` (a `tagKey`, `''` for none); `songMatcher` matches the tags for the text and checks the tag — as its header comment planned, the callers do not change but pass the tag.
-- `ui/components/tag-filter.js` (new): the row of chips (one component for the Songs screen and the picker); the two screens keep the tag that is on next to their search text (the Songs screen: in the state kept while the app is open).
-- `ui/screens/song-form-screen.js` and `ui/components/tag-field.js` (new): the field, its suggestions and its messages; `ui/song-draft.js` keeps `tags` with the other fields. Until T-178 the form has no field: it keeps the song's tags unchanged (T-176), so an edit never drops them.
-- `ui/components/stage-song.js`: the tag row of the Song view (play mode passes none); a tag sets the tag that is on in the Songs screen's kept state (the same state as its search text) and goes to the Songs screen; no new address (`#/?tag=` was rejected: a reload would keep a filter the spec says starts off, and the address would carry user text).
-- `ui/components/sync-conflicts.js` (the version box of a conflict step): the tags line; the flow `ui/sync-conflicts.js` does not change ([sync.md — Conflicts](sync.md#conflicts)).
-- `app/sw.js`: the new files in `FILES`, `VERSION` bumped by every task that changes app files.
-- `docs/chordpro-contract.md` and the AI prompt do not change (tags are not in the header, M011).
-- No new dependency. **No new ADR** (CEO, 2026-12-17): tags are one more optional field of the song; the versions follow P-0015 (`dbVersion` and `syncVersion` rise, `jsonVersion` does not). P-0008 gets a one-line note that `tags` is a field stored next to the text.
+Song tags (M203): the tag rules live in `domain/song-tags.js` (one home); the field, the file, the two *same content* rules, the versions (dbVersion 4, `syncVersion` 2), the filter, the form field and the Song view row are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md) and the header comments of their modules. No ADR (CEO, 2026-12-17): P-0008 has a one-line note.
 
 ## Out of scope
 
