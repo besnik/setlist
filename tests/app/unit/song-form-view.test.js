@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { idLine, songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
-const EMPTY = { title: '', artist: '', key: '', format: 'plain', notation: 'german', text: '', source: '', video: '' };
+const EMPTY = { title: '', artist: '', key: '', tags: [], format: 'plain', notation: 'german', text: '', source: '', video: '' };
 const form = (state = {}) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failure: null, ...state }));
 const ATTACK = '"><img src=x onerror=alert(1)>';
 
@@ -16,7 +16,7 @@ test('the add form shows its bar and the fields in order', () => {
   const markup = form();
   assert.match(markup, /data-action="cancel">Cancel<\/button>\s*<h1 class="form-bar__heading">New song<\/h1>\s*<button[^>]*data-action="save">Save<\/button>/);
   const labels = [...markup.matchAll(/class="field-label"[^>]*>([^<]+)</g)].map((match) => match[1]);
-  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Format', 'Notation', 'Text', 'Source', 'Video']);
+  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Source', 'Video']);
   assert.doesNotMatch(markup, /failure-message|field-message|aria-invalid="true"/);
 });
 
@@ -38,7 +38,7 @@ test('the radio choices offer the allowed values and check the current ones', ()
 
 // Rules (Song form, Security): values are shown as typed, escaped; typing is never cut off.
 test('the values are escaped and nothing limits typing', () => {
-  const fields = { title: ATTACK, artist: ATTACK, key: ATTACK, format: 'plain', notation: 'german', text: `</textarea>${ATTACK}`, source: ATTACK, video: ATTACK };
+  const fields = { title: ATTACK, artist: ATTACK, key: ATTACK, tags: [ATTACK], format: 'plain', notation: 'german', text: `</textarea>${ATTACK}`, source: ATTACK, video: ATTACK };
   const markup = form({ fields });
   assert.doesNotMatch(markup, /<img|<\/textarea><img/);
   assert.equal(markup.match(/value="&quot;&gt;&lt;img src=x onerror=alert\(1\)&gt;"/g).length, 5);
@@ -95,7 +95,8 @@ test('format and notation each have their help', () => {
 test('the key shows an example, the source and the video a hint', () => {
   const markup = form();
   assert.match(markup, /id="song-key"[^>]*placeholder="e\.g\. Am"/);
-  assert.equal(markup.match(/placeholder="[^"]/g).length, 1);
+  assert.equal(markup.match(/placeholder="[^"]/g).length, 2);
+  assert.match(markup, /id="song-tags"[^>]*placeholder="Add a tag"/);
   assert.match(markup, /id="song-source"[^>]*aria-describedby="song-source-hint">\s*<p class="song-form__hint" id="song-source-hint">Optional, e\.g\. the name of a website<\/p>/);
   assert.match(markup, /id="song-video"[^>]*aria-describedby="song-video-hint">\s*<p class="song-form__hint" id="song-video-hint">Optional, a YouTube link, e\.g\. https:\/\/youtu\.be\/…<\/p>/);
   assert.equal(markup.match(/song-form__hint"/g).length, 2);

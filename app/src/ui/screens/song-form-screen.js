@@ -28,9 +28,13 @@
 // Opened by Import file with a song text (M202, handed over by ui/song-draft.js), the
 // add form shows that text, filled from as by a paste, in place of its draft (which
 // goes); the text and the filled fields are unsaved changes.
+// The Tags field (M203, ui/tag-entry.js) keeps the song's tags in the form and suggests
+// the other songs' tags. A tag typed but not added yet counts as a change and goes into
+// a draft when Add would take it; Save adds it first (nothing typed is lost), and a tag
+// over a limit stops Save with its message, the text kept in the input.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { addSong, deleteSong, getSong, updateSong } from '../../data/song-repository.js';
+import { addSong, deleteSong, getSong, listSongs, updateSong } from '../../data/song-repository.js';
 import { localDate } from '../../domain/export-file-names.js';
 import { cleanFields, fieldsOf, sameFields, songFieldErrors } from '../../domain/song-fields.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
@@ -39,6 +43,7 @@ import { render } from '../html.js';
 import { songHash } from '../routes.js';
 import { NEW_FORM, draftOf, dropDraft, keepDraft, takeHandedText } from '../song-draft.js';
 import { startSongStart } from '../song-start.js';
+import { startTagEntry } from '../tag-entry.js';
 import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, DRAFT_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
 
 /** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
@@ -63,14 +68,16 @@ const BACK_TO = new Set(['song', 'play-setlist']);
  */
 export function createSongFormScreen() {
   return {
-    // The song to edit, or none for a new song; null for an unknown id: the router shows the list
+    // The song to edit, or none for a new song; null for an unknown id: the router shows
+    // the list. The other songs give the Tags field its suggestions and spellings.
     async load(route) {
-      if (route.screen !== 'edit-song') return { song: null };
+      const others = async (id) => (await listSongs()).songs.filter((other) => other.id !== id);
+      if (route.screen !== 'edit-song') return { song: null, songs: await others(null) };
       const song = await getSong(route.id);
-      return song && { song };
+      return song && { song, songs: await others(song.id) };
     },
 
-    show(root, { song }, navigation) {
+    show(root, { song, songs }, navigation) {
       const opened = song ? fieldsOf(song) : NEW_SONG;
       const form = song ? song.id : NEW_FORM;
       // A song text from Import file replaces the add form's draft.
@@ -79,9 +86,9 @@ export function createSongFormScreen() {
       const draft = fromFile === null ? draftOf(form, opened) : null;
       /** @type {import('../views/song-form-view.js').SongFormState} */
       let state = { heading: song ? 'Edit song' : 'New song', song, fields: draft ?? opened, errors: [], failure: null };
-      // The form's values now. The tags have no field yet (T-178): they stay those the
-      // form opened with, so an edit keeps them.
-      const read = () => readFields(root, state.fields.tags);
+      const tags = startTagEntry(root, state.fields.tags, songs);
+      // The form's values now.
+      const read = () => readFields(root, tags.read());
       let saving = false; // a second tap on Save (or Delete) while busy does not write twice
       let shown = true;
       // The start block of the add form (none in the edit form); started again when the
@@ -91,7 +98,7 @@ export function createSongFormScreen() {
 
       const draw = () => {
         closeDialogs(root); // an open dialog removed by render would never settle
-        render(root, songFormView({ ...state, start: start && start.view() }));
+        render(root, songFormView({ ...state, start: start && start.view(), tags: tags.view() }));
       };
 
       const leave = unsavedChanges(read, form, opened, () => shown);
@@ -105,6 +112,7 @@ export function createSongFormScreen() {
         if (choice !== 'discard' || !shown) return;
         dropDraft(form);
         state = { ...state, fields: opened };
+        tags.reset(opened.tags);
         start?.stop();
         start = startOf(opened);
         draw();
@@ -136,11 +144,13 @@ export function createSongFormScreen() {
 
       async function save() {
         if (saving) return;
-        const typed = read();
+        // A tag left typed in the Tags input is added first; over a limit it stays typed.
+        const typed = { ...read(), tags: tags.typedTags() };
         const fields = cleanFields(typed);
         const errors = songFieldErrors(fields);
+        tags.settle(errors.find((error) => error.field === 'tags')?.message ?? '');
         // The form keeps showing what was typed; the failure message goes until this Save fails.
-        state = { ...state, fields: typed, errors, failure: null };
+        state = { ...state, fields: read(), errors, failure: null };
         if (errors.length > 0) {
           draw();
           focusField(root, errors[0].field);
@@ -204,6 +214,7 @@ export function createSongFormScreen() {
         shown = false;
         closeDialogs(root);
         start?.stop();
+        tags.stop();
         stop();
         stopKeys();
       };
@@ -276,7 +287,7 @@ function importedAt(start, fields) {
 /**
  * The fields as the form shows them now (text area values have `\n` line breaks).
  * @param {ParentNode} root
- * @param {readonly string[]} tags the song's tags (no field shows them yet)
+ * @param {readonly string[]} tags the song's tags in the form (ui/tag-entry.js)
  * @returns {SongFields}
  */
 function readFields(root, tags) {

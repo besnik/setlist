@@ -126,3 +126,97 @@ test('the song picker filters by a tag and keeps hidden songs checked', async ({
   await expect(chip(page, 'Christmas')).toHaveAttribute('aria-pressed', 'false');
   await expect(titles(page)).toHaveCount(7);
 });
+
+// Tags in the song form (songs.md, "Song tags", T-178): the field after Key with the
+// song's tags as chips, the input with Add and the suggestions. The rules of adding a
+// tag are unit tests (song-tags.test.js, addTag); the markup in tag-field.test.js.
+const tagsInput = (page) => page.getByRole('textbox', { name: 'Tags' });
+const songChips = (page) => page.getByRole('list', { name: 'Tags of this song' }).locator('.tag-field__name');
+const suggestion = (page, name) => page.getByRole('group', { name: 'Suggested tags' }).getByRole('button', { name: `Add tag ${name}`, exact: true });
+const formButton = (page, name) => page.getByRole('button', { name, exact: true });
+
+// Rules (Tags in the song form; What a tag is): Add, Enter, a comma and a suggestion add a
+// tag in its sorted place, in the songbook's spelling; a tag the song has is not added
+// twice; × removes it; the suggestions; the tags are saved with the song.
+test('the song form adds and removes tags', async ({ page }) => {
+  await page.goto('./#/song/sample-greensleeves/edit');
+  await expect(songChips(page)).toHaveText(['English', 'folk']);
+  await expect(page.locator('.field-label')).toHaveText(['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Source', 'Video']);
+
+  // The empty, focused input suggests the most used tags that the song does not have.
+  await tagsInput(page).click();
+  await expect(page.getByRole('group', { name: 'Suggested tags' }).getByRole('button')).toHaveText(['+Slovak', '+Christmas']);
+
+  await tagsInput(page).fill('slow  dance ');
+  await formButton(page, 'Add').click();
+  await expect(songChips(page)).toHaveText(['English', 'folk', 'slow dance']);
+  await expect(tagsInput(page)).toHaveValue('');
+  await expect(tagsInput(page)).toBeFocused();
+
+  await tagsInput(page).pressSequentially('SLOVAK');
+  await tagsInput(page).press('Enter');
+  await tagsInput(page).pressSequentially('Folk,ballad,');
+  await expect(songChips(page)).toHaveText(['ballad', 'English', 'folk', 'Slovak', 'slow dance']);
+  await expect(tagsInput(page)).toHaveValue('');
+
+  await tagsInput(page).fill('chri');
+  await suggestion(page, 'Christmas').click();
+  await expect(songChips(page)).toHaveText(['ballad', 'Christmas', 'English', 'folk', 'Slovak', 'slow dance']);
+
+  await formButton(page, 'Remove tag ballad').click();
+  await expect(songChips(page)).toHaveText(['Christmas', 'English', 'folk', 'Slovak', 'slow dance']);
+  await expect(formButton(page, 'Remove tag Christmas')).toBeFocused();
+
+  await formButton(page, 'Save').click();
+  await expect(page).toHaveURL(/#\/song\/sample-greensleeves$/);
+  const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
+  expect(stored.tags).toEqual(['Christmas', 'English', 'folk', 'Slovak', 'slow dance']);
+});
+
+// Rules (Tags in the song form): an 11th tag or one over 30 characters is not added and
+// its message shows, the text kept; Save adds a typed tag first, and stops with the
+// message when it breaks a limit; a typed tag is an unsaved change.
+test('the song form keeps the tag limits and adds a typed tag on Save', async ({ page }) => {
+  await page.goto('./#/song/sample-greensleeves/edit');
+  const long = 'x'.repeat(34);
+  await tagsInput(page).fill(long);
+  await tagsInput(page).press('Enter');
+  await expect(page.getByText('Too long: 34 characters, at most 30.')).toBeVisible();
+  await expect(tagsInput(page)).toHaveValue(long);
+  await expect(tagsInput(page)).toHaveAttribute('aria-invalid', 'true');
+
+  await formButton(page, 'Save').click();
+  await expect(page.getByText('Too long: 34 characters, at most 30.')).toBeVisible();
+  await expect(tagsInput(page)).toHaveValue(long);
+  await expect(tagsInput(page)).toBeFocused();
+  await expect(page).toHaveURL(/\/edit$/);
+
+  await tagsInput(page).fill('a,b,c,d,e,f,g,h,i,');
+  await expect(songChips(page)).toHaveCount(10);
+  await expect(page.getByText('At most 10 tags.')).toBeVisible();
+  await expect(tagsInput(page)).toHaveValue('i');
+
+  await formButton(page, 'Remove tag a').click();
+  await tagsInput(page).fill('Last one');
+  await formButton(page, 'Cancel').click();
+  await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toBeVisible();
+  await formButton(page, 'Keep editing').click();
+
+  await formButton(page, 'Save').click();
+  await expect(page).toHaveURL(/#\/song\/sample-greensleeves$/);
+  const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
+  expect(stored.tags).toEqual(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
+});
+
+// Rule (Tags in the song form): the tags are kept in a draft as the other fields.
+test('the draft keeps the tags', async ({ page }) => {
+  await page.goto('./');
+  await page.goto('./#/song/sample-greensleeves/edit');
+  await formButton(page, 'Remove tag English').click();
+  await tagsInput(page).fill('lute');
+  await page.goBack();
+  await page.goForward();
+  await expect(page.getByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+  await formButton(page, 'Continue editing').click();
+  await expect(songChips(page)).toHaveText(['folk', 'lute']);
+});

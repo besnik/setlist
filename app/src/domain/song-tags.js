@@ -10,7 +10,7 @@
 //   the search). A song keeps its own spelling; where the app lists the songbook's tags,
 //   a tag shows once, in the spelling the most songs use.
 
-import { cleanLine } from './song-fields.js';
+import { cleanLine, tagsError } from './song-fields.js';
 import { foldText } from './song-search.js';
 import { compareText } from './songs.js';
 
@@ -139,4 +139,24 @@ export function suggestTags(text, songs, tags) {
     ? [...candidates].sort((a, b) => b.count - a.count)
     : candidates.filter((known) => known.key.includes(needle));
   return chosen.slice(0, SUGGESTION_COUNT).map((known) => known.tag);
+}
+
+/**
+ * The song form adds a typed tag (songs.md, "Tags in the song form"): cleaned, in the
+ * songbook's spelling (spellingOf), in its sorted place. A tag the song already has
+ * (the same tag) or an empty one changes nothing; a tag that would break a limit (an
+ * 11th tag, more than 30 characters) is not added and its message says why
+ * (tagsError of song-fields.js). An empty message means the input may be emptied.
+ * @param {readonly string[]} tags the song's tags in the form
+ * @param {string} text as typed
+ * @param {readonly import('./songs.js').Song[]} songs the songbook
+ * @returns {{ tags: string[], message: string }}
+ */
+export function addTag(tags, text, songs) {
+  const cleaned = cleanTag(text);
+  const key = tagKey(cleaned);
+  if (cleaned === '' || tags.some((tag) => tagKey(tag) === key)) return { tags: [...tags], message: '' };
+  const added = [...tags, spellingOf(cleaned, songs)];
+  const message = tagsError(added);
+  return message === '' ? { tags: sortTags(added), message } : { tags: [...tags], message };
 }

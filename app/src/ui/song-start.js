@@ -222,7 +222,7 @@ export function startSongStart(root, readFields, opensWith = '') {
  */
 function writeFields(root, fields, names) {
   for (const name of names) {
-    // The tags are no input the autofill fills; the form keeps them itself (T-178 adds their field).
+    // The tags are no input the autofill fills; the Tags field keeps them (ui/tag-entry.js).
     if (name === 'tags') continue;
     if (name === 'format' || name === 'notation') {
       const radio = root.querySelector(`input[name="${name}"][value="${fields[name]}"]`);
