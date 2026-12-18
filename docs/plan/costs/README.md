@@ -73,6 +73,7 @@ One row per feature here; the step-by-step breakdown lives in one file per featu
 | [M104 spec — Sync](details/m104-spec.md) | Analysis, ADR P-0014 (sync with the user's own cloud, proposed), spec of sync (connect, Sync now, merge, disconnect, reset), tasks T-137–T-144 | big (spec PR) | [#221](https://github.com/besnik/setlist/pull/221) | 133,521 | 6:11 | 0 | 3 / 13 |
 | [T-137 — Sync spike](details/t-137-sync-spike.md) | Spike on real devices of the Google sign-in and Drive read and write; ADR P-0014 accepted, one merge rule added to sync.md | big (spike + spec PR) | [#223](https://github.com/besnik/setlist/pull/223) | 33,410 | 0:41 | 4 | 0 / 4 |
 | [T-138 — Deletion marks and change times](details/t-138-deletion-marks.md) | Database version 3 with deletion marks and the sync base, the change-time rule, samples at a fixed old time, Reset data forgets the marks | big (task PR) | [#224](https://github.com/besnik/setlist/pull/224) | 68,931 | 4:53 | 0 | 0 / 3 |
+| [M210 spec — Starter content](details/m210-spec.md)* | Starter pack spec (songs only, added through the import, rights rule), M210 narrowed, tasks T-183–T-185 | big (spec PR) | [#284](https://github.com/besnik/setlist/pull/284) | 35,368 | 0:28 | 2 | 1 / 6 |
 
 Lead tokens count every token a lead read, and most of them are cheap cache reads, so they are **not a price** — compare them only with each other. The real price is in the session costs below. In the detail files, GM steps show `n/a`.
 
