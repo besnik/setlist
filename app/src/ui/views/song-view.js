@@ -64,6 +64,7 @@ export function songPart(song, fontSize, header, notation) {
       title="Add to setlist" aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Setlist</button>`,
     header,
     warning: true,
+    tags: true,
     notation,
   });
 }

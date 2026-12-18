@@ -31,7 +31,7 @@ import { markTagOn, toggleTag } from '../components/tag-filter.js';
 import { tabActions } from '../tabs.js';
 import { BACKUP_REMINDER_ID, songCount, songList, songsView, versionLine } from '../views/songs-view.js';
 
-/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void }} */
+/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void, filterBy: (tagKey: string) => void }} */
 export function createSongsScreen() {
   /** @type {import('../../domain/song-search.js').SongQuery} */
   let query = EMPTY_QUERY;
@@ -110,6 +110,12 @@ export function createSongsScreen() {
     /** Forgets the kept search text, tag and scroll position (Reset data): an empty search, at the top. */
     forget() {
       query = EMPTY_QUERY;
+      scroll = 0;
+    },
+
+    /** Turns the tag filter on with an empty search text, at the top (a tap on a tag in the Song view). */
+    filterBy(key) {
+      query = { ...EMPTY_QUERY, tag: key };
       scroll = 0;
     },
 

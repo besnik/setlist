@@ -45,7 +45,7 @@ const setlistsScreen = createSetlistsScreen();
 const songFormScreen = createSongFormScreen();
 await startRouter(document.getElementById('app'), {
   songs: songsScreen,
-  song: createSongScreen(),
+  song: createSongScreen({ filterSongsBy: songsScreen.filterBy }),
   'new-song': songFormScreen,
   'edit-song': songFormScreen,
   setlists: setlistsScreen,

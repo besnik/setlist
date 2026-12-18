@@ -21,6 +21,7 @@ import { artistName } from './artist-name.js';
 import { chordproSheet } from './chordpro-sheet.js';
 import { transposeChip } from './key-chip.js';
 import { plainSheet } from './plain-sheet.js';
+import { songTags } from './song-tags.js';
 import { transposePanel } from './transpose-panel.js';
 import { unreadableChip, unreadablePanel } from './unreadable-panel.js';
 import { DEFAULT_CHORD_NOTATION, chordDisplay } from '../../domain/chord-notation.js';
@@ -32,12 +33,13 @@ export const CLOSED_HEADER = Object.freeze({ panel: null, failed: false });
 /**
  * @param {import('../../domain/songs.js').Song} song
  * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
- * @param {{ actions?: ReturnType<typeof html> | string, header?: HeaderState, warning?: boolean, notation?: ChordNotation }} [extras]
+ * @param {{ actions?: ReturnType<typeof html> | string, header?: HeaderState, warning?: boolean, tags?: boolean, notation?: ChordNotation }} [extras]
  *   actions: shown at the end of the artist row (none in play mode); header: which panel is open (none when not given);
  *   warning: the warning chip and its panel are shown (the Song view, not play mode);
+ *   tags: the tag row is shown at the end of the header (the Song view, not play mode; M203);
  *   notation: the Chord notation setting (As written when not given)
  */
-export function stageSong(song, fontSize, { actions = '', header = CLOSED_HEADER, warning = false, notation = DEFAULT_CHORD_NOTATION } = {}) {
+export function stageSong(song, fontSize, { actions = '', header = CLOSED_HEADER, warning = false, tags = false, notation = DEFAULT_CHORD_NOTATION } = {}) {
   const report = warning ? unreadableReport(song) : null;
   const display = chordDisplay(song, notation);
   return html`
@@ -51,6 +53,7 @@ export function stageSong(song, fontSize, { actions = '', header = CLOSED_HEADER
       </div>
       ${header.panel === 'transpose' ? transposePanel(song, header.failed, display) : ''}
       ${report && header.panel === 'unreadable' ? unreadablePanel(song, report, header.failed) : ''}
+      ${tags ? songTags(song.tags) : ''}
     </header>
     ${songSheet(song, fontSize, display)}
     ${sourceLine(song.source)}

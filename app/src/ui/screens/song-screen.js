@@ -22,6 +22,8 @@
 // is the one Add to setlist and the menu use.
 // The Chord notation setting (songs.md, M10) is read when the screen loads and passed to
 // the views.
+// The tag row (songs.md, Tags in the Song view; components/song-tags.js): a tap on a tag sets the
+// Songs screen's filter and opens it as a new entry; "+N" shows the tags behind it.
 // The video block (songs.md, Video) and what its tap and the connection do are in
 // ui/video.js.
 
@@ -40,12 +42,18 @@ import { startSongPart, startStage } from '../stage.js';
 import { startTranspose } from '../transpose.js';
 import { startUnreadable } from '../unreadable.js';
 import { startVideo } from '../video.js';
+import { showAllTags } from '../components/song-tags.js';
+import { SONGS_HASH } from '../routes.js';
 import {
   ADD_TO_SETLIST_DIALOG_ID, ADD_TO_SETLIST_FAILURE_ID, SONG_PART_ID, addToSetlistFailure, addToSetlistQuestion, songPart, songView,
 } from '../views/song-view.js';
 
-/** @returns {import('../router.js').Screen} */
-export function createSongScreen() {
+/**
+ * @param {{ filterSongsBy?: (tagKey: string) => void }} [options] filterSongsBy: sets the Songs screen's tag filter
+ *   (and empties its search text) before the screen opens
+ * @returns {import('../router.js').Screen}
+ */
+export function createSongScreen({ filterSongsBy = () => {} } = {}) {
   return {
     // null for an unknown id: the router shows the list
     async load({ id }) {
@@ -90,6 +98,12 @@ export function createSongScreen() {
         delegate(root, 'click', {
           'close-stage': navigation.close,
           'add-to-setlist': addToSetlist,
+          'show-all-tags': () => showAllTags(root),
+          // A tag opens the Songs screen filtered by it, with no search text; Back returns here.
+          'filter-by-tag': (_event, tag) => {
+            filterSongsBy(/** @type {HTMLElement} */ (tag).dataset.item ?? '');
+            navigation.open(SONGS_HASH);
+          },
           ...songMenuActions(song.id, navigation, fullScreen.enter),
         }),
         // Escape leaves full screen first, and closes the Song view only when it is off.

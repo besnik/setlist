@@ -529,6 +529,74 @@
   outline-offset: 2px;
 }
 
+/* Tag row (M203, Song view only): below the artist row and its panels, 8 px down. Quiet
+   pills, 28 px high with a 1 px line, muted 13 px text, in a 44 px tap area, 6 px apart;
+   "+N" in ink 600. The tags past the third wait behind "+N" (data-extra="true"). */
+.song-tags {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--space-1);
+}
+
+.song-tags__tag,
+.song-tags__more {
+  position: relative;
+  isolation: isolate;
+  min-width: var(--touch-min);
+  max-width: 100%;
+  height: var(--touch-min);
+  padding: 0 11px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.song-tags__tag {
+  margin-right: 6px;
+  color: var(--color-muted);
+}
+
+.song-tags__more {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.song-tags__tag[data-extra="true"] {
+  display: none;
+}
+
+/* The pill: 28 px inside the 44 px tap area. */
+.song-tags__tag::before,
+.song-tags__more::before {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  z-index: -1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+}
+
+.song-tags__tag:active::before,
+.song-tags__more:active::before {
+  background: var(--color-line);
+}
+
+.song-tags__tag:focus-visible,
+.song-tags__more:focus-visible {
+  outline: none;
+}
+
+.song-tags__tag:focus-visible::before,
+.song-tags__more:focus-visible::before {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 /* Source line: quiet, plain text after the sheet; a long source wraps. */
 .song-source {
   margin-top: var(--space-5);
