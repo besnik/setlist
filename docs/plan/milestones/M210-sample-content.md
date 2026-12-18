@@ -21,12 +21,13 @@ Changed by the CEO (2026-12-18): no separate starter pack and no *Add starter so
 
 - Samples, not an optional pack (CEO, 2026-12-18): one set of songs, no second mechanism, no new action; the "Add starter songs" plan (spec PR #284) is dropped.
 - Only songs whose words, melody and translation are all free (folk, or every author dead more than 70 years); when in doubt, out (CEO, 2026-12-18).
+- No migration for devices that already hold the samples (CEO, 2026-12-18: no users yet), and no further rights check of the four new songs (CEO, 2026-12-18); the reasoning below stands as it is.
 - Rights reasoning of the new songs: *Shenandoah*, *Teče voda, teče* and *Narodil se Kristus Pán* are folk or anonymous old songs; *Oh! Susanna* is by Stephen Foster (died 1864).
 
 ## Tasks
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-183 | Songs of the samples: choose the new songs and the second setlist, check their rights, write the list into the spec | standard — content and docs, no code | [songs.md — Sample songs](../../product/specs/songs.md#sample-songs) | done | [#285](https://github.com/besnik/setlist/pull/285) |
+| T-183 | Songs of the samples: choose the new songs and the second setlist, write the list into the spec | standard — content and docs, no code | [songs.md — Sample songs](../../product/specs/songs.md#sample-songs) | done | [#285](https://github.com/besnik/setlist/pull/285) |
 | T-184 | Write the four new sample songs (each from at least two sources) into `data/sample-songs.js`, the second setlist into `data/sample-setlists.js`, with their tags; update the tests that count the samples; raise the service worker `VERSION` | standard — content in an existing structure | [songs.md — Sample songs](../../product/specs/songs.md#sample-songs), [Song tags](../../product/specs/songs.md#song-tags-m203), [setlists.md — Sample setlist](../../product/specs/setlists.md#sample-setlist) | proposed | — |
 | T-185 | *Add starter songs* action | — | dropped (CEO, 2026-12-18): no starter pack | rejected | — |
