@@ -1,7 +1,7 @@
 # T-182 — Sync connection out of the Sync section
 
 - **Description:** `forgetSyncConnection` and `isSyncConnected` moved from `ui/sync-flow.js` into the new `data/sync/sync-connection.js` (the address comes in as a parameter); Reset data and the flow import them from there; a unit test of the module. No change of behavior.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#282](https://github.com/besnik/setlist/pull/282)
 - **Date:** 2026-12-18
 
 ## Lead runs
