@@ -1,26 +1,33 @@
 # M204 — Tech debt cleanup
 
-- **Status:** in-progress — started 2026-12-18, scope and tasks agreed with the CEO the same day. **Phase 2** (friends; [roadmap](../roadmap.md#phases)), before [M210](M210-starter-content.md).
+- **Status:** done — started 2026-12-18, scope and tasks agreed with the CEO the same day; T-180–T-182 done (2026-12-18). **Phase 2** (friends; [roadmap](../roadmap.md#phases)), before [M210](M210-starter-content.md).
+- **Spec:** none — no change of behavior or look.
 - **Debt list:** [tech-debt.md](../tech-debt.md).
-- **ADR:** none expected (no new dependency, no new layer).
+- **ADR:** none: no new dependency and no new layer.
 
 ## Goal
 
 Pay back the debt found by the [M203](M203-tags.md) architecture review and the debts that grew, so the content milestones that follow build on simple code. No change of behavior or look.
 
+## Try it
+
+Nothing new to see: the app looks and behaves as before. `npm run check` now fails when a view or a component works on a drawn page (`querySelector`, `setAttribute`, `.focus(`, `dataset` and the like) — check rule 9.
+
 ## Scope
 
-Agreed with the CEO at the start (2026-12-18), from the outline written at the M203 close:
-
-- **T-180** — the tag code (from the M203 architecture review), **with** the purity check: check rule 9 also rejects work on a drawn page in `ui/views/` and `ui/components/` (`querySelector`, `setAttribute`, `.focus(`, `.remove(`, `dataset` and the like), so impure components cannot come back.
-- **T-181** — split the song form (the *New song form* entry of [tech-debt.md](../tech-debt.md)).
-- **T-182** — `forgetSyncConnection` and `isSyncConnected` move from `ui/sync-flow.js` into `data/sync/` (the *Sync section* entry).
-- Out: debts that wait for a real need (a second sync provider, a third copy button or header panel, files over 5 MB, letters such as ł, older browsers).
+- **T-180** — the tag code from the M203 review, with the purity check of views and components (CEO, 2026-12-18).
+- **T-181** — the split of the song form (the *New song form* debt).
+- **T-182** — the sync connection out of the Sync section (the *Sync section* debt).
+- Out: debts that wait for a real need (a second sync provider, a third copy button or header panel, files over 5 MB, letters such as ł, older browsers) — they stay in [tech-debt.md](../tech-debt.md) with their triggers.
 
 ## Tasks
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-180 | **Tidy the tag code** (cleanup from the M203 review; entries in [tech-debt.md](../tech-debt.md)): make `ui/components/tag-filter.js` and `song-tags.js` pure (`toggleTag` into `domain/song-search.js`, `markTagOn` and `showAllTags` into `ui/`) and rename the row component (`tag-row.js`, `tagRow`); `songRecord` of `domain/import-plan.js` reuses `songEntry`; the comma splitting of the Tags field into `domain/song-tags.js` with unit tests; one shared tag-pill class in `components.css` with tokens instead of literals; the 3 variant e2e tests of `song-tags.spec.js` become steps of their flows (7 → 4 there); the dead `?? ''` of `SongQuery.tag` goes; check rule 9 also rejects work on a drawn page in views and components (scope, CEO 2026-12-18). No change of behavior or look | hard — refactoring of components and a shared CSS part | — | done | [#280](https://github.com/besnik/setlist/pull/280) |
-| T-181 | **Split the song form** (CEO, 2026-12-18; the *New song form* entry of [tech-debt.md](../tech-debt.md)): `ui/song-start.js` (~300 lines) keeps the start block's state and the paste; the clipboard read (Paste from clipboard, Paste again, Replace the text?) and the "from text" marks of the filled fields go into their own `ui/` modules. `styles/song-form-screen.css` (~410 lines) is split by part: the Tags field's rules into their own stylesheet first, then the start block's and the AI prompt window's. No change of behavior or look; the e2e suite and a comparison of the computed styles cover it | hard — refactoring of a module with paste and clipboard timing | — | done | [#281](https://github.com/besnik/setlist/pull/281) |
-| T-182 | **Sync connection out of the Sync section** (CEO, 2026-12-18; the *Sync section* entry of [tech-debt.md](../tech-debt.md)): `forgetSyncConnection` and `isSyncConnected` move from `ui/sync-flow.js` into `data/sync/` (the address comes in as a parameter, not from `location`); Reset data and the flow import them from there. No change of behavior. Risky area (stored data, sync): light QA | standard — a move of two small functions | — | done | [PR](https://github.com/besnik/setlist/pull/282) |
+| T-180 | **Tidy the tag code:** the tag filter and Song view tag components are pure (`toggleTag` in `domain/song-search.js`, the comma split of the Tags field in `domain/song-tags.js` with unit tests), the row component is `tag-row.js`, `songRecord` reuses `songEntry`, one shared tag pill in `components.css` with tokens. The 3 variant e2e tests of `song-tags.spec.js` became steps of their flows (7 → 4); check rule 9 rejects page work in views and components (CEO, 2026-12-18) | hard | none | done | [#280](https://github.com/besnik/setlist/pull/280) |
+| T-181 | **Split the song form:** the clipboard read and paste action (`ui/clipboard-paste.js`) and the "from text" marks (`ui/from-text-marks.js`) left `ui/song-start.js`; `song-form-screen.css` was split into `tag-field.css`, `start-block.css` and `ai-prompt.css`. Covered by the e2e suite and a comparison of the computed styles | hard | none | done | [#281](https://github.com/besnik/setlist/pull/281) |
+| T-182 | **Sync connection out of the Sync section:** `forgetSyncConnection` and `isSyncConnected` moved from `ui/sync-flow.js` into `data/sync/sync-connection.js`, the address comes in as a parameter; unit tests in `sync-connection.test.js`. Light QA (stored data, sync) | standard | none | done | [#282](https://github.com/besnik/setlist/pull/282) |
+
+## Architecture review
+
+Engineering lead, strong tier (2026-12-18): M204 did what it set out to do — views and components are pure and the check enforces it, the tag rules and the tag pill have one home each, the song form's module and stylesheet each have one job, the sync connection is in the data layer; no new e2e tests. Fixed in the close PR: three gaps in `ARCHITECTURE.md` (the tag pill in `components.css`, a screen's parts in their own stylesheets, `COPIED_TIME`) and the wording of the *Copy buttons* debt. No new debt and no cleanup task. Look ahead to [M210](M210-starter-content.md): a starter pack delivered as an import file adds no app code; if it goes inside the app, its songs belong in their own data file, not in `sample-songs.js` — a choice for the M210 spec.
