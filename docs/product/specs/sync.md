@@ -97,7 +97,7 @@ What reaches the other side by itself and what the user decides (CEO, 2026-12-13
 
 - Rule: *Reset data…* also disconnects the cloud; the copy in the cloud is not touched. Given a cloud is connected, then the question has one more line: "This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back."
 - Rule: *Reset data…* writes no deletion marks and forgets the stored ones and what was remembered at the last sync. So a later sync brings the cloud copy back whole.
-- Rule: the sample songs and the sample setlist are saved, on the very first start and after a reset, as added and last changed at a fixed old time (1 January 2000), not at the moment of saving. So untouched samples on a new device never cause a conflict and never win over songs edited or deleted on another device; a sample deleted earlier on another device stays deleted after the sync. ([settings.md](settings.md#reset-data-m009), [songs.md](songs.md#manage-songs-m005), [setlists.md](setlists.md#sample-setlist))
+- Rule: the sample songs and the sample setlists are saved, on the very first start and after a reset, as added and last changed at a fixed old time (1 January 2000), not at the moment of saving. So untouched samples on a new device never cause a conflict and never win over songs edited or deleted on another device; a sample deleted earlier on another device stays deleted after the sync. ([settings.md](settings.md#reset-data-m009), [songs.md](songs.md#manage-songs-m005), [setlists.md](setlists.md#sample-setlist))
 
 ## UX and visual design
 

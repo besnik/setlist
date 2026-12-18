@@ -32,7 +32,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 
 ### Sample songs
 
-- Rule: the app contains seven public-domain sample songs with chords:
+- Rule: the app contains eleven public-domain sample songs with chords (M210, CEO 2026-12-18):
 
   | Song | Artist | Key | Format | Notation |
   |---|---|---|---|---|
@@ -43,9 +43,13 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
   | *A od Prešova* (Slovak folk song) | Traditional | as found in the sources | `chordpro` | `german` |
   | *Tichá noc* (Slovak words of *Silent Night*) | Franz X. Gruber, Joseph Mohr | as found in the sources | `plain` | `german` |
   | *Tancuj, tancuj, vykrúcaj* (Slovak folk song) | Traditional | as found in the sources | `chordpro`, numbered verses and its refrain as the chorus | `german` |
+  | *Shenandoah* | Traditional | G | `plain` | `international` |
+  | *Oh! Susanna* | Stephen Foster | G | `plain` | `international` |
+  | *Teče voda, teče* (Czech folk song) | Traditional | Am | `chordpro` | `german` |
+  | *Narodil se Kristus Pán* (Czech carol) | Traditional | C | `chordpro` | `german` |
 
-- Rule: the four English songs stay as they are (`plain`); the sample songs are a collection that grows over time.
-- Rule: the three Slovak songs are written from at least two public sources each, checked against each other, and only in a version that is free to use (a folk song, or words whose author died more than 70 years ago or is unknown and old). The sample songs have no source (CEO, 2026-11-27, for *A od Prešova*), so the source line is tested with test songs.
+- Rule: the four first English songs stay as they are (`plain`); the sample songs are a collection that grows over time. The mix is six English, three Slovak and two Czech songs, so a friend from Slovakia or Czechia finds songs to play at the first start (CEO, 2026-12-18).
+- Rule: the Slovak and Czech songs are written from at least two public sources each, checked against each other, and only in a version that is free to use (a folk song, or words whose author died more than 70 years ago or is unknown and old). The same holds for the new English songs: *Shenandoah* is a traditional American river song, *Oh! Susanna* is by Stephen Foster (died 1864). When a source has a verse by a modern author, the verse is left out (*when in doubt, out*); keys are as found in the sources, and the table may be corrected to them. The sample songs have no source (CEO, 2026-11-27, for *A od Prešova*), so the source line is tested with test songs.
 - Rule: the sample songs are saved as songs on the very first start; from then on they are ordinary songs that can be edited and deleted (see *Manage songs*).
 
 ### Song view *(M003)*
@@ -336,7 +340,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 
 - Rule: songs are saved on the device, in the browser's storage of the app. Given the user added, edited or deleted songs, when the app is closed and opened again (also after an update of the app), then the songs are exactly as the user left them.
 - Rule: songs never leave the device; nothing is sent anywhere. *(T-095)* The one exception: when the user taps a song's video to play it, the player is loaded from YouTube, which then learns the video and the app's address — not the song or anything else stored ([ADR P-0011](../decisions/P-0011-embedded-video.md)).
-- Rule: given the very first start (nothing stored yet), then the seven sample songs are saved as songs. From then on they are ordinary songs: they can be edited and deleted, and they never come back by themselves — not after the user deleted them, not after an update. They come back only when the user resets the data (*Reset data…* in [Settings](settings.md#reset-data-m009)) or when the browser's data of the app is cleared; the app then starts again as on the very first start.
+- Rule: given the very first start (nothing stored yet), then the eleven sample songs are saved as songs. From then on they are ordinary songs: they can be edited and deleted, and they never come back by themselves — not after the user deleted them, not after an update. They come back only when the user resets the data (*Reset data…* in [Settings](settings.md#reset-data-m009)) or when the browser's data of the app is cleared; the app then starts again as on the very first start.
 - Rule: every song has an id made at random when it is added (it never changes, and songs from two devices never get the same id), and it remembers when it was added and when it was last edited. The sample songs keep their ids, so their addresses stay the same.
 - Rule: the sample songs are saved as added and last edited at a fixed old time, 1 January 2000, not at the moment of saving (M104, [sync.md — Reset data and samples](sync.md#reset-data-and-samples)): so untouched samples never win over songs edited or deleted on another device. The edit form's id line of an untouched sample shows "added 1 Jan 2000".
 - Rule: a new time of the last edit is always later than the stored one (at least 1 ms), even when the device's clock is behind; a deleted song leaves a deletion mark on the device with the time of the delete (M104, [sync.md — Merge](sync.md#merge)). Neither is shown.
@@ -641,7 +645,7 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 
 **Sample songs**
 
-- Rule: the sample songs get tags: the four English songs `English`, the three Slovak songs `Slovak`, the folk songs (*A od Prešova*, *Tancuj, tancuj, vykrúcaj*, *House of the Rising Sun*, *Greensleeves*) also `folk`, *Tichá noc* also `Christmas`. They show the filter at the first start.
+- Rule: the sample songs get tags: the four English songs `English`, the three Slovak songs `Slovak`, the two Czech songs `Czech`, the folk songs (*A od Prešova*, *Tancuj, tancuj, vykrúcaj*, *Teče voda, teče*, *Shenandoah*, *House of the Rising Sun*, *Greensleeves*) also `folk`, *Tichá noc* and *Narodil se Kristus Pán* also `Christmas`. They show the filter at the first start.
 - Rule: the samples already stored on a device do not get the tags by themselves (they are the user's songs; *Saved on the device*): only a new install and *Reset data…* write the tagged samples.
 
 ## UX and visual design
