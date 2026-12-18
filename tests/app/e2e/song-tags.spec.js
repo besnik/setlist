@@ -215,3 +215,41 @@ test('the song form keeps the tag limits and adds a typed tag on Save', async ({
   const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
   expect(stored.tags).toEqual(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
 });
+
+// Tags in the Song view (songs.md, "Song tags", T-179): a quiet row of the song's tags
+// (sorted); a tap opens the Songs screen filtered by the tag with an empty search, and
+// Back returns to the Song view; a song with no tags has no row; "+N" shows the rest;
+// play mode shows no tags.
+test('the Song view shows the tags and a tap filters the Songs screen', async ({ page }) => {
+  await page.goto('./');
+  await search(page).fill('green');
+  await page.getByRole('link', { name: /Greensleeves/ }).click();
+  const row = page.getByRole('group', { name: 'Tags' });
+  await expect(row.getByRole('button')).toHaveText(['English', 'folk']);
+
+  await row.getByRole('button', { name: 'folk' }).click();
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  await expect(chip(page, 'folk')).toHaveAttribute('aria-pressed', 'true');
+  await expect(search(page)).toHaveValue('');
+  await expect(page.getByText('4 of 7')).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
+});
+
+test('"+N" shows the tags behind it, and a song without tags has no row', async ({ page }) => {
+  const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-29T10:00:00.000Z' };
+  await seedDatabase(page, 4, { songs: [
+    { id: 'many', title: 'Many', artist: 'Me', key: 'Am', text: 'la', format: 'plain', notation: 'german', tags: ['a', 'b', 'c', 'd', 'e'], ...times },
+    { id: 'none', title: 'None', artist: 'Me', key: 'Am', text: 'la', format: 'plain', notation: 'german', ...times },
+  ] });
+  await page.goto('./#/song/many');
+  const row = page.getByRole('group', { name: 'Tags' });
+  await expect(row.getByRole('button')).toHaveText(['a', 'b', 'c', '+2']);
+  await row.getByRole('button', { name: 'Show 2 more tags' }).click();
+  await expect(row.getByRole('button')).toHaveText(['a', 'b', 'c', 'd', 'e']);
+
+  await page.goto('./#/song/none');
+  await expect(page.getByRole('heading', { name: 'None' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Tags' })).toHaveCount(0);
+});
