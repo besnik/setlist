@@ -16,7 +16,7 @@ A friend who opens the app for the first time has the seven sample songs ([songs
 - Rule: the pack does not hold the sample songs (they are on the device from the first start already).
 - Rule: the pack has **two setlists**, each of some of its songs in an order for playing (names and songs in T-183). Their names differ from the app's "Sample setlist" ([setlists.md — Sample setlist](setlists.md#sample-setlist)) and from each other; a setlist holds only songs of the pack.
 - Rule: every song and setlist has a fixed id that starts with `starter-` (e.g. `starter-kopala-studienku`), and is saved as added (created) and last edited (changed) at the fixed old time of the samples, 1 January 2000 ([sync.md — Reset data and samples](sync.md#reset-data-and-samples)). So the pack added on two devices gives the same records on both: a sync finds them identical and makes no conflict and no copy. Every other case follows the general rules of sync ([sync.md — Merge](sync.md#merge)); e.g. a starter song edited on one device and added fresh on another is a conflict the user decides, and nothing is lost.
-- Rule: the pack is small, so it is easy to delete again by hand (CEO, 2026-12-18): **10–15 songs**, mostly in English, as the app is in English — about 9 English, 3 Slovak and 3 Czech songs (the exact list in T-183). The file is at most 50 KB.
+- Rule: the pack is small, so the songbook does not fill up with songs the user did not choose (CEO, 2026-12-18): **12 songs — 6 English, 3 Slovak and 3 Czech**; English leads, as the app is in English (the exact list in T-183). The songs and setlists are deleted one by one as any others; there is no action to remove the pack. The file is at most 50 KB.
 - Rule: no two songs of the pack have the same name (title and artist, as the import compares them), and none has the name of a sample song, so a fresh add never asks a question.
 
 ### What may be in the pack
@@ -71,10 +71,11 @@ The chosen look, its texts and its self-check go here and into the specs it touc
 - Videos, sources or links in the pack; more than two setlists.
 - Songs whose rights are not clear, songs by living authors (also the CEO's own songs, CEO 2026-12-18: only songs with no problem of copyright or another law), modern arrangements and modern translations.
 - Downloading songs from other websites; a private importer of single songs (the CEO's private scripts repository, [inbox](../../plan/inbox.md)).
+- An action to remove the pack at once (CEO, 2026-12-18: delete as any song).
 - Several packs to choose from (e.g. by language), updates of a pack already added, adding the pack at the first start by itself.
 - Changing the seven sample songs.
 - The content strategy for songs users bring in themselves and what the public app and the community may do: in [M213](../../plan/milestones/M213-terms-and-privacy.md).
 
 ## Open questions
 
-- *Easy to delete* (CEO, 2026-12-18): today a song is deleted one by one from its form, so 10–15 songs take a minute. Recommendation: **keep it so** (the pack is small for this reason); an action *Remove starter songs* (deletes the untouched starter songs and setlists at once) only if the CEO wants it — it would be one more task.
+None.
