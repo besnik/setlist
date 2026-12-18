@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanTag, libraryTags, sameTags, songTags, sortTags, spellingOf, suggestTags, tagKey } from '../../../app/src/domain/song-tags.js';
+import { addTag, cleanTag, libraryTags, sameTags, songTags, sortTags, spellingOf, suggestTags, tagKey } from '../../../app/src/domain/song-tags.js';
 
 const song = (id, tags) => ({ id, title: id, artist: '', key: '', text: '', format: 'plain', notation: 'german', createdAt: '', updatedAt: '', ...(tags && { tags }) });
 
@@ -87,4 +87,21 @@ test('the form suggests the songbook tags that contain the text, or the most use
   assert.deepEqual(suggestTags('', songs, ['folk']), ['Slovak', 'a', 'b', 'c', 'd', 'e']);
   assert.deepEqual(suggestTags('', [song('1')], []), []);
   assert.deepEqual(suggestTags('e', songs, []), ['e', 'English']);
+});
+
+// Rules (Tags in the song form; What a tag is): a typed tag is added cleaned, in the
+// songbook's spelling and its sorted place; the same tag or an empty one changes
+// nothing (the input empties); an 11th tag or one over 30 characters is not added and
+// gets its message.
+test('the form adds a typed tag within the limits', () => {
+  const songs = [song('1', ['Folk', 'Slovak']), song('2', ['Folk'])];
+  assert.deepEqual(addTag(['Slovak'], '  folk ', songs), { tags: ['Folk', 'Slovak'], message: '' });
+  assert.deepEqual(addTag(['b'], ' slow   dance ', songs), { tags: ['b', 'slow dance'], message: '' });
+  assert.deepEqual(addTag(['Folk'], 'FOLK', songs), { tags: ['Folk'], message: '' });
+  assert.deepEqual(addTag(['Folk'], '  ', songs), { tags: ['Folk'], message: '' });
+  assert.deepEqual(addTag([], 'x'.repeat(30), []), { tags: ['x'.repeat(30)], message: '' });
+  assert.deepEqual(addTag([], 'x'.repeat(31), []), { tags: [], message: 'Too long: 31 characters, at most 30.' });
+  const ten = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+  assert.deepEqual(addTag(ten, 'k', []), { tags: ten, message: 'At most 10 tags.' });
+  assert.deepEqual(addTag(ten, 'A', []), { tags: ten, message: '' });
 });

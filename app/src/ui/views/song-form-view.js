@@ -5,6 +5,7 @@
 // radio choices with a help button next to their label. The edit form ends with the
 // id line (short id and dates; Edit) and the Delete song button with its question
 // (Delete). The add form begins with the start block (M11, ui/components/start-block.js).
+// The Tags field after Key (M203) is components/tag-field.js.
 // The Discard question (Cancel, Escape with unsaved changes) and the question about a
 // draft (the form opened with its draft, ui/song-draft.js) are in every form.
 // A pure view: state in, HTML out; the screen
@@ -18,6 +19,7 @@ import { dialog } from '../components/dialog.js';
 import { failureMessage } from '../components/failure-message.js';
 import { helpButton } from '../components/help-button.js';
 import { startBlock } from '../components/start-block.js';
+import { TAG_FIELD_IDS, tagField } from '../components/tag-field.js';
 
 /**
  * @typedef {object} SongFormState
@@ -30,6 +32,9 @@ import { startBlock } from '../components/start-block.js';
  * @property {{ status: string, undo: boolean, filled: readonly string[] } | null} [start] the
  *   start block's status, whether it offers Undo paste and the fields filled from the
  *   pasted text, marked "from text" (the add form); null or left out: no start block
+ * @property {import('../components/tag-field.js').TagFieldState | null} [tags] the Tags
+ *   field as its controller holds it (ui/tag-entry.js); null or left out: the fields' tags,
+ *   an empty input and no suggestions
  */
 
 /** The id of the delete question's dialog, so the screen can open it. */
@@ -51,6 +56,7 @@ export const FIELD_IDS = Object.freeze({
   title: 'song-title',
   artist: 'song-artist',
   key: 'song-key',
+  tags: TAG_FIELD_IDS.input,
   format: 'song-format',
   notation: 'song-notation',
   text: 'song-text',
@@ -87,7 +93,7 @@ const NOTATION_HELP = html`
 `;
 
 /** @param {SongFormState} state */
-export function songFormView({ heading, song, fields, errors, failure, start = null }) {
+export function songFormView({ heading, song, fields, errors, failure, start = null, tags = null }) {
   const messageOf = (field) => errors.find((error) => error.field === field)?.message;
   // The add form marks the fields filled from a pasted text; the edit form has no marks.
   const markOf = (field) => (start ? start.filled.includes(field) : null);
@@ -103,6 +109,7 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
       ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title'), mark: markOf('title') })}
       ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist'), mark: markOf('artist') })}
       ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), mark: markOf('key'), asWritten: true, placeholder: 'e.g. Am' })}
+      ${tagField({ ...(tags ?? { tags: fields.tags, text: '', suggestions: [] }), message: messageOf('tags') ?? tags?.message ?? '' })}
       ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), mark: markOf('format'), help: FORMAT_HELP })}
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), mark: markOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
