@@ -25,7 +25,8 @@ From the [inbox](../inbox.md) (CEO, 2026-12-02), made a milestone by the CEO (20
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+The starter content tasks get their IDs when the CEO approves the spec. First, a cleanup proposed by the [M203](M203-tags.md) architecture review (2026-12-18), built before the starter content while the tag code is fresh:
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-180 | **Tidy the tag code** (cleanup from the M203 review; entries in [tech-debt.md](../tech-debt.md)): make `ui/components/tag-filter.js` and `song-tags.js` pure (`toggleTag` into `domain/song-search.js`, `markTagOn` and `showAllTags` into `ui/`) and rename the row component (`tag-row.js`, `tagRow`); `songRecord` of `domain/import-plan.js` reuses `songEntry`; the comma splitting of the Tags field into `domain/song-tags.js` with unit tests; one shared tag-pill class in `components.css` with tokens instead of literals; the 3 variant e2e tests of `song-tags.spec.js` become steps of their flows (7 → 4 there); the dead `?? ''` of `SongQuery.tag` goes. No change of behavior or look | hard — refactoring of components and a shared CSS part | — | proposed | — |
