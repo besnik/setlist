@@ -23,7 +23,7 @@
 // The Sync section (M104, sync.md) is ui/sync-flow.js on its card: it continues the
 // connect or the sync a sign-in left for. The reset question says that the device is
 // also disconnected when a cloud is connected, and a saved reset forgets the
-// connection (forgetSyncConnection) with the rest (the sync base is cleared with the songs).
+// connection (sync-connection.js, data/sync) with the rest (the sync base is cleared with the songs).
 // Reset data… does nothing while a sync runs (its card shows Syncing…).
 
 import { resetLibrary } from '../../data/library-repository.js';
@@ -35,7 +35,8 @@ import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { applyAccent, applyTheme } from '../theme.js';
-import { forgetSyncConnection, isSyncConnected, startSyncFlow, syncCard } from '../sync-flow.js';
+import { startSyncFlow, syncCard } from '../sync-flow.js';
+import { forgetSyncConnection, isSyncConnected } from '../../data/sync/sync-connection.js';
 import { getSyncState } from '../../data/sync/sync-state.js';
 import {
   ACCENT_ACTION, CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, RESET_SYNC_LINE_ID, SYNC_CARD_ID, THEME_ACTION, settingsView,
@@ -64,7 +65,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
 
       const reset = async (_event, button) => {
         if (resetting || sync.busy()) return;
-        part(RESET_SYNC_LINE_ID).hidden = !(await isSyncConnected());
+        part(RESET_SYNC_LINE_ID).hidden = !(await isSyncConnected(location.origin));
         if (!shown) return;
         const choice = await openDialog(part(RESET_DIALOG_ID), button);
         if (choice !== 'reset' || !shown) return;

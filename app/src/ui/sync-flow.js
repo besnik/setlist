@@ -24,7 +24,8 @@
 
 import { CONNECTORS, findConnector, syncErrorCode, worksAt } from '../data/sync/connectors.js';
 import { syncNow } from '../data/sync/sync-run.js';
-import { forgetSyncState, getSyncState, saveConnection } from '../data/sync/sync-state.js';
+import { forgetSyncConnection } from '../data/sync/sync-connection.js';
+import { getSyncState, saveConnection } from '../data/sync/sync-state.js';
 import { forgetSyncBase } from '../data/library-repository.js';
 import { STORAGE_FAILURES } from '../data/database.js';
 import { delegate } from './events.js';
@@ -64,26 +65,6 @@ function cardOf(state, syncing) {
   const connected = available.find((connector) => connector.id === state.provider);
   if (connected === undefined) return { state: 'not-connected', providers: available.map(({ id, name }) => ({ id, name })) };
   return { state: 'connected', provider: connected.name, account: state.account, lastSync: state.lastSync, now: new Date(), syncing };
-}
-
-/**
- * Forgets the connection of this device: the connection, and the sign-in of this tab
- * in every connector. The sync base is the caller's (Disconnect forgets it first,
- * Reset data clears it with the songs).
- * @returns {Promise<void>}
- */
-export async function forgetSyncConnection() {
-  await forgetSyncState();
-  for (const connector of CONNECTORS) await connector.signOut();
-}
-
-/**
- * Whether a cloud is connected now (the Reset data question says so).
- * @returns {Promise<boolean>}
- */
-export async function isSyncConnected() {
-  const state = await getSyncState();
-  return availableAt(location.origin).some((connector) => connector.id === state.provider);
 }
 
 /**
