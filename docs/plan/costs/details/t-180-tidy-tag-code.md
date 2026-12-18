@@ -1,7 +1,7 @@
 # T-180 — Tidy the tag code
 
 - **Description:** Start of M204 (scope agreed with the CEO: T-180 with the purity check, T-181, T-182) and its first cleanup task: `toggleTag` into the song search, the comma splitting into `domain/song-tags.js` (`addTypedTags`), `markTagOn` and `showAllTags` into `ui/tag-chips.js`, the Song view's row renamed to `components/tag-row.js`, one shared tag pill in `components.css`, `songRecord` reuses `songEntry`, the tag e2e tests 7 → 4, check rule 9 rejects page work in views and components. No change of behavior or look.
-- **PR:** see the row in [README.md](../README.md)
+- **PR:** [#280](https://github.com/besnik/setlist/pull/280)
 - **Date:** 2026-12-18
 
 ## Lead runs
