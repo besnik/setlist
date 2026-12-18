@@ -76,7 +76,7 @@ test('the Songs screen filters by a tag and searches the tags', async ({ page })
 
 // Rules (Filter by a tag; setlists.md, Navigation): the filter is kept while the app is
 // open (Setlists and back), starts off after a reload, and is off when no song has
-// the tag any more; a songbook without tags has no row.
+// the tag any more. A songbook without tags has no row: tag-filter.test.js.
 test('the filter is kept while the app is open, and goes off with its last song', async ({ page }) => {
   await page.goto('./');
   await chip(page, 'Christmas').click();
@@ -100,13 +100,6 @@ test('the filter is kept while the app is open, and goes off with its last song'
   await page.reload();
   await expect(page.getByText('6 songs')).toBeVisible();
   await expect(chip(page, 'Slovak')).toHaveAttribute('aria-pressed', 'false');
-});
-
-test('a songbook without tags has no tag row', async ({ page }) => {
-  await seedDatabase(page, 4, { songs: [song('a'), song('b')] });
-  await page.goto('./');
-  await expect(page.getByText('2 songs')).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Filter by tag' })).toHaveCount(0);
 });
 
 // Rule (Tags in the song picker): the same row; the filter starts off each time the
