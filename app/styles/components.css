@@ -456,7 +456,7 @@
    pill drawn inside it (::before, behind the text): 36 px high, surface with a line
    border, small text in ink at 600. One look for the tag filter's chips
    (components/tag-filter.js, lists.css), the Tags field's suggestions
-   (components/tag-field.js, song-form-screen.css) and the Song view's tag row
+   (components/tag-field.js, tag-field.css) and the Song view's tag row
    (components/tag-row.js, stage.css); each place adds only its layout. On
    (aria-pressed): the accent fill. Keyboard focus: the accent ring around the pill.
    - `--dashed`: a dashed pill with no fill (a suggestion, a tag not yet added).
