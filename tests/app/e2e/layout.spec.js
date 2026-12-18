@@ -249,6 +249,15 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
     await expectFits(page);
 
+    // Tags (T-178): the suggestions, then 10 tags with a 30-character one and wide letters wrap.
+    const tags = page.getByRole('textbox', { name: 'Tags' });
+    await tags.click();
+    await expect(page.getByRole('group', { name: 'Suggested tags' })).toBeVisible();
+    await expectFits(page);
+    await tags.fill(`Slovak & Czech folk dance song,${'W'.repeat(30)},a,b,c,d,e,f,g,h,`);
+    await expect(page.locator('.tag-field__chip')).toHaveCount(10);
+    await expectFits(page);
+
     await button(page, 'No ChordPro yet? Use the AI prompt').click();
     const promptWindow = page.getByRole('dialog', { name: 'AI prompt' });
     const prompt = promptWindow.getByRole('textbox', { name: 'Prompt' });

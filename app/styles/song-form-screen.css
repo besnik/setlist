@@ -93,15 +93,16 @@
   white-space: nowrap;
 }
 
-/* × : 32 px wide inside the pill, its tap area 44 px high and wide (::after). */
+/* × : a 44 × 44 px button that reaches 4 px above and below the 36 px pill and 6 px
+   past its end (into the gap to the next chip), the × drawn in its middle. */
 .tag-field__remove {
-  position: relative;
   display: grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 100%;
-  padding: 0 4px 0 0;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: calc(-1 * var(--space-1)) -6px calc(-1 * var(--space-1)) -6px;
+  padding: 0;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
@@ -112,12 +113,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.tag-field__remove::after {
-  content: "";
-  position: absolute;
-  inset: -4px -6px;
-}
-
 .tag-field__remove:hover,
 .tag-field__remove:active {
   color: var(--color-ink);
@@ -125,7 +120,7 @@
 
 .tag-field__remove:focus-visible {
   outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
+  outline-offset: -6px;
 }
 
 /* The input and Add in one row; Add looks off while the input is empty (it then adds

@@ -597,14 +597,15 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 
 **Tags in the song form**
 
-- Rule: the song form has a field **Tags** after Key (the exact look: *UX and visual design*, decided by a prototype in T-178). It shows the song's tags as chips, each with a remove button (×, name "Remove tag <tag>"), and an input "Add a tag".
-- Rule: when the user types in the input and presses Enter, types a comma, or chooses a suggestion, then the tag is added to the song (cleaned, in its sorted place) and the input is emptied. A tag the song already has (the same tag, see above) is not added again; the input is emptied all the same.
+- Rule: the song form has a field **Tags** after Key (the look: *UX and visual design*, chosen from the prototype of T-178). It shows the song's tags as chips, each with a remove button (×, name "Remove tag <tag>"), and an input "Add a tag" with an **Add** button next to it (so a tag can be added by mouse or touch alone, without knowing about Enter; CEO, 2026-12-18).
+- Rule: when the user types in the input and taps Add, presses Enter, types a comma, or chooses a suggestion, then the tag is added to the song (cleaned, in its sorted place) and the input is emptied. A tag the song already has (the same tag, see above) is not added again; the input is emptied all the same.
 - Rule: while the user types, the app suggests the songbook's tags that contain the typed text (ignoring letter case and accents), at most 6, sorted, without the tags the song already has. With an empty input and the input focused, it suggests the songbook's tags used most (at most 6), so a common tag is one tap away. A tap on a suggestion adds it. Given the songbook has no tags, nothing is suggested.
 - Rule: tapping × on a chip removes the tag from the song (not from other songs).
+- Rule: Add and a suggestion leave the focus in the input (on a phone the keyboard stays open for the next tag); after × the focus goes to the next chip's ×, else the one before, else the input.
 - Rule: given a text is left in the input, when the user taps Save, then it is added as a tag first (nothing typed is lost) and then the checks below apply.
 - Rule: given the song would have more than 10 tags, when the user adds one, then it is not added, the input keeps the text and "At most 10 tags." shows below the field; Save with more than 10 (e.g. from the left text) shows the same message and saves nothing.
 - Rule: given a tag longer than 30 characters (after cleaning), when the user adds it or taps Save, then it is not added (Save: nothing is saved), the input keeps the text and "Too long: 34 characters, at most 30." shows below the field. Typing is never cut off.
-- Rule: the tags count for *Unsaved changes* and are kept in a draft (*Leaving by Back: a draft*) as the other fields; a change of their order alone is no change (they are sorted).
+- Rule: the tags count for *Unsaved changes* and are kept in a draft (*Leaving by Back: a draft*) as the other fields; a change of their order alone is no change (they are sorted). A text left in the input that Add would take counts too (Cancel asks first) and goes into the draft as a tag.
 - Rule: the input does not correct, capitalize or spell-check what is typed (as the key).
 
 **Tags in the Song view**
@@ -845,6 +846,11 @@ Phone, 320 px wide (288 px column). Edit form shown; the add form has the headin
 │ ┌──────────┐                   │  key field: short
 │ │ G        │                   │
 │ └──────────┘                   │
+│ Tags                           │  M203: chips, input + Add, suggestions
+│ (folk ×)                       │  (UX "Song tags (M203)", Tags field)
+│ ┌─────────────────────┐ (Add)  │
+│ │ Add a tag           │        │
+│ └─────────────────────┘        │
 │ Format (?)                     │  label + help button
 │ (•) Chords over lyrics         │  radio choices: one per row
 │ ( ) ChordPro                   │
@@ -1092,7 +1098,7 @@ After the tap: the YouTube player fills the box exactly (same size, same corner 
 
 ### Song tags (M203)
 
-The look of the new elements is chosen in the task that builds them, from a clickable prototype with 2–3 variants on the real screen (the `new-feature` skill, step 3): the filter row in T-177 (chosen, below), the form field in T-178 (its starting point below; the chosen look replaces it in that task's PR).
+The look of the new elements is chosen in the task that builds them, from a clickable prototype with 2–3 variants on the real screen (the `new-feature` skill, step 3): the filter row in T-177 (chosen, below), the form field in T-178 (chosen, below).
 
 **Filter row (Songs screen, song picker)** — chosen by the CEO from the T-177 prototype (2026-12-18): **one line of chips that scrolls sideways**. Why: a tag is one tap away, and the code stays the simplest (one row, nothing measured, no list to open). It costs one row of the list: on a 320 × 568 phone about three rows stay in view below the sticky top bar (four without tags) — accepted, as tags are used at home and at rehearsals, not on stage. Rejected: **B** — the chips wrap onto at most two lines, the rest behind "+N more" (more tags in sight, but the top bar grows by two lines and the row needs measuring); **C** — a "Tags ▾" button next to Add that opens a list of tags with their song counts, the tag that is on as a chip with × below the search field (the top bar keeps its height, but a tag takes two taps, and on a 320 px phone the count wraps below the heading).
 
@@ -1113,7 +1119,9 @@ Phone, 320 px wide:
 - **Chip:** a toggle button 44 px high (the tap area) holding a pill 36 px high, `--radius-pill`, `--color-surface` with a 1 px `--color-line` border, `small` text at 600 in ink, 14 px at the sides; 8 px apart; never shrinks, so a 30-character tag shows whole. On: `--color-accent-fill` (the accent pill's fill) with `--color-on-accent` text, `aria-pressed="true"`. Pressed and hover (mouse): `--color-line` pill. Keyboard focus: the 2 px accent ring 2 px around the pill. The tag's name is the button's name.
 - **No match with a tag on:** the empty state of *Songs screen* with the title "No songs match “<text>” in “<tag>”" (the tag as the row names it); the song picker keeps its "No songs found.".
 
-**Tags field (song form) — starting point**
+**Tags field (song form)** — chosen by the CEO from the T-178 prototype (2026-12-18): **A — the chips above a separate input, with an Add button next to the input, the suggestions as plain chips below**. Why: it looks like the other fields of the form, a tag is added by mouse or touch alone (the Add button; Enter and a comma stay as keyboard shortcuts), a common tag is one tap away, and the code stays the simplest. Rejected: **B** — one box holding the chips and the input (a "token field") with the suggestions as a list below (compact, but small targets on a phone and the most code: focus, keys and a list); **C** — the chips and a "+ Add tag" pill that opens a dialog with a find-or-add field and every tag of the songbook as on/off chips (easy to pick from all tags, but every change of the tags takes a dialog); **D** — A plus a link "All tags of the songbook…" that opens the dialog of C (a second way for the same thing; the suggestions already offer the most used tags and every tag that contains the typed text).
+
+Phone, 320 px wide:
 
 ```
 │ Key                            │
@@ -1122,17 +1130,20 @@ Phone, 320 px wide:
 │ └────────────────────────────┘ │
 │ Tags                           │  label as the other fields
 │ (Christmas ×) (Slovak ×)       │  chips of the song, wrapping
-│ ┌────────────────────────────┐ │
-│ │ Add a tag                  │ │  text field 48 px
-│ └────────────────────────────┘ │
-│ (folk) (English) (slow)        │  suggestions: plain chips below the field
+│ ┌─────────────────────┐ (Add)  │  text field 48 px + accent outline pill
+│ │ sl                  │        │  Add looks off (45 %) while the input is empty
+│ └─────────────────────┘        │
+│ At most 10 tags.               │  message (danger, small), when there is one
+│ (+ slow dances) (+ Slovak)     │  suggestions: dashed chips with a muted "+"
 │ Format (?)                     │
 ```
 
-- **Variants for the prototype (T-178):** A — chips above a separate input, suggestions as chips below (above); B — one box holding the chips and the input inline (a "token field"), suggestions as a list below it; C — the chips and a "+ Add tag" pill that opens a small dialog with the input and all tags of the songbook as checkable chips.
-- The × of a chip has a 44 px tap area; the chip's remove name is read as "Remove tag <tag>".
+- **Chip of the song:** a pill 36 px high in a 44 px row (4 px above and below), `--radius-pill`, `--color-surface` with a 1 px `--color-line` border, `small` text at 600 in ink, 14 px before the tag; chips wrap, 8 px apart. A tag too wide for the column (wide letters) ends with an ellipsis; its × reads the whole tag.
+- **×:** a 44 × 44 px button that reaches 4 px above and below the pill and 6 px past its end, the × (18 px, muted; ink on hover) in its middle; keyboard focus: the 2 px accent ring.
+- **Input and Add:** the text field of the form (48 px), and `pill-button--accent-outline` "Add" 8 px to its right; the input's error state (danger border) and the message below the row while a tag is refused.
+- **Suggestion:** a plain button 44 px high holding a pill 36 px high with a 1 px dashed `--color-line` border and no fill, a muted "+" before the tag, `small` text at 600 in ink; pressed and hover: `--color-line` fill; keyboard focus: the accent ring around the pill. Its name is "Add tag <tag>". Shown while text is typed, and with an empty input while the field has the focus; none when nothing matches.
 
-**Self-check** (for the chosen variants, in T-177 and T-178; the filter row checked in T-177: no sideways scroll of the page and 44 px targets at 320 px in the layout test, the on chip as the accent pill): a 30-character tag (`small` 14 px ≈ 210 px + padding) fits as one chip in the 288 px column at 320 px; 10 tags wrap in the form without a sideways scroll of the page; the on chip meets 4.5 : 1 (`--color-on-accent` on `--color-accent-fill`, as the accent pills); the Song view row keeps the T-151 values (at most 3 pills + "+N" on one line at 320 px: three 30-character tags do not fit, so a pill shortens with an ellipsis — its width is set in T-179, the whole tag shows after "+N" or in the form).
+**Self-check** (for the chosen variants, in T-177 and T-178; the filter row checked in T-177: no sideways scroll of the page and 44 px targets at 320 px in the layout test, the on chip as the accent pill): a 30-character tag (`small` 14 px ≈ 210 px + padding) fits as one chip in the 288 px column at 320 px; 10 tags wrap in the form without a sideways scroll of the page, every × a 44 px target (checked in T-178 by the layout test, also with 30 wide letters); the on chip meets 4.5 : 1 (`--color-on-accent` on `--color-accent-fill`, as the accent pills); the Song view row keeps the T-151 values (at most 3 pills + "+N" on one line at 320 px: three 30-character tags do not fit, so a pill shortens with an ellipsis — its width is set in T-179, the whole tag shows after "+N" or in the form).
 
 ### Print a song (M101, T-124)
 
