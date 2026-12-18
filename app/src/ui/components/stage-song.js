@@ -21,7 +21,7 @@ import { artistName } from './artist-name.js';
 import { chordproSheet } from './chordpro-sheet.js';
 import { transposeChip } from './key-chip.js';
 import { plainSheet } from './plain-sheet.js';
-import { songTags } from './song-tags.js';
+import { tagRow } from './tag-row.js';
 import { transposePanel } from './transpose-panel.js';
 import { unreadableChip, unreadablePanel } from './unreadable-panel.js';
 import { DEFAULT_CHORD_NOTATION, chordDisplay } from '../../domain/chord-notation.js';
@@ -53,7 +53,7 @@ export function stageSong(song, fontSize, { actions = '', header = CLOSED_HEADER
       </div>
       ${header.panel === 'transpose' ? transposePanel(song, header.failed, display) : ''}
       ${report && header.panel === 'unreadable' ? unreadablePanel(song, report, header.failed) : ''}
-      ${tags ? songTags(song.tags) : ''}
+      ${tags ? tagRow(song.tags) : ''}
     </header>
     ${songSheet(song, fontSize, display)}
     ${sourceLine(song.source)}

@@ -15,7 +15,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.18.6';
+const VERSION = '2026.12.18.7';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -86,6 +86,7 @@ const FILES = [
   'src/ui/song-draft.js',
   'src/ui/song-start.js',
   'src/ui/tag-entry.js',
+  'src/ui/tag-chips.js',
   'src/ui/stage.js',
   'src/ui/sync-conflicts.js',
   'src/ui/sync-flow.js',
@@ -126,7 +127,7 @@ const FILES = [
   'src/ui/components/tab-bar.js',
   'src/ui/components/tag-field.js',
   'src/ui/components/tag-filter.js',
-  'src/ui/components/song-tags.js',
+  'src/ui/components/tag-row.js',
   'src/ui/components/transpose-panel.js',
   'src/ui/components/unreadable-panel.js',
   'src/ui/components/video-block.js',

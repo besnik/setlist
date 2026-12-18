@@ -75,7 +75,7 @@ test('the empty states: no match, and no songs at all', () => {
   assert.match(noMatch, /<p class="empty-state__text">Search looks in titles, artists and tags\.<\/p>/);
   assert.match(noMatch, /data-action="clear-search">Clear search</);
 
-  const empty = String(songList([], [], undefined, { text: 'abc' }));
+  const empty = String(songList([], [], undefined, { text: 'abc', tag: '' }));
   assert.match(empty, /<p class="empty-state__title">No songs yet<\/p>/);
   assert.match(empty, /Add your first song, or import a file you exported before\./);
   assert.match(empty, /data-action="import-file">Import file</);
@@ -94,10 +94,10 @@ test('no match with a tag filter names the tag', () => {
 // Rule (Song list, T-150): the count is the total, or "<shown> of <total>" while searching.
 test('the count line: all songs, or how many match while searching', () => {
   const songs = [song('A'), song('B'), song('C')];
-  assert.equal(songCount(songs, songs, { text: '' }), '3 songs');
-  assert.equal(songCount(songs, songs, { text: '   ' }), '3 songs');
-  assert.equal(songCount(songs, [songs[0]], { text: 'a' }), '1 of 3');
-  assert.equal(songCount([songs[0]], [songs[0]], { text: '' }), '1 song');
+  assert.equal(songCount(songs, songs, { text: '', tag: '' }), '3 songs');
+  assert.equal(songCount(songs, songs, { text: '   ', tag: '' }), '3 songs');
+  assert.equal(songCount(songs, [songs[0]], { text: 'a', tag: '' }), '1 of 3');
+  assert.equal(songCount([songs[0]], [songs[0]], { text: '', tag: '' }), '1 song');
   // Song tags (M203): a tag filter on counts as a search.
   assert.equal(songCount(songs, songs.slice(0, 2), { text: '', tag: 'folk' }), '2 of 3');
 });
@@ -106,10 +106,10 @@ test('the count line: all songs, or how many match while searching', () => {
 // marked; "Unknown artist" is never marked; the parts stay escaped.
 test('rows mark where the search matches', () => {
   const songs = [{ ...song('Tichá noc'), artist: 'Gruber & Mohr' }, song('Ánanás <b>')];
-  assert.match(String(songList(songs, songs, undefined, { text: ' A N ' })), /Tich<mark class="song-row__match">á n<\/mark>oc/);
-  assert.match(String(songList(songs, songs, undefined, { text: 'anana' })), /<mark class="song-row__match">Ánaná<\/mark>s &lt;b&gt;/);
-  assert.match(String(songList(songs, songs, undefined, { text: 'mohr' })), /Gruber &amp; <mark class="song-row__match">Mohr<\/mark>/);
-  assert.doesNotMatch(String(songList([song('X')], [song('X')], undefined, { text: 'unknown' })), /<mark/);
+  assert.match(String(songList(songs, songs, undefined, { text: ' A N ', tag: '' })), /Tich<mark class="song-row__match">á n<\/mark>oc/);
+  assert.match(String(songList(songs, songs, undefined, { text: 'anana', tag: '' })), /<mark class="song-row__match">Ánaná<\/mark>s &lt;b&gt;/);
+  assert.match(String(songList(songs, songs, undefined, { text: 'mohr', tag: '' })), /Gruber &amp; <mark class="song-row__match">Mohr<\/mark>/);
+  assert.doesNotMatch(String(songList([song('X')], [song('X')], undefined, { text: 'unknown', tag: '' })), /<mark/);
   assert.doesNotMatch(String(songList(songs, songs)), /<mark/);
 });
 

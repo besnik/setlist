@@ -160,3 +160,28 @@ export function addTag(tags, text, songs) {
   const message = tagsError(added);
   return message === '' ? { tags: sortTags(added), message } : { tags: [...tags], message };
 }
+
+/**
+ * The song form takes a typed text with commas (songs.md, "Tags in the song form"): each
+ * part before a comma is added as by addTag; the first part that is not taken stays in
+ * the input with the rest (without a comma that ends the text), and its message says
+ * why. Without a comma nothing is added and the text stays as typed.
+ * @param {readonly string[]} tags the song's tags in the form
+ * @param {string} value the input as typed
+ * @param {readonly import('./songs.js').Song[]} songs the songbook
+ * @returns {{ tags: string[], text: string, message: string }}
+ */
+export function addTypedTags(tags, value, songs) {
+  const parts = value.split(',');
+  let text = /** @type {string} */ (parts.pop());
+  let current = [...tags];
+  for (let index = 0; index < parts.length; index += 1) {
+    const result = addTag(current, parts[index], songs);
+    current = result.tags;
+    if (result.message !== '') {
+      text = [...parts.slice(index), text].join(',').replace(/,$/u, '');
+      return { tags: current, text, message: result.message };
+    }
+  }
+  return { tags: current, text, message: '' };
+}

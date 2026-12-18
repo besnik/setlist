@@ -80,7 +80,7 @@
   display: flex;
   align-items: center;
   max-width: 100%;
-  height: 36px;
+  height: calc(var(--touch-min) - 2 * var(--space-1));
   margin: var(--space-1) 0;
   padding-left: 14px;
   border: 1px solid var(--color-line);
@@ -144,54 +144,15 @@
   opacity: 0.45;
 }
 
-/* A suggestion: the whole 44 px is the button, the pill inside it (::before) dashed,
-   with a muted "+" before the tag (as the tag filter's chip, lists.css). */
+/* A suggestion: a dashed tag pill (components.css) with a muted "+" before the tag. */
 .tag-field__suggestions {
   margin-top: var(--space-1);
 }
 
 .tag-field__suggestion {
-  position: relative;
   display: inline-flex;
   align-items: center;
-  isolation: isolate;
-  flex: none;
   max-width: 100%;
-  height: var(--touch-min);
-  padding: 0 14px;
-  border: 0;
-  background: none;
-  color: var(--color-ink);
-  font: inherit;
-  font-size: var(--text-small-size);
-  font-weight: 600;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.tag-field__suggestion::before {
-  content: "";
-  position: absolute;
-  inset: var(--space-1) 0;
-  z-index: -1;
-  border: 1px dashed var(--color-line);
-  border-radius: var(--radius-pill);
-}
-
-.tag-field__suggestion:hover::before,
-.tag-field__suggestion:active::before {
-  background: var(--color-line);
-}
-
-.tag-field__suggestion:focus-visible {
-  outline: none;
-}
-
-.tag-field__suggestion:focus-visible::before {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
 }
 
 /* A tag too wide for the column (wide letters) ends with an ellipsis; its × and the

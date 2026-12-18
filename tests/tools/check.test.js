@@ -144,6 +144,15 @@ test('views and components are pure', () => {
   assert.match(pureViewProblems('app/src/ui/components/x.js', `const w = window.innerWidth;`)[0], /uses 'window'/);
   assert.match(pureViewProblems(view, `document.title = song.title;`)[0], /uses 'document'/);
   assert.deepEqual(pureViewProblems('app/src/ui/screens/song-screen.js', `window.scrollTo(0, 0);`), []);
+  // An element passed in still lets a component change the page (M203 review).
+  const component = 'app/src/ui/components/x.js';
+  assert.match(pureViewProblems(component, `root.querySelectorAll('.chip');`)[0], /works on the page \('\.querySelectorAll'\).*pure/);
+  assert.match(pureViewProblems(component, `chip.setAttribute('aria-pressed', 'true');`)[0], /'\.setAttribute'/);
+  assert.match(pureViewProblems(component, `extra[0]?.focus();`)[0], /'\.focus'/);
+  assert.match(pureViewProblems(component, `more?.remove();`)[0], /'\.remove'/);
+  assert.match(pureViewProblems(component, `tag.dataset.extra = 'false';`)[0], /'\.dataset'/);
+  assert.deepEqual(pureViewProblems(component, `// the screen calls .focus() and .remove()`), []);
+  assert.deepEqual(pureViewProblems('app/src/ui/tag-chips.js', `root.querySelector('.x')?.remove();`), []);
 });
 
 test('main.js only wires the layers together', () => {

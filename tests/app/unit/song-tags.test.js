@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTag, cleanTag, libraryTags, sameTags, songTags, sortTags, spellingOf, suggestTags, tagKey } from '../../../app/src/domain/song-tags.js';
+import { addTag, addTypedTags, cleanTag, libraryTags, sameTags, songTags, sortTags, spellingOf, suggestTags, tagKey } from '../../../app/src/domain/song-tags.js';
 
 const song = (id, tags) => ({ id, title: id, artist: '', key: '', text: '', format: 'plain', notation: 'german', createdAt: '', updatedAt: '', ...(tags && { tags }) });
 
@@ -104,4 +104,17 @@ test('the form adds a typed tag within the limits', () => {
   const ten = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
   assert.deepEqual(addTag(ten, 'k', []), { tags: ten, message: 'At most 10 tags.' });
   assert.deepEqual(addTag(ten, 'A', []), { tags: ten, message: '' });
+});
+
+// Rules (Tags in the song form): a typed comma adds each part before it as Add does; the
+// first part not taken stays in the input with the rest, without a comma that ends the
+// text, and its message shows; a text without a comma stays as typed.
+test('the form adds the tags before a typed comma', () => {
+  const songs = [song('1', ['Folk'])];
+  assert.deepEqual(addTypedTags(['b'], 'folk,ballad,', songs), { tags: ['b', 'ballad', 'Folk'], text: '', message: '' });
+  assert.deepEqual(addTypedTags([], 'a, ,a,sl', []), { tags: ['a'], text: 'sl', message: '' });
+  assert.deepEqual(addTypedTags([], 'slow', []), { tags: [], text: 'slow', message: '' });
+  const nine = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
+  assert.deepEqual(addTypedTags(nine, 'j,k,l,', []), { tags: [...nine, 'j'], text: 'k,l', message: 'At most 10 tags.' });
+  assert.deepEqual(addTypedTags([], `${'x'.repeat(31)},ok`, []), { tags: [], text: `${'x'.repeat(31)},ok`, message: 'Too long: 31 characters, at most 30.' });
 });

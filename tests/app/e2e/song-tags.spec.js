@@ -35,10 +35,13 @@ const search = (page) => page.getByRole('searchbox', { name: 'Search songs' });
 const chip = (page, name) => page.getByRole('group', { name: 'Filter by tag' }).getByRole('button', { name, exact: true });
 const titles = (page) => page.locator('.song-row__title');
 
-// Rules (Filter by a tag; Search; Song list): the chips sorted; one tag on at a time,
-// with the count "4 of 7"; the tag and the text together; the no-match texts; Clear
-// search empties the text and turns the filter off; the search finds a tag.
-test('the Songs screen filters by a tag and searches the tags', async ({ page }) => {
+// Rules (Filter by a tag; Search; Song list; setlists.md, Navigation): the chips sorted;
+// one tag on at a time, with the count "4 of 7"; the tag and the text together; the
+// no-match texts; Clear search empties the text and turns the filter off; the search
+// finds a tag. The filter is kept while the app is open (Setlists and back), starts off
+// after a reload, and is off when no song has the tag any more. A songbook without
+// tags has no row: tag-filter.test.js.
+test('the Songs screen filters by a tag, searches the tags and keeps the filter', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('7 songs')).toBeVisible();
   await expect(search(page)).toHaveAttribute('placeholder', 'Search title, artist, tag');
@@ -72,13 +75,7 @@ test('the Songs screen filters by a tag and searches the tags', async ({ page })
   await chip(page, 'English').click();
   await expect(chip(page, 'English')).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByText('7 songs')).toBeVisible();
-});
 
-// Rules (Filter by a tag; setlists.md, Navigation): the filter is kept while the app is
-// open (Setlists and back), starts off after a reload, and is off when no song has
-// the tag any more. A songbook without tags has no row: tag-filter.test.js.
-test('the filter is kept while the app is open, and goes off with its last song', async ({ page }) => {
-  await page.goto('./');
   await chip(page, 'Christmas').click();
   await expect(page.getByText('1 of 7')).toBeVisible();
   await page.getByRole('link', { name: 'Setlists', exact: true }).click();
@@ -137,8 +134,12 @@ const formButton = (page, name) => page.getByRole('button', { name, exact: true 
 
 // Rules (Tags in the song form; What a tag is): Add, Enter, a comma and a suggestion add a
 // tag in its sorted place, in the songbook's spelling; a tag the song has is not added
-// twice; × removes it; the suggestions; the tags are saved with the song.
-test('the song form adds and removes tags', async ({ page }) => {
+// twice; × removes it; the suggestions. An 11th tag or one over 30 characters is not
+// added and its message shows, the text kept; Save adds a typed tag first, and stops
+// with the message when it breaks a limit; a typed tag is an unsaved change and goes
+// into the draft (kept as the other fields); the tags are saved with the song.
+test('the song form adds and removes tags within the limits', async ({ page }) => {
+  await page.goto('./');
   await page.goto('./#/song/sample-greensleeves/edit');
   await expect(songChips(page)).toHaveText(['English', 'folk']);
   await expect(page.locator('.field-label')).toHaveText(['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Source', 'Video']);
@@ -167,19 +168,8 @@ test('the song form adds and removes tags', async ({ page }) => {
   await expect(songChips(page)).toHaveText(['Christmas', 'English', 'folk', 'Slovak', 'slow dance']);
   await expect(formButton(page, 'Remove tag Christmas')).toBeFocused();
 
-  await formButton(page, 'Save').click();
-  await expect(page).toHaveURL(/#\/song\/sample-greensleeves$/);
-  const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
-  expect(stored.tags).toEqual(['Christmas', 'English', 'folk', 'Slovak', 'slow dance']);
-});
 
-// Rules (Tags in the song form): an 11th tag or one over 30 characters is not added and
-// its message shows, the text kept; Save adds a typed tag first, and stops with the
-// message when it breaks a limit; a typed tag is an unsaved change and goes into the
-// draft (kept as the other fields).
-test('the song form keeps the tag limits and adds a typed tag on Save', async ({ page }) => {
-  await page.goto('./');
-  await page.goto('./#/song/sample-greensleeves/edit');
+  // The limits.
   const long = 'x'.repeat(34);
   await tagsInput(page).fill(long);
   await tagsInput(page).press('Enter');
@@ -193,10 +183,10 @@ test('the song form keeps the tag limits and adds a typed tag on Save', async ({
   await expect(tagsInput(page)).toBeFocused();
   await expect(page).toHaveURL(/\/edit$/);
 
-  await tagsInput(page).fill('a,b,c,d,e,f,g,h,i,');
+  await tagsInput(page).fill('a,b,c,d,e,f,');
   await expect(songChips(page)).toHaveCount(10);
   await expect(page.getByText('At most 10 tags.')).toBeVisible();
-  await expect(tagsInput(page)).toHaveValue('i');
+  await expect(tagsInput(page)).toHaveValue('f');
 
   await formButton(page, 'Remove tag a').click();
   await tagsInput(page).fill('Last one');
@@ -208,46 +198,40 @@ test('the song form keeps the tag limits and adds a typed tag on Save', async ({
   await page.goForward();
   await expect(page.getByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
   await formButton(page, 'Continue editing').click();
-  await expect(songChips(page)).toHaveText(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
+  await expect(songChips(page)).toHaveText(['b', 'c', 'Christmas', 'd', 'e', 'English', 'folk', 'Last one', 'Slovak', 'slow dance']);
 
   await formButton(page, 'Save').click();
   await expect(page).toHaveURL(/#\/song\/sample-greensleeves$/);
   const stored = (await inStore(page, 'songs', 'getAll')).find((stored) => stored.id === 'sample-greensleeves');
-  expect(stored.tags).toEqual(['b', 'c', 'd', 'e', 'English', 'f', 'folk', 'g', 'h', 'Last one']);
+  expect(stored.tags).toEqual(['b', 'c', 'Christmas', 'd', 'e', 'English', 'folk', 'Last one', 'Slovak', 'slow dance']);
 });
 
 // Tags in the Song view (songs.md, "Song tags", T-179): a quiet row of the song's tags
-// (sorted); a tap opens the Songs screen filtered by the tag with an empty search, and
-// Back returns to the Song view; a song with no tags has no row; "+N" shows the rest;
-// play mode shows no tags.
+// (sorted), at most 3, and "+N" shows the rest; a tap opens the Songs screen filtered by
+// the tag with an empty search, and Back returns to the Song view; a song with no tags
+// has no row. Play mode shows no tags: tag-row.test.js.
 test('the Song view shows the tags and a tap filters the Songs screen', async ({ page }) => {
-  await page.goto('./');
-  await search(page).fill('green');
-  await page.getByRole('link', { name: /Greensleeves/ }).click();
-  const row = page.getByRole('group', { name: 'Tags' });
-  await expect(row.getByRole('button')).toHaveText(['English', 'folk']);
-
-  await row.getByRole('button', { name: 'folk' }).click();
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
-  await expect(chip(page, 'folk')).toHaveAttribute('aria-pressed', 'true');
-  await expect(search(page)).toHaveValue('');
-  await expect(page.getByText('4 of 7')).toBeVisible();
-
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Greensleeves' })).toBeVisible();
-});
-
-test('"+N" shows the tags behind it, and a song without tags has no row', async ({ page }) => {
-  const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-29T10:00:00.000Z' };
   await seedDatabase(page, 4, { songs: [
-    { id: 'many', title: 'Many', artist: 'Me', key: 'Am', text: 'la', format: 'plain', notation: 'german', tags: ['a', 'b', 'c', 'd', 'e'], ...times },
-    { id: 'none', title: 'None', artist: 'Me', key: 'Am', text: 'la', format: 'plain', notation: 'german', ...times },
+    song('many', { title: 'Many', tags: ['a', 'b', 'c', 'd', 'e'] }),
+    song('none', { title: 'None' }),
   ] });
-  await page.goto('./#/song/many');
+  await page.goto('./');
+  await search(page).fill('many');
+  await page.getByRole('link', { name: /Many/ }).click();
   const row = page.getByRole('group', { name: 'Tags' });
   await expect(row.getByRole('button')).toHaveText(['a', 'b', 'c', '+2']);
   await row.getByRole('button', { name: 'Show 2 more tags' }).click();
   await expect(row.getByRole('button')).toHaveText(['a', 'b', 'c', 'd', 'e']);
+  await expect(row.getByRole('button', { name: 'd', exact: true })).toBeFocused();
+
+  await row.getByRole('button', { name: 'd', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  await expect(chip(page, 'd')).toHaveAttribute('aria-pressed', 'true');
+  await expect(search(page)).toHaveValue('');
+  await expect(page.getByText('1 of 2')).toBeVisible();
+
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Many' })).toBeVisible();
 
   await page.goto('./#/song/none');
   await expect(page.getByRole('heading', { name: 'None' })).toBeVisible();

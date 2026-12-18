@@ -449,3 +449,96 @@
   flex: none;
   color: var(--color-muted);
 }
+
+/* ---- Components (M203) ---- */
+
+/* Tag pill (T-180; songs.md, "Song tags"): a button that is the 44 px tap area, with the
+   pill drawn inside it (::before, behind the text): 36 px high, surface with a line
+   border, small text in ink at 600. One look for the tag filter's chips
+   (components/tag-filter.js, lists.css), the Tags field's suggestions
+   (components/tag-field.js, song-form-screen.css) and the Song view's tag row
+   (components/tag-row.js, stage.css); each place adds only its layout. On
+   (aria-pressed): the accent fill. Keyboard focus: the accent ring around the pill.
+   - `--dashed`: a dashed pill with no fill (a suggestion, a tag not yet added).
+   - `--small`: a quiet 28 px pill with no fill and 13 px text that may wrap (the Song view).
+   - `--muted`: muted text at the normal weight (the Song view's tags; its "+N" stays ink). */
+.tag-pill {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  height: var(--touch-min);
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tag-pill::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1) 0;
+  z-index: -1;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.tag-pill:active::before {
+  background: var(--color-line);
+}
+
+.tag-pill[aria-pressed="true"] {
+  color: var(--color-on-accent);
+}
+
+.tag-pill[aria-pressed="true"]::before {
+  border-color: transparent;
+  background-color: var(--color-accent-fill);
+  background-image: var(--color-accent-fill-gradient);
+}
+
+.tag-pill:focus-visible {
+  outline: none;
+}
+
+.tag-pill:focus-visible::before {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .tag-pill:hover:not([aria-pressed="true"])::before {
+    background: var(--color-line);
+  }
+}
+
+.tag-pill--dashed::before {
+  border-style: dashed;
+  background: none;
+}
+
+.tag-pill--small {
+  min-width: var(--touch-min);
+  max-width: 100%;
+  padding: 0 11px;
+  font-size: var(--text-chip-size);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tag-pill--small::before {
+  inset: var(--space-2) 0;
+  background: none;
+}
+
+.tag-pill--muted {
+  color: var(--color-muted);
+  font-weight: inherit;
+}

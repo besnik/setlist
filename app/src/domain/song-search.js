@@ -15,6 +15,17 @@
 export const EMPTY_QUERY = Object.freeze({ text: '', tag: '' });
 
 /**
+ * The query after a tap on a tag's chip (songs.md, Filter by a tag): the tag that was
+ * off is on (in place of any other), the tag that was on is off.
+ * @param {SongQuery} query
+ * @param {string} key the key of the tapped tag
+ * @returns {SongQuery}
+ */
+export function toggleTag(query, key) {
+  return { ...query, tag: query.tag === key ? '' : key };
+}
+
+/**
  * Lowercases the text and removes accents ('Pieseň' → 'piesen'), for matching.
  * @param {string} text
  * @returns {string}
@@ -34,7 +45,7 @@ export function foldText(text) {
  */
 function songMatcher(query) {
   const needle = foldText(query.text.trim());
-  const tag = query.tag ?? '';
+  const { tag } = query;
   return (song) => {
     const tags = (song.tags ?? []).map(foldText);
     if (tag !== '' && !tags.includes(tag)) return false;
@@ -48,7 +59,7 @@ function songMatcher(query) {
  * @param {SongQuery} query
  */
 export function isFiltered(query) {
-  return query.text.trim() !== '' || (query.tag ?? '') !== '';
+  return query.text.trim() !== '' || query.tag !== '';
 }
 
 /**

@@ -248,10 +248,14 @@ export function rawHtmlProblems(path, source) {
 const PURE_UI_DIRS = ['app/src/ui/views/', 'app/src/ui/components/'];
 const PURE_UI_IMPORTS = ['app/src/ui/html.js', 'app/src/ui/routes.js', ...PURE_UI_DIRS, DOMAIN_DIR];
 const BROWSER_GLOBALS = /\b(?:window|document|location|history|navigator|localStorage|sessionStorage|indexedDB|fetch)\b/g;
+// Calls that find, change or move the focus in a drawn page (M203 review: an element passed in
+// lets a component change the page without any global).
+const PAGE_CALLS = /\.(?:querySelector(?:All)?|getElementById|closest|setAttribute|removeAttribute|toggleAttribute|addEventListener|focus|blur|remove|append|prepend|replaceWith|scrollIntoView)\s*\(|\.(?:classList|dataset)\b/g;
 
 /**
  * Checks rule 9: views and components only turn state into HTML. Loading data,
- * reacting to events and other side effects belong to the screens (ui/screens/).
+ * reacting to events, changing a drawn page and other side effects belong to the
+ * screens (ui/screens/) and the ui/ modules they use.
  * @param {string} path repository-relative path with forward slashes
  * @param {string} source file content
  * @returns {string[]} problem messages
@@ -269,6 +273,9 @@ export function pureViewProblems(path, source) {
   const code = stripComments(source).replace(/import\([^)]*\)/g, '');
   for (const name of new Set(code.match(BROWSER_GLOBALS) ?? [])) {
     problems.push(`${path}: uses '${name}'. ${hint}`);
+  }
+  for (const call of new Set(code.match(PAGE_CALLS) ?? [])) {
+    problems.push(`${path}: works on the page ('${call.replace(/\s*\($/, '')}'). ${hint}`);
   }
   return problems;
 }
