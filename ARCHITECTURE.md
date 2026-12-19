@@ -41,7 +41,7 @@ package.json          development commands and dependencies only
 wrangler.jsonc        the Cloudflare Worker `setlist`: no code, it serves the folder tools/build.js assembles in _site/ (git-ignored)
 ```
 
-Future parts get their own folder when they are needed, e.g. `server/`. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates").
+Future parts get their own folder when they are needed, e.g. `server/`. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"). The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `HOMEPAGE_URL` in `domain/feedback-mail.js`.
 
 ## Layers of the app
 
@@ -341,6 +341,7 @@ Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#m
 |---|---|
 | `https://setlist.halitestudios.workers.dev/` | The same app at the root of the address: the production of the Cloudflare Worker `setlist`, the prod app ([environments.md](docs/product/specs/environments.md#addresses-m103)). |
 | `https://pr-<number>-setlist.halitestudios.workers.dev/` | The preview of a pull request (e.g. `pr-212-setlist…` for #212): a copy with its own stored data, `noindex`, deleted when the pull request closes. |
+| `https://www.halitestudios.workers.dev/setlist/` | Not the app: the landing page, served by the Worker `www` of `besnik/halite-studios` (the studio home page is at its root). |
 
 **CI:** every pull request runs `.github/workflows/ci.yml`: a first job runs the check and the unit tests, then the e2e tests run in two parallel jobs (Chromium, WebKit) in the Playwright Docker image whose version is read from `package.json` ([ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md)). A markdown-only pull request runs only the check, and a newer push cancels the older run. When all tests of a pull request from this repository passed, the `preview` job assembles the preview (`node tools/build.js preview _site --commit <sha> --pr <number>`: `app/` with the commit appended to `VERSION`, so every push is an update, the strip `Preview - GitHub PR-<number>` at the top of every `.html` page (right after `<body>`), a link to the pull request, and a `_headers` file with `X-Robots-Tag: noindex`), publishes it with `wrangler preview` under the name `pr-<number>`; the run's summary links its address. It is the only job that gets the Cloudflare secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`); forks get no preview. `.github/workflows/preview-delete.yml` deletes the preview when the pull request closes ([ADR P-0013](docs/product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md)).
 

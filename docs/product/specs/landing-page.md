@@ -3,7 +3,7 @@
 - **Status:** approved
 
 <!-- A marketing page, not a feature of the app: it lives in the repository besnik/halite-studios,
-     folder setlist/ (M212). This spec is its plan; the page itself is edited only there. -->
+     folder setlist/ (built in M212). This spec says what it must be; the page itself is edited only there. -->
 
 ## Purpose
 
@@ -15,7 +15,7 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 
 - Rule: the page is `setlist/index.html` of the repository `besnik/halite-studios`, published at `https://www.halitestudios.workers.dev/setlist/` (`…/setlist` leads there too, by Cloudflare's static assets). A pull request's preview has it at the same path of the preview's address.
 - Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only link to another page of this site is the header link to the studio home page (`../`).
-- Rule: the page is edited only in `halite-studios`; this repository holds only its plan (this spec, [M212](../../plan/milestones/M212-landing-page.md)). Nothing is copied or synced between the two repositories by a script.
+- Rule: the page is edited only in `halite-studios`; this repository holds only its spec. Nothing is copied or synced between the two repositories by a script. A Setlist session adds `halite-studios` to the session and opens the pull request there.
 
 ### Sections
 
@@ -38,7 +38,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 - Rule: the page uses four of the README's screenshots (`docs/screenshots/`: song, song-edit, setlist, play; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlist* and *play*.
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
-- Rule: screenshots are served small enough for a phone: each image at most ~150 kB (WebP, about 460 px wide at 1× and 920 px at 2× with `srcset`; the source PNGs are 147–183 kB, the WebP files 15–36 kB).
+- Rule: screenshots are served small enough for a phone: WebP, each image at most ~150 kB, a 1× and a 2× size by `srcset`.
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
 ### Language
@@ -56,14 +56,16 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 ### Privacy and technology
 
 - Rule: plain HTML and CSS, no JavaScript — the page has nothing that needs it.
-- Rule: no analytics, cookies, third-party scripts or fonts; the page makes no request outside `www.halitestudios.workers.dev` until the visitor follows a link.
+- Rule: no analytics, cookies, third-party scripts or fonts; the page makes no request outside `www.halitestudios.workers.dev` until the visitor follows a link. If analytics ever come, the privacy notice ([M213](../../plan/milestones/M213-terms-and-privacy.md)) changes with them.
 - Rule: the page works without a service worker and is not offline (it is a website, not the app).
+- Rule: the fonts are published with their OFL licence files next to them; the site's own licence (all rights reserved) covers the page and the screenshots, not the fonts.
+- No ADR, no dependency and no change of the app come with the page; the app only links it (About → *Homepage*, [settings.md](settings.md#about-and-feedback-m101)) and so does the README.
 
 ### Stages of publication
 
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
-- **Stage 2 (friends) — this spec, M212:** all sections above in English, the status line "free, in preview", e-mail as the feedback channel. No terms or privacy notice yet: friends get the link from the CEO.
+- **Stage 2 (friends) — now:** all sections above in English, the status line "free, in preview", e-mail as the feedback channel. No terms or privacy notice yet: friends get the link from the CEO.
 - **Stage 3 (SK/CZ community):** the page needs, in addition, the links to the terms of use and the privacy notice (M213), the Slovak and Czech pages (M311), and the status line updated when the app leaves preview. A social channel, if the CEO opens one, is added to *Who makes it* then.
 - **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
 
@@ -74,26 +76,26 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - **Tokens copied, not linked:** the page has its own `setlist/landing.css` with the colour, type and spacing values copied from the app's tokens — the Orange accent only, light and dark by `prefers-color-scheme` (no theme switch). The app's `tokens.css` is not linked across sites: the page must not break when the app's styles change.
 - **Fonts:** Bricolage Grotesque 700 (headings) and DM Sans 400 and 600 (text), the app's WOFF2 files with their OFL licence files copied into `setlist/fonts/`; `font-display: swap`. No JetBrains Mono (no song text on the page).
 - **Icon:** the app's icon (`icon-192.png`) in the header and as the page's favicon.
-- **Column:** one centered column of `--content-max` (720 px) with the app's gutters; *How it works* may show its three screenshots side by side from 900 px, inside a wider row of at most 960 px. Mobile first from 320 px wide; nothing widens the page.
-- **Buttons:** pill buttons at least 44 px high (`--touch-min`); *Open the app* filled (`--color-accent-fill`, `--color-on-accent` text), *Read the guide* outlined in `--color-line` with `--color-ink` text. Both stay on one row from 360 px and stack below it.
-- **Screenshots:** in a rounded frame (`--radius-card`) with a thin `--color-line` border, so the light screenshots read on the dark page too.
+- **Column:** one centered column with the app's content width and gutters; some sections use a somewhat wider row. Mobile first from 320 px wide; nothing widens the page.
+- **Buttons:** pill buttons at least 44 px high (the app's touch size); *Open the app* filled in the accent, *Read the guide* outlined. Both stay on one row from 360 px wide and stack below it.
+- **Screenshots:** in a rounded frame with a thin line border, so the light screenshots read on the dark page too.
 - **Contrast:** the pairs of the guidelines' *Contrast* table apply (ink and muted on bg and surface, on-accent on accent-fill); no new colour.
 
 **Layout — B, split hero (CEO, 2026-12-19, from a prototype of three variants in T-194):**
 
 - On a phone the page is one column; the hero screenshot is below the status line.
-- From 720 px the hero is two columns inside the wider row of 960 px: the headline, line, buttons and status line on the left, the *song* screenshot (at most 300 px wide) on the right, vertically centred. The header uses the same 960 px row, so the name and the studio link line up with the hero.
-- *How it works*: three cards (`--color-surface`, `--color-line` border, `--radius-card`), each a numbered heading (the number in an accent circle on `--color-tint`), the text and the screenshot; side by side from 900 px in the 960 px row, one under another below.
-- *What you get*: the list in two columns from 640 px, each item with a thin `--color-line` rule at its start.
+- On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the studio link line up with the hero.
+- *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
+- *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
 - *Install*: the three ways as small cards.
 - *Questions*: each question opens its answer in place (`<details>`, no script), one per row with a + / – marker.
-- Variants not chosen: A (classic column, the hero screenshot below the buttons also on a computer) and C (*How it works* as alternating rows) — A shows little of the app on the first screen of a computer; C makes the page about a quarter longer.
+- Rule: the hero's headline, line and buttons fit the first screen of a phone.
 
-Self-check (confirmed in T-194 on layout B): at 320 px nothing scrolls sideways and both buttons are at least 44 px high; the hero's headline, line and buttons fit the first screen of a 360 × 640 phone; the screenshots read in both themes.
+The exact sizes, breakpoints and copied token values live in `setlist/landing.css` of `halite-studios`.
 
 ## Copy
 
-*Draft by the Marketing lead (T-193); the CEO approves it with this spec. T-194 uses it word for word; a change of the copy later is a change of this section.*
+*Approved by the CEO with this spec (2026-12-19). The page uses it word for word; a change of the copy is a change of this section.*
 
 ### Title and description
 
@@ -180,13 +182,6 @@ I am a guitarist and a programmer. Paper songbooks get lost and most music apps 
 - Source code on GitHub (open source, MIT) — `https://github.com/besnik/setlist`
 - Terms of use and Privacy: added by M213, not before.
 
-## Notes for Design / Engineering
-
-- **Files in `halite-studios`** (T-194, one pull request there, branch e.g. `feat/setlist-page`): `setlist/index.html` (the page), `setlist/landing.css` (its styles, the copied tokens), `setlist/fonts/` (from `app/assets/fonts/`: `bricolage-grotesque-700.woff2`, `dm-sans-400.woff2`, `dm-sans-600.woff2` and the two `OFL-*.txt` files of their families), `setlist/images/` (`app/assets/icons/icon-192.png` and the four screenshots). Nothing outside `setlist/`; the studio home page links the landing page in T-191.
-- **Licences:** the OFL licence files must be published with the fonts (they are not Markdown, so `.assetsignore` does not hide them — that is right). The site's `LICENSE` (all rights reserved) covers the page and the screenshots; the fonts stay OFL.
-- **Preview:** the `halite-studios` pull request gets its own preview (`pr-<number>-www.halitestudios.workers.dev/setlist/`); check the page there on a phone width and in both themes before review. Light QA: none needed beyond the self-check — a static page with no data, no script and no deployment change.
-- **No ADR, no dependency, no change to the app.** The README link and the optional About link are T-195, in this repository.
-
 ## Out of scope
 
 - Translations (M311), the terms and the privacy notice (M213), an own domain (inbox).
@@ -197,4 +192,4 @@ I am a guitarist and a programmer. Paper songbooks get lost and most music apps 
 
 ## Open questions
 
-None. Decided by the CEO (2026-12-19, T-194): the guide button is *Read the guide* (says what happens); the status line "Free and in preview" stays (honest for stage 2); an Open Graph image comes at stage 3, when the page is shared on social networks.
+None.

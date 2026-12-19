@@ -85,7 +85,7 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
 
 - Rule: the prod guide can be found by search engines: it has the title "Setlist user guide", a `<meta name="description">` and a `<link rel="canonical">` to `https://setlist.halitestudios.workers.dev/guide/`, and real headings for its chapters.
 - Rule: a preview's guide is `noindex`, as every file of a preview ([environments.md — Search engines](environments.md#search-engines-m103)).
-- Rule: the guide is linked from the landing page when it comes ([M212](../../plan/milestones/M212-landing-page.md)); there is no second copy of its text there.
+- Rule: the guide is linked from the landing page ([landing-page.md](landing-page.md)); there is no second copy of its text there.
 
 ### Security *(M211)*
 
