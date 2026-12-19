@@ -29,7 +29,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 4. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
 5. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
 6. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (only on the device; back them up; sync through the user's own Google Drive is optional and in a test mode) · Do I need an account? (no) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
-7. **Author** — "Slavomir Hudak · Halite Studios" (the same line as the About screen of the app, [settings.md](settings.md)), one or two short sentences in the first person on why (from the README's *Why Setlist?*), and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
+7. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the GitHub issues are not linked as a feedback channel; e-mail through the guide is the only one (CEO, 2026-12-13).
 8. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
    - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
@@ -172,9 +172,9 @@ Heading (`h2`): Questions
 
 Heading (`h2`): Author
 
-Slavomir Hudak · Halite Studios
+Slavomir Hudak
 
-I play guitar and write code. I built Setlist because paper songbooks get lost and most music apps need a connection just when the venue Wi-Fi fails.
+I made Setlist so my songs are always at hand and organized into setlists, ready for any gig.
 
 Ideas or a problem? [Write to me](https://setlist.halitestudios.workers.dev/guide/#help) (Help and feedback in the guide).
 
