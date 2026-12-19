@@ -24,7 +24,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ### Where it is linked from *(M213)*
 
-- Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that opens the page in the same window, without "Needs an internet connection" and without ↗.
+- Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that looks like the Homepage row (with its ↗ icon) but opens the page in the same window.
 - Rule: the guide's chapter **Help and feedback** ends with one line linking the page (`../terms/`).
 - Rule: the footer of the landing page links *Terms and privacy* to the prod page ([landing-page.md](landing-page.md); edited in `halite-studios`).
 

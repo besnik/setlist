@@ -33,7 +33,7 @@ export const COPY_STATUS = Object.freeze({
 export function aboutView({ version, mailto, address, homepage }) {
   const pages = [
     ['Homepage', homepage],
-  ].filter(([, href]) => href).map(([label, href]) => ({ label, text: 'Needs an internet connection', href }));
+  ].filter(([, href]) => href).map(([label, href]) => ({ label, href }));
   // The terms are a page of the app (M213): the same window, works offline.
   pages.push({ label: 'Terms and privacy', href: 'terms/', sameWindow: true });
   return html`

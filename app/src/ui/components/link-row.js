@@ -12,7 +12,7 @@ const EXTERNAL_ICON = html`<svg class="link-row__icon" width="20" height="20" vi
  * @typedef {{ label: string, text?: string, href: string, sameWindow?: boolean }} LinkRow
  *   href: a web page (http or https), or with sameWindow a page of the app itself, which
  *   opens in this window (a new tab of the iPhone home screen app opens Safari, which has
- *   no offline copy) and has no "opens outside" icon
+ *   no offline copy); the row looks the same
  */
 
 /**
@@ -26,6 +26,6 @@ export function linkRows(rows) {
 /** @param {LinkRow} row */
 function linkRow({ label, text, href, sameWindow }) {
   const body = html`<span class="link-row__text"><span class="link-row__label">${label}</span>${text ? html`<span class="link-row__note">${text}</span>` : ''}</span>`;
-  if (sameWindow) return html`<a class="link-row" href="${href}">${body}<span class="link-row__go" aria-hidden="true">›</span></a>`;
+  if (sameWindow) return html`<a class="link-row" href="${href}">${body}${EXTERNAL_ICON}</a>`;
   return html`<a class="link-row" href="${href}" target="_blank" rel="noopener noreferrer">${body}${EXTERNAL_ICON}</a>`;
 }

@@ -42,7 +42,8 @@ test('the Links section shows the homepage in a new tab and no source code', () 
   assert.doesNotMatch(view(), /Homepage|Source code/);
   const one = view({ homepage: 'https://example.org/setlist/' });
   assert.match(one, /<h2[^>]*>Links<\/h2>/);
-  assert.match(one, /<a class="link-row" href="https:\/\/example\.org\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage.*Needs an internet connection/s);
+  assert.match(one, /<a class="link-row" href="https:\/\/example\.org\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage/s);
+  assert.doesNotMatch(one, /internet connection/);
   assert.doesNotMatch(one, /Source code|github/i);
 });
 
@@ -60,14 +61,15 @@ test('the User guide card opens the guide in the same window', () => {
 });
 
 // Rule (M213): the Terms and privacy row is always there, after Homepage, opens the page
-// in the same window, has no "Needs an internet connection" and no outside icon.
+// in the same window, with the same icon as Homepage.
 test('the Terms and privacy row opens the page in the same window', () => {
   for (const homepage of ['', 'https://example.org/setlist/']) {
     const html = view({ homepage });
     assert.match(html, /<h2[^>]*>Links<\/h2>/);
     const row = html.match(/<a class="link-row" href="terms\/">.*?<\/a>/s)?.[0] ?? '';
     assert.match(row, /Terms and privacy/);
-    assert.doesNotMatch(row, /target=|rel=|internet|link-row__icon/);
+    assert.doesNotMatch(row, /target=|rel=|internet/);
+    assert.match(row, /link-row__icon/);
     if (homepage) assert.ok(html.indexOf('Homepage') < html.indexOf('Terms and privacy'));
   }
 });
