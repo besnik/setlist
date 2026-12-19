@@ -57,7 +57,7 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 | [M210 — Sample content](milestones/M210-sample-content.md) | The sample songs grow from 7 to 11 (6 English, 3 Slovak, 2 Czech; no copyright limits) and the sample setlist becomes two, so a friend finds songs in their language at the first start | done |
 | [M211 — User guide](milestones/M211-user-guide.md) | A guide inside the app (English first, ready for Slovak and Czech in M311), available offline and released with the app | done |
 | [M212 — Landing page](milestones/M212-landing-page.md) | A marketing page for Setlist on the Halite Studios website (its own public repository `halite-studios`, a Cloudflare Worker at `www.halitestudios.workers.dev`), with the buttons *Open the app* and *Guide* | done |
-| [M213 — Terms of use and privacy](milestones/M213-terms-and-privacy.md) | Short terms of use and a privacy notice in Slovak and English, linked from the landing page and the app, before the app goes public; the user is responsible for the content, no liability for a gig where the app fails (to the extent the law allows) | not started |
+| [M213 — Terms of use and privacy](milestones/M213-terms-and-privacy.md) | One short page *Terms and privacy* in English (Slovak and Czech in M311), linked from the app and the landing page, before the app goes public: no warranty and no liability (to the extent the law allows), the user's songs are their responsibility, the data stays on the device | in progress |
 | [M214 — Google sign-in in Production](milestones/M214-google-production.md) | The Google project of sync moves from *Testing* to *In production* and is verified, so friends connect Google Drive without a test-user list, a weekly new consent or a warning screen; needs M212, M213 and maybe the own domain | not started |
 
 ### Phase 3 — Facebook group
@@ -68,7 +68,7 @@ The own domain comes before this phase at the latest ([inbox](inbox.md)); prod i
 |---|---|---|
 | [M300 — Live room](milestones/M300-live-room.md) | A band shares a setlist through a temporary room with a code, without accounts, and the followers move along when the leader switches songs; needs a small server of ours | not started |
 | [M310 — The app in Slovak and Czech](milestones/M310-slovak-and-czech.md) | The whole app in Slovak and Czech (English stays the default); a *Language* choice in Settings; all texts first moved into one place; done last, before the app is shared with people | not started |
-| [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide and the landing page translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | not started |
+| [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | not started |
 
 ### Phase 4 — Future
 

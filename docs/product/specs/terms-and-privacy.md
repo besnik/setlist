@@ -1,0 +1,90 @@
+# Terms and privacy
+
+- **Status:** draft
+
+<!-- One short page inside the app (M213): the terms of use and the privacy notice together.
+     Scope and the CEO's decisions: M213. Translations: M311. -->
+
+## Purpose
+
+A user can read in a minute what Setlist is, that it comes with no warranty and no liability, that their songs are their own responsibility, and that their data stays on their device. Setlist is a free hobby app of a private person, not a business (CEO, 2026-12-19): the page is short and plain. Scope: [M213](../../plan/milestones/M213-terms-and-privacy.md).
+
+## Behavior
+
+### Where it lives *(M213)*
+
+- Rule: **one** static page of the app, `app/terms/index.html`, titled "Terms and privacy", published with every version of the app (CEO, 2026-12-19: one page, not two). Prod address: `https://setlist.halitestudios.workers.dev/terms/` (`…/terms` and `…/terms/index.html` lead there too); a preview has it at the same path of its address.
+- Rule: the privacy part has its own anchor, `…/terms/#privacy`, so it can be given as the privacy policy address (Google sign-in of sync, [M214](../../plan/milestones/M214-google-production.md)).
+- Rule: it is the same version as the app around it and opens without the app's JavaScript, as the guide ([user-guide.md — Where it lives](user-guide.md#where-it-lives-m211)).
+
+### Opening and leaving it *(M213)*
+
+- Rule: it opens **in the same window**, also in the installed app (as the guide: a new tab of an iPhone home screen app opens Safari, which has no offline copy).
+- Rule: the top has the link **← Back to Setlist** (the app's start screen, as in the guide). A link to another website opens in a new tab with an ↗ sign.
+
+### Where it is linked from *(M213)*
+
+- Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that opens the page in the same window, without "Needs an internet connection" and without ↗.
+- Rule: the guide's chapter **Help and feedback** ends with one line linking the page (`../terms/`).
+- Rule: the footer of the landing page links *Terms and privacy* to the prod page ([landing-page.md](landing-page.md); edited in `halite-studios`).
+
+### Offline, look, search engines, security *(M213)*
+
+- Rule: given the app was opened once with a network, then the page opens without a network at every form of its address, as the guide ([user-guide.md — Offline](user-guide.md#offline-m211)); it updates with the app ([Updates](install-offline.md#updates)).
+- Rule: the page uses the guide's look (fonts, colours, theme, accent colour; one column; readable at 320 px; prints on white paper without the back link) and has the preview strip on a preview ([environments.md](environments.md#a-preview-is-marked-m103)).
+- Rule: the prod page has a title, a `<meta name="description">` and a canonical link to its prod address; a preview's page is `noindex` ([environments.md — Search engines](environments.md#search-engines-m103)).
+- Rule: the page has the guide's strict Content Security Policy: only the app's own files, no inline script.
+
+### Language *(M213)*
+
+- Rule: English only in M213, `lang="en"` (CEO, 2026-12-19). Slovak and Czech come together in [M311](../../plan/milestones/M311-guide-and-landing-translations.md), at the latest before stage 3, as `terms/sk.html` and `terms/cs.html` (the guide's pattern).
+
+### Contents *(M213)*
+
+- Rule: the page holds exactly the text in *Text* below: a title, a muted *Last updated* line, and short sections in plain sentences, no jokes.
+- Rule: when the app starts to send data somewhere new (e.g. the live room of [M300](../../plan/milestones/M300-live-room.md)), the same pull request adds a line to *Privacy* and changes the date.
+
+## UX and visual design
+
+The guide's look (chosen from a prototype in T-186): the *Back to Setlist* pill, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage* — too small a change for real variants, so no prototype.
+
+## Notes for Design / Engineering
+
+- `app/terms/index.html`: markup and text only; the look by the guide's style sheet (`../guide/guide.css`), no copy. In the service worker's file list (`app/sw.js`) and a new `VERSION`; the existing `pageOf` rule serves the folder (no `terms.html` beside it, so the [tech-debt](../../plan/tech-debt.md) pair does not arise).
+- The contact address is hard-coded as in the guide (a static page cannot import JavaScript); the guide's cleanup T-189 ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)) covers this page too.
+- Tests: the guide's e2e flow test gets steps for the page (offline at each address form, back link, same window from About); the build's unit test checks the preview strip and `noindex` of the page.
+- No ADR, no dependency.
+
+## Out of scope
+
+- A second page, a consent banner or an "I agree" step.
+- A way to report content: the app holds no content of ours and publishes nothing (CEO, 2026-12-19).
+- A lawyer's check, a postal address or a business ID (CEO, 2026-12-19: a hobby app, not a business).
+
+## Open questions
+
+None.
+
+## Text
+
+`<date>` is the date of the release that publishes it. Links marked ↗ open in a new tab.
+
+> **Terms and privacy**
+> Last updated <date>
+>
+> **What Setlist is.** A free, open-source app made by Slavomir Hudak (Halite Studios) as a hobby project, not a business. No fee, no account. By using it you accept this page.
+>
+> **No warranty, no liability.** Setlist is provided as it is, without any warranty. To the full extent the law allows, I am not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.
+>
+> **Your songs.** What you add is yours and your responsibility, including having the right to use it. Keep a backup (*Back up everything*) and check your setlist before a gig.
+>
+> **Privacy** *(anchor `#privacy`)*
+> - Your songs, setlists and settings stay on your device. I cannot see them. No analytics, no ads, no tracking.
+> - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address).
+> - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
+> - A YouTube video loads from YouTube only when you tap *Play video*.
+> - If you e-mail me, I use your message only to answer you.
+>
+> **Contact.** skippovic@gmail.com
+>
+> The source code is under the MIT licence ↗. Slovak law applies.
