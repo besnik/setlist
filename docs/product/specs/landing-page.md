@@ -29,10 +29,9 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 4. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
 5. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
 6. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (only on the device; back them up; sync through the user's own Google Drive is optional and in a test mode) · Do I need an account? (no) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
-7. **Who makes it** — "Slavomir Hudak · Halite Studios" (the same line as the About screen of the app, [settings.md](settings.md)), one or two sentences in the first person on why (from the README's *Why Setlist?*), and the e-mail `skippovic@gmail.com` as the only feedback channel (a `mailto:` link).
-8. **Footer** — "© 2026 Slavomir Hudak · Halite Studios", *Source code on GitHub* (`https://github.com/besnik/setlist`, the app is open source under MIT), and — once [M213](../../plan/milestones/M213-terms-and-privacy.md) has published them — *Terms of use* and *Privacy*.
-   - Rule: the links to the terms and the privacy notice are not on the page while those pages do not exist; M213 adds them (no dead links, no placeholder).
-   - Rule: the GitHub issues are not linked as a feedback channel; e-mail is the only one (CEO, 2026-12-13).
+7. **Contact** — "Slavomir Hudak · Halite Studios" (the same line as the About screen of the app, [settings.md](settings.md)), one or two sentences in the first person on why (from the README's *Why Setlist?*), and a link to the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
+8. **Footer** — "© 2026 Slavomir Hudak · Halite Studios", *Source code on GitHub* (`https://github.com/besnik/setlist`, the app is open source under MIT), and *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; opens in the same tab).
+   - Rule: the GitHub issues are not linked as a feedback channel; e-mail through the guide is the only one (CEO, 2026-12-13).
 
 ### Screenshots
 
@@ -65,8 +64,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
-- **Stage 2 (friends) — now:** all sections above in English, the status line "free, in preview", e-mail as the feedback channel. No terms or privacy notice yet: friends get the link from the CEO.
-- **Stage 3 (SK/CZ community):** the page needs, in addition, the links to the terms of use and the privacy notice (M213), the Slovak and Czech pages (M311), and the status line updated when the app leaves preview. A social channel, if the CEO opens one, is added to *Who makes it* then.
+- **Stage 2 (friends) — now:** all sections above in English, the status line "free, in preview", e-mail as the feedback channel.
+- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages (M311), and the status line updated when the app leaves preview. A social channel, if the CEO opens one, is added to *Contact* then.
 - **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
 
 ## UX and visual design
@@ -168,23 +167,23 @@ Heading (`h2`): Questions
 - **Which song formats?** Chords over lyrics, or ChordPro. Chords are highlighted either way.
 - **How do I get my songs in?** Type them, or paste a ChordPro text and the form fills itself in. For a photo or PDF, the app has an AI prompt you can use in any AI chat. Details are in the guide.
 
-### Who makes it
+### Contact
 
-Heading (`h2`): Who makes it
+Heading (`h2`): Contact
 
 Slavomir Hudak · Halite Studios
 
-I am a guitarist and a programmer. Paper songbooks get lost and most music apps need a connection just when the venue Wi-Fi fails, so I built one simple place for my songs that works on stage. Ideas and feedback are welcome: [skippovic@gmail.com](mailto:skippovic@gmail.com)
+I am a guitarist and a programmer. Paper songbooks get lost and most music apps need a connection just when the venue Wi-Fi fails, so I built one simple place for my songs that works on stage. Ideas and feedback are welcome: [write to me](https://setlist.halitestudios.workers.dev/guide/#help) (Help and feedback in the guide).
 
 ### Footer
 
 - © 2026 Slavomir Hudak · Halite Studios
 - Source code on GitHub (open source, MIT) — `https://github.com/besnik/setlist`
-- Terms of use and Privacy: added by M213, not before.
+- Terms and privacy — `https://setlist.halitestudios.workers.dev/terms/`
 
 ## Out of scope
 
-- Translations (M311), the terms and the privacy notice (M213), an own domain (inbox).
+- Translations (M311), an own domain (inbox).
 - A theme switch, an accent colour choice, animation, a video or a demo embedded in the page.
 - Analytics, a newsletter, a contact form, a social channel.
 - A copy of the user guide or of the release history.
