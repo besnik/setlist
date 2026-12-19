@@ -13,7 +13,6 @@ const ABOUT = {
   mailto: 'mailto:skippovic@gmail.com?subject=Setlist%20feedback',
   address: 'skippovic@gmail.com',
   homepage: '',
-  sourceCode: '',
 };
 const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));
 
@@ -37,16 +36,14 @@ test('an unknown version is not shown', () => {
   assert.doesNotMatch(view({ version: null }), /about-card__version|Version/);
 });
 
-// Rule: a link shows only when its page exists, in the order Homepage, Source code;
-// with none, no Links section.
-test('the Links section shows only the pages that exist, each opening in a new tab', () => {
+// Rule: the Homepage link shows only when its page exists, opens in a new tab, and there
+// is no link to the source code; with no homepage, no Links section.
+test('the Links section shows the homepage in a new tab and no source code', () => {
   assert.doesNotMatch(view(), /Links|Homepage|Source code/);
-  const one = view({ sourceCode: 'https://github.com/besnik/setlist' });
+  const one = view({ homepage: 'https://example.org/setlist/' });
   assert.match(one, /<h2[^>]*>Links<\/h2>/);
-  assert.doesNotMatch(one, /Homepage|Documentation/);
-  assert.match(one, /<a class="link-row" href="https:\/\/github\.com\/besnik\/setlist" target="_blank" rel="noopener noreferrer">.*Source code.*Needs an internet connection/s);
-  const all = view({ homepage: 'https://example.org/', sourceCode: 'https://example.org/code' });
-  assert.ok(all.indexOf('Homepage') < all.indexOf('Source code'));
+  assert.match(one, /<a class="link-row" href="https:\/\/example\.org\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage.*Needs an internet connection/s);
+  assert.doesNotMatch(one, /Source code|github/i);
 });
 
 // Rule (M211): the guide card sits between the card of the app and Feedback; it opens the

@@ -3,7 +3,7 @@
 **Setlist and songbook app for guitarists and musicians.**
 Add your songs, create setlists and start your gig — even offline.
 
-> **Status:** in preview — I keep adding to it. **[Try the live preview](https://setlist.halitestudios.workers.dev/)**
+> **Status:** in preview — I keep adding to it. **[Try the live preview](https://setlist.halitestudios.workers.dev/)** · **[Landing page](https://www.halitestudios.workers.dev/setlist/)**
 
 ## Showcase
 

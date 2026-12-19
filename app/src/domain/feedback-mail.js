@@ -1,5 +1,5 @@
 // Feedback by e-mail (product spec settings.md, "About and feedback", M101): the
-// contact address, the pages the About screen links to, and the mailto address of the
+// contact address, the page the About screen links to, and the mailto address of the
 // contact address — the subject, and a body that starts with an empty line for the
 // user's text followed by one line with the app version and the browser (its user
 // agent text). The e-mail holds no songs, setlists or other data. Pure.
@@ -7,10 +7,10 @@
 /** The contact address (CEO, 2026-12-13). */
 export const FEEDBACK_ADDRESS = 'skippovic@gmail.com';
 
-/** The homepage; empty until the page exists (the About screen then hides it). */
-export const HOMEPAGE_URL = '';
+/** The homepage: the Setlist landing page (M212). */
+export const HOMEPAGE_URL = 'https://www.halitestudios.workers.dev/setlist/';
 
-/** The source code (the public repository). */
+/** The source code (the public repository); linked from the guide, not from the About screen. */
 export const SOURCE_CODE_URL = 'https://github.com/besnik/setlist';
 
 /** The subject of the e-mail. */

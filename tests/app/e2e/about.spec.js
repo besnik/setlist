@@ -79,7 +79,7 @@ test('About Setlist in the More menu opens the About screen and closes back', as
   });
 
   // The card, the address as a mailto link (subject, version line, browser), the Links
-  // section with the source code, the note; no sideways scroll at 320 px.
+  // section with the homepage and no source code, the note; no sideways scroll at 320 px.
   await test.step('the screen shows the address, the links and the note', async () => {
     const narrow = await page.context().newPage();
     await narrow.setViewportSize({ width: 320, height: 640 });
@@ -93,9 +93,10 @@ test('About Setlist in the More menu opens the About screen and closes back', as
     expect(href.pathname).toBe('skippovic@gmail.com');
     expect(href.searchParams.get('subject')).toBe('Setlist feedback');
     expect(href.searchParams.get('body')).toBe(`\n\nSetlist unknown · ${userAgent}`); // the dev server has no worker, so no version
-    const source = narrow.getByRole('link', { name: /Source code/ });
-    await expect(source).toHaveAttribute('href', 'https://github.com/besnik/setlist');
-    await expect(source).toHaveAttribute('target', '_blank');
+    const homepage = narrow.getByRole('link', { name: /Homepage/ });
+    await expect(homepage).toHaveAttribute('href', 'https://www.halitestudios.workers.dev/setlist/');
+    await expect(homepage).toHaveAttribute('target', '_blank');
+    await expect(narrow.getByRole('link', { name: /Source code/ })).toHaveCount(0);
     await expect(narrow.getByText('Free and open source under the MIT license.')).toBeVisible();
     expect(await narrow.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
