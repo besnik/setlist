@@ -201,6 +201,7 @@ test('the terms page opens offline at every form of its address', async ({ conte
     ['/terms', '/terms/'],
     ['/terms/index.html', '/terms/index.html'],
     ['/terms/#privacy', '/terms/#privacy'],
+    ['/terms#privacy', '/terms/#privacy'],
     ['/terms?from=about', '/terms/?from=about'],
   ]) {
     await page.goto(`${server.origin}${form}`);
