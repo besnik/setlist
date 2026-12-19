@@ -27,7 +27,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 ### Offline *(M211)*
 
-- Rule: given the app was opened once with a network, when the guide is opened without a network (airplane mode), then it opens in full with its look and fonts — in the browser tab and in the installed app, at each form of its address (`/guide/`, `/guide` and `/guide/index.html`), also with a query after the address (e.g. `/guide/?from=about`).
+- Rule: given the app was opened once with a network, when the guide is opened without a network (airplane mode), then it opens in full with its look and fonts — in the browser tab and in the installed app, at each form of its address (`/guide/`, `/guide` and `/guide/index.html`), also with a query after the address (e.g. `/guide/?from=about`). `/guide` moves to `/guide/` first, as on the host, so the page's own relative links resolve inside its folder.
 - Rule: given the guide is opened without a network on a device that never opened the app, then the browser shows its own error (as for the app itself, [install-offline.md](install-offline.md#offline)).
 - Rule: the guide updates with the app by the rules of [Updates](install-offline.md#updates): a new text is read from the next start of the app.
 
@@ -42,7 +42,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 - Rule: the guide starts with its title "Setlist user guide", one line of what Setlist is, and a **contents** list linking every chapter.
 - Rule: the chapters, in this order:
-  1. **Install Setlist** — on Android (Chrome: *Install app*), on iPhone and iPad (Safari: *Share → Add to Home Screen*), on a computer (Chrome or Edge: the install icon in the address bar). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That every address is its own app with its own songs.
+  1. **Install Setlist** — on Android (Chrome: *Install app*), on iPhone and iPad (Safari: *Share → Add to Home Screen*), on a computer (Chrome or Edge: the install icon in the address bar). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That removing the app from the home screen deletes its songs. Nothing about addresses, previews or test versions: they are not for the users of the guide (CEO, 2026-12-19).
   2. **Songs and setlists** — in a few lines each: add a song (the form, *Paste from clipboard*, the AI prompt), the chord format in one example, import a song file, make a setlist and play it in play mode. Points to *Help* (?) next to the fields for the details, so the guide does not repeat the form.
   3. **Keep your songs safe** — the songs live only on this device; *Back up everything* and where the file goes; restoring it with *Import*; the backup reminder; that a backup moves the songbook to another device or a new address; that removing the app from the iPhone home screen deletes its songs.
   4. **Sync between devices** — what sync is and is not (not a backup: a delete is synced too); connecting Google Drive in Settings; *Sync now*; conflicts in one sentence; disconnecting. While the Google project is in *Testing* ([M214](../../plan/milestones/M214-google-production.md)), one line that a friend must ask the author to be added first.
@@ -95,13 +95,19 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
 
 Tokens and components: [design guidelines](../design/guidelines.md). The guide is a **browse screen**: read before and between gigs, with full attention.
 
-The look is **chosen from a prototype in the session of T-186** (a new screen; [new-feature](../../../.claude/skills/new-feature/SKILL.md), step 3a): 2–3 clickable variants with the real text of one or two chapters, on a phone and a computer, in light and dark. Candidate variants:
+The look was **chosen from a prototype** in the session of T-186 (CEO, 2026-12-19): three clickable variants with the real text of *Install Setlist* and *Before a gig*, on a phone and a computer, in light and dark. Chosen: **B — chapter cards**.
 
-- **A — article:** one column of text in the app's colours; chapter headings in the display font; the contents a plain list at the top.
-- **B — chapter cards:** every chapter in a surface card, as the sections of the Settings screen; the contents a card of link rows.
-- **C — foldable chapters:** every chapter a heading that opens and closes its text (native `<details>`, no script); the contents are the headings themselves. Risk: *Find in page* and printing may not see a closed chapter.
+- **The contents** are a surface card of link rows, as the cards of the Settings and About screens: each row the chapter's number (mono, in the colour of chords), its name (row text) and a chevron; rows divided by a line.
+- **Every chapter** is its heading on the page (display font, heading size, the number before it) and its text in a surface card below it; subheadings inside the card in row text.
+- **A warning** (e.g. *Removing the app from the home screen deletes its songs.*) is a plain line in bold on the page background inside the card, with an accent line on its start; no joke in it.
+- **Back to Setlist** is a pill on the surface colour with a back chevron, in the flow at the top.
 
-Fixed whatever the variant:
+Rejected:
+
+- **A — article** (one column of text on the page background, chapters divided by a line): correct, but looks least like the app on a phone.
+- **C — foldable chapters** (native `<details>`): the shortest page, but *Find in page* and printing may miss a closed chapter, which breaks the rule that the guide is searched and printed in one go.
+
+The layout:
 
 ```
 ┌────────────────────────────────┐
@@ -124,6 +130,7 @@ Fixed whatever the variant:
 - Body text in the app's body size, line length at most about 70 characters on a computer.
 - Every link and the contents rows at least `--touch-min` (44 px) high.
 - No new tokens; a new style sheet only for the guide's layout (`guide/guide.css`), which reuses `tokens.css`, `fonts.css` and `base.css`.
+- Print: white paper and black text also in the dark theme; no back link, no preview strip, the cards without their padding.
 
 ## Notes for Design / Engineering
 
