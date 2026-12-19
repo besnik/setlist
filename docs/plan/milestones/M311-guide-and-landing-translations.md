@@ -15,7 +15,7 @@ Agreed in chat (CEO, 2026-12-09):
 
 - **Only text is translated.** English is final first, so nothing is translated twice; the structure was prepared for more languages in M211 and M212 (the `lang` attribute, no hard-coded absolute links, texts apart from the layout).
 - **The landing page:** English stays at the root (`/`); Slovak at `/sk/` and Czech at `/cs/`, with a visible language switch and `hreflang` links for search engines. No automatic redirect by the browser's language (it annoys users and confuses search engines).
-- **The guide in the app:** one file per language (`guide.html`, `guide.sk.html`, `guide.cs.html`), chosen by the language of the app ([M310](M310-slovak-and-czech.md)); all of them are in the service worker's file list, so they open offline.
+- **The guide in the app:** one file per language in `app/guide/` (`index.html` for English at `…/guide/`, `sk.html` at `…/guide/sk`, `cs.html` at `…/guide/cs`; [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m211)), chosen by the language of the app ([M310](M310-slovak-and-czech.md)); all of them are in the service worker's file list, so they open offline.
 - **The legal pages** ([M213](M213-terms-and-privacy.md)): Slovak and English are planned there from the start; the Czech version, if needed, is made here — a question for the analysis (Czech consumer law may need its own check by a lawyer).
 - **The translations** are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague for Czech (an action for the CEO).
 - **A check:** the language files of the guide have the same headings, and every page has its `lang` and its `hreflang` pair.
