@@ -8,7 +8,7 @@
 
 | Step | Who | Model | Tokens | Time | Tool uses | Note |
 |---|---|---|---|---|---|---|
-| Analysis (data flows, law), spec, draft texts, tasks | GM | n/a | n/a | n/a | n/a | not measured |
+| Analysis (data flows, law), spec, draft texts, tasks; simplified to one short page after the CEO's review | GM | n/a | n/a | n/a | n/a | not measured |
 | Light QA (spec PR) | qa-lead | standard | 54,594 | 1:01 | 10 | 0 blocking, 8 other — 5 should-fix fixed, 1 nit fixed (dashboard check by the CEO), 2 nits left as options |
 | **Total** | | | **54,594** | **1:01** | **10** | |
 

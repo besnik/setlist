@@ -1,6 +1,6 @@
 # M300 — Live room
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the terms and the contact to report content) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
+- **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
 - **Spec:** none yet.
 - **ADR:** needed, decided by the CEO. A server of ours is an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device), and the Content-Security-Policy needs a `wss:` address.
 
@@ -43,7 +43,7 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum):
 ## Depends on
 
 - [M103](M103-deploy-and-environments.md): the app's own address and hosting on Cloudflare.
-- [M213](M213-terms-and-privacy.md): the terms, the privacy notice and the contact to report content come first.
+- [M213](M213-terms-and-privacy.md): the page *Terms and privacy* comes first. It has no way to report content (CEO, 2026-12-19: the app holds none); whether the room needs one is a question for this analysis.
 
 ## Tasks
 
