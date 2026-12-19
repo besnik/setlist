@@ -1,7 +1,7 @@
 # M212 — Landing page
 
 - **Status:** in progress — scope and tasks proposed in the spec PR (CEO, 2026-12-19); the landing page's own spec is task T-193.
-- **Spec:** written by T-193 (the content, the copy and the look of the Setlist landing page). It is a marketing page, not a feature of the app.
+- **Spec:** [landing-page.md](../../product/specs/landing-page.md) (T-193: the content, the copy and the look of the Setlist landing page). It is a marketing page, not a feature of the app.
 - **ADR:** none expected; the conventions of the Halite Studios site live in that repository's `AGENTS.md`.
 
 ## Goal
@@ -25,6 +25,8 @@ Agreed in chat (CEO, 2026-12-19; replaces the outline of 2026-12-09, which plann
 
 ## Questions for the spec (T-193)
 
+Answered in [landing-page.md](../../product/specs/landing-page.md): the stages in *Stages of publication*, the source link in *Sections* (footer; issues are not a feedback channel), the own domain in *Address and place* and *Stages of publication* (only the canonical link and the two button addresses change).
+
 - The stages of publication in the [inbox](../inbox.md): what must be on the page for stage 2 (friends) and stage 3 (the community)?
 - Where the link to the source and the issues goes (the feedback channel is decided: e-mail only, see the scope).
 - The own domain stays a later decision ([inbox](../inbox.md)); when it comes, the site and the app move to it.
@@ -42,6 +44,6 @@ T-190 to T-192 prepare the Halite Studios site and do not depend on the spec; T-
 | T-190 | **Halite Studios repository and its small harness:** the CEO creates the public repository `besnik/halite-studios` (the GM offers the form); the GM adds a README, the MIT licence and a short `AGENTS.md` (purpose, English in the repository, structure `/` and one folder per project, plain HTML and CSS without a build, one change = one branch = one pull request, no milestones or planning, who owns which folder); branch protection of `main` by the CEO | standard — a few text files, no code | this milestone, *Scope* | done | [halite-studios#1](https://github.com/besnik/halite-studios/pull/1) |
 | T-191 | **Minimal Halite Studios home page** at `/`: the name, one line about the studio and a list of projects (Setlist: the app and its landing page); built in `halite-studios` — prototype first (2–3 variants) | standard — one static page | this milestone, *Scope* | proposed | — |
 | T-192 | **Deployment to Cloudflare:** the Worker `www` with static assets (`wrangler.jsonc` in `halite-studios`), GitHub Actions as for the app (deploy of `main`, a preview of every pull request with `noindex`, its deletion on close; the secrets added by the CEO), production at `https://www.halitestudios.workers.dev/`; light QA (deployment). Approved by the CEO in chat (2026-12-19); until T-191 the root serves a placeholder page | standard — configuration only, following the app's Worker | this milestone, *Scope* | done | [halite-studios#3](https://github.com/besnik/halite-studios/pull/3), [#4](https://github.com/besnik/halite-studios/pull/4) |
-| T-193 | **Spec of the Setlist landing page** (the rest of this milestone's analysis): sections, copy (marketing lead), screenshots, the look from the design guidelines, the answers to *Questions for the spec*; a spec PR in this repository | standard — writing, no code | — (writes it) | proposed | — |
-| T-194 | **The Setlist landing page** at `/setlist/` of `halite-studios`, by the spec of T-193; ready for the translations of M311 | standard — one static page by an approved spec | T-193 | proposed | — |
-| T-195 | **Links to the landing page** from the README of this repository and, if the CEO wants it, from the About screen of the app | standard — a link or two | T-193 | proposed | — |
+| T-193 | **Spec of the Setlist landing page** (the rest of this milestone's analysis): sections, copy (marketing lead), screenshots, the look from the design guidelines, the answers to *Questions for the spec*; a spec PR in this repository | standard — writing, no code | — (writes it) | in-progress | [#298](https://github.com/besnik/setlist/pull/298) |
+| T-194 | **The Setlist landing page** at `/setlist/` of `halite-studios`, by the spec of T-193 (its files: `setlist/index.html`, `landing.css`, `fonts/`, `images/`); ready for the translations of M311 — prototype first (2–3 variants, the layout candidates A–C of the spec) | standard — one static page by an approved spec; the layout is picked by the CEO from the prototype | [landing-page.md](../../product/specs/landing-page.md) | proposed | — |
+| T-195 | **Links to the landing page** from the README of this repository and, if the CEO wants it, from the About screen of the app | standard — a link or two | [landing-page.md](../../product/specs/landing-page.md) | proposed | — |
