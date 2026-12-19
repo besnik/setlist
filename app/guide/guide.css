@@ -182,9 +182,13 @@
     --color-line: #bbbbbb;
   }
 
-  .guide .guide-back,
-  .preview-strip {
+  .guide .guide-back {
     display: none;
+  }
+
+  /* The strip of a preview sets display in its style attribute (tools/build.js). */
+  .preview-strip {
+    display: none !important;
   }
 
   .guide-card {

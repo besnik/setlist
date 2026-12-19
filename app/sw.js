@@ -261,7 +261,7 @@ self.addEventListener('fetch', (event) => {
   // A folder's page asked without its slash ('guide'): to the slash first, as the host
   // does, so the page's relative links ('guide.css') resolve inside the folder.
   if (page?.endsWith('/index.html') && !url.href.endsWith('/') && !url.href.endsWith('.html')) {
-    event.respondWith(Response.redirect(`${url.href}/${query}`, 302));
+    event.respondWith(Response.redirect(`${url.href}/${query}`, 307));
     return;
   }
   const key = page ?? request;
