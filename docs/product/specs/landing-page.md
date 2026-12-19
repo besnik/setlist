@@ -29,9 +29,10 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 4. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
 5. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
 6. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (only on the device; back them up; sync through the user's own Google Drive is optional and in a test mode) · Do I need an account? (no) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
-7. **Contact** — "Slavomir Hudak · Halite Studios" (the same line as the About screen of the app, [settings.md](settings.md)), one or two sentences in the first person on why (from the README's *Why Setlist?*), and a link to the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
-8. **Footer** — "© 2026 Slavomir Hudak · Halite Studios", *Source code on GitHub* (`https://github.com/besnik/setlist`, the app is open source under MIT), and *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; opens in the same tab).
+7. **Author** — "Slavomir Hudak · Halite Studios" (the same line as the About screen of the app, [settings.md](settings.md)), one or two short sentences in the first person on why (from the README's *Why Setlist?*), and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the GitHub issues are not linked as a feedback channel; e-mail through the guide is the only one (CEO, 2026-12-13).
+8. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
+   - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
 
 ### Screenshots
 
@@ -65,7 +66,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
 - **Stage 2 (friends) — now:** all sections above in English, the status line "free, in preview", e-mail as the feedback channel.
-- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages (M311), and the status line updated when the app leaves preview. A social channel, if the CEO opens one, is added to *Contact* then.
+- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages (M311), and the status line updated when the app leaves preview. A social channel, if the CEO opens one, is added to *Author* then.
 - **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
 
 ## UX and visual design
@@ -159,27 +160,27 @@ Link: Install details in the guide (to `https://setlist.halitestudios.workers.de
 
 Heading (`h2`): Questions
 
-- **Is it free?** Yes. Setlist is free and open source under the MIT license. It is in preview, so it still grows.
+- **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license. It is in preview, so it still grows.
 - **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos linked in a song need a connection.
-- **Where are my songs stored?** Only on your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional and in a test mode; it is not a backup.
+- **Where are my songs stored?** Only on your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional and in a test mode; it is not a backup. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
 - **Do I need an account?** No. There are no accounts and no server of mine that holds your songs.
 - **Which devices?** Any phone, tablet or computer with a modern browser. Install it on Android, iPhone / iPad or a computer for its own icon and window. On iPhone, add it to the home screen so Safari does not clear your songs.
 - **Which song formats?** Chords over lyrics, or ChordPro. Chords are highlighted either way.
 - **How do I get my songs in?** Type them, or paste a ChordPro text and the form fills itself in. For a photo or PDF, the app has an AI prompt you can use in any AI chat. Details are in the guide.
 
-### Contact
+### Author
 
-Heading (`h2`): Contact
+Heading (`h2`): Author
 
 Slavomir Hudak · Halite Studios
 
-I am a guitarist and a programmer. Paper songbooks get lost and most music apps need a connection just when the venue Wi-Fi fails, so I built one simple place for my songs that works on stage. Ideas and feedback are welcome: [write to me](https://setlist.halitestudios.workers.dev/guide/#help) (Help and feedback in the guide).
+I play guitar and write code. I built Setlist because paper songbooks get lost and most music apps need a connection just when the venue Wi-Fi fails.
+
+Ideas or a problem? [Write to me](https://setlist.halitestudios.workers.dev/guide/#help) (Help and feedback in the guide).
 
 ### Footer
 
-- © 2026 Slavomir Hudak · Halite Studios
-- Source code on GitHub (open source, MIT) — `https://github.com/besnik/setlist`
-- Terms and privacy — `https://setlist.halitestudios.workers.dev/terms/`
+- © 2026 Slavomir Hudak · Halite Studios — nothing else.
 
 ## Out of scope
 
