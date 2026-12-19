@@ -32,7 +32,7 @@ From the M104 decisions (CEO, 2026-12-13) and [P-0014](../../product/decisions/P
 - [M104](M104-sync.md): the sync it publishes (done).
 - [M212](M212-landing-page.md): the home page that Google checks.
 - [M213](M213-terms-and-privacy.md): the privacy policy and the terms that Google checks, on a stable address.
-- [M211](M211-user-guide.md): the guide chapter on connecting Google Drive, which says what the user will see on the consent screen.
+- [M211](M211-user-guide.md): the guide chapter on connecting Google Drive, which says what the user will see on the consent screen. When M214 is done, the chapter *Sync between devices* (`app/guide/index.html`, anchor `sync`) drops its line that the app is still in testing at Google and a friend must ask the author to be added ([user-guide.md — Contents](../../product/specs/user-guide.md#contents-m211)).
 - The **own domain**, if the analysis says that `workers.dev` is not accepted (the CEO decides; about 10–15 € a year).
 
 ## Tasks
