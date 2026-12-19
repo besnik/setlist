@@ -72,7 +72,7 @@ None.
 > **Terms and privacy**
 > Last updated <date>
 >
-> **What Setlist is.** A free, open-source app. No fee, no account. By using it you accept this page.
+> **What Setlist is.** A free, open-source app. By using it you accept this page.
 >
 > The source code is under the MIT licence ↗. Slovak law applies.
 >
