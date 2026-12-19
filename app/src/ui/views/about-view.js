@@ -2,7 +2,7 @@
 // M101): the back button, the card (the app icon, the name as the heading, one line
 // the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
-// the status below), Links (only the pages that exist) and the short text on the
+// the status below), Links (the homepage) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
@@ -25,16 +25,15 @@ export const COPY_STATUS = Object.freeze({
 
 /**
  * The whole screen.
- * @param {{ version: string | null, mailto: string, address: string, homepage: string, sourceCode: string }} about
+ * @param {{ version: string | null, mailto: string, address: string, homepage: string }} about
  *   version: the app version, null when not known (not shown); mailto: the address's
  *   link with the prefilled e-mail (domain/feedback-mail.js); address: the contact
- *   address; homepage, sourceCode: the pages' URLs, '' while a page does
- *   not exist (not shown; none: no Links section)
+ *   address; homepage: the page's URL, '' while it does not exist (not shown;
+ *   then no Links section)
  */
-export function aboutView({ version, mailto, address, homepage, sourceCode }) {
+export function aboutView({ version, mailto, address, homepage }) {
   const pages = [
     ['Homepage', homepage],
-    ['Source code', sourceCode],
   ].filter(([, href]) => href).map(([label, href]) => ({ label, text: 'Needs an internet connection', href }));
   return html`
     ${backButton('Back')}

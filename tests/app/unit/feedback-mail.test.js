@@ -15,11 +15,11 @@ function readMailto(mailto) {
   return { address: url.pathname, subject: url.searchParams.get('subject'), body: url.searchParams.get('body') };
 }
 
-// Rules: the contact address; the homepage does not exist yet, so the screen shows no
-// link to it; the source code does.
-test('the contact address is the real address and only the source code page exists yet', () => {
+// Rules: the contact address; the homepage is the Setlist landing page; the source code
+// address stays for the guide.
+test('the contact address is the real address; the pages are the landing page and the repository', () => {
   assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
-  assert.equal(HOMEPAGE_URL, '');
+  assert.equal(HOMEPAGE_URL, 'https://www.halitestudios.workers.dev/setlist/');
   assert.equal(SOURCE_CODE_URL, 'https://github.com/besnik/setlist');
 });
 
