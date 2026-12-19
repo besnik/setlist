@@ -1,7 +1,7 @@
 # M213 close — Terms of use and privacy
 
 - **Description:** Close of M213: architecture review of the terms page and its links, statuses, compaction of the terms and privacy spec and the M213 milestone notes, the page named in `ARCHITECTURE.md`.
-- **PR:** see the costs table
+- **PR:** [#308](https://github.com/besnik/setlist/pull/308)
 - **Date:** 2026-12-19
 
 ## Lead runs
