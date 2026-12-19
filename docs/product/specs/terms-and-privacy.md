@@ -25,7 +25,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Where it is linked from *(M213)*
 
 - Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that looks like the Homepage row (with its ↗ icon) but opens the page in the same window.
-- Rule: the guide's chapter **Help and feedback** ends with one line linking the page (`../terms/`).
+- Rule: the guide links the page (`../terms/`) at the end of the first item of its chapter **What Setlist does not do** (no account, no server, no tracking), not in *Help and feedback* (CEO, 2026-12-19).
 - Rule: the landing page links *Terms and privacy* to the prod page in its answer *Where are my songs stored?*, not in the footer ([landing-page.md](landing-page.md); edited in `halite-studios`; CEO, 2026-12-19).
 
 ### Offline, look, search engines, security *(M213)*
