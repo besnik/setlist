@@ -71,5 +71,8 @@ test('the Terms and privacy row opens the page in the same window', () => {
     assert.doesNotMatch(row, /target=|rel=|internet/);
     assert.match(row, /link-row__icon/);
     if (homepage) assert.ok(html.indexOf('Homepage') < html.indexOf('Terms and privacy'));
+    // CEO, 2026-12-19: Feedback is the last section, after Links.
+    assert.ok(html.indexOf('>Links<') < html.indexOf('>Feedback<'));
+    assert.ok(html.indexOf('>Feedback<') < html.indexOf('about-note'));
   }
 });

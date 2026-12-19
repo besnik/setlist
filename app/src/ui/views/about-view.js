@@ -46,6 +46,10 @@ export function aboutView({ version, mailto, address, homepage }) {
       ${version ? html`<p class="about-card__version">Version ${version}</p>` : ''}
     </header>
     <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">User guide</span><span class="guide-card__note">New here? Learn how to use Setlist.</span></span><span class="guide-card__go" aria-hidden="true">Open ›</span></a>
+    <section class="about-section" aria-labelledby="about-links-heading">
+      <h2 class="about-section__heading" id="about-links-heading">Links</h2>
+      <div class="about-section__card">${linkRows(pages)}</div>
+    </section>
     <section class="about-section" aria-labelledby="about-feedback-heading">
       <h2 class="about-section__heading" id="about-feedback-heading">Feedback</h2>
       <div class="about-section__card about-contact">
@@ -54,10 +58,6 @@ export function aboutView({ version, mailto, address, homepage }) {
         <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">Copy address</span><span class="about-copy__copied">Copied</span></button>
         <p class="about-contact__status" id="${ABOUT_IDS.status}" role="status" aria-live="polite"></p>
       </div>
-    </section>
-    <section class="about-section" aria-labelledby="about-links-heading">
-      <h2 class="about-section__heading" id="about-links-heading">Links</h2>
-      <div class="about-section__card">${linkRows(pages)}</div>
     </section>
     <p class="about-note">Free and open source under the MIT license. No account and no tracking: your songs stay on this device.</p>
   `;
