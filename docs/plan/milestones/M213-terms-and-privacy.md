@@ -14,17 +14,15 @@ In the app, *More → About Setlist → Terms and privacy* opens `https://setlis
 
 ## Key decisions
 
-
 - **A hobby app, not a business; keep it short (CEO, 2026-12-19).** One page *Terms and privacy* instead of two; no lawyer, no report of content (the app holds no content of ours), no postal address or business ID. The first draft of the spec PR (two long pages, a content and copyright policy, open questions for a lawyer) was dropped.
 - **Liability:** excluded for any damage, *to the full extent the law allows*. The qualifier stays: an advance waiver of all liability can be void under the Slovak Civil Code (§ 574(2)), and the qualifier keeps the clause valid as far as the law permits.
 - **English only** in M213; Slovak and Czech together in [M311](M311-guide-and-landing-translations.md), at the latest before stage 3 (CEO, 2026-12-19).
 - **In the app**, next to the guide ([M211](M211-user-guide.md)): it changes with the features, works offline and sits on the app's domain (CEO, 2026-12-09). Linked from the About screen, the guide and the landing page; its `#privacy` part serves as the privacy policy address for Google ([M214](M214-google-production.md)).
 - **Prevention** (check the setlist before a gig, keep a backup) is already in the guide's chapter *Before a gig* (M211); the page repeats it in one line.
-- **Operator and contact (CEO, 2026-12-13):** *Slavomir Hudak · Halite Studios*, `skippovic@gmail.com`.
+- **Operator and contact (CEO, 2026-12-13):** *Slavomir Hudak · Halite Studios*, `skippovic@gmail.com`. Superseded on 2026-12-19 by the short page: it names neither operator nor contact (a unit test checks it); the contact is in the About screen and the guide's *Help and feedback*.
 - **What leaves the device** (checked against the code in the spec PR's QA, 2026-12-19): hosting by Cloudflare (IP address and request data; no request logs turned on in `wrangler.jsonc`), Google Drive only after *Connect* (one file in the app's hidden folder, scope `drive.appdata`), YouTube only after *Play video*. The page's *Privacy* part says exactly this.
 
 ## Depends on
-
 
 - [M103](M103-deploy-and-environments.md), [M211](M211-user-guide.md) and [M212](M212-landing-page.md): the page needs stable addresses.
 
