@@ -1,6 +1,6 @@
 # M213 — Terms of use and privacy
 
-- **Status:** in progress — the analysis and the spec are in the spec PR (2026-12-19). Numbered before M300 on purpose: the terms and the report contact must exist before the room puts content on a server.
+- **Status:** in progress — the analysis and the spec are in the spec PR [#305](https://github.com/besnik/setlist/pull/305) (2026-12-19). Numbered before M300 on purpose: the terms and the report contact must exist before the room puts content on a server.
 - **Spec:** [terms-and-privacy.md](../../product/specs/terms-and-privacy.md) (draft).
 - **ADR:** none expected. The CEO decides the wording and who checks it (a lawyer or not).
 - **Not legal advice:** the texts are drafts written by agents. Their final wording is the CEO's decision, ideally after a check by a lawyer who knows Slovak law.

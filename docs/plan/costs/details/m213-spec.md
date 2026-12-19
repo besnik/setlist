@@ -1,7 +1,7 @@
 # M213 spec — Terms of use and privacy
 
 - **Mode:** big (spec PR, M213)
-- **PR:** PRNUM
+- **PR:** [#305](https://github.com/besnik/setlist/pull/305)
 - **Date:** 2026-12-19
 
 ## Lead runs
