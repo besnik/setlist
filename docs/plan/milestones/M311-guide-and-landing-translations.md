@@ -34,8 +34,8 @@ Agreed in chat (CEO, 2026-12-09):
 
 ## Tasks
 
-The translation tasks get IDs when the CEO approves the spec. Cleanup proposed by the M211 architecture review:
+The translation tasks get IDs when the CEO approves the spec. Cleanup from the M211 architecture review:
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-189 | **Guide cleanup** (from the M211 review, proposed): `tests/app/unit/user-guide.test.js` checks every `guide/*.html` page (not only `index.html`) and that each contains `FEEDBACK_ADDRESS`, the feedback subject and `SOURCE_CODE_URL` of `domain/feedback-mail.js`, so a change of the address cannot leave a guide stale; the chapter card class in `guide/guide.css` is renamed so `.guide-card` means only the About entrance. No change of behavior or look | standard — one unit test and a class rename | [user-guide.md — Contents](../../product/specs/user-guide.md#contents-m211) | proposed | — |
+| T-189 | **Guide cleanup** (from the M211 review, approved by the CEO 2026-12-19): `tests/app/unit/user-guide.test.js` checks every `guide/*.html` page (not only `index.html`) and that each contains `FEEDBACK_ADDRESS`, the feedback subject and `SOURCE_CODE_URL` of `domain/feedback-mail.js`, so a change of the address cannot leave a guide stale; the chapter card class in `guide/guide.css` is renamed so `.guide-card` means only the About entrance. No change of behavior or look | standard — one unit test and a class rename | [user-guide.md — Contents](../../product/specs/user-guide.md#contents-m211) | approved | — |
