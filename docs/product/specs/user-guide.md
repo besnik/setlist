@@ -1,6 +1,6 @@
 # User guide
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- The guide inside the app (M211): where it lives, how it opens offline, what it says, how it is found.
      The entrance on the About screen: settings.md. Translations: M311. -->
@@ -21,7 +21,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 ### Opening and leaving it *(M211)*
 
-- Rule: the guide is opened from the About screen, row **User guide** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)). It opens **in the same window**, also in the installed app — never in a new tab: on iPhone, a new tab of a home screen app opens Safari, which keeps no copy of the app, so the guide would not open offline.
+- Rule: the guide is opened from the About screen, the **User guide** card ([settings.md — About and feedback](settings.md#about-and-feedback-m101)). It opens **in the same window**, also in the installed app — never in a new tab: on iPhone, a new tab of a home screen app opens Safari, which keeps no copy of the app, so the guide would not open offline.
 - Rule: the top of the guide has the link **← Back to Setlist**; it opens the app's start screen (Songs), as a new start of the app. The browser's Back button and the Android back gesture lead back to the About screen (the app loads again there). In the iPhone home screen app there is no Back button, so the link is the way back.
 - Rule: a link in the guide to a place inside the guide (the contents, a chapter) stays on the page. A link to another website (the GitHub repository, a browser's help page) opens in a new tab and says so with an ↗ sign; the guide has as few of them as possible.
 
@@ -127,25 +127,14 @@ The layout:
 └────────────────────────────────┘
 ```
 
-- Body text in the app's body size, line length at most about 70 characters on a computer.
-- Every link and the contents rows at least `--touch-min` (44 px) high.
-- No new tokens; a new style sheet only for the guide's layout (`guide/guide.css`), which reuses `tokens.css`, `fonts.css` and `base.css`.
+- No new tokens; the guide's own layout is one style sheet (`guide/guide.css`) on top of the app's `tokens.css`, `fonts.css` and `base.css`.
 - Print: white paper and black text also in the dark theme; no back link, no preview strip, the cards without their padding.
+
+The sizes, spacing and line length live in `app/guide/guide.css`.
 
 ## Notes for Design / Engineering
 
-Working notes for M211; removed when it closes.
-
-- **Files.** `app/guide/index.html` (the English text and its markup) and `app/guide/guide.css` (the guide's layout, shared by every language later). The page loads `../styles/fonts.css`, `../styles/tokens.css`, `../styles/base.css` (check that `base.css` brings nothing of the app shell that the guide does not want), `guide.css`, and `../theme-start.js` for the chosen theme and accent (a small classic script; given it fails, the system theme stays); icons from `../assets/icons/`. No `src/` module. `ARCHITECTURE.md` (folders: the line about a future `guide/` part becomes `app/guide/`, a folder of pages inside the app, not a part of its own; *Offline and updates*) is updated.
-- **Offline file list.** `guide/index.html` and `guide/guide.css` go into `FILES` of `sw.js`; `npm run check` already demands it (rule 7: every `.html` under `app/` is a published file).
-- **Forms of an address.** Cloudflare's static assets (default `auto-trailing-slash`) serve `x/index.html` at `x/` and `x/sk.html` at `x/sk`, and redirect the other forms there (checked on prod: `/index.html` → `307` to `/`). The service worker follows the same rule for every page in `FILES`, in one place, not a special case per page: a path ending in `/` is `index.html` of that folder; a path without an extension is that `.html` file, or `index.html` of that folder (`/guide` → `guide/index.html`); a path with `.html` is the file itself. It replaces today's `START_PAGES` (`./` and `index.html`) and serves the later languages and the pages of M213 without a change; applied after the query is stripped (as today). The cached copy is a new `Response` (as today), so a redirected response is never handed to a navigation. The app's link is the relative `guide/`.
-- **Dev server.** `tools/serve.js` follows the same rule (today it answers a folder only with its `index.html`; it adds `/guide` → `guide/index.html` and `/guide/sk` → `guide/sk.html`), so development matches Cloudflare.
-- **Updates.** A waiting new version must not activate because the user went from the app to the guide and back: check it in the e2e tests of offline and updates (`tests/app/e2e/offline.spec.js`): the guide opens offline at each form of its address; going app → guide → app keeps the running version; after a new version was installed and is waiting, the guide still shows the old text until the next start.
-- **Preview strip.** `tools/build.js` puts the strip into every `.html` page it publishes (`index.html`, `guide/index.html`, later every language file), not a list to keep up to date. Today it inserts the strip before `<main id="app">` and throws without it; the insertion point is generalized (e.g. right after `<body>`), so it fits every page. Unit test: the preview's guide has the strip, prod's none.
-- **Head of the page.** CSP meta copied from `index.html` (no `connect-src` or `frame-src` needed — the narrowest that works), `lang="en"`, title, description, canonical, `color-scheme`, `theme-color` pair, icons. A unit test checks the head (as the `index.html` test of T-132) and that every contents link points to an existing heading id.
-- **Entrance (T-187, done).** `components/link-row.js` is external only (`target="_blank"`, ↗) and a plain row reads like text, so the entrance is its own element, the guide card in `about-view.js` (a plain link to `guide/`, no `target`) — never the external row, which would open Safari on iPhone and break offline. A first try with a same-window variant of the link row was rejected by the CEO (nobody saw it could be tapped); four looks were compared in a prototype and the card was chosen, with the note "New here? Learn how to use Setlist." (not "install", because the guide is more than the install chapter). `about-view.js` drops the *Documentation* row and `tests/app/unit/about-view.test.js` follows.
-- **Print.** `guide/guide.css` hides the back link; check it gives white paper also in dark theme.
-- **Review.** Offline and updates is a risky area: light QA for T-186 (QA lead, [reviews](../../harness/operating-model.md#reviews)).
+The files of the guide and the one rule for every form of a page's address (service worker and dev server) are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates); the preview strip on every page in [ARCHITECTURE.md — Addresses](../../../ARCHITECTURE.md#addresses) (*CI*) and the header of `tools/build.js`.
 
 ## Out of scope
 
@@ -159,9 +148,7 @@ Working notes for M211; removed when it closes.
 
 ## Open questions
 
-None. Decided by the CEO on 2026-12-19:
+None. Besides the tone of voice and the chapters above, the CEO decided the entrance and the address on 2026-12-19:
 
-- **Entrance:** a **User guide card** right below the card of the app on the About screen (the section below it is now called *Feedback*), opening offline in the same window; the planned *Documentation* row is dropped; no row in Settings (the milestone outline had Settings). Rejected: an item in the More menu.
+- **Entrance:** a **User guide card** right below the card of the app on the About screen, opening offline in the same window; no row in Settings (the milestone outline had Settings). Rejected: an item in the More menu.
 - **Address and files:** one folder `app/guide/`, one file per language named by its code — `…/guide/` (English), later `…/guide/sk`, `…/guide/cs`. Rejected: files at the root of the app (`guide.sk.html` at `…/guide.sk`: the root fills up with every language) and a subfolder per language (`…/guide/sk/`: English would sit one level higher, so the relative paths would differ per language).
-- **Tone of voice:** style B, a friend from the band (see *Tone of voice*).
-- **Chapters:** the seven above (the outline's install, backup, checklist and what the app does not do, plus *Songs and setlists*, *Sync* and *Help and feedback*).
