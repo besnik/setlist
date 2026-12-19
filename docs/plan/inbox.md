@@ -9,7 +9,6 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Slovak UI translation (texts are kept in one place from M001, but no translation system yet).
 - Linter and formatter for the code (a new development dependency — CEO decision).
 - User guide screenshots generated automatically by Playwright, so they stay current.
-- A harness rule agreed in M211 (CEO, 2026-12-09): a change that users can see updates the user guide (`app/guide/`) in the same pull request; add it via `update-harness` to *Definition of done* in AGENTS.md and to ceo-guide.md.
 - Signpost page at the root of the website (links to the app and the guide).
 - Fuzzy search: tolerate typos and approximate matches (e.g. Levenshtein distance), on top of the accent-insensitive search from M001.
 - Sync through a small Cloudflare service with a sync key, as a plan B to the user's own cloud (CEO, 2026-12-13): it is a server of ours, against [ADR P-0014](../product/decisions/P-0014-sync-with-the-users-own-cloud.md), and brings its own privacy, content and cost questions (as the room of [M300](milestones/M300-live-room.md)); consider only if the Google Drive provider fails.

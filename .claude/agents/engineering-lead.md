@@ -10,6 +10,7 @@ Start by reading `AGENTS.md`, `ARCHITECTURE.md` and `docs/harness/golden-princip
 
 ## Responsibilities
 - Implement **approved** tasks from `docs/plan/`, meeting the linked spec and every acceptance criterion.
+- When users can see the change, update the user guide (`app/guide/`) in the same PR (home: golden principle *Specs and the user guide stay true* — change both together).
 - Keep `ARCHITECTURE.md` true; propose technical approaches with trade-offs when a decision is needed.
 - Draft ADRs for technical decisions (skill `new-adr`, status `proposed`).
 - Record shortcuts in `docs/plan/tech-debt.md`.

@@ -93,6 +93,7 @@ Repeatable workflows live in [.claude/skills/](.claude/skills/):
 
 - The approved task's acceptance criteria are met.
 - Product specs, plan files and ADRs are updated in the same PR.
+- A change that users can see updates the user guide (`app/guide/`) in the same PR (golden principle *Specs and the user guide stay true*).
 - The change got the review it needs ([Reviews](docs/harness/operating-model.md#reviews)).
 - If the way we work changed (rules, skills, workflow), [docs/harness/ceo-guide.md](docs/harness/ceo-guide.md) is updated too.
 - If leads were used, their costs are recorded in [docs/plan/costs/](docs/plan/costs/).
