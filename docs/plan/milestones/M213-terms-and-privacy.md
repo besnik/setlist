@@ -26,7 +26,6 @@ The privacy part says exactly this (checked against the code in the spec PR's QA
 | Hosting (Cloudflare Workers) | Every download and update check | Cloudflare: IP address and the usual request data; no request logs turned on in `wrangler.jsonc` |
 | Sync (Google Drive, scope `drive.appdata`) | Only after *Connect* / *Sync now* | Google: the library file in the app's hidden folder; the device talks to Google directly |
 | YouTube player (`youtube-nocookie.com`) | Only after a tap on *Play video* | Google: IP address and the video |
-| Feedback e-mail | Only when the user writes | The author's mailbox |
 
 ## Depends on
 

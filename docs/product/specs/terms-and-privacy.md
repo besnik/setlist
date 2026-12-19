@@ -85,4 +85,3 @@ None.
 > - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address).
 > - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
 > - A YouTube video loads from YouTube only when you tap *Play video*.
-> - If you e-mail me, I use your message only to answer you.
