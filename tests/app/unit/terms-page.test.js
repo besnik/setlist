@@ -43,7 +43,7 @@ test('the page starts with Back to Setlist and has the privacy anchor, no contac
 
 test('a link to another website opens in a new tab and says so with ↗', () => {
   const external = [...terms.matchAll(/<a\b[^>]*href="https?:[^>]*>.*?<\/a>/gs)].map((match) => match[0]);
-  assert.ok(external.length >= 3, 'Cloudflare, Google and the licence');
+  assert.ok(external.length >= 2, 'Cloudflare and Google');
   for (const link of external) {
     assert.match(link, /target="_blank" rel="noopener"/, link);
     assert.match(link, /↗/, link);

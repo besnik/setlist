@@ -72,9 +72,7 @@ None.
 > **Terms and privacy**
 > Last updated <date>
 >
-> **What Setlist is.** A free, open-source app. By using it you accept this page.
->
-> The source code is under the MIT licence ↗. Slovak law applies.
+> **What Setlist is.** A free, open-source app for guitarists and musicians to manage songs and setlists and play gigs from them. By using it you accept this page. Slovak law applies.
 >
 > **No warranty, no liability.** Setlist is provided as it is, without any warranty. To the full extent the law allows, I am not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.
 >
