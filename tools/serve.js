@@ -1,5 +1,6 @@
 // Development server: serves the app (`app/`) at the root of its address, like
-// Cloudflare Workers do (environments.md, Addresses), with correct content types,
+// Cloudflare Workers do (environments.md, Addresses), with correct content types and
+// the same forms of a page's address (`/guide/`, `/guide` → `/guide/`, `/guide/sk`),
 // so path and scope bugs show up locally. No caching, so a reload always shows
 // the latest files.
 //
@@ -48,6 +49,9 @@ async function handle(req, res) {
 
   try {
     let file = fileFor(pathname);
+    // Like Cloudflare (and the service worker, app/sw.js): a page's address without
+    // .html names that file ('/guide/sk' → guide/sk.html), unless a folder has the name.
+    if (file && !extname(file) && !(await isFolder(file)) && (await isFile(`${file}.html`))) file = `${file}.html`;
     if (file && (await stat(file)).isDirectory()) {
       // Like static hosting: a folder without its trailing slash redirects to the
       // folder, so relative URLs on its page resolve inside it.
@@ -73,6 +77,22 @@ async function handle(req, res) {
     console.error(`Setlist dev server: ${pathname}:`, error);
     res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }).end('Server error');
   }
+}
+
+/** Whether a path is a file; false when nothing is there. */
+async function isFile(path) {
+  return (await stat(path).catch(missing))?.isFile() ?? false;
+}
+
+/** Whether a path is a folder; false when nothing is there. */
+async function isFolder(path) {
+  return (await stat(path).catch(missing))?.isDirectory() ?? false;
+}
+
+/** Turns "nothing there" into null and lets every other error through. */
+function missing(error) {
+  if (NOT_FOUND.has(error?.code)) return null;
+  throw error;
 }
 
 // Errors that mean the address names no file; ERR_INVALID_ARG_VALUE: a null byte

@@ -5,9 +5,10 @@
 // - install: downloads every file of the app into a cache named after VERSION. If
 //   any file fails, the install fails, so a partial update never becomes active
 //   and the app keeps its current version (the browser tries again later).
-// - fetch: answers the app's requests from this version's cache (cache-first);
-//   the start page ('./' or './index.html') is answered with index.html. Requests
-//   to other sites (sync with a cloud) are left to the browser.
+// - fetch: answers the app's requests from this version's cache (cache-first).
+//   A page (an .html file of FILES) is found at every form of its address, by the
+//   rule of the host (Cloudflare): see pageOf. Requests to other sites (sync with a
+//   cloud) are left to the browser.
 // - activate: removes the caches of older versions. The browser activates a new
 //   worker only when no page of the app is open (no skipWaiting), so a new version
 //   is used from the next start and a performance is never interrupted.
@@ -15,13 +16,15 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.18.10';
+const VERSION = '2026.12.19';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
 // licence texts), relative to this file. Missing a file here breaks offline use.
 const FILES = [
   'index.html',
+  'guide/index.html',
+  'guide/guide.css',
   'manifest.webmanifest',
   'src/main.js',
   'src/data/app-version.js',
@@ -196,7 +199,24 @@ const FILES = [
   'assets/icons/icon-maskable-512.png',
 ];
 
-const START_PAGES = new Set([new URL('./', self.location).href, new URL('index.html', self.location).href]);
+const SCOPE = new URL('./', self.location).href;
+const PAGES = new Set(FILES.filter((file) => file.endsWith('.html')));
+
+/**
+ * The page of FILES an address names, by the rule of the host (Cloudflare's static
+ * assets), so a link of any form works offline (user-guide.md, Offline): a path
+ * ending in '/' is index.html of that folder ('' → 'index.html', 'guide/' →
+ * 'guide/index.html'); a path without an extension is that .html file, or else
+ * index.html of that folder ('guide/sk' → 'guide/sk.html', 'guide' →
+ * 'guide/index.html'); a path with .html is the file itself.
+ * @param {string} path the address's path relative to SCOPE, without the query
+ * @returns {string | null} the page, or null when the address names none
+ */
+function pageOf(path) {
+  const name = path.slice(path.lastIndexOf('/') + 1);
+  const forms = name === '' ? [`${path}index.html`] : name.includes('.') ? [path] : [`${path}.html`, `${path}/index.html`];
+  return forms.find((form) => PAGES.has(form)) ?? null;
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -235,8 +255,16 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Requests to other sites (a cloud's API, sync.md) pass untouched: never from the cache.
   if (url.origin !== self.location.origin) return;
+  const query = url.search;
   url.search = ''; // e.g. './?sw' (see src/data/app-version.js) is the start page too
-  const key = START_PAGES.has(url.href) ? 'index.html' : request;
+  const page = url.href.startsWith(SCOPE) ? pageOf(url.href.slice(SCOPE.length)) : null;
+  // A folder's page asked without its slash ('guide'): to the slash first, as the host
+  // does, so the page's relative links ('guide.css') resolve inside the folder.
+  if (page?.endsWith('/index.html') && !url.href.endsWith('/') && !url.href.endsWith('.html')) {
+    event.respondWith(Response.redirect(`${url.href}/${query}`, 307));
+    return;
+  }
+  const key = page ?? request;
   event.respondWith(
     (async () => {
       // Only this version's cache: a newer version waiting in its own cache must not mix in.

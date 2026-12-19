@@ -50,14 +50,20 @@ test('prod has no _headers file', () => {
 
 // Rules: every push to a pull request is a new version of its preview; every file of
 // a preview is served with noindex; the offline file list stays valid.
-test('preview: VERSION gets the commit, index.html the strip, _headers has noindex, nothing else changes', () => {
+test('preview: VERSION gets the commit, every page the strip, _headers has noindex, nothing else changes', () => {
   const out = join(dir, 'preview');
   build(parseArgs(['preview', out, '--commit', COMMIT, '--pr', '212']));
   assert.deepEqual(filesOf(out), [...appFiles, '_headers'].sort());
-  assert.deepEqual(changed(out, appFiles), ['index.html', 'sw.js']);
-  const page = readFileSync(join(out, 'index.html'), 'utf8');
-  assert.equal(page, readFileSync(join(APP, 'index.html'), 'utf8').replace(/^(\s*)(<main id="app">)/m, `$1${previewStrip(212)}\n$1$2`));
-  assert.doesNotMatch(page, /<script(?![^>]*\ssrc=)[^>]*>/, 'no inline script (the CSP forbids them)');
+  const pages = appFiles.filter((file) => file.endsWith('.html'));
+  assert.ok(pages.includes('index.html') && pages.includes('guide/index.html'), 'the app and the user guide are pages');
+  assert.deepEqual(changed(out, appFiles), [...pages, 'sw.js'].sort());
+  for (const file of pages) {
+    const page = readFileSync(join(out, file), 'utf8');
+    assert.equal(page, withPreviewStrip(readFileSync(join(APP, file), 'utf8'), 212), file);
+    assert.equal(page.match(/class="preview-strip"/g)?.length, 1, `${file}: the strip once`);
+    assert.match(page, /<body>\s*<a class="preview-strip"/, `${file}: the strip is the first thing of the page`);
+    assert.doesNotMatch(page, /<script(?![^>]*\ssrc=)[^>]*>/, `${file}: no inline script (the CSP forbids them)`);
+  }
   const version = versionOf(readFileSync(join(APP, 'sw.js'), 'utf8'));
   assert.equal(versionOf(readFileSync(join(out, 'sw.js'), 'utf8')), `${version}+fd0240d`);
   assert.equal(readFileSync(join(out, '_headers'), 'utf8'), NOINDEX_HEADERS);
@@ -77,12 +83,14 @@ test('withCommitVersion edits only VERSION and needs one', () => {
 });
 
 // Rule: every screen of a preview shows the strip with the pull request's number.
-test('previewStrip links the pull request and withPreviewStrip puts it before the app', () => {
+test('previewStrip links the pull request and withPreviewStrip puts it at the top of any page', () => {
   assert.match(previewStrip(212), /^<a class="preview-strip" href="https:\/\/github\.com\/besnik\/setlist\/pull\/212" target="_blank" rel="noopener" style="[^"<>]+">Preview - GitHub PR-212<\/a>$/);
   assert.match(previewStrip(212), /min-height:44px/, 'a touch target of at least 44 px');
-  const page = '<body>\n    <main id="app"></main>\n  </body>\n';
-  assert.equal(withPreviewStrip(page, 7), `<body>\n    ${previewStrip(7)}\n    <main id="app"></main>\n  </body>\n`);
-  assert.throws(() => withPreviewStrip('<body></body>', 7), /no <main id="app">/);
+  const app = '  <body>\n    <main id="app"></main>\n  </body>\n';
+  assert.equal(withPreviewStrip(app, 7), `  <body>\n    ${previewStrip(7)}\n    <main id="app"></main>\n  </body>\n`);
+  const guide = '  <body>\n    <main class="guide"><h1>Guide</h1></main>\n  </body>\n';
+  assert.equal(withPreviewStrip(guide, 7), `  <body>\n    ${previewStrip(7)}\n    <main class="guide"><h1>Guide</h1></main>\n  </body>\n`);
+  assert.throws(() => withPreviewStrip('<main></main>', 7), /no <body> tag/);
 });
 
 test('parseArgs accepts the two modes and refuses anything else', () => {

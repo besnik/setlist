@@ -1,0 +1,201 @@
+/* The layout of the user guide (product spec user-guide.md, "Look", M211; CEO, 2026-12-19:
+   chapter cards, variant B of the prototype). Shared by every language file of guide/;
+   colours, type and sizes come from ../styles/tokens.css, the page defaults from
+   ../styles/base.css. No new tokens. */
+
+/* One centered column, as the app's screens. */
+.guide {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--space-4) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+
+.guide a {
+  color: var(--color-accent);
+  text-underline-offset: 3px;
+}
+
+.guide a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-chip);
+}
+
+/* Back to Setlist: a pill on the surface, in the flow (it scrolls away). */
+.guide .guide-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-weight: var(--text-row-weight);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.guide .guide-back:active {
+  background: var(--color-line);
+}
+
+.guide-back svg {
+  flex: none;
+}
+
+.guide h1 {
+  margin-top: var(--space-5);
+}
+
+.guide-lede {
+  margin: var(--space-2) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-row-size);
+  line-height: var(--text-row-leading);
+}
+
+/* Contents: a card of link rows, as the cards of Settings. */
+.guide-contents-title {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.guide-contents {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  list-style: none;
+}
+
+.guide-contents > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.guide .guide-contents a {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: var(--space-2) 0;
+  color: var(--color-ink);
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+  text-decoration: none;
+}
+
+/* The chevron of a row, drawn by CSS so the text holds only the chapter's name. */
+.guide-contents a::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 0 auto;
+  border-top: 2px solid var(--color-muted);
+  border-right: 2px solid var(--color-muted);
+  transform: rotate(45deg);
+}
+
+/* The chapter's number: in the colour of chords, the mono font. */
+.guide-number {
+  flex: none;
+  min-width: 1.8em;
+  color: var(--color-chord);
+  font-family: var(--font-mono);
+  font-size: var(--text-small-size);
+  font-weight: 700;
+}
+
+/* A chapter: its heading on the page, its text in a surface card. */
+.guide-chapter {
+  display: flex;
+  align-items: baseline;
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-heading-size);
+  font-weight: var(--text-title-weight);
+  line-height: var(--text-heading-leading);
+  scroll-margin-top: var(--space-4);
+}
+
+.guide-chapter .guide-number {
+  min-width: 0;
+  margin-right: var(--space-2);
+}
+
+.guide-card {
+  padding: var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.guide-card > :first-child {
+  margin-top: 0;
+}
+
+/* Text: lines of at most about 70 characters on a computer. */
+.guide-card h3 {
+  margin: var(--space-5) 0 0;
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.guide-card p,
+.guide-card ul,
+.guide-card ol {
+  max-width: 68ch;
+  margin: var(--space-3) 0 0;
+}
+
+.guide-card ul,
+.guide-card ol {
+  padding-left: 1.4em;
+}
+
+.guide-card li + li {
+  margin-top: var(--space-2);
+}
+
+/* A warning: plain, with the accent line on its start. */
+.guide-warning {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
+  background: var(--color-bg);
+}
+
+/* Print (user-guide.md, Look): the text on white paper, without the back link, also in
+   the dark theme. */
+@media print {
+  /* As specific as the dark blocks of tokens.css, and later, so these win. */
+  :root:not([data-theme]),
+  :root[data-theme] {
+    color-scheme: light;
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-ink: #000000;
+    --color-muted: #333333;
+    --color-line: #bbbbbb;
+  }
+
+  .guide .guide-back {
+    display: none;
+  }
+
+  /* The strip of a preview sets display in its style attribute (tools/build.js). */
+  .preview-strip {
+    display: none !important;
+  }
+
+  .guide-card {
+    padding: 0;
+  }
+
+  .guide-contents {
+    padding: 0;
+  }
+}

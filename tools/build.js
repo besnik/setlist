@@ -7,13 +7,14 @@
 //   node tools/build.js preview <out> --commit <sha> --pr <number>
 //     app/ with the commit appended to VERSION in sw.js (`2026.12.12.3+fd0240d`),
 //     so every push to a pull request is a new version and the preview updates;
-//     the strip `Preview - GitHub PR-<number>` at the top of index.html, a link to
+//     the strip `Preview - GitHub PR-<number>` at the top of every .html page (the
+//     app and the pages of the user guide), a link to
 //     the pull request, so a preview cannot be mistaken for prod; plus the _headers file with noindex.
 //
 // Cloudflare reads _headers and does not serve it. No file is added under the app's
 // own paths, so the offline file list (FILES in sw.js) stays as it is.
 
-import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { versionOf } from './check.js';
@@ -44,16 +45,17 @@ export function previewStrip(pr) {
 }
 
 /**
- * Puts the strip of a preview before the app's root element.
- * @param {string} source content of app/index.html
+ * Puts the strip of a preview at the top of a page: right after its <body> tag, so it
+ * fits every page (the app, the user guide), whatever the page holds.
+ * @param {string} source content of an .html page
  * @param {number} pr the pull request's number
  * @returns {string} the edited page
- * @throws {Error} when index.html has no <main id="app">
+ * @throws {Error} when the page has no <body> tag
  */
 export function withPreviewStrip(source, pr) {
-  const root = /^([ \t]*)<main id="app">/m;
-  if (!root.test(source)) throw new Error('app/index.html: no <main id="app"> found.');
-  return source.replace(root, (main, indent) => `${indent}${previewStrip(pr)}\n${main}`);
+  const body = /^([ \t]*)(<body\b[^>]*>)/m;
+  if (!body.test(source)) throw new Error('no <body> tag found.');
+  return source.replace(body, (tag, indent, open) => `${indent}${open}\n${indent}  ${previewStrip(pr)}`);
 }
 
 /**
@@ -106,8 +108,15 @@ export function build({ mode, out, commit, pr }, appDir = APP_DIR) {
   if (mode === 'preview') {
     const worker = join(out, 'sw.js');
     writeFileSync(worker, withCommitVersion(readFileSync(worker, 'utf8'), commit));
-    const page = join(out, 'index.html');
-    writeFileSync(page, withPreviewStrip(readFileSync(page, 'utf8'), pr));
+    const pages = readdirSync(out, { recursive: true }).filter((file) => String(file).endsWith('.html'));
+    for (const file of pages) {
+      const page = join(out, String(file));
+      try {
+        writeFileSync(page, withPreviewStrip(readFileSync(page, 'utf8'), pr));
+      } catch (error) {
+        throw new Error(`${file}: ${error.message}`, { cause: error });
+      }
+    }
     writeFileSync(join(out, '_headers'), NOINDEX_HEADERS);
   }
 }
