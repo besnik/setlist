@@ -55,7 +55,7 @@ test('preview: VERSION gets the commit, every page the strip, _headers has noind
   build(parseArgs(['preview', out, '--commit', COMMIT, '--pr', '212']));
   assert.deepEqual(filesOf(out), [...appFiles, '_headers'].sort());
   const pages = appFiles.filter((file) => file.endsWith('.html'));
-  assert.ok(pages.includes('index.html') && pages.includes('guide/index.html'), 'the app and the user guide are pages');
+  assert.ok(['index.html', 'guide/index.html', 'terms/index.html'].every((page) => pages.includes(page)), 'the app, the user guide and the terms are pages');
   assert.deepEqual(changed(out, appFiles), [...pages, 'sw.js'].sort());
   for (const file of pages) {
     const page = readFileSync(join(out, file), 'utf8');

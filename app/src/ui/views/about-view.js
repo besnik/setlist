@@ -2,7 +2,7 @@
 // M101): the back button, the card (the app icon, the name as the heading, one line
 // the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
-// the status below), Links (the homepage) and the short text on the
+// the status below), Links (the homepage, when it exists, and Terms and privacy) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
@@ -28,13 +28,14 @@ export const COPY_STATUS = Object.freeze({
  * @param {{ version: string | null, mailto: string, address: string, homepage: string }} about
  *   version: the app version, null when not known (not shown); mailto: the address's
  *   link with the prefilled e-mail (domain/feedback-mail.js); address: the contact
- *   address; homepage: the page's URL, '' while it does not exist (not shown;
- *   then no Links section)
+ *   address; homepage: the page's URL, '' while it does not exist (not shown)
  */
 export function aboutView({ version, mailto, address, homepage }) {
   const pages = [
     ['Homepage', homepage],
-  ].filter(([, href]) => href).map(([label, href]) => ({ label, text: 'Needs an internet connection', href }));
+  ].filter(([, href]) => href).map(([label, href]) => ({ label, href }));
+  // The terms are a page of the app (M213): the same window, works offline.
+  pages.push({ label: 'Terms and privacy', href: 'terms/', sameWindow: true });
   return html`
     ${backButton('Back')}
     <header class="about-card">
@@ -45,6 +46,10 @@ export function aboutView({ version, mailto, address, homepage }) {
       ${version ? html`<p class="about-card__version">Version ${version}</p>` : ''}
     </header>
     <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">User guide</span><span class="guide-card__note">New here? Learn how to use Setlist.</span></span><span class="guide-card__go" aria-hidden="true">Open ›</span></a>
+    <section class="about-section" aria-labelledby="about-links-heading">
+      <h2 class="about-section__heading" id="about-links-heading">Links</h2>
+      <div class="about-section__card">${linkRows(pages)}</div>
+    </section>
     <section class="about-section" aria-labelledby="about-feedback-heading">
       <h2 class="about-section__heading" id="about-feedback-heading">Feedback</h2>
       <div class="about-section__card about-contact">
@@ -54,11 +59,6 @@ export function aboutView({ version, mailto, address, homepage }) {
         <p class="about-contact__status" id="${ABOUT_IDS.status}" role="status" aria-live="polite"></p>
       </div>
     </section>
-    ${pages.length > 0 ? html`
-    <section class="about-section" aria-labelledby="about-links-heading">
-      <h2 class="about-section__heading" id="about-links-heading">Links</h2>
-      <div class="about-section__card">${linkRows(pages)}</div>
-    </section>` : ''}
     <p class="about-note">Free and open source under the MIT license. No account and no tracking: your songs stay on this device.</p>
   `;
 }

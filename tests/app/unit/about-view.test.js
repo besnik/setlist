@@ -39,10 +39,11 @@ test('an unknown version is not shown', () => {
 // Rule: the Homepage link shows only when its page exists, opens in a new tab, and there
 // is no link to the source code; with no homepage, no Links section.
 test('the Links section shows the homepage in a new tab and no source code', () => {
-  assert.doesNotMatch(view(), /Links|Homepage|Source code/);
+  assert.doesNotMatch(view(), /Homepage|Source code/);
   const one = view({ homepage: 'https://example.org/setlist/' });
   assert.match(one, /<h2[^>]*>Links<\/h2>/);
-  assert.match(one, /<a class="link-row" href="https:\/\/example\.org\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage.*Needs an internet connection/s);
+  assert.match(one, /<a class="link-row" href="https:\/\/example\.org\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage/s);
+  assert.doesNotMatch(one, /internet connection/);
   assert.doesNotMatch(one, /Source code|github/i);
 });
 
@@ -57,4 +58,21 @@ test('the User guide card opens the guide in the same window', () => {
   assert.ok(html.indexOf('about-card__version') < html.indexOf('guide-card'));
   assert.ok(html.indexOf('guide-card') < html.indexOf('>Feedback<'));
   assert.doesNotMatch(html, /Help and feedback/);
+});
+
+// Rule (M213): the Terms and privacy row is always there, after Homepage, opens the page
+// in the same window, with the same icon as Homepage.
+test('the Terms and privacy row opens the page in the same window', () => {
+  for (const homepage of ['', 'https://example.org/setlist/']) {
+    const html = view({ homepage });
+    assert.match(html, /<h2[^>]*>Links<\/h2>/);
+    const row = html.match(/<a class="link-row" href="terms\/">.*?<\/a>/s)?.[0] ?? '';
+    assert.match(row, /Terms and privacy/);
+    assert.doesNotMatch(row, /target=|rel=|internet/);
+    assert.match(row, /link-row__icon/);
+    if (homepage) assert.ok(html.indexOf('Homepage') < html.indexOf('Terms and privacy'));
+    // CEO, 2026-12-19: Feedback is the last section, after Links.
+    assert.ok(html.indexOf('>Links<') < html.indexOf('>Feedback<'));
+    assert.ok(html.indexOf('>Feedback<') < html.indexOf('about-note'));
+  }
 });

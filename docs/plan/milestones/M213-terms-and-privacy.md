@@ -26,7 +26,6 @@ The privacy part says exactly this (checked against the code in the spec PR's QA
 | Hosting (Cloudflare Workers) | Every download and update check | Cloudflare: IP address and the usual request data; no request logs turned on in `wrangler.jsonc` |
 | Sync (Google Drive, scope `drive.appdata`) | Only after *Connect* / *Sync now* | Google: the library file in the app's hidden folder; the device talks to Google directly |
 | YouTube player (`youtube-nocookie.com`) | Only after a tap on *Play video* | Google: IP address and the video |
-| Feedback e-mail | Only when the user writes | The author's mailbox |
 
 ## Depends on
 
@@ -34,9 +33,9 @@ The privacy part says exactly this (checked against the code in the spec PR's QA
 
 ## Tasks
 
-Proposed in the spec PR [#305](https://github.com/besnik/setlist/pull/305); the CEO approves them by merging it.
+Proposed in the spec PR [#305](https://github.com/besnik/setlist/pull/305), approved by its merge.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-196 | The page `app/terms/index.html` with the agreed text, the guide's style sheet, in the service worker's file list, a new `VERSION`; the row *Terms and privacy* on the About screen (`app/src/ui/views/about-view.js`) and the line in the guide's *Help and feedback* (`app/guide/index.html`); `settings.md` and `user-guide.md` updated; steps in the guide's e2e flow test and the build's unit test. Light QA (offline is a risky area). | standard — repeats the guide's page pattern, no new mechanism | [terms-and-privacy.md](../../product/specs/terms-and-privacy.md) | proposed | — |
+| T-196 | The page `app/terms/index.html` with the agreed text, the guide's style sheet, in the service worker's file list, a new `VERSION`; the row *Terms and privacy* on the About screen (`app/src/ui/views/about-view.js`) and the line in the guide's *Help and feedback* (`app/guide/index.html`); `settings.md` and `user-guide.md` updated; steps in the guide's e2e flow test and the build's unit test. Light QA (offline is a risky area). | standard — repeats the guide's page pattern, no new mechanism | [terms-and-privacy.md](../../product/specs/terms-and-privacy.md) | in-progress | — |
 | T-197 | The landing page footer (`halite-studios`, its own PR there) links *Terms and privacy* to the prod page; `landing-page.md` updated. | standard — one link in another repository | [Where it is linked from](../../product/specs/terms-and-privacy.md#where-it-is-linked-from-m213) | proposed | — |

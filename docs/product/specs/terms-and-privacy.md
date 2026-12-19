@@ -1,6 +1,6 @@
 # Terms and privacy
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- One short page inside the app (M213): the terms of use and the privacy notice together.
      Scope and the CEO's decisions: M213. Translations: M311. -->
@@ -24,7 +24,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ### Where it is linked from *(M213)*
 
-- Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that opens the page in the same window, without "Needs an internet connection" and without ↗.
+- Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that looks like the Homepage row (with its ↗ icon) but opens the page in the same window.
 - Rule: the guide's chapter **Help and feedback** ends with one line linking the page (`../terms/`).
 - Rule: the footer of the landing page links *Terms and privacy* to the prod page ([landing-page.md](landing-page.md); edited in `halite-studios`).
 
@@ -72,7 +72,7 @@ None.
 > **Terms and privacy**
 > Last updated <date>
 >
-> **What Setlist is.** A free, open-source app made by Slavomir Hudak (Halite Studios) as a hobby project, not a business. No fee, no account. By using it you accept this page.
+> **What Setlist is.** A free, open-source app for guitarists and musicians. By using it you accept this page. Slovak law applies.
 >
 > **No warranty, no liability.** Setlist is provided as it is, without any warranty. To the full extent the law allows, I am not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.
 >
@@ -83,8 +83,3 @@ None.
 > - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address).
 > - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
 > - A YouTube video loads from YouTube only when you tap *Play video*.
-> - If you e-mail me, I use your message only to answer you.
->
-> **Contact.** skippovic@gmail.com
->
-> The source code is under the MIT licence ↗. Slovak law applies.

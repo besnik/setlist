@@ -118,6 +118,25 @@ test('the User guide card opens the guide in the same window and Back returns to
   expect(await hash(page)).toBe('#/about');
 });
 
+// Rules (M213): the Terms and privacy row opens the page in the same window; the browser's
+// Back returns to the About screen; the page's back link leads to the app.
+test('the Terms and privacy row opens the page in the same window', async ({ page }) => {
+  await page.goto('./#/about');
+  const row = page.getByRole('link', { name: 'Terms and privacy' });
+  await expect(row).toBeVisible();
+  await expect(row).not.toHaveAttribute('target', /.*/);
+  const pagesBefore = page.context().pages().length;
+  await row.click();
+  await expect(page.getByRole('heading', { name: 'Terms and privacy', level: 1 })).toBeVisible();
+  expect(page.context().pages().length).toBe(pagesBefore);
+  await page.goBack();
+  await expect(heading(page)).toBeVisible();
+  expect(await hash(page)).toBe('#/about');
+  await row.click();
+  await page.getByRole('link', { name: 'Back to Setlist' }).click();
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+});
+
 // Rules: Copy address copies the address; the button reads "Copied" for 2 s at the same
 // width and a screen reader hears it. When the clipboard refuses, the failure message
 // shows and the address is selected.

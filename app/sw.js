@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.19.4';
+const VERSION = '2026.12.19.5';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -25,6 +25,7 @@ const FILES = [
   'index.html',
   'guide/index.html',
   'guide/guide.css',
+  'terms/index.html',
   'manifest.webmanifest',
   'src/main.js',
   'src/data/app-version.js',
@@ -257,6 +258,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   const query = url.search;
   url.search = ''; // e.g. './?sw' (see src/data/app-version.js) is the start page too
+  url.hash = ''; // a worker sees the fragment of a navigation ('terms/#privacy'); the page is the same
   const page = url.href.startsWith(SCOPE) ? pageOf(url.href.slice(SCOPE.length)) : null;
   // A folder's page asked without its slash ('guide'): to the slash first, as the host
   // does, so the page's relative links ('guide.css') resolve inside the folder.

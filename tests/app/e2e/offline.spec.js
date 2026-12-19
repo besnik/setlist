@@ -188,6 +188,34 @@ test('the user guide opens offline at every form of its address', async ({ conte
   expect(failed, 'every file comes from the stored app').toEqual([]);
 });
 
+// Rule (terms-and-privacy.md, Offline): after one visit of the app with a network, the
+// Terms and privacy page opens in full without one, at each form of its address.
+test('the terms page opens offline at every form of its address', async ({ context, page, server }) => {
+  await firstVisit(page, server);
+  await goOffline(context, server);
+
+  const failed = [];
+  context.on('requestfailed', (request) => failed.push(request.url()));
+  for (const [form, address] of [
+    ['/terms/', '/terms/'],
+    ['/terms', '/terms/'],
+    ['/terms/index.html', '/terms/index.html'],
+    ['/terms/#privacy', '/terms/#privacy'],
+    ['/terms#privacy', '/terms/#privacy'],
+    ['/terms?from=about', '/terms/?from=about'],
+  ]) {
+    await page.goto(`${server.origin}${form}`);
+    expect(page.url(), form).toBe(`${server.origin}${address}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and privacy');
+    await expect(page.getByRole('heading', { name: 'Privacy', level: 2 })).toBeVisible();
+    // The guide's style sheet applied: the sections are cards on the surface.
+    await expect(page.locator('.guide-card').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  }
+  await page.getByRole('link', { name: 'Back to Setlist' }).click();
+  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  expect(failed, 'every file comes from the stored app').toEqual([]);
+});
+
 // Rules (user-guide.md, Offline; install-offline.md, Updates): going from the app to the
 // guide and back is no new start — the running version stays, and a waiting new version
 // changes neither the app nor the guide before the next start.

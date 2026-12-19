@@ -72,13 +72,14 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule: the screen shows, from the top:
   - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
   - the **User guide card** *(M211; CEO, 2026-12-19)*, right below the card of the app: an accent-framed link with a book icon, the title "User guide", the line "New here? Learn how to use Setlist." and "Open ›" at its end (the whole card is the target);
-  - **Feedback** (a section heading and a card; "Help and feedback" until M211): the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
-  - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://www.halitestudios.workers.dev/setlist/`, M212); there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only); given the homepage does not exist, then the whole section is not shown;
+  - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://www.halitestudios.workers.dev/setlist/`, M212; shown only when the page exists), then the row **Terms and privacy** *(M213)*; there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only);
+  - **Feedback** (a section heading and a card; "Help and feedback" until M211), the last section *(CEO, 2026-12-19: after Links)*: the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
   - a short muted text: "Free and open source under the MIT license. No account and no tracking: your songs stay on this device."
 - Rule: the version is shown here and as a small muted line below the song list of the Songs screen ([install-offline.md](install-offline.md#updates)).
 - Rule: the **address link** opens a new e-mail to the contact address in the user's mail app (`mailto:`) with the subject "Setlist feedback". The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given the version or the user agent is not known, the word "unknown" in its place). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending. One address, not a row per kind of message (CEO, 2026-12-11: one author, one address; the line and the address are one block, without a separate *Send feedback* row).
 - Rule: **Copy address** copies the address. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then a line below shows "Could not copy. Select the address and copy it." and the address is selected, to copy by hand.
-- Rule: the **Homepage** row opens the landing page in the browser (a new tab) and shows a muted note, "Needs an internet connection". It shows only when the page exists (no dead link); the section has this one row (CEO, 2026-12-11: keep the Links section; 2026-12-19: Source code row removed, Homepage added).
+- Rule: the **Homepage** row opens the landing page in the browser (a new tab); the row has no note below its name (CEO, 2026-12-19). It shows only when the page exists (no dead link) (CEO, 2026-12-11: keep the Links section; 2026-12-19: Source code row removed, Homepage added).
+- Rule *(M213)*: the **Terms and privacy** row opens the page of the app ([terms-and-privacy.md](terms-and-privacy.md)) **in the same window**, also offline; it looks like the Homepage row (the same ↗ icon, CEO, 2026-12-19) but never opens a new tab, for the same reason as the User guide card.
 - Rule *(M211)*: the **User guide card** opens the guide of this version of the app ([user-guide.md](user-guide.md#opening-and-leaving-it-m211)) **in the same window**, also offline; it has no "Needs an internet connection" note and no ↗ sign. It is a card and not a plain row, so a new user sees at once that it can be tapped (CEO, 2026-12-19, chosen from a prototype of four looks). The guide replaces the *Documentation* row planned in M101: the guide is that page. It is never a link row of the guidelines: a link row opens another website in a new tab, and a new tab of the iPhone home screen app opens Safari, which has no offline copy.
 - Rule: the app sends nothing by itself. Nothing is stored about a message, and the screen works offline (only the e-mail itself needs a network, which the mail app handles).
 - Rule: the contact address is kept in one constant in the code (and the same address in the README). It is `skippovic@gmail.com` (CEO, 2026-12-13); an own address on the app's own domain may replace it later (see the inbox).
@@ -216,7 +217,14 @@ Chosen by the CEO from a prototype (2026-12-11): the **business card** layout. R
 │ ┃     New here? Learn how... ┃ │  works offline
 │ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ │
 │                                │
-│ Feedback                       │  section heading (as in Settings)
+│ Links                          │  section heading (as in Settings)
+│ ┌────────────────────────────┐ │
+│ │ Homepage                ↗  │ │  link row of the guidelines
+│ │ ────────────────────────── │ │
+│ │ Terms and privacy       ↗  │ │  same look, opens in this window
+│ └────────────────────────────┘ │
+│                                │
+│ Feedback                       │  last section
 │ ┌────────────────────────────┐ │
 │ │ A problem, a question or   │ │
 │ │ an idea:                   │ │
@@ -224,12 +232,6 @@ Chosen by the CEO from a prototype (2026-12-11): the **business card** layout. R
 │ │ ┌──────────────┐           │ │  wraps anywhere
 │ │ │ Copy address │           │ │  plain pill
 │ │ └──────────────┘           │ │
-│ └────────────────────────────┘ │
-│                                │
-│ Links                          │  only the pages that exist
-│ ┌────────────────────────────┐ │
-│ │ Homepage                ↗  │ │  link row of the guidelines
-│ │ Needs an internet connect. │ │
 │ └────────────────────────────┘ │
 │                                │
 │  Free and open source under    │  muted, centered
