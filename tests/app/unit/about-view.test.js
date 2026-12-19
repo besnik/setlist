@@ -13,7 +13,6 @@ const ABOUT = {
   mailto: 'mailto:skippovic@gmail.com?subject=Setlist%20feedback',
   address: 'skippovic@gmail.com',
   homepage: '',
-  documentation: '',
   sourceCode: '',
 };
 const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));
@@ -38,15 +37,25 @@ test('an unknown version is not shown', () => {
   assert.doesNotMatch(view({ version: null }), /about-card__version|Version/);
 });
 
-// Rule: a link shows only when its page exists, in the order Homepage, Documentation,
-// Source code; with none, no Links section.
+// Rule: a link shows only when its page exists, in the order Homepage, Source code;
+// with none, no Links section.
 test('the Links section shows only the pages that exist, each opening in a new tab', () => {
-  assert.doesNotMatch(view(), /Links|Homepage|Documentation|Source code/);
+  assert.doesNotMatch(view(), /Links|Homepage|Source code/);
   const one = view({ sourceCode: 'https://github.com/besnik/setlist' });
   assert.match(one, /<h2[^>]*>Links<\/h2>/);
   assert.doesNotMatch(one, /Homepage|Documentation/);
   assert.match(one, /<a class="link-row" href="https:\/\/github\.com\/besnik\/setlist" target="_blank" rel="noopener noreferrer">.*Source code.*Needs an internet connection/s);
-  const all = view({ homepage: 'https://example.org/', documentation: 'https://example.org/guide', sourceCode: 'https://example.org/code' });
-  assert.ok(all.indexOf('Homepage') < all.indexOf('Documentation'));
-  assert.ok(all.indexOf('Documentation') < all.indexOf('Source code'));
+  const all = view({ homepage: 'https://example.org/', sourceCode: 'https://example.org/code' });
+  assert.ok(all.indexOf('Homepage') < all.indexOf('Source code'));
+});
+
+// Rule (M211): the row User guide is the first thing in Help and feedback; it opens the
+// guide in the same window: no target, no icon, no note about the internet.
+test('the User guide row opens the guide in the same window', () => {
+  const html = view();
+  const row = html.match(/<a class="link-row" href="guide\/">.*?<\/a>/s)?.[0] ?? '';
+  assert.match(row, /User guide/);
+  assert.doesNotMatch(row, /target=|link-row__icon|link-row__note|internet/);
+  assert.ok(html.indexOf('User guide') > html.indexOf('Help and feedback'));
+  assert.ok(html.indexOf('User guide') < html.indexOf('A problem, a question or an idea:'));
 });

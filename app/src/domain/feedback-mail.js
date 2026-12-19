@@ -7,9 +7,8 @@
 /** The contact address (CEO, 2026-12-13). */
 export const FEEDBACK_ADDRESS = 'skippovic@gmail.com';
 
-/** The homepage and the documentation; empty until the page exists (the About screen then hides it). */
+/** The homepage; empty until the page exists (the About screen then hides it). */
 export const HOMEPAGE_URL = '';
-export const DOCUMENTATION_URL = '';
 
 /** The source code (the public repository). */
 export const SOURCE_CODE_URL = 'https://github.com/besnik/setlist';

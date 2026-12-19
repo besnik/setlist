@@ -2,7 +2,7 @@
 // M101): the back button, the card (the app icon, the name as the heading, one line
 // the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), Help and feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
-// the status below), Links (only the pages that exist) and the short text on the
+// the status below, under the row User guide that opens in the same window), Links (only the pages that exist) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
@@ -15,6 +15,9 @@ export const COPIED_CLASS = 'about-copy--copied';
 /** The ids of the parts the screen works with. */
 export const ABOUT_IDS = Object.freeze({ address: 'about-address', status: 'about-copy-status' });
 
+/** The row that opens the user guide (M211): a page of the app, so the same window, no ↗ and no note about the internet. */
+const GUIDE_ROW = Object.freeze({ label: 'User guide', href: 'guide/', sameWindow: true });
+
 /** The texts of the status after Copy address. */
 export const COPY_STATUS = Object.freeze({
   copied: 'Copied',
@@ -23,16 +26,15 @@ export const COPY_STATUS = Object.freeze({
 
 /**
  * The whole screen.
- * @param {{ version: string | null, mailto: string, address: string, homepage: string, documentation: string, sourceCode: string }} about
+ * @param {{ version: string | null, mailto: string, address: string, homepage: string, sourceCode: string }} about
  *   version: the app version, null when not known (not shown); mailto: the address's
  *   link with the prefilled e-mail (domain/feedback-mail.js); address: the contact
- *   address; homepage, documentation, sourceCode: the pages' URLs, '' while a page does
+ *   address; homepage, sourceCode: the pages' URLs, '' while a page does
  *   not exist (not shown; none: no Links section)
  */
-export function aboutView({ version, mailto, address, homepage, documentation, sourceCode }) {
+export function aboutView({ version, mailto, address, homepage, sourceCode }) {
   const pages = [
     ['Homepage', homepage],
-    ['Documentation', documentation],
     ['Source code', sourceCode],
   ].filter(([, href]) => href).map(([label, href]) => ({ label, text: 'Needs an internet connection', href }));
   return html`
@@ -47,6 +49,7 @@ export function aboutView({ version, mailto, address, homepage, documentation, s
     <section class="about-section" aria-labelledby="about-feedback-heading">
       <h2 class="about-section__heading" id="about-feedback-heading">Help and feedback</h2>
       <div class="about-section__card about-contact">
+        ${linkRows([GUIDE_ROW])}
         <p class="about-contact__label">A problem, a question or an idea:</p>
         <p class="about-contact__address"><a href="${mailto}" id="${ABOUT_IDS.address}">${address}</a></p>
         <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">Copy address</span><span class="about-copy__copied">Copied</span></button>
