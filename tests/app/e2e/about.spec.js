@@ -101,6 +101,22 @@ test('About Setlist in the More menu opens the About screen and closes back', as
   });
 });
 
+// Rules (M211): the User guide card opens the guide in the same window (no new tab, no
+// target); the browser's Back returns to the About screen.
+test('the User guide card opens the guide in the same window and Back returns to About', async ({ page }) => {
+  await page.goto('./#/about');
+  const row = page.getByRole('link', { name: 'User guide' });
+  await expect(row).toBeVisible();
+  await expect(row).not.toHaveAttribute('target', /.*/);
+  const pagesBefore = page.context().pages().length;
+  await row.click();
+  await expect(page.getByRole('heading', { name: 'Setlist user guide', level: 1 })).toBeVisible();
+  expect(page.context().pages().length).toBe(pagesBefore);
+  await page.goBack();
+  await expect(heading(page)).toBeVisible();
+  expect(await hash(page)).toBe('#/about');
+});
+
 // Rules: Copy address copies the address; the button reads "Copied" for 2 s at the same
 // width and a screen reader hears it. When the clipboard refuses, the failure message
 // shows and the address is selected.

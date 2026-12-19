@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DOCUMENTATION_URL, FEEDBACK_ADDRESS, FEEDBACK_SUBJECT, HOMEPAGE_URL, SOURCE_CODE_URL, feedbackMailto } from '../../../app/src/domain/feedback-mail.js';
+import { FEEDBACK_ADDRESS, FEEDBACK_SUBJECT, HOMEPAGE_URL, SOURCE_CODE_URL, feedbackMailto } from '../../../app/src/domain/feedback-mail.js';
 
 /** Reads a mailto address back: the address, the subject and the body. */
 function readMailto(mailto) {
@@ -15,12 +15,11 @@ function readMailto(mailto) {
   return { address: url.pathname, subject: url.searchParams.get('subject'), body: url.searchParams.get('body') };
 }
 
-// Rules: the contact address; the homepage and the
-// documentation do not exist yet, so the screen shows no link to them; the source code does.
+// Rules: the contact address; the homepage does not exist yet, so the screen shows no
+// link to it; the source code does.
 test('the contact address is the real address and only the source code page exists yet', () => {
   assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
   assert.equal(HOMEPAGE_URL, '');
-  assert.equal(DOCUMENTATION_URL, '');
   assert.equal(SOURCE_CODE_URL, 'https://github.com/besnik/setlist');
 });
 

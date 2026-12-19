@@ -290,6 +290,7 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 ### Link row
 
 - *(M101, the About screen, [settings.md](../specs/settings.md#about-screen-m101))* A link to a web page that fills a whole row of a card, at least `--touch-min` high: the label in `row` ink, an optional note below in `small` muted (2 px apart), and a 20 px "opens outside" icon at the end in muted; the page opens in a new tab. Rows of one list are divided by a 1 px `--color-line` line; the list sits flush in the card's padding. A press dims the row.
+- *(M211, T-187)* The link row is for pages outside the app. A page of the app itself that a new user must find (the *User guide* of the About screen) is a **guide card** instead, because a plain row reads like text: a link in a `--space-4` padded card, a 2 px `--color-accent` frame on `--color-tint`, a 48 px accent square with a book icon (24 px, 2 px stroke) at the start, the label in `row` size at 700 weight with a `small` muted note below, and "Open ›" in accent at 700 weight at the end; the page opens in the same window. A press dims the card.
 
 ## Components (M006)
 
