@@ -53,6 +53,25 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 - Rule: the guide names buttons and screens exactly as the app shows them (e.g. *Back up everything*, *Sync now*), in *italics*. It has no screenshots in the first version (text first: screenshots get old with every change of the look; an idea for automatic screenshots is in the [inbox](../../plan/inbox.md)).
 - Rule: the guide describes only what the app does in that version: a chapter for a feature that is not built (the live room, [M300](../../plan/milestones/M300-live-room.md)) comes with the feature.
 
+### Tone of voice *(M211)*
+
+The guide talks like a friend from the band: clear first, with a dry joke now and then (CEO, 2026-12-19: style B of three samples). Rejected: a plain, neutral manual (correct but cold for a free hobby app for guitarists) and a loud, slangy style (fun, but the information gets lost in it).
+
+- Rule: every step, warning and name of a button or screen is plain and exact, with no joke in it or around it — e.g. *Removing the app from the home screen deletes its songs.* The guide is read before a gig, often in a hurry.
+- Rule: at most one light remark per paragraph, never inside a list of steps that the user follows in order; a checklist item may end with one short remark after its plain instruction.
+- Rule: the humour comes from a musician's life (the drummer, the battery, no signal in the club, a beer on the phone) and never laughs at the user.
+- Rule: no puns, idioms or slang that do not translate: every remark must work in Slovak and Czech too ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)).
+- Rule: short sentences, the user is *you*, contractions are fine (*you'll*, *don't*).
+- Example (the agreed sample):
+
+  > **Keep your songs safe**
+  > Your songs live only on this device — no account, no cloud of ours, nobody watching. That's the good news. The bad news: if your phone takes a swim in a beer, your songs go with it. So make a backup now and then: *More → Back up everything* puts all your songs and setlists in one file. Takes ten seconds, saves a gig.
+  >
+  > **Before a gig**
+  > - Open the setlist on the device you'll actually play from. Not the laptop at home. That one.
+  > - Switch on airplane mode and open it again. Venues are famous for great acoustics and zero signal.
+  > - Charge the device. A dead phone plays a very short set.
+
 ### Languages *(M211)*
 
 - Rule: the first guide is in English, the default language of the app ([app-shell.md](app-shell.md#language)); its page says `lang="en"`.
@@ -137,4 +156,5 @@ None. Decided by the CEO on 2026-12-19:
 
 - **Entrance:** a row **User guide** at the top of the *Help and feedback* card of the About screen, opening offline in the same window; the planned *Documentation* row is dropped; no row in Settings (the milestone outline had Settings). Rejected: an item in the More menu.
 - **Address and files:** one folder `app/guide/`, one file per language named by its code — `…/guide/` (English), later `…/guide/sk`, `…/guide/cs`. Rejected: files at the root of the app (`guide.sk.html` at `…/guide.sk`: the root fills up with every language) and a subfolder per language (`…/guide/sk/`: English would sit one level higher, so the relative paths would differ per language).
+- **Tone of voice:** style B, a friend from the band (see *Tone of voice*).
 - **Chapters:** the seven above (the outline's install, backup, checklist and what the app does not do, plus *Songs and setlists*, *Sync* and *Help and feedback*).
