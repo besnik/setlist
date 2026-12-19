@@ -1,7 +1,7 @@
 # M211 spec — User guide
 
 - **Description:** Spec of the user guide inside the app (`user-guide.md`): one static page per language, offline at `/guide` and `/guide.html`, opened in the same window from the About screen, seven chapters, ready for translations; tasks T-186–T-188.
-- **PR:** pending
+- **PR:** [#288](https://github.com/besnik/setlist/pull/288)
 - **Date:** 2026-12-19
 
 ## Lead runs
