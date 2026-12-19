@@ -1,8 +1,8 @@
 // The About screen (product spec settings.md, "About and feedback"; UX "About screen",
 // M101): the back button, the card (the app icon, the name as the heading, one line
-// the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), Help and feedback (one line, the address as a mailto
+// the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
-// the status below, under the row User guide that opens in the same window), Links (only the pages that exist) and the short text on the
+// the status below), Links (only the pages that exist) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
 
 import { html } from '../html.js';
@@ -15,8 +15,7 @@ export const COPIED_CLASS = 'about-copy--copied';
 /** The ids of the parts the screen works with. */
 export const ABOUT_IDS = Object.freeze({ address: 'about-address', status: 'about-copy-status' });
 
-/** The row that opens the user guide (M211): a page of the app, so the same window, no ↗ and no note about the internet. */
-const GUIDE_ROW = Object.freeze({ label: 'User guide', href: 'guide/', sameWindow: true });
+const BOOK_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 21.5V5.5M8 8h8"/></svg>`;
 
 /** The texts of the status after Copy address. */
 export const COPY_STATUS = Object.freeze({
@@ -46,10 +45,10 @@ export function aboutView({ version, mailto, address, homepage, sourceCode }) {
       <p class="about-card__author">Made by Slavomir Hudak · Halite Studios</p>
       ${version ? html`<p class="about-card__version">Version ${version}</p>` : ''}
     </header>
+    <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">User guide</span><span class="guide-card__note">New here? Learn how to use Setlist.</span></span><span class="guide-card__go" aria-hidden="true">Open ›</span></a>
     <section class="about-section" aria-labelledby="about-feedback-heading">
-      <h2 class="about-section__heading" id="about-feedback-heading">Help and feedback</h2>
+      <h2 class="about-section__heading" id="about-feedback-heading">Feedback</h2>
       <div class="about-section__card about-contact">
-        ${linkRows([GUIDE_ROW])}
         <p class="about-contact__label">A problem, a question or an idea:</p>
         <p class="about-contact__address"><a href="${mailto}" id="${ABOUT_IDS.address}">${address}</a></p>
         <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">Copy address</span><span class="about-copy__copied">Copied</span></button>

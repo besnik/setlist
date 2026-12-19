@@ -1,6 +1,6 @@
 // About screen view (product spec settings.md, "About and feedback"; UX "About
-// screen", M101): the card with the name and the version (none when not known), Help
-// and feedback (the line, the address as a mailto link, Copy address), the Links
+// screen", M101): the card with the name and the version (none when not known), the
+// guide card, Feedback (the line, the address as a mailto link, Copy address), the Links
 // section only with the pages that exist (opening in a new tab), and the note; no tab
 // bar, no More button.
 
@@ -17,14 +17,14 @@ const ABOUT = {
 };
 const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));
 
-test('the screen shows the card, Help and feedback and the note', () => {
+test('the screen shows the card, Feedback and the note', () => {
   const html = view();
   assert.match(html, /data-action="back" aria-label="Back"/);
   assert.match(html, /<h1 class="about-card__name">Setlist<\/h1>/);
   assert.match(html, /Your songs and setlists, ready for the stage\./);
   assert.match(html, /<p class="about-card__author">Made by Slavomir Hudak · Halite Studios<\/p>/);
   assert.match(html, /<p class="about-card__version">Version 2026\.12\.11<\/p>/);
-  assert.match(html, /<h2[^>]*>Help and feedback<\/h2>/);
+  assert.match(html, /<h2[^>]*>Feedback<\/h2>/);
   assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:skippovic@gmail\.com\?subject=Setlist%20feedback" id="about-address">skippovic@gmail\.com<\/a>/);
   assert.doesNotMatch(html, /Or write to|Send feedback/);
   assert.match(html, /data-action="copy-address"><span class="about-copy__label">Copy address/);
@@ -49,13 +49,15 @@ test('the Links section shows only the pages that exist, each opening in a new t
   assert.ok(all.indexOf('Homepage') < all.indexOf('Source code'));
 });
 
-// Rule (M211): the row User guide is the first thing in Help and feedback; it opens the
-// guide in the same window: no target, no icon, no note about the internet.
-test('the User guide row opens the guide in the same window', () => {
+// Rule (M211): the guide card sits between the card of the app and Feedback; it opens the
+// guide in the same window: a plain link to guide/, no target.
+test('the User guide card opens the guide in the same window', () => {
   const html = view();
-  const row = html.match(/<a class="link-row" href="guide\/">.*?<\/a>/s)?.[0] ?? '';
-  assert.match(row, /User guide/);
-  assert.doesNotMatch(row, /target=|link-row__icon|link-row__note|internet/);
-  assert.ok(html.indexOf('User guide') > html.indexOf('Help and feedback'));
-  assert.ok(html.indexOf('User guide') < html.indexOf('A problem, a question or an idea:'));
+  const card = html.match(/<a class="guide-card" href="guide\/">.*?<\/a>/s)?.[0] ?? '';
+  assert.match(card, /User guide/);
+  assert.match(card, /New here\? Learn how to use Setlist\./);
+  assert.doesNotMatch(card, /target=|rel=|internet/);
+  assert.ok(html.indexOf('about-card__version') < html.indexOf('guide-card'));
+  assert.ok(html.indexOf('guide-card') < html.indexOf('>Feedback<'));
+  assert.doesNotMatch(html, /Help and feedback/);
 });

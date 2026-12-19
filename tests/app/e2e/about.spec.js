@@ -101,14 +101,13 @@ test('About Setlist in the More menu opens the About screen and closes back', as
   });
 });
 
-// Rules (M211): the row User guide opens the guide in the same window (no new tab, no
+// Rules (M211): the User guide card opens the guide in the same window (no new tab, no
 // target); the browser's Back returns to the About screen.
-test('the User guide row opens the guide in the same window and Back returns to About', async ({ page }) => {
+test('the User guide card opens the guide in the same window and Back returns to About', async ({ page }) => {
   await page.goto('./#/about');
   const row = page.getByRole('link', { name: 'User guide' });
   await expect(row).toBeVisible();
   await expect(row).not.toHaveAttribute('target', /.*/);
-  await expect(row.locator('.link-row__icon, .link-row__note')).toHaveCount(0);
   const pagesBefore = page.context().pages().length;
   await row.click();
   await expect(page.getByRole('heading', { name: 'Setlist user guide', level: 1 })).toBeVisible();
