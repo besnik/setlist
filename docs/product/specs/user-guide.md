@@ -21,7 +21,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 ### Opening and leaving it *(M211)*
 
-- Rule: the guide is opened from the About screen, row **User guide** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)). It opens **in the same window**, also in the installed app — never in a new tab: on iPhone, a new tab of a home screen app opens Safari, which keeps no copy of the app, so the guide would not open offline.
+- Rule: the guide is opened from the About screen, the **User guide** card ([settings.md — About and feedback](settings.md#about-and-feedback-m101)). It opens **in the same window**, also in the installed app — never in a new tab: on iPhone, a new tab of a home screen app opens Safari, which keeps no copy of the app, so the guide would not open offline.
 - Rule: the top of the guide has the link **← Back to Setlist**; it opens the app's start screen (Songs), as a new start of the app. The browser's Back button and the Android back gesture lead back to the About screen (the app loads again there). In the iPhone home screen app there is no Back button, so the link is the way back.
 - Rule: a link in the guide to a place inside the guide (the contents, a chapter) stays on the page. A link to another website (the GitHub repository, a browser's help page) opens in a new tab and says so with an ↗ sign; the guide has as few of them as possible.
 
@@ -134,7 +134,7 @@ The sizes, spacing and line length live in `app/guide/guide.css`.
 
 ## Notes for Design / Engineering
 
-The files of the guide, the one rule for every form of a page's address (service worker and dev server) and the preview strip on every page are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates).
+The files of the guide and the one rule for every form of a page's address (service worker and dev server) are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates); the preview strip on every page in [ARCHITECTURE.md — Addresses](../../../ARCHITECTURE.md#addresses) (*CI*) and the header of `tools/build.js`.
 
 ## Out of scope
 
@@ -148,7 +148,7 @@ The files of the guide, the one rule for every form of a page's address (service
 
 ## Open questions
 
-None. Decided by the CEO on 2026-12-19 (besides the tone of voice and the chapters above):
+None. Besides the tone of voice and the chapters above, the CEO decided the entrance and the address on 2026-12-19:
 
 - **Entrance:** a **User guide card** right below the card of the app on the About screen, opening offline in the same window; no row in Settings (the milestone outline had Settings). Rejected: an item in the More menu.
 - **Address and files:** one folder `app/guide/`, one file per language named by its code — `…/guide/` (English), later `…/guide/sk`, `…/guide/cs`. Rejected: files at the root of the app (`guide.sk.html` at `…/guide.sk`: the root fills up with every language) and a subfolder per language (`…/guide/sk/`: English would sit one level higher, so the relative paths would differ per language).
