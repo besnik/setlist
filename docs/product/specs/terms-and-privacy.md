@@ -72,7 +72,9 @@ None.
 > **Terms and privacy**
 > Last updated <date>
 >
-> **What Setlist is.** A free, open-source app made by Slavomir Hudak (Halite Studios) as a hobby project, not a business. No fee, no account. By using it you accept this page.
+> **What Setlist is.** A free, open-source app. No fee, no account. By using it you accept this page.
+>
+> The source code is under the MIT licence ↗. Slovak law applies.
 >
 > **No warranty, no liability.** Setlist is provided as it is, without any warranty. To the full extent the law allows, I am not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.
 >
@@ -84,7 +86,3 @@ None.
 > - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
 > - A YouTube video loads from YouTube only when you tap *Play video*.
 > - If you e-mail me, I use your message only to answer you.
->
-> **Contact.** skippovic@gmail.com
->
-> The source code is under the MIT licence ↗. Slovak law applies.

@@ -5,7 +5,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FEEDBACK_ADDRESS, FEEDBACK_SUBJECT } from '../../../app/src/domain/feedback-mail.js';
 
 const read = (path) => readFileSync(new URL(`../../../app/${path}`, import.meta.url), 'utf8').replace(/<!--.*?-->/gs, '');
 const terms = read('terms/index.html');
@@ -35,12 +34,11 @@ test('the page has the same Content-Security-Policy and theme head as the guide,
   assert.doesNotMatch(terms, /<script(?![^>]*\ssrc=)[^>]*>/);
 });
 
-test('the page starts with Back to Setlist and has the privacy anchor and the contact', () => {
+test('the page starts with Back to Setlist and has the privacy anchor, no contact', () => {
   assert.match(terms.slice(terms.indexOf('<main')), /^<main class="guide">\s*<a class="guide-back" href="\.\.\/">.*Back to Setlist<\/a>/s);
   assert.match(terms, /<h2 id="privacy" class="guide-chapter">Privacy<\/h2>/);
-  const link = attribute(terms, /<a href="(mailto:[^"]+)">/);
-  assert.equal(link, ['mailto:', FEEDBACK_ADDRESS, '?subject=', encodeURIComponent(FEEDBACK_SUBJECT)].join(''), 'the contact address of the app');
-  assert.ok(terms.includes(`>${FEEDBACK_ADDRESS}</a>`));
+  // Plain rules only (CEO, 2026-12-19): no author line and no contact; those are elsewhere.
+  assert.doesNotMatch(terms, /mailto:|Contact|Hudak|hobby/);
 });
 
 test('a link to another website opens in a new tab and says so with ↗', () => {
