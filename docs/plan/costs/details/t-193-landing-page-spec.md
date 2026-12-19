@@ -1,7 +1,7 @@
 # T-193 — Landing page spec
 
 - **Mode:** big (spec PR, M212)
-- **PR:** see the summary table
+- **PR:** [#298](https://github.com/besnik/setlist/pull/298)
 - **Date:** 2026-12-19
 
 ## Lead runs
