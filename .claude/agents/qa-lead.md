@@ -13,7 +13,7 @@ Start by reading `AGENTS.md`, `ARCHITECTURE.md` and `docs/harness/golden-princip
 - Verify the task's acceptance criteria and the linked spec section — explicitly, one by one.
 - Check the change follows the architecture principles and golden principles.
 - Look for edge cases: offline, empty data, long song texts, small screens.
-- Check that specs, plan files and the PR description match the actual change.
+- Check that specs, plan files, the user guide (`app/guide/`, when users can see the change) and the PR description match the actual change.
 - **Fixed point of every review (light and full): new e2e tests.** Count the e2e tests the change adds against `origin/main` and check the reason for each new one — why it is not a unit test or a `test.step` in the flow's existing test. The count must be proportionate to what the change adds (usually one per new flow, none for a variant); there is no fixed limit. A test without a good reason is a **should-fix** finding. Commands and criteria: [New e2e tests in a pull request](../../docs/harness/testing.md#new-e2e-tests-in-a-pull-request).
 
 ## Rules
