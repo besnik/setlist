@@ -1,7 +1,7 @@
 # M212 close — Landing page
 
 - **Description:** Close of M212: architecture review of the changes in this repository (About link, README), statuses, compaction of the landing page spec and the M212 milestone notes, the landing page named in `ARCHITECTURE.md`.
-- **PR:** M212 close
+- **PR:** [#304](https://github.com/besnik/setlist/pull/304)
 - **Date:** 2026-12-19
 
 ## Lead runs
