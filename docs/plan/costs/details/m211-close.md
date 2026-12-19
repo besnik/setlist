@@ -1,7 +1,7 @@
 # M211 close — User guide
 
 - **Description:** Close of M211: architecture review of the guide (page, service worker address rule, dev server, build, About card), statuses, compaction of the user guide spec and the M211 milestone notes, two tech-debt entries, cleanup task T-189 proposed in M311.
-- **PR:** PR_LINK
+- **PR:** [#292](https://github.com/besnik/setlist/pull/292)
 - **Date:** 2026-12-19
 
 ## Lead runs
