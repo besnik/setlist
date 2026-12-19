@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- The user guide in English (product spec user-guide.md, M211): one static page with
+     chapters, published with the app and stored for offline use (sw.js). Plain HTML: it
+     needs no JavaScript of the app, so it opens even when the app fails. Only the text
+     and the markup live here; the look is in guide.css, shared by every language file
+     of this folder (later sk.html, cs.html). Chapter ids stay the same in every language. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <!-- Content Security Policy (user-guide.md, Security): only the app's own files load and
+         no inline script runs. 'unsafe-inline' for styles only: the strip of a preview
+         (tools/build.js) has its look in a style attribute. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <!-- As in index.html: keep in sync with --color-bg of styles/tokens.css; theme-start.js
+         applies the theme and accent colour chosen in Settings. -->
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" data-scheme="light">
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" data-scheme="dark">
+    <script src="../theme-start.js"></script>
+    <title>Setlist user guide</title>
+    <meta name="description" content="How to install Setlist, keep your songs safe and get ready for a gig: the user guide of the offline songbook app for guitarists and musicians.">
+    <link rel="canonical" href="https://setlist.halitestudios.workers.dev/guide/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon-180.png">
+    <link rel="stylesheet" href="../styles/fonts.css">
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="guide.css">
+  </head>
+  <body>
+    <main class="guide">
+      <a class="guide-back" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to Setlist</a>
+
+      <h1>Setlist user guide</h1>
+      <p class="guide-lede">Your songs and setlists, ready for the stage.</p>
+
+      <nav aria-labelledby="contents">
+        <h2 id="contents" class="guide-contents-title">Contents</h2>
+        <ol class="guide-contents">
+          <li><a href="#install"><span class="guide-number">1</span>Install Setlist</a></li>
+        </ol>
+      </nav>
+
+      <section aria-labelledby="install">
+        <h2 id="install" class="guide-chapter"><span class="guide-number">1</span>Install Setlist</h2>
+        <div class="guide-card">
+          <p>Setlist runs in the browser, but it's happier installed. Then it opens like any other app, works without a signal, and on iPhone your songs are safe from Safari's clean-up.</p>
+
+          <h3>Android</h3>
+          <ol>
+            <li>Open Setlist in Chrome.</li>
+            <li>Tap the menu <strong>⋮</strong> and choose <em>Install app</em>. Chrome may offer it in a banner first.</li>
+            <li>Open Setlist from your home screen.</li>
+          </ol>
+
+          <h3>iPhone and iPad</h3>
+          <ol>
+            <li>Open Setlist in Safari.</li>
+            <li>Tap <em>Share</em>, then <em>Add to Home Screen</em>.</li>
+            <li>Tap <em>Add</em>.</li>
+          </ol>
+          <p>From now on, start Setlist from the home screen, not from Safari. The two keep their songs apart, like two different apps.</p>
+
+          <h3>Computer</h3>
+          <p>Open Setlist in Chrome or Edge and click the install icon at the right end of the address bar, or choose <em>Install Setlist</em> in the browser's menu.</p>
+
+          <h3>Good to know</h3>
+          <p>On iPhone, Safari may delete the songs of a website you haven't opened for about seven days. An installed app is safe from that. One more reason to install.</p>
+          <p class="guide-warning"><strong>Removing the app from the home screen deletes its songs.</strong> Make a backup first.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

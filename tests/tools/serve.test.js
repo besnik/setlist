@@ -44,6 +44,25 @@ test('serves the app at the root of the address', async () => {
   assert.equal((await fetch(`${base}/setlist/`)).status, 404);
 });
 
+// Rule (user-guide.md, Where it lives): a page answers at the forms of its address that
+// Cloudflare serves — its folder with a slash, the folder without it (redirected), the
+// file itself, and a page's name without .html.
+test('serves a page at every form of its address', async () => {
+  for (const path of ['/guide/', '/guide/index.html', '/guide/?from=about']) {
+    const page = await fetch(`${base}${path}`);
+    assert.equal(page.status, 200, path);
+    assert.match(await page.text(), /<title>Setlist user guide<\/title>/, path);
+  }
+  const folder = await fetch(`${base}/guide`, { redirect: 'manual' });
+  assert.equal(folder.status, 302);
+  assert.equal(folder.headers.get('location'), '/guide/');
+  const named = await fetch(`${base}/guide/index`);
+  assert.equal(named.status, 200, 'a page without .html');
+  assert.match(named.headers.get('content-type'), /^text\/html/);
+  assert.equal((await fetch(`${base}/guide/nothing`)).status, 404);
+  assert.equal((await fetch(`${base}/src/main`)).status, 404, 'only .html files are found without their extension');
+});
+
 // Rule: no file outside app/ is served, even with encoded `..` segments.
 test('does not serve files outside app/', async () => {
   for (const path of [
