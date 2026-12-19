@@ -82,4 +82,4 @@ How previews and prod are built and published: [ARCHITECTURE.md](../../../ARCHIT
 - Previews of pull requests from forks.
 - A page at the old address saying that the app has moved: only the CEO used the old address.
 - Moving the data automatically between addresses: the backup (M008) does it.
-- Open Graph tags, a sitemap, Google Search Console: with the landing page ([M212](../../plan/milestones/M212-landing-page.md)), which is what people will search for; the app itself shows search engines only its start screen (the songs live in the browser).
+- Open Graph tags, a sitemap, Google Search Console: on the landing page if anywhere ([landing-page.md](landing-page.md); an Open Graph image at stage 3), which is what people will search for; the app itself shows search engines only its start screen (the songs live in the browser).
