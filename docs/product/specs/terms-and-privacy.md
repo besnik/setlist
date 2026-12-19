@@ -1,6 +1,6 @@
 # Terms and privacy
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- One short page inside the app (M213): the terms of use and the privacy notice together.
      Scope and the CEO's decisions: M213. Translations: M311. -->

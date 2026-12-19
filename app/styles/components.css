@@ -450,6 +450,13 @@
   color: var(--color-muted);
 }
 
+/* The end of a row that opens a page of the app in this window: a chevron, no "outside" icon. */
+.link-row__go {
+  flex: none;
+  color: var(--color-muted);
+  font-size: var(--text-row-size);
+}
+
 /* ---- Components (M203) ---- */
 
 /* Tag pill (T-180; songs.md, "Song tags"): a button that is the 44 px tap area, with the

@@ -1,0 +1,81 @@
+<!doctype html>
+<!-- Terms and privacy (product spec terms-and-privacy.md, M213): one short static page,
+     published with the app and stored for offline use (sw.js). Plain HTML, as the guide:
+     it needs no JavaScript of the app. Only the text and the markup live here; the look
+     is the guide's (../guide/guide.css). Update "Last updated" and the Privacy part when
+     the app starts to send data somewhere new. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <!-- Content Security Policy: as the guide's (only the app's own files, no inline script;
+         'unsafe-inline' for styles only: the strip of a preview, tools/build.js, has its look
+         in a style attribute). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <!-- As in index.html: keep in sync with --color-bg of styles/tokens.css; theme-start.js
+         applies the theme and accent colour chosen in Settings. -->
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" data-scheme="light">
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" data-scheme="dark">
+    <script src="../theme-start.js"></script>
+    <title>Terms and privacy · Setlist</title>
+    <meta name="description" content="The terms of use and the privacy notice of Setlist, the offline songbook app: no warranty, your songs stay on your device.">
+    <link rel="canonical" href="https://setlist.halitestudios.workers.dev/terms/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon-180.png">
+    <link rel="stylesheet" href="../styles/fonts.css">
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="../guide/guide.css">
+  </head>
+  <body>
+    <main class="guide">
+      <a class="guide-back" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to Setlist</a>
+
+      <h1>Terms and privacy</h1>
+      <p class="guide-lede">Last updated 19 December 2026</p>
+
+      <section aria-labelledby="what">
+        <h2 id="what" class="guide-chapter">What Setlist is</h2>
+        <div class="guide-card">
+          <p>A free, open-source app made by Slavomir Hudak (Halite Studios) as a hobby project, not a business. No fee, no account. By using it you accept this page.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="liability">
+        <h2 id="liability" class="guide-chapter">No warranty, no liability</h2>
+        <div class="guide-card">
+          <p>Setlist is provided as it is, without any warranty. To the full extent the law allows, I am not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="songs">
+        <h2 id="songs" class="guide-chapter">Your songs</h2>
+        <div class="guide-card">
+          <p>What you add is yours and your responsibility, including having the right to use it. Keep a backup (<em>Back up everything</em>) and check your setlist before a gig.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy">
+        <h2 id="privacy" class="guide-chapter">Privacy</h2>
+        <div class="guide-card">
+          <ul>
+            <li>Your songs, setlists and settings stay on your device. I cannot see them. No analytics, no ads, no tracking.</li>
+            <li>The app is hosted by <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare&nbsp;↗</a>, which receives the usual data of any web request (such as your IP address).</li>
+            <li>If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener">Google API Services User Data Policy&nbsp;↗</a>, including the Limited Use requirements.</li>
+            <li>A YouTube video loads from YouTube only when you tap <em>Play video</em>.</li>
+            <li>If you e-mail me, I use your message only to answer you.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="contact">
+        <h2 id="contact" class="guide-chapter">Contact</h2>
+        <div class="guide-card">
+          <p><a href="mailto:skippovic@gmail.com?subject=Setlist%20feedback">skippovic@gmail.com</a></p>
+          <p>The source code is under the <a href="https://github.com/besnik/setlist/blob/main/LICENSE" target="_blank" rel="noopener">MIT licence&nbsp;↗</a>. Slovak law applies.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
