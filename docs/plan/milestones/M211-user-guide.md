@@ -1,7 +1,7 @@
 # M211 — User guide
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis, the spec and the tasks are made when the milestone starts.
-- **Spec:** none yet.
+- **Status:** in progress — analysis and spec written (2026-12-19); merging the spec PR approves the spec and the tasks. **Phase 2** (friends; [roadmap](../roadmap.md#phases)).
+- **Spec:** [user-guide.md](../../product/specs/user-guide.md); the entrance in [settings.md — About and feedback](../../product/specs/settings.md#about-and-feedback-m101).
 - **ADR:** none expected.
 
 ## Goal
@@ -17,14 +17,18 @@ Agreed in chat (CEO, 2026-12-09):
 - **Public and indexable on prod:** it is plain static HTML with a good `<title>`, a description and headings; previews are `noindex` ([M103](M103-deploy-and-environments.md)). The landing page ([M212](M212-landing-page.md)) links to it. No second copy on the landing page: two copies drift apart.
 - **First content:** install on the home screen (Android, iPhone), the backup and restore of [M008](M008-import-export.md), a checklist before a gig (open the setlist, check it, keep a backup or a paper copy), and what the app does not do. Chapters for sync ([M104](M104-sync.md), including connecting Google Drive) and the room ([M300](M300-live-room.md)) come with those features.
 - **Languages:** English first, built ready for more: a `lang` attribute, no hard-coded absolute links and texts apart from the layout; one file per language later (`guide.html`, `guide.sk.html`, `guide.cs.html`). Slovak and Czech come in [M311](M311-guide-and-landing-translations.md), chosen by the language of the app ([M310](M310-slovak-and-czech.md)).
-- **Entrance:** a link in *Settings*. Its look reuses the styles of the app.
+- **Entrance:** a link in *Settings*. Its look reuses the styles of the app. *(Analysis: the About screen proposed instead — open question 1 of the spec.)*
 - **A rule to add after this milestone** (via `update-harness`, not before the file exists): a change that users can see updates the guide in the same pull request; *Definition of done* in [AGENTS.md](../../../AGENTS.md) and [ceo-guide.md](../../harness/ceo-guide.md) are updated with it.
 
 ## Questions for the analysis
 
-- One page with chapters, or one file per language?
-- Does the guide need the app's version, and where does it read it (the service worker answers a `version` message)?
-- Do the terms and the privacy notice of [M213](M213-terms-and-privacy.md) live next to the guide (GM recommendation) or on the landing page?
+Answered in the analysis (2026-12-19); details in the spec:
+
+- **One page with chapters, or one file per language?** Both: one page per language, each with all chapters and a contents list; English `guide.html` now, `guide.sk.html` and `guide.cs.html` in M311. The look in one shared style sheet.
+- **Does the guide need the app's version?** No: it is stored in the same offline copy as the app, so it always describes the running version; a version line would need the app's JavaScript, which the guide must not need.
+- **Terms and privacy next to the guide?** Yes, already agreed in [M213](M213-terms-and-privacy.md) (CEO, 2026-12-09): static pages of the app.
+- **Found in the analysis:** Cloudflare answers `/guide.html` with a redirect to `/guide`, so the service worker answers both addresses; the guide opens in the same window, because a new tab of an iPhone home screen app opens Safari, which has no offline copy; the About screen already reserved a *Documentation* row for it.
+- **Open for the CEO:** the entrance, the address and the chapters ([open questions](../../product/specs/user-guide.md#open-questions)).
 
 ## Depends on
 
@@ -32,7 +36,10 @@ Agreed in chat (CEO, 2026-12-09):
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+Order: T-186, then T-187 and T-188 (in either order).
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-186 | **The guide page and offline** — prototype first (2–3 variants of the look). `app/guide.html` with the head (CSP, `lang`, title, description, canonical, theme), the *Back to Setlist* link, the contents and the first chapter *Install Setlist*; `app/styles/guide.css` (and print); both in `FILES` of `sw.js`, which answers `/guide` and `/guide.html` from the cache through one table of pages; `tools/serve.js` answers `/guide`; `tools/build.js` puts the preview strip into the guide. Unit tests (the head, the contents links, the strip only on a preview); e2e in `offline.spec.js` (offline at both addresses, app → guide → app keeps the version). `ARCHITECTURE.md` updated. Light QA (offline and updates) | hard — a new page, a change of the service worker (risky area) and an open choice of the look | [Where it lives](../../product/specs/user-guide.md#where-it-lives-m211), [Offline](../../product/specs/user-guide.md#offline-m211), [Look](../../product/specs/user-guide.md#look-m211), [Languages](../../product/specs/user-guide.md#languages-m211), [Search engines](../../product/specs/user-guide.md#search-engines-m211), [Security](../../product/specs/user-guide.md#security-m211) | proposed | — |
+| T-187 | **The entrance** — the row *User guide* in the *Help and feedback* card of the About screen (`ui/views/about-view.js`), opening `guide` in the same window; the planned *Documentation* row dropped. E2e: the row opens the guide, Back returns to About | standard — one link row on an existing screen | [Opening and leaving it](../../product/specs/user-guide.md#opening-and-leaving-it-m211), [settings.md — About and feedback](../../product/specs/settings.md#about-and-feedback-m101) | proposed | — |
+| T-188 | **The chapters** — the text of chapters 2–7 in `guide.html` (Songs and setlists, Keep your songs safe, Sync, Before a gig, What Setlist does not do, Help and feedback), names of buttons and screens checked against the app; the contents updated. Only text and markup, no new style | standard — text in the structure of T-186 | [Contents](../../product/specs/user-guide.md#contents-m211) | proposed | — |

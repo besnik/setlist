@@ -20,6 +20,7 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [import-export.md](import-export.md) | More menu, backup, export and import of songs and setlists | draft |
 | [environments.md](environments.md) | Previews and prod: addresses, previews, publishing, search engines, the marks of a preview | approved |
 | [sync.md](sync.md) | Sync between devices through the user's own cloud: connect, Sync now, merge, conflicts, disconnect | draft |
+| [user-guide.md](user-guide.md) | The user guide inside the app: address, offline, look, chapters, languages, search engines (M211) | draft |
 | [settings.md](settings.md) | Settings screen, chord notation, play mode, theme and accent colour settings, reset data | approved |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).

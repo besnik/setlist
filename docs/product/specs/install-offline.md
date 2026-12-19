@@ -86,7 +86,7 @@ The service worker, the version and the check rules are described in [ARCHITECTU
 ## Out of scope
 
 - Push notifications, background sync, sharing to the app, an in-app install button, an "update now" button.
-- Offline use of the website root and the user guide.
+- Offline use of the landing page. (The user guide is a page of the app and opens offline: [user-guide.md](user-guide.md#offline-m211).)
 
 ## Open questions
 
