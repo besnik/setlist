@@ -37,7 +37,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ### Language *(M213)*
 
-- Rule: English only in M213, `lang="en"` (CEO, 2026-12-19). Slovak and Czech come together in [M311](../../plan/milestones/M311-guide-and-landing-translations.md), at the latest before stage 3, as `terms/sk.html` and `terms/cs.html` (the guide's pattern).
+- Rule: English only for now, `lang="en"` (CEO, 2026-12-19). Slovak and Czech come together in [M311](../../plan/milestones/M311-guide-and-landing-translations.md), at the latest before stage 3, as `terms/sk.html` and `terms/cs.html` (the guide's pattern).
 
 ### Contents *(M213)*
 
@@ -46,14 +46,11 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ## UX and visual design
 
-The guide's look (chosen from a prototype in T-186): the *Back to Setlist* pill, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage* — too small a change for real variants, so no prototype.
+The guide's look (chosen from a prototype in T-186): the *Back to Setlist* pill, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage*. The values live in `app/guide/guide.css` and the About screen's styles.
 
 ## Notes for Design / Engineering
 
-- `app/terms/index.html`: markup and text only; the look by the guide's style sheet (`../guide/guide.css`), no copy. In the service worker's file list (`app/sw.js`) and a new `VERSION`; the existing `pageOf` rule serves the folder (no `terms.html` beside it, so the [tech-debt](../../plan/tech-debt.md) pair does not arise).
-- The contact address is hard-coded as in the guide (a static page cannot import JavaScript); the guide's cleanup T-189 ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)) covers this page too.
-- Tests: the guide's e2e flow test gets steps for the page (offline at each address form, back link, same window from About); the build's unit test checks the preview strip and `noindex` of the page.
-- No ADR, no dependency.
+How the page is built and served: [ARCHITECTURE.md](../../../ARCHITECTURE.md) (`app/terms/`, *Pages and their addresses*) and the comment at the top of `app/terms/index.html`.
 
 ## Out of scope
 

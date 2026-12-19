@@ -142,7 +142,7 @@ The files of the guide and the one rule for every form of a page's address (serv
 - Help inside the screens beyond the existing *Help* (?) next to fields; a "first start" tour.
 - A search box in the guide (the browser's *Find in page* serves).
 - A version line, a changelog or "what's new".
-- The terms of use and the privacy notice: their own pages next to the guide in [M213](../../plan/milestones/M213-terms-and-privacy.md) (CEO, 2026-12-09).
+- The terms of use and the privacy notice: one page of their own next to the guide ([terms-and-privacy.md](terms-and-privacy.md)).
 - A chapter on what Setlist does not do (CEO, 2026-12-19: not in the guide).
 - The chapters for the live room ([M300](../../plan/milestones/M300-live-room.md)): with that feature.
 

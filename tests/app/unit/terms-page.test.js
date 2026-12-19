@@ -1,6 +1,6 @@
 // The Terms and privacy page (product spec terms-and-privacy.md, M213): its head (language,
 // title, canonical address, the guide's strict Content-Security-Policy, theme), the back
-// link to the app, the privacy anchor and the contact; links to other sites say so with ↗.
+// link to the app, the privacy anchor and no contact; links to other sites say so with ↗.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
