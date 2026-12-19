@@ -14,7 +14,7 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 ### Address and place
 
 - Rule: the page is `setlist/index.html` of the repository `besnik/halite-studios`, published at `https://www.halitestudios.workers.dev/setlist/` (`…/setlist` leads there too, by Cloudflare's static assets). A pull request's preview has it at the same path of the preview's address.
-- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only link to the studio is the header link to the home page (`../`).
+- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only link to another page of this site is the header link to the studio home page (`../`).
 - Rule: the page is edited only in `halite-studios`; this repository holds only its plan (this spec, [M212](../../plan/milestones/M212-landing-page.md)). Nothing is copied or synced between the two repositories by a script.
 
 ### Sections
@@ -36,9 +36,9 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Screenshots
 
-- Rule: the page uses the six screenshots of the README (`docs/screenshots/`: songs, song, song-edit, setlist, setlist-add, play; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlist* and *play*.
+- Rule: the page uses four of the README's screenshots (`docs/screenshots/`: song, song-edit, setlist, play; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlist* and *play*.
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
-- Rule: screenshots are served small enough for a phone: each image at most ~150 kB (WebP or optimized PNG, about 460 px wide at 1× and 920 px at 2× with `srcset`).
+- Rule: screenshots are served small enough for a phone: each image at most ~150 kB (WebP, as the source PNGs are 147–183 kB, about 460 px wide at 1× and 920 px at 2× with `srcset`).
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
 ### Language
@@ -148,7 +148,7 @@ Intro: There is nothing to download from a store. Open Setlist in the browser, o
 
 Note: Open it once with a connection; after that it starts without one.
 
-Link: Install details in the guide (to the guide's install chapter)
+Link: Install details in the guide (to `https://setlist.halitestudios.workers.dev/guide/#install`)
 
 ### Questions
 
@@ -178,7 +178,7 @@ I am a guitarist and a programmer. Paper songbooks get lost and most music apps 
 
 ## Notes for Design / Engineering
 
-- **Files in `halite-studios`** (T-194, one pull request there, branch e.g. `feat/setlist-page`): `setlist/index.html` (the page), `setlist/landing.css` (its styles, the copied tokens), `setlist/fonts/` (three WOFF2 files and their OFL licences), `setlist/images/` (the icon and the six screenshots). Nothing outside `setlist/`; the studio home page links the landing page in T-191.
+- **Files in `halite-studios`** (T-194, one pull request there, branch e.g. `feat/setlist-page`): `setlist/index.html` (the page), `setlist/landing.css` (its styles, the copied tokens), `setlist/fonts/` (from `app/assets/fonts/`: `bricolage-grotesque-700.woff2`, `dm-sans-400.woff2`, `dm-sans-600.woff2` and the two `OFL-*.txt` files of their families), `setlist/images/` (`app/assets/icons/icon-192.png` and the four screenshots). Nothing outside `setlist/`; the studio home page links the landing page in T-191.
 - **Licences:** the OFL licence files must be published with the fonts (they are not Markdown, so `.assetsignore` does not hide them — that is right). The site's `LICENSE` (all rights reserved) covers the page and the screenshots; the fonts stay OFL.
 - **Preview:** the `halite-studios` pull request gets its own preview (`pr-<number>-www.halitestudios.workers.dev/setlist/`); check the page there on a phone width and in both themes before review. Light QA: none needed beyond the self-check — a static page with no data, no script and no deployment change.
 - **No ADR, no dependency, no change to the app.** The README link and the optional About link are T-195, in this repository.
