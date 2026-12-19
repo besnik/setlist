@@ -1,6 +1,6 @@
 # Landing page
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- A marketing page, not a feature of the app: it lives in the repository besnik/halite-studios,
      folder setlist/ (M212). This spec is its plan; the page itself is edited only there. -->
@@ -38,7 +38,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 - Rule: the page uses four of the README's screenshots (`docs/screenshots/`: song, song-edit, setlist, play; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlist* and *play*.
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
-- Rule: screenshots are served small enough for a phone: each image at most ~150 kB (WebP, as the source PNGs are 147–183 kB, about 460 px wide at 1× and 920 px at 2× with `srcset`).
+- Rule: screenshots are served small enough for a phone: each image at most ~150 kB (WebP, about 460 px wide at 1× and 920 px at 2× with `srcset`; the source PNGs are 147–183 kB, the WebP files 15–36 kB).
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
 ### Language
@@ -79,13 +79,17 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - **Screenshots:** in a rounded frame (`--radius-card`) with a thin `--color-line` border, so the light screenshots read on the dark page too.
 - **Contrast:** the pairs of the guidelines' *Contrast* table apply (ink and muted on bg and surface, on-accent on accent-fill); no new colour.
 
-**Open UX question — the layout of the page:** the exact layout is chosen in T-194 from a clickable prototype with 2–3 variants (new-feature, step 3b), built on this spec's sections and copy. Candidate variants:
+**Layout — B, split hero (CEO, 2026-12-19, from a prototype of three variants in T-194):**
 
-- **A — Classic column:** every section full width in one column; hero screenshot below the buttons.
-- **B — Split hero:** from 720 px the hero is two columns (text and buttons left, a phone screenshot right); the rest as A.
-- **C — Story:** *How it works* as alternating rows (screenshot left / text right, then swapped) instead of three cards.
+- On a phone the page is one column; the hero screenshot is below the status line.
+- From 720 px the hero is two columns inside the wider row of 960 px: the headline, line, buttons and status line on the left, the *song* screenshot (at most 300 px wide) on the right, vertically centred. The header uses the same 960 px row, so the name and the studio link line up with the hero.
+- *How it works*: three cards (`--color-surface`, `--color-line` border, `--radius-card`), each a numbered heading (the number in an accent circle on `--color-tint`), the text and the screenshot; side by side from 900 px in the 960 px row, one under another below.
+- *What you get*: the list in two columns from 640 px, each item with a thin `--color-line` rule at its start.
+- *Install*: the three ways as small cards.
+- *Questions*: each question opens its answer in place (`<details>`, no script), one per row with a + / – marker.
+- Variants not chosen: A (classic column, the hero screenshot below the buttons also on a computer) and C (*How it works* as alternating rows) — A shows little of the app on the first screen of a computer; C makes the page about a quarter longer.
 
-Self-check (for T-194 to confirm on the chosen variant): at 320 px nothing scrolls sideways and both buttons are at least 44 px high; the hero's headline, line and buttons fit the first screen of a 360 × 640 phone; the screenshots read in both themes.
+Self-check (confirmed in T-194 on layout B): at 320 px nothing scrolls sideways and both buttons are at least 44 px high; the hero's headline, line and buttons fit the first screen of a 360 × 640 phone; the screenshots read in both themes.
 
 ## Copy
 
@@ -193,6 +197,4 @@ I am a guitarist and a programmer. Paper songbooks get lost and most music apps 
 
 ## Open questions
 
-- **The title of the hero button for the guide** — *Read the guide* (recommended: says what happens) or *Guide* (shorter, as the milestone's scope calls it).
-- **Status line** — keep "in preview" on the page as in the README (recommended, honest for stage 2), or leave it out.
-- **Open Graph image** — add a social preview image now or at stage 3 (recommended: stage 3; friends get the link in a chat where a plain link is fine).
+None. Decided by the CEO (2026-12-19, T-194): the guide button is *Read the guide* (says what happens); the status line "Free and in preview" stays (honest for stage 2); an Open Graph image comes at stage 3, when the page is shared on social networks.

@@ -21,7 +21,7 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [environments.md](environments.md) | Previews and prod: addresses, previews, publishing, search engines, the marks of a preview | approved |
 | [sync.md](sync.md) | Sync between devices through the user's own cloud: connect, Sync now, merge, conflicts, disconnect | draft |
 | [user-guide.md](user-guide.md) | The user guide inside the app: address, offline, look, chapters, languages, search engines (M211) | approved |
-| [landing-page.md](landing-page.md) | The Setlist landing page on the Halite Studios site: sections, copy, screenshots, look, languages, stages of publication (M212) | draft |
+| [landing-page.md](landing-page.md) | The Setlist landing page on the Halite Studios site: sections, copy, screenshots, look, languages, stages of publication (M212) | approved |
 | [settings.md](settings.md) | Settings screen, chord notation, play mode, theme and accent colour settings, reset data | approved |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).
