@@ -61,6 +61,7 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysi
 - The admin API on the same Worker (`/api/admin/room/…`): create a key (shown once), list keys with their use, revoke a key (closes its rooms), list live rooms, close a room, daily statistics for N days. Every call needs an **admin token**, a secret of the Worker set by the CEO, never in the repository; Claude Code gets it as a network secret of its environment and never sees it.
 - A skill `live-room-admin` tells every session how to run these operations and show the result; revoking a key or closing a room only after the CEO confirms; a generated key is shown only to the CEO and never written to a file.
 - Extension: the skill keeps the CEO's register of bands — a Google Sheet in the CEO's Drive found by its name (label, band, contact person, contact, issued, state, note; not the key itself) — which needs the Google Drive connector in Claude Code. The page *Terms and privacy* says that the name and contact of whoever asks for access are kept to manage the key and deleted on request.
+- **Server reference for the CEO** (CEO, 2026-12-20): one document, `docs/product/live-room-server.md`, the single place for the server's key workflows (create a room, join and approve, switch songs, lock and end, cleanup, keys), its API (the app's API, the WebSocket messages, the admin API) and the **data model of the Durable Objects** (the Lobby's and a room's tables and columns, what each value means, how to find a room in Data Studio). Written in the spec PR from the prototype; every server task that changes a table, an address or a message updates it in the same PR. `ARCHITECTURE.md` links to it instead of repeating it; the CEO guide gets a section *Live room* with the link, how to look at the data and the admin operations (T-216).
 - How many bands use rooms: the statistics per key (rooms, members, last use). Counting distinct people is not in the first version; users of the whole app are a separate topic ([inbox](../inbox.md), *Usage statistics*).
 
 ### Architecture (analysis, CEO 2026-12-20)
@@ -109,7 +110,7 @@ A throwaway Worker `room-prototype` on the CEO's account (workers.dev, not in th
 ## Before the tasks
 
 1. **Throwaway prototype** (not in the repository): a Worker `room-prototype` on the CEO's account with a room object, the Lobby with PINs, keys and statistics, and a test page; answers the prototype questions above. Deleted afterwards.
-2. **Spec PR:** spec `live-room.md`, the ADR, these tasks updated; merging it approves the spec and the tasks.
+2. **Spec PR:** spec `live-room.md`, the ADR, the server reference `live-room-server.md` (from the prototype), these tasks updated; merging it approves the spec and the tasks.
 
 ## Tasks
 
@@ -135,7 +136,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | — | proposed | |
 | T-214 | Live rooms: list (PIN, room name, key, times), close a room | standard | — | proposed | |
 | T-215 | Statistics for N days | standard | — | proposed | |
-| T-216 | Skill `live-room-admin`, the CEO guide, setting the admin token in Cloudflare and in Claude Code | standard | — | proposed | |
+| T-216 | Skill `live-room-admin`, the CEO guide (section *Live room*: link to the server reference, Data Studio, admin operations), setting the admin token in Cloudflare and in Claude Code | standard | — | proposed | |
 | T-217 | The skill keeps the CEO's register of bands in a Google Sheet (needs the Google Drive connector: a CEO action) | standard | — | proposed | |
 | | **Stage C — app** | | | | |
 | T-218 | Band tab: a third tab, the card *Live room* (empty, offline) — prototype first (2–3 variants) | hard — changes the navigation | — | proposed | |
