@@ -57,14 +57,17 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysi
 ### Back office (CEO, 2026-12-20)
 
 - **Through Claude Code and an admin API**, with Cloudflare's *Data Studio* (a table viewer for Durable Objects in the dashboard) as a read-only fallback. No admin page in the first version; a page behind Cloudflare Access can be added later on the same API.
-- The admin API on the same Worker: create a key (shown once), list keys with their use, revoke a key (closes its rooms), list live rooms, close a room, daily statistics for N days. Every call needs an **admin token**, a secret of the Worker set by the CEO, never in the repository; Claude Code gets it as a network secret of its environment and never sees it.
+- The admin API on the same Worker (`/api/admin/room/…`): create a key (shown once), list keys with their use, revoke a key (closes its rooms), list live rooms, close a room, daily statistics for N days. Every call needs an **admin token**, a secret of the Worker set by the CEO, never in the repository; Claude Code gets it as a network secret of its environment and never sees it.
 - A skill `live-room-admin` tells every session how to run these operations and show the result; revoking a key or closing a room only after the CEO confirms; a generated key is shown only to the CEO and never written to a file.
 - Extension: the skill keeps the CEO's register of bands — a Google Sheet in the CEO's Drive found by its name (label, band, contact person, contact, issued, state, note; not the key itself) — which needs the Google Drive connector in Claude Code. The page *Terms and privacy* says that the name and contact of whoever asks for access are kept to manage the key and deleted on request.
 - How many bands use rooms: the statistics per key (rooms, members, last use). Counting distinct people is not in the first version; users of the whole app are a separate topic ([inbox](../inbox.md), *Usage statistics*).
 
 ### Architecture (analysis, CEO 2026-12-20)
 
-- **Everything in Durable Objects, in the Worker `setlist`** (folder `worker/` in this repository): static files keep priority, so the code runs only on `/room/…`; same origin, so the Content-Security-Policy keeps `connect-src 'self'` and there is no CORS. Each preview of a pull request gets its own, separate rooms (Cloudflare isolates Durable Objects per preview).
+- **Everything in Durable Objects, in the Worker `setlist`** (folder `worker/` in this repository): static files keep priority, so the code runs only on `/api/…`; same origin, so the Content-Security-Policy keeps `connect-src 'self'` and there is no CORS. Each preview of a pull request gets its own, separate rooms (Cloudflare isolates Durable Objects per preview).
+- **Technology:** plain JavaScript modules on Cloudflare Workers, as the app: no TypeScript, no build, no framework, no runtime dependency; a small own router; Web APIs of the runtime (`Request`/`Response`, `WebSocket`, `DecompressionStream`, `crypto.subtle`). JSON over HTTPS for single operations, WebSocket for real time.
+- **Addresses (CEO, 2026-12-20):** everything of the server is under `/api/`, apart from the app's files. **The app's API** `/api/room/…` is what our app calls; it is reachable from the internet but not offered to others, not documented for them and may change, so the server checks every input and trusts no client. **The admin API** `/api/admin/<domain>/…` (today `/api/admin/room/…`) is one area for every present and later domain of the server: one check of one admin token (`ADMIN_TOKEN`) before any domain is reached, one place for its rate limit and logging, and later for Cloudflare Access on an own domain. Scoped tokens (e.g. read only) only if a second admin ever comes.
+- **Protocol version:** an installed app may be older than the server (offline first), so the app's API and its WebSocket messages carry a protocol version; the server answers a too old app with "Update the app" instead of failing. No version in the address (`/api/v1/…`): app and server are released together from this repository, rooms live 24 hours, and old installs are handled by the protocol version (GM recommendation, CEO 2026-12-20).
 - **One object per room:** WebSockets with hibernation (no `setTimeout`, no `accept()`), the setlist and the state in its own SQLite storage.
 - **One Lobby object:** PINs of the live rooms, band keys, per-key and global limits, daily statistics.
 - **Why not R2, KV or D1:** the setlist lives and dies with its room and must be readable at once; R2 would add a second cleanup and orphans, KV spreads writes only within ~60 s and cannot take a PIN atomically, and none of them is isolated per preview. Storage sits behind one module of the server, so it can move later: attachments → R2, lasting bands and accounts (phase 4) → D1, long-term charts → Analytics Engine. The ADR records this.
@@ -98,7 +101,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | | **Stage A — server** | | | | |
-| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, `/room/health`, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | — | proposed | |
+| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, the router for `/api/` with `/api/room/health`, the protocol version, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | — | proposed | |
 | T-201 | Tooling to run and unit-test the server locally (Durable Objects included) | hard — likely a new development dependency (CEO decision) | — | proposed | |
 | T-202 | Limits in one place in the server, one format of errors | standard | — | proposed | |
 | T-203 | Lobby: give and free a unique PIN of 4 digits | hard — new module | — | proposed | |
@@ -111,7 +114,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | T-210 | Protection against abuse: tries per address (create, PIN), size and rate of messages, max members and waiting requests | hard — security | — | proposed | |
 | T-211 | Daily statistics in the Lobby, refusals by limit included | standard | — | proposed | |
 | | **Stage B — back office** | | | | |
-| T-212 | Admin token and access check for the admin addresses | hard — security | — | proposed | |
+| T-212 | Admin area `/api/admin/`: one check of the admin token for every domain, its rate limit and logging | hard — security | — | proposed | |
 | T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | — | proposed | |
 | T-214 | Live rooms: list, close a room | standard | — | proposed | |
 | T-215 | Statistics for N days | standard | — | proposed | |
