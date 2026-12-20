@@ -37,7 +37,7 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 ### Band access key *(M300, planned)*
 
 - Rule: *Start a room* without a stored key shows the step **Band access key**: a text "Starting a room needs a band access key. Ask for one — it is free for bands invited to try live rooms.", a field for the key and the buttons **Continue** and **Request access**.
-- Rule: the key is entered once, in any letter case, with or without the dashes and spaces; the app keeps it on the device (as a setting, not in the backup and not synced) and sends it with every *create*. Settings show the stored key masked (`K7QF-••••-••••`) with *Remove*.
+- Rule: the key is entered once, in any letter case, with or without the dashes and spaces; the app keeps it on the device (as a setting, not in the backup and not synced) and sends it with every *create*. Settings show the stored key masked (`K7QF-••••-••••`) with *Remove* (*Live room in Settings*).
 - Rule: given the server answers that the key is not valid or was revoked, then the create step says "This band access key is not valid. Check it, or ask for a new one." and the field shows again; the stored key is kept until the user changes or removes it.
 - Rule: **Request access** opens the existing feedback mail ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) with the subject "Live room — band access key" and a body asking for the band's name and the leader's contact. Nothing is sent by the app itself.
 - Rule: joining a room never needs a key.
@@ -55,7 +55,7 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 
 ### Join a room *(M300, planned)*
 
-- Rule: **Join a room** shows the fields **PIN** (4 digits, a number keyboard) and **Nickname** (1–24 characters after trimming; the last one used is filled in) and the button **Join**.
+- Rule: **Join a room** shows the fields **PIN** (4 digits, a number keyboard) and **Nickname** (1–24 characters after trimming; filled in with the nickname of Settings when one is set, and the user may change it for this room — the change does not change the setting) and the button **Join**.
 - Rule: given the PIN belongs to a live room, then the member sees the room name and "Waiting for the leader to let you in…" with *Cancel*. The name confirms the right room before anything else arrives.
 - Rule: given the leader lets the member in, then the guest setlist arrives, replaces the previous guest setlist (*Guest setlist*) and the member's device shows "You are in" with *Play*; play mode opens at the room's current song and follows it (*Following in play mode*).
 - Rule: given the leader rejects the request, then the member sees "The leader did not let you in." and the join form again; the member's request is gone.
@@ -63,6 +63,12 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 - Rule: a nickname already used by another person in the room (letter case ignored), or the word "Leader", is refused: "Somebody in this room already uses this nickname. Choose another."
 - Rule: one address may have at most 3 waiting requests in a room at once, so one device cannot fill the waiting list; a rejected or removed device may ask again (a new request), and the leader can lock the room.
 - Rule: the device keeps the member's id and secret of the room (given by the server at the first join) for the room's life; so after a lost connection or a restart of the app the member comes back without a new approval.
+
+### Live room in Settings *(M300, planned)*
+
+- Rule: the Settings screen gets a section **Live room** ([settings.md](settings.md#settings-screen-m009)) with two settings of the device: **Nickname** (optional, 1–24 characters after trimming, empty by default; the text below it says "Filled in when you join a room. You can change it there.") and the **band access key** (masked, with *Remove*; given none is stored, a field to enter it and *Request access*).
+- Rule: both are settings of the device: kept across restarts and updates, not in the backup, exports or sync; *Reset data…* does not change them. Given the stored value cannot be read, it is empty.
+- Rule: the nickname is saved as soon as it is changed (as the other settings); an empty field means no nickname, and Join then starts with an empty field.
 
 ### Link to join *(M300, planned)*
 
@@ -96,7 +102,7 @@ Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) 
 ### Guest setlist *(M300, planned)*
 
 - Rule: the setlist received from a room is stored on the device in its own place, outside the library: it is not in the Songs list, not on the Setlists screen, not in *Back up everything*, exports or sync.
-- Rule: *Reset data…* ([settings.md](settings.md#reset-data-m009)) forgets the guest setlist and its place, leaves every room of the device (the member's and the leader's tokens and the leaders' snapshots are forgotten; the server sees the device gone) and keeps the band access key (a setting of the device).
+- Rule: *Reset data…* ([settings.md](settings.md#reset-data-m009)) forgets the guest setlist and its place, leaves every room of the device (the member's and the leader's tokens and the leaders' snapshots are forgotten; the server sees the device gone) and keeps the band access key and the nickname (settings of the device).
 - Rule: there is one guest setlist at a time; a setlist from a new room **replaces** it (a band that meets every Friday never collects copies).
 - Rule: the guest setlist plays offline in play mode, as long as it is kept: after the room ended, after a restart, without a network. It is read-only: its songs cannot be edited, transposing and the font size work as display settings of the device.
 - Rule: **Remove** on the Band card forgets the guest setlist (with a question).
@@ -143,7 +149,7 @@ One line on the screen where it happened; details to the app log ([P-0007](../de
 
 ### Limits *(M300, planned)*
 
-Strict at first, loosened only when the statistics show a need (the Lobby counts refusals by limit). The values live in one place in the server's code; a task that changes one changes this table.
+Conservative (CEO, 2026-12-20): the service is free, so it must not waste the free resources of Cloudflare. The values below are **starting proposals**: each is confirmed with the CEO in the task that implements it (the task's PR updates this table), and loosened later only when the statistics show a need (the Lobby counts refusals by limit). The values live in one place in the server's code.
 
 | Limit | Value |
 |---|---|
@@ -155,7 +161,7 @@ Strict at first, loosened only when the statistics show a need (the Lobby counts
 | one WebSocket message / messages per member | 1 KB / 20 in 10 seconds |
 | live rooms per key at once / rooms created per key a day | 3 / 10 |
 | rooms created per address | 5 a minute |
-| PIN tries per address | 10 a minute |
+| PIN tries per address | 5 a minute (at most, CEO 2026-12-20) |
 | failed key checks per address | 10 an hour |
 | waiting requests per address in one room | 3 |
 | live rooms in total / rooms created in total a day | 200 / 1,000 |
@@ -166,7 +172,7 @@ Strict at first, loosened only when the statistics show a need (the Lobby counts
 
 - Rule: room names, nicknames and the songs of a guest setlist come from other people: the app shows them only as text, never as HTML (the escaping of `ui/html.js`, [ARCHITECTURE.md — Security](../../../ARCHITECTURE.md#security)); the guest songs are read by the same song format code as any song.
 - Rule: the band access key, the leader token and a member's secret never go into an address (no query string) and are never written to a log of the app or the server; they are sent in a header or in the first message of the WebSocket. The server keeps only their hashes and compares hashes in constant time.
-- Rule: a failed key check counts as a try of the address (10 an hour), as the PIN tries, so keys cannot be guessed.
+- Rule: a failed key check counts as a try of the address (see *Limits*), as the PIN tries, so keys cannot be guessed.
 
 ### Privacy *(M300, planned)*
 
@@ -185,11 +191,15 @@ For the CEO, not in the app; the operations and the data model are in the server
 
 ## UX and visual design
 
-Built from existing components: the tab bar, cards and pills, the dialog, the form fields, the play mode bars ([guidelines](../design/guidelines.md)). The look of each new screen is decided by a clickable prototype with 2–3 variants **in its task** (golden rule of `new-feature`, step 3), not in this spec:
+Built from existing components: the tab bar, cards and pills, the dialog, the form fields, the play mode bars ([guidelines](../design/guidelines.md)). The UI is the key part of the live room (CEO, 2026-12-20): **every** extension or change of the UI in M300 — a new screen, card, bar, section, button or menu item — is decided by a clickable prototype with 2–3 variants **in its task** (`new-feature`, step 3), never written from this spec alone:
 
 - **Band tab and the Live room card** (T-218): where the third tab sits on a 320 px phone, the card's states.
 - **Leader's room screen** (T-222): the PIN, sharing, the requests and members with their rights, lock and end.
 - **Join and waiting** (T-223): PIN and nickname, the room name while waiting.
+- **Band access key and Live room in Settings** (T-220): the key step, *Request access*, the Settings section with the nickname and the key.
+- **Lock, end, leave, removed** (T-225): the questions and the lines on the card and in play mode.
+- **Save to my library and Remove** (T-226): their place on the card.
+- **Link to join** (T-227): the Join form opened by a link.
 - **The room bar in play mode** (T-224): Following / Follow, online / offline, and who may switch — kept apart from the song's chords and from the bars of play mode (also in full screen).
 
 The chosen variant and its exact values go into this section in the task's PR. Self-check of every variant: the rules above hold on a 320 px phone in portrait and landscape, and play mode in full screen keeps the room's state visible without covering the song.
@@ -218,11 +228,11 @@ The chosen variant and its exact values go into this section in the task's PR. S
 
 ## Open questions
 
-Each with a recommendation; the CEO decides by merging the spec PR or in chat.
+None. Decided by the CEO (2026-12-20), all as recommended:
 
-1. **The leader goes offline** — may a member with the right keep switching? *Recommendation: yes, the room never waits* (as the prototype; written in *Switching songs*).
-2. **Start live room also from the Setlist screen?** *Recommendation: yes, both ways* — the Band card and the Setlist screen's More menu (written in *Band tab*).
-3. **What the Band tab shows without a network.** *Recommendation: the card's state from the device, the forms only say they need the internet* (written in *Band tab*).
-4. **The default of the import when saving a guest setlist** — should it be *Replace mine*? *Recommendation: no special default — the import's own question with Keep both recommended*, one import for all ways in (written in *Save to my library*).
-5. **Testing the server** — a new development dependency (Cloudflare's test pool for Workers, or Miniflare) or our own fakes of the Durable Object API with `node --test`. *Recommendation: decided in T-201 after trying both on one module; a new dependency is a CEO decision recorded in P-0016.*
-6. **A nickname used twice in a room** — refuse or allow? *Recommendation: refuse* (letter case ignored), so the leader never lets in the wrong one (written in *Join a room*).
+1. The leader goes offline: the room goes on; a member with the right keeps switching (*Switching songs*).
+2. *Start live room* from the Band card and from the Setlist screen's More menu (*Band tab*).
+3. The Band tab without a network shows the card's state from the device; the forms say they need the internet (*Band tab*).
+4. Saving a guest setlist uses the import's own question, Keep both recommended; no special default (*Save to my library*).
+5. How the server is tested is decided in T-201 after trying a development dependency (Cloudflare's test pool for Workers, or Miniflare) and our own fakes with `node --test` on one module; a new dependency is a CEO decision recorded in P-0016.
+6. A nickname used twice in a room is refused, letter case ignored (*Join a room*).

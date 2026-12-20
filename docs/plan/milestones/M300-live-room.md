@@ -114,7 +114,7 @@ A throwaway Worker `room-prototype` on the CEO's account (workers.dev, not in th
 
 ## Tasks
 
-Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in the task that adds them, strict at first. Stage A is tried with a script, without the app; stage B gives the CEO control before anyone sees rooms in the app.
+Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are conservative: the spec's values are starting proposals, each confirmed with the CEO in the task that implements it (e.g. PIN tries at most 5 a minute). Every UI extension or change gets a clickable prototype with several variants first (CEO, 2026-12-20: the UI is key). Stage A is tried with a script, without the app; stage B gives the CEO control before anyone sees rooms in the app.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
@@ -142,13 +142,13 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | | **Stage C — app** | | | | |
 | T-218 | Band tab: a third tab, the card *Live room* (empty, offline) — prototype first (2–3 variants) | hard — changes the navigation | [Band tab](../../product/specs/live-room.md#band-tab-m300-planned) | proposed | |
 | T-219 | Client module of the room: connection, reconnect, compression | hard — new module | [Following in play mode](../../product/specs/live-room.md#following-in-play-mode-m300-planned) | proposed | |
-| T-220 | Band access key in the app: enter, keep, shown masked in Settings with *Remove*, *Request access* through the feedback channel | standard | [Band access key](../../product/specs/live-room.md#band-access-key-m300-planned) | proposed | |
+| T-220 | Band access key and the section *Live room* in Settings: the key (enter, keep, masked with *Remove*, *Request access* through the feedback channel) and the optional nickname that fills in Join — prototype first (2–3 variants) | hard — new screens and settings, open design choice | [Band access key](../../product/specs/live-room.md#band-access-key-m300-planned), [Live room in Settings](../../product/specs/live-room.md#live-room-in-settings-m300-planned) | proposed | |
 | T-221 | Guest setlist: its own place outside the library (a new store, dbVersion 5), replaced by a new room, plays offline in play mode (`#/play/guest/…`, its place), *Remove* with a question, *Reset data…* forgets it and leaves the rooms | hard — storage schema | [Guest setlist](../../product/specs/live-room.md#guest-setlist-m300-planned) | proposed | |
 | T-222 | Leader: create a room (from the card and from a setlist), show the PIN, approve, give the right to switch; the live room's lines in *Terms and privacy* (the first task that sends a setlist) — prototype first (2–3 variants) | hard — new screens | [Start a room](../../product/specs/live-room.md#start-a-room-m300-planned), [Letting people in](../../product/specs/live-room.md#letting-people-in-m300-planned), [Privacy](../../product/specs/live-room.md#privacy-m300-planned) | proposed | |
 | T-223 | Member: join with PIN and nickname, wait for approval, receive the setlist — prototype first (2–3 variants) | hard — new screens | [Join a room](../../product/specs/live-room.md#join-a-room-m300-planned) | proposed | |
 | T-224 | Follow in play mode: switch with the leader, detach and follow again, resume after a lost connection; the room's controls (switching, who is in, the right to switch) kept apart from the chords of the current song — prototype first (2–3 variants) | hard — changes play mode | [Following in play mode](../../product/specs/live-room.md#following-in-play-mode-m300-planned) | proposed | |
-| T-225 | Leader: lock, end; member: leave the room | standard | [Lock, end, leave](../../product/specs/live-room.md#lock-end-leave-m300-planned) | proposed | |
-| T-226 | Save the guest setlist to my library (import of M008) | standard | [Save to my library](../../product/specs/live-room.md#save-to-my-library-m300-planned) | proposed | |
-| T-227 | Link to join (an address with the PIN) | standard | [Link to join](../../product/specs/live-room.md#link-to-join-m300-planned) | proposed | |
+| T-225 | Leader: lock, end; member: leave the room — prototype first (2–3 variants) | hard — new screens and questions | [Lock, end, leave](../../product/specs/live-room.md#lock-end-leave-m300-planned) | proposed | |
+| T-226 | Save the guest setlist to my library (import of M008), *Remove* — prototype first (2–3 variants) | standard — the import exists; the prototype decides only the place on the card | [Save to my library](../../product/specs/live-room.md#save-to-my-library-m300-planned) | proposed | |
+| T-227 | Link to join (an address with the PIN) — prototype first (2–3 variants) | standard | [Link to join](../../product/specs/live-room.md#link-to-join-m300-planned) | proposed | |
 | | **Stage D — documents** | | | | |
 | T-228 | User guide chapter *Live room* (the Band tab, start and join, following, the guest setlist); *Terms and privacy* checked against the finished feature (its lines came with T-222) | standard | [user-guide.md](../../product/specs/user-guide.md) | proposed | |
