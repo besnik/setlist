@@ -1,6 +1,6 @@
 # M300 — Live room
 
-- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); the throwaway prototype runs (GM, 2026-12-20, *Prototype findings* below) and waits for the CEO's test on phones; then the spec PR. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
+- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); the throwaway prototype is built and tried on phones (2026-12-20, *Prototype findings* below); next the spec PR. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
 - **Spec:** none yet — `live-room.md`, written in the spec PR.
 - **ADR:** needed, decided by the CEO, written in the spec PR. A server of ours is an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device). It records the decisions of the analysis below.
 
@@ -78,7 +78,7 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysi
 
 Answered in chat on 2026-12-20 (above): the code (PIN of 4 digits with approval), storage, limits, monitoring, the admin, cost. Still open, for the prototype or the spec:
 
-- The prototype answers: does the object hibernate with open WebSockets as expected (yes); what an iPhone does with the connection when the screen turns off (CEO's test pending); is the Rate Limiting binding available on the free plan (yes); Data Studio on a real object (CEO's test pending). See *Prototype findings*.
+- The prototype answers: does the object hibernate with open WebSockets as expected (yes); what a phone does with the connection when the screen turns off (it drops and reconnects when the screen turns on); is the Rate Limiting binding available on the free plan (yes); Data Studio on a real object (CEO's test pending). See *Prototype findings*.
 - What the room does when the leader's connection drops: may a member with the right keep switching, does the room wait? (The prototype keeps the room running; recommended in *Prototype findings*.)
 - The Band tab: also a shortcut *Start live room* on the Setlist screen (the GM recommends both ways)? What the tab shows without a network.
 - How the server is tested: likely a new development dependency for testing Workers (CEO decision, in the ADR after the prototype).
@@ -95,7 +95,9 @@ A throwaway Worker `room-prototype` on the CEO's account (workers.dev, not in th
 - **A socket that closes is still listed** by `getWebSockets()` while its close handler runs: presence (who is online) must leave it out explicitly.
 - **When the leader's connection drops,** the prototype keeps the room running: a member with the right keeps switching, members see the leader offline, and the leader comes back with the leader token at the current song. Recommendation for the spec: keep this behavior (the room does not wait).
 - **A member who reconnects** comes back without a new approval: on the first join the server gives the member an id and a secret, kept by the app for the room's life; a waiting request disappears when its socket closes.
-- **Still to try by the CEO:** what an iPhone and an Android phone do with the connection when the screen turns off and on again (the test page logs it and reconnects when the page is visible again, checking the socket with a ping); Data Studio on the real objects in the dashboard (*Workers & Pages → room-prototype → Durable Objects*).
+- **Screen off on a phone (CEO's test, 2026-12-20, web and phone):** with the screen off the phone drops the connection after a while (the leader and the others see the member offline); when the screen turns on the member is back online at once and shows the right song. The app therefore reconnects when the page becomes visible again (checking an open socket with a ping) and takes the current song from the server; nothing is lost while the screen is off.
+- **Giving and taking the right to switch** (when approving or later, as in the prototype) must be in the app (CEO, 2026-12-20).
+- **Still to try by the CEO:** Data Studio on the real objects in the dashboard (*Workers & Pages → room-prototype → Durable Objects*).
 
 ## Depends on
 
