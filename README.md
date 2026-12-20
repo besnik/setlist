@@ -71,7 +71,7 @@ Open the app once with a connection so it can store itself; after that it starts
 
 - **Your songs live only on this device**, in this browser. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
-- **Sync** is not a backup (a deleted song is deleted everywhere), and Google sign-in works in a test mode only. If you would like to try it, let me know.
+- **Sync** is not a backup: a deleted song is deleted on every device. Keep making backups.
 - **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube. Videos need an internet connection.
 
 ## Contributing

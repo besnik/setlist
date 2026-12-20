@@ -28,7 +28,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 3. **How it works** — three steps, each with a short heading, one or two sentences and a screenshot: *Add your songs* → *Build a setlist* → *Play the gig*.
 4. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
 5. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
-6. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (only on the device; back them up; sync through the user's own Google Drive is optional and in a test mode) · Do I need an account? (no) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
+6. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (only on the device; back them up; sync through the user's own Google Drive is optional; not a backup) · Do I need an account? (no) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 7. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
 8. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
@@ -140,7 +140,7 @@ Heading (`h2`): What you get
 - **Offline first** — songs live on your device and everything works without a connection.
 - **Export and import** — share songs and setlists as files, back up everything to one file.
 - **Color theme** — light, dark or automatic, with a choice of accent colours.
-- **Sync (optional)** — through your own Google Drive; no server of mine, no accounts. In a test mode for now.
+- **Sync (optional)** — through your own Google Drive; no server of mine, no accounts.
 
 ### Install
 
@@ -162,7 +162,7 @@ Heading (`h2`): Questions
 
 - **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license. It is in preview, so it still grows.
 - **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos linked in a song need a connection.
-- **Where are my songs stored?** Only on your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional and in a test mode; it is not a backup. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
+- **Where are my songs stored?** Only on your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
 - **Do I need an account?** No. There are no accounts and no server of mine that holds your songs.
 - **Which devices?** Any phone, tablet or computer with a modern browser. Install it on Android, iPhone / iPad or a computer for its own icon and window. On iPhone, add it to the home screen so Safari does not clear your songs.
 - **Which song formats?** Chords over lyrics, or ChordPro. Chords are highlighted either way.
