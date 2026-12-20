@@ -1,53 +1,132 @@
 # M300 — Live room
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in. The analysis, the ADR, the spec and the tasks are made when the milestone starts.
-- **Spec:** none yet.
-- **ADR:** needed, decided by the CEO. A server of ours is an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device), and the Content-Security-Policy needs a `wss:` address.
+- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); next a throwaway prototype, then the spec PR. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
+- **Spec:** none yet — `live-room.md`, written in the spec PR.
+- **ADR:** needed, decided by the CEO, written in the spec PR. A server of ours is an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device). It records the decisions of the analysis below.
 
 ## Goal
 
-A band shares a setlist and plays it together: one musician creates a temporary room, the others join with a code, they get the setlist, and when the leader moves to the next song, the others follow — without accounts.
+A band shares a setlist and plays it together: the leader creates a temporary room, the others join with a PIN, the leader approves them, they get the setlist, and when the leader (or a member with the right) moves to the next song, the others follow — without accounts. Only bands invited by the CEO can create rooms.
 
 ## Outline
 
-Agreed in chat (CEO, 2026-12-09; demand seen on a forum):
+Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysis (CEO, 2026-12-20):
 
-- **A temporary room, no accounts.** The musician picks a setlist and creates a room. The server gives it an unguessable code (and a QR code). The code goes to the band, for example on WhatsApp. The others enter the code in the app (or open the link) and receive the setlist.
-- **What goes to the server:** only the setlist as our JSON (the Setlist file format, [ADR P-0010](../../product/decisions/P-0010-setlist-file.md)), compressed on the way, with a size limit (about 1 MB); after that only small messages such as "now playing song 4". No PDFs, no images.
-- **Follow the leader:** the leader's tap on the next song moves the followers. A follower can detach and move on their own. Who may switch is a setting of the room (only the creator, or anyone). The creator keeps a secret token on their device.
+- **A temporary room, no accounts.** The leader picks a setlist and creates a room. The server gives it a **PIN of 4 digits**, unique among the live rooms. The PIN goes to the band, for example on WhatsApp. The others enter the PIN and a **nickname** in the app (or open a link with the PIN) and wait.
+- **The leader approves who joins** (CEO, 2026-12-20): the leader sees the nicknames that ask to join and accepts or rejects each. A guessed PIN therefore gives only a request to join, never the setlist. The PIN is the room's address, not a secret.
+- **Who may switch songs:** the leader, and the members the leader gives the right (when approving or later). The leader's device keeps a secret **leader token** that proves it created the room.
+- **The setlist in a room does not change** (CEO, 2026-12-20): a room carries one final setlist. To change it, the leader changes it locally and creates a new room. The server keeps only fixed bytes and "the current song is N".
+- **What goes to the server:** only the setlist as our JSON (the Setlist file format, [ADR P-0010](../../product/decisions/P-0010-setlist-file.md)), compressed on the way, checked by the server; after that only small messages such as "now playing song 4". No PDFs, no images.
 - **The received setlist is a guest setlist** (CEO, 2026-12-09), not an import into the library:
   - It is stored on the device in its own place, outside the library, so it plays offline during the gig; it is not in the song list and not in the backup of [M008](M008-import-export.md).
-  - A new room **replaces** the guest setlist, so a band that meets every Friday with the same setlist never gets a conflict and never collects copies ("(2)", "(3)") — which an import would do (the same id with other content is a conflict, *Keep both* adds a copy each time).
-  - *Save to my library* is explicit and optional. Only then the import of M008 runs, with its conflict question. For a setlist that came from a room, the default choice should be *Replace mine* (not *Keep both*) so a saved copy follows the leader's changes without piling up copies; whether this is needed in the first version is a question for the analysis.
-  - *Leave room* removes the guest setlist (or keeps it until the next room — a detail for the analysis).
-- **A Band tab (CEO, 2026-12-13):** a third tab at the bottom, *Band*, next to Songs and Setlists, as the home of the band features. It shows them as cards (an icon, a title and a short description); at first only one card, *Live room*. Why a tab and not only a menu item: a follower who joins with a code has no setlist to start from, so *Join room* needs a place of its own, and the guest setlist (it is not in the song list or the library) needs a home too. The *Live room* card is not only a link: it shows the state — the active room or the last guest setlist, with *Play*, *Leave room* and *Save to my library* — so one card does not look empty. No "coming soon" cards. Later band features (e.g. a lasting band in phase 4) add cards, not new navigation. The tab bar rule of the [setlists spec](../../product/specs/setlists.md#navigation-m006) (two tabs) changes to three in this milestone's spec.
-- **Lock the room (possible task):** the leader can lock the room when everyone is inside, so nobody joins and the band is not disturbed while playing. One flag on the room; it also eases the worry about guessing the code. Not for the first version unless the analysis says it is needed.
-- **A band that meets again** creates a new room each time and sends the new code (two taps). A lasting band code, with a membership, needs accounts and storage on a server, so it belongs to the paid features of phase 4 ([roadmap](../roadmap.md#phases)), not here.
-- **Offline first:** the room is a convenience. Once the setlist has arrived it plays without a network as before. A lost connection never breaks play mode; following resumes when the connection returns.
-- **Limits that protect the service:** a limit on the size of a room, on the number of members (about 10–20), on rooms created per address per hour; a room is deleted after a period without activity (about 24 hours).
-- **No cost by design:** one small server function plus one Durable Object per room (Cloudflare), no database, no e-mails, no personal data. Expected to fit in the free tier; the limits are checked in the analysis.
+  - A new room **replaces** the guest setlist, so a band that meets every Friday never collects copies.
+  - *Save to my library* is explicit and optional; only then the import of M008 runs, with its conflict question.
+- **A Band tab (CEO, 2026-12-13):** a third tab at the bottom, *Band*, next to Songs and Setlists, as the home of the band features, with cards; at first only *Live room*. The card shows the state — the active room or the last guest setlist, with *Play*, *Leave room* and *Save to my library*. No "coming soon" cards. The tab bar rule of the [setlists spec](../../product/specs/setlists.md#navigation-m006) (two tabs) changes to three in this milestone's spec.
+- **Lock the room:** the leader can lock the room when everyone is inside, so nobody else can ask to join.
+- **Offline first:** the room is a convenience. Once the setlist has arrived it plays without a network. A lost connection never breaks play mode; following resumes when the connection returns.
 - **Separate from sync:** sync ([M104](M104-sync.md)) is about one musician's own devices; the room is a shared session of a band. They share only the JSON format and the import.
+
+### Invitation only (CEO, 2026-12-20)
+
+- Creating a room needs a **band access key** (e.g. `K7QF-2MZD-9XPA`), given by the CEO to a band's leader on request (*Request access* in the app, through the existing feedback channel). The leader enters it once; the app keeps it. Members join without a key.
+- The server keeps only a **hash** of each key and a label without personal data (e.g. `K-008`). Who a label belongs to is kept by the CEO outside the server (see *Back office*).
+- A key can be **revoked**; revoking also closes the key's live rooms.
+- Whether a key is required is one setting of the server, so rooms can be opened to everyone later.
+- If abuse appears anyway, the next layers are recorded in the ADR, not built now: **plan B** Cloudflare Turnstile on *Create room* (a third-party script: CSP and privacy text change); **plan C** creating a room only for a leader signed in with Google (reusing the sync sign-in).
+
+### Three different things
+
+| Name | What it is | Who has it | Lifetime |
+|---|---|---|---|
+| Band access key | permission to create rooms | the band's leader | until the CEO revokes it |
+| Room PIN | the address of one room, to join | the whole band | the room's life, then free again |
+| Leader token | proof that a device created the room (approve, give rights, end) | the leader's device, kept by the app | the room's life |
+
+### Limits that protect the service (CEO, 2026-12-20)
+
+- **Start strict, loosen only when the statistics show a need** (the Lobby counts refusals by limit). The values are set in each task that adds a limit, in one place in the server's code, and written into the spec.
+- Kinds of limits: per room (songs, compressed and uncompressed size — the server stops unpacking at the limit, text of one song, members, waiting requests, nickname, message size and rate); per key (**3 live rooms at once**, rooms created per day); per address (rooms created, PIN tries); a global cap on live rooms and rooms per day, so a flood can never use up the free limits of Cloudflare.
+- The server accepts only a valid Setlist file with one setlist, so a room cannot be used to store other files.
+
+### Cleanup
+
+- Every room has an **alarm 24 hours after it was created** (a fixed cap, not "24 hours without activity", which could be extended forever): it deletes all its data, disconnects the members and unregisters from the Lobby. The leader can end a room earlier (*End room*), the CEO can close it.
+- The Lobby checks its list every hour and drops rooms past their time, in case a room failed to unregister.
+- Daily statistics are written to the Lobby before a room is deleted and stay.
+
+### Back office (CEO, 2026-12-20)
+
+- **Through Claude Code and an admin API**, with Cloudflare's *Data Studio* (a table viewer for Durable Objects in the dashboard) as a read-only fallback. No admin page in the first version; a page behind Cloudflare Access can be added later on the same API.
+- The admin API on the same Worker: create a key (shown once), list keys with their use, revoke a key (closes its rooms), list live rooms, close a room, daily statistics for N days. Every call needs an **admin token**, a secret of the Worker set by the CEO, never in the repository; Claude Code gets it as a network secret of its environment and never sees it.
+- A skill `live-room-admin` tells every session how to run these operations and show the result; revoking a key or closing a room only after the CEO confirms; a generated key is shown only to the CEO and never written to a file.
+- Extension: the skill keeps the CEO's register of bands — a Google Sheet in the CEO's Drive found by its name (label, band, contact person, contact, issued, state, note; not the key itself) — which needs the Google Drive connector in Claude Code. The page *Terms and privacy* says that the name and contact of whoever asks for access are kept to manage the key and deleted on request.
+- How many bands use rooms: the statistics per key (rooms, members, last use). Counting distinct people is not in the first version; users of the whole app are a separate topic ([inbox](../inbox.md), *Usage statistics*).
+
+### Architecture (analysis, CEO 2026-12-20)
+
+- **Everything in Durable Objects, in the Worker `setlist`** (folder `worker/` in this repository): static files keep priority, so the code runs only on `/room/…`; same origin, so the Content-Security-Policy keeps `connect-src 'self'` and there is no CORS. Each preview of a pull request gets its own, separate rooms (Cloudflare isolates Durable Objects per preview).
+- **One object per room:** WebSockets with hibernation (no `setTimeout`, no `accept()`), the setlist and the state in its own SQLite storage.
+- **One Lobby object:** PINs of the live rooms, band keys, per-key and global limits, daily statistics.
+- **Why not R2, KV or D1:** the setlist lives and dies with its room and must be readable at once; R2 would add a second cleanup and orphans, KV spreads writes only within ~60 s and cannot take a PIN atomically, and none of them is isolated per preview. Storage sits behind one module of the server, so it can move later: attachments → R2, lasting bands and accounts (phase 4) → D1, long-term charts → Analytics Engine. The ADR records this.
+- **Free plan (checked 2026-12-20):** Durable Objects are on the free plan (SQLite storage only): 100,000 requests and 13,000 GB-s a day, 5 GB storage; WebSocket messages count 20:1, ping/pong and outgoing messages are free; Workers 100,000 requests a day, static files free and unlimited. A rehearsal or gig costs roughly 50–150 requests, so about 1,000 rooms a day fit. Above a limit nothing is billed: rooms stop until 00:00 UTC, the app and the guest setlist keep working.
+- **Monitoring without code:** the dashboard's Durable Objects metrics (requests, total storage per hour) and Workers Logs (7 days).
 
 ## Questions for the analysis
 
-- The code: a short code is easy to read aloud in a rehearsal room (like Slido), but it can be guessed. Does a lock, a short lifetime and a limit of tries suffice while the app is small, or does the leader approve who joins? (CEO, 2026-12-09: not worth solving while there are no users; the lock is the one idea that is liked.)
-- A throwaway prototype of the room (not part of the app), tried with the CEO's own band, before the milestone is planned in full?
-- The code: length and alphabet (unguessable, no look-alike characters), how many wrong tries are allowed.
-- The iPhone: a link from WhatsApp opens Safari, and a home screen app has its own storage. So entering the code in the app is the basis and the link and the QR code are extras. Is scanning a QR code in the app worth a library?
-- The Band tab: also a shortcut *Start live room* on the Setlist screen, since the leader starts from a setlist (the GM recommends both ways)? What the tab and the card show without a network: playing the guest setlist works; creating and joining a room need a network, and the card says so.
-- What does the room do when the leader's connection drops, and who may take over?
-- Where does the server code live: a folder in this repository (for example `worker/`), or its own repository? How is it deployed and tested, and kept apart from the app?
-- What exactly does the privacy notice and the terms of [M213](M213-terms-and-privacy.md) say about the content that passes through the room (copyright, deletion)?
-- The cost: the free limits of Cloudflare Workers and Durable Objects against a realistic use, and what happens when they are reached.
+Answered in chat on 2026-12-20 (above): the code (PIN of 4 digits with approval), storage, limits, monitoring, the admin, cost. Still open, for the prototype or the spec:
+
+- The prototype answers: does the object hibernate with open WebSockets as expected; what an iPhone does with the connection when the screen turns off; is the Rate Limiting binding available on the free plan; Data Studio on a real object.
+- What the room does when the leader's connection drops: may a member with the right keep switching, does the room wait?
+- The Band tab: also a shortcut *Start live room* on the Setlist screen (the GM recommends both ways)? What the tab shows without a network.
+- How the server is tested: likely a new development dependency for testing Workers (CEO decision, in the ADR after the prototype).
+- For a setlist saved from a room, should the import's default be *Replace mine*?
 
 ## Depends on
 
 - [M103](M103-deploy-and-environments.md): the app's own address and hosting on Cloudflare.
-- [M213](M213-terms-and-privacy.md): the page *Terms and privacy* comes first. It has no way to report content (CEO, 2026-12-19: the app holds none); whether the room needs one is a question for this analysis.
+- [M213](M213-terms-and-privacy.md): the page *Terms and privacy* comes first. It has no way to report content (CEO, 2026-12-19: the app holds none); rooms are invitation only and private to an approved band, and they live 24 hours.
+
+## Before the tasks
+
+1. **Throwaway prototype** (not in the repository): a Worker `room-prototype` on the CEO's account with a room object, the Lobby with PINs, keys and statistics, and a test page; answers the prototype questions above. Deleted afterwards.
+2. **Spec PR:** spec `live-room.md`, the ADR, these tasks updated; merging it approves the spec and the tasks.
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in the task that adds them, strict at first. Stage A is tried with a script, without the app; stage B gives the CEO control before anyone sees rooms in the app.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| | **Stage A — server** | | | | |
+| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, `/room/health`, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | — | proposed | |
+| T-201 | Tooling to run and unit-test the server locally (Durable Objects included) | hard — likely a new development dependency (CEO decision) | — | proposed | |
+| T-202 | Limits in one place in the server, one format of errors | standard | — | proposed | |
+| T-203 | Lobby: give and free a unique PIN of 4 digits | hard — new module | — | proposed | |
+| T-204 | Band keys in the Lobby: check the key's hash on *create*, 3 live rooms and a daily limit per key, global cap | hard — security | — | proposed | |
+| T-205 | Create a room: upload of the setlist (unpack up to the limit, check the format and limits), leader token | hard — security, user input | — | proposed | |
+| T-206 | Lifetime: alarm after 24 hours, delete and unregister from the Lobby, the Lobby's hourly check | standard | — | proposed | |
+| T-207 | WebSocket: request to join with a nickname, waiting, approve or reject by the leader, hibernation | hard — core of the protocol | — | proposed | |
+| T-208 | Deliver the setlist to approved members, the current song, switching songs, give and take the right to switch | standard | — | proposed | |
+| T-209 | Lock the room, end it by the leader, a member leaves | standard | — | proposed | |
+| T-210 | Protection against abuse: tries per address (create, PIN), size and rate of messages, max members and waiting requests | hard — security | — | proposed | |
+| T-211 | Daily statistics in the Lobby, refusals by limit included | standard | — | proposed | |
+| | **Stage B — back office** | | | | |
+| T-212 | Admin token and access check for the admin addresses | hard — security | — | proposed | |
+| T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | — | proposed | |
+| T-214 | Live rooms: list, close a room | standard | — | proposed | |
+| T-215 | Statistics for N days | standard | — | proposed | |
+| T-216 | Skill `live-room-admin`, the CEO guide, setting the admin token in Cloudflare and in Claude Code | standard | — | proposed | |
+| T-217 | The skill keeps the CEO's register of bands in a Google Sheet (needs the Google Drive connector: a CEO action) | standard | — | proposed | |
+| | **Stage C — app** | | | | |
+| T-218 | Band tab: a third tab, the card *Live room* (empty, offline) — prototype first (2–3 variants) | hard — changes the navigation | — | proposed | |
+| T-219 | Client module of the room: connection, reconnect, compression | hard — new module | — | proposed | |
+| T-220 | Band access key in the app: enter, keep, *Request access* through the feedback channel | standard | — | proposed | |
+| T-221 | Guest setlist: its own place outside the library, replaced by a new room, plays offline | hard — storage schema | — | proposed | |
+| T-222 | Leader: create a room (from the card and from a setlist), show the PIN, approve, give the right to switch — prototype first (2–3 variants) | hard — new screens | — | proposed | |
+| T-223 | Member: join with PIN and nickname, wait for approval, receive the setlist — prototype first (2–3 variants) | hard — new screens | — | proposed | |
+| T-224 | Follow in play mode: switch with the leader, detach and follow again, resume after a lost connection | hard — changes play mode | — | proposed | |
+| T-225 | Leader: lock, end; member: leave the room | standard | — | proposed | |
+| T-226 | Save the guest setlist to my library (import of M008) | standard | — | proposed | |
+| T-227 | Link to join (an address with the PIN) | standard | — | proposed | |
+| | **Stage D — documents** | | | | |
+| T-228 | User guide chapter *Live room*; *Terms and privacy*: content in a room, 24 hours, band keys, contacts of whoever asks for access | standard | — | proposed | |
