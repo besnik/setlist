@@ -20,6 +20,8 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
   index.html
   sw.js               service worker: offline use and updates (outside the layers)
   theme-start.js      the chosen theme and accent colour before the first picture (outside the layers, see "Theme")
+  back-link.js        the Back link of the guide and terms pages: back in the history when opened from the app
+                      or the landing page, else the link's href ../ (outside the layers, like theme-start.js)
   src/
     domain/           pure logic: no DOM, no storage, no browser APIs
     data/             storage and seed data — the only code that touches storage
@@ -28,9 +30,10 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
   styles/             design tokens (tokens.css), fonts (fonts.css), base styles (base.css), shared parts by area (stage.css, forms.css, lists.css, components.css), one file per screen (a large screen's parts in their own files, e.g. tag-field.css, start-block.css, ai-prompt.css), the print layout of a song (print.css, media="print")
   assets/             fonts (assets/fonts/), app icons (assets/icons/)
   manifest.webmanifest  web app manifest (install; its id, scope and start_url are permanent)
-  guide/              the user guide (user-guide.md): static pages without JavaScript, one per language
-                      (index.html in English), their shared layout guide.css; they load the app's
-                      tokens, fonts, base styles and theme-start.js by relative paths (../)
+  guide/              the user guide (user-guide.md): static pages, one per language (index.html in
+                      English), their shared layout guide.css; they load the app's tokens, fonts, base
+                      styles, theme-start.js and back-link.js by relative paths (../) and read in full
+                      without them
   terms/              the page Terms and privacy (terms-and-privacy.md): one static page (index.html)
                       in the guide's pattern; its look is the guide's guide.css, no copy
 tests/app/unit/       unit tests (domain logic, pure ui modules)

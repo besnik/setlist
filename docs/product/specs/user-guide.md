@@ -22,7 +22,8 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 ### Opening and leaving it *(M211)*
 
 - Rule: the guide is opened from the About screen, the **User guide** card ([settings.md — About and feedback](settings.md#about-and-feedback-m101)). It opens **in the same window**, also in the installed app — never in a new tab: on iPhone, a new tab of a home screen app opens Safari, which keeps no copy of the app, so the guide would not open offline.
-- Rule: the top of the guide has the link **← Back to Setlist**; it opens the app's start screen (Songs), as a new start of the app. The browser's Back button and the Android back gesture lead back to the About screen (the app loads again there). In the iPhone home screen app there is no Back button, so the link is the way back.
+- Rule: the top of the guide has the link **← Back** *(T-199)*. Given the guide was opened from the app or from the Halite Studios website (the landing page), then Back goes back in the history, like the browser's Back button: to the About screen, or to the landing page. Given it was opened from anywhere else (a direct link, a search engine, a browser that sends no referrer) or its script does not run, then Back opens the app's start screen (Songs), as a new start of the app. The browser's Back button and the Android back gesture lead back to where the guide was opened from (the app loads again there). In the iPhone home screen app there is no Back button, so the link is the way back.
+- Rule: like the browser's Back button, Back first returns to an earlier place on the guide when a contents link was used before (each jump to a chapter is a step in the history). Accepted for a simple page (CEO, 2026-12-20).
 - Rule: a link in the guide to a place inside the guide (the contents, a chapter) stays on the page. A link to another website (the GitHub repository, a browser's help page) opens in a new tab and says so with an ↗ sign; the guide has as few of them as possible.
 
 ### Offline *(M211)*
@@ -36,7 +37,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 - Rule: the guide uses the app's look — its fonts, colours, light and dark theme and accent colour — and follows the theme and accent colour chosen in Settings on that device; given the chosen theme cannot be read, then it follows the system's.
 - Rule: it is readable on a 320 px phone in portrait without sideways scrolling, and on a tablet and a computer in one centered column.
 - Rule: every preview's guide starts with the strip `Preview - GitHub PR-<number>`, as every screen of a preview ([environments.md — A preview is marked](environments.md#a-preview-is-marked-m103)).
-- Rule: printing the guide (the browser's *Print*) gives the text on white paper, without the *Back to Setlist* link.
+- Rule: printing the guide (the browser's *Print*) gives the text on white paper, without the *Back* link.
 
 ### Contents *(M211)*
 
@@ -99,7 +100,7 @@ The look was **chosen from a prototype** in the session of T-186 (CEO, 2026-12-1
 - **The contents** are a surface card of link rows, as the cards of the Settings and About screens: each row the chapter's number (mono, in the colour of chords), its name (row text) and a chevron; rows divided by a line.
 - **Every chapter** is its heading on the page (display font, heading size, the number before it) and its text in a surface card below it; subheadings inside the card in row text.
 - **A warning** (e.g. *Removing the app from the home screen deletes its songs.*) is a plain line in bold on the page background inside the card, with an accent line on its start; no joke in it.
-- **Back to Setlist** is a pill on the surface colour with a back chevron, in the flow at the top.
+- **Back** is a pill on the surface colour with a back chevron, in the flow at the top.
 
 Rejected:
 
@@ -110,7 +111,7 @@ The layout:
 
 ```
 ┌────────────────────────────────┐
-│ ← Back to Setlist              │  link at the top, in the flow (scrolls away)
+│ ← Back                         │  link at the top, in the flow (scrolls away)
 │                                │
 │ Setlist user guide             │  h1
 │ Your songs and setlists,       │  muted, one line of what Setlist is

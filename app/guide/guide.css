@@ -21,7 +21,7 @@
   border-radius: var(--radius-chip);
 }
 
-/* Back to Setlist: a pill on the surface, in the flow (it scrolls away). */
+/* Back: a pill on the surface, in the flow (it scrolls away). */
 .guide .guide-back {
   display: inline-flex;
   align-items: center;

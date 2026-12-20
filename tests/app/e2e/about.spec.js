@@ -118,8 +118,8 @@ test('the User guide card opens the guide in the same window and Back returns to
   expect(await hash(page)).toBe('#/about');
 });
 
-// Rules (M213): the Terms and privacy row opens the page in the same window; the browser's
-// Back returns to the About screen; the page's back link leads to the app.
+// Rules (M213, T-199): the Terms and privacy row opens the page in the same window; the
+// browser's Back and the page's Back link both return to the About screen.
 test('the Terms and privacy row opens the page in the same window', async ({ page }) => {
   await page.goto('./#/about');
   const row = page.getByRole('link', { name: 'Terms and privacy' });
@@ -133,9 +133,28 @@ test('the Terms and privacy row opens the page in the same window', async ({ pag
   await expect(heading(page)).toBeVisible();
   expect(await hash(page)).toBe('#/about');
   await row.click();
-  await page.getByRole('link', { name: 'Back to Setlist' }).click();
-  await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(heading(page)).toBeVisible();
+  expect(await hash(page)).toBe('#/about');
 });
+
+// Rules (user-guide.md and terms-and-privacy.md, T-199): Back goes back in the history
+// when the page was opened from the app or from the studio website (the landing page);
+// opened from anywhere else, it opens the app's start screen.
+for (const path of ['guide/', 'terms/']) {
+  test(`Back of ${path} returns to where the page was opened from`, async ({ page }) => {
+    await page.goto('./#/about');
+    await expect(heading(page)).toBeVisible();
+    await page.goto(path, { referer: 'https://www.halitestudios.workers.dev/setlist/' });
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expect(heading(page)).toBeVisible();
+    expect(await hash(page)).toBe('#/about');
+
+    await page.goto(path, { referer: 'https://www.example.com/' });
+    await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  });
+}
 
 // Rules: Copy address copies the address; the button reads "Copied" for 2 s at the same
 // width and a screen reader hears it. When the clipboard refuses, the failure message

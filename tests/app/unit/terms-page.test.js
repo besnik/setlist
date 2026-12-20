@@ -34,8 +34,9 @@ test('the page has the same Content-Security-Policy and theme head as the guide,
   assert.doesNotMatch(terms, /<script(?![^>]*\ssrc=)[^>]*>/);
 });
 
-test('the page starts with Back to Setlist and has the privacy anchor, no contact', () => {
-  assert.match(terms.slice(terms.indexOf('<main')), /^<main class="guide">\s*<a class="guide-back" href="\.\.\/">.*Back to Setlist<\/a>/s);
+test('the page starts with Back and has the privacy anchor, no contact', () => {
+  assert.match(terms.slice(terms.indexOf('<main')), /^<main class="guide">\s*<a class="guide-back" href="\.\.\/">.*Back<\/a>/s);
+  assert.match(terms, /<script src="\.\.\/back-link\.js" defer><\/script>/);
   assert.match(terms, /<h2 id="privacy" class="guide-chapter">Privacy<\/h2>/);
   // Plain rules only (CEO, 2026-12-19): no author line and no contact; those are elsewhere.
   assert.doesNotMatch(terms, /mailto:|Contact|Hudak|hobby/);

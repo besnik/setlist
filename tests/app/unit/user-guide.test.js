@@ -47,9 +47,10 @@ test('the guide follows the chosen theme like the app', () => {
   }
 });
 
-test('the guide starts with Back to Setlist, which opens the app', () => {
+test('the guide starts with Back, which opens the app without its script and goes back with it', () => {
   const main = guide.slice(guide.indexOf('<main'));
-  assert.match(main, /^<main class="guide">\s*<a class="guide-back" href="\.\.\/">.*Back to Setlist<\/a>/s);
+  assert.match(main, /^<main class="guide">\s*<a class="guide-back" href="\.\.\/">.*Back<\/a>/s);
+  assert.match(guide, /<script src="\.\.\/back-link\.js" defer><\/script>/);
 });
 
 test('every contents link leads to a chapter heading of the page, in order', () => {
