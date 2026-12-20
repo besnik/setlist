@@ -1,6 +1,6 @@
 # M300 — Live room
 
-- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); next a throwaway prototype, then the spec PR. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
+- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); the throwaway prototype runs (GM, 2026-12-20, *Prototype findings* below) and waits for the CEO's test on phones; then the spec PR. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
 - **Spec:** none yet — `live-room.md`, written in the spec PR.
 - **ADR:** needed, decided by the CEO, written in the spec PR. A server of ours is an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device). It records the decisions of the analysis below.
 
@@ -78,11 +78,24 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysi
 
 Answered in chat on 2026-12-20 (above): the code (PIN of 4 digits with approval), storage, limits, monitoring, the admin, cost. Still open, for the prototype or the spec:
 
-- The prototype answers: does the object hibernate with open WebSockets as expected; what an iPhone does with the connection when the screen turns off; is the Rate Limiting binding available on the free plan; Data Studio on a real object.
-- What the room does when the leader's connection drops: may a member with the right keep switching, does the room wait?
+- The prototype answers: does the object hibernate with open WebSockets as expected (yes); what an iPhone does with the connection when the screen turns off (CEO's test pending); is the Rate Limiting binding available on the free plan (yes); Data Studio on a real object (CEO's test pending). See *Prototype findings*.
+- What the room does when the leader's connection drops: may a member with the right keep switching, does the room wait? (The prototype keeps the room running; recommended in *Prototype findings*.)
 - The Band tab: also a shortcut *Start live room* on the Setlist screen (the GM recommends both ways)? What the tab shows without a network.
 - How the server is tested: likely a new development dependency for testing Workers (CEO decision, in the ADR after the prototype).
 - For a setlist saved from a room, should the import's default be *Replace mine*?
+
+## Prototype findings (GM, 2026-12-20)
+
+A throwaway Worker `room-prototype` on the CEO's account (workers.dev, not in the repository; deleted after the spec PR): the Lobby (PINs, band keys, limits, statistics, hourly check), a room object, the admin API and a test page. A script ran the whole flow against it, locally (`wrangler dev`) and on Cloudflare.
+
+- **Hibernation works as expected.** With one WebSocket open and 80 s of silence, the room object was rebuilt for the next message (its constructor ran again) while the socket stayed open. A heartbeat `{"type":"ping"}` is answered by `setWebSocketAutoResponse` without waking the object (and is free). Consequence: everything a room needs lives in its storage or in the socket's attachment, never only in memory; the constructor runs on every wake, so it must stay cheap.
+- **The Rate Limiting binding works on the free plan** (`ratelimits` in the configuration, counted per address): 5 rooms a minute per address refused the sixth. It is approximate and per location, so it is a first layer; the per-key and global counts in the Lobby are the exact ones.
+- **Unpacking with a limit works:** a gzip bomb (48 KB that unpacks to 50 MB) is refused with 413 once 2 MB are unpacked; the Worker reads the stream in pieces and stops.
+- **The server is small:** the router, the Lobby, the room and the admin API are about 500 lines of plain JavaScript without a build (test page aside).
+- **A socket that closes is still listed** by `getWebSockets()` while its close handler runs: presence (who is online) must leave it out explicitly.
+- **When the leader's connection drops,** the prototype keeps the room running: a member with the right keeps switching, members see the leader offline, and the leader comes back with the leader token at the current song. Recommendation for the spec: keep this behavior (the room does not wait).
+- **A member who reconnects** comes back without a new approval: on the first join the server gives the member an id and a secret, kept by the app for the room's life; a waiting request disappears when its socket closes.
+- **Still to try by the CEO:** what an iPhone and an Android phone do with the connection when the screen turns off and on again (the test page logs it and reconnects when the page is visible again, checking the socket with a ping); Data Studio on the real objects in the dashboard (*Workers & Pages → room-prototype → Durable Objects*).
 
 ## Depends on
 
