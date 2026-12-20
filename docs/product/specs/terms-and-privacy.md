@@ -20,7 +20,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Opening and leaving it *(M213)*
 
 - Rule: it opens **in the same window**, also in the installed app (as the guide: a new tab of an iPhone home screen app opens Safari, which has no offline copy).
-- Rule: the top has the link **← Back to Setlist** (the app's start screen, as in the guide). A link to another website opens in a new tab with an ↗ sign.
+- Rule: the top has the link **← Back** *(T-199)*, as in the guide: opened from the app or the landing page, it goes back in the history (to the About screen or the landing page); opened from anywhere else, it opens the app's start screen. A link to another website opens in a new tab with an ↗ sign.
 
 ### Where it is linked from *(M213)*
 
@@ -46,7 +46,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ## UX and visual design
 
-The guide's look (chosen from a prototype in T-186): the *Back to Setlist* pill, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage*. The values live in `app/guide/guide.css` and the About screen's styles.
+The guide's look (chosen from a prototype in T-186): the *Back* pill, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage*. The values live in `app/guide/guide.css` and the About screen's styles.
 
 ## Notes for Design / Engineering
 

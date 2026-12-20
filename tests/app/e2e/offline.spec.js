@@ -155,7 +155,7 @@ test('a failed update keeps the current version', async ({ context, page, server
 /** Checks that the page is the guide with its look and fonts, and the title of the given version. */
 async function expectGuide(page, title = 'Setlist user guide') {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-  await expect(page.getByRole('link', { name: 'Back to Setlist' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Back', exact: true })).toBeVisible();
   // guide.css applied: the contents are a card on the surface, not a bare list.
   await expect(page.locator('.guide-contents')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   expect(await page.evaluate(async () => {
@@ -183,7 +183,7 @@ test('the user guide opens offline at every form of its address', async ({ conte
     expect(page.url(), form).toBe(`${server.origin}${address}`);
     await expectGuide(page);
   }
-  await page.getByRole('link', { name: 'Back to Setlist' }).click();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(failed, 'every file comes from the stored app').toEqual([]);
 });
@@ -211,7 +211,7 @@ test('the terms page opens offline at every form of its address', async ({ conte
     // The guide's style sheet applied: the sections are cards on the surface.
     await expect(page.locator('.guide-card').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
-  await page.getByRole('link', { name: 'Back to Setlist' }).click();
+  await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(failed, 'every file comes from the stored app').toEqual([]);
 });
