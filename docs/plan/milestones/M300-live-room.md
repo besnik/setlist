@@ -13,6 +13,7 @@ A band shares a setlist and plays it together: the leader creates a temporary ro
 Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysis (CEO, 2026-12-20):
 
 - **A temporary room, no accounts.** The leader picks a setlist and creates a room. The server gives it a **PIN of 4 digits**, unique among the live rooms. The PIN goes to the band, for example on WhatsApp. The others enter the PIN and a **nickname** in the app (or open a link with the PIN) and wait.
+- **A room name** (CEO, 2026-12-20): the leader names the room when creating it; the name of the setlist is filled in and can be changed; short text (about 40 characters, set in the spec), checked by the server. Members see it already while waiting for approval (it confirms the right room), then in the room and with the guest setlist; the leader sees it on the card and with each of their rooms. The field hints that everyone who enters the PIN sees it. Stored only with the live room (the room object and its entry in the Lobby) and deleted with it; the admin API shows it in the list of live rooms (for debugging, like Data Studio), but it never goes into the daily statistics, which outlive the room.
 - **The leader approves who joins** (CEO, 2026-12-20): the leader sees the nicknames that ask to join and accepts or rejects each. A guessed PIN therefore gives only a request to join, never the setlist. The PIN is the room's address, not a secret.
 - **Who may switch songs:** the leader, and the members the leader gives the right (when approving or later). The leader's device keeps a secret **leader token** that proves it created the room.
 - **The setlist in a room does not change** (CEO, 2026-12-20): a room carries one final setlist. To change it, the leader changes it locally and creates a new room. The server keeps only fixed bytes and "the current song is N".
@@ -132,7 +133,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | | **Stage B — back office** | | | | |
 | T-212 | Admin area `/api/admin/`: one check of the admin token for every domain, its rate limit and logging | hard — security | — | proposed | |
 | T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | — | proposed | |
-| T-214 | Live rooms: list, close a room | standard | — | proposed | |
+| T-214 | Live rooms: list (PIN, room name, key, times), close a room | standard | — | proposed | |
 | T-215 | Statistics for N days | standard | — | proposed | |
 | T-216 | Skill `live-room-admin`, the CEO guide, setting the admin token in Cloudflare and in Claude Code | standard | — | proposed | |
 | T-217 | The skill keeps the CEO's register of bands in a Google Sheet (needs the Google Drive connector: a CEO action) | standard | — | proposed | |
