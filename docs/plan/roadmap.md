@@ -58,7 +58,7 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 | [M211 — User guide](milestones/M211-user-guide.md) | A guide inside the app (English first, ready for Slovak and Czech in M311), available offline and released with the app | done |
 | [M212 — Landing page](milestones/M212-landing-page.md) | A marketing page for Setlist on the Halite Studios website (its own public repository `halite-studios`, a Cloudflare Worker at `www.halitestudios.workers.dev`), with the buttons *Open the app* and *Guide* | done |
 | [M213 — Terms of use and privacy](milestones/M213-terms-and-privacy.md) | One short page *Terms and privacy* in English (Slovak and Czech in M311), linked from the app and the landing page, before the app goes public: no warranty and no liability (to the extent the law allows), the user's songs are their responsibility, the data stays on the device | done |
-| [M214 — Google sign-in in Production](milestones/M214-google-production.md) | The Google project of sync moves from *Testing* to *In production* (without brand verification, which needs the own domain), so friends connect Google Drive without a test-user list or a weekly new consent | in-progress |
+| [M214 — Google sign-in in Production](milestones/M214-google-production.md) | The Google project of sync moves from *Testing* to *In production* (without brand verification, which needs the own domain), so friends connect Google Drive without a test-user list or a weekly new consent | done |
 
 ### Phase 3 — Facebook group
 
