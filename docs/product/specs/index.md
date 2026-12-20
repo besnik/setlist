@@ -19,6 +19,7 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [play-mode.md](play-mode.md) | Playing a setlist song by song; full screen | approved |
 | [import-export.md](import-export.md) | More menu, backup, export and import of songs and setlists | draft |
 | [environments.md](environments.md) | Previews and prod: addresses, previews, publishing, search engines, the marks of a preview | approved |
+| [live-room.md](live-room.md) | Live room of a band (M300): Band tab, band access key, start and join a room, letting people in, following in play mode, guest setlist, lifetime, limits, privacy | draft |
 | [sync.md](sync.md) | Sync between devices through the user's own cloud: connect, Sync now, merge, conflicts, disconnect | draft |
 | [user-guide.md](user-guide.md) | The user guide inside the app: address, offline, look, chapters, languages, search engines (M211) | approved |
 | [landing-page.md](landing-page.md) | The Setlist landing page on the Halite Studios site: sections, copy, screenshots, look, languages, stages of publication (M212) | approved |
