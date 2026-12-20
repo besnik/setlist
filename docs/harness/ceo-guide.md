@@ -162,8 +162,8 @@ The Google project of sync (Google Cloud console, your own Google account) is **
 
 1. *Google Auth Platform → Data Access*: the only scope is `drive.appdata`, listed under *non-sensitive scopes*; remove any other.
 2. *Clients → the web client*: the redirect URI and the JavaScript origin are only prod (`https://setlist.halitestudios.workers.dev`) and `localhost` — no preview addresses.
-3. *Branding*: the support e-mail and the developer contact are the contact address of the About screen; leave the logo empty (a logo starts brand verification).
-4. *Audience → Publish app → Confirm*. The test users are no longer needed.
+3. *Branding*: the support e-mail and the developer contact are the contact address of the About screen; leave the logo empty (a logo starts brand verification). *App domain* is required for publishing: home page `https://www.halitestudios.workers.dev/setlist/`, privacy policy `https://setlist.halitestudios.workers.dev/terms/#privacy`, terms `https://setlist.halitestudios.workers.dev/terms/`; the authorized domain is `halitestudios.workers.dev` (needed by the redirect; nothing to verify in Search Console without brand verification). Never submit the branding for verification on `workers.dev`: it cannot pass.
+4. *Audience → Publish app → Confirm*. The dialog asks for verification only with more than 10 domains, a logo, or a sensitive or restricted scope — none applies. The test users are no longer needed.
 
 **Check after publishing:** with a Google account that was never a test user, connect Google Drive on prod and sync two devices — no "Google hasn't verified this app" warning; also from the installed app on an iPhone and an Android phone. Cancel the consent once ("Not connected. You cancelled the sign-in.") and remove the app's access in the Google account's settings, then *Sync now* ("Google Drive refused access. Connect again."). Note what the consent screen shows instead of the app's name. If the warning shows: *Audience → Back to testing* and tell the GM — the own domain then comes first.
 
