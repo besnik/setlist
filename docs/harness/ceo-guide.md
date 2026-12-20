@@ -154,6 +154,26 @@ An automatic check (a hook in `.claude/settings.json`) stops agents from editing
 
 Agents can push branches but cannot delete branches or force-push. A leftover branch you delete yourself at https://github.com/besnik/setlist/branches.
 
+## Google sign-in project
+
+The Google project of sync (Google Cloud console, your own Google account) is **In production** without brand verification since [M214](../plan/milestones/M214-google-production.md); the brand (name and logo) comes with the own domain ([inbox](../plan/inbox.md)).
+
+**Publishing (once, M214):**
+
+1. *Google Auth Platform → Data Access*: the only scope is `drive.appdata`, listed under *non-sensitive scopes*; remove any other.
+2. *Clients → the web client*: the redirect URI and the JavaScript origin are only prod (`https://setlist.halitestudios.workers.dev`) and `localhost` — no preview addresses.
+3. *Branding*: the support e-mail and the developer contact are the contact address of the About screen; leave the logo empty (a logo starts brand verification). *App domain* is required for publishing: home page `https://www.halitestudios.workers.dev/setlist/`, privacy policy `https://setlist.halitestudios.workers.dev/terms/#privacy`, terms `https://setlist.halitestudios.workers.dev/terms/`; the authorized domain is `halitestudios.workers.dev` (needed by the redirect; nothing to verify in Search Console without brand verification). Never submit the branding for verification on `workers.dev`: it cannot pass.
+4. *Audience → Publish app → Confirm*. The dialog asks for verification only with more than 10 domains, a logo, or a sensitive or restricted scope — none applies. The test users are no longer needed.
+
+**Check after publishing:** with a Google account that was never a test user, connect Google Drive on prod and sync two devices — no "Google hasn't verified this app" warning; also from the installed app on an iPhone and an Android phone. Cancel the consent once ("Not connected. You cancelled the sign-in.") and remove the app's access in the Google account's settings, then *Sync now* ("Google Drive refused access. Connect again."). Note what the consent screen shows instead of the app's name. If the warning shows: *Audience → Back to testing* and tell the GM — the own domain then comes first.
+
+**Keeping the project healthy:**
+
+- Read every e-mail from Google about the project (policy changes, a scope review, an inactive project): Google may switch a project off after a long time without sign-ins or without answers.
+- Keep the contact e-mail on the consent screen working; it is the same as the About screen.
+- Add a second owner (a second Google account of yours) under *IAM* if you can, so the project is not lost with one account — losing it cuts every user off from the app's hidden folder.
+- Never change the client id or the scope: a new client id needs a new sign-in on every device, a wider scope a Google review.
+
 ## Tips
 
 - Small topics, one at a time — one topic is one branch and one PR.

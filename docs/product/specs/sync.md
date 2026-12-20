@@ -202,8 +202,6 @@ The layers, the connector contract, the sign-in, the steps of Sync now, the sync
 
 ## Open questions
 
-Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project at the public release, owned by the CEO's own Google account, whose address is the contact on the consent screen, on the `workers.dev` address (no own domain).
+Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project in phase 2 ([M214](../../plan/milestones/M214-google-production.md), CEO 2026-12-19: without brand verification), owned by the CEO's own Google account, whose address is the contact on the consent screen, on the `workers.dev` address (no own domain).
 
-To check, not to decide now:
-
-1. Before *Production* ([M213](../../plan/milestones/M213-terms-and-privacy.md)): does Google Search Console accept `halitestudios.workers.dev` as the verified domain for brand verification (it is on the Public Suffix List), and what does the consent screen show in *Production* without a verified brand (name, logo, any user cap)?
+Answered by the analysis of [M214](../../plan/milestones/M214-google-production.md) (2026-12-19): Google cannot verify a brand on `halitestudios.workers.dev` (on the Public Suffix List; no DNS of ours), so the name and logo on the consent screen wait for the own domain ([inbox](../../plan/inbox.md)); *Production* without a brand has no list of test users and no weekly consent.
