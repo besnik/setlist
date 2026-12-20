@@ -96,7 +96,8 @@ A throwaway Worker `room-prototype` on the CEO's account (workers.dev, not in th
 - **When the leader's connection drops,** the prototype keeps the room running: a member with the right keeps switching, members see the leader offline, and the leader comes back with the leader token at the current song. Recommendation for the spec: keep this behavior (the room does not wait).
 - **A member who reconnects** comes back without a new approval: on the first join the server gives the member an id and a secret, kept by the app for the room's life; a waiting request disappears when its socket closes.
 - **Screen off on a phone (CEO's test, 2026-12-20, web and phone):** with the screen off the phone drops the connection after a while (the leader and the others see the member offline); when the screen turns on the member is back online at once and shows the right song. The app therefore reconnects when the page becomes visible again (checking an open socket with a ping) and takes the current song from the server; nothing is lost while the screen is off.
-- **Giving and taking the right to switch** (when approving or later, as in the prototype) must be in the app (CEO, 2026-12-20).
+- **Managing the room is a must** (CEO, 2026-12-20): approving and rejecting, giving and taking the right to switch (when approving or later), locking and ending — all as in the prototype.
+- **Two jobs in the UI** (CEO, 2026-12-20): switching songs (the room's control) is one thing, showing the chords of the song being played is another. The screens of stages C are designed for both, with a clickable prototype first (T-222, T-223, T-224).
 - **Data Studio works as a read-only view (CEO, 2026-12-20).** The Lobby is opened by its name (`lobby`); a room has no name, so it is found by its `room_id` from the Lobby's table `rooms` (PIN → `room_id`) and opened by **ID**. Pitfalls for the skill `live-room-admin` and the CEO guide: a `room_id` entered as a *name* creates a new, empty object (it then shows in the list as a second instance with that name); ended rooms stay in the list for a while as empty objects (their data are deleted, as intended). Data Studio can also write: only for reading.
 
 ## Depends on
@@ -142,7 +143,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | T-221 | Guest setlist: its own place outside the library, replaced by a new room, plays offline | hard — storage schema | — | proposed | |
 | T-222 | Leader: create a room (from the card and from a setlist), show the PIN, approve, give the right to switch — prototype first (2–3 variants) | hard — new screens | — | proposed | |
 | T-223 | Member: join with PIN and nickname, wait for approval, receive the setlist — prototype first (2–3 variants) | hard — new screens | — | proposed | |
-| T-224 | Follow in play mode: switch with the leader, detach and follow again, resume after a lost connection | hard — changes play mode | — | proposed | |
+| T-224 | Follow in play mode: switch with the leader, detach and follow again, resume after a lost connection; the room's controls (switching, who is in, the right to switch) kept apart from the chords of the current song — prototype first (2–3 variants) | hard — changes play mode | — | proposed | |
 | T-225 | Leader: lock, end; member: leave the room | standard | — | proposed | |
 | T-226 | Save the guest setlist to my library (import of M008) | standard | — | proposed | |
 | T-227 | Link to join (an address with the PIN) | standard | — | proposed | |
