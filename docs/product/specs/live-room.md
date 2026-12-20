@@ -28,7 +28,7 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 - Rule: the Band screen is the home of the band features; it holds cards, today one: **Live room**. No "coming soon" cards.
 - Rule: the Live room card shows one of these states:
   - **nothing yet** — a line of what a live room is, and the buttons **Join a room** and **Start a room**;
-  - **a room you lead** — the room name, the PIN, the number of members inside, *Open room* (the leader's room screen) and *Play*;
+  - **rooms you lead** — for each live room this device leads (at most 3): the room name, the PIN, the number of members inside, *Open room* (the leader's room screen) and *Play*;
   - **a room you are in** (as a member, also while waiting) — the room name, the state ("Waiting for the leader", "Connected", "Offline — playing from this device"), *Play* and *Leave room*;
   - **a guest setlist after the room** — the setlist's name, "From the room <name>, <day and time>", *Play*, *Save to my library* and *Remove*; and *Join a room*, *Start a room* again.
 - Rule: the Band tab works without a network: the card shows its state from the device; *Join a room* and *Start a room* say "You are offline. Connect to the internet to join or start a room." instead of opening a form.
@@ -47,8 +47,10 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 - Rule: the leader chooses a setlist with at least one song (or comes from *Start live room* of a setlist) and a **room name**: filled in with the setlist's name, editable, 1–40 characters after trimming; the field hints "Everyone who enters the PIN sees this name."
 - Rule: **Create room** sends only that setlist and its songs as a Setlist file with one setlist ([P-0010](../decisions/P-0010-setlist-file.md)), compressed; the songs in the setlist's order, each once. No other song, no settings, nothing else of the library. A song of the setlist that cannot be read (a damaged record) is left out, as in play mode.
 - Rule: given the server creates the room, then the leader's room screen shows the **PIN** large, the room name, "Ends at <time>" (24 hours after creation), *Share* (the system share sheet, or *Copy* where it is missing) with the text "Join our live room "<name>" in Setlist: PIN 4821 — <link>" (*Link to join*), and the list of people (empty: "Nobody yet. Send the PIN to your band.").
-- Rule: the leader's device keeps the **leader token** of the room for the room's life; it proves the device created the room. It is never shown and never leaves the device except to our server.
-- Rule: the leader may lead **at most 3 live rooms** at once with one key (a limit of the server); the app shows only the newest one on the card; the others end by their alarm or in the admin.
+- Rule: the room's setlist is the **snapshot** sent at *Create room*; it never changes in the room. The leader's device keeps the snapshot with the room and plays it (not the library's setlist): a later edit, reorder or delete in the library does not change the room. To play a changed setlist, the leader starts a new room.
+- Rule: the leader's device keeps the **leader token** of the room for the room's life; it proves the device created the room. It lives only on that device (another device of the same person cannot lead the room), is never shown, and leaves the device only to our server.
+- Rule: one key may lead **at most 3 live rooms** at once (a limit of the server); the Band card lists every room this device leads, each with its name.
+- Rule: one device is in at most one room as a member, and a device that leads a room cannot join another as a member. Given it is in a room, *Join a room* first asks "Leave the room <name>?" (Leave, Cancel); leaving keeps the guest setlist until the new one replaces it.
 - Rule: given creating fails, then nothing changes on the device and a line says why (see *Messages*).
 
 ### Join a room *(M300, planned)*
@@ -58,12 +60,13 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 - Rule: given the leader lets the member in, then the guest setlist arrives, replaces the previous guest setlist (*Guest setlist*) and the member's device shows "You are in" with *Play*; play mode opens at the room's current song and follows it (*Following in play mode*).
 - Rule: given the leader rejects the request, then the member sees "The leader did not let you in." and the join form again; the member's request is gone.
 - Rule: given there is no live room with the PIN, or the room is locked, full or has too many waiting requests, then the member sees the matching line (see *Messages*) and stays on the form.
-- Rule: a nickname already used by another person in the room (letter case ignored) is refused: "Somebody in this room already uses this nickname. Choose another."
+- Rule: a nickname already used by another person in the room (letter case ignored), or the word "Leader", is refused: "Somebody in this room already uses this nickname. Choose another."
+- Rule: one address may have at most 3 waiting requests in a room at once, so one device cannot fill the waiting list; a rejected or removed device may ask again (a new request), and the leader can lock the room.
 - Rule: the device keeps the member's id and secret of the room (given by the server at the first join) for the room's life; so after a lost connection or a restart of the app the member comes back without a new approval.
 
 ### Link to join *(M300, planned)*
 
-- Rule: the link is the app's address with the PIN, `https://setlist.halitestudios.workers.dev/#/join/<PIN>` (on a preview, the preview's address). Opening it opens the app on the Join form with the PIN filled in; the nickname as above. The link joins nothing by itself.
+- Rule: the link is the app's own address with the PIN, `<origin>/#/join/<PIN>` (on prod `https://setlist.halitestudios.workers.dev/#/join/4821`; on a preview, the preview's address). Opening it opens the app on the Join form with the PIN filled in; the nickname as above. The link joins nothing by itself.
 - Rule: a link with something other than 4 digits opens the Join form empty.
 
 ### Letting people in *(M300, planned)*
@@ -74,7 +77,7 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 
 ### Switching songs *(M300, planned)*
 
-- Rule: the room has one **current song**, at first the first song of the setlist. The leader and every member with the right to switch can move it to any song of the setlist (Next, Previous, a swipe, a tap on a song); everybody connected gets the new current song within about a second.
+- Rule: the room has one **current song**: a position in the snapshot (the snapshot never changes, so a position always names the same song), at first the first song. The leader and every member with the right to switch move it with play mode's Next, Previous or a swipe, or by tapping a song in the room's song list (the leader's room screen, the member's room card); everybody connected gets the new current song within about a second.
 - Rule: a member without the right cannot move the room; their moves move only their own view (*Following in play mode*).
 - Rule: given the leader goes offline, then the room goes on: a member with the right keeps switching, the others see the leader offline, and the leader comes back with the leader token at the current song. The room never waits for the leader (prototype finding).
 
@@ -82,20 +85,22 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 
 Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) and showing the chords of the song being played. Play mode stays play mode ([play-mode.md](play-mode.md)) with the guest setlist as its queue; the room adds only a small room bar.
 
-- Rule: play mode of a guest setlist (and the leader's play mode of the room's setlist) shows the room bar: the room name, online or offline, and **Following** or **Follow** (see below). Everything else of play mode works as for any setlist (font size, transpose, full screen, screen stays on).
-- Rule: given a member is **following**, when the room's current song changes, then play mode shows that song at its top.
-- Rule: given a member without the right moves to another song on their own (Next, Previous, a swipe), then the member **stops following**: the room's moves no longer change their song, and the room bar shows **Follow** with the room's current song ("Room: 5 / 12"). A tap on Follow shows the room's current song and follows again.
+- Rule: the guest setlist plays at `#/play/guest/<song id>`, the leader's room at `#/play/room/<PIN>/<song id>`; the other rules of [The play queue](play-mode.md#the-play-queue) hold. The guest setlist has one remembered place, as a setlist ([Continue](play-mode.md#continue)); a new guest setlist forgets it.
+- Rule: while a room is live, its play mode shows the room bar: the room name, online or offline, and **Following** or **Follow** (see below). Everything else of play mode works as for any setlist (font size, transpose, full screen, screen stays on).
+- Rule: given a member is **following**, when the room's current song changes, then play mode shows that song at its top — the room's move is the one exception to play mode's rule that the shown song stays until the user's own move.
+- Rule: given a member without the right moves to another song on their own (Next, Previous, a swipe), then the member **stops following**: the room's moves no longer change their song, and the room bar shows **Follow** with the room's current song ("Room: 5 / 12"). Only a tap on Follow shows the room's current song and follows again (a member's own move to the same song does not).
 - Rule: for the leader and members with the right, a move in play mode is the room's move; they always follow.
 - Rule: a lost connection never stops or changes play mode: the shown song stays, the room bar shows offline, and the moves work locally. Given the connection comes back (the network returns, or the page becomes visible again after the screen was off), then the app reconnects on its own and, given the member is following, shows the room's current song. Nothing is asked.
 - Rule: given the room ends while play mode is open, then play mode stays with the guest setlist; the room bar says "The room ended" and the moves are local.
 
 ### Guest setlist *(M300, planned)*
 
-- Rule: the setlist received from a room is stored on the device in its own place, outside the library: it is not in the Songs list, not on the Setlists screen, not in *Back up everything*, exports or sync. *Reset data…* forgets it too.
+- Rule: the setlist received from a room is stored on the device in its own place, outside the library: it is not in the Songs list, not on the Setlists screen, not in *Back up everything*, exports or sync.
+- Rule: *Reset data…* ([settings.md](settings.md#reset-data-m009)) forgets the guest setlist and its place, leaves every room of the device (the member's and the leader's tokens and the leaders' snapshots are forgotten; the server sees the device gone) and keeps the band access key (a setting of the device).
 - Rule: there is one guest setlist at a time; a setlist from a new room **replaces** it (a band that meets every Friday never collects copies).
 - Rule: the guest setlist plays offline in play mode, as long as it is kept: after the room ended, after a restart, without a network. It is read-only: its songs cannot be edited, transposing and the font size work as display settings of the device.
 - Rule: **Remove** on the Band card forgets the guest setlist (with a question).
-- Rule: the leader's own room has no guest setlist: the leader plays the setlist of the library.
+- Rule: the leader's rooms do not touch the guest setlist: the leader plays each room's snapshot, kept with the room on the leader's device until the room ends.
 
 ### Save to my library *(M300, planned)*
 
@@ -112,6 +117,7 @@ Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) 
 ### Lifetime *(M300, planned)*
 
 - Rule: a room ends **24 hours after it was created**, however active it is (a fixed cap). It can end earlier by *End room*, by the CEO (admin), or when its band access key is revoked.
+- Rule: the Lobby checks its list every hour and drops rooms past their time, in case a room failed to unregister; a PIN is free again once its room is dropped.
 - Rule: when a room ends, the server deletes everything of it (the setlist, the members, the room name, the tokens); only the counts of the daily statistics stay.
 - Rule: the leader's and members' devices forget the room's tokens when they learn that it ended (or at the latest 24 hours after it was created); the guest setlist stays.
 
@@ -142,7 +148,7 @@ Strict at first, loosened only when the statistics show a need (the Lobby counts
 | Limit | Value |
 |---|---|
 | songs in a room's setlist | 100 |
-| text of one song | 64 KB of text (characters) |
+| text of one song | 65,536 characters |
 | upload, compressed / unpacked | 256 KB / 2 MB (unpacking stops at the limit) |
 | room name / nickname | 40 / 24 characters |
 | members in a room / waiting requests | 12 / 10 |
@@ -150,13 +156,21 @@ Strict at first, loosened only when the statistics show a need (the Lobby counts
 | live rooms per key at once / rooms created per key a day | 3 / 10 |
 | rooms created per address | 5 a minute |
 | PIN tries per address | 10 a minute |
+| failed key checks per address | 10 an hour |
+| waiting requests per address in one room | 3 |
 | live rooms in total / rooms created in total a day | 200 / 1,000 |
 
 - Rule: the server accepts only a valid Setlist file with exactly one setlist whose songs are all in the file; anything else is refused, so a room cannot store other files.
 
+### Security *(M300, planned)*
+
+- Rule: room names, nicknames and the songs of a guest setlist come from other people: the app shows them only as text, never as HTML (the escaping of `ui/html.js`, [ARCHITECTURE.md — Security](../../../ARCHITECTURE.md#security)); the guest songs are read by the same song format code as any song.
+- Rule: the band access key, the leader token and a member's secret never go into an address (no query string) and are never written to a log of the app or the server; they are sent in a header or in the first message of the WebSocket. The server keeps only their hashes and compares hashes in constant time.
+- Rule: a failed key check counts as a try of the address (10 an hour), as the PIN tries, so keys cannot be guessed.
+
 ### Privacy *(M300, planned)*
 
-- Rule: the server receives only: the setlist and its songs, the room name, the nicknames, and the technical data of the requests (the IP address, used only for the per-address limits and not stored). It keeps them only while the room lives.
+- Rule: the server receives only: the setlist and its songs, the room name, the nicknames, and the technical data of the requests. It keeps the room's data only while the room lives. The server's own tables store no IP address; the address is used for the per-address limits, and Cloudflare keeps the usual data of requests in its logs for up to 7 days (as for the app itself, [terms-and-privacy.md](terms-and-privacy.md)).
 - Rule: band access keys are stored on the server only as a hash, with a label without personal data (`K-008`). The name and contact of whoever asks for a key are kept by the CEO outside the server, to manage the key, and deleted on request.
 - Rule: the daily statistics are counts only (rooms created and ended, members joined, songs switched, refusals by limit, per key label); no room name, nickname, setlist or address.
 - Rule: the [Terms and privacy](terms-and-privacy.md) page says this in the same pull request that first sends a setlist to the server (T-222).
@@ -166,6 +180,7 @@ Strict at first, loosened only when the statistics show a need (the Lobby counts
 For the CEO, not in the app; the operations and the data model are in the server reference `docs/product/live-room-server.md` (written in T-229).
 
 - Rule: the CEO creates a key (shown once, never stored in the clear), lists keys with their use (live rooms, rooms in total, last use), revokes a key (its live rooms end), lists live rooms (PIN, room name, key label, created, ends) and closes a room, and reads the daily statistics for N days — through the admin API, guarded by one admin token.
+- Rule: the skill `live-room-admin` revokes a key or closes a room only after the CEO confirms it in chat, and shows a new key only to the CEO (never written to a file).
 - Rule: one setting of the server says whether a key is required to create a room (today: yes), so rooms can be opened to everyone later without a release of the app.
 
 ## UX and visual design
@@ -183,7 +198,7 @@ The chosen variant and its exact values go into this section in the task's PR. S
 
 - **The server:** folder `worker/` (a new part, its own row in *Parts and tests* of `ARCHITECTURE.md`), plain JavaScript modules of the Worker `setlist`; static files keep priority, the code runs only on `/api/…` ([P-0016](../decisions/P-0016-live-room-server.md)). Modules, one job each: `worker/src/index.js` (entry, the router of `/api/`), `limits.js` (all limits and the one format of errors, T-202), `lobby.js` (Durable Object `Lobby`: PINs, keys, per-key and global counts, statistics, hourly check), `room.js` (Durable Object `Room`: the setlist, members, current song, WebSockets with hibernation, the 24-hour alarm), `upload.js` (reading a body up to a limit, unpacking gzip up to a limit), `admin.js` (the admin area `/api/admin/<domain>/…`, one token check), `storage.js` only where a second store is ever added.
 - **One check of the Setlist file:** the server checks the upload with the app's own pure `domain` code of the import (`readLibraryFile` of `app/src/domain/library-file.js`) — the one allowed import across parts (P-0004) — plus the room's limits; no second copy of the format.
-- **The app:** `data/room/room-client.js` (the client: HTTPS calls, the WebSocket, reconnect with a backoff of 1–15 s, a heartbeat `{"type":"ping"}` every 20 s answered without waking the object, reconnect on `visibilitychange` and `online`, compression with `CompressionStream`; T-219), `data/guest-setlist-repository.js` (the guest setlist; a new store and a new **dbVersion 5**, T-221), the band key and the room's tokens as settings (`settings-repository.js`), `domain/room-*.js` for pure rules (e.g. follow / stop following), `ui/screens/band-screen.js`, the leader's and the join screens, and a room bar component in play mode. Play mode gets the guest setlist as a queue with its own address (e.g. `#/play/guest/<song id>`).
+- **The app:** `data/room/room-client.js` (the client: HTTPS calls, the WebSocket, reconnect with a backoff of 1–15 s, a heartbeat `{"type":"ping"}` every 20 s answered without waking the object, reconnect on `visibilitychange` and `online`, compression with `CompressionStream`; T-219), `data/guest-setlist-repository.js` (the guest setlist; a new store and a new **dbVersion 5**, T-221), the band key and the room's tokens as settings (`settings-repository.js`), `domain/room-*.js` for pure rules (e.g. follow / stop following), `ui/screens/band-screen.js`, the leader's and the join screens, and a room bar component in play mode. Play mode gets two new queues with their own addresses: `#/play/guest/<song id>` and `#/play/room/<PIN>/<song id>` (*Following in play mode*).
 - **Hibernation:** everything a room needs lives in its SQLite storage or in a socket's attachment, never only in memory; the constructor runs on every wake and stays cheap. A closing socket is still listed by `getWebSockets()` in its close handler: presence leaves it out.
 - **CSP:** none needed — same origin, `connect-src 'self'` covers `https:` and `wss:` of the same host.
 - **The protocol version** goes with every call (`x-protocol` header, `v` in the WebSocket address); the server answers a too old app with the code `update`.
