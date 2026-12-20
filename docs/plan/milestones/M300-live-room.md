@@ -78,7 +78,7 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysi
 
 Answered in chat on 2026-12-20 (above): the code (PIN of 4 digits with approval), storage, limits, monitoring, the admin, cost. Still open, for the prototype or the spec:
 
-- The prototype answers: does the object hibernate with open WebSockets as expected (yes); what a phone does with the connection when the screen turns off (it drops and reconnects when the screen turns on); is the Rate Limiting binding available on the free plan (yes); Data Studio on a real object (CEO's test pending). See *Prototype findings*.
+- The prototype answers: does the object hibernate with open WebSockets as expected (yes); what a phone does with the connection when the screen turns off (it drops and reconnects when the screen turns on); is the Rate Limiting binding available on the free plan (yes); Data Studio on a real object (works, find a room by its `room_id`). See *Prototype findings*.
 - What the room does when the leader's connection drops: may a member with the right keep switching, does the room wait? (The prototype keeps the room running; recommended in *Prototype findings*.)
 - The Band tab: also a shortcut *Start live room* on the Setlist screen (the GM recommends both ways)? What the tab shows without a network.
 - How the server is tested: likely a new development dependency for testing Workers (CEO decision, in the ADR after the prototype).
@@ -97,7 +97,7 @@ A throwaway Worker `room-prototype` on the CEO's account (workers.dev, not in th
 - **A member who reconnects** comes back without a new approval: on the first join the server gives the member an id and a secret, kept by the app for the room's life; a waiting request disappears when its socket closes.
 - **Screen off on a phone (CEO's test, 2026-12-20, web and phone):** with the screen off the phone drops the connection after a while (the leader and the others see the member offline); when the screen turns on the member is back online at once and shows the right song. The app therefore reconnects when the page becomes visible again (checking an open socket with a ping) and takes the current song from the server; nothing is lost while the screen is off.
 - **Giving and taking the right to switch** (when approving or later, as in the prototype) must be in the app (CEO, 2026-12-20).
-- **Still to try by the CEO:** Data Studio on the real objects in the dashboard (*Workers & Pages → room-prototype → Durable Objects*).
+- **Data Studio works as a read-only view (CEO, 2026-12-20).** The Lobby is opened by its name (`lobby`); a room has no name, so it is found by its `room_id` from the Lobby's table `rooms` (PIN → `room_id`) and opened by **ID**. Pitfalls for the skill `live-room-admin` and the CEO guide: a `room_id` entered as a *name* creates a new, empty object (it then shows in the list as a second instance with that name); ended rooms stay in the list for a while as empty objects (their data are deleted, as intended). Data Studio can also write: only for reading.
 
 ## Depends on
 
