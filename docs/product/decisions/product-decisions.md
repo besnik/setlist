@@ -44,3 +44,4 @@ Decisions of the other area: [harness-decisions.md](../../harness/decisions/harn
 | [P-0013](../../product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md) | Previews of branches and prod on Cloudflare Workers | accepted |
 | [P-0014](../../product/decisions/P-0014-sync-with-the-users-own-cloud.md) | Sync with the user's own cloud | accepted |
 | [P-0015](../../product/decisions/P-0015-data-versions-and-their-names.md) | Three data versions and their names (`dbVersion`, `jsonVersion`, `syncVersion`) | accepted |
+| [P-0016](../../product/decisions/P-0016-live-room-server.md) | A server of ours for the live room (Durable Objects in the Worker `setlist`) | accepted |

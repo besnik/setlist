@@ -1,8 +1,8 @@
 # M300 — Live room
 
-- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); the throwaway prototype is built and tried on phones (2026-12-20, *Prototype findings* below); next the spec PR. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
-- **Spec:** none yet — `live-room.md`, written in the spec PR.
-- **ADR:** needed, decided by the CEO, written in the spec PR. A server of ours is an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device). It records the decisions of the analysis below.
+- **Status:** planning — outline (CEO, 2026-12-09), analysis on Cloudflare's free plan and the task plan agreed in chat (CEO, 2026-12-20); the throwaway prototype is built and tried on phones (2026-12-20, *Prototype findings* below); the spec PR is open (spec, ADR, tasks): merging it approves them. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)): it is built when real demand for band features shows there. It needs [M213](M213-terms-and-privacy.md) first (the page *Terms and privacy*) and, like [M104](M104-sync.md), the app's hosting on Cloudflare ([M103](M103-deploy-and-environments.md)) — but no separate domain and no Google sign-in.
+- **Spec:** [live-room.md](../../product/specs/live-room.md) (draft).
+- **ADR:** [P-0016](../../product/decisions/P-0016-live-room-server.md) — a server of ours for the live room, an exception to two rules of [ADR P-0004](../../product/decisions/P-0004-tech-stack-and-architecture.md) (no backend, all data stays on the device); it records the decisions of the analysis below. Open in it: how the server is tested (T-201).
 
 ## Goal
 
@@ -78,7 +78,7 @@ Agreed in chat (CEO, 2026-12-09; demand seen on a forum), refined in the analysi
 
 ## Questions for the analysis
 
-Answered in chat on 2026-12-20 (above): the code (PIN of 4 digits with approval), storage, limits, monitoring, the admin, cost. Still open, for the prototype or the spec:
+Answered in chat on 2026-12-20 (above): the code (PIN of 4 digits with approval), storage, limits, monitoring, the admin, cost. The ones left after the prototype are the spec's [open questions](../../product/specs/live-room.md#open-questions), each with a recommendation:
 
 - The prototype answers: does the object hibernate with open WebSockets as expected (yes); what a phone does with the connection when the screen turns off (it drops and reconnects when the screen turns on); is the Rate Limiting binding available on the free plan (yes); Data Studio on a real object (works, find a room by its `room_id`). See *Prototype findings*.
 - What the room does when the leader's connection drops: may a member with the right keep switching, does the room wait? (The prototype keeps the room running; recommended in *Prototype findings*.)
@@ -119,36 +119,36 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are set in
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | | **Stage A — server** | | | | |
-| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, the router for `/api/` with `/api/room/health`, the protocol version, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | — | proposed | |
-| T-201 | Tooling to run and unit-test the server locally (Durable Objects included) | hard — likely a new development dependency (CEO decision) | — | proposed | |
-| T-202 | Limits in one place in the server, one format of errors | standard | — | proposed | |
-| T-203 | Lobby: give and free a unique PIN of 4 digits | hard — new module | — | proposed | |
-| T-204 | Band keys in the Lobby: check the key's hash on *create*, 3 live rooms and a daily limit per key, global cap | hard — security | — | proposed | |
-| T-205 | Create a room: upload of the setlist (unpack up to the limit, check the format and limits), leader token | hard — security, user input | — | proposed | |
-| T-206 | Lifetime: alarm after 24 hours, delete and unregister from the Lobby, the Lobby's hourly check | standard | — | proposed | |
-| T-207 | WebSocket: request to join with a nickname, waiting, approve or reject by the leader, hibernation | hard — core of the protocol | — | proposed | |
-| T-208 | Deliver the setlist to approved members, the current song, switching songs, give and take the right to switch | standard | — | proposed | |
-| T-209 | Lock the room, end it by the leader, a member leaves | standard | — | proposed | |
-| T-210 | Protection against abuse: tries per address (create, PIN), size and rate of messages, max members and waiting requests | hard — security | — | proposed | |
-| T-211 | Daily statistics in the Lobby, refusals by limit included | standard | — | proposed | |
-| T-229 | Server reference `docs/product/live-room-server.md`: key workflows, the app's API and WebSocket messages, the admin API, the data model of the Lobby and a room (tables, columns, meaning, how to find a room in Data Studio); linked from `ARCHITECTURE.md`; later server tasks keep it true | standard | — | proposed | |
+| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, the router for `/api/` with `/api/room/health`, the protocol version, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | [Notes](../../product/specs/live-room.md#notes-for-design--engineering) | proposed | |
+| T-201 | Tooling to run and unit-test the server locally (Durable Objects included) | hard — likely a new development dependency (CEO decision) | [Open questions](../../product/specs/live-room.md#open-questions) | proposed | |
+| T-202 | Limits in one place in the server, one format of errors | standard | [Limits](../../product/specs/live-room.md#limits-m300-planned), [Messages](../../product/specs/live-room.md#messages-m300-planned) | proposed | |
+| T-203 | Lobby: give and free a unique PIN of 4 digits | hard — new module | [Start a room](../../product/specs/live-room.md#start-a-room-m300-planned) | proposed | |
+| T-204 | Band keys in the Lobby: check the key's hash on *create*, 3 live rooms and a daily limit per key, global cap | hard — security | [Band access key](../../product/specs/live-room.md#band-access-key-m300-planned), [Limits](../../product/specs/live-room.md#limits-m300-planned) | proposed | |
+| T-205 | Create a room: upload of the setlist (unpack up to the limit, check the format and limits), leader token | hard — security, user input | [Start a room](../../product/specs/live-room.md#start-a-room-m300-planned) | proposed | |
+| T-206 | Lifetime: alarm after 24 hours, delete and unregister from the Lobby, the Lobby's hourly check | standard | [Lifetime](../../product/specs/live-room.md#lifetime-m300-planned) | proposed | |
+| T-207 | WebSocket: request to join with a nickname, waiting, approve or reject by the leader, hibernation | hard — core of the protocol | [Join a room](../../product/specs/live-room.md#join-a-room-m300-planned), [Letting people in](../../product/specs/live-room.md#letting-people-in-m300-planned) | proposed | |
+| T-208 | Deliver the setlist to approved members, the current song, switching songs, give and take the right to switch | standard | [Switching songs](../../product/specs/live-room.md#switching-songs-m300-planned) | proposed | |
+| T-209 | Lock the room, end it by the leader, a member leaves | standard | [Lock, end, leave](../../product/specs/live-room.md#lock-end-leave-m300-planned) | proposed | |
+| T-210 | Protection against abuse: tries per address (create, PIN), size and rate of messages, max members and waiting requests | hard — security | [Limits](../../product/specs/live-room.md#limits-m300-planned) | proposed | |
+| T-211 | Daily statistics in the Lobby, refusals by limit included | standard | [Privacy](../../product/specs/live-room.md#privacy-m300-planned) | proposed | |
+| T-229 | Server reference `docs/product/live-room-server.md`: key workflows, the app's API and WebSocket messages, the admin API, the data model of the Lobby and a room (tables, columns, meaning, how to find a room in Data Studio); linked from `ARCHITECTURE.md`; later server tasks keep it true | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
 | | **Stage B — back office** | | | | |
-| T-212 | Admin area `/api/admin/`: one check of the admin token for every domain, its rate limit and logging | hard — security | — | proposed | |
-| T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | — | proposed | |
-| T-214 | Live rooms: list (PIN, room name, key, times), close a room | standard | — | proposed | |
-| T-215 | Statistics for N days | standard | — | proposed | |
-| T-216 | Skill `live-room-admin`, the CEO guide (section *Live room*: link to the server reference, Data Studio, admin operations), setting the admin token in Cloudflare and in Claude Code | standard | — | proposed | |
-| T-217 | The skill keeps the CEO's register of bands in a Google Sheet (needs the Google Drive connector: a CEO action) | standard | — | proposed | |
+| T-212 | Admin area `/api/admin/`: one check of the admin token for every domain, its rate limit and logging | hard — security | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
+| T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
+| T-214 | Live rooms: list (PIN, room name, key, times), close a room | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
+| T-215 | Statistics for N days | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
+| T-216 | Skill `live-room-admin`, the CEO guide (section *Live room*: link to the server reference, Data Studio, admin operations), setting the admin token in Cloudflare and in Claude Code | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
+| T-217 | The skill keeps the CEO's register of bands in a Google Sheet (needs the Google Drive connector: a CEO action) | standard | [Privacy](../../product/specs/live-room.md#privacy-m300-planned) | proposed | |
 | | **Stage C — app** | | | | |
-| T-218 | Band tab: a third tab, the card *Live room* (empty, offline) — prototype first (2–3 variants) | hard — changes the navigation | — | proposed | |
-| T-219 | Client module of the room: connection, reconnect, compression | hard — new module | — | proposed | |
-| T-220 | Band access key in the app: enter, keep, *Request access* through the feedback channel | standard | — | proposed | |
-| T-221 | Guest setlist: its own place outside the library, replaced by a new room, plays offline | hard — storage schema | — | proposed | |
-| T-222 | Leader: create a room (from the card and from a setlist), show the PIN, approve, give the right to switch — prototype first (2–3 variants) | hard — new screens | — | proposed | |
-| T-223 | Member: join with PIN and nickname, wait for approval, receive the setlist — prototype first (2–3 variants) | hard — new screens | — | proposed | |
-| T-224 | Follow in play mode: switch with the leader, detach and follow again, resume after a lost connection; the room's controls (switching, who is in, the right to switch) kept apart from the chords of the current song — prototype first (2–3 variants) | hard — changes play mode | — | proposed | |
-| T-225 | Leader: lock, end; member: leave the room | standard | — | proposed | |
-| T-226 | Save the guest setlist to my library (import of M008) | standard | — | proposed | |
-| T-227 | Link to join (an address with the PIN) | standard | — | proposed | |
+| T-218 | Band tab: a third tab, the card *Live room* (empty, offline) — prototype first (2–3 variants) | hard — changes the navigation | [Band tab](../../product/specs/live-room.md#band-tab-m300-planned) | proposed | |
+| T-219 | Client module of the room: connection, reconnect, compression | hard — new module | [Following in play mode](../../product/specs/live-room.md#following-in-play-mode-m300-planned) | proposed | |
+| T-220 | Band access key in the app: enter, keep, *Request access* through the feedback channel | standard | [Band access key](../../product/specs/live-room.md#band-access-key-m300-planned) | proposed | |
+| T-221 | Guest setlist: its own place outside the library (a new store, dbVersion 5), replaced by a new room, plays offline in play mode | hard — storage schema | [Guest setlist](../../product/specs/live-room.md#guest-setlist-m300-planned) | proposed | |
+| T-222 | Leader: create a room (from the card and from a setlist), show the PIN, approve, give the right to switch; the live room's lines in *Terms and privacy* (the first task that sends a setlist) — prototype first (2–3 variants) | hard — new screens | [Start a room](../../product/specs/live-room.md#start-a-room-m300-planned), [Letting people in](../../product/specs/live-room.md#letting-people-in-m300-planned), [Privacy](../../product/specs/live-room.md#privacy-m300-planned) | proposed | |
+| T-223 | Member: join with PIN and nickname, wait for approval, receive the setlist — prototype first (2–3 variants) | hard — new screens | [Join a room](../../product/specs/live-room.md#join-a-room-m300-planned) | proposed | |
+| T-224 | Follow in play mode: switch with the leader, detach and follow again, resume after a lost connection; the room's controls (switching, who is in, the right to switch) kept apart from the chords of the current song — prototype first (2–3 variants) | hard — changes play mode | [Following in play mode](../../product/specs/live-room.md#following-in-play-mode-m300-planned) | proposed | |
+| T-225 | Leader: lock, end; member: leave the room | standard | [Lock, end, leave](../../product/specs/live-room.md#lock-end-leave-m300-planned) | proposed | |
+| T-226 | Save the guest setlist to my library (import of M008) | standard | [Save to my library](../../product/specs/live-room.md#save-to-my-library-m300-planned) | proposed | |
+| T-227 | Link to join (an address with the PIN) | standard | [Link to join](../../product/specs/live-room.md#link-to-join-m300-planned) | proposed | |
 | | **Stage D — documents** | | | | |
-| T-228 | User guide chapter *Live room*; *Terms and privacy*: content in a room, 24 hours, band keys, contacts of whoever asks for access | standard | — | proposed | |
+| T-228 | User guide chapter *Live room* (the Band tab, start and join, following, the guest setlist); *Terms and privacy* checked against the finished feature (its lines came with T-222) | standard | [user-guide.md](../../product/specs/user-guide.md) | proposed | |
