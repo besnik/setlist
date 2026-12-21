@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205); the file grows with each task PR that uses a lead
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206); the file grows with each task PR that uses a lead
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -18,7 +18,9 @@
 | T-204 — light QA (security, stored data) | qa-lead | standard | 32,985 | 0:01 | 6 | 0 blocking, 4 suggestions (notes for T-205, T-206, T-211) |
 | T-205 — create a room: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-205 — QA (larger task: new Durable Object, security, stored data) | qa-lead | standard | 55,105 | 0:01 | 9 | 0 blocking, 2 should-fix (fixed), 5 nits (3 fixed) |
-| **Total** | | | **192,383** | **0:30** | **25** | |
+| T-206 — lifetime: implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-206 — light QA (stored data, alarms) | qa-lead | standard | 32,974 | 0:01 | 4 | 0 blocking, 0 should-fix, 3 nits (1 fixed) |
+| **Total** | | | **225,357** | **0:31** | **29** | |
 
 ## What drove cost
 
@@ -27,3 +29,4 @@
 - T-203: the entry's new Durable Object export imports `cloudflare:workers`, which Node cannot load, so the handler moved to `router.js` and the PIN rules to a pure `pin.js`.
 - T-204: two CEO stops before the code: the plan (limit values, UTC day, key required, lookup by hash), then questions on table growth and midnight, which set 800 days of statistics and dropped the setting *key required*. Filling the tables up to the global caps directly (Miniflare's `unsafeGetDurableObjectStorage`) keeps the runtime tests at about 3 s instead of 16 s.
 - T-205: one CEO stop for the plan, one for the limits (a gig of 3 hours: 50 songs, 512 KB). QA found that an unknown key of a valid form did the whole work of an upload; the Worker now asks the Lobby `hasKey` before it reads the body. Locally, the worst realistic upload (50 long songs, ~330 KB) takes 4–7 ms in Node, mostly Node's own streams; on Cloudflare it is measured with T-213 (tech-debt.md). The first call of a Durable Object on a preview failed: a preview inherits no binding, so `wrangler.jsonc` lists them under `previews` too.
+- T-206: the runtime refuses `alarm()` over RPC, so the Lobby's check is its own method `checkRooms()` that tests call; after `deleteAll()` the room's instance lives on without its table, so `end()` asks whether the table is there.

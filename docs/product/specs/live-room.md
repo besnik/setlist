@@ -123,8 +123,8 @@ Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) 
 ### Lifetime *(M300, planned)*
 
 - Rule: a room ends **24 hours after it was created**, however active it is (a fixed cap). It can end earlier by *End room*, by the CEO (admin), or when its band access key is revoked.
-- Rule: a room's PIN is free again when the room ends, or at the latest when its 24 hours have passed, even if the room failed to unregister. The Lobby also checks its list every hour and drops rooms past their time.
-- Rule: when a room ends, the server deletes everything of it (the setlist, the members, the room name, the tokens); only the counts of the daily statistics stay.
+- Rule: a room's PIN is free again when the room ends, or at the latest when its 24 hours have passed, even if the room failed to unregister. The Lobby also checks its list every hour while any room is live and drops rooms past their time (T-206).
+- Rule: when a room ends, the server deletes everything of it (the setlist, the members, the room name, the tokens); only the counts of the daily statistics stay. A room's alarm at its end does this (T-206); if the room cannot reach the Lobby then, it is deleted all the same and the Lobby drops its entry by its time.
 - Rule: the leader's and members' devices forget the room's tokens when they learn that it ended (or at the latest 24 hours after it was created); the guest setlist stays.
 
 ### Messages *(M300, planned)*
@@ -166,6 +166,7 @@ Conservative (CEO, 2026-12-20): the service is free, so it must not waste the fr
 | waiting requests per address in one room | 3 |
 | live rooms in total / rooms created in total a day (UTC) | 200 / 1,000 (confirmed, CEO 2026-12-21) |
 | days the daily statistics are kept | 800 (CEO, 2026-12-21) |
+| a room's life / the Lobby's check of its list | 24 hours from creation, a fixed cap / every 60 minutes while any room is live (T-206) |
 
 - Rule: the server accepts only a valid Setlist file with exactly one setlist of 1–50 songs, all of them in the file and no other song, and no damaged record (refused, not left out: the app sends only checked records); anything else is refused, so a room cannot store other files. The room keeps the file written again from the checked records, so fields the app does not know are dropped (T-205).
 - Rule: larger limits, if a band ever needs them, are a matter of a key (individually or paid), not of raising them for everyone ([inbox](../../plan/inbox.md)).

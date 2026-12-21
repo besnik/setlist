@@ -2,8 +2,12 @@
 // ADR P-0016): the one Durable Object that knows the live rooms. It opens a room only
 // for a valid band access key and within the limits per key and of the whole service,
 // gives the room a unique PIN of 4 digits and frees it again. Creating, listing and
-// revoking keys (T-213), the hourly check (T-206) and the rest of the daily statistics
-// (T-211) come later.
+// revoking keys (T-213) and the rest of the daily statistics (T-211) come later.
+//
+// The hourly check (T-206): a room frees its own PIN when it ends (room.js), but if that
+// fails, its entry would stay. The Lobby's alarm runs every hour while any room is live
+// and drops the entries past their `ends_at`; with no live room the Lobby sets no alarm,
+// so an idle service costs no calls. `openRoom` starts the alarm when it is not set.
 //
 // There is one Lobby, named `lobby` (so Data Studio opens it by that name): the Worker
 // reaches it with `env.LOBBY.getByName(LOBBY_NAME)` (create-room.js, a module without the
@@ -41,7 +45,8 @@ import { PIN_PATTERN, randomPin } from './pin.js';
 /** How many random PINs a room tries before it gives up (only when nearly all are taken). */
 const PIN_TRIES = 20;
 
-const HOUR = 60 * 60 * 1000;
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
@@ -123,9 +128,9 @@ export class Lobby extends DurableObject {
    *   when the app sent no key or no valid one
    * @param {string} roomId the id of the room's Durable Object
    * @param {number} [now] the time of creation, milliseconds (tests pass their own)
-   * @returns {{ pin: string, keyLabel: string, createdAt: number, endsAt: number } | { refused: 'key-invalid' | 'busy' | 'key-rooms-limit' | 'key-daily-limit' }}
+   * @returns {Promise<{ pin: string, keyLabel: string, createdAt: number, endsAt: number } | { refused: 'key-invalid' | 'busy' | 'key-rooms-limit' | 'key-daily-limit' }>}
    */
-  openRoom(keyHash, roomId, now = Date.now()) {
+  async openRoom(keyHash, roomId, now = Date.now()) {
     if (typeof roomId !== 'string' || roomId === '') throw new TypeError('A room id is required.');
     const key = typeof keyHash === 'string'
       ? this.sql.exec('SELECT label FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray()[0]
@@ -134,7 +139,7 @@ export class Lobby extends DurableObject {
     const label = /** @type {string} */ (key.label);
 
     const day = dayOf(now);
-    this.sql.exec('DELETE FROM rooms WHERE ends_at <= ?', now);
+    this.#dropEndedRooms(now);
     this.sql.exec('DELETE FROM daily_stats WHERE day < ?', dayOf(now - (LIMITS.statsDays - 1) * DAY));
 
     const one = (query, ...values) => Number(this.sql.exec(query, ...values).one().count);
@@ -153,7 +158,10 @@ export class Lobby extends DurableObject {
           ON CONFLICT (day, key_label) DO UPDATE SET rooms_created = rooms_created + 1`, day, label);
         return true;
       });
-      if (opened) return { pin, keyLabel: label, createdAt: now, endsAt };
+      if (opened) {
+        if ((await this.storage.getAlarm()) === null) await this.storage.setAlarm(Date.now() + LIMITS.lobbyCheckMinutes * MINUTE);
+        return { pin, keyLabel: label, createdAt: now, endsAt };
+      }
     }
     // No free PIN found: the global cap of live rooms keeps this from happening.
     return { refused: 'busy' };
@@ -169,5 +177,44 @@ export class Lobby extends DurableObject {
   freePin(pin, roomId) {
     if (typeof pin !== 'string' || !PIN_PATTERN.test(pin)) return false;
     return this.sql.exec('DELETE FROM rooms WHERE pin = ? AND room_id = ? RETURNING pin', pin, roomId).toArray().length === 1;
+  }
+
+  /**
+   * Drops the entries of rooms past their time, so their PINs are free and they no longer
+   * count. `openRoom` and the hourly check call it.
+   * @param {number} now milliseconds
+   * @returns {number} how many entries were dropped
+   */
+  #dropEndedRooms(now) {
+    return this.sql.exec('DELETE FROM rooms WHERE ends_at <= ? RETURNING pin', now).toArray().length;
+  }
+
+  /** The alarm: the hourly check. */
+  async alarm() {
+    await this.checkRooms();
+  }
+
+  /**
+   * The hourly check: drops the rooms past their time and checks again in an hour while
+   * any room is live. The alarm runs it; the runtime keeps `alarm` from RPC, so tests call
+   * this.
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {Promise<number>} how many rooms were dropped
+   */
+  async checkRooms(now = Date.now()) {
+    const dropped = this.#dropEndedRooms(now);
+    if (dropped > 0) console.log(`The Lobby's hourly check dropped ${dropped} room(s) that did not unregister.`);
+    const live = Number(this.sql.exec('SELECT COUNT(*) AS count FROM rooms').one().count);
+    if (live > 0) await this.storage.setAlarm(Date.now() + LIMITS.lobbyCheckMinutes * MINUTE);
+    else await this.storage.deleteAlarm();
+    return dropped;
+  }
+
+  /**
+   * When the Lobby checks its rooms next (the admin's list of live rooms, T-214, and tests).
+   * @returns {Promise<number | null>} milliseconds, or null while no check is set
+   */
+  nextCheckAt() {
+    return this.storage.getAlarm();
   }
 }

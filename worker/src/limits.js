@@ -42,6 +42,7 @@ export const LIMITS = Object.freeze({
 
   // The lifetime of a room (T-206).
   roomLifetimeHours: 24, // a fixed cap, not "without activity"
+  lobbyCheckMinutes: 60, // the Lobby drops rooms past their time, while any room is live
 
   // What the Lobby keeps (T-204): the daily statistics, so its tables never grow without end.
   statsDays: 800, // days; a little over two years (CEO, 2026-12-21)
