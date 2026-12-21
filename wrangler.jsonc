@@ -13,6 +13,16 @@
   "assets": {
     "directory": "./_site"
   },
+  // The Durable Objects of the live room (lobby.js), with SQLite storage. A new class
+  // gets a new migration tag; a tag that was deployed is never changed.
+  "durable_objects": {
+    "bindings": [
+      { "name": "LOBBY", "class_name": "Lobby" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Lobby"] }
+  ],
   // Workers Logs (7 days): one log per call of the code and its own console lines;
   // static files are served without the code and are not logged.
   "observability": {

@@ -1,12 +1,11 @@
-// Unit tests of the server's entry and router (worker/src/index.js, router.js; T-200): the
+// Unit tests of the server's router and handler (worker/src/router.js; T-200): the
 // health check, the protocol version, and what answers outside the app's API.
-// Node's own Request and Response stand in for the Workers runtime; tooling that runs
-// the server with Durable Objects comes with T-201.
+// Node's own Request and Response stand in for the Workers runtime; the entry and the
+// Durable Objects are tested in the runtime (tests/worker/runtime).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import * as entry from '../../../worker/src/index.js';
-import { MIN_PROTOCOL, PROTOCOL, PROTOCOL_HEADER, protocolOf, route } from '../../../worker/src/router.js';
+import { MIN_PROTOCOL, PROTOCOL, PROTOCOL_HEADER, handle, protocolOf, route } from '../../../worker/src/router.js';
 
 const ORIGIN = 'https://setlist.example';
 
@@ -70,13 +69,8 @@ test('an unexpected error is logged and answered as unavailable', async (t) => {
   const logged = t.mock.method(console, 'error', () => {});
   const broken = new Request(ORIGIN + '/api/room/health');
   Object.defineProperty(broken, 'url', { get() { throw new Error('boom'); } });
-  const response = await entry.default.fetch(broken, {});
+  const response = await handle(broken, {});
   assert.equal(response.status, 500);
   assert.deepEqual(await response.json(), { error: { code: 'unavailable' } });
   assert.equal(logged.mock.callCount(), 1);
-});
-
-test('the entry exports only what the runtime takes as a handler', () => {
-  // workerd refuses to start when the entry module exports a constant or a plain function.
-  assert.deepEqual(Object.keys(entry), ['default']);
 });

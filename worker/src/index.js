@@ -4,29 +4,17 @@
 // (router.js) answers `/api/…` and gives 404 to anything else.
 //
 // The runtime takes every export of this module as a handler or a class of the Worker
-// (a Durable Object, from T-203): it exports nothing else, or the Worker fails to start.
+// (a Durable Object): it exports nothing else, or the Worker fails to start. The
+// handler's code lives in router.js, so unit tests run it in Node without the runtime's
+// `cloudflare:` modules, which only the Durable Objects import.
 //
 // Logging (Workers Logs): Cloudflare records each call's method, address and request
 // headers (values of headers whose name holds `token`, `key`, `secret` or `auth` are
 // redacted). So no token or key ever goes into an address, and a header that carries
 // one is named with one of those words. This code logs only unexpected errors.
 
-import { error, route } from './router.js';
+import { handle } from './router.js';
 
-export default {
-  /**
-   * The Worker's entry: every call that is no static file of the app.
-   * @param {Request} request
-   * @param {object} env
-   * @returns {Promise<Response>}
-   */
-  async fetch(request, env) {
-    try {
-      return await route(request, env);
-    } catch (failure) {
-      // Only the error: never the request, whose headers may carry a key or a token.
-      console.error('Unexpected error of the server:', failure);
-      return error('unavailable');
-    }
-  },
-};
+export { Lobby } from './lobby.js';
+
+export default { fetch: handle };

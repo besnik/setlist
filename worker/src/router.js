@@ -96,7 +96,7 @@ function room(request, path) {
 /**
  * Answers one call of the server.
  * @param {Request} request
- * @param {object} _env the Worker's bindings (none yet; the Durable Objects come with T-203)
+ * @param {object} _env the Worker's bindings (`LOBBY`, the Lobby's namespace; T-205 uses it)
  * @returns {Response | Promise<Response>}
  */
 export function route(request, _env) {
@@ -104,4 +104,21 @@ export function route(request, _env) {
   if (pathname.startsWith('/api/room/')) return room(request, pathname.slice('/api/room/'.length));
   if (pathname === '/api' || pathname.startsWith('/api/')) return error('not-found');
   return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}
+
+/**
+ * The Worker's handler (index.js): every call that is no static file of the app. An
+ * unexpected error is logged and answered `unavailable`.
+ * @param {Request} request
+ * @param {object} env the Worker's bindings
+ * @returns {Promise<Response>}
+ */
+export async function handle(request, env) {
+  try {
+    return await route(request, env);
+  } catch (failure) {
+    // Only the error: never the request, whose headers may carry a key or a token.
+    console.error('Unexpected error of the server:', failure);
+    return error('unavailable');
+  }
 }
