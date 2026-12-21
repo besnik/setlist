@@ -6,7 +6,8 @@
 // The Worker's settings come from wrangler.jsonc, the one source of truth: its
 // compatibility date and its Durable Object bindings (`durable_objects.bindings`).
 // Every Durable Object gets SQLite storage, as the server uses (P-0016). Storage
-// lives in memory: each server starts empty and is gone after `dispose()`.
+// lives in memory: each server starts empty and is gone after `dispose()`. A test may
+// run SQL in an object (`sqlOf`), as Data Studio does, to fill a table up to a limit.
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -49,7 +50,7 @@ function modulesOf(dir) {
  * @param {string} [options.dir] the folder of the Worker's modules, from the repository's root
  * @param {string} [options.main] the entry module, relative to `dir`
  * @param {Record<string, string>} [options.durableObjects] binding name → class name
- * @returns {Promise<{ fetch: (path: string, init?: RequestInit) => Promise<Response>, miniflare: Miniflare, dispose: () => Promise<void> }>}
+ * @returns {Promise<{ fetch: (path: string, init?: RequestInit) => Promise<Response>, sqlOf: (className: string, objectName: string, query: string, ...values: unknown[]) => Promise<object[]>, miniflare: Miniflare, dispose: () => Promise<void> }>}
  */
 export async function startServer(options = {}) {
   const config = readWranglerConfig();
@@ -59,6 +60,9 @@ export async function startServer(options = {}) {
     ?? Object.fromEntries((config.durable_objects?.bindings ?? []).map((binding) => [binding.name, binding.class_name]));
   const name = config.name;
   const miniflare = new Miniflare({
+    // A test may read and change a Durable Object's tables directly, as Data Studio does
+    // (`miniflare.unsafeGetDurableObjectStorage`), e.g. to fill them up to a limit.
+    unsafeInspectDurableObjects: true,
     workers: [{
       config: {
         name,
@@ -74,6 +78,8 @@ export async function startServer(options = {}) {
   return {
     miniflare,
     fetch: (path, init) => miniflare.dispatchFetch(ORIGIN + path, init),
+    /** Runs SQL in the Durable Object of a class with a name; returns all rows. */
+    sqlOf: async (className, objectName, query, ...values) => (await miniflare.unsafeGetDurableObjectStorage(name, className, { name: objectName })).exec(query, ...values),
     dispose: () => miniflare.dispose(),
   };
 }

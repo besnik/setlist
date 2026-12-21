@@ -159,26 +159,29 @@ Conservative (CEO, 2026-12-20): the service is free, so it must not waste the fr
 | room name / nickname | 40 / 24 characters |
 | members in a room / waiting requests | 12 / 10 |
 | one WebSocket message / messages per member | 1 KB / 20 in 10 seconds |
-| live rooms per key at once / rooms created per key a day | 3 / 10 |
+| live rooms per key at once / rooms created per key a day (UTC) | 3 / 10 (confirmed, CEO 2026-12-21) |
 | rooms created per address | 5 a minute |
 | PIN tries per address | 5 a minute (at most, CEO 2026-12-20) |
 | failed key checks per address | 10 an hour |
 | waiting requests per address in one room | 3 |
-| live rooms in total / rooms created in total a day | 200 / 1,000 |
+| live rooms in total / rooms created in total a day (UTC) | 200 / 1,000 (confirmed, CEO 2026-12-21) |
+| days the daily statistics are kept | 800 (CEO, 2026-12-21) |
 
 - Rule: the server accepts only a valid Setlist file with exactly one setlist whose songs are all in the file; anything else is refused, so a room cannot store other files.
+- Rule: a day of the limits is a calendar day in UTC (00:00 UTC, when Cloudflare's free limits start again): it limits how many rooms are *created* that day, never how long a room lives — a room created at 23:00 lives its 24 hours.
+- Rule: a room is refused first for its key (`key-invalid`), then for the caps of the whole service (`busy`), then for the key's live rooms and its rooms of the day; so a wrong key learns nothing about the service.
 
 ### Security *(M300, planned)*
 
 - Rule: room names, nicknames and the songs of a guest setlist come from other people: the app shows them only as text, never as HTML (the escaping of `ui/html.js`, [ARCHITECTURE.md — Security](../../../ARCHITECTURE.md#security)); the guest songs are read by the same song format code as any song.
-- Rule: the band access key, the leader token and a member's secret never go into an address (no query string) and are never written to a log of the app or the server; they are sent in a header or in the first message of the WebSocket. The server keeps only their hashes and compares hashes in constant time.
+- Rule: the band access key, the leader token and a member's secret never go into an address (no query string) and are never written to a log of the app or the server; they are sent in a header or in the first message of the WebSocket. The server keeps only their hashes (SHA-256). A leader token and a member's secret are compared with their one hash in constant time; a band access key is found by its hash (the time of that lookup tells at most something about the hash of the caller's own input, never about a valid key: CEO, 2026-12-21).
 - Rule: a failed key check counts as a try of the address (see *Limits*), as the PIN tries, so keys cannot be guessed.
 
 ### Privacy *(M300, planned)*
 
 - Rule: the server receives only: the setlist and its songs, the room name, the nicknames, and the technical data of the requests. It keeps the room's data only while the room lives. The server's own tables store no IP address; the address is used for the per-address limits, and Cloudflare keeps the usual data of requests in its logs for up to 7 days (as for the app itself, [terms-and-privacy.md](terms-and-privacy.md)).
 - Rule: band access keys are stored on the server only as a hash, with a label without personal data (`K-008`). The name and contact of whoever asks for a key are kept by the CEO outside the server, to manage the key, and deleted on request.
-- Rule: the daily statistics are counts only (rooms created and ended, members joined, songs switched, refusals by limit, per key label); no room name, nickname, setlist or address.
+- Rule: the daily statistics are counts only (rooms created and ended, members joined, songs switched, refusals by limit, per key label); no room name, nickname, setlist or address. They are kept 800 days (a little over two years, to compare a month with the same month a year before) and then deleted, so the Lobby's tables never grow without end (CEO, 2026-12-21).
 - Rule: the [Terms and privacy](terms-and-privacy.md) page says this in the same pull request that first sends a setlist to the server (T-222).
 
 ### Back office *(M300, planned)*
@@ -187,7 +190,7 @@ For the CEO, not in the app; the operations and the data model are in the server
 
 - Rule: the CEO creates a key (shown once, never stored in the clear), lists keys with their use (live rooms, rooms in total, last use), revokes a key (its live rooms end), lists live rooms (PIN, room name, key label, created, ends) and closes a room, and reads the daily statistics for N days — through the admin API, guarded by one admin token.
 - Rule: the skill `live-room-admin` revokes a key or closes a room only after the CEO confirms it in chat, and shows a new key only to the CEO (never written to a file).
-- Rule: one setting of the server says whether a key is required to create a room (today: yes), so rooms can be opened to everyone later without a release of the app.
+- Rule: a room is always created with a band access key; there is no setting that opens rooms to everyone (CEO, 2026-12-21: simplicity first — a wrong setting cannot open the server; it would be its own task if ever wanted).
 
 ## UX and visual design
 
