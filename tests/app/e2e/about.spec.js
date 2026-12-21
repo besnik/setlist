@@ -13,7 +13,8 @@ import { test, expect } from '@playwright/test';
 
 const hash = (page) => page.evaluate(() => location.hash);
 const entryIndex = (page) => page.evaluate(() => history.state?.index);
-const heading = (page) => page.getByRole('heading', { name: 'Setlist', level: 1 });
+// Exact: the guide's own heading "Setlist user guide" must not count as the About screen.
+const heading = (page) => page.getByRole('heading', { name: 'Setlist', level: 1, exact: true });
 const backButton = (page) => page.getByRole('button', { name: 'Back', exact: true });
 const copyButton = (page) => page.locator('[data-action="copy-address"]');
 const status = (page) => page.getByRole('status');
@@ -130,12 +131,12 @@ test('the Terms and privacy row opens the page in the same window', async ({ pag
   await expect(page.getByRole('heading', { name: 'Terms and privacy', level: 1 })).toBeVisible();
   expect(page.context().pages().length).toBe(pagesBefore);
   await page.goBack();
+  await expect(page).toHaveURL(/#\/about$/);
   await expect(heading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/about');
   await row.click();
   await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await expect(page).toHaveURL(/#\/about$/);
   await expect(heading(page)).toBeVisible();
-  expect(await hash(page)).toBe('#/about');
 });
 
 // Rules (user-guide.md and terms-and-privacy.md, T-199): Back goes back in the history
@@ -147,11 +148,15 @@ for (const path of ['guide/', 'terms/']) {
     await expect(heading(page)).toBeVisible();
     await page.goto(path, { referer: 'https://www.halitestudios.workers.dev/setlist/' });
     await page.getByRole('link', { name: 'Back', exact: true }).click();
+    // The address is awaited with a retrying assertion: Back is history.back(), and a
+    // one-shot read of location.hash could run on the guide page itself before the
+    // navigation (flaky on WebKit: the hash read "", or the context was destroyed).
+    await expect(page).toHaveURL(/#\/about$/);
     await expect(heading(page)).toBeVisible();
-    expect(await hash(page)).toBe('#/about');
 
     await page.goto(path, { referer: 'https://www.example.com/' });
     await page.getByRole('link', { name: 'Back', exact: true }).click();
+    await expect(page).not.toHaveURL(/\/(guide|terms)\//);
     await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   });
 }
