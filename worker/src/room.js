@@ -202,7 +202,8 @@ export class Room extends DurableObject {
     const valid = token !== null && sameHash(await sha256Hex(token), room.leader_token_hash);
     // While the hash was computed, the socket may have sent another first message.
     if (socket.deserializeAttachment()?.role !== 'new') return;
-    if (!valid) return refuse(socket, 'room-not-found');
+    // The room may have ended meanwhile.
+    if (!valid || !this.#room()) return refuse(socket, 'room-not-found');
     socket.serializeAttachment({ role: 'leader' });
     send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString() }));
     this.#sendPeople();
@@ -332,6 +333,13 @@ export class Room extends DurableObject {
     await this.ctx.storage.setAlarm(endsAt);
   }
 
+  /** Closes every open socket: the room ended. A closing one is still listed (Prototype findings). */
+  #closeAll() {
+    for (const socket of this.ctx.getWebSockets()) {
+      if (socket.readyState === WebSocket.OPEN) socket.close(1000, 'room-ended');
+    }
+  }
+
   /** The alarm at `ends_at`: the room's time is over. */
   async alarm() {
     await this.end();
@@ -343,14 +351,8 @@ export class Room extends DurableObject {
    * that has ended, or never opened, only deletes what is left.
    */
   async end() {
-    // After deleteAll() the object lives on in memory without its table until it is
-    // rebuilt, so a second end() asks whether the table is there.
-    const opened = this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'room'").toArray().length === 1;
-    const room = opened ? this.sql.exec('SELECT pin FROM room').toArray()[0] : undefined;
-    // A socket that is closing is still listed (Prototype findings): only an open one is closed.
-    for (const socket of this.ctx.getWebSockets()) {
-      if (socket.readyState === WebSocket.OPEN) socket.close(1000, 'room-ended');
-    }
+    const room = this.#room();
+    this.#closeAll();
     if (room) {
       try {
         await this.env.LOBBY.getByName(LOBBY_NAME).freePin(room.pin, this.ctx.id.toString());
@@ -358,6 +360,9 @@ export class Room extends DurableObject {
         console.error('A room that ended could not free its PIN; the Lobby drops it by its time:', failure);
       }
     }
+    // A socket that came while the Lobby was asked is closed too; once deleteAll() has
+    // started, a new one waits for it and then finds no room (fetch).
+    this.#closeAll();
     // deleteAll() deletes the alarm too (at our compatibility date), so a room ended early
     // never wakes at its old time; if it throws, the alarm stays and the runtime retries.
     await this.ctx.storage.deleteAll();

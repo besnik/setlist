@@ -34,6 +34,7 @@ test('"Leader" is taken in every letter case: the members see the leader by that
 
 test('two nicknames are the same with letter case ignored', () => {
   assert.equal(nicknameKey('Ďuro'), nicknameKey('ĎURO'));
+  assert.equal(nicknameKey('Re\u0301ka'), nicknameKey('R\u00e9ka'));
   assert.notEqual(nicknameKey('Anna'), nicknameKey('Ana'));
 });
 

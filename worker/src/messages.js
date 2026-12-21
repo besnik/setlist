@@ -56,11 +56,12 @@ export function readNickname(text) {
 }
 
 /**
- * The form of a nickname by which two are the same: letter case ignored.
+ * The form of a nickname by which two are the same: letter case ignored, and a letter
+ * with an accent the same whether written as one character or as two (NFC).
  * @param {string} nickname a nickname as kept
  * @returns {string}
  */
-export const nicknameKey = (nickname) => nickname.toLowerCase();
+export const nicknameKey = (nickname) => nickname.normalize('NFC').toLowerCase();
 
 /**
  * The text of an error message: `{ "type": "error", "code": … }`, the codes of the API's
