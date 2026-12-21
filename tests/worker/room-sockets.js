@@ -1,5 +1,5 @@
 // Live rooms over real WebSockets for the server's runtime tests (worker/src/join-room.js,
-// room.js; T-207, T-208): a server with one band access key, rooms created over HTTP as
+// room.js; T-207–T-209): a server with one band access key, rooms created over HTTP as
 // the leader's app creates them, and sockets that keep what they receive. A binary
 // message (the room's setlist) is kept as `{ type: 'binary', bytes }`.
 
@@ -117,5 +117,16 @@ export async function startRoomServer() {
   /** The leader's list of people once it has `count` waiting requests. */
   const waitingOf = (leader, count) => leader.latest('people', (people) => people.waiting.length === count);
 
-  return { server, createRoom, connect, ask, lead, refused, waitingOf };
+  /** Lets a device in: it asks with a nickname, the leader approves it (with the right or not). */
+  async function letIn(room, leader, nickname, canSwitch) {
+    const device = await ask(room.pin, nickname);
+    await device.next('waiting');
+    const people = await leader.latest('people', (list) => list.waiting.some((request) => request.nickname === nickname));
+    const { id } = people.waiting.find((request) => request.nickname === nickname);
+    leader.send({ type: 'approve', requestId: id, ...(canSwitch === undefined ? {} : { canSwitch }) });
+    const welcome = await device.next('welcome');
+    return { device, welcome };
+  }
+
+  return { server, createRoom, connect, ask, lead, refused, waitingOf, letIn };
 }

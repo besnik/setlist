@@ -60,6 +60,7 @@ export const ERRORS = Object.freeze({
   'room-locked': 409,
   'room-full': 409, // members or waiting requests
   rejected: 403, // the leader did not let the member in
+  removed: 403, // the leader removed the member from the room (T-209)
   'nickname-taken': 409,
   'key-invalid': 403, // missing, not valid or revoked
   'key-rooms-limit': 429, // the key already leads its live rooms

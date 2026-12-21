@@ -39,6 +39,18 @@
 // leader's list of people shows it. The room never waits for the leader: a member with
 // the right switches while the leader is offline.
 //
+// Lock, end, leave (T-209; live-room.md, *Lock, end, leave*): the leader locks the room
+// with `{ "type": "lock", "locked": true }` (and opens it with `false`). While it is
+// locked a `join` is refused `room-locked` and every waiting request is sent away with the
+// same error; members and the leader come back as usual. The leader's devices get
+// `{ "type": "locked", "locked" }` (the leader's `room` says it too). `{ "type": "end" }`
+// of the leader ends the room for everybody (`end()`, below). A member leaves with
+// `{ "type": "leave" }`, or the leader removes one with `{ "type": "remove", "memberId" }`:
+// the member's row is deleted, so its id and secret no longer let it back (a later
+// `rejoin` is answered `room-not-found`) and its nickname is free; its open sockets are
+// closed — with 1000 and the reason `left` for the one who left, refused with `removed`
+// for a member removed — and everyone in learns who is in.
+//
 // The setlist (T-208): the room's Setlist file as gzip bytes, exactly as it keeps them,
 // in one binary message — the room's only binary message. A member gets it once right
 // after its first `welcome`; anyone in may ask for it again with `{ "type": "setlist" }`
@@ -48,7 +60,7 @@
 // Lifetime (T-206): a room ends at its `ends_at`, LIMITS.roomLifetimeHours after it was
 // created, however active it is. Its alarm, set when it opens, runs `end()`: it closes
 // the members' sockets, frees its PIN in the Lobby and deletes all its storage, the
-// alarm included. *End room* (T-209), the admin (T-214) and a revoked key (T-213) end a
+// alarm included. *End room* (T-209, `end` of the leader), the admin (T-214) and a revoked key (T-213) end a
 // room with the same `end()`. If the Lobby cannot be reached, the room is deleted all the
 // same: the Lobby treats its PIN as free from `ends_at` on and drops the entry in its
 // hourly check (lobby.js).
@@ -70,6 +82,7 @@
 //                     never changes. Compressed, so it always fits the 2 MB of one row.
 //   song_count        INTEGER: the songs of the setlist, 1–LIMITS.songsPerSetlist
 //   current_song      INTEGER: the current song, its position in the setlist from 0 (T-208)
+//   locked            INTEGER: 1 while the leader has locked the room, else 0 (T-209)
 //
 // Table `members` — one row per member the leader let in (T-207):
 //   id           TEXT, the primary key: a random UUID, the member's id in the room
@@ -116,7 +129,8 @@ export class Room extends DurableObject {
       leader_token_hash TEXT NOT NULL,
       setlist_gz BLOB NOT NULL,
       song_count INTEGER NOT NULL,
-      current_song INTEGER NOT NULL DEFAULT 0
+      current_song INTEGER NOT NULL DEFAULT 0,
+      locked INTEGER NOT NULL DEFAULT 0
     )`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS members (
       id TEXT PRIMARY KEY,
@@ -138,7 +152,7 @@ export class Room extends DurableObject {
    */
   #room() {
     const opened = this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'room'").toArray().length === 1;
-    return opened ? /** @type {any} */ (this.sql.exec('SELECT pin, name, ends_at, leader_token_hash, song_count, current_song FROM room').toArray()[0]) : undefined;
+    return opened ? /** @type {any} */ (this.sql.exec('SELECT pin, name, ends_at, leader_token_hash, song_count, current_song, locked FROM room').toArray()[0]) : undefined;
   }
 
   /**
@@ -177,7 +191,11 @@ export class Room extends DurableObject {
       if (message?.type === 'approve') return this.#approve(socket, message, room);
       if (message?.type === 'reject') return this.#reject(message.requestId);
       if (message?.type === 'can-switch') return this.#setRight(socket, message);
+      if (message?.type === 'lock') return this.#lock(socket, message);
+      if (message?.type === 'remove') return this.#remove(socket, message);
+      if (message?.type === 'end') return this.end();
     }
+    if (who.role === 'member' && message?.type === 'leave') return this.#leave(who.memberId);
     if (who.role === 'leader' || who.role === 'member') {
       if (message?.type === 'switch') return this.#switch(socket, message, who, room);
       if (message?.type === 'setlist') return this.#sendSetlist(socket);
@@ -207,11 +225,13 @@ export class Room extends DurableObject {
 
   /**
    * `join`: a request to join with a nickname, which no member and no other request uses.
+   * A locked room refuses it first, so a locked room tells nothing about its nicknames.
    * @param {WebSocket} socket
    * @param {{ nickname?: unknown }} message
-   * @param {{ name: string }} room
+   * @param {RoomRow} room
    */
   #join(socket, message, room) {
+    if (room.locked === 1) return refuse(socket, 'room-locked');
     const read = readNickname(message.nickname);
     if (!read.ok) return refuse(socket, read.code);
     const key = nicknameKey(read.nickname);
@@ -237,7 +257,7 @@ export class Room extends DurableObject {
     // The room may have ended meanwhile.
     if (!valid || !this.#room()) return refuse(socket, 'room-not-found');
     socket.serializeAttachment({ role: 'leader' });
-    send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString(), song: this.#currentSong() }));
+    send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString(), song: this.#currentSong(), locked: this.#locked() }));
     this.#sendPeople();
   }
 
@@ -332,6 +352,62 @@ export class Room extends DurableObject {
     for (const { socket: each, who: their } of this.#open()) {
       if (their.role === 'leader' || their.role === 'member') send(each, moved);
     }
+  }
+
+  /**
+   * `lock`: the leader locks the room (`locked` true) or opens it again. Locking sends
+   * every waiting request away; the leader's devices learn the room's state.
+   * @param {WebSocket} leader
+   * @param {{ locked?: unknown }} message
+   */
+  #lock(leader, { locked }) {
+    if (typeof locked !== 'boolean') return send(leader, errorMessage('bad-request'));
+    this.sql.exec('UPDATE room SET locked = ?', locked ? 1 : 0);
+    const state = JSON.stringify({ type: 'locked', locked });
+    const open = this.#open();
+    for (const { socket, who } of open) {
+      if (who.role === 'leader') send(socket, state);
+      else if (locked && who.role === 'waiting') refuse(socket, 'room-locked');
+    }
+    this.#sendPeople();
+  }
+
+  /**
+   * `remove`: the leader removes a member from the room. A member the room does not know
+   * (e.g. one that left) is ignored; the leader's list shows who is in.
+   * @param {WebSocket} leader
+   * @param {{ memberId?: unknown }} message
+   */
+  #remove(leader, { memberId }) {
+    if (typeof memberId !== 'string') return send(leader, errorMessage('bad-request'));
+    this.#dropMember(memberId, (socket) => refuse(socket, 'removed'));
+  }
+
+  /**
+   * `leave`: a member leaves the room on its own.
+   * @param {string} memberId
+   */
+  #leave(memberId) {
+    this.#dropMember(memberId, (socket) => socket.close(1000, 'left'));
+  }
+
+  /**
+   * Deletes a member, so its id and secret no longer let it back and its nickname is
+   * free, closes its open sockets with `close` and tells everyone in who is in.
+   * @param {string} memberId
+   * @param {(socket: WebSocket) => void} close
+   */
+  #dropMember(memberId, close) {
+    this.sql.exec('DELETE FROM members WHERE id = ?', memberId);
+    const gone = this.#open().filter(({ who }) => who.role === 'member' && who.memberId === memberId);
+    for (const { socket } of gone) close(socket);
+    // A closed socket is no longer open, so the list leaves it out.
+    this.#sendPeople();
+  }
+
+  /** Whether the leader has locked the room. */
+  #locked() {
+    return this.sql.exec('SELECT locked FROM room').one().locked === 1;
   }
 
   /**
@@ -468,7 +544,7 @@ export class Room extends DurableObject {
 
 /**
  * The room's row as `#room()` reads it.
- * @typedef {{ pin: string, name: string, ends_at: number, leader_token_hash: string, song_count: number, current_song: number }} RoomRow
+ * @typedef {{ pin: string, name: string, ends_at: number, leader_token_hash: string, song_count: number, current_song: number, locked: number }} RoomRow
  */
 
 /**
