@@ -1,6 +1,6 @@
 // The WebSocket messages of a room (live-room.md, *Join a room*, *Letting people in*,
-// *Switching songs* and *Lock, end, leave*; ADR P-0016): reading what a client sends, the nickname's rules and
-// the one form of an error. Pure rules, without the runtime's modules, so unit tests in Node use them.
+// *Switching songs* and *Lock, end, leave*; ADR P-0016): reading what a client sends,
+// the nickname's rules and the one form of an error. Pure rules, without the runtime's modules, so unit tests in Node use them.
 //
 // Every message is a JSON object with a `type`. The first message of a socket says who
 // connects (room.js):

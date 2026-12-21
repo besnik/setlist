@@ -60,8 +60,8 @@
 // Lifetime (T-206): a room ends at its `ends_at`, LIMITS.roomLifetimeHours after it was
 // created, however active it is. Its alarm, set when it opens, runs `end()`: it closes
 // the members' sockets, frees its PIN in the Lobby and deletes all its storage, the
-// alarm included. *End room* (T-209, `end` of the leader), the admin (T-214) and a revoked key (T-213) end a
-// room with the same `end()`. If the Lobby cannot be reached, the room is deleted all the
+// alarm included. *End room* (T-209, `end` of the leader), the admin (T-214) and a
+// revoked key (T-213) end a room with the same `end()`. If the Lobby cannot be reached, the room is deleted all the
 // same: the Lobby treats its PIN as free from `ends_at` on and drops the entry in its
 // hourly check (lobby.js).
 //
@@ -84,7 +84,8 @@
 //   current_song      INTEGER: the current song, its position in the setlist from 0 (T-208)
 //   locked            INTEGER: 1 while the leader has locked the room, else 0 (T-209)
 //
-// Table `members` — one row per member the leader let in (T-207):
+// Table `members` — one row per member the leader let in and that has not left or been
+// removed (T-207, T-209):
 //   id           TEXT, the primary key: a random UUID, the member's id in the room
 //   nickname     TEXT: 1–24 characters, as the member wrote it (messages.js)
 //   nickname_key TEXT, unique: the nickname in lower case, so no two members share it
