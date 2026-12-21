@@ -29,7 +29,7 @@ test('an alarm runs and changes the storage', async () => {
   assert.equal(await value(), 0);
 });
 
-test('a hibernatable WebSocket keeps its attachment and reaches every socket of the object', async () => {
+test('a WebSocket accepted for hibernation keeps its attachment and reaches every socket of the object (hibernation itself is not forced)', async () => {
   const open = async (nickname) => {
     const response = await server.fetch(`/?room=d&nickname=${nickname}`, { headers: { upgrade: 'websocket' } });
     assert.equal(response.status, 101);
