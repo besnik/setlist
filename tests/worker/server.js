@@ -93,7 +93,7 @@ export async function startServer(options = {}) {
   const bindings = options.durableObjects
     ?? Object.fromEntries((config.durable_objects?.bindings ?? []).map((binding) => [binding.name, binding.class_name]));
   const name = config.name;
-  const miniflare = new Miniflare({
+  const settings = {
     // A test may read and change a Durable Object's tables directly, as Data Studio does
     // (`miniflare.unsafeGetDurableObjectStorage`), e.g. to fill them up to a limit.
     unsafeInspectDurableObjects: true,
@@ -107,7 +107,8 @@ export async function startServer(options = {}) {
         exports: Object.fromEntries(Object.values(bindings).map((className) => [className, { type: 'durable-object', storage: 'sqlite' }])),
       },
     }],
-  });
+  };
+  const miniflare = new Miniflare(settings);
   await miniflare.ready;
   return {
     miniflare,
@@ -115,6 +116,8 @@ export async function startServer(options = {}) {
     fetch: (path, init) => miniflare.dispatchFetch(ORIGIN + path, withAddress(init)),
     /** Runs SQL in the Durable Object of a class, by its name or `{ id }` (a room has no name); returns all rows. */
     sqlOf: async (className, object, query, ...values) => (await miniflare.unsafeGetDurableObjectStorage(name, className, typeof object === 'string' ? { name: object } : object)).exec(query, ...values),
+    /** Restarts the runtime with the same settings: every object is rebuilt, its storage stays. */
+    restart: () => miniflare.setOptions(settings),
     dispose: () => miniflare.dispose(),
   };
 }

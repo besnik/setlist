@@ -76,6 +76,12 @@
 // request away with `room-full` and tells the leader the same error. No limit counts the
 // requests of one address: a band on the Wi-Fi of a club shares one (address.js).
 //
+// Statistics (T-211; live-room.md, *Privacy*): the room counts in its own row the members
+// let in, the songs switched (in the same write as the current song), the sockets and
+// requests refused as full and the sockets closed for a flood of messages; when it ends,
+// `end()` reports them to the Lobby with its PIN in one call (`endRoom` of lobby.js), and
+// the Lobby adds them to the day the room was created. Counts only: no nickname leaves.
+//
 // Everything the room needs lives in its storage, never only in memory: the object is
 // rebuilt on every wake (hibernation), so the constructor stays cheap.
 //
@@ -94,6 +100,10 @@
 //   song_count        INTEGER: the songs of the setlist, 1–LIMITS.songsPerSetlist
 //   current_song      INTEGER: the current song, its position in the setlist from 0 (T-208)
 //   locked            INTEGER: 1 while the leader has locked the room, else 0 (T-209)
+//   members_joined    INTEGER: members the leader let in (T-211, the statistics)
+//   songs_switched    INTEGER: songs switched (T-211)
+//   refused_room_full INTEGER: sockets and requests refused as full (T-211)
+//   refused_messages  INTEGER: sockets closed for a message too big or too many (T-211)
 //
 // Table `members` — one row per member the leader let in and that has not left or been
 // removed (T-207, T-209):
@@ -144,7 +154,11 @@ export class Room extends DurableObject {
       setlist_gz BLOB NOT NULL,
       song_count INTEGER NOT NULL,
       current_song INTEGER NOT NULL DEFAULT 0,
-      locked INTEGER NOT NULL DEFAULT 0
+      locked INTEGER NOT NULL DEFAULT 0,
+      members_joined INTEGER NOT NULL DEFAULT 0,
+      songs_switched INTEGER NOT NULL DEFAULT 0,
+      refused_room_full INTEGER NOT NULL DEFAULT 0,
+      refused_messages INTEGER NOT NULL DEFAULT 0
     )`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS members (
       id TEXT PRIMARY KEY,
@@ -178,7 +192,10 @@ export class Room extends DurableObject {
   fetch(request) {
     if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return error('bad-request');
     if (!this.#room()) return refuseSocket('room-not-found');
-    if (this.#open().length >= LIMITS.socketsPerRoom) return refuseSocket('room-full');
+    if (this.#open().length >= LIMITS.socketsPerRoom) {
+      this.#tally('refused_room_full');
+      return refuseSocket('room-full');
+    }
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ role: 'new' });
@@ -194,8 +211,14 @@ export class Room extends DurableObject {
     const room = this.#room();
     if (!room) return refuse(socket, 'room-not-found');
     const who = socket.deserializeAttachment() ?? { role: 'new' };
-    if (tooBig(data)) return refuse(socket, 'too-big');
-    if (!countMessage(socket, who, Date.now())) return refuse(socket, 'too-many-tries');
+    if (tooBig(data)) {
+      this.#tally('refused_messages');
+      return refuse(socket, 'too-big');
+    }
+    if (!countMessage(socket, who, Date.now())) {
+      this.#tally('refused_messages');
+      return refuse(socket, 'too-many-tries');
+    }
     const message = readMessage(data);
     if (message?.type === 'ping') return send(socket, PONG); // a heartbeat in another spelling
     if (who.role === 'new') {
@@ -250,8 +273,12 @@ export class Room extends DurableObject {
    */
   #join(socket, message, room) {
     if (room.locked === 1) return refuse(socket, 'room-locked');
-    if (this.#memberCount() >= LIMITS.membersPerRoom) return refuse(socket, 'room-full');
-    if (this.#open().filter(({ who }) => who.role === 'waiting').length >= LIMITS.waitingRequestsPerRoom) return refuse(socket, 'room-full');
+    const full = this.#memberCount() >= LIMITS.membersPerRoom
+      || this.#open().filter(({ who }) => who.role === 'waiting').length >= LIMITS.waitingRequestsPerRoom;
+    if (full) {
+      this.#tally('refused_room_full');
+      return refuse(socket, 'room-full');
+    }
     const read = readNickname(message.nickname);
     if (!read.ok) return refuse(socket, read.code);
     const key = nicknameKey(read.nickname);
@@ -325,6 +352,7 @@ export class Room extends DurableObject {
     if (!request) return this.#sendPeople();
     const { socket, who } = request;
     if (this.#memberCount() >= LIMITS.membersPerRoom) {
+      this.#tally('refused_room_full');
       refuse(socket, 'room-full');
       send(leader, errorMessage('room-full'));
       return this.#sendPeople(socket);
@@ -338,6 +366,7 @@ export class Room extends DurableObject {
       refuse(socket, 'nickname-taken');
       return this.#sendPeople(socket);
     }
+    this.#tally('members_joined');
     attach(socket, { role: 'member', memberId });
     send(socket, JSON.stringify({ type: 'welcome', memberId, secret, nickname: who.nickname, name: room.name, canSwitch, song: this.#currentSong() }));
     this.#sendSetlist(socket);
@@ -374,7 +403,8 @@ export class Room extends DurableObject {
   #switch(socket, { song }, who, room) {
     if (!Number.isInteger(song) || song < 0 || song >= room.song_count) return send(socket, errorMessage('bad-request'));
     if (who.role === 'member' && !this.#canSwitch(who.memberId)) return send(socket, errorMessage('not-allowed'));
-    this.sql.exec('UPDATE room SET current_song = ?', song);
+    // One write: the current song and the count of the statistics.
+    this.sql.exec('UPDATE room SET current_song = ?, songs_switched = songs_switched + 1', song);
     const moved = JSON.stringify({ type: 'song', song });
     for (const { socket: each, who: their } of this.#open()) {
       if (their.role === 'leader' || their.role === 'member') send(each, moved);
@@ -430,6 +460,14 @@ export class Room extends DurableObject {
     for (const { socket } of gone) close(socket);
     // A closed socket is no longer open, so the list leaves it out.
     this.#sendPeople();
+  }
+
+  /**
+   * Adds one to a count of the statistics in the room's row (T-211).
+   * @param {'members_joined' | 'refused_room_full' | 'refused_messages'} column
+   */
+  #tally(column) {
+    this.sql.exec(`UPDATE room SET ${column} = ${column} + 1`);
   }
 
   /** How many members the room has, online or not. */
@@ -551,18 +589,28 @@ export class Room extends DurableObject {
   }
 
   /**
-   * Ends the room: closes every socket, frees the PIN in the Lobby and deletes all the
-   * room's storage (the setlist, the name, the token's hash, the alarm). Ending a room
-   * that has ended, or never opened, only deletes what is left.
+   * Ends the room: closes every socket, frees the PIN in the Lobby and reports the
+   * room's counts to its statistics (one call), then deletes all the room's storage (the
+   * setlist, the name, the token's hash, the counts, the alarm). Ending a room that has
+   * ended, or never opened, only deletes what is left.
    */
   async end() {
     const room = this.#room();
     this.#closeAll();
     if (room) {
+      const row = this.sql.exec('SELECT key_label, created_at, members_joined, songs_switched, refused_room_full, refused_messages FROM room').one();
+      const report = {
+        keyLabel: /** @type {string} */ (row.key_label),
+        createdAt: Number(row.created_at),
+        membersJoined: Number(row.members_joined),
+        songsSwitched: Number(row.songs_switched),
+        refusedRoomFull: Number(row.refused_room_full),
+        refusedMessages: Number(row.refused_messages),
+      };
       try {
-        await this.env.LOBBY.getByName(LOBBY_NAME).freePin(room.pin, this.ctx.id.toString());
+        await this.env.LOBBY.getByName(LOBBY_NAME).endRoom(room.pin, this.ctx.id.toString(), report);
       } catch (failure) {
-        console.error('A room that ended could not free its PIN; the Lobby drops it by its time:', failure);
+        console.error('A room that ended could not free its PIN or report its counts; the Lobby drops it by its time:', failure);
       }
     }
     // A socket that came while the Lobby was asked is closed too; once deleteAll() has

@@ -3,7 +3,19 @@
 // for a valid band access key and within the limits per key and of the whole service,
 // gives the room a unique PIN of 4 digits, finds the room by its PIN for whoever
 // connects to it (T-207) and frees the PIN again. Creating, listing and
-// revoking keys (T-213) and the rest of the daily statistics (T-211) come later.
+// revoking keys (T-213) come later.
+//
+// The daily statistics (T-211; live-room.md, *Privacy*): counts only, per day in UTC and
+// key label, never a room name, nickname, setlist or address. The Lobby counts what it
+// sees itself at once: rooms created and the refusals it makes (the caps, the key's
+// limits, the tries of an address, a key not valid) and, for the Worker, an upload too
+// big (`refuseUpload`). A room counts its own (members let in, songs switched, refusals
+// for a full room or a flood of messages) in its own row and reports them once, when it
+// ends (`endRoom`), on the day it was created: so one day's row tells what the rooms
+// started that day did. A room that never reports (the hourly check drops it) is not
+// counted as ended, so `rooms_created` minus `rooms_ended` shows rooms that failed.
+// Refusals before any key is known (the tries of an address, a key not valid) go to the
+// label NO_KEY.
 //
 // The hourly check (T-206): a room frees its own PIN when it ends (room.js), but if that
 // fails, its entry would stay. The Lobby's alarm runs every hour while any room is live
@@ -38,12 +50,28 @@
 //   created_at INTEGER: milliseconds since 1970 (UTC)
 //   ends_at    INTEGER: created_at + LIMITS.roomLifetimeHours; from then on the PIN is free
 //
-// Table `daily_stats` — counts per day and key, kept LIMITS.statsDays days (T-211 adds columns):
-//   day           TEXT: the day in UTC, `YYYY-MM-DD` (Cloudflare's free limits start
-//                 again at 00:00 UTC too)
-//   key_label     TEXT: the label of the key
-//   rooms_created INTEGER: rooms the key created that day
-//   the primary key is (day, key_label)
+// Table `daily_stats` — counts per day and key, kept LIMITS.statsDays days (T-204, T-211):
+//   day                 TEXT: the day in UTC, `YYYY-MM-DD` (Cloudflare's free limits start
+//                       again at 00:00 UTC too)
+//   key_label           TEXT: the label of the key, or NO_KEY (`-`) for refusals before
+//                       any key is known
+//   rooms_created       INTEGER: rooms the key created that day
+//   rooms_ended         INTEGER: rooms created that day that ended and reported (their
+//                       time, *End room*, the admin)
+//   members_joined      INTEGER: members the leader let in, in rooms created that day
+//   songs_switched      INTEGER: songs switched, in rooms created that day
+//   refused_busy        INTEGER: rooms refused for the caps of the whole service (`busy`)
+//   refused_key_rooms   INTEGER: rooms refused for the key's live rooms (`key-rooms-limit`)
+//   refused_key_daily   INTEGER: rooms refused for the key's rooms of the day (`key-daily-limit`)
+//   refused_too_big     INTEGER: uploads refused as too big (songs or bytes, `too-big`)
+//   refused_room_full   INTEGER: sockets and requests refused as full (`room-full`), in
+//                       rooms created that day
+//   refused_messages    INTEGER: sockets closed for a message too big or too many
+//                       messages, in rooms created that day
+//   refused_tries       INTEGER: tries refused for the limits of an address
+//                       (`too-many-tries`; label NO_KEY)
+//   refused_key_invalid INTEGER: tries with a key not valid or revoked (label NO_KEY)
+//   the primary key is (day, key_label); every count starts at 0
 
 import { DurableObject } from 'cloudflare:workers';
 import { AddressTries } from './address-tries.js';
@@ -59,6 +87,37 @@ const DAY = 24 * HOUR;
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
 const LABEL_PATTERN = /^K-\d{3,6}$/;
+
+/** The label of the statistics for refusals before any key is known; no key's label looks like it. */
+const NO_KEY = '-';
+
+/**
+ * The counts of the table `daily_stats`, in its order. A Lobby made before a column
+ * existed gets it in its constructor (ALTER TABLE), so a new count never loses a table.
+ */
+const STAT_COLUMNS = Object.freeze([
+  'rooms_created', 'rooms_ended', 'members_joined', 'songs_switched',
+  'refused_busy', 'refused_key_rooms', 'refused_key_daily', 'refused_too_big',
+  'refused_room_full', 'refused_messages', 'refused_tries', 'refused_key_invalid',
+]);
+
+/** The column of each refusal the Lobby counts itself. */
+const REFUSAL_COLUMNS = Object.freeze({
+  busy: 'refused_busy',
+  'key-rooms-limit': 'refused_key_rooms',
+  'key-daily-limit': 'refused_key_daily',
+  'too-big': 'refused_too_big',
+  'too-many-tries': 'refused_tries',
+  'key-invalid': 'refused_key_invalid',
+});
+
+/** What a room reports when it ends (`endRoom`), its count → the column. */
+const REPORT_COLUMNS = Object.freeze({
+  membersJoined: 'members_joined',
+  songsSwitched: 'songs_switched',
+  refusedRoomFull: 'refused_room_full',
+  refusedMessages: 'refused_messages',
+});
 
 /**
  * The day of a moment in UTC.
@@ -95,9 +154,41 @@ export class Lobby extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS daily_stats (
       day TEXT NOT NULL,
       key_label TEXT NOT NULL,
-      rooms_created INTEGER NOT NULL DEFAULT 0,
+      ${STAT_COLUMNS.map((column) => `${column} INTEGER NOT NULL DEFAULT 0`).join(',\n      ')},
       PRIMARY KEY (day, key_label)
     )`);
+    // A Lobby made before a count existed (T-204 had only `rooms_created`) gets its column.
+    const have = new Set(this.sql.exec("SELECT name FROM pragma_table_info('daily_stats')").toArray().map((row) => row.name));
+    for (const column of STAT_COLUMNS) {
+      if (!have.has(column)) this.sql.exec(`ALTER TABLE daily_stats ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 0`);
+    }
+  }
+
+  /**
+   * Adds counts to the statistics of a day and a label.
+   * @param {string} day `YYYY-MM-DD`
+   * @param {string} label a key's label or NO_KEY
+   * @param {Record<string, number>} counts column of STAT_COLUMNS → how many to add
+   */
+  #count(day, label, counts) {
+    const columns = Object.keys(counts);
+    if (columns.length === 0) return;
+    const values = columns.map((column) => counts[column]);
+    this.sql.exec(
+      `INSERT INTO daily_stats (day, key_label, ${columns.join(', ')}) VALUES (?, ?, ${columns.map(() => '?').join(', ')})
+        ON CONFLICT (day, key_label) DO UPDATE SET ${columns.map((column) => `${column} = ${column} + excluded.${column}`).join(', ')}`,
+      day, label, ...values,
+    );
+  }
+
+  /**
+   * Counts a refusal the Lobby makes, today.
+   * @param {keyof typeof REFUSAL_COLUMNS} code
+   * @param {string} label a key's label or NO_KEY
+   * @param {number} now milliseconds
+   */
+  #refused(code, label, now) {
+    this.#count(dayOf(now), label, { [REFUSAL_COLUMNS[code]]: 1 });
   }
 
   /**
@@ -127,12 +218,16 @@ export class Lobby extends DurableObject {
    */
   checkCreate(keyHash, address, now = Date.now()) {
     if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
-    if (this.tries.over('create', address, now) || this.tries.over('key', address, now)) return 'too-many-tries';
+    if (this.tries.over('create', address, now) || this.tries.over('key', address, now)) {
+      this.#refused('too-many-tries', NO_KEY, now);
+      return 'too-many-tries';
+    }
     this.tries.count('create', address, now);
     const valid = typeof keyHash === 'string'
       && this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
     if (valid) return 'ok';
     this.tries.count('key', address, now);
+    this.#refused('key-invalid', NO_KEY, now);
     return 'key-invalid';
   }
 
@@ -163,10 +258,14 @@ export class Lobby extends DurableObject {
     this.sql.exec('DELETE FROM daily_stats WHERE day < ?', dayOf(now - (LIMITS.statsDays - 1) * DAY));
 
     const one = (query, ...values) => Number(this.sql.exec(query, ...values).one().count);
-    if (one('SELECT COUNT(*) AS count FROM rooms') >= LIMITS.liveRoomsTotal) return { refused: 'busy' };
-    if (one('SELECT COALESCE(SUM(rooms_created), 0) AS count FROM daily_stats WHERE day = ?', day) >= LIMITS.roomsPerDayTotal) return { refused: 'busy' };
-    if (one('SELECT COUNT(*) AS count FROM rooms WHERE key_label = ?', label) >= LIMITS.liveRoomsPerKey) return { refused: 'key-rooms-limit' };
-    if (one('SELECT COALESCE(SUM(rooms_created), 0) AS count FROM daily_stats WHERE day = ? AND key_label = ?', day, label) >= LIMITS.roomsPerKeyPerDay) return { refused: 'key-daily-limit' };
+    const refuse = (code) => {
+      this.#refused(code, label, now);
+      return { refused: code };
+    };
+    if (one('SELECT COUNT(*) AS count FROM rooms') >= LIMITS.liveRoomsTotal) return refuse('busy');
+    if (one('SELECT COALESCE(SUM(rooms_created), 0) AS count FROM daily_stats WHERE day = ?', day) >= LIMITS.roomsPerDayTotal) return refuse('busy');
+    if (one('SELECT COUNT(*) AS count FROM rooms WHERE key_label = ?', label) >= LIMITS.liveRoomsPerKey) return refuse('key-rooms-limit');
+    if (one('SELECT COALESCE(SUM(rooms_created), 0) AS count FROM daily_stats WHERE day = ? AND key_label = ?', day, label) >= LIMITS.roomsPerKeyPerDay) return refuse('key-daily-limit');
 
     const endsAt = now + LIMITS.roomLifetimeHours * HOUR;
     for (let tries = 0; tries < PIN_TRIES; tries += 1) {
@@ -174,8 +273,7 @@ export class Lobby extends DurableObject {
       const opened = this.storage.transactionSync(() => {
         const taken = this.sql.exec('INSERT INTO rooms (pin, room_id, key_label, created_at, ends_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(pin) DO NOTHING RETURNING pin', pin, roomId, label, now, endsAt).toArray();
         if (taken.length !== 1) return false;
-        this.sql.exec(`INSERT INTO daily_stats (day, key_label, rooms_created) VALUES (?, ?, 1)
-          ON CONFLICT (day, key_label) DO UPDATE SET rooms_created = rooms_created + 1`, day, label);
+        this.#count(day, label, { rooms_created: 1 });
         return true;
       });
       if (opened) {
@@ -184,7 +282,18 @@ export class Lobby extends DurableObject {
       }
     }
     // No free PIN found: the global cap of live rooms keeps this from happening.
-    return { refused: 'busy' };
+    return refuse('busy');
+  }
+
+  /**
+   * Counts an upload refused as too big (songs or bytes) for its key: the Worker reads
+   * the upload after `checkCreate`, so the Lobby does not see this refusal itself.
+   * @param {string} keyHash the hash of the key, valid at `checkCreate`
+   * @param {number} [now] milliseconds (tests pass their own)
+   */
+  refuseUpload(keyHash, now = Date.now()) {
+    const key = typeof keyHash === 'string' ? this.sql.exec('SELECT label FROM keys WHERE hash = ?', keyHash).toArray()[0] : undefined;
+    if (key) this.#refused('too-big', /** @type {string} */ (key.label), now);
   }
 
   /**
@@ -200,7 +309,10 @@ export class Lobby extends DurableObject {
    */
   findRoom(pin, address, now = Date.now()) {
     if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
-    if (this.tries.over('pin', address, now)) return { refused: 'too-many-tries' };
+    if (this.tries.over('pin', address, now)) {
+      this.#refused('too-many-tries', NO_KEY, now);
+      return { refused: 'too-many-tries' };
+    }
     const room = typeof pin === 'string' && PIN_PATTERN.test(pin)
       ? this.sql.exec('SELECT room_id FROM rooms WHERE pin = ? AND ends_at > ?', pin, now).toArray()[0]
       : undefined;
@@ -219,6 +331,33 @@ export class Lobby extends DurableObject {
   freePin(pin, roomId) {
     if (typeof pin !== 'string' || !PIN_PATTERN.test(pin)) return false;
     return this.sql.exec('DELETE FROM rooms WHERE pin = ? AND room_id = ? RETURNING pin', pin, roomId).toArray().length === 1;
+  }
+
+  /**
+   * A room that ended frees its PIN (as `freePin`) and adds its counts to the statistics
+   * of the day it was created: one more room ended, and what it counted itself. The counts
+   * are added even when the hourly check already dropped the room's entry (its alarm may
+   * come a little after its time); a room reports once, as it deletes itself right after.
+   * @param {string} pin
+   * @param {string} roomId
+   * @param {{ keyLabel: string, createdAt: number, membersJoined: number, songsSwitched: number, refusedRoomFull: number, refusedMessages: number }} report
+   * @returns {boolean} true when the PIN was freed
+   */
+  endRoom(pin, roomId, report) {
+    const { keyLabel, createdAt } = report ?? {};
+    if (typeof keyLabel !== 'string' || !LABEL_PATTERN.test(keyLabel)) throw new TypeError('A key label looks like K-008.');
+    if (!Number.isInteger(createdAt) || createdAt < 0) throw new TypeError('A room has its time of creation.');
+    /** @type {Record<string, number>} */
+    const counts = { rooms_ended: 1 };
+    for (const [name, column] of Object.entries(REPORT_COLUMNS)) {
+      const value = report[name];
+      if (!Number.isInteger(value) || value < 0) throw new TypeError(`A room reports ${name} as a count.`);
+      if (value > 0) counts[column] = value;
+    }
+    return this.storage.transactionSync(() => {
+      this.#count(dayOf(createdAt), keyLabel, counts);
+      return this.freePin(pin, roomId);
+    });
   }
 
   /**
