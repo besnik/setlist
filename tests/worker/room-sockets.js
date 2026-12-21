@@ -17,9 +17,10 @@ export const KEY = 'K7QF-2MZD-9XPA';
 /**
  * Starts a server whose Lobby knows KEY, with the helpers of a test on its rooms.
  * The caller disposes `server` when done.
+ * @param {Parameters<typeof startServer>[0]} [options] options of `startServer`, e.g. secrets
  */
-export async function startRoomServer() {
-  const server = await startServer();
+export async function startRoomServer(options) {
+  const server = await startServer(options);
   const lobby = (await server.miniflare.getDurableObjectNamespace('LOBBY')).getByName(LOBBY_NAME);
   await lobby.addKey(await hashKey(KEY), 'K-001');
 
@@ -28,11 +29,11 @@ export async function startRoomServer() {
    * first forgets the key's earlier rooms and counts of today, so each test stays below
    * the key's limits.
    */
-  async function createRoom(name = 'Friday gig', { keep = false, songs = 2 } = {}) {
+  async function createRoom(name = 'Friday gig', { keep = false, songs = 2, key = KEY } = {}) {
     if (!keep) await server.sqlOf('Lobby', LOBBY_NAME, 'DELETE FROM rooms; DELETE FROM daily_stats');
     const response = await server.fetch('/api/room/create', {
       method: 'POST',
-      headers: { [PROTOCOL_HEADER]: String(PROTOCOL), [BAND_KEY_HEADER]: KEY, 'content-type': 'application/gzip' },
+      headers: { [PROTOCOL_HEADER]: String(PROTOCOL), [BAND_KEY_HEADER]: key, 'content-type': 'application/gzip' },
       body: await uploadBody({ name, file: setlistFile(songs) }),
     });
     assert.equal(response.status, 201);

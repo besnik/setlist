@@ -1,7 +1,7 @@
 # The live room server — reference
 
 - **For:** the CEO (operating the server, reading its data) and anyone who changes the server's code.
-- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211) and the admin area (T-212). The admin API's domains (T-213–T-215) are planned; its section says so.
+- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211) the admin area (T-212) and its keys (T-213). The admin API's other domains (T-214, T-215) are planned; its section says so.
 - **Source of truth:** what the server should do is in the spec [live-room.md](specs/live-room.md); why it is built this way is in [ADR P-0016](decisions/P-0016-live-room-server.md); the rules of its code are in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-server). This page says **how it works**: its workflows, its addresses, its messages and its tables. Where this page and the code disagree, the code is right and this page is fixed.
 - **Kept true:** every task that changes an address, a message, an error code, a limit or a table of the server updates this page in the same pull request. A unit test (`tests/worker/unit/server-reference.test.js`) fails when an error code, a limit, a message type or a table column of the code is missing here.
 
@@ -71,7 +71,8 @@ A room ends in one of these ways, all by the room's `end()`:
 
 - **its time:** the room's alarm at `ends_at`, 24 hours after it was created, however active it is;
 - **the leader's `end`** (*End room*);
-- later: the admin closes it (T-214) or its key is revoked (T-213).
+- **its key is revoked** (T-213): the Lobby drops the key's entries in `rooms` at once, so their PINs find no room, and the admin area calls `end()` of each;
+- later: the admin closes it (T-214).
 
 `end()` closes every socket (1000, reason `room-ended`), calls the Lobby's `endRoom` once — it frees the PIN and adds the room's counts to the statistics of the day the room was created — and then deletes **all** the room's storage (setlist, name, token hash, members, counts, alarm). If the Lobby cannot be reached, the room is deleted all the same.
 
@@ -251,11 +252,39 @@ The token is right; touches no data. For trying the token after setting it (T-21
 200 { "status": "ok" }
 ```
 
+### Keys — `/api/admin/room/keys` (T-213)
+
+A band access key is made by the server and shown **once**, in the answer that creates it; the Lobby stores only its hash (table `keys`). Times are ISO 8601 in UTC.
+
+**`POST /api/admin/room/keys`** — a new key, under the next free label (`K-001`, `K-002`, …; a label is never given twice, as keys are never deleted). No body.
+
+```json
+201 { "key": "K7QF-2MZD-9XPA", "label": "K-008", "createdAt": "2026-12-21T20:15:00.000Z" }
+```
+
+**`GET /api/admin/room/keys`** — every key with its use, in the order of their labels; never a hash.
+
+```json
+200 { "keys": [ { "label": "K-008", "createdAt": "…", "revokedAt": null, "liveRooms": 1, "roomsCreated": 12, "lastUsedDay": "2026-12-20" } ] }
+```
+
+- `liveRooms` — rooms the key leads now; `roomsCreated` — rooms it created in the days the statistics keep (800); `lastUsedDay` — the last UTC day it created a room, `null` if never.
+
+**`POST /api/admin/room/keys/<label>/revoke`** — the key creates no room any more (`key-invalid`), and its live rooms end. No body.
+
+```json
+200 { "label": "K-008", "revokedAt": "…", "roomsEnded": 2, "roomsNotEnded": 0 }
+```
+
+- In one step the Lobby marks the key revoked and drops its entries in `rooms`: from then on its PINs find no room, also for a room still being created. Then the admin area calls `end()` of each room: its sockets close with `room-ended`, it reports its counts and deletes its storage ([End of a room](#end-of-a-room)).
+- `roomsNotEnded` counts rooms that could not be reached (logged as an error): nobody can join them, and their members stay until the room's time.
+- Revoking a revoked key changes nothing: the first `revokedAt`, 0 rooms. An unknown label → 404 `not-found`; another method → 405 `method`.
+
 ### Domains *(planned)*
 
-Keys — create (shown once), list with use, revoke, which ends the key's live rooms (T-213); live rooms — list (PIN, room name, key label, created, ends), close (T-214); statistics for N days (T-215). Each task writes its addresses here.
+Live rooms — list (PIN, room name, key label, created, ends), close (T-214); statistics for N days (T-215), both under `/api/admin/room/`. Each task writes its addresses here.
 
-Until T-213, no key can be created outside the tests, so **no room can be created in production**.
+A key can be created only once the admin token is set in Cloudflare (T-216); until then **no room can be created in production**.
 
 ## Data model
 
@@ -270,7 +299,7 @@ One row per band access key; never deleted, so the statistics keep the label.
 | `hash` | TEXT, primary key | SHA-256 of the key in its one form (12 capitals and digits, no dashes) |
 | `label` | TEXT, unique | a label without personal data, e.g. `K-008`; who the band is lives only in the CEO's register (T-217) |
 | `created_at` | INTEGER | when the key was stored |
-| `revoked_at` | INTEGER | when it was revoked (T-213); NULL while it is valid |
+| `revoked_at` | INTEGER | when it was revoked (`/api/admin/room/keys/<label>/revoke`); NULL while it is valid |
 
 ### Lobby — table `rooms`
 

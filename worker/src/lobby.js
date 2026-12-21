@@ -2,8 +2,10 @@
 // ADR P-0016): the one Durable Object that knows the live rooms. It opens a room only
 // for a valid band access key and within the limits per key and of the whole service,
 // gives the room a unique PIN of 4 digits, finds the room by its PIN for whoever
-// connects to it (T-207) and frees the PIN again. Creating, listing and
-// revoking keys (T-213) come later.
+// connects to it (T-207) and frees the PIN again. For the admin API (T-213) it stores a
+// new key under the next label, lists the keys with their use and revokes a key: a
+// revoked key creates no room, and its live rooms lose their entries at once, so nobody
+// can join them; the admin area then ends each of them (admin-room.js).
 //
 // The daily statistics (T-211; live-room.md, *Privacy*): counts only, per day in UTC and
 // key label, never a room name, nickname, setlist or address. The Lobby counts what it
@@ -83,6 +85,7 @@
 
 import { DurableObject } from 'cloudflare:workers';
 import { AddressTries } from './address-tries.js';
+import { LABEL_PATTERN } from './band-key.js';
 import { LIMITS } from './limits.js';
 import { PIN_PATTERN, randomPin } from './pin.js';
 
@@ -94,7 +97,6 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
-const LABEL_PATTERN = /^K-\d{3,6}$/;
 
 /** The label of the statistics for refusals before any key is known; no key's label looks like it. */
 const NO_KEY = '-';
@@ -239,8 +241,8 @@ export class Lobby extends DurableObject {
   }
 
   /**
-   * Stores a new band access key: its hash and label only. Creating the key itself and
-   * showing it once is the admin API's job (T-213).
+   * Stores a band access key under a given label: its hash and label only. The admin API
+   * uses `createKey`, which picks the next label; tests store their own keys here.
    * @param {string} hash SHA-256 of the key, 64 hex digits (`hashKey` of band-key.js)
    * @param {string} label a label without personal data, e.g. `K-008`
    * @param {number} [now] milliseconds (tests pass their own)
@@ -250,6 +252,66 @@ export class Lobby extends DurableObject {
     if (typeof hash !== 'string' || !HASH_PATTERN.test(hash)) throw new TypeError('A key hash is 64 hex digits.');
     if (typeof label !== 'string' || !LABEL_PATTERN.test(label)) throw new TypeError('A key label looks like K-008.');
     return this.sql.exec('INSERT INTO keys (hash, label, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING hash', hash, label, now).toArray().length === 1;
+  }
+
+  /**
+   * Stores a new key under the next free label: `K-001`, `K-002`, … (one more than the
+   * highest; keys are never deleted, so a label is never given twice). The admin API
+   * makes the key and shows it once (T-213); the Lobby gets only its hash.
+   * @param {string} hash SHA-256 of the key, 64 hex digits (`hashKey` of band-key.js)
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {{ label: string, createdAt: number } | null} null when the hash is taken
+   *   (a new random key never is) or no label is left
+   */
+  createKey(hash, now = Date.now()) {
+    const highest = Number(this.sql.exec("SELECT COALESCE(MAX(CAST(substr(label, 3) AS INTEGER)), 0) AS highest FROM keys").one().highest);
+    const label = `K-${String(highest + 1).padStart(3, '0')}`;
+    if (!LABEL_PATTERN.test(label)) return null;
+    return this.addKey(hash, label, now) ? { label, createdAt: now } : null;
+  }
+
+  /**
+   * Every key with its use, in the order of their labels: the live rooms it leads now,
+   * the rooms it created in the days the statistics keep (LIMITS.statsDays) and the last
+   * day it created one (T-213). Never a hash.
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {{ label: string, createdAt: number, revokedAt: number | null, liveRooms: number, roomsCreated: number, lastUsedDay: string | null }[]}
+   */
+  listKeys(now = Date.now()) {
+    return this.sql.exec(`SELECT k.label, k.created_at, k.revoked_at,
+        (SELECT COUNT(*) FROM rooms r WHERE r.key_label = k.label AND r.ends_at > ?) AS live_rooms,
+        (SELECT COALESCE(SUM(s.rooms_created), 0) FROM daily_stats s WHERE s.key_label = k.label) AS rooms_created,
+        (SELECT MAX(s.day) FROM daily_stats s WHERE s.key_label = k.label AND s.rooms_created > 0) AS last_used_day
+      FROM keys k ORDER BY CAST(substr(k.label, 3) AS INTEGER)`, now).toArray().map((row) => ({
+      label: /** @type {string} */ (row.label),
+      createdAt: Number(row.created_at),
+      revokedAt: row.revoked_at === null ? null : Number(row.revoked_at),
+      liveRooms: Number(row.live_rooms),
+      roomsCreated: Number(row.rooms_created),
+      lastUsedDay: /** @type {string | null} */ (row.last_used_day),
+    }));
+  }
+
+  /**
+   * Revokes a key: from now on it creates no room (`checkCreate`, `openRoom`), and the
+   * entries of its rooms are dropped in the same step, so their PINs find no room and a
+   * room still opening (create-room.js) can never be joined. The caller ends the rooms by
+   * their ids (admin-room.js); a room that cannot be reached ends at its time. Revoking a
+   * revoked key changes nothing and keeps its first time.
+   * @param {string} label e.g. `K-008`
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {{ revokedAt: number, roomIds: string[] } | null} null when no key has the label
+   */
+  revokeKey(label, now = Date.now()) {
+    if (typeof label !== 'string' || !LABEL_PATTERN.test(label)) return null;
+    return this.storage.transactionSync(() => {
+      const key = this.sql.exec('SELECT revoked_at FROM keys WHERE label = ?', label).toArray()[0];
+      if (!key) return null;
+      if (key.revoked_at !== null) return { revokedAt: Number(key.revoked_at), roomIds: [] };
+      this.sql.exec('UPDATE keys SET revoked_at = ? WHERE label = ?', now, label);
+      const roomIds = this.sql.exec('DELETE FROM rooms WHERE key_label = ? RETURNING room_id', label).toArray().map((row) => /** @type {string} */ (row.room_id));
+      return { revokedAt: now, roomIds };
+    });
   }
 
   /**

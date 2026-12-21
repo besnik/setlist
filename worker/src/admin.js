@@ -17,6 +17,7 @@
 // never logged by this code (Cloudflare's own log of the call holds it, 7 days).
 
 import { addressOf } from './address.js';
+import { adminRoom } from './admin-room.js';
 import { error, json } from './answers.js';
 import { sameHash, sha256Hex } from './token.js';
 
@@ -39,12 +40,13 @@ function check(request) {
 
 /**
  * The domains of the admin API, by the first part of the path after `/api/admin/`; each
- * gets the call, the rest of its path and the Worker's bindings. Keys (T-213), live rooms
- * (T-214) and statistics (T-215) come here.
+ * gets the call, the rest of its path and the Worker's bindings: `room`, the live room's
+ * (admin-room.js: keys, T-213; live rooms, T-214, and statistics, T-215, come there too).
  * @type {Map<string, (request: Request, path: string, env: object) => Response | Promise<Response>>}
  */
 export const DOMAINS = new Map([
   ['check', check],
+  ['room', adminRoom],
 ]);
 
 /**
