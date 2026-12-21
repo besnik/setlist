@@ -24,6 +24,14 @@ test('the limits hold the values of the spec', () => {
   assert.equal(LIMITS.roomsPerDayTotal, 1000);
   assert.equal(LIMITS.statsDays, 800);
   assert.equal(LIMITS.pinTriesPerAddressPerMinute, 5);
+  assert.equal(LIMITS.roomsPerAddressPerMinute, 5);
+  assert.equal(LIMITS.failedKeyChecksPerAddressPerHour, 10);
+  assert.equal(LIMITS.membersPerRoom, 12);
+  assert.equal(LIMITS.waitingRequestsPerRoom, 10);
+  assert.equal(LIMITS.socketsPerRoom, 40);
+  assert.equal(LIMITS.messageBytes, 1024);
+  assert.equal(LIMITS.messagesPerMember, 20);
+  assert.equal(LIMITS.messagesWindowSeconds, 10);
   assert.equal(LIMITS.roomLifetimeHours, 24);
   assert.equal(LIMITS.lobbyCheckMinutes, 60);
 });

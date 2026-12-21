@@ -10,6 +10,12 @@
 // and drops the entries past their `ends_at`; with no live room the Lobby sets no alarm,
 // so an idle service costs no calls. `openRoom` starts the alarm when it is not set.
 //
+// The tries of each address (T-210): the Worker passes the caller's address
+// (address.js) with each try to create a room and each PIN; the Lobby refuses an address
+// that used up its tries (`too-many-tries`) before it checks the key or the PIN, so a
+// limit of guessing cannot be passed by a lucky guess. The counts live only in the
+// Lobby's memory, never in a table (address-tries.js).
+//
 // There is one Lobby, named `lobby` (so Data Studio opens it by that name): the Worker
 // reaches it with `env.LOBBY.getByName(LOBBY_NAME)` (create-room.js, a module without the
 // runtime's imports) and calls its methods over RPC. A Durable Object
@@ -40,6 +46,7 @@
 //   the primary key is (day, key_label)
 
 import { DurableObject } from 'cloudflare:workers';
+import { AddressTries } from './address-tries.js';
 import { LIMITS } from './limits.js';
 import { PIN_PATTERN, randomPin } from './pin.js';
 
@@ -70,6 +77,8 @@ export class Lobby extends DurableObject {
     super(ctx, env);
     this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
+    /** The tries of each address, in memory only (address-tries.js). */
+    this.tries = new AddressTries();
     this.sql.exec(`CREATE TABLE IF NOT EXISTS keys (
       hash TEXT PRIMARY KEY,
       label TEXT NOT NULL UNIQUE,
@@ -106,15 +115,25 @@ export class Lobby extends DurableObject {
   }
 
   /**
-   * Whether a band access key is valid (known and not revoked): the Worker asks this cheap
-   * question before it reads an upload, so an unknown key costs no unpacking or checking.
-   * `openRoom` checks the key again, as one step with the limits.
+   * The first check of a try to create a room, before the Worker reads its upload: the
+   * address within its tries, then the key valid (known and not revoked), so an unknown
+   * key costs no unpacking or checking. Each call counts a try of the address; a key not
+   * valid counts as a wrong key too (live-room.md, *Security*). `openRoom` checks the key
+   * again, as one step with the limits.
    * @param {string | null} keyHash the hash of the key (`hashKey`)
-   * @returns {boolean}
+   * @param {string} address the caller's address (`addressOf` of address.js)
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {'ok' | 'too-many-tries' | 'key-invalid'}
    */
-  hasKey(keyHash) {
-    if (typeof keyHash !== 'string') return false;
-    return this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
+  checkCreate(keyHash, address, now = Date.now()) {
+    if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
+    if (this.tries.over('create', address, now) || this.tries.over('key', address, now)) return 'too-many-tries';
+    this.tries.count('create', address, now);
+    const valid = typeof keyHash === 'string'
+      && this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
+    if (valid) return 'ok';
+    this.tries.count('key', address, now);
+    return 'key-invalid';
   }
 
   /**
@@ -170,15 +189,24 @@ export class Lobby extends DurableObject {
 
   /**
    * The live room with a PIN, for a socket that connects to it (join-room.js). A room
-   * past its time is no longer live, even before it unregisters.
+   * past its time is no longer live, even before it unregisters. An address that sent
+   * too many PINs of no live room is refused before the PIN is looked up; a PIN of a live
+   * room is never counted, so a whole band on one Wi-Fi joins and comes back freely.
    * @param {string} pin
+   * @param {string} address the caller's address (`addressOf` of address.js)
    * @param {number} [now] milliseconds (tests pass their own)
-   * @returns {string | null} the id of the room's Durable Object, or null
+   * @returns {{ roomId: string } | { refused: 'too-many-tries' | 'room-not-found' }}
+   *   `roomId` is the id of the room's Durable Object
    */
-  findRoom(pin, now = Date.now()) {
-    if (typeof pin !== 'string' || !PIN_PATTERN.test(pin)) return null;
-    const room = this.sql.exec('SELECT room_id FROM rooms WHERE pin = ? AND ends_at > ?', pin, now).toArray()[0];
-    return room ? /** @type {string} */ (room.room_id) : null;
+  findRoom(pin, address, now = Date.now()) {
+    if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
+    if (this.tries.over('pin', address, now)) return { refused: 'too-many-tries' };
+    const room = typeof pin === 'string' && PIN_PATTERN.test(pin)
+      ? this.sql.exec('SELECT room_id FROM rooms WHERE pin = ? AND ends_at > ?', pin, now).toArray()[0]
+      : undefined;
+    if (room) return { roomId: /** @type {string} */ (room.room_id) };
+    this.tries.count('pin', address, now);
+    return { refused: 'room-not-found' };
   }
 
   /**

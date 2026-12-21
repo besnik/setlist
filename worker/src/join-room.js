@@ -6,13 +6,16 @@
 // room's address, not a secret.
 //
 // The Worker checks the protocol and the PIN's form, asks the Lobby for the live room
-// with the PIN and hands the request to the room's own object (room.js), which accepts
+// with the PIN (the Lobby counts a PIN of no live room as a try of the caller's address
+// and refuses `too-many-tries` past its limit, T-210) and hands the request to the
+// room's own object (room.js), which accepts
 // the socket. A browser cannot read the answer of a refused upgrade, so a refusal is a
 // socket too: it gets one message `{ "type": "error", "code": … }` and is closed with
 // code REFUSED and the error code as its reason. No module here imports the runtime's
 // `cloudflare:` modules (WebSocketPair is a global of the runtime), so the router and
 // its unit tests in Node load it.
 
+import { addressOf } from './address.js';
 import { error } from './answers.js';
 import { LOBBY_NAME } from './create-room.js';
 import { REFUSED, errorMessage } from './messages.js';
@@ -46,7 +49,7 @@ export async function joinRoom(request, env, protocol) {
   if (protocol === 'unsupported') return refuseSocket('unavailable');
   const pin = new URL(request.url).searchParams.get('pin') ?? '';
   if (!PIN_PATTERN.test(pin)) return refuseSocket('room-not-found');
-  const roomId = await env.LOBBY.getByName(LOBBY_NAME).findRoom(pin);
-  if (roomId === null) return refuseSocket('room-not-found');
-  return env.ROOM.get(env.ROOM.idFromString(roomId)).fetch(request);
+  const found = await env.LOBBY.getByName(LOBBY_NAME).findRoom(pin, addressOf(request));
+  if (found.refused) return refuseSocket(found.refused);
+  return env.ROOM.get(env.ROOM.idFromString(found.roomId)).fetch(request);
 }
