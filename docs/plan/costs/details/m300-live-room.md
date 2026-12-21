@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200); the file grows with each task PR that uses a lead
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201); the file grows with each task PR that uses a lead
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -10,8 +10,11 @@
 |---|---|---|---|---|---|---|
 | T-200 — server skeleton: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-200 — QA (larger task: new part, deployment) | qa-lead | standard | 38,326 | 0:26 | 3 | 0 blocking, 1 other (fixed) |
-| **Total** | | | **38,326** | **0:26** | **3** | |
+| T-201 — trial of the options, tooling | GM | n/a | n/a | n/a | n/a | not measured |
+| T-201 — light QA (CI, dev tooling) | qa-lead | standard | 39,615 | 0:01 | 4 | 0 blocking, 1 should-fix (fixed), 5 nits (1 fixed) |
+| **Total** | | | **77,941** | **0:27** | **7** | |
 
 ## What drove cost
 
 - T-200: trying the Worker with `wrangler dev` found that the runtime refuses an entry module with exports other than handlers; the entry and the router were split, and a unit test guards it.
+- T-201: one CEO stop for the new dependency. Miniflare 5's configuration is new and its README is out of date; the right shape was found in its types.
