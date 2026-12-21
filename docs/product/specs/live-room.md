@@ -3,7 +3,7 @@
 - **Status:** draft
 
 <!-- M300. Scope, the CEO's agreements of 2026-12-09 and 2026-12-20 and the prototype findings: M300.
-     The decision for the server: ADR P-0016. The server's workflows, API and data model: docs/product/live-room-server.md (T-229). -->
+     The decision for the server: ADR P-0016. The server's workflows, API and data model: docs/product/live-room-server.md. -->
 
 ## Purpose
 
@@ -197,7 +197,7 @@ Conservative (CEO, 2026-12-20): the service is free, so it must not waste the fr
 
 ### Back office *(M300, planned)*
 
-For the CEO, not in the app; the operations and the data model are in the server reference `docs/product/live-room-server.md` (written in T-229).
+For the CEO, not in the app; the operations and the data model are in the [server reference](../live-room-server.md).
 
 - Rule: the CEO creates a key (shown once, never stored in the clear), lists keys with their use (live rooms, rooms in total, last use), revokes a key (its live rooms end), lists live rooms (PIN, room name, key label, created, ends) and closes a room, and reads the daily statistics for N days — through the admin API, guarded by one admin token.
 - Rule: the skill `live-room-admin` revokes a key or closes a room only after the CEO confirms it in chat, and shows a new key only to the CEO (never written to a file).
@@ -227,7 +227,7 @@ The chosen variant and its exact values go into this section in the task's PR. S
 - **CSP:** none needed — same origin, `connect-src 'self'` covers `https:` and `wss:` of the same host.
 - **The protocol version** goes with every call (`x-protocol` header, `v` in the WebSocket address); the server answers a too old app with the code `update` (426), an app newer than the server with `unavailable` (400). `GET /api/room/health` answers without it (T-200).
 - **Logs:** Workers Logs records the request headers of every call of the code and redacts only the values of headers whose name holds `token`, `key`, `secret` or `auth`: a header that carries the band access key, a leader token or a member's secret is named with one of these words (e.g. `x-band-key`, `x-leader-token`).
-- **Messages, tables and addresses** in detail: the server reference `docs/product/live-room-server.md` (T-229), kept true by every server task.
+- **Messages, tables and addresses** in detail: the [server reference](../live-room-server.md), kept true by every server task.
 
 ## Out of scope
 
