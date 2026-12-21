@@ -25,6 +25,7 @@ test('the limits hold the values of the spec', () => {
   assert.equal(LIMITS.statsDays, 800);
   assert.equal(LIMITS.pinTriesPerAddressPerMinute, 5);
   assert.equal(LIMITS.roomLifetimeHours, 24);
+  assert.equal(LIMITS.lobbyCheckMinutes, 60);
 });
 
 test('every error code has an error HTTP status', () => {
