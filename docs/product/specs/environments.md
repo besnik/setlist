@@ -37,6 +37,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 - Rule: given a bad release, the CEO rolls the Worker back to its previous version in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`, with no new commit.
 - Rule: a merge publishes nothing to GitHub Pages, and the repository has no files for it; GitHub Pages is turned off in the repository's settings (the CEO, 2026-12-13). The old address `https://besnik.github.io/setlist/` no longer opens the app; songs saved there are not carried over (the CEO had none of their own there).
 - Rule: the README links to the prod app.
+- Rule: the Worker also carries the live room's server (`worker/`, M300, [P-0016](../decisions/P-0016-live-room-server.md)): its code answers only addresses that are no file of the app (`/api/…`), so the app's files are served as before. A preview runs the server of its own pull request, and later its own, separate rooms.
 
 ### Search engines *(M103)*
 

@@ -1,6 +1,6 @@
 # Architecture
 
-Setlist is an offline-first Progressive Web App. All data lives on the user's device; there is no backend.
+Setlist is an offline-first Progressive Web App. All data lives on the user's device; the only server of ours is the live room's (`worker/`, M300, [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)), which gets one setlist when a band starts a room and deletes it when the room ends.
 Decisions behind this page: [ADR P-0004](docs/product/decisions/P-0004-tech-stack-and-architecture.md) (stack and architecture), [ADR P-0005](docs/product/decisions/P-0005-dev-tooling-tests-and-deployment.md) (tooling, tests, deployment), [ADR P-0006](docs/product/decisions/P-0006-screens-views-and-components.md) (screens, views and components).
 
 ## Technical constraints
@@ -39,14 +39,21 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
 tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
 tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import); `songs-in-the-wild/` is the corpus of anonymised song texts of M202, read by a unit test
+tests/worker/unit/    unit tests of the server (node --test)
 tests/tools/          tests of the development tools
+worker/               the server of the live room (M300, ADR P-0016): plain JavaScript modules of the
+                      Worker `setlist`, no build, no runtime dependency; it may import the app's pure
+                      domain layer and the runtime's `cloudflare:` modules. See "The server"
+  src/index.js        the Worker's entry: exports only the handler (and later the Durable Object
+                      classes) — workerd refuses to start on any other export
+  src/router.js       the router of /api/, the protocol version, the JSON answers
 tools/                development tools for the whole repository (dev server, check and its snapshot of the stored shape `stored-shape.json`, build of the published folder)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
-wrangler.jsonc        the Cloudflare Worker `setlist`: no code, it serves the folder tools/build.js assembles in _site/ (git-ignored)
+wrangler.jsonc        the Cloudflare Worker `setlist`: it serves the folder tools/build.js assembles in _site/ (git-ignored), and its code worker/src/index.js answers every address that is no file there
 ```
 
-Future parts get their own folder when they are needed, e.g. `server/`. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `HOMEPAGE_URL` in `domain/feedback-mail.js`.
+Future parts get their own folder when they are needed. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `HOMEPAGE_URL` in `domain/feedback-mail.js`.
 
 ## Layers of the app
 
@@ -363,6 +370,18 @@ Long functions are hard to change and hide duplicated code (golden principle 13,
 - **An exception** is a function that does one job that reads better in one piece (e.g. a table of cases): the line above it says why, `// check: long function — <reason>`. The GM (or the Engineering lead) decides whether a case is a real exception and names every new marker in its PR, so the CEO sees it; splitting stays the default.
 - `npm run check` enforces it with a small scanner, not a JavaScript parser (no dependency): it blanks out comments, strings, template text and regular expressions, then pairs the braces of declarations, methods and arrow functions with a block body. It treats a `/` as a regular expression unless it follows a value; code it misreads shows as a wrong length — rewrite the line more plainly.
 
+## The server
+
+The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.md), [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)). Its workflows, API and data model will be in one place, the server reference `docs/product/live-room-server.md` (T-229); this section holds only the rules of the code.
+
+- **Static files keep priority.** The Worker `setlist` serves the app's files itself; its code runs only for an address that is no file (`wrangler.jsonc`: `main` with `assets`, no `run_worker_first`). The router answers `/api/…` with JSON (never cached) and anything else with a plain 404, as before the code existed. The app's service worker passes `/api/` calls to the network: they are in no cache.
+- **Addresses:** the app's API `/api/room/…` and the admin area `/api/admin/<domain>/…` (T-212). Today: `GET /api/room/health` → `{ "status": "ok", "protocol": 1, "minProtocol": 1 }`, for scripts and checks, needs no protocol header.
+- **Protocol version:** every other call of the app's API sends `x-protocol: <n>`. Missing, not a whole number or older than `MIN_PROTOCOL` → 426 with the code `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the WebSocket messages change; `MIN_PROTOCOL` only when the server stops serving an older app.
+- **Errors:** `{ "error": { "code": "…" } }`; an unexpected error is logged and answered 500 `unavailable`. One place of the codes and the limits: T-202 (`limits.js`).
+- **The entry exports only handlers.** The runtime takes every export of `worker/src/index.js` as a handler or a Durable Object class and refuses to start otherwise; constants and functions live in other modules (a unit test checks it).
+- **Logs (Workers Logs, 7 days):** each call of the code is logged with its method, address and request headers; Cloudflare redacts the values of headers whose name holds `token`, `key`, `secret` or `auth`. So a token or key never goes into an address, a header that carries one is named with one of those words, and the code logs only unexpected errors, never a request.
+- **Tried locally** with `npx wrangler dev` after `node tools/build.js prod _site` (until T-201 brings the tooling); `npm start` serves only the app.
+
 ## Parts and tests
 
 Each part of the app, its technology and how to run its tests (golden principle *A lean test base in the repository*).
@@ -370,6 +389,7 @@ Each part of the app, its technology and how to run its tests (golden principle 
 | Part | Technology | Tests | Command |
 |---|---|---|---|
 | `app/` | HTML, CSS, JavaScript (ES modules) | `tests/app/unit` (`node --test`), `tests/app/e2e` (Playwright: Chromium; WebKit in CI) | `npm run test:unit`, `npm run test:e2e` |
+| `worker/` | JavaScript modules on Cloudflare Workers (the live room's server) | `tests/worker/unit` (`node --test`, Node's own `Request` and `Response`; running it with Durable Objects: T-201) | `npm run test:unit` |
 | `tools/` | Node.js scripts (development only) | `tests/tools` (`node --test`) | `npm run test:unit` |
 | **All** | | | `npm test` |
 
