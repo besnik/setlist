@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211); the file grows with each task PR that uses a lead
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), T-213; the file grows with each task PR that uses a lead
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -33,7 +33,9 @@
 | T-229 — server reference: written by the GM, no lead (docs; small task outside a risky area) | GM | n/a | n/a | n/a | n/a | not measured |
 | T-212 — admin area: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-212 — light QA (security) | qa-lead | standard | 33,965 | 0:01 | 5 | 0 blocking, 1 should-fix (fixed: the spec's log line), 2 suggestions (fixed: a wrapped comment, a test of encoded and doubled paths) |
-| **Total** | | | **469,775** | **0:37** | **57** | |
+| T-213 — keys through the admin API: implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-213 — light QA (security, stored data) | qa-lead | standard | 75,192 | 0:01 | 11 | 0 blocking, 2 should-fix (fixed: the audit line of a failing domain, a stale comment), 4 nits (3 fixed: a comment on the race with *Create room*, two doc wordings; 1 keep: a room not reached at revoke ends at its time) |
+| **Total** | | | **544,967** | **0:38** | **68** | |
 
 ## What drove cost
 
@@ -50,3 +52,4 @@
 - T-211: one CEO stop for the plan (the columns, the day of a room's counts, the label `-`). QA found that refusals of an address, unbounded, wrote a row each and could use up the free rows written before the free requests; they are kept in memory and written at most once a minute. The runtime tests got `restart()` (Miniflare's `setOptions`), which rebuilds every object with its storage, to test the Lobby's migration of an old table.
 - T-229: no CEO stop. Writing the reference from the code found `ARCHITECTURE.md` out of date (the Lobby's `hasKey`, now `checkCreate`; `daily_stats` with one count): its server section now links the reference instead of repeating the tables, and a unit test keeps the reference naming every error code, limit, message type and column.
 - T-212: one CEO stop for the rate limit (20 calls a minute per address). Miniflare has no secret with a value, so the tests give `ADMIN_TOKEN` as a text binding; `wrangler deploy --dry-run` confirmed that the configuration takes the Rate Limiting binding, also under `previews`.
+- T-213: no CEO stop (a clear, approved task; the GM's choices are in the PR: labels given by the server, revoke drops the room entries before it ends the rooms). QA found that a domain that throws skipped the audit line; the admin area now logs it with 500.

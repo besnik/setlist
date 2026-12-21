@@ -1,7 +1,7 @@
 # The live room server — reference
 
 - **For:** the CEO (operating the server, reading its data) and anyone who changes the server's code.
-- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211) the admin area (T-212) and its keys (T-213). The admin API's other domains (T-214, T-215) are planned; its section says so.
+- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211), the admin area (T-212) and its keys (T-213). The admin API's other domains (T-214, T-215) are planned; its section says so.
 - **Source of truth:** what the server should do is in the spec [live-room.md](specs/live-room.md); why it is built this way is in [ADR P-0016](decisions/P-0016-live-room-server.md); the rules of its code are in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-server). This page says **how it works**: its workflows, its addresses, its messages and its tables. Where this page and the code disagree, the code is right and this page is fixed.
 - **Kept true:** every task that changes an address, a message, an error code, a limit or a table of the server updates this page in the same pull request. A unit test (`tests/worker/unit/server-reference.test.js`) fails when an error code, a limit, a message type or a table column of the code is missing here.
 
@@ -268,7 +268,7 @@ A band access key is made by the server and shown **once**, in the answer that c
 200 { "keys": [ { "label": "K-008", "createdAt": "…", "revokedAt": null, "liveRooms": 1, "roomsCreated": 12, "lastUsedDay": "2026-12-20" } ] }
 ```
 
-- `liveRooms` — rooms the key leads now; `roomsCreated` — rooms it created in the days the statistics keep (800); `lastUsedDay` — the last UTC day it created a room, `null` if never.
+- `liveRooms` — rooms the key leads now; `roomsCreated` — rooms it created in the days the statistics keep (800); `lastUsedDay` — the last UTC day it created a room, `null` if none in the days the statistics keep.
 
 **`POST /api/admin/room/keys/<label>/revoke`** — the key creates no room any more (`key-invalid`), and its live rooms end. No body.
 

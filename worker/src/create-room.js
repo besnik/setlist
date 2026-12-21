@@ -74,6 +74,9 @@ export async function createRoom(request, env) {
   const opened = await lobby.openRoom(keyHash, roomId.toString(), createdAt);
   if (opened.refused) return error(opened.refused);
   const { pin, keyLabel, endsAt } = opened;
+  // If the key is revoked right now, the Lobby has already dropped this room's entry and
+  // the admin area may end the room before it opens: `open` then fails (500, nothing
+  // kept), or in the rarest case opens a room nobody can join, which ends at its time.
   try {
     await env.ROOM.get(roomId).open({ pin, name: upload.name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist, songCount: upload.songs.length });
   } catch (failure) {

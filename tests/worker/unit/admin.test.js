@@ -219,3 +219,11 @@ test('the domain room needs the token like every other', async () => {
   }
   assert.deepEqual(calls, []);
 });
+
+test('a domain that fails is still in the audit with 500', async () => {
+  const { env } = fakeRooms();
+  env.LOBBY = { getByName: () => ({ listKeys: async () => { throw new Error('Lobby not reached'); } }) };
+  const response = await route(admin('/api/admin/room/keys'), env).catch(() => null);
+  assert.equal(response, null, 'route throws; handle answers unavailable');
+  assert.deepEqual(lines.filter(([level]) => level === 'log'), [['log', { admin: { method: 'GET', path: '/api/admin/room/keys', status: 500 } }]]);
+});

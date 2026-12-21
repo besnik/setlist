@@ -119,7 +119,16 @@ async function answer(request, path, env) {
  * @returns {Promise<Response>}
  */
 export async function admin(request, path, env) {
-  const response = await answer(request, path, env);
-  console.log({ admin: { method: request.method, path: ADMIN_PREFIX + path, status: response.status } });
+  const log = (status) => console.log({ admin: { method: request.method, path: ADMIN_PREFIX + path, status } });
+  let response;
+  try {
+    response = await answer(request, path, env);
+  } catch (failure) {
+    // A domain that fails (e.g. the Lobby not reached) is still in the audit; the router
+    // logs the error and answers `unavailable` (500).
+    log(500);
+    throw failure;
+  }
+  log(response.status);
   return response;
 }
