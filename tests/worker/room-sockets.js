@@ -44,10 +44,12 @@ export async function startRoomServer() {
   /**
    * Opens a socket and keeps what it receives: `next(type)` waits for the next message of
    * a type (others are skipped), `closed` resolves with the close's code and reason.
+   * The socket comes from an address of its own unless `address` is given.
    */
-  async function connect({ pin, v = String(PROTOCOL) }) {
+  async function connect({ pin, v = String(PROTOCOL), address }) {
     const query = new URLSearchParams({ v, ...(pin === undefined ? {} : { pin }) });
-    const response = await server.fetch(`/api/room/socket?${query}`, { headers: { upgrade: 'websocket' } });
+    const headers = { upgrade: 'websocket', ...(address === undefined ? {} : { 'cf-connecting-ip': address }) };
+    const response = await server.fetch(`/api/room/socket?${query}`, { headers });
     assert.equal(response.status, 101);
     const socket = response.webSocket;
     const inbox = [];

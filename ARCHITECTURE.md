@@ -53,7 +53,9 @@ worker/               the server of the live room (M300, ADR P-0016): plain Java
   src/pin.js          the PIN of a room: its pattern and a random PIN (pure)
   src/band-key.js     the band access key: its one form and its SHA-256 hash (pure)
   src/lobby.js        Durable Object `Lobby`: opens a room for a valid band key within the
-                      limits, gives and frees the PINs
+                      limits, gives and frees the PINs, counts the tries of each address
+  src/address.js      the caller's address for the limits: IPv4, or the /64 of IPv6 (pure)
+  src/address-tries.js the tries of each address in their windows, in memory only (pure)
   src/token.js        the secrets of a room (the leader token): random, kept as SHA-256 (pure)
   src/upload.js       reading a body and unpacking gzip, each up to a limit (pure)
   src/room-file.js    the upload of Create room: the room name and one checked setlist (pure,
@@ -61,11 +63,11 @@ worker/               the server of the live room (M300, ADR P-0016): plain Java
   src/create-room.js  POST /api/room/create: the key, the upload, the Lobby, the room
   src/join-room.js    GET /api/room/socket: the protocol and the PIN, the Lobby finds the room,
                       the room takes the WebSocket; a refusal is a socket with one error
-  src/messages.js     the WebSocket messages of a room: reading them, the nickname's rules,
-                      the error message (pure)
+  src/messages.js     the WebSocket messages of a room: reading them, their size, the
+                      nickname's rules, the error message (pure)
   src/room.js         Durable Object `Room`: one live room, its fixed setlist, the hash of the
                       leader token, its members and their right to switch, the current song,
-                      the lock; the WebSockets with hibernation
+                      the lock; the WebSockets with hibernation and their limits
 tools/                development tools for the whole repository (dev server, check and its snapshot of the stored shape `stored-shape.json`, build of the published folder)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only

@@ -12,10 +12,10 @@ import { setlistFile, uploadBody } from '../room-upload.js';
 const KEY = 'K7QF-2MZD-9XPA';
 
 /** Bindings that record their calls; the room's `open` fails when asked to. */
-function bindings({ refused, roomFails = false, knownKey = true, freeFails = false } = {}) {
+function bindings({ refused, roomFails = false, checked = 'ok', freeFails = false } = {}) {
   const calls = [];
   const lobby = {
-    hasKey: async (keyHash) => { calls.push(['hasKey', keyHash]); return knownKey; },
+    checkCreate: async (keyHash, address) => { calls.push(['checkCreate', keyHash, address]); return checked; },
     openRoom: async (keyHash, roomId, now) => {
       calls.push(['openRoom', keyHash, roomId]);
       return refused ? { refused } : { pin: '4821', keyLabel: 'K-001', createdAt: now, endsAt: now + 1000 };
@@ -43,16 +43,16 @@ function bindings({ refused, roomFails = false, knownKey = true, freeFails = fal
 
 const post = async (upload, key = KEY) => new Request('https://setlist.example/api/room/create', {
   method: 'POST',
-  headers: { [BAND_KEY_HEADER]: key },
+  headers: { [BAND_KEY_HEADER]: key, 'cf-connecting-ip': '203.0.113.7' },
   body: await uploadBody(upload),
 });
 
-test('the key\'s hash, never the key, goes to the one Lobby, then the room opens', async () => {
+test('the key\'s hash, never the key, and the caller\'s address go to the one Lobby, then the room opens', async () => {
   const { env, calls } = bindings();
   const response = await createRoom(await post({ name: 'Gig', file: setlistFile(2) }), env);
   assert.equal(response.status, 201);
   assert.deepEqual(calls[0], ['lobby', LOBBY_NAME]);
-  assert.deepEqual(calls[1], ['hasKey', await hashKey(KEY)]);
+  assert.deepEqual(calls[1], ['checkCreate', await hashKey(KEY), '203.0.113.7']);
   assert.deepEqual(calls[2], ['openRoom', await hashKey(KEY), 'room-1']);
   const [, room] = calls[3];
   assert.equal(room.pin, '4821');
@@ -65,18 +65,18 @@ test('a bad upload is refused before the Lobby opens a room', async () => {
   const { env, calls } = bindings();
   const response = await createRoom(await post({ name: 'Gig', file: { ...setlistFile(1), setlists: [] } }), env);
   assert.equal(response.status, 400);
-  assert.deepEqual(calls.map(([name]) => name), ['lobby', 'hasKey']);
+  assert.deepEqual(calls.map(([name]) => name), ['lobby', 'checkCreate']);
 });
 
-test('a key the Lobby does not know is refused before the body is read', async () => {
-  const { env, calls } = bindings({ knownKey: false });
+for (const code of ['key-invalid', 'too-many-tries']) test(`a refusal of the first check (${code}) comes before the body is read`, async () => {
+  const { env, calls } = bindings({ checked: code });
   let read = false;
   const body = new ReadableStream({ pull(controller) { read = true; controller.close(); } }, { highWaterMark: 0 });
   const request = new Request('https://setlist.example/api/room/create', { method: 'POST', headers: { [BAND_KEY_HEADER]: KEY }, body, duplex: 'half' });
   const response = await createRoom(request, env);
-  assert.deepEqual(await response.json(), { error: { code: 'key-invalid' } });
+  assert.deepEqual(await response.json(), { error: { code } });
   assert.equal(read, false);
-  assert.deepEqual(calls.map(([name]) => name), ['lobby', 'hasKey']);
+  assert.deepEqual(calls.map(([name]) => name), ['lobby', 'checkCreate']);
 });
 
 test('a refusal of the Lobby is the answer, and no room opens', async () => {

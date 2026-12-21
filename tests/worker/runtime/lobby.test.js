@@ -187,11 +187,56 @@ test('a room opens once, and a room without an id does not open', async () => {
   await assert.rejects(lobby.openRoom(KEY_A, '', NOW), /room id/);
 });
 
-test('hasKey knows a valid key only, not a revoked or unknown one', async () => {
+test('the first check of a create knows a valid key only, not a revoked or unknown one', async () => {
   const lobby = await lobbyWithKeys();
-  assert.equal(await lobby.hasKey(KEY_A), true);
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.1', NOW), 'ok');
   await sql("UPDATE keys SET revoked_at = ? WHERE label = 'K-002'", NOW);
-  assert.equal(await lobby.hasKey(KEY_B), false);
-  assert.equal(await lobby.hasKey(await hashKey('2345-6789-ABCD')), false);
-  assert.equal(await lobby.hasKey(null), false);
+  assert.equal(await lobby.checkCreate(KEY_B, '203.0.113.2', NOW), 'key-invalid');
+  assert.equal(await lobby.checkCreate(await hashKey('2345-6789-ABCD'), '203.0.113.3', NOW), 'key-invalid');
+  assert.equal(await lobby.checkCreate(null, '203.0.113.4', NOW), 'key-invalid');
+  await assert.rejects(lobby.checkCreate(KEY_A, '', NOW), /address/);
+});
+
+const MINUTE = 60 * 1000;
+
+test('an address tries to create at most its rooms a minute, a valid key or not; another address is not held up', async () => {
+  const lobby = await lobbyWithKeys();
+  for (let i = 0; i < LIMITS.roomsPerAddressPerMinute; i += 1) assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.10', NOW + i), 'ok');
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.10', NOW + 10), 'too-many-tries');
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.11', NOW + 10), 'ok');
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.10', NOW + MINUTE), 'ok');
+});
+
+test('an address sends at most its wrong keys an hour; then even a valid key is refused, so a guess cannot pass', async () => {
+  const lobby = await lobbyWithKeys();
+  const wrong = await hashKey('2345-6789-ABCD');
+  // Spread over the hour, so the limit of creates a minute is not reached.
+  for (let i = 0; i < LIMITS.failedKeyChecksPerAddressPerHour; i += 1) {
+    assert.equal(await lobby.checkCreate(wrong, '203.0.113.20', NOW + i * MINUTE), 'key-invalid');
+  }
+  const later = NOW + LIMITS.failedKeyChecksPerAddressPerHour * MINUTE;
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.20', later), 'too-many-tries');
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.20', NOW + HOUR), 'ok');
+});
+
+test('a PIN of a live room finds it from any address and is never counted; a PIN of no room is', async () => {
+  const stub = await lobbyWithKeys();
+  // An answer over RPC as plain data.
+  const lobby = { findRoom: async (...args) => JSON.parse(JSON.stringify(await stub.findRoom(...args))) };
+  const { pin } = await stub.openRoom(KEY_A, 'room-pin', NOW);
+  // A whole band on one Wi-Fi joins and comes back: more than the limit, all found.
+  for (let i = 0; i < LIMITS.pinTriesPerAddressPerMinute * 3; i += 1) {
+    assert.deepEqual(await lobby.findRoom(pin, '203.0.113.30', NOW + i), { roomId: 'room-pin' });
+  }
+  const other = pin === '1000' ? '1001' : '1000';
+  for (let i = 0; i < LIMITS.pinTriesPerAddressPerMinute; i += 1) {
+    assert.deepEqual(await lobby.findRoom(other, '203.0.113.30', NOW + 100 + i), { refused: 'room-not-found' });
+  }
+  // Used up: even the right PIN is refused for a while, from this address only.
+  assert.deepEqual(await lobby.findRoom(pin, '203.0.113.30', NOW + 200), { refused: 'too-many-tries' });
+  assert.deepEqual(await lobby.findRoom(pin, '203.0.113.31', NOW + 200), { roomId: 'room-pin' });
+  assert.deepEqual(await lobby.findRoom(pin, '203.0.113.30', NOW + 100 + MINUTE), { roomId: 'room-pin' });
+  // A room past its time is no room.
+  assert.deepEqual(await lobby.findRoom(pin, '203.0.113.32', NOW + DAY), { refused: 'room-not-found' });
+  await assert.rejects(stub.findRoom(pin, '', NOW), /address/);
 });

@@ -5,8 +5,10 @@
 // leader token, once: the server keeps only the token's hash.
 //
 // The order of the work, cheapest first and nothing kept until all is checked:
-//   1. the key: no key, no key's form (both without the Lobby), or a key the Lobby does
-//      not know or revoked (`hasKey`) is `key-invalid` before the body is read;
+//   1. the address and the key: no key or no key's form is `key-invalid` without the
+//      Lobby (no guess of a key); then the Lobby counts the try of the caller's address
+//      and refuses `too-many-tries` past its limits, and a key it does not know or
+//      revoked is `key-invalid` (`checkCreate`), all before the body is read;
 //   2. the body: at most LIMITS.uploadCompressedBytes, unpacked at most
 //      LIMITS.uploadUnpackedBytes (upload.js), then the upload's rules (room-file.js);
 //   3. the Lobby: the key again and the limits per key and of the service, and the PIN
@@ -16,6 +18,7 @@
 // No module here imports the runtime's `cloudflare:` modules, so the router and its unit
 // tests in Node load it.
 
+import { addressOf } from './address.js';
 import { BAND_KEY_HEADER, hashKey } from './band-key.js';
 import { LIMITS } from './limits.js';
 import { readRoomUpload, roomFileText } from './room-file.js';
@@ -52,7 +55,8 @@ export async function createRoom(request, env) {
   const keyHash = await hashKey(request.headers.get(BAND_KEY_HEADER));
   if (keyHash === null) return error('key-invalid');
   const lobby = env.LOBBY.getByName(LOBBY_NAME);
-  if (!(await lobby.hasKey(keyHash))) return error('key-invalid');
+  const checked = await lobby.checkCreate(keyHash, addressOf(request));
+  if (checked !== 'ok') return error(checked);
   const upload = await readUpload(request);
   if (!upload.ok) return error(upload.code);
 

@@ -30,9 +30,9 @@ before(async () => {
 after(() => server?.dispose());
 
 /** Calls *Create room* with a body (bytes) and a key. */
-const create = (body, { key = KEY, protocol = PROTOCOL } = {}) => server.fetch('/api/room/create', {
+const create = (body, { key = KEY, protocol = PROTOCOL, address } = {}) => server.fetch('/api/room/create', {
   method: 'POST',
-  headers: { [PROTOCOL_HEADER]: String(protocol), [BAND_KEY_HEADER]: key, 'content-type': 'application/gzip' },
+  headers: { [PROTOCOL_HEADER]: String(protocol), [BAND_KEY_HEADER]: key, 'content-type': 'application/gzip', ...(address ? { 'cf-connecting-ip': address } : {}) },
   body,
 });
 
@@ -134,6 +134,17 @@ test('the key\'s limit of live rooms is answered by the Lobby', async () => {
   }
   assert.equal(pins.size, LIMITS.liveRoomsPerKey);
   assert.equal(await refusal(await create(await body()), 429), 'key-rooms-limit');
+});
+
+test('an address that tried too often is refused before its key or its body (T-210)', async () => {
+  const body = await uploadBody({ name: 'Gig', file: setlistFile(1) });
+  const address = '198.51.100.70';
+  for (let i = 0; i < LIMITS.roomsPerAddressPerMinute; i += 1) {
+    assert.equal(await refusal(await create(body, { key: REVOKED, address }), 403), 'key-invalid');
+  }
+  assert.equal(await refusal(await create(body, { address }), 429), 'too-many-tries');
+  await endRooms();
+  assert.equal((await create(body, { address: '198.51.100.71' })).status, 201);
 });
 
 test('create takes only POST', async () => {

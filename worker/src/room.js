@@ -65,6 +65,17 @@
 // same: the Lobby treats its PIN as free from `ends_at` on and drops the entry in its
 // hourly check (lobby.js).
 //
+// Protection against abuse (T-210; live-room.md, *Limits*): the room accepts at most
+// LIMITS.socketsPerRoom open sockets (more are refused `room-full`), so sockets that
+// never say who they are cannot pile up. A message longer than LIMITS.messageBytes closes
+// its socket with `too-big`, and more than LIMITS.messagesPerMember messages of one
+// socket in LIMITS.messagesWindowSeconds close it with `too-many-tries`: the app never
+// comes near either, so only a flood is stopped, before it uses up Cloudflare's free
+// limits. A `join` is refused `room-full` while the room has LIMITS.membersPerRoom members
+// or LIMITS.waitingRequestsPerRoom waiting requests; an `approve` in a full room sends the
+// request away with `room-full` and tells the leader the same error. No limit counts the
+// requests of one address: a band on the Wi-Fi of a club shares one (address.js).
+//
 // Everything the room needs lives in its storage, never only in memory: the object is
 // rebuilt on every wake (hibernation), so the constructor stays cheap.
 //
@@ -96,14 +107,16 @@
 //
 // A socket's attachment (it outlives hibernation, as the storage): `{ role: 'new' }` until
 // its first message, then `{ role: 'waiting', requestId, nickname, askedAt }`,
-// `{ role: 'member', memberId }` or `{ role: 'leader' }`.
+// `{ role: 'member', memberId }` or `{ role: 'leader' }`; each may also hold `rate`,
+// `{ start, count }`, the socket's messages in its current window (T-210), which a new
+// role keeps (`attach`).
 
 import { DurableObject } from 'cloudflare:workers';
 import { error } from './answers.js';
 import { LOBBY_NAME } from './create-room.js';
 import { refuseSocket } from './join-room.js';
 import { LIMITS } from './limits.js';
-import { PING, PONG, REFUSED, errorMessage, nicknameKey, readMessage, readNickname } from './messages.js';
+import { PING, PONG, REFUSED, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from './messages.js';
 import { SECRET_PATTERN, randomSecret, sameHash, sha256Hex } from './token.js';
 
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
@@ -165,6 +178,7 @@ export class Room extends DurableObject {
   fetch(request) {
     if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return error('bad-request');
     if (!this.#room()) return refuseSocket('room-not-found');
+    if (this.#open().length >= LIMITS.socketsPerRoom) return refuseSocket('room-full');
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ role: 'new' });
@@ -180,6 +194,8 @@ export class Room extends DurableObject {
     const room = this.#room();
     if (!room) return refuse(socket, 'room-not-found');
     const who = socket.deserializeAttachment() ?? { role: 'new' };
+    if (tooBig(data)) return refuse(socket, 'too-big');
+    if (!countMessage(socket, who, Date.now())) return refuse(socket, 'too-many-tries');
     const message = readMessage(data);
     if (message?.type === 'ping') return send(socket, PONG); // a heartbeat in another spelling
     if (who.role === 'new') {
@@ -226,20 +242,23 @@ export class Room extends DurableObject {
 
   /**
    * `join`: a request to join with a nickname, which no member and no other request uses.
-   * A locked room refuses it first, so a locked room tells nothing about its nicknames.
+   * A locked room refuses it first, then a full one (members or waiting requests), so
+   * neither tells anything about its nicknames.
    * @param {WebSocket} socket
    * @param {{ nickname?: unknown }} message
    * @param {RoomRow} room
    */
   #join(socket, message, room) {
     if (room.locked === 1) return refuse(socket, 'room-locked');
+    if (this.#memberCount() >= LIMITS.membersPerRoom) return refuse(socket, 'room-full');
+    if (this.#open().filter(({ who }) => who.role === 'waiting').length >= LIMITS.waitingRequestsPerRoom) return refuse(socket, 'room-full');
     const read = readNickname(message.nickname);
     if (!read.ok) return refuse(socket, read.code);
     const key = nicknameKey(read.nickname);
     const member = this.sql.exec('SELECT 1 FROM members WHERE nickname_key = ?', key).toArray().length === 1;
     const asked = this.#open().some(({ who }) => who.role === 'waiting' && nicknameKey(who.nickname) === key);
     if (member || asked) return refuse(socket, 'nickname-taken');
-    socket.serializeAttachment({ role: 'waiting', requestId: crypto.randomUUID(), nickname: read.nickname, askedAt: Date.now() });
+    attach(socket, { role: 'waiting', requestId: crypto.randomUUID(), nickname: read.nickname, askedAt: Date.now() });
     send(socket, JSON.stringify({ type: 'waiting', name: room.name }));
     this.#sendPeople();
   }
@@ -257,7 +276,7 @@ export class Room extends DurableObject {
     if (socket.deserializeAttachment()?.role !== 'new') return;
     // The room may have ended meanwhile.
     if (!valid || !this.#room()) return refuse(socket, 'room-not-found');
-    socket.serializeAttachment({ role: 'leader' });
+    attach(socket, { role: 'leader' });
     send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString(), song: this.#currentSong(), locked: this.#locked() }));
     this.#sendPeople();
   }
@@ -280,7 +299,7 @@ export class Room extends DurableObject {
     // the right and the current song may have changed too.
     const now = valid && this.#room() ? this.sql.exec('SELECT can_switch FROM members WHERE id = ?', memberId).toArray()[0] : undefined;
     if (!now) return refuse(socket, 'room-not-found');
-    socket.serializeAttachment({ role: 'member', memberId });
+    attach(socket, { role: 'member', memberId });
     send(socket, JSON.stringify({ type: 'welcome', memberId, nickname: row.nickname, name: room.name, canSwitch: now.can_switch === 1, song: this.#currentSong() }));
     this.#sendPeople();
   }
@@ -288,7 +307,9 @@ export class Room extends DurableObject {
   /**
    * `approve`: the leader lets a waiting device in, with the right to switch when
    * `canSwitch` is true. A request that is gone (its socket closed) is ignored; the
-   * leader's list shows it gone. The device gets its `welcome`, then the setlist.
+   * leader's list shows it gone. The device gets its `welcome`, then the setlist. In a
+   * room with LIMITS.membersPerRoom members the request is sent away with `room-full`,
+   * and the leader gets the same error.
    * @param {WebSocket} leader
    * @param {{ requestId?: unknown, canSwitch?: unknown }} message
    * @param {{ name: string }} room
@@ -303,6 +324,11 @@ export class Room extends DurableObject {
     const request = this.#waiting(requestId);
     if (!request) return this.#sendPeople();
     const { socket, who } = request;
+    if (this.#memberCount() >= LIMITS.membersPerRoom) {
+      refuse(socket, 'room-full');
+      send(leader, errorMessage('room-full'));
+      return this.#sendPeople(socket);
+    }
     const memberId = crypto.randomUUID();
     const kept = this.sql.exec(
       'INSERT INTO members (id, nickname, nickname_key, secret_hash, joined_at, can_switch) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',
@@ -312,7 +338,7 @@ export class Room extends DurableObject {
       refuse(socket, 'nickname-taken');
       return this.#sendPeople(socket);
     }
-    socket.serializeAttachment({ role: 'member', memberId });
+    attach(socket, { role: 'member', memberId });
     send(socket, JSON.stringify({ type: 'welcome', memberId, secret, nickname: who.nickname, name: room.name, canSwitch, song: this.#currentSong() }));
     this.#sendSetlist(socket);
     this.#sendPeople();
@@ -404,6 +430,11 @@ export class Room extends DurableObject {
     for (const { socket } of gone) close(socket);
     // A closed socket is no longer open, so the list leaves it out.
     this.#sendPeople();
+  }
+
+  /** How many members the room has, online or not. */
+  #memberCount() {
+    return Number(this.sql.exec('SELECT COUNT(*) AS count FROM members').one().count);
   }
 
   /** Whether the leader has locked the room. */
@@ -547,6 +578,30 @@ export class Room extends DurableObject {
  * The room's row as `#room()` reads it.
  * @typedef {{ pin: string, name: string, ends_at: number, leader_token_hash: string, song_count: number, current_song: number, locked: number }} RoomRow
  */
+
+/**
+ * Gives a socket its role (its attachment), keeping the count of its messages.
+ * @param {WebSocket} socket
+ * @param {object} who the new attachment, without `rate`
+ */
+function attach(socket, who) {
+  const rate = socket.deserializeAttachment()?.rate;
+  socket.serializeAttachment(rate ? { ...who, rate } : who);
+}
+
+/**
+ * Counts a message of a socket in its window (the attachment's `rate`) and keeps the count.
+ * @param {WebSocket} socket
+ * @param {{ rate?: { start: number, count: number } }} who the socket's attachment
+ * @param {number} now milliseconds
+ * @returns {boolean} false when the socket sent more than LIMITS.messagesPerMember in its window
+ */
+function countMessage(socket, who, now) {
+  const window = LIMITS.messagesWindowSeconds * 1000;
+  const rate = who.rate && now - who.rate.start < window ? { start: who.rate.start, count: who.rate.count + 1 } : { start: now, count: 1 };
+  socket.serializeAttachment({ ...who, rate });
+  return rate.count <= LIMITS.messagesPerMember;
+}
 
 /**
  * Sends a message to a socket: a text, or bytes as a binary message.

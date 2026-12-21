@@ -39,6 +39,19 @@ export const LEADER_NAME = 'Leader';
 export const REFUSED = 4000;
 
 /**
+ * Whether a message of a client is longer than LIMITS.messageBytes in UTF-8 (a binary
+ * message by its bytes). A text is never shorter in UTF-8 than in UTF-16 code units, so
+ * a long one is not encoded to know it.
+ * @param {string | ArrayBuffer} data the message as the runtime gives it
+ * @returns {boolean}
+ */
+export function tooBig(data) {
+  if (typeof data !== 'string') return data.byteLength > LIMITS.messageBytes;
+  if (data.length > LIMITS.messageBytes) return true;
+  return new TextEncoder().encode(data).length > LIMITS.messageBytes;
+}
+
+/**
  * A message of a client as an object with a text `type`, or null when it is no such
  * JSON (a binary message included).
  * @param {unknown} data the message as the runtime gives it

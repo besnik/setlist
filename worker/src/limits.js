@@ -18,22 +18,23 @@ export const LIMITS = Object.freeze({
   roomNameLength: 40, // characters
   nicknameLength: 24, // characters
 
-  // One room (T-207, T-210).
+  // One room (T-207, T-210; CEO, 2026-12-21). No limit of requests per address: a band
+  // on the Wi-Fi of a club shares one address (address.js).
   membersPerRoom: 12,
   waitingRequestsPerRoom: 10,
-  waitingRequestsPerAddressInRoom: 3,
-  messageBytes: 1024, // one WebSocket message
-  messagesPerMember: 20, // in messagesWindowSeconds
+  socketsPerRoom: 40, // open WebSockets of all kinds, so sockets that never say who they are cannot pile up
+  messageBytes: 1024, // one WebSocket message, in UTF-8; a longer one closes its socket
+  messagesPerMember: 20, // of one socket in messagesWindowSeconds; more closes the socket
   messagesWindowSeconds: 10,
 
   // One band access key (T-204): days in UTC.
   liveRoomsPerKey: 3, // at once
   roomsPerKeyPerDay: 10,
 
-  // One address (T-210).
-  roomsPerAddressPerMinute: 5,
-  pinTriesPerAddressPerMinute: 5, // at most (CEO, 2026-12-20)
-  failedKeyChecksPerAddressPerHour: 10,
+  // One address (T-210; CEO, 2026-12-21): counted in the Lobby's memory (address-tries.js).
+  roomsPerAddressPerMinute: 5, // every try to create a room
+  pinTriesPerAddressPerMinute: 5, // only PINs of no live room (CEO, 2026-12-20: at most 5)
+  failedKeyChecksPerAddressPerHour: 10, // only keys not valid or revoked
 
   // The whole service, so a flood never uses up the free limits of Cloudflare (T-204);
   // days in UTC, as Cloudflare's own free limits.

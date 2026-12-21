@@ -19,6 +19,28 @@ const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 /** The address a test calls; Miniflare ignores the host. */
 export const ORIGIN = 'https://setlist.test';
 
+let calls = 0;
+/**
+ * A caller's address of its own (the header Cloudflare sets, address.js), so a test that
+ * is not about the limits per address never reaches one (T-210).
+ * @returns {string} an IPv4 address of 10.0.0.0/8
+ */
+export function freshAddress() {
+  calls += 1;
+  return `10.${(calls >> 16) & 255}.${(calls >> 8) & 255}.${calls & 255}`;
+}
+
+/**
+ * The options of a call with the caller's address: the test's own header, else a fresh one.
+ * @param {RequestInit} [init]
+ * @returns {RequestInit}
+ */
+function withAddress(init = {}) {
+  const headers = new Headers(init.headers);
+  if (!headers.has('cf-connecting-ip')) headers.set('cf-connecting-ip', freshAddress());
+  return { ...init, headers };
+}
+
 /**
  * Reads wrangler.jsonc: JSON with whole-line `//` comments.
  * @returns {object}
@@ -89,7 +111,8 @@ export async function startServer(options = {}) {
   await miniflare.ready;
   return {
     miniflare,
-    fetch: (path, init) => miniflare.dispatchFetch(ORIGIN + path, init),
+    /** Calls the server; each call comes from an address of its own unless `init` sets `cf-connecting-ip`. */
+    fetch: (path, init) => miniflare.dispatchFetch(ORIGIN + path, withAddress(init)),
     /** Runs SQL in the Durable Object of a class, by its name or `{ id }` (a room has no name); returns all rows. */
     sqlOf: async (className, object, query, ...values) => (await miniflare.unsafeGetDurableObjectStorage(name, className, typeof object === 'string' ? { name: object } : object)).exec(query, ...values),
     dispose: () => miniflare.dispose(),

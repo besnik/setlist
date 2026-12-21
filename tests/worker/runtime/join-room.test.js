@@ -6,6 +6,7 @@
 
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { LIMITS } from '../../../worker/src/limits.js';
 import { PING, PONG } from '../../../worker/src/messages.js';
 import { PROTOCOL } from '../../../worker/src/router.js';
 import { SECRET_PATTERN, sha256Hex } from '../../../worker/src/token.js';
@@ -210,4 +211,25 @@ test('a room that ends closes its sockets, and its PIN finds no room any more', 
   assert.equal((await leader.closed).reason, 'room-ended');
   assert.equal((await ida.closed).reason, 'room-ended');
   await refused(await connect({ pin: room.pin }), 'room-not-found');
+});
+
+test('an address that sent too many PINs of no room is refused, even with the right PIN; joining is never counted', async () => {
+  const room = await createRoom();
+  const address = '198.51.100.40';
+  // A band on one Wi-Fi: more devices than the limit join the room from one address.
+  const devices = [];
+  for (let i = 0; i < LIMITS.pinTriesPerAddressPerMinute + 1; i += 1) {
+    const device = await connect({ pin: room.pin, address });
+    device.send({ type: 'join', nickname: `Player ${i}` });
+    await device.next('waiting');
+    devices.push(device);
+  }
+  const wrong = room.pin === '1000' ? '1001' : '1000';
+  for (let i = 0; i < LIMITS.pinTriesPerAddressPerMinute; i += 1) await refused(await connect({ pin: wrong, address }), 'room-not-found');
+  await refused(await connect({ pin: room.pin, address }), 'too-many-tries');
+  // Another address is not held up.
+  const other = await connect({ pin: room.pin, address: '198.51.100.41' });
+  other.send({ type: 'join', nickname: 'Other' });
+  await other.next('waiting');
+  for (const device of [...devices, other]) device.close();
 });
