@@ -71,6 +71,7 @@ export const ERRORS = Object.freeze({
   unavailable: 500, // anything else (400 for an app newer than the server)
   // Technical answers.
   'bad-request': 400, // input that is not what the API takes
+  'not-allowed': 403, // a member without the right to switch songs tried (the app moves only its own view)
   'not-found': 404, // no such address
   method: 405,
 });

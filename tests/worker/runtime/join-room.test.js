@@ -6,119 +6,22 @@
 
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BAND_KEY_HEADER, hashKey } from '../../../worker/src/band-key.js';
-import { LOBBY_NAME } from '../../../worker/src/create-room.js';
-import { PING, PONG, REFUSED } from '../../../worker/src/messages.js';
-import { PROTOCOL, PROTOCOL_HEADER } from '../../../worker/src/router.js';
+import { PING, PONG } from '../../../worker/src/messages.js';
+import { PROTOCOL } from '../../../worker/src/router.js';
 import { SECRET_PATTERN, sha256Hex } from '../../../worker/src/token.js';
-import { setlistFile, uploadBody } from '../room-upload.js';
-import { startServer } from '../server.js';
+import { startRoomServer } from '../room-sockets.js';
 
-const KEY = 'K7QF-2MZD-9XPA';
-
-let server;
+let server, createRoom, connect, ask, lead, refused, waitingOf;
 before(async () => {
-  server = await startServer();
-  const lobby = (await server.miniflare.getDurableObjectNamespace('LOBBY')).getByName(LOBBY_NAME);
-  await lobby.addKey(await hashKey(KEY), 'K-001');
+  ({ server, createRoom, connect, ask, lead, refused, waitingOf } = await startRoomServer());
 });
 after(() => server?.dispose());
-
-/**
- * Creates a room over HTTP, as the leader's app. Unless `keep`, it first forgets the key's
- * earlier rooms and counts of today, so each test stays below the key's limits.
- */
-async function createRoom(name = 'Friday gig', { keep = false } = {}) {
-  if (!keep) await server.sqlOf('Lobby', LOBBY_NAME, 'DELETE FROM rooms; DELETE FROM daily_stats');
-  const response = await server.fetch('/api/room/create', {
-    method: 'POST',
-    headers: { [PROTOCOL_HEADER]: String(PROTOCOL), [BAND_KEY_HEADER]: KEY, 'content-type': 'application/gzip' },
-    body: await uploadBody({ name, file: setlistFile(2) }),
-  });
-  assert.equal(response.status, 201);
-  const room = await response.json();
-  const [entry] = await server.sqlOf('Lobby', LOBBY_NAME, 'SELECT room_id FROM rooms WHERE pin = ?', room.pin);
-  return { ...room, id: entry.room_id };
-}
-
-/**
- * Opens a socket and keeps what it receives: `next(type)` waits for the next message of
- * a type (others are skipped), `closed` resolves with the close's code and reason.
- */
-async function connect({ pin, v = String(PROTOCOL) }) {
-  const query = new URLSearchParams({ v, ...(pin === undefined ? {} : { pin }) });
-  const response = await server.fetch(`/api/room/socket?${query}`, { headers: { upgrade: 'websocket' } });
-  assert.equal(response.status, 101);
-  const socket = response.webSocket;
-  const inbox = [];
-  const waiters = [];
-  const deliver = () => {
-    for (let index = 0; index < waiters.length; index += 1) {
-      const at = inbox.findIndex((message) => message.type === waiters[index].type);
-      if (at === -1) continue;
-      const [message] = inbox.splice(at, 1);
-      waiters.splice(index, 1)[0].resolve(message);
-      index -= 1;
-    }
-  };
-  let closedWith;
-  const closed = new Promise((resolve) => { closedWith = resolve; });
-  socket.addEventListener('message', (event) => { inbox.push(JSON.parse(event.data)); deliver(); });
-  socket.addEventListener('close', (event) => closedWith({ code: event.code, reason: event.reason }));
-  socket.accept();
-  return {
-    socket,
-    closed,
-    send: (message) => socket.send(typeof message === 'string' ? message : JSON.stringify(message)),
-    raw: () => new Promise((resolve) => socket.addEventListener('message', (event) => resolve(event.data), { once: true })),
-    /** The latest message of a type that has come, else the next one; skips older ones. */
-    next: (type) => new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error(`No message ${type}; got ${JSON.stringify(inbox)}`)), 3000);
-      waiters.push({ type, resolve: (message) => { clearTimeout(timer); resolve(message); } });
-      deliver();
-    }),
-    /** The newest message of a type after the others of that type are skipped. */
-    latest: async (type, until) => {
-      for (;;) {
-        const message = await new Promise((resolve, reject) => {
-          const timer = setTimeout(() => reject(new Error(`No ${type} matching; got ${JSON.stringify(inbox)}`)), 3000);
-          waiters.push({ type, resolve: (found) => { clearTimeout(timer); resolve(found); } });
-          deliver();
-        });
-        if (until(message)) return message;
-      }
-    },
-    close: () => socket.close(1000),
-  };
-}
-
-/** A socket that asked to join, with its first answer. */
-async function ask(pin, nickname) {
-  const device = await connect({ pin });
-  device.send({ type: 'join', nickname });
-  return device;
-}
-
-/** The leader's socket, proved by the token. */
-async function lead(room) {
-  const leader = await connect({ pin: room.pin });
-  leader.send({ type: 'lead', token: room.leaderToken });
-  return leader;
-}
-
-/** A refused socket: its one error, then the close with REFUSED and the code. */
-async function refused(device, code) {
-  assert.deepEqual(await device.next('error'), { type: 'error', code });
-  assert.deepEqual(await device.closed, { code: REFUSED, reason: code });
-}
-
-const waitingOf = (leader, count) => leader.latest('people', (people) => people.waiting.length === count);
 
 test('a device asks to join, sees the room name and waits; the leader sees the request and lets it in', async () => {
   const room = await createRoom('Friday gig');
   const leader = await lead(room);
   const answer = await leader.next('room');
-  assert.deepEqual(answer, { type: 'room', pin: room.pin, name: 'Friday gig', endsAt: room.endsAt });
+  assert.deepEqual(answer, { type: 'room', pin: room.pin, name: 'Friday gig', endsAt: room.endsAt, song: 0 });
   assert.deepEqual(await leader.next('people'), { type: 'people', leaderOnline: true, waiting: [], members: [] });
 
   const anna = await ask(room.pin, '  Anna ');
@@ -129,14 +32,14 @@ test('a device asks to join, sees the room name and waits; the leader sees the r
 
   leader.send({ type: 'approve', requestId: people.waiting[0].id });
   const welcome = await anna.next('welcome');
-  assert.deepEqual(Object.keys(welcome).sort(), ['memberId', 'name', 'nickname', 'secret', 'type']);
+  assert.deepEqual(Object.keys(welcome).sort(), ['canSwitch', 'memberId', 'name', 'nickname', 'secret', 'song', 'type']);
   assert.equal(welcome.nickname, 'Anna');
   assert.equal(welcome.name, 'Friday gig');
   assert.match(welcome.secret, SECRET_PATTERN);
 
   const after = await leader.latest('people', (list) => list.members.length === 1);
   assert.deepEqual(after.waiting, []);
-  assert.deepEqual(after.members, [{ id: welcome.memberId, nickname: 'Anna', online: true }]);
+  assert.deepEqual(after.members, [{ id: welcome.memberId, nickname: 'Anna', online: true, canSwitch: false }]);
   assert.deepEqual(await anna.latest('people', () => true), { type: 'people', leaderOnline: true, members: [{ nickname: 'Anna', online: true }] });
 
   // Kept as a hash only: the secret itself is nowhere in the room's storage.
@@ -219,7 +122,7 @@ test('a member comes back with its id and secret, without a new approval; online
 
   const back = await connect({ pin: room.pin });
   back.send({ type: 'rejoin', memberId, secret });
-  assert.deepEqual(await back.next('welcome'), { type: 'welcome', memberId, nickname: 'Fero', name: 'Friday gig' });
+  assert.deepEqual(await back.next('welcome'), { type: 'welcome', memberId, nickname: 'Fero', name: 'Friday gig', canSwitch: false, song: 0 });
   await leader.latest('people', (list) => list.members[0].online);
 
   leader.close();
