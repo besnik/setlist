@@ -111,10 +111,11 @@ test('parseArgs accepts the two modes and refuses anything else', () => {
 });
 
 
-// Wrangler runs by npx at an exact version written in three workflows; they must agree.
-test('the workflows use one Wrangler version', () => {
-  const versions = ['ci.yml', 'deploy.yml', 'preview-delete.yml']
-    .flatMap((file) => [...readFileSync(join('.github/workflows', file), 'utf8').matchAll(/wrangler@(\d+\.\d+\.\d+)/g)].map((match) => match[1]));
-  assert.equal(versions.length, 3);
-  assert.equal(new Set(versions).size, 1, `one version in all workflows, found ${[...new Set(versions)].join(', ')}`);
+// Wrangler runs by npx at an exact version written in three workflows and in
+// package.json (`npm run server`); they must agree.
+test('the workflows and npm run server use one Wrangler version', () => {
+  const versions = ['.github/workflows/ci.yml', '.github/workflows/deploy.yml', '.github/workflows/preview-delete.yml', 'package.json']
+    .flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/wrangler@(\d+\.\d+\.\d+)/g)].map((match) => match[1]));
+  assert.equal(versions.length, 4);
+  assert.equal(new Set(versions).size, 1, `one version everywhere, found ${[...new Set(versions)].join(', ')}`);
 });

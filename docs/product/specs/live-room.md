@@ -229,11 +229,11 @@ The chosen variant and its exact values go into this section in the task's PR. S
 
 ## Open questions
 
-None. Decided by the CEO (2026-12-20), all as recommended:
+None. Decided by the CEO (2026-12-20; question 5 on 2026-12-21), all as recommended:
 
 1. The leader goes offline: the room goes on; a member with the right keeps switching (*Switching songs*).
 2. *Start live room* from the Band card and from the Setlist screen's More menu (*Band tab*).
 3. The Band tab without a network shows the card's state from the device; the forms say they need the internet (*Band tab*).
 4. Saving a guest setlist uses the import's own question, Keep both recommended; no special default (*Save to my library*).
-5. How the server is tested is decided in T-201 after trying a development dependency (Cloudflare's test pool for Workers, or Miniflare) and our own fakes with `node --test` on one module; a new dependency is a CEO decision recorded in P-0016.
+5. How the server is tested: Miniflare under `node --test`, the Worker and its Durable Objects in Cloudflare's own runtime (CEO, 2026-12-21, T-201; amendment of P-0016).
 6. A nickname used twice in a room is refused, letter case ignored (*Join a room*).
