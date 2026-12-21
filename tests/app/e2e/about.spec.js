@@ -13,7 +13,8 @@ import { test, expect } from '@playwright/test';
 
 const hash = (page) => page.evaluate(() => location.hash);
 const entryIndex = (page) => page.evaluate(() => history.state?.index);
-const heading = (page) => page.getByRole('heading', { name: 'Setlist', level: 1 });
+// Exact: the guide's own heading "Setlist user guide" must not count as the About screen.
+const heading = (page) => page.getByRole('heading', { name: 'Setlist', level: 1, exact: true });
 const backButton = (page) => page.getByRole('button', { name: 'Back', exact: true });
 const copyButton = (page) => page.locator('[data-action="copy-address"]');
 const status = (page) => page.getByRole('status');
@@ -148,7 +149,8 @@ for (const path of ['guide/', 'terms/']) {
     await page.goto(path, { referer: 'https://www.halitestudios.workers.dev/setlist/' });
     await page.getByRole('link', { name: 'Back', exact: true }).click();
     // The address is awaited with a retrying assertion: Back is history.back(), and a
-    // one-shot read of location.hash can race the navigation (flaky on WebKit).
+    // one-shot read of location.hash could run on the guide page itself before the
+    // navigation (flaky on WebKit: the hash read "", or the context was destroyed).
     await expect(page).toHaveURL(/#\/about$/);
     await expect(heading(page)).toBeVisible();
 
