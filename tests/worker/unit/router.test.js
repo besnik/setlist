@@ -5,7 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN_PROTOCOL, PROTOCOL, PROTOCOL_HEADER, handle, protocolOf, route } from '../../../worker/src/router.js';
+import { MIN_PROTOCOL, PROTOCOL, PROTOCOL_HEADER, handle, protocolOf, protocolOfVersion, route } from '../../../worker/src/router.js';
 
 const ORIGIN = 'https://setlist.example';
 
@@ -86,4 +86,20 @@ test('create takes only POST, and no band access key is refused before the body 
     assert.equal(response.status, 403, String(key));
     assert.deepEqual(await response.json(), { error: { code: 'key-invalid' } });
   }
+});
+
+test('the protocol of a WebSocket is read from `v` of its address, by the same rule', () => {
+  assert.equal(protocolOfVersion(String(PROTOCOL)), 'ok');
+  assert.equal(protocolOfVersion(String(PROTOCOL + 1)), 'unsupported');
+  for (const bad of [null, '', '0', 'one', '1.5']) assert.equal(protocolOfVersion(bad), 'update', String(bad));
+});
+
+test('the socket takes only GET with the WebSocket upgrade, without the Lobby', async () => {
+  // No bindings: a call that reached the Lobby would fail with `unavailable`.
+  const posted = await handle(call(`/api/room/socket?v=${PROTOCOL}&pin=4821`, { method: 'POST' }), {});
+  assert.equal(posted.status, 405);
+  assert.equal(posted.headers.get('allow'), 'GET');
+  const plain = await handle(call(`/api/room/socket?v=${PROTOCOL}&pin=4821`), {});
+  assert.equal(plain.status, 400);
+  assert.deepEqual(await plain.json(), { error: { code: 'bad-request' } });
 });

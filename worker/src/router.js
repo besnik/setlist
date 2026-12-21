@@ -2,12 +2,15 @@
 // which address, the protocol version and the JSON answers. worker/src/index.js, the
 // Worker's entry, hands it every call that is no static file of the app.
 //
-// Addresses: the app's API `/api/room/…` (`health`, `create`); the admin area
+// Addresses: the app's API `/api/room/…` (`health`, `create`, `socket`); the admin area
 // `/api/admin/<domain>/…` comes with T-212. Every call of the app's API carries the
 // protocol version in the header `x-protocol`; a too old app gets the code `update`.
-// The health check answers without it, so a script or a person can try the server.
+// The WebSocket `socket` carries it as `v` in its address instead, as a browser cannot
+// set a header on a WebSocket (join-room.js). The health check answers without it, so a
+// script or a person can try the server.
 
 import { createRoom } from './create-room.js';
+import { joinRoom } from './join-room.js';
 import { error, json } from './answers.js';
 
 export { error, json };
@@ -22,18 +25,26 @@ export const MIN_PROTOCOL = 1;
 export const PROTOCOL_HEADER = 'x-protocol';
 
 /**
- * Reads the protocol version an app sent.
- * @param {Request} request
+ * Reads a protocol version an app sent.
+ * @param {string | null} text the version: the header `x-protocol`, or `v` of a WebSocket's address
  * @returns {'ok' | 'update' | 'unsupported'} `update` when it is missing, not a whole
  *   number or older than MIN_PROTOCOL; `unsupported` when it is newer than this server
  */
-export function protocolOf(request) {
-  const text = request.headers.get(PROTOCOL_HEADER) ?? '';
-  if (!/^\d{1,6}$/.test(text)) return 'update';
+export function protocolOfVersion(text) {
+  if (typeof text !== 'string' || !/^\d{1,6}$/.test(text)) return 'update';
   const version = Number(text);
   if (version < MIN_PROTOCOL) return 'update';
   if (version > PROTOCOL) return 'unsupported';
   return 'ok';
+}
+
+/**
+ * Reads the protocol version an app sent in its header.
+ * @param {Request} request
+ * @returns {'ok' | 'update' | 'unsupported'} as `protocolOfVersion`
+ */
+export function protocolOf(request) {
+  return protocolOfVersion(request.headers.get(PROTOCOL_HEADER));
 }
 
 /**
@@ -61,6 +72,8 @@ const ROOM_ROUTES = new Map([
  */
 function room(request, path, env) {
   if (path === 'health') return health(request);
+  // GET with the WebSocket's upgrade: join or come back to a room (join-room.js).
+  if (path === 'socket') return joinRoom(request, env, protocolOfVersion(new URL(request.url).searchParams.get('v')));
   const protocol = protocolOf(request);
   if (protocol === 'update') return error('update');
   if (protocol === 'unsupported') return error('unavailable', { status: 400 });

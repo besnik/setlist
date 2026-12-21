@@ -1,5 +1,5 @@
 // Secrets of the live room (live-room.md, *Security*; ADR P-0016): the leader token
-// (T-205) and later a member's secret (T-207). Pure rules, without the runtime's modules,
+// (T-205) and a member's secret (T-207). Pure rules, without the runtime's modules,
 // so the router and unit tests in Node use them too. The server gives a secret once, in
 // the body of its answer, and keeps only its hash (SHA-256), never the secret itself.
 
@@ -26,4 +26,18 @@ export async function sha256Hex(text) {
 export function randomSecret() {
   const bytes = crypto.getRandomValues(new Uint8Array(SECRET_BYTES));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+/**
+ * Whether two hashes are the same, compared in constant time: the time never tells how
+ * many leading digits of a guess were right (live-room.md, *Security*).
+ * @param {unknown} a 64 hex digits
+ * @param {unknown} b 64 hex digits
+ * @returns {boolean} false for anything that is not two texts of the same length
+ */
+export function sameHash(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length || a.length === 0) return false;
+  let difference = 0;
+  for (let index = 0; index < a.length; index += 1) difference |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  return difference === 0;
 }

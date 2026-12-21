@@ -1,7 +1,8 @@
 // The Lobby (live-room.md, *Band access key*, *Start a room*, *Limits* and *Lifetime*;
 // ADR P-0016): the one Durable Object that knows the live rooms. It opens a room only
 // for a valid band access key and within the limits per key and of the whole service,
-// gives the room a unique PIN of 4 digits and frees it again. Creating, listing and
+// gives the room a unique PIN of 4 digits, finds the room by its PIN for whoever
+// connects to it (T-207) and frees the PIN again. Creating, listing and
 // revoking keys (T-213) and the rest of the daily statistics (T-211) come later.
 //
 // The hourly check (T-206): a room frees its own PIN when it ends (room.js), but if that
@@ -165,6 +166,19 @@ export class Lobby extends DurableObject {
     }
     // No free PIN found: the global cap of live rooms keeps this from happening.
     return { refused: 'busy' };
+  }
+
+  /**
+   * The live room with a PIN, for a socket that connects to it (join-room.js). A room
+   * past its time is no longer live, even before it unregisters.
+   * @param {string} pin
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {string | null} the id of the room's Durable Object, or null
+   */
+  findRoom(pin, now = Date.now()) {
+    if (typeof pin !== 'string' || !PIN_PATTERN.test(pin)) return null;
+    const room = this.sql.exec('SELECT room_id FROM rooms WHERE pin = ? AND ends_at > ?', pin, now).toArray()[0];
+    return room ? /** @type {string} */ (room.room_id) : null;
   }
 
   /**
