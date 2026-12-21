@@ -1,7 +1,7 @@
 # The live room server — reference
 
 - **For:** the CEO (operating the server, reading its data) and anyone who changes the server's code.
-- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211). The admin API (T-212–T-215) is planned; its section says so.
+- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211) and the admin area (T-212). The admin API's domains (T-213–T-215) are planned; its section says so.
 - **Source of truth:** what the server should do is in the spec [live-room.md](specs/live-room.md); why it is built this way is in [ADR P-0016](decisions/P-0016-live-room-server.md); the rules of its code are in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-server). This page says **how it works**: its workflows, its addresses, its messages and its tables. Where this page and the code disagree, the code is right and this page is fixed.
 - **Kept true:** every task that changes an address, a message, an error code, a limit or a table of the server updates this page in the same pull request. A unit test (`tests/worker/unit/server-reference.test.js`) fails when an error code, a limit, a message type or a table column of the code is missing here.
 
@@ -199,6 +199,7 @@ One table in the code (`ERRORS` of `limits.js`); the app maps each code to its o
 | `bad-request` | 400 | input that is not what the API takes |
 | `not-allowed` | 403 | a member without the right tried to switch |
 | `not-found` | 404 | no such address |
+| `unauthorized` | 401 | a call of the admin area without the admin token; the app never gets it |
 | `method` | 405 | a wrong HTTP method |
 
 ## Limits
@@ -228,10 +229,31 @@ All in `LIMITS` of `limits.js`, the one place of them. Conservative starting val
 | `roomLifetimeHours` | 24 | hours a room lives, a fixed cap |
 | `lobbyCheckMinutes` | 60 | minutes between the Lobby's checks |
 | `statsDays` | 800 | days the daily statistics are kept |
+| `adminCallsPerAddressPerMinute` | 20 | calls of the admin area per address, before the token is checked (the binding `ADMIN_LIMIT` of `wrangler.jsonc`, the same value) |
 
-## The admin API *(planned, T-212–T-215)*
+## The admin API
 
-Not built yet. It will be under `/api/admin/<domain>/…`, every call guarded by one admin token with its own rate limit and logging (T-212); the domains: keys — create (shown once), list with use, revoke, which ends the key's live rooms (T-213); live rooms — list (PIN, room name, key label, created, ends), close (T-214); statistics for N days (T-215). The CEO uses it through the skill `live-room-admin` (T-216). Each task writes its addresses here.
+For the CEO, through Claude Code (skill `live-room-admin`, T-216), never for the app. One area for every domain of the server: `/api/admin/<domain>/…` (`admin.js`). Every call passes, in this order, before any domain is reached:
+
+1. **The rate limit of its address:** 20 calls a minute, wrong tokens included (Cloudflare's Rate Limiting binding `ADMIN_LIMIT` of `wrangler.jsonc`, the value of `adminCallsPerAddressPerMinute`; approximate and per Cloudflare location). Past it → 429 `too-many-tries`. A preview has the same limit, counted apart.
+2. **The admin token:** the header `Authorization: Bearer <token>`, compared with the Worker's secret `ADMIN_TOKEN` by their SHA-256 hashes in constant time. No token, a wrong one or another scheme → 401 `unauthorized` (with `WWW-Authenticate: Bearer`), for every address of the area, so a caller without the token learns not even which domains exist. **The area is closed** while the secret is not set or shorter than 32 characters: every call is 401, and the Worker logs a warning. The CEO sets the secret in Cloudflare (Worker `setlist` → Settings → Variables and Secrets, type *Secret*; T-216); it is never in the repository, and Claude Code gets it as a network secret of its environment and never sees it.
+3. **The domain:** the first part of the path after `/api/admin/`. An unknown domain → 404 `not-found` (only behind the token).
+
+Every call of the area is logged as one line `{ "admin": { "method", "path", "status" } }` — the audit of the admin's operations ([Logs](#logs)); the token and the address are never in it.
+
+If the Worker's binding `ADMIN_LIMIT` is missing (a wrong configuration), the area is closed: 500 `unavailable`, and an error in the log.
+
+### `GET /api/admin/check`
+
+The token is right; touches no data. For trying the token after setting it (T-216).
+
+```json
+200 { "status": "ok" }
+```
+
+### Domains *(planned)*
+
+Keys — create (shown once), list with use, revoke, which ends the key's live rooms (T-213); live rooms — list (PIN, room name, key label, created, ends), close (T-214); statistics for N days (T-215). Each task writes its addresses here.
 
 Until T-213, no key can be created outside the tests, so **no room can be created in production**.
 
@@ -366,10 +388,11 @@ In a room: `SELECT pin, name, current_song, locked FROM room;` and `SELECT nickn
 
 ## Logs
 
-Workers Logs (7 days) records every call of the code with its method, address and request headers; Cloudflare redacts the values of headers whose name holds `token`, `key`, `secret` or `auth`. The code itself logs only unexpected errors and the Lobby's hourly check dropping a room. Dashboard → the Worker `setlist` → **Observability**; a Durable Object's lines can be filtered by its id (`$workers.durableObjectId`).
+Workers Logs (7 days) records every call of the code with its method, address and request headers; Cloudflare redacts the values of headers whose name holds `token`, `key`, `secret` or `auth`. The code itself logs only unexpected errors, the Lobby's hourly check dropping a room, and one line per call of the admin area (`{ "admin": { "method", "path", "status" } }`, filter by `admin.path`). Dashboard → the Worker `setlist` → **Observability**; a Durable Object's lines can be filtered by its id (`$workers.durableObjectId`).
 
 ## Running it locally
 
 - `npm run server` — the app with the server in Cloudflare's runtime (`wrangler dev`) at `http://localhost:8787/`; the local Durable Objects keep their data in `.wrangler/state/`.
 - `npm run test:worker` — the server's runtime tests (Miniflare); `npm run test:unit` includes the server's unit tests.
 - Try it: `curl http://localhost:8787/api/room/health`.
+- The admin area locally needs the secret in a file `.dev.vars` in the repository's root (`ADMIN_TOKEN=<at least 32 characters>`; ignored by git, never committed); without it every admin call is 401.

@@ -3,12 +3,13 @@
 // Worker's entry, hands it every call that is no static file of the app.
 //
 // Addresses: the app's API `/api/room/…` (`health`, `create`, `socket`); the admin area
-// `/api/admin/<domain>/…` comes with T-212. Every call of the app's API carries the
+// `/api/admin/<domain>/…` (admin.js, T-212), which needs no protocol: the app never calls it. Every call of the app's API carries the
 // protocol version in the header `x-protocol`; a too old app gets the code `update`.
 // The WebSocket `socket` carries it as `v` in its address instead, as a browser cannot
 // set a header on a WebSocket (join-room.js). The health check answers without it, so a
 // script or a person can try the server.
 
+import { ADMIN_PREFIX, admin } from './admin.js';
 import { createRoom } from './create-room.js';
 import { joinRoom } from './join-room.js';
 import { error, json } from './answers.js';
@@ -84,12 +85,14 @@ function room(request, path, env) {
 /**
  * Answers one call of the server.
  * @param {Request} request
- * @param {object} env the Worker's bindings (`LOBBY` and `ROOM`, the namespaces of the Durable Objects)
+ * @param {object} env the Worker's bindings (`LOBBY` and `ROOM`, the namespaces of the Durable Objects;
+ *   `ADMIN_LIMIT` and the secret `ADMIN_TOKEN` of the admin area)
  * @returns {Response | Promise<Response>}
  */
 export function route(request, env) {
   const { pathname } = new URL(request.url);
   if (pathname.startsWith('/api/room/')) return room(request, pathname.slice('/api/room/'.length), env);
+  if (pathname.startsWith(ADMIN_PREFIX)) return admin(request, pathname.slice(ADMIN_PREFIX.length), env);
   if (pathname === '/api' || pathname.startsWith('/api/')) return error('not-found');
   return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }
