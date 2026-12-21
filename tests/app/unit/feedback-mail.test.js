@@ -18,7 +18,7 @@ function readMailto(mailto) {
 // Rules: the contact address; the homepage is the Setlist landing page; the source code
 // address stays for the guide.
 test('the contact address is the real address; the pages are the landing page and the repository', () => {
-  assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
+  assert.match(FEEDBACK_ADDRESS, /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/);
   assert.equal(HOMEPAGE_URL, 'https://www.halitestudios.workers.dev/setlist/');
   assert.equal(SOURCE_CODE_URL, 'https://github.com/besnik/setlist');
 });
@@ -29,7 +29,7 @@ test('the e-mail goes to the address with the subject, the version and the brows
   const mail = readMailto(feedbackMailto({ version: '2026.12.11', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1' }));
   assert.equal(FEEDBACK_SUBJECT, 'Setlist feedback');
   assert.deepEqual(mail, {
-    address: 'skippovic@gmail.com',
+    address: FEEDBACK_ADDRESS,
     subject: 'Setlist feedback',
     body: '\n\nSetlist 2026.12.11 · Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1',
   });

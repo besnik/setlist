@@ -7,11 +7,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aboutView } from '../../../app/src/ui/views/about-view.js';
+import { FEEDBACK_ADDRESS } from '../../../app/src/domain/feedback-mail.js';
 
 const ABOUT = {
   version: '2026.12.11',
-  mailto: 'mailto:skippovic@gmail.com?subject=Setlist%20feedback',
-  address: 'skippovic@gmail.com',
+  mailto: `mailto:${FEEDBACK_ADDRESS}?subject=Setlist%20feedback`,
+  address: FEEDBACK_ADDRESS,
   homepage: '',
 };
 const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));

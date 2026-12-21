@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-231 | change | **The contact address is written once in the tests** (CEO, 2026-12-21): `about.spec.js`, `about-view.test.js` and `feedback-mail.test.js` repeated the literal address; they now use `FEEDBACK_ADDRESS` from `app/src/domain/feedback-mail.js` (the one source of truth), and the value check of the constant became a check of its shape. No change of behavior for users | standard — test-only change, no new mechanism | [About and feedback](../product/specs/settings.md#about-and-feedback-m101) | M214 | in-progress | |
 
 ## Closed
 
