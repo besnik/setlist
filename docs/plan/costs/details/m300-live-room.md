@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209); the file grows with each task PR that uses a lead
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211); the file grows with each task PR that uses a lead
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -28,7 +28,9 @@
 | T-209 — light QA (core protocol, stored data) | qa-lead | standard | 39,392 | 0:01 | 5 | 0 blocking, 0 should-fix, 6 nits (3 fixed, 1 already covered, 2 keep) |
 | T-210 — abuse limits: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-210 — QA (larger task: security, ~7 code files) | qa-lead | standard | 41,070 | 0:01 | 3 | 0 blocking, 0 should-fix, 3 suggestions (1 fixed: IPv4 octets; 2 keep) |
-| **Total** | | | **400,970** | **0:35** | **50** | |
+| T-211 — daily statistics: implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-211 — light QA (stored data) | qa-lead | standard | 34,840 | 0:01 | 2 | 0 blocking, 2 should-fix (1 fixed: refusals without a key written once a minute; 1 not needed: no room lives before T-213), 3 nits (1 comment added, 2 keep) |
+| **Total** | | | **435,810** | **0:36** | **52** | |
 
 ## What drove cost
 
@@ -42,3 +44,4 @@
 - T-208: no CEO stop (the task's protocol has no open user-facing choice; the GM's choices are in the PR). The tests' socket helpers moved to `tests/worker/room-sockets.js`, shared by the join and switch tests, and learned binary messages (the setlist).
 - T-209: no CEO stop. The GM added the server side of *Remove* (the leader removes a member) to the task: it is the same mechanism as *Leave* and no other task held it.
 - T-210: one CEO stop for the plan. Reading the spec against a real gig found that the phones of a band on one club Wi-Fi share one address, so the limit of waiting requests per address was dropped and only wrong tries (keys, PINs of no room) and creates are counted per address; the counts stay in the Lobby's memory, so no table holds an address. A role change of a socket first reset its message count; `attach()` keeps it.
+- T-211: one CEO stop for the plan (the columns, the day of a room's counts, the label `-`). QA found that refusals of an address, unbounded, wrote a row each and could use up the free rows written before the free requests; they are kept in memory and written at most once a minute. The runtime tests got `restart()` (Miniflare's `setOptions`), which rebuilds every object with its storage, to test the Lobby's migration of an old table.

@@ -11,6 +11,7 @@
 //      revoked is `key-invalid` (`checkCreate`), all before the body is read;
 //   2. the body: at most LIMITS.uploadCompressedBytes, unpacked at most
 //      LIMITS.uploadUnpackedBytes (upload.js), then the upload's rules (room-file.js);
+//      An upload refused as too big is counted in the Lobby's statistics (T-211);
 //   3. the Lobby: the key again and the limits per key and of the service, and the PIN
 //      (lobby.js, `openRoom`);
 //   4. the room's own Durable Object keeps the setlist and the token's hash (room.js); if
@@ -58,7 +59,11 @@ export async function createRoom(request, env) {
   const checked = await lobby.checkCreate(keyHash, addressOf(request));
   if (checked !== 'ok') return error(checked);
   const upload = await readUpload(request);
-  if (!upload.ok) return error(upload.code);
+  if (!upload.ok) {
+    // A setlist too big is a limit the statistics count (T-211); a damaged one is not.
+    if (upload.code === 'too-big') await lobby.refuseUpload(keyHash);
+    return error(upload.code);
+  }
 
   const createdAt = Date.now();
   const setlist = await gzip(roomFileText(upload, createdAt));
