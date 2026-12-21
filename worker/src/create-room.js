@@ -66,7 +66,7 @@ export async function createRoom(request, env) {
   if (opened.refused) return error(opened.refused);
   const { pin, keyLabel, endsAt } = opened;
   try {
-    await env.ROOM.get(roomId).open({ pin, name: upload.name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist });
+    await env.ROOM.get(roomId).open({ pin, name: upload.name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist, songCount: upload.songs.length });
   } catch (failure) {
     // The room did not open: its PIN must not stay taken. The error itself goes on to
     // the router, which logs it and answers `unavailable`; if freeing fails too, that is

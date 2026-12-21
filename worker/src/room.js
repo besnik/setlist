@@ -1,9 +1,10 @@
 // A live room (live-room.md, *Start a room* and *Lifetime*; ADR P-0016): one Durable
 // Object per room, created for each *Create room* with a new unique id (its id is the
 // `room_id` of the Lobby's table `rooms`, by which Data Studio opens it). It keeps the
-// room's fixed setlist and the hash of the leader token in its own SQLite storage.
-// The current song and the right to switch (T-208) come later; a column they add
-// reaches a room that lives through their deploy with ALTER TABLE.
+// room's fixed setlist, the hash of the leader token, the current song and its members
+// in its own SQLite storage. Until the admin API can create band keys (T-213) no room
+// lives outside tests, so the tables are written whole; a column added after that reaches
+// a room that lives through its deploy with ALTER TABLE.
 //
 // Joining (T-207; live-room.md, *Join a room* and *Letting people in*): the Worker hands
 // the room every WebSocket for its PIN (join-room.js); the room accepts it for
@@ -13,18 +14,36 @@
 //     when a member or another request uses it, letter case ignored, or it is "Leader".
 //     The device gets `{ "type": "waiting", "name" }` (the room name confirms the room).
 //   - `lead` with the leader token: the leader. It gets `{ "type": "room", "pin", "name",
-//     "endsAt" }` and answers requests with `approve` or `reject` and the request's id.
+//     "endsAt", "song" }` and answers requests with `approve` (with `canSwitch`, the right
+//     to switch, or without) or `reject` and the request's id.
 //   - `rejoin` with a member's id and secret: a member comes back, without a new approval.
 // On `approve` the room keeps the member (table `members`) and gives the device, once,
-// `{ "type": "welcome", "memberId", "secret", "nickname", "name" }`; a member who comes
-// back gets the same without the secret. On `reject` the device gets the error `rejected`
-// and its socket is closed. A leader token or a member's secret the room does not know
+// `{ "type": "welcome", "memberId", "secret", "nickname", "name", "canSwitch", "song" }`
+// and then the setlist (below); a member who comes back gets the same `welcome` without
+// the secret, and no setlist unless it asks. On `reject` the device gets the error
+// `rejected` and its socket is closed. A leader token or a member's secret the room does not know
 // (e.g. of an older room whose PIN this room got) is answered `room-not-found`.
 // Whenever who is in changes, everyone in gets `{ "type": "people", … }`: the leader the
 // waiting requests in the order they came and the members, online or not; a member the
 // members and whether the leader is online. A socket the room refuses gets one
 // `{ "type": "error", "code" }` and is closed with code REFUSED; a wrong message of a
 // socket that is in gets the error `bad-request` and stays open.
+//
+// Switching songs (T-208; live-room.md, *Switching songs*): the room has one current song,
+// a position in its fixed setlist from 0 (`song`), at first 0. The leader and a member
+// with the right send `{ "type": "switch", "song" }`; the room keeps it and everyone in
+// (the leader and the members, not the waiting) gets `{ "type": "song", "song" }`, the
+// sender too. A member without the right gets the error `not-allowed` and the room stays.
+// The leader gives or takes the right with `{ "type": "can-switch", "memberId",
+// "canSwitch" }`: the member's devices get `{ "type": "right", "canSwitch" }`, the
+// leader's list of people shows it. The room never waits for the leader: a member with
+// the right switches while the leader is offline.
+//
+// The setlist (T-208): the room's Setlist file as gzip bytes, exactly as it keeps them,
+// in one binary message — the room's only binary message. A member gets it once right
+// after its first `welcome`; anyone in may ask for it again with `{ "type": "setlist" }`
+// (e.g. a device that lost it), so a member coming back after a lost connection does not
+// download it each time.
 //
 // Lifetime (T-206): a room ends at its `ends_at`, LIMITS.roomLifetimeHours after it was
 // created, however active it is. Its alarm, set when it opens, runs `end()`: it closes
@@ -49,6 +68,8 @@
 //   setlist_gz        BLOB: the Setlist file with the room's one setlist, written again
 //                     from the checked records (room-file.js) and packed with gzip; it
 //                     never changes. Compressed, so it always fits the 2 MB of one row.
+//   song_count        INTEGER: the songs of the setlist, 1–LIMITS.songsPerSetlist
+//   current_song      INTEGER: the current song, its position in the setlist from 0 (T-208)
 //
 // Table `members` — one row per member the leader let in (T-207):
 //   id           TEXT, the primary key: a random UUID, the member's id in the room
@@ -57,6 +78,7 @@
 //   secret_hash  TEXT: SHA-256 of the member's secret, 64 hex digits (token.js); the
 //                secret itself is never stored
 //   joined_at    INTEGER: when the leader let the member in, milliseconds since 1970 (UTC)
+//   can_switch   INTEGER: 1 when the member has the right to switch songs, else 0 (T-208)
 //
 // A socket's attachment (it outlives hibernation, as the storage): `{ role: 'new' }` until
 // its first message, then `{ role: 'waiting', requestId, nickname, askedAt }`,
@@ -66,6 +88,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { error } from './answers.js';
 import { LOBBY_NAME } from './create-room.js';
 import { refuseSocket } from './join-room.js';
+import { LIMITS } from './limits.js';
 import { PING, PONG, REFUSED, errorMessage, nicknameKey, readMessage, readNickname } from './messages.js';
 import { SECRET_PATTERN, randomSecret, sameHash, sha256Hex } from './token.js';
 
@@ -91,14 +114,17 @@ export class Room extends DurableObject {
       created_at INTEGER NOT NULL,
       ends_at INTEGER NOT NULL,
       leader_token_hash TEXT NOT NULL,
-      setlist_gz BLOB NOT NULL
+      setlist_gz BLOB NOT NULL,
+      song_count INTEGER NOT NULL,
+      current_song INTEGER NOT NULL DEFAULT 0
     )`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS members (
       id TEXT PRIMARY KEY,
       nickname TEXT NOT NULL,
       nickname_key TEXT NOT NULL UNIQUE,
       secret_hash TEXT NOT NULL,
-      joined_at INTEGER NOT NULL
+      joined_at INTEGER NOT NULL,
+      can_switch INTEGER NOT NULL DEFAULT 0
     )`);
     // The heartbeat is answered by the runtime, without waking the room (and free).
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
@@ -108,11 +134,11 @@ export class Room extends DurableObject {
    * The room, or undefined when it never opened or has ended. After deleteAll() the
    * object lives on in memory without its tables until it is rebuilt, so it asks whether
    * the table is there.
-   * @returns {{ pin: string, name: string, ends_at: number, leader_token_hash: string } | undefined}
+   * @returns {RoomRow | undefined}
    */
   #room() {
     const opened = this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'room'").toArray().length === 1;
-    return opened ? /** @type {any} */ (this.sql.exec('SELECT pin, name, ends_at, leader_token_hash FROM room').toArray()[0]) : undefined;
+    return opened ? /** @type {any} */ (this.sql.exec('SELECT pin, name, ends_at, leader_token_hash, song_count, current_song FROM room').toArray()[0]) : undefined;
   }
 
   /**
@@ -147,8 +173,14 @@ export class Room extends DurableObject {
       if (message?.type === 'rejoin') return this.#rejoin(socket, message, room);
       return refuse(socket, 'bad-request');
     }
-    if (who.role === 'leader' && (message?.type === 'approve' || message?.type === 'reject')) {
-      return message.type === 'approve' ? this.#approve(message.requestId, room) : this.#reject(message.requestId);
+    if (who.role === 'leader') {
+      if (message?.type === 'approve') return this.#approve(socket, message, room);
+      if (message?.type === 'reject') return this.#reject(message.requestId);
+      if (message?.type === 'can-switch') return this.#setRight(socket, message);
+    }
+    if (who.role === 'leader' || who.role === 'member') {
+      if (message?.type === 'switch') return this.#switch(socket, message, who, room);
+      if (message?.type === 'setlist') return this.#sendSetlist(socket);
     }
     send(socket, errorMessage('bad-request'));
   }
@@ -195,7 +227,7 @@ export class Room extends DurableObject {
    * `lead`: the leader, proved by the leader token.
    * @param {WebSocket} socket
    * @param {{ token?: unknown }} message
-   * @param {{ pin: string, name: string, ends_at: number, leader_token_hash: string }} room
+   * @param {RoomRow} room
    */
   async #lead(socket, message, room) {
     const token = typeof message.token === 'string' && SECRET_PATTERN.test(message.token) ? message.token : null;
@@ -205,7 +237,7 @@ export class Room extends DurableObject {
     // The room may have ended meanwhile.
     if (!valid || !this.#room()) return refuse(socket, 'room-not-found');
     socket.serializeAttachment({ role: 'leader' });
-    send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString() }));
+    send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString(), song: this.#currentSong() }));
     this.#sendPeople();
   }
 
@@ -223,22 +255,25 @@ export class Room extends DurableObject {
     const valid = row !== undefined && typeof secret === 'string' && SECRET_PATTERN.test(secret)
       && sameHash(await sha256Hex(secret), row.secret_hash);
     if (socket.deserializeAttachment()?.role !== 'new') return;
-    // The member may have been let in again under a new id meanwhile: ask the table again.
-    if (!valid || !this.#room() || this.sql.exec('SELECT 1 FROM members WHERE id = ?', memberId).toArray().length !== 1) {
-      return refuse(socket, 'room-not-found');
-    }
+    // The member may have been let in again under a new id meanwhile: ask the table again;
+    // the right and the current song may have changed too.
+    const now = valid && this.#room() ? this.sql.exec('SELECT can_switch FROM members WHERE id = ?', memberId).toArray()[0] : undefined;
+    if (!now) return refuse(socket, 'room-not-found');
     socket.serializeAttachment({ role: 'member', memberId });
-    send(socket, JSON.stringify({ type: 'welcome', memberId, nickname: row.nickname, name: room.name }));
+    send(socket, JSON.stringify({ type: 'welcome', memberId, nickname: row.nickname, name: room.name, canSwitch: now.can_switch === 1, song: this.#currentSong() }));
     this.#sendPeople();
   }
 
   /**
-   * `approve`: the leader lets a waiting device in. A request that is gone (its socket
-   * closed) is ignored; the leader's list shows it gone.
-   * @param {unknown} requestId
+   * `approve`: the leader lets a waiting device in, with the right to switch when
+   * `canSwitch` is true. A request that is gone (its socket closed) is ignored; the
+   * leader's list shows it gone. The device gets its `welcome`, then the setlist.
+   * @param {WebSocket} leader
+   * @param {{ requestId?: unknown, canSwitch?: unknown }} message
    * @param {{ name: string }} room
    */
-  async #approve(requestId, room) {
+  async #approve(leader, { requestId, canSwitch = false }, room) {
+    if (typeof canSwitch !== 'boolean') return send(leader, errorMessage('bad-request'));
     // The secret's hash first: nothing else runs between finding the request and keeping
     // the member, so no other message changes the request meanwhile.
     const secret = randomSecret();
@@ -249,16 +284,77 @@ export class Room extends DurableObject {
     const { socket, who } = request;
     const memberId = crypto.randomUUID();
     const kept = this.sql.exec(
-      'INSERT INTO members (id, nickname, nickname_key, secret_hash, joined_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',
-      memberId, who.nickname, nicknameKey(who.nickname), secretHash, Date.now(),
+      'INSERT INTO members (id, nickname, nickname_key, secret_hash, joined_at, can_switch) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',
+      memberId, who.nickname, nicknameKey(who.nickname), secretHash, Date.now(), canSwitch ? 1 : 0,
     ).toArray().length === 1;
     if (!kept) {
       refuse(socket, 'nickname-taken');
       return this.#sendPeople(socket);
     }
     socket.serializeAttachment({ role: 'member', memberId });
-    send(socket, JSON.stringify({ type: 'welcome', memberId, secret, nickname: who.nickname, name: room.name }));
+    send(socket, JSON.stringify({ type: 'welcome', memberId, secret, nickname: who.nickname, name: room.name, canSwitch, song: this.#currentSong() }));
+    this.#sendSetlist(socket);
     this.#sendPeople();
+  }
+
+  /**
+   * `can-switch`: the leader gives a member the right to switch songs or takes it. The
+   * member's devices learn it (`right`), the leader's list shows it. A member the room
+   * does not know (e.g. one that left) is ignored; the leader's list shows who is in.
+   * @param {WebSocket} leader
+   * @param {{ memberId?: unknown, canSwitch?: unknown }} message
+   */
+  #setRight(leader, { memberId, canSwitch }) {
+    if (typeof memberId !== 'string' || typeof canSwitch !== 'boolean') return send(leader, errorMessage('bad-request'));
+    const changed = this.sql.exec('UPDATE members SET can_switch = ? WHERE id = ? RETURNING id', canSwitch ? 1 : 0, memberId).toArray().length === 1;
+    if (changed) {
+      const right = JSON.stringify({ type: 'right', canSwitch });
+      for (const { socket, who } of this.#open()) {
+        if (who.role === 'member' && who.memberId === memberId) send(socket, right);
+      }
+    }
+    this.#sendPeople();
+  }
+
+  /**
+   * `switch`: the leader or a member with the right moves the room to a song, a position
+   * in its setlist from 0; everyone in learns it, the sender too.
+   * @param {WebSocket} socket
+   * @param {{ song?: unknown }} message
+   * @param {{ role: string, memberId?: string }} who
+   * @param {RoomRow} room
+   */
+  #switch(socket, { song }, who, room) {
+    if (!Number.isInteger(song) || song < 0 || song >= room.song_count) return send(socket, errorMessage('bad-request'));
+    if (who.role === 'member' && !this.#canSwitch(who.memberId)) return send(socket, errorMessage('not-allowed'));
+    this.sql.exec('UPDATE room SET current_song = ?', song);
+    const moved = JSON.stringify({ type: 'song', song });
+    for (const { socket: each, who: their } of this.#open()) {
+      if (their.role === 'leader' || their.role === 'member') send(each, moved);
+    }
+  }
+
+  /**
+   * Whether a member has the right to switch songs, as the table says now.
+   * @param {string | undefined} memberId
+   * @returns {boolean}
+   */
+  #canSwitch(memberId) {
+    return this.sql.exec('SELECT 1 FROM members WHERE id = ? AND can_switch = 1', memberId ?? '').toArray().length === 1;
+  }
+
+  /** The current song: its position in the setlist from 0. */
+  #currentSong() {
+    return /** @type {number} */ (this.sql.exec('SELECT current_song FROM room').one().current_song);
+  }
+
+  /**
+   * Sends the room's setlist, gzip bytes as the room keeps them, in one binary message.
+   * @param {WebSocket} socket
+   */
+  #sendSetlist(socket) {
+    const { setlist_gz: bytes } = this.sql.exec('SELECT setlist_gz FROM room').one();
+    send(socket, /** @type {ArrayBuffer} */ (bytes));
   }
 
   /**
@@ -296,16 +392,16 @@ export class Room extends DurableObject {
 
   /**
    * Tells everyone in who is in: the leader gets the waiting requests (in the order they
-   * came) and the members with their ids; a member gets the members' nicknames. Both
-   * learn who is online, the leader included.
+   * came) and the members with their ids and their right to switch; a member gets the
+   * members' nicknames. Both learn who is online, the leader included.
    * @param {WebSocket} [closing] a socket whose close is handled: it counts as gone
    */
   #sendPeople(closing) {
     const open = this.#open(closing);
     const online = new Set(open.filter(({ who }) => who.role === 'member').map(({ who }) => who.memberId));
     const leaderOnline = open.some(({ who }) => who.role === 'leader');
-    const members = this.sql.exec('SELECT id, nickname FROM members ORDER BY joined_at, id').toArray()
-      .map((row) => ({ id: row.id, nickname: row.nickname, online: online.has(row.id) }));
+    const members = this.sql.exec('SELECT id, nickname, can_switch FROM members ORDER BY joined_at, id').toArray()
+      .map((row) => ({ id: row.id, nickname: row.nickname, online: online.has(row.id), canSwitch: row.can_switch === 1 }));
     const waiting = open.filter(({ who }) => who.role === 'waiting')
       .sort((a, b) => a.who.askedAt - b.who.askedAt)
       .map(({ who }) => ({ id: who.requestId, nickname: who.nickname }));
@@ -321,14 +417,15 @@ export class Room extends DurableObject {
    * Opens the room with what the Worker checked and the Lobby gave, and sets its alarm
    * for `endsAt`. A room opens once: a second call throws (the row exists), so nothing
    * can replace its setlist, its token or its end.
-   * @param {{ pin: string, name: string, keyLabel: string, createdAt: number, endsAt: number, leaderTokenHash: string, setlist: Uint8Array }} room
+   * @param {{ pin: string, name: string, keyLabel: string, createdAt: number, endsAt: number, leaderTokenHash: string, setlist: Uint8Array, songCount: number }} room
    */
-  async open({ pin, name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist }) {
+  async open({ pin, name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist, songCount }) {
     if (typeof leaderTokenHash !== 'string' || !HASH_PATTERN.test(leaderTokenHash)) throw new TypeError('A leader token hash is 64 hex digits.');
     if (!(setlist instanceof Uint8Array)) throw new TypeError('The setlist is gzip bytes.');
+    if (!Number.isInteger(songCount) || songCount < 1 || songCount > LIMITS.songsPerSetlist) throw new TypeError('A room has 1–50 songs.');
     this.sql.exec(
-      'INSERT INTO room (id, pin, name, key_label, created_at, ends_at, leader_token_hash, setlist_gz) VALUES (1, ?, ?, ?, ?, ?, ?, ?)',
-      pin, name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist,
+      'INSERT INTO room (id, pin, name, key_label, created_at, ends_at, leader_token_hash, setlist_gz, song_count) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)',
+      pin, name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist, songCount,
     );
     await this.ctx.storage.setAlarm(endsAt);
   }
@@ -370,9 +467,14 @@ export class Room extends DurableObject {
 }
 
 /**
- * Sends a text to a socket.
+ * The room's row as `#room()` reads it.
+ * @typedef {{ pin: string, name: string, ends_at: number, leader_token_hash: string, song_count: number, current_song: number }} RoomRow
+ */
+
+/**
+ * Sends a message to a socket: a text, or bytes as a binary message.
  * @param {WebSocket} socket
- * @param {string} text
+ * @param {string | ArrayBuffer} text
  */
 function send(socket, text) {
   // A socket that closed meanwhile is left alone: its close handler tells the others.

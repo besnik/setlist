@@ -85,7 +85,8 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 ### Switching songs *(M300, planned)*
 
 - Rule: the room has one **current song**: a position in the snapshot (the snapshot never changes, so a position always names the same song), at first the first song. The leader and every member with the right to switch move it with play mode's Next, Previous or a swipe, or by tapping a song in the room's song list (the leader's room screen, the member's room card); everybody connected gets the new current song within about a second.
-- Rule: a member without the right cannot move the room; their moves move only their own view (*Following in play mode*).
+- Rule: a member without the right cannot move the room; their moves move only their own view (*Following in play mode*). Given the leader takes the right while the member's move is on its way, then the server refuses the move and it stays the member's own move (T-208).
+- Rule: the setlist reaches a member once, right after the leader lets the member in, as the room keeps it (the snapshot, compressed). A member coming back after a lost connection or a restart keeps the copy on the device and gets the current song and the right to switch as they are now; the device asks for the setlist again only when it lost it (T-208).
 - Rule: given the leader goes offline, then the room goes on: a member with the right keeps switching, the others see the leader offline, and the leader comes back with the leader token at the current song. The room never waits for the leader (prototype finding).
 
 ### Following in play mode *(M300, planned)*

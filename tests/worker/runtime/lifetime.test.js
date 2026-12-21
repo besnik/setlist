@@ -39,7 +39,7 @@ async function openRoom(endsIn) {
   const createdAt = Date.now() + endsIn - LIMITS.roomLifetimeHours * HOUR;
   const { pin, endsAt, refused } = await lobby.openRoom(KEY, id.toString(), createdAt);
   assert.equal(refused, undefined);
-  await rooms.get(id).open({ pin, name: 'Friday gig', keyLabel: 'K-001', createdAt, endsAt, leaderTokenHash: 'a'.repeat(64), setlist: await gzip('{}') });
+  await rooms.get(id).open({ pin, name: 'Friday gig', keyLabel: 'K-001', createdAt, endsAt, leaderTokenHash: 'a'.repeat(64), setlist: await gzip('{}'), songCount: 1 });
   return { id: id.toString(), pin };
 }
 
