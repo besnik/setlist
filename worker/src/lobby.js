@@ -39,6 +39,10 @@
 // checks the limits and takes a PIN atomically: two rooms can never get the same PIN or
 // slip past a limit together.
 //
+// The tables below are also in the server reference docs/product/live-room-server.md
+// (*Data model*): a change of a table updates it in the same PR, and a unit test
+// (tests/worker/unit/server-reference.test.js) checks that it names every column.
+//
 // Table `keys` — one row per band access key; never deleted, so the statistics keep the label:
 //   hash       TEXT, the primary key: SHA-256 of the key, 64 hex digits (band-key.js);
 //              the key itself is never stored

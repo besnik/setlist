@@ -30,6 +30,7 @@
 | T-210 — QA (larger task: security, ~7 code files) | qa-lead | standard | 41,070 | 0:01 | 3 | 0 blocking, 0 should-fix, 3 suggestions (1 fixed: IPv4 octets; 2 keep) |
 | T-211 — daily statistics: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-211 — light QA (stored data) | qa-lead | standard | 34,840 | 0:01 | 2 | 0 blocking, 2 should-fix (1 fixed: refusals without a key written once a minute; 1 not needed: no room lives before T-213), 3 nits (1 comment added, 2 keep) |
+| T-229 — server reference: written by the GM, no lead (docs; small task outside a risky area) | GM | n/a | n/a | n/a | n/a | not measured |
 | **Total** | | | **435,810** | **0:36** | **52** | |
 
 ## What drove cost
@@ -45,3 +46,4 @@
 - T-209: no CEO stop. The GM added the server side of *Remove* (the leader removes a member) to the task: it is the same mechanism as *Leave* and no other task held it.
 - T-210: one CEO stop for the plan. Reading the spec against a real gig found that the phones of a band on one club Wi-Fi share one address, so the limit of waiting requests per address was dropped and only wrong tries (keys, PINs of no room) and creates are counted per address; the counts stay in the Lobby's memory, so no table holds an address. A role change of a socket first reset its message count; `attach()` keeps it.
 - T-211: one CEO stop for the plan (the columns, the day of a room's counts, the label `-`). QA found that refusals of an address, unbounded, wrote a row each and could use up the free rows written before the free requests; they are kept in memory and written at most once a minute. The runtime tests got `restart()` (Miniflare's `setOptions`), which rebuilds every object with its storage, to test the Lobby's migration of an old table.
+- T-229: no CEO stop. Writing the reference from the code found `ARCHITECTURE.md` out of date (the Lobby's `hasKey`, now `checkCreate`; `daily_stats` with one count): its server section now links the reference instead of repeating the tables, and a unit test keeps the reference naming every error code, limit, message type and column.

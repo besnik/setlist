@@ -85,6 +85,10 @@
 // Everything the room needs lives in its storage, never only in memory: the object is
 // rebuilt on every wake (hibernation), so the constructor stays cheap.
 //
+// The tables below are also in the server reference docs/product/live-room-server.md
+// (*Data model*): a change of a table updates it in the same PR, and a unit test
+// (tests/worker/unit/server-reference.test.js) checks that it names every column.
+//
 // Table `room` — one row, the room itself:
 //   id                INTEGER, the primary key: always 1
 //   pin               TEXT: the room's PIN of 4 digits (the Lobby gave it)
