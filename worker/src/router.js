@@ -7,6 +7,8 @@
 // protocol version in the header `x-protocol`; a too old app gets the code `update`.
 // The health check answers without it, so a script or a person can try the server.
 
+import { ERRORS } from './limits.js';
+
 /** The protocol of the app's API and its WebSocket messages; raised when they change. */
 export const PROTOCOL = 1;
 
@@ -34,15 +36,17 @@ export function json(status, body, headers = {}) {
 }
 
 /**
- * An error answer of the API: `{ "error": { "code": … } }`. The codes and their lines
- * in the app are in the spec (live-room.md, *Messages*); T-202 puts them in one place.
- * @param {number} status HTTP status
- * @param {string} code the error's code
- * @param {Record<string, string>} [headers] more headers
+ * An error answer of the API: `{ "error": { "code": … } }`, the one format of errors.
+ * The codes and their statuses are the table `ERRORS` of limits.js (the app's lines are
+ * in live-room.md, *Messages*).
+ * @param {keyof typeof ERRORS} code a code of `ERRORS`; any other is a bug and throws
+ * @param {{ status?: number, headers?: Record<string, string> }} [options] a status other
+ *   than the code's own, more headers
  * @returns {Response}
  */
-export function error(status, code, headers) {
-  return json(status, { error: { code } }, headers);
+export function error(code, { status, headers } = {}) {
+  if (!Object.hasOwn(ERRORS, code)) throw new Error(`Unknown error code: ${code}`);
+  return json(status ?? ERRORS[code], { error: { code } }, headers);
 }
 
 /**
@@ -66,7 +70,7 @@ export function protocolOf(request) {
  * @returns {Response}
  */
 function health(request) {
-  if (request.method !== 'GET' && request.method !== 'HEAD') return error(405, 'method', { allow: 'GET, HEAD' });
+  if (request.method !== 'GET' && request.method !== 'HEAD') return error('method', { headers: { allow: 'GET, HEAD' } });
   return json(200, { status: 'ok', protocol: PROTOCOL, minProtocol: MIN_PROTOCOL });
 }
 
@@ -83,10 +87,10 @@ const ROOM_ROUTES = new Map();
 function room(request, path) {
   if (path === 'health') return health(request);
   const protocol = protocolOf(request);
-  if (protocol === 'update') return error(426, 'update');
-  if (protocol === 'unsupported') return error(400, 'unavailable');
+  if (protocol === 'update') return error('update');
+  if (protocol === 'unsupported') return error('unavailable', { status: 400 });
   const route = ROOM_ROUTES.get(path);
-  return route ? route(request) : error(404, 'not-found');
+  return route ? route(request) : error('not-found');
 }
 
 /**
@@ -98,6 +102,6 @@ function room(request, path) {
 export function route(request, _env) {
   const { pathname } = new URL(request.url);
   if (pathname.startsWith('/api/room/')) return room(request, pathname.slice('/api/room/'.length));
-  if (pathname === '/api' || pathname.startsWith('/api/')) return error(404, 'not-found');
+  if (pathname === '/api' || pathname.startsWith('/api/')) return error('not-found');
   return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
 }

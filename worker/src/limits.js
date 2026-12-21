@@ -1,0 +1,69 @@
+// All limits of the live room server and the one table of its error answers
+// (live-room.md, *Limits* and *Messages*; ADR P-0016). No other module holds a number
+// that limits what a client may do, or an error code: the next tasks import from here.
+// Conservative starting values (CEO, 2026-12-20): each is confirmed with the CEO in the
+// task that first enforces it and loosened only when the statistics show a need.
+
+/** The limits, by name; the unit is in the comment. */
+export const LIMITS = Object.freeze({
+  // The setlist of a room (T-205).
+  songsPerSetlist: 100, // songs
+  songTextLength: 65_536, // characters of one song
+  uploadCompressedBytes: 256 * 1024, // bytes of the gzip body
+  uploadUnpackedBytes: 2 * 1024 * 1024, // bytes; unpacking stops here
+
+  // Texts from people (T-207).
+  roomNameLength: 40, // characters
+  nicknameLength: 24, // characters
+
+  // One room (T-207, T-210).
+  membersPerRoom: 12,
+  waitingRequestsPerRoom: 10,
+  waitingRequestsPerAddressInRoom: 3,
+  messageBytes: 1024, // one WebSocket message
+  messagesPerMember: 20, // in messagesWindowSeconds
+  messagesWindowSeconds: 10,
+
+  // One band access key (T-204).
+  liveRoomsPerKey: 3, // at once
+  roomsPerKeyPerDay: 10,
+
+  // One address (T-210).
+  roomsPerAddressPerMinute: 5,
+  pinTriesPerAddressPerMinute: 5, // at most (CEO, 2026-12-20)
+  failedKeyChecksPerAddressPerHour: 10,
+
+  // The whole service, so a flood never uses up the free limits of Cloudflare (T-204).
+  liveRoomsTotal: 200,
+  roomsPerDayTotal: 1000,
+
+  // The lifetime of a room (T-206).
+  roomLifetimeHours: 24, // a fixed cap, not "without activity"
+});
+
+/**
+ * The error answers of the API: code → HTTP status. The body is always
+ * `{ "error": { "code": … } }`; the app maps each code to its line (live-room.md,
+ * *Messages*) and the server never sends text. A code of the spec's table that only the
+ * app can know (no network) has no row. `error()` of router.js refuses a code not here.
+ */
+export const ERRORS = Object.freeze({
+  // Situations of the spec's table.
+  'room-not-found': 404, // no live room with the PIN
+  'room-locked': 409,
+  'room-full': 409, // members or waiting requests
+  rejected: 403, // the leader did not let the member in
+  'nickname-taken': 409,
+  'key-invalid': 403, // missing, not valid or revoked
+  'key-rooms-limit': 429, // the key already leads its live rooms
+  'key-daily-limit': 429,
+  'too-big': 413, // the setlist or a message
+  'too-many-tries': 429,
+  busy: 503, // global caps, Cloudflare's free limits
+  update: 426, // the app is too old for the server
+  unavailable: 500, // anything else (400 for an app newer than the server)
+  // Technical answers.
+  'bad-request': 400, // input that is not what the API takes
+  'not-found': 404, // no such address
+  method: 405,
+});

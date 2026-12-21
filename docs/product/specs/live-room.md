@@ -149,7 +149,7 @@ One line on the screen where it happened; details to the app log ([P-0007](../de
 
 ### Limits *(M300, planned)*
 
-Conservative (CEO, 2026-12-20): the service is free, so it must not waste the free resources of Cloudflare. The values below are **starting proposals**: each is confirmed with the CEO in the task that implements it (the task's PR updates this table), and loosened later only when the statistics show a need (the Lobby counts refusals by limit). The values live in one place in the server's code.
+Conservative (CEO, 2026-12-20): the service is free, so it must not waste the free resources of Cloudflare. The values below are **starting proposals**: each is confirmed with the CEO in the task that implements it (the task's PR updates this table), and loosened later only when the statistics show a need (the Lobby counts refusals by limit). The values live in one place in the server's code (`worker/src/limits.js`, T-202), which also holds the table of error codes and their HTTP statuses; every error answer is `{ "error": { "code": … } }` and the app maps the code to its line in *Messages*.
 
 | Limit | Value |
 |---|---|

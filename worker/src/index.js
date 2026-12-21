@@ -26,7 +26,7 @@ export default {
     } catch (failure) {
       // Only the error: never the request, whose headers may carry a key or a token.
       console.error('Unexpected error of the server:', failure);
-      return error(500, 'unavailable');
+      return error('unavailable');
     }
   },
 };
