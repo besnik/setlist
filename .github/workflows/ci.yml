@@ -1,7 +1,8 @@
 # Runs the project check and all tests on every pull request (ADR P-0005).
-# A small first job runs the check and the unit tests and reads the Playwright
-# version; then the e2e tests run in two parallel jobs, one per browser, in the
-# official Playwright image (browsers preinstalled).
+# A small first job runs the check, the unit tests and the server's runtime
+# tests (Miniflare) and reads the Playwright version; then the e2e tests run in
+# two parallel jobs, one per browser, in the official Playwright image
+# (browsers preinstalled).
 # A pull request that changes only markdown files runs only the check: the
 # first job skips the unit tests and the e2e jobs are skipped. The deploy
 # workflow calls this one too, before publishing, and always runs everything.
@@ -62,6 +63,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm
       # The e2e jobs' image must match @playwright/test in package.json, so its
       # version is read here instead of being written twice.
       - id: playwright
@@ -70,10 +72,15 @@ jobs:
       - run: npm run check
         env:
           CHECK_VERSION_BASE: ${{ github.event_name == 'pull_request' && 'origin/main' || 'HEAD^' }}
-      # This job runs no npm ci: the check and the unit tests (node --test) import
-      # only node: modules. A dependency there would need npm ci here.
+      # The check and the unit tests (node --test) import only node: modules, so
+      # they run before npm ci. The server's runtime tests need Miniflare
+      # (tests/worker/runtime, ADR P-0016), so npm ci comes just before them.
       - if: steps.changes.outputs.full == 'true'
         run: npm run test:unit
+      - if: steps.changes.outputs.full == 'true'
+        run: npm ci
+      - if: steps.changes.outputs.full == 'true'
+        run: npm run test:worker
 
   e2e:
     needs: check
