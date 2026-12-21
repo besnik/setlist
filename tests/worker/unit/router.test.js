@@ -74,3 +74,16 @@ test('an unexpected error is logged and answered as unavailable', async (t) => {
   assert.deepEqual(await response.json(), { error: { code: 'unavailable' } });
   assert.equal(logged.mock.callCount(), 1);
 });
+
+test('create takes only POST, and no band access key is refused before the body or the Lobby', async () => {
+  // No bindings: a call that reached the Lobby would fail with `unavailable`.
+  const get = await route(call('/api/room/create', { protocol: PROTOCOL }), {});
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get('allow'), 'POST');
+  for (const key of [undefined, '', 'K7QF-2MZD-9XP', 'not a key']) {
+    const headers = { [PROTOCOL_HEADER]: String(PROTOCOL), ...(key !== undefined && { 'x-band-key': key }) };
+    const response = await handle(new Request(`${ORIGIN}/api/room/create`, { method: 'POST', headers, body: 'x' }), {});
+    assert.equal(response.status, 403, String(key));
+    assert.deepEqual(await response.json(), { error: { code: 'key-invalid' } });
+  }
+});

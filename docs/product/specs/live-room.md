@@ -141,7 +141,7 @@ One line on the screen where it happened; details to the app log ([P-0007](../de
 | the nickname is taken | "Somebody in this room already uses this nickname. Choose another." |
 | the key is missing, not valid or revoked | "This band access key is not valid. Check it, or ask for a new one." |
 | the key leads 3 live rooms / its daily limit | "You already lead 3 live rooms. End one first." / "This key started its rooms for today. Try again tomorrow." |
-| the setlist is too big | "This setlist is too big for a live room (at most 100 songs)." |
+| the setlist is too big | "This setlist is too big for a live room (at most 50 songs)." |
 | too many tries from this address | "Too many tries. Wait a minute and try again." |
 | the service is at its limit (global caps, Cloudflare's free limits) | "Live rooms are busy right now. Try again later. Your setlists still play." |
 | the app is too old for the server | "Update the app to use live rooms." (the update of [install-offline.md](install-offline.md#updates)) |
@@ -153,9 +153,9 @@ Conservative (CEO, 2026-12-20): the service is free, so it must not waste the fr
 
 | Limit | Value |
 |---|---|
-| songs in a room's setlist | 100 |
-| text of one song | 65,536 characters |
-| upload, compressed / unpacked | 256 KB / 2 MB (unpacking stops at the limit) |
+| songs in a room's setlist | 50 (confirmed, CEO 2026-12-21: a gig of 3 hours is about 36–50 songs) |
+| one song | the limits of the app's song format (its text at most 50,000 characters, as in the library) (CEO, 2026-12-21) |
+| upload, compressed / unpacked | 128 KB / 512 KB, unpacking stops at the limit (confirmed, CEO 2026-12-21: 50 long songs with chords are about 300 KB) |
 | room name / nickname | 40 / 24 characters |
 | members in a room / waiting requests | 12 / 10 |
 | one WebSocket message / messages per member | 1 KB / 20 in 10 seconds |
@@ -167,7 +167,8 @@ Conservative (CEO, 2026-12-20): the service is free, so it must not waste the fr
 | live rooms in total / rooms created in total a day (UTC) | 200 / 1,000 (confirmed, CEO 2026-12-21) |
 | days the daily statistics are kept | 800 (CEO, 2026-12-21) |
 
-- Rule: the server accepts only a valid Setlist file with exactly one setlist whose songs are all in the file; anything else is refused, so a room cannot store other files.
+- Rule: the server accepts only a valid Setlist file with exactly one setlist of 1–50 songs, all of them in the file and no other song, and no damaged record (refused, not left out: the app sends only checked records); anything else is refused, so a room cannot store other files. The room keeps the file written again from the checked records, so fields the app does not know are dropped (T-205).
+- Rule: larger limits, if a band ever needs them, are a matter of a key (individually or paid), not of raising them for everyone ([inbox](../../plan/inbox.md)).
 - Rule: a day of the limits is a calendar day in UTC (00:00 UTC, when Cloudflare's free limits start again): it limits how many rooms are *created* that day, never how long a room lives — a room created at 23:00 lives its 24 hours.
 - Rule: a room is refused first for its key (`key-invalid`), then for the caps of the whole service (`busy`), then for the key's live rooms and its rooms of the day; so a wrong key learns nothing about the service.
 
@@ -209,8 +210,8 @@ The chosen variant and its exact values go into this section in the task's PR. S
 
 ## Notes for Design / Engineering
 
-- **The server:** folder `worker/` (a new part, its own row in *Parts and tests* of `ARCHITECTURE.md`), plain JavaScript modules of the Worker `setlist`; static files keep priority, the code runs only on `/api/…` ([P-0016](../decisions/P-0016-live-room-server.md)). Modules, one job each: `worker/src/index.js` (the entry: it exports only the handler and the Durable Object classes, as the runtime requires), `router.js` (the router of `/api/`, the protocol version, the JSON answers; T-200), `limits.js` (all limits and the one format of errors, T-202), `lobby.js` (Durable Object `Lobby`: PINs, keys, per-key and global counts, statistics, hourly check), `room.js` (Durable Object `Room`: the setlist, members, current song, WebSockets with hibernation, the 24-hour alarm), `upload.js` (reading a body up to a limit, unpacking gzip up to a limit), `admin.js` (the admin area `/api/admin/<domain>/…`, one token check), `storage.js` only where a second store is ever added.
-- **One check of the Setlist file:** the server checks the upload with the app's own pure `domain` code of the import (`readLibraryFile` of `app/src/domain/library-file.js`) — the one allowed import across parts (P-0004) — plus the room's limits; no second copy of the format.
+- **The server:** folder `worker/` (a new part, its own row in *Parts and tests* of `ARCHITECTURE.md`), plain JavaScript modules of the Worker `setlist`; static files keep priority, the code runs only on `/api/…` ([P-0016](../decisions/P-0016-live-room-server.md)). Modules, one job each: `worker/src/index.js` (the entry: it exports only the handler and the Durable Object classes, as the runtime requires), `router.js` (the router of `/api/`, the protocol version, the JSON answers; T-200), `limits.js` (all limits and the one format of errors, T-202), `answers.js` (the JSON answers), `create-room.js` (*Create room*, T-205), `room-file.js` (the upload's rules, with the app's import code), `token.js` (the leader token and later a member's secret: random, kept as SHA-256), `lobby.js` (Durable Object `Lobby`: PINs, keys, per-key and global counts, statistics, hourly check), `room.js` (Durable Object `Room`: the setlist, members, current song, WebSockets with hibernation, the 24-hour alarm), `upload.js` (reading a body up to a limit, unpacking gzip up to a limit), `admin.js` (the admin area `/api/admin/<domain>/…`, one token check), `storage.js` only where a second store is ever added.
+- **One check of the Setlist file:** the server checks the upload with the app's own pure `domain` code of the import (`readLibraryData` of `app/src/domain/library-file.js`, the part of `readLibraryFile` after parsing; the upload is `{ "name", "file" }`) — the one allowed import across parts (P-0004) — plus the room's limits; no second copy of the format.
 - **The app:** `data/room/room-client.js` (the client: HTTPS calls, the WebSocket, reconnect with a backoff of 1–15 s, a heartbeat `{"type":"ping"}` every 20 s answered without waking the object, reconnect on `visibilitychange` and `online`, compression with `CompressionStream`; T-219), `data/guest-setlist-repository.js` (the guest setlist; a new store and a new **dbVersion 5**, T-221), the band key and the room's tokens as settings (`settings-repository.js`), `domain/room-*.js` for pure rules (e.g. follow / stop following), `ui/screens/band-screen.js`, the leader's and the join screens, and a room bar component in play mode. Play mode gets two new queues with their own addresses: `#/play/guest/<song id>` and `#/play/room/<PIN>/<song id>` (*Following in play mode*).
 - **Hibernation:** everything a room needs lives in its SQLite storage or in a socket's attachment, never only in memory; the constructor runs on every wake and stays cheap. A closing socket is still listed by `getWebSockets()` in its close handler: presence leaves it out.
 - **CSP:** none needed — same origin, `connect-src 'self'` covers `https:` and `wss:` of the same host.

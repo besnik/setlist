@@ -16,5 +16,6 @@
 import { handle } from './router.js';
 
 export { Lobby } from './lobby.js';
+export { Room } from './room.js';
 
 export default { fetch: handle };

@@ -1,13 +1,19 @@
 // The band access key (live-room.md, *Band access key* and *Security*; ADR P-0016): the
 // permission to create rooms, given by the CEO to a band's leader, e.g. `K7QF-2MZD-9XPA`.
 // Pure rules, without the runtime's modules, so the router and unit tests in Node use
-// them too. The Worker hashes the key before it calls the Lobby: the key itself never
+// them too. The app sends the key in the header `x-band-key`, whose value Workers Logs
+// redacts (index.js). The Worker hashes the key before it calls the Lobby: the key itself never
 // reaches the Lobby, and the Lobby stores only the hash (lobby.js, table `keys`).
 //
 // Why a plain SHA-256: a key holds about 59 bits of chance (12 characters of 31), so no
 // list of guesses can reverse its hash, and a salt or a slow hash would add nothing.
 // The Lobby finds a key by its hash; the time of that lookup can tell at most something
 // about the hash of the caller's own input, never about a valid key.
+
+import { sha256Hex } from './token.js';
+
+/** The header that carries the key (only to create a room); never the address. */
+export const BAND_KEY_HEADER = 'x-band-key';
 
 /** The characters of a key: digits and capitals without 0, 1, I, L and O, which are easy to misread. */
 export const KEY_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -42,6 +48,5 @@ export function normalizeKey(text) {
 export async function hashKey(text) {
   const key = normalizeKey(text);
   if (key === null) return null;
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return sha256Hex(key);
 }
