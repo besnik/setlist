@@ -21,7 +21,7 @@ test('a device asks to join, sees the room name and waits; the leader sees the r
   const room = await createRoom('Friday gig');
   const leader = await lead(room);
   const answer = await leader.next('room');
-  assert.deepEqual(answer, { type: 'room', pin: room.pin, name: 'Friday gig', endsAt: room.endsAt, song: 0 });
+  assert.deepEqual(answer, { type: 'room', pin: room.pin, name: 'Friday gig', endsAt: room.endsAt, song: 0, locked: false });
   assert.deepEqual(await leader.next('people'), { type: 'people', leaderOnline: true, waiting: [], members: [] });
 
   const anna = await ask(room.pin, '  Anna ');

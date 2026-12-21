@@ -1,6 +1,6 @@
-// The WebSocket messages of a room (live-room.md, *Join a room*, *Letting people in* and
-// *Switching songs*; ADR P-0016): reading what a client sends, the nickname's rules and
-// the one form of an error. Pure rules, without the runtime's modules, so unit tests in Node use them.
+// The WebSocket messages of a room (live-room.md, *Join a room*, *Letting people in*,
+// *Switching songs* and *Lock, end, leave*; ADR P-0016): reading what a client sends,
+// the nickname's rules and the one form of an error. Pure rules, without the runtime's modules, so unit tests in Node use them.
 //
 // Every message is a JSON object with a `type`. The first message of a socket says who
 // connects (room.js):
@@ -11,9 +11,14 @@
 //   { "type": "approve", "requestId": "…", "canSwitch": true }   `canSwitch` may be left out (false)
 //   { "type": "reject", "requestId": "…" }
 //   { "type": "can-switch", "memberId": "…", "canSwitch": false }
+//   { "type": "remove", "memberId": "…" }                         the member leaves the room
+//   { "type": "lock", "locked": true }                            `false` opens the room again
+//   { "type": "end" }                                             the room ends for everybody
 // and the leader or a member with the right moves the room; anyone in may ask for the setlist:
 //   { "type": "switch", "song": 3 }                               a position in the setlist from 0
 //   { "type": "setlist" }                                         answered with one binary message
+// and a member leaves on its own:
+//   { "type": "leave" }
 // What the room sends is described in room.js.
 // The heartbeat `{"type":"ping"}` is answered `{"type":"pong"}` by the runtime itself,
 // without waking the room (room.js). Tokens and secrets travel only here, never in the

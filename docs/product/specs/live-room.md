@@ -117,10 +117,11 @@ Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) 
 
 ### Lock, end, leave *(M300, planned)*
 
-- Rule: **Lock room** on the leader's room screen: nobody else can ask to join; waiting requests are rejected ("The room is locked."); members already in stay and reconnect as usual. **Unlock** opens it again.
+- Rule: **Lock room** on the leader's room screen: nobody else can ask to join; waiting requests are rejected ("The room is locked."); members already in stay and reconnect as usual. **Unlock** opens it again. A request to a locked room is refused as locked before its nickname is checked, so a locked room tells nothing about who is in (T-209).
 - Rule: **End room** (with a question "End the room for everybody?"): the room ends at once for everybody; members keep the guest setlist; the PIN is free again.
 - Rule: **Leave room** on a member's card or room bar: the member's device leaves the room and keeps the guest setlist; the leader sees the member gone.
-- Rule: a member removed by the leader or a room ended by the leader, by its time or by the CEO is told so on the card ("The room ended." / "The leader removed you from the room."); the guest setlist stays.
+- Rule: a member who left or was removed is no longer in the room: the device's id and secret no longer let it back, and its nickname is free, so the same person may ask to join again (a new request) unless the room is locked (T-209).
+- Rule: a member removed by the leader or a room ended by the leader, by its time or by the CEO is told so on the card ("The room ended." / "The leader removed you from the room."); the guest setlist stays. A member removed while its device was offline learns it when the device comes back, as "No live room has this PIN" (the room keeps no list of removed members; T-209).
 
 ### Lifetime *(M300, planned)*
 
@@ -140,6 +141,7 @@ One line on the screen where it happened; details to the app log ([P-0007](../de
 | the room is locked | "The room is locked." |
 | the room is full (members or waiting requests) | "The room is full." |
 | the leader rejected the request | "The leader did not let you in." |
+| the leader removed the member | "The leader removed you from the room." |
 | the nickname is taken | "Somebody in this room already uses this nickname. Choose another." |
 | the key is missing, not valid or revoked | "This band access key is not valid. Check it, or ask for a new one." |
 | the key leads 3 live rooms / its daily limit | "You already lead 3 live rooms. End one first." / "This key started its rooms for today. Try again tomorrow." |

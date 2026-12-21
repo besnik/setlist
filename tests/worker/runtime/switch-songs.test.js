@@ -9,22 +9,11 @@ import { gunzipSync } from 'node:zlib';
 import { songId } from '../room-upload.js';
 import { startRoomServer } from '../room-sockets.js';
 
-let server, createRoom, connect, ask, lead, waitingOf;
+let server, createRoom, connect, ask, lead, waitingOf, letIn;
 before(async () => {
-  ({ server, createRoom, connect, ask, lead, waitingOf } = await startRoomServer());
+  ({ server, createRoom, connect, ask, lead, waitingOf, letIn } = await startRoomServer());
 });
 after(() => server?.dispose());
-
-/** Lets a device in: it asks with a nickname, the leader approves it (with the right or not). */
-async function letIn(room, leader, nickname, canSwitch) {
-  const device = await ask(room.pin, nickname);
-  await device.next('waiting');
-  const people = await leader.latest('people', (list) => list.waiting.some((request) => request.nickname === nickname));
-  const { id } = people.waiting.find((request) => request.nickname === nickname);
-  leader.send({ type: 'approve', requestId: id, ...(canSwitch === undefined ? {} : { canSwitch }) });
-  const welcome = await device.next('welcome');
-  return { device, welcome };
-}
 
 /** The Setlist file of a binary message. */
 const fileOf = (message) => JSON.parse(gunzipSync(message.bytes).toString('utf8'));
