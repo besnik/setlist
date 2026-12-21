@@ -40,18 +40,27 @@ tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
 tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import); `songs-in-the-wild/` is the corpus of anonymised song texts of M202, read by a unit test
 tests/worker/unit/    unit tests of the server (node --test)
+tests/worker/runtime/ tests of the server in Cloudflare's runtime (node --test with Miniflare)
 tests/tools/          tests of the development tools
 worker/               the server of the live room (M300, ADR P-0016): plain JavaScript modules of the
                       Worker `setlist`, no build, no runtime dependency; it may import the app's pure
                       domain layer and the runtime's `cloudflare:` modules. See "The server"
-  src/index.js        the Worker's entry: exports only the handler (and later the Durable Object
-                      classes) — workerd refuses to start on any other export
-  src/router.js       the router of /api/, the protocol version, the JSON answers, the handler
+  src/index.js        the Worker's entry: exports only the handler and the Durable Object
+                      classes — workerd refuses to start on any other export
+  src/router.js       the router of /api/, the protocol version, the handler
+  src/answers.js      the JSON answers and the one format of errors
   src/limits.js       all limits and the table of error codes
   src/pin.js          the PIN of a room: its pattern and a random PIN (pure)
   src/band-key.js     the band access key: its one form and its SHA-256 hash (pure)
   src/lobby.js        Durable Object `Lobby`: opens a room for a valid band key within the
                       limits, gives and frees the PINs
+  src/token.js        the secrets of a room (the leader token): random, kept as SHA-256 (pure)
+  src/upload.js       reading a body and unpacking gzip, each up to a limit (pure)
+  src/room-file.js    the upload of Create room: the room name and one checked setlist (pure,
+                      with the app's code of the import)
+  src/create-room.js  POST /api/room/create: the key, the upload, the Lobby, the room
+  src/room.js         Durable Object `Room`: one live room, its fixed setlist and the hash of
+                      the leader token
 tools/                development tools for the whole repository (dev server, check and its snapshot of the stored shape `stored-shape.json`, build of the published folder)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
@@ -380,11 +389,13 @@ Long functions are hard to change and hide duplicated code (golden principle 13,
 The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.md), [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)). Its workflows, API and data model will be in one place, the server reference `docs/product/live-room-server.md` (T-229); this section holds only the rules of the code.
 
 - **Static files keep priority.** The Worker `setlist` serves the app's files itself; its code runs only for an address that is no file (`wrangler.jsonc`: `main` with `assets`, no `run_worker_first`). The router answers `/api/…` with JSON (never cached) and anything else with a plain 404, as before the code existed. The app's service worker passes `/api/` calls to the network: they are in no cache.
-- **Addresses:** the app's API `/api/room/…` and the admin area `/api/admin/<domain>/…` (T-212). Today: `GET /api/room/health` → `{ "status": "ok", "protocol": 1, "minProtocol": 1 }`, for scripts and checks, needs no protocol header.
+- **Addresses:** the app's API `/api/room/…` and the admin area `/api/admin/<domain>/…` (T-212). Today: `GET /api/room/health` → `{ "status": "ok", "protocol": 1, "minProtocol": 1 }`, for scripts and checks, needs no protocol header; `POST /api/room/create` (T-205, `create-room.js`): the header `x-band-key`, the body gzip of `{ "name": <room name>, "file": <Setlist file> }` → 201 `{ "pin", "name", "endsAt" (ISO), "leaderToken" }`.
 - **Protocol version:** every other call of the app's API sends `x-protocol: <n>`. Missing, not a whole number or older than `MIN_PROTOCOL` → 426 with the code `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the WebSocket messages change; `MIN_PROTOCOL` only when the server stops serving an older app.
-- **Errors:** `{ "error": { "code": "…" } }`; an unexpected error is logged and answered 500 `unavailable`. One place of the codes and the limits: T-202 (`limits.js`).
+- **Errors:** `{ "error": { "code": "…" } }` (`answers.js`); an unexpected error is logged and answered 500 `unavailable`. One place of the codes and the limits: T-202 (`limits.js`).
+- **Input is read up to its limit, cheapest check first.** A body is read in pieces and stops past `LIMITS.uploadCompressedBytes`, gzip is unpacked in pieces and stops past `LIMITS.uploadUnpackedBytes` (`upload.js`), so a gzip bomb costs no more than the limit. The Setlist file is checked by the app's own import code (`readLibraryData` of `app/src/domain/library-file.js`, the one check of the format), plus the room's rules (`room-file.js`): exactly one setlist, all its songs and no other, no damaged record. What a room keeps is written again from the checked records, so a field the app does not know never reaches storage. The key is asked first (its form, then the Lobby's `hasKey`), so work on a body is done only for a valid key; nothing is kept, and no room opens, until the upload passed.
+- **Secrets** (the leader token; later a member's secret): 32 random bytes as base64url (`token.js`), given once in the body of an answer, kept only as SHA-256.
 - **The entry exports only handlers.** The runtime takes every export of `worker/src/index.js` as a handler or a Durable Object class and refuses to start otherwise; constants and functions live in other modules. The handler's code is `handle` of `router.js`, so the unit tests run it in Node: only the Durable Objects' modules import the runtime's `cloudflare:workers`, and no module that a unit test imports may import one of them (the runtime tests start the entry and catch a wrong export).
-- **Durable Objects:** one per job, each declared in `wrangler.jsonc` (`durable_objects.bindings` and a `migrations` step with `new_sqlite_classes`; a deployed migration tag never changes). They are called over RPC (methods of the class), never over `fetch`. Their tables are written in the module's header comment until the server reference (T-229) holds them. Today: the `Lobby` (`LOBBY`, the one object named `lobby`), tables `keys` (the hash and label of each band key), `rooms` (`pin`, `room_id`, `key_label`, `created_at`, `ends_at`) and `daily_stats` (rooms created per UTC day and key, kept `LIMITS.statsDays` days): `addKey(hash, label)` stores a key, `openRoom(keyHash, roomId)` checks the key and the limits and gives a random free PIN (a room past its time no longer counts) or answers `{ refused: code }`, `freePin(pin, roomId)` frees a PIN only for the room that holds it. The Worker hashes the key (`hashKey` of `band-key.js`) before it calls the Lobby, so the key never reaches it.
+- **Durable Objects:** one per job, each declared in `wrangler.jsonc` (`durable_objects.bindings`, the same binding again in `previews.durable_objects.bindings` — a preview inherits no binding, and a runtime test checks the two lists agree — and a `migrations` step with `new_sqlite_classes`; a deployed migration tag never changes). They are called over RPC (methods of the class), never over `fetch`. Their tables are written in the module's header comment until the server reference (T-229) holds them. Today: the `Lobby` (`LOBBY`, the one object named `lobby`), tables `keys` (the hash and label of each band key), `rooms` (`pin`, `room_id`, `key_label`, `created_at`, `ends_at`) and `daily_stats` (rooms created per UTC day and key, kept `LIMITS.statsDays` days): `addKey(hash, label)` stores a key, `hasKey(keyHash)` says whether a key is valid (asked before an upload is read, so an unknown key costs no unpacking), `openRoom(keyHash, roomId)` checks the key and the limits and gives a random free PIN (a room past its time no longer counts) or answers `{ refused: code }`, `freePin(pin, roomId)` frees a PIN only for the room that holds it. The Worker hashes the key (`hashKey` of `band-key.js`) before it calls the Lobby, so the key never reaches it. The `Room` (`ROOM`, one object per room with a new unique id, its `room_id` in the Lobby): table `room`, one row (`pin`, `name`, `key_label`, `created_at`, `ends_at`, `leader_token_hash`, `setlist_gz` — the room's Setlist file packed with gzip, so it always fits the 2 MB of one row); `open(room)` stores it once. If it fails, the Worker frees the PIN.
 - **Logs (Workers Logs, 7 days):** each call of the code is logged with its method, address and request headers; Cloudflare redacts the values of headers whose name holds `token`, `key`, `secret` or `auth`. So a token or key never goes into an address, a header that carries one is named with one of those words, and the code logs only unexpected errors, never a request.
 - **Tried locally** with `npx wrangler dev` after `node tools/build.js prod _site` (until T-201 brings the tooling); `npm start` serves only the app.
 
@@ -395,7 +406,7 @@ Each part of the app, its technology and how to run its tests (golden principle 
 | Part | Technology | Tests | Command |
 |---|---|---|---|
 | `app/` | HTML, CSS, JavaScript (ES modules) | `tests/app/unit` (`node --test`), `tests/app/e2e` (Playwright: Chromium; WebKit in CI) | `npm run test:unit`, `npm run test:e2e` |
-| `worker/` | JavaScript modules on Cloudflare Workers (the live room's server) | `tests/worker/unit` (`node --test`, Node's own `Request` and `Response`: pure modules), `tests/worker/runtime` (`node --test` with Miniflare: the Worker and its Durable Objects in Cloudflare's runtime, started by `tests/worker/server.js` with the settings of `wrangler.jsonc`; [P-0016](docs/product/decisions/P-0016-live-room-server.md)) | `npm run test:unit`, `npm run test:worker` |
+| `worker/` | JavaScript modules on Cloudflare Workers (the live room's server) | `tests/worker/unit` (`node --test`, Node's own `Request` and `Response`: pure modules), `tests/worker/runtime` (`node --test` with Miniflare: the Worker and its Durable Objects in Cloudflare's runtime, started by `tests/worker/server.js` with the settings of `wrangler.jsonc` and the modules of `worker/src` and `app/src/domain`; [P-0016](docs/product/decisions/P-0016-live-room-server.md)) | `npm run test:unit`, `npm run test:worker` |
 | `tools/` | Node.js scripts (development only) | `tests/tools` (`node --test`) | `npm run test:unit` |
 | **All** | | | `npm test` |
 

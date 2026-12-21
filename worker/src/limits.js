@@ -6,11 +6,13 @@
 
 /** The limits, by name; the unit is in the comment. */
 export const LIMITS = Object.freeze({
-  // The setlist of a room (T-205).
-  songsPerSetlist: 100, // songs
-  songTextLength: 65_536, // characters of one song
-  uploadCompressedBytes: 256 * 1024, // bytes of the gzip body
-  uploadUnpackedBytes: 2 * 1024 * 1024, // bytes; unpacking stops here
+  // The setlist of a room (T-205; CEO, 2026-12-21): a gig of 3 hours is about 36–50
+  // songs, and 50 long songs with chords are about 300 KB. A song's own fields (its
+  // text at most 50,000 characters, the title…) keep the limits of the app's song
+  // format (app/src/domain/song-fields.js), which checks every song of the upload.
+  songsPerSetlist: 50, // songs
+  uploadCompressedBytes: 128 * 1024, // bytes of the gzip body
+  uploadUnpackedBytes: 512 * 1024, // bytes; unpacking stops here
 
   // Texts from people (T-207).
   roomNameLength: 40, // characters

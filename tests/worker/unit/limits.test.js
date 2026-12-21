@@ -15,9 +15,9 @@ test('every limit is a positive whole number and the table cannot be changed', (
 });
 
 test('the limits hold the values of the spec', () => {
-  assert.equal(LIMITS.songsPerSetlist, 100);
-  assert.equal(LIMITS.uploadCompressedBytes, 262_144);
-  assert.equal(LIMITS.uploadUnpackedBytes, 2_097_152);
+  assert.equal(LIMITS.songsPerSetlist, 50);
+  assert.equal(LIMITS.uploadCompressedBytes, 131_072);
+  assert.equal(LIMITS.uploadUnpackedBytes, 524_288);
   assert.equal(LIMITS.liveRoomsPerKey, 3);
   assert.equal(LIMITS.roomsPerKeyPerDay, 10);
   assert.equal(LIMITS.liveRoomsTotal, 200);

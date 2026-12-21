@@ -6,8 +6,8 @@
 // (T-211) come later.
 //
 // There is one Lobby, named `lobby` (so Data Studio opens it by that name): the Worker
-// reaches it with `env.LOBBY.getByName('lobby')` (from T-205, which keeps the name in a
-// module without the runtime's imports) and calls its methods over RPC. A Durable Object
+// reaches it with `env.LOBBY.getByName(LOBBY_NAME)` (create-room.js, a module without the
+// runtime's imports) and calls its methods over RPC. A Durable Object
 // runs one call at a time and its SQLite storage is in the same thread, so `openRoom`
 // checks the limits and takes a PIN atomically: two rooms can never get the same PIN or
 // slip past a limit together.
@@ -21,7 +21,8 @@
 //
 // Table `rooms` — one row per live room, deleted when the room ends:
 //   pin        TEXT, the primary key: 4 digits, 1000–9999 (pin.js)
-//   room_id    TEXT: the id of the room's Durable Object (its `ctx.id.toString()`)
+//   room_id    TEXT: the id of the room's Durable Object (room.js; its `ctx.id.toString()`),
+//              by which Data Studio opens the room
 //   key_label  TEXT: the label of the key that created the room
 //   created_at INTEGER: milliseconds since 1970 (UTC)
 //   ends_at    INTEGER: created_at + LIMITS.roomLifetimeHours; from then on the PIN is free
@@ -96,6 +97,18 @@ export class Lobby extends DurableObject {
     if (typeof hash !== 'string' || !HASH_PATTERN.test(hash)) throw new TypeError('A key hash is 64 hex digits.');
     if (typeof label !== 'string' || !LABEL_PATTERN.test(label)) throw new TypeError('A key label looks like K-008.');
     return this.sql.exec('INSERT INTO keys (hash, label, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING hash', hash, label, now).toArray().length === 1;
+  }
+
+  /**
+   * Whether a band access key is valid (known and not revoked): the Worker asks this cheap
+   * question before it reads an upload, so an unknown key costs no unpacking or checking.
+   * `openRoom` checks the key again, as one step with the limits.
+   * @param {string | null} keyHash the hash of the key (`hashKey`)
+   * @returns {boolean}
+   */
+  hasKey(keyHash) {
+    if (typeof keyHash !== 'string') return false;
+    return this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
   }
 
   /**

@@ -29,33 +29,45 @@ export function readWranglerConfig() {
 }
 
 /**
- * Every JavaScript module under a folder, keyed by its path relative to the folder.
- * @param {string} dir
+ * Every JavaScript module under the folders, keyed by its path relative to `base`.
+ * @param {string} base
+ * @param {string[]} dirs folders under `base`
  * @returns {Record<string, { type: 'esm', contents: string }>}
  */
-function modulesOf(dir) {
+function modulesOf(base, dirs) {
   const modules = {};
-  for (const entry of readdirSync(dir, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
-    const path = join(entry.parentPath, entry.name);
-    modules[relative(dir, path).split('\\').join('/')] = { type: 'esm', contents: readFileSync(path, 'utf8') };
+  for (const dir of dirs) {
+    for (const entry of readdirSync(join(base, dir), { recursive: true, withFileTypes: true })) {
+      if (!entry.isFile() || !entry.name.endsWith('.js')) continue;
+      const path = join(entry.parentPath, entry.name);
+      modules[relative(base, path).split('\\').join('/')] = { type: 'esm', contents: readFileSync(path, 'utf8') };
+    }
   }
   return modules;
 }
 
 /**
- * Starts a Worker in workerd. Without options it is the server itself (worker/src,
- * the bindings of wrangler.jsonc); a test of the tooling passes its own folder.
+ * The server's own modules: worker/src and the app's pure domain layer, which the
+ * server imports (room-file.js checks an upload with the app's code of the import).
+ */
+const SERVER_DIRS = ['worker/src', 'app/src/domain'];
+
+/**
+ * Starts a Worker in workerd. Without options it is the server itself (worker/src and
+ * the app's domain layer, the bindings of wrangler.jsonc); a test of the tooling passes its own folder.
  * @param {object} [options]
  * @param {string} [options.dir] the folder of the Worker's modules, from the repository's root
  * @param {string} [options.main] the entry module, relative to `dir`
  * @param {Record<string, string>} [options.durableObjects] binding name → class name
- * @returns {Promise<{ fetch: (path: string, init?: RequestInit) => Promise<Response>, sqlOf: (className: string, objectName: string, query: string, ...values: unknown[]) => Promise<object[]>, miniflare: Miniflare, dispose: () => Promise<void> }>}
+ * @returns {Promise<{ fetch: (path: string, init?: RequestInit) => Promise<Response>, sqlOf: (className: string, object: string | { id: string }, query: string, ...values: unknown[]) => Promise<object[]>, miniflare: Miniflare, dispose: () => Promise<void> }>}
  */
 export async function startServer(options = {}) {
   const config = readWranglerConfig();
-  const dir = join(ROOT, options.dir ?? 'worker/src');
-  const main = options.main ?? relative(join(ROOT, 'worker/src'), join(ROOT, config.main)).split('\\').join('/');
+  // A test of the tooling runs its own folder alone; the server runs from the repository's
+  // root, so its imports of the domain layer (`../../app/src/domain/…`) resolve.
+  const base = options.dir ? join(ROOT, options.dir) : ROOT;
+  const modules = options.dir ? modulesOf(base, ['.']) : modulesOf(base, SERVER_DIRS);
+  const main = options.main ?? config.main;
   const bindings = options.durableObjects
     ?? Object.fromEntries((config.durable_objects?.bindings ?? []).map((binding) => [binding.name, binding.class_name]));
   const name = config.name;
@@ -68,7 +80,7 @@ export async function startServer(options = {}) {
         name,
         compatibilityDate: config.compatibility_date,
         compatibilityFlags: config.compatibility_flags,
-        manifest: { mainModule: main, modules: modulesOf(dir) },
+        manifest: { mainModule: main, modules },
         env: Object.fromEntries(Object.entries(bindings).map(([binding, className]) => [binding, { type: 'durable-object', worker: name, exportName: className }])),
         exports: Object.fromEntries(Object.values(bindings).map((className) => [className, { type: 'durable-object', storage: 'sqlite' }])),
       },
@@ -78,8 +90,8 @@ export async function startServer(options = {}) {
   return {
     miniflare,
     fetch: (path, init) => miniflare.dispatchFetch(ORIGIN + path, init),
-    /** Runs SQL in the Durable Object of a class with a name; returns all rows. */
-    sqlOf: async (className, objectName, query, ...values) => (await miniflare.unsafeGetDurableObjectStorage(name, className, { name: objectName })).exec(query, ...values),
+    /** Runs SQL in the Durable Object of a class, by its name or `{ id }` (a room has no name); returns all rows. */
+    sqlOf: async (className, object, query, ...values) => (await miniflare.unsafeGetDurableObjectStorage(name, className, typeof object === 'string' ? { name: object } : object)).exec(query, ...values),
     dispose: () => miniflare.dispose(),
   };
 }

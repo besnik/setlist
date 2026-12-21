@@ -135,8 +135,18 @@ export function parseJson(text) {
  * @returns {ReadResult}
  */
 export function readLibraryFile(text) {
+  return readLibraryData(parseJson(text));
+}
+
+/**
+ * Checks a file's content that was already parsed from JSON, as readLibraryFile does
+ * after parsing. The live room's server (worker/src/room-file.js) reads the Setlist file
+ * inside a larger JSON body with it.
+ * @param {unknown} data the parsed JSON; undefined when the text was not JSON
+ * @returns {ReadResult}
+ */
+export function readLibraryData(data) {
   const notSetlistFile = { ok: false, error: { code: 'not-setlist-file' } };
-  const data = parseJson(text);
   if (!isObject(data) || data.app !== FILE_MARKER) return notSetlistFile;
   const { jsonVersion, songs, setlists } = data;
   if (!Number.isSafeInteger(jsonVersion) || jsonVersion < 1) return notSetlistFile;

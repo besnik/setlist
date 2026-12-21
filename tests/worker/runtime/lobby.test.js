@@ -186,3 +186,12 @@ test('a room opens once, and a room without an id does not open', async () => {
   await assert.rejects(lobby.openRoom(KEY_B, 'room-once', NOW));
   await assert.rejects(lobby.openRoom(KEY_A, '', NOW), /room id/);
 });
+
+test('hasKey knows a valid key only, not a revoked or unknown one', async () => {
+  const lobby = await lobbyWithKeys();
+  assert.equal(await lobby.hasKey(KEY_A), true);
+  await sql("UPDATE keys SET revoked_at = ? WHERE label = 'K-002'", NOW);
+  assert.equal(await lobby.hasKey(KEY_B), false);
+  assert.equal(await lobby.hasKey(await hashKey('2345-6789-ABCD')), false);
+  assert.equal(await lobby.hasKey(null), false);
+});
