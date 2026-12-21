@@ -43,7 +43,8 @@ export class Lobby extends DurableObject {
 
   /**
    * Gives a new room a PIN that no live room has. A PIN whose room is past its time
-   * is free again, even before the room unregisters.
+   * is free again, even before the room unregisters. A room claims once: a second
+   * claim of the same room id throws (the column is unique).
    * @param {string} roomId the id of the room's Durable Object
    * @param {number} [now] the time of creation, milliseconds (tests pass their own)
    * @returns {{ pin: string, createdAt: number, endsAt: number } | null} null when no

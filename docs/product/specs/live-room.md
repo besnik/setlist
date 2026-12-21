@@ -123,7 +123,7 @@ Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) 
 ### Lifetime *(M300, planned)*
 
 - Rule: a room ends **24 hours after it was created**, however active it is (a fixed cap). It can end earlier by *End room*, by the CEO (admin), or when its band access key is revoked.
-- Rule: a room's PIN is free again when the room ends, or at the latest when its 24 hours have passed, even if the room failed to unregister (T-203). The Lobby also checks its list every hour and drops rooms past their time.
+- Rule: a room's PIN is free again when the room ends, or at the latest when its 24 hours have passed, even if the room failed to unregister. The Lobby also checks its list every hour and drops rooms past their time.
 - Rule: when a room ends, the server deletes everything of it (the setlist, the members, the room name, the tokens); only the counts of the daily statistics stay.
 - Rule: the leader's and members' devices forget the room's tokens when they learn that it ended (or at the latest 24 hours after it was created); the guest setlist stays.
 
