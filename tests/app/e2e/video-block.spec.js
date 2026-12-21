@@ -26,6 +26,7 @@ const SONGS = [
 
 const block = (page) => page.locator('.video-block');
 const play = (page) => page.locator('[data-action="play-video"]');
+const playOf = (page, title) => page.getByRole('button', { name: `Play video: ${title}` });
 const player = (page) => page.locator('.video-block__player');
 const link = (page) => page.getByRole('link', { name: 'Open in YouTube' });
 
@@ -97,7 +98,8 @@ test('a song with a video shows the box and the link, and loads nothing from You
   // into it; the link stays. Closing and opening the song shows the box again.
   await test.step('a tap puts the player in place of the box', async () => {
     await page.goto('./#/song/video');
-    await expect(play(page)).toBeVisible();
+    // The button of this song, not of the one shown a moment ago: the screen is drawn again.
+    await expect(playOf(page, 'Video song')).toBeVisible();
     const before = await page.locator('.video-block__box').boundingBox();
     await play(page).click();
 
@@ -116,14 +118,14 @@ test('a song with a video shows the box and the link, and loads nothing from You
 
     await page.getByRole('button', { name: 'Close' }).click();
     await page.goto('./#/song/video');
-    await expect(play(page)).toBeVisible();
+    await expect(playOf(page, 'Video song')).toBeVisible();
     await expect(player(page)).toHaveCount(0);
   });
 
   // Rule: transposing renders the song again but leaves a playing video alone.
   await test.step('transposing keeps a loaded player', async () => {
     await page.goto('./#/song/video');
-    await play(page).click();
+    await playOf(page, 'Video song').click();
     await expect(player(page)).toBeVisible();
     await page.evaluate(() => { document.querySelector('.video-block__player').marked = true; });
 
