@@ -63,6 +63,14 @@ test('an unknown domain is a 404 only behind the token', async () => {
   }
 });
 
+test('an encoded or doubled path never passes the token, and behind it finds no domain', async () => {
+  const env = { ADMIN_TOKEN: TOKEN, ADMIN_LIMIT: fakeLimit() };
+  for (const path of ['/api/admin/%63heck', '/api/admin//check', '/api/admin/Check']) {
+    assert.equal((await route(call(path), env)).status, 401, path);
+    assert.equal((await route(call(path, { authorization: `Bearer ${TOKEN}` }), env)).status, 404, path);
+  }
+});
+
 test('the check takes only GET', async () => {
   const response = await route(call('/api/admin/check', { method: 'POST', authorization: `Bearer ${TOKEN}` }), { ADMIN_TOKEN: TOKEN, ADMIN_LIMIT: fakeLimit() });
   assert.equal(response.status, 405);

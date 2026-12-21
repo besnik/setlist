@@ -3,7 +3,8 @@
 // Worker's entry, hands it every call that is no static file of the app.
 //
 // Addresses: the app's API `/api/room/…` (`health`, `create`, `socket`); the admin area
-// `/api/admin/<domain>/…` (admin.js, T-212), which needs no protocol: the app never calls it. Every call of the app's API carries the
+// `/api/admin/<domain>/…` (admin.js, T-212), which needs no protocol: the app never
+// calls it. Every call of the app's API carries the
 // protocol version in the header `x-protocol`; a too old app gets the code `update`.
 // The WebSocket `socket` carries it as `v` in its address instead, as a browser cannot
 // set a header on a WebSocket (join-room.js). The health check answers without it, so a
