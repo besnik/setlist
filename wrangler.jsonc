@@ -32,5 +32,15 @@
   },
   "workers_dev": true,
   "preview_urls": true,
-  "previews": {}
+  // The preview of a pull request inherits no binding: each Durable Object binding is
+  // listed here again, the same as above (a unit test checks it). Cloudflare gives every
+  // preview its own objects and storage, so no preview touches the rooms of production.
+  "previews": {
+    "durable_objects": {
+      "bindings": [
+        { "name": "LOBBY", "class_name": "Lobby" },
+        { "name": "ROOM", "class_name": "Room" }
+      ]
+    }
+  }
 }

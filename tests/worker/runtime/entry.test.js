@@ -23,3 +23,9 @@ test('an unknown address of the API is a JSON 404 in the runtime too', async () 
   assert.equal(response.status, 404);
   assert.deepEqual(await response.json(), { error: { code: 'not-found' } });
 });
+
+test('a preview has the same Durable Object bindings as production (it inherits none)', async () => {
+  const { readWranglerConfig } = await import('../server.js');
+  const config = readWranglerConfig();
+  assert.deepEqual(config.previews?.durable_objects?.bindings, config.durable_objects.bindings);
+});
