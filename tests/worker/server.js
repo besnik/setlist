@@ -81,6 +81,7 @@ const SERVER_DIRS = ['worker/src', 'app/src/domain'];
  * @param {string} [options.dir] the folder of the Worker's modules, from the repository's root
  * @param {string} [options.main] the entry module, relative to `dir`
  * @param {Record<string, string>} [options.durableObjects] binding name → class name
+ * @param {Record<string, string>} [options.secrets] secrets of the Worker, e.g. `ADMIN_TOKEN`
  * @returns {Promise<{ fetch: (path: string, init?: RequestInit) => Promise<Response>, sqlOf: (className: string, object: string | { id: string }, query: string, ...values: unknown[]) => Promise<object[]>, miniflare: Miniflare, dispose: () => Promise<void> }>}
  */
 export async function startServer(options = {}) {
@@ -103,7 +104,13 @@ export async function startServer(options = {}) {
         compatibilityDate: config.compatibility_date,
         compatibilityFlags: config.compatibility_flags,
         manifest: { mainModule: main, modules },
-        env: Object.fromEntries(Object.entries(bindings).map(([binding, className]) => [binding, { type: 'durable-object', worker: name, exportName: className }])),
+        env: {
+          ...Object.fromEntries(Object.entries(bindings).map(([binding, className]) => [binding, { type: 'durable-object', worker: name, exportName: className }])),
+          // The rate limits of wrangler.jsonc (`ratelimits`, e.g. the admin area's).
+          ...Object.fromEntries((options.dir ? [] : config.ratelimits ?? []).map(({ name: binding, namespace_id: namespace, simple }) => [binding, { type: 'rate-limit', namespace, simple: { period: 60, ...simple } }])),
+          // A secret is a text binding here; Cloudflare gives it to the Worker the same way.
+          ...Object.fromEntries(Object.entries(options.secrets ?? {}).map(([binding, value]) => [binding, { type: 'text', value }])),
+        },
         exports: Object.fromEntries(Object.values(bindings).map((className) => [className, { type: 'durable-object', storage: 'sqlite' }])),
       },
     }],

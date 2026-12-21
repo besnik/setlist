@@ -49,8 +49,9 @@ test('a call of the app API without a served protocol is refused before any rout
   assert.deepEqual(await newer.json(), { error: { code: 'unavailable' } });
 });
 
+// `/api/admin/…` is the admin area, behind its token (tests/worker/unit/admin.test.js).
 test('an unknown address under /api/ is a JSON 404', async () => {
-  for (const path of ['/api/room/nothing', '/api', '/api/', '/api/other', '/api/admin/room/keys']) {
+  for (const path of ['/api/room/nothing', '/api', '/api/', '/api/other', '/api/admin']) {
     const response = await route(call(path, { protocol: PROTOCOL }), {});
     assert.equal(response.status, 404, path);
     assert.deepEqual(await response.json(), { error: { code: 'not-found' } }, path);

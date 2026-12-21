@@ -36,6 +36,11 @@ export const LIMITS = Object.freeze({
   pinTriesPerAddressPerMinute: 5, // only PINs of no live room (CEO, 2026-12-20: at most 5)
   failedKeyChecksPerAddressPerHour: 10, // only keys not valid or revoked
 
+  // The admin area (T-212; CEO, 2026-12-21): every call of one address, before its token
+  // is checked. Enforced by the Rate Limiting binding `ADMIN_LIMIT` of wrangler.jsonc,
+  // whose `simple.limit` must be this value (a runtime test checks it).
+  adminCallsPerAddressPerMinute: 20,
+
   // The whole service, so a flood never uses up the free limits of Cloudflare (T-204);
   // days in UTC, as Cloudflare's own free limits.
   liveRoomsTotal: 200,
@@ -75,5 +80,6 @@ export const ERRORS = Object.freeze({
   'bad-request': 400, // input that is not what the API takes
   'not-allowed': 403, // a member without the right to switch songs tried (the app moves only its own view)
   'not-found': 404, // no such address
+  unauthorized: 401, // a call of the admin area without the admin token (T-212); the app never gets it
   method: 405,
 });
