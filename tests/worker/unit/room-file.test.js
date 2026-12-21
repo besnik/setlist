@@ -16,7 +16,7 @@ test('a room name is one line of 1–40 characters after cleaning', () => {
   assert.equal(roomName('  Friday gig  '), 'Friday gig');
   assert.equal(roomName('Friday\ngig'), 'Friday gig');
   assert.equal(roomName('x'.repeat(LIMITS.roomNameLength)), 'x'.repeat(40));
-  for (const name of ['', '   ', 'x'.repeat(41), 42, null, undefined, ['gig']]) assert.equal(roomName(name), null, String(name));
+  for (const name of ['', '   ', 'x'.repeat(41), 'Gig \ud800', 42, null, undefined, ['gig']]) assert.equal(roomName(name), null, String(name));
 });
 
 test('a valid upload gives the cleaned name and the songs in the setlist\'s order', () => {
@@ -62,6 +62,14 @@ test('only exactly one setlist with all its songs and no other is taken', () => 
   for (const [name, file] of Object.entries({ twoSetlists, noSetlist, emptySetlist, missingSong, otherSong, songOutside })) {
     assert.deepEqual(read({ name: 'Gig', file }), BAD, name);
   }
+});
+
+test('a song\'s text keeps the limit of the app\'s song format: 50,000 characters', () => {
+  const longest = setlistFile(1);
+  longest.songs[0].text = 'x'.repeat(50_000);
+  assert.equal(read({ name: 'Gig', file: longest }).ok, true);
+  longest.songs[0].text += 'x';
+  assert.deepEqual(read({ name: 'Gig', file: longest }), BAD);
 });
 
 test('a damaged record is refused, not left out', () => {

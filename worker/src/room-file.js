@@ -25,13 +25,14 @@ const isObject = (value) => typeof value === 'object' && value !== null && !Arra
 
 /**
  * The room name as kept: one line, trimmed (as the app's form cleans a line);
- * null when it is not 1–LIMITS.roomNameLength characters (UTF-16 code units, as a
+ * null when it is not well-formed Unicode (a lone surrogate would be stored changed) or
+ * not 1–LIMITS.roomNameLength characters (UTF-16 code units, as a
  * text field of a browser counts them).
  * @param {unknown} name
  * @returns {string | null}
  */
 export function roomName(name) {
-  if (typeof name !== 'string') return null;
+  if (typeof name !== 'string' || !name.isWellFormed()) return null;
   const cleaned = cleanLine(name);
   return cleaned.length >= 1 && cleaned.length <= LIMITS.roomNameLength ? cleaned : null;
 }

@@ -100,6 +100,18 @@ export class Lobby extends DurableObject {
   }
 
   /**
+   * Whether a band access key is valid (known and not revoked): the Worker asks this cheap
+   * question before it reads an upload, so an unknown key costs no unpacking or checking.
+   * `openRoom` checks the key again, as one step with the limits.
+   * @param {string | null} keyHash the hash of the key (`hashKey`)
+   * @returns {boolean}
+   */
+  hasKey(keyHash) {
+    if (typeof keyHash !== 'string') return false;
+    return this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
+  }
+
+  /**
    * Opens a new room: checks the key and the limits, then gives the room a PIN that no
    * live room has. The checks go in this order, so a wrong key learns nothing about the
    * service: the key (`key-invalid`), the live rooms and the rooms of today of the whole

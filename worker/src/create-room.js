@@ -5,10 +5,11 @@
 // leader token, once: the server keeps only the token's hash.
 //
 // The order of the work, cheapest first and nothing kept until all is checked:
-//   1. the key's form: no key, or no key's form, is `key-invalid` before the body is read;
+//   1. the key: no key, no key's form (both without the Lobby), or a key the Lobby does
+//      not know or revoked (`hasKey`) is `key-invalid` before the body is read;
 //   2. the body: at most LIMITS.uploadCompressedBytes, unpacked at most
 //      LIMITS.uploadUnpackedBytes (upload.js), then the upload's rules (room-file.js);
-//   3. the Lobby: the key itself and the limits per key and of the service, and the PIN
+//   3. the Lobby: the key again and the limits per key and of the service, and the PIN
 //      (lobby.js, `openRoom`);
 //   4. the room's own Durable Object keeps the setlist and the token's hash (room.js); if
 //      that fails, the Lobby frees the PIN again.
@@ -50,6 +51,8 @@ export async function createRoom(request, env) {
   if (request.method !== 'POST') return error('method', { headers: { allow: 'POST' } });
   const keyHash = await hashKey(request.headers.get(BAND_KEY_HEADER));
   if (keyHash === null) return error('key-invalid');
+  const lobby = env.LOBBY.getByName(LOBBY_NAME);
+  if (!(await lobby.hasKey(keyHash))) return error('key-invalid');
   const upload = await readUpload(request);
   if (!upload.ok) return error(upload.code);
 
@@ -59,7 +62,6 @@ export async function createRoom(request, env) {
   const leaderTokenHash = await sha256Hex(leaderToken);
 
   const roomId = env.ROOM.newUniqueId();
-  const lobby = env.LOBBY.getByName(LOBBY_NAME);
   const opened = await lobby.openRoom(keyHash, roomId.toString(), createdAt);
   if (opened.refused) return error(opened.refused);
   const { pin, keyLabel, endsAt } = opened;
@@ -67,8 +69,9 @@ export async function createRoom(request, env) {
     await env.ROOM.get(roomId).open({ pin, name: upload.name, keyLabel, createdAt, endsAt, leaderTokenHash, setlist });
   } catch (failure) {
     // The room did not open: its PIN must not stay taken. The error itself goes on to
-    // the router, which logs it and answers `unavailable`.
-    await lobby.freePin(pin, roomId.toString());
+    // the router, which logs it and answers `unavailable`; if freeing fails too, that is
+    // logged here and the PIN is free at the latest when its time has passed.
+    await lobby.freePin(pin, roomId.toString()).catch((freeing) => console.error('A PIN of a room that did not open stays taken:', freeing));
     throw failure;
   }
   return json(201, { pin, name: upload.name, endsAt: new Date(endsAt).toISOString(), leaderToken });

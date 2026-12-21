@@ -12,14 +12,19 @@ import { setlistFile, uploadBody } from '../room-upload.js';
 const KEY = 'K7QF-2MZD-9XPA';
 
 /** Bindings that record their calls; the room's `open` fails when asked to. */
-function bindings({ refused, roomFails = false } = {}) {
+function bindings({ refused, roomFails = false, knownKey = true, freeFails = false } = {}) {
   const calls = [];
   const lobby = {
+    hasKey: async (keyHash) => { calls.push(['hasKey', keyHash]); return knownKey; },
     openRoom: async (keyHash, roomId, now) => {
       calls.push(['openRoom', keyHash, roomId]);
       return refused ? { refused } : { pin: '4821', keyLabel: 'K-001', createdAt: now, endsAt: now + 1000 };
     },
-    freePin: async (pin, roomId) => { calls.push(['freePin', pin, roomId]); return true; },
+    freePin: async (pin, roomId) => {
+      calls.push(['freePin', pin, roomId]);
+      if (freeFails) throw new Error('Lobby unavailable');
+      return true;
+    },
   };
   const env = {
     LOBBY: { getByName: (name) => { calls.push(['lobby', name]); return lobby; } },
@@ -47,19 +52,31 @@ test('the key\'s hash, never the key, goes to the one Lobby, then the room opens
   const response = await createRoom(await post({ name: 'Gig', file: setlistFile(2) }), env);
   assert.equal(response.status, 201);
   assert.deepEqual(calls[0], ['lobby', LOBBY_NAME]);
-  assert.deepEqual(calls[1], ['openRoom', await hashKey(KEY), 'room-1']);
-  const [, room] = calls[2];
+  assert.deepEqual(calls[1], ['hasKey', await hashKey(KEY)]);
+  assert.deepEqual(calls[2], ['openRoom', await hashKey(KEY), 'room-1']);
+  const [, room] = calls[3];
   assert.equal(room.pin, '4821');
   assert.equal(room.name, 'Gig');
   assert.ok(room.setlist instanceof Uint8Array);
   assert.ok(!JSON.stringify(calls).includes(KEY));
 });
 
-test('a bad upload never reaches the Lobby', async () => {
+test('a bad upload is refused before the Lobby opens a room', async () => {
   const { env, calls } = bindings();
   const response = await createRoom(await post({ name: 'Gig', file: { ...setlistFile(1), setlists: [] } }), env);
   assert.equal(response.status, 400);
-  assert.deepEqual(calls, []);
+  assert.deepEqual(calls.map(([name]) => name), ['lobby', 'hasKey']);
+});
+
+test('a key the Lobby does not know is refused before the body is read', async () => {
+  const { env, calls } = bindings({ knownKey: false });
+  let read = false;
+  const body = new ReadableStream({ pull(controller) { read = true; controller.close(); } }, { highWaterMark: 0 });
+  const request = new Request('https://setlist.example/api/room/create', { method: 'POST', headers: { [BAND_KEY_HEADER]: KEY }, body, duplex: 'half' });
+  const response = await createRoom(request, env);
+  assert.deepEqual(await response.json(), { error: { code: 'key-invalid' } });
+  assert.equal(read, false);
+  assert.deepEqual(calls.map(([name]) => name), ['lobby', 'hasKey']);
 });
 
 test('a refusal of the Lobby is the answer, and no room opens', async () => {
@@ -74,4 +91,11 @@ test('a room that fails to open frees its PIN, and the error goes on', async () 
   const { env, calls } = bindings({ roomFails: true });
   await assert.rejects(createRoom(await post({ name: 'Gig', file: setlistFile(1) }), env), /storage failed/);
   assert.deepEqual(calls.at(-1), ['freePin', '4821', 'room-1']);
+});
+
+test('when freeing the PIN fails too, that is logged and the room\'s own error goes on', async (t) => {
+  const logged = t.mock.method(console, 'error', () => {});
+  const { env } = bindings({ roomFails: true, freeFails: true });
+  await assert.rejects(createRoom(await post({ name: 'Gig', file: setlistFile(1) }), env), /storage failed/);
+  assert.equal(logged.mock.callCount(), 1);
 });
