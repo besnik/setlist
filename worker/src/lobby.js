@@ -1,66 +1,149 @@
-// The Lobby (live-room.md, *Start a room* and *Lifetime*; ADR P-0016): the one Durable
-// Object that knows the live rooms. Today it gives each new room a unique PIN of
-// 4 digits and frees it again; band keys, the per-key and global counts, the daily
-// statistics and the hourly check come with T-204, T-206 and T-211.
+// The Lobby (live-room.md, *Band access key*, *Start a room*, *Limits* and *Lifetime*;
+// ADR P-0016): the one Durable Object that knows the live rooms. It opens a room only
+// for a valid band access key and within the limits per key and of the whole service,
+// gives the room a unique PIN of 4 digits and frees it again. Creating, listing and
+// revoking keys (T-213), the hourly check (T-206) and the rest of the daily statistics
+// (T-211) come later.
 //
 // There is one Lobby, named `lobby` (so Data Studio opens it by that name): the Worker
 // reaches it with `env.LOBBY.getByName('lobby')` (from T-205, which keeps the name in a
 // module without the runtime's imports) and calls its methods over RPC. A Durable Object
-// runs one call at a time and its SQLite storage is in the same thread, so a PIN is
-// taken atomically: two rooms can never get the same one.
+// runs one call at a time and its SQLite storage is in the same thread, so `openRoom`
+// checks the limits and takes a PIN atomically: two rooms can never get the same PIN or
+// slip past a limit together.
+//
+// Table `keys` — one row per band access key; never deleted, so the statistics keep the label:
+//   hash       TEXT, the primary key: SHA-256 of the key, 64 hex digits (band-key.js);
+//              the key itself is never stored
+//   label      TEXT, unique: a label without personal data, e.g. `K-008`
+//   created_at INTEGER: milliseconds since 1970 (UTC)
+//   revoked_at INTEGER: when the key was revoked (T-213), NULL while it is valid
 //
 // Table `rooms` — one row per live room, deleted when the room ends:
 //   pin        TEXT, the primary key: 4 digits, 1000–9999 (pin.js)
 //   room_id    TEXT: the id of the room's Durable Object (its `ctx.id.toString()`)
+//   key_label  TEXT: the label of the key that created the room
 //   created_at INTEGER: milliseconds since 1970 (UTC)
 //   ends_at    INTEGER: created_at + LIMITS.roomLifetimeHours; from then on the PIN is free
+//
+// Table `daily_stats` — counts per day and key, kept LIMITS.statsDays days (T-211 adds columns):
+//   day           TEXT: the day in UTC, `YYYY-MM-DD` (Cloudflare's free limits start
+//                 again at 00:00 UTC too)
+//   key_label     TEXT: the label of the key
+//   rooms_created INTEGER: rooms the key created that day
+//   the primary key is (day, key_label)
 
 import { DurableObject } from 'cloudflare:workers';
 import { LIMITS } from './limits.js';
 import { PIN_PATTERN, randomPin } from './pin.js';
 
-/** How many random PINs `claimPin` tries before it gives up (only when nearly all are taken). */
+/** How many random PINs a room tries before it gives up (only when nearly all are taken). */
 const PIN_TRIES = 20;
 
 const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+
+const HASH_PATTERN = /^[0-9a-f]{64}$/;
+const LABEL_PATTERN = /^K-\d{3,6}$/;
+
+/**
+ * The day of a moment in UTC.
+ * @param {number} time milliseconds since 1970
+ * @returns {string} `YYYY-MM-DD`
+ */
+const dayOf = (time) => new Date(time).toISOString().slice(0, 10);
 
 export class Lobby extends DurableObject {
   /**
-   * Runs on every wake of the object, so it stays cheap: only the table, if missing.
+   * Runs on every wake of the object, so it stays cheap: only the tables, if missing.
    * @param {DurableObjectState} ctx
    * @param {object} env
    */
   constructor(ctx, env) {
     super(ctx, env);
+    this.storage = ctx.storage;
     this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS keys (
+      hash TEXT PRIMARY KEY,
+      label TEXT NOT NULL UNIQUE,
+      created_at INTEGER NOT NULL,
+      revoked_at INTEGER
+    )`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS rooms (
       pin TEXT PRIMARY KEY,
       room_id TEXT NOT NULL UNIQUE,
+      key_label TEXT NOT NULL,
       created_at INTEGER NOT NULL,
       ends_at INTEGER NOT NULL
+    )`);
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS daily_stats (
+      day TEXT NOT NULL,
+      key_label TEXT NOT NULL,
+      rooms_created INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (day, key_label)
     )`);
   }
 
   /**
-   * Gives a new room a PIN that no live room has. A PIN whose room is past its time
-   * is free again, even before the room unregisters. A room claims once: a second
-   * claim of the same room id throws (the column is unique).
+   * Stores a new band access key: its hash and label only. Creating the key itself and
+   * showing it once is the admin API's job (T-213).
+   * @param {string} hash SHA-256 of the key, 64 hex digits (`hashKey` of band-key.js)
+   * @param {string} label a label without personal data, e.g. `K-008`
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {boolean} true when stored; false when the hash or the label is taken
+   */
+  addKey(hash, label, now = Date.now()) {
+    if (typeof hash !== 'string' || !HASH_PATTERN.test(hash)) throw new TypeError('A key hash is 64 hex digits.');
+    if (typeof label !== 'string' || !LABEL_PATTERN.test(label)) throw new TypeError('A key label looks like K-008.');
+    return this.sql.exec('INSERT INTO keys (hash, label, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING hash', hash, label, now).toArray().length === 1;
+  }
+
+  /**
+   * Opens a new room: checks the key and the limits, then gives the room a PIN that no
+   * live room has. The checks go in this order, so a wrong key learns nothing about the
+   * service: the key (`key-invalid`), the live rooms and the rooms of today of the whole
+   * service (`busy`), the key's live rooms (`key-rooms-limit`), the key's rooms of today
+   * (`key-daily-limit`). A room past its time no longer counts and its PIN is free again,
+   * even before the room unregisters. A room opens once: a second call with the same
+   * room id throws (the column is unique).
+   * @param {string | null} keyHash the hash of the band access key (`hashKey`); null
+   *   when the app sent no key or no valid one
    * @param {string} roomId the id of the room's Durable Object
    * @param {number} [now] the time of creation, milliseconds (tests pass their own)
-   * @returns {{ pin: string, createdAt: number, endsAt: number } | null} null when no
-   *   free PIN was found (the caller answers `busy`; the global cap of live rooms keeps
-   *   this from happening)
+   * @returns {{ pin: string, keyLabel: string, createdAt: number, endsAt: number } | { refused: 'key-invalid' | 'busy' | 'key-rooms-limit' | 'key-daily-limit' }}
    */
-  claimPin(roomId, now = Date.now()) {
+  openRoom(keyHash, roomId, now = Date.now()) {
     if (typeof roomId !== 'string' || roomId === '') throw new TypeError('A room id is required.');
+    const key = typeof keyHash === 'string'
+      ? this.sql.exec('SELECT label FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray()[0]
+      : undefined;
+    if (!key) return { refused: 'key-invalid' };
+    const label = /** @type {string} */ (key.label);
+
+    const day = dayOf(now);
     this.sql.exec('DELETE FROM rooms WHERE ends_at <= ?', now);
+    this.sql.exec('DELETE FROM daily_stats WHERE day < ?', dayOf(now - (LIMITS.statsDays - 1) * DAY));
+
+    const one = (query, ...values) => Number(this.sql.exec(query, ...values).one().count);
+    if (one('SELECT COUNT(*) AS count FROM rooms') >= LIMITS.liveRoomsTotal) return { refused: 'busy' };
+    if (one('SELECT COALESCE(SUM(rooms_created), 0) AS count FROM daily_stats WHERE day = ?', day) >= LIMITS.roomsPerDayTotal) return { refused: 'busy' };
+    if (one('SELECT COUNT(*) AS count FROM rooms WHERE key_label = ?', label) >= LIMITS.liveRoomsPerKey) return { refused: 'key-rooms-limit' };
+    if (one('SELECT COALESCE(SUM(rooms_created), 0) AS count FROM daily_stats WHERE day = ? AND key_label = ?', day, label) >= LIMITS.roomsPerKeyPerDay) return { refused: 'key-daily-limit' };
+
     const endsAt = now + LIMITS.roomLifetimeHours * HOUR;
     for (let tries = 0; tries < PIN_TRIES; tries += 1) {
       const pin = randomPin();
-      const taken = this.sql.exec('INSERT INTO rooms (pin, room_id, created_at, ends_at) VALUES (?, ?, ?, ?) ON CONFLICT(pin) DO NOTHING RETURNING pin', pin, roomId, now, endsAt).toArray();
-      if (taken.length === 1) return { pin, createdAt: now, endsAt };
+      const opened = this.storage.transactionSync(() => {
+        const taken = this.sql.exec('INSERT INTO rooms (pin, room_id, key_label, created_at, ends_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(pin) DO NOTHING RETURNING pin', pin, roomId, label, now, endsAt).toArray();
+        if (taken.length !== 1) return false;
+        this.sql.exec(`INSERT INTO daily_stats (day, key_label, rooms_created) VALUES (?, ?, 1)
+          ON CONFLICT (day, key_label) DO UPDATE SET rooms_created = rooms_created + 1`, day, label);
+        return true;
+      });
+      if (opened) return { pin, keyLabel: label, createdAt: now, endsAt };
     }
-    return null;
+    // No free PIN found: the global cap of live rooms keeps this from happening.
+    return { refused: 'busy' };
   }
 
   /**

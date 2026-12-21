@@ -28,7 +28,7 @@ Forces: free of cost (Cloudflare's free plan), no accounts, no runtime dependenc
 **Who may create rooms**
 
 1. **Open to everyone** — the easiest way in, and the easiest way to abuse it.
-2. **Band access keys given by the CEO** (chosen) — invitation only; the server keeps only a hash and a label; one server setting can open rooms to everyone later.
+2. **Band access keys given by the CEO** (chosen) — invitation only; the server keeps only a hash and a label. Amended in T-204 (CEO, 2026-12-21): no server setting opens rooms to everyone; a key is always required.
 3. **Plan B: Cloudflare Turnstile** on create, **plan C: Google sign-in** of the leader (the sync sign-in) — recorded, built only if abuse appears (B changes the CSP and the privacy text).
 
 **Joining**

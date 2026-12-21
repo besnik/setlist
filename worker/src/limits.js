@@ -24,7 +24,7 @@ export const LIMITS = Object.freeze({
   messagesPerMember: 20, // in messagesWindowSeconds
   messagesWindowSeconds: 10,
 
-  // One band access key (T-204).
+  // One band access key (T-204): days in UTC.
   liveRoomsPerKey: 3, // at once
   roomsPerKeyPerDay: 10,
 
@@ -33,12 +33,16 @@ export const LIMITS = Object.freeze({
   pinTriesPerAddressPerMinute: 5, // at most (CEO, 2026-12-20)
   failedKeyChecksPerAddressPerHour: 10,
 
-  // The whole service, so a flood never uses up the free limits of Cloudflare (T-204).
+  // The whole service, so a flood never uses up the free limits of Cloudflare (T-204);
+  // days in UTC, as Cloudflare's own free limits.
   liveRoomsTotal: 200,
   roomsPerDayTotal: 1000,
 
   // The lifetime of a room (T-206).
   roomLifetimeHours: 24, // a fixed cap, not "without activity"
+
+  // What the Lobby keeps (T-204): the daily statistics, so its tables never grow without end.
+  statsDays: 800, // days; a little over two years (CEO, 2026-12-21)
 });
 
 /**
