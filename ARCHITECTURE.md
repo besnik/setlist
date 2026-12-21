@@ -46,7 +46,10 @@ worker/               the server of the live room (M300, ADR P-0016): plain Java
                       domain layer and the runtime's `cloudflare:` modules. See "The server"
   src/index.js        the Worker's entry: exports only the handler (and later the Durable Object
                       classes) — workerd refuses to start on any other export
-  src/router.js       the router of /api/, the protocol version, the JSON answers
+  src/router.js       the router of /api/, the protocol version, the JSON answers, the handler
+  src/limits.js       all limits and the table of error codes
+  src/pin.js          the PIN of a room: its pattern and a random PIN (pure)
+  src/lobby.js        Durable Object `Lobby`: gives and frees the PINs of the live rooms
 tools/                development tools for the whole repository (dev server, check and its snapshot of the stored shape `stored-shape.json`, build of the published folder)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
@@ -378,7 +381,8 @@ The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.m
 - **Addresses:** the app's API `/api/room/…` and the admin area `/api/admin/<domain>/…` (T-212). Today: `GET /api/room/health` → `{ "status": "ok", "protocol": 1, "minProtocol": 1 }`, for scripts and checks, needs no protocol header.
 - **Protocol version:** every other call of the app's API sends `x-protocol: <n>`. Missing, not a whole number or older than `MIN_PROTOCOL` → 426 with the code `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the WebSocket messages change; `MIN_PROTOCOL` only when the server stops serving an older app.
 - **Errors:** `{ "error": { "code": "…" } }`; an unexpected error is logged and answered 500 `unavailable`. One place of the codes and the limits: T-202 (`limits.js`).
-- **The entry exports only handlers.** The runtime takes every export of `worker/src/index.js` as a handler or a Durable Object class and refuses to start otherwise; constants and functions live in other modules (a unit test checks it).
+- **The entry exports only handlers.** The runtime takes every export of `worker/src/index.js` as a handler or a Durable Object class and refuses to start otherwise; constants and functions live in other modules. The handler's code is `handle` of `router.js`, so the unit tests run it in Node: only the Durable Objects' modules import the runtime's `cloudflare:workers`, and no module that a unit test imports may import one of them (the runtime tests start the entry and catch a wrong export).
+- **Durable Objects:** one per job, each declared in `wrangler.jsonc` (`durable_objects.bindings` and a `migrations` step with `new_sqlite_classes`; a deployed migration tag never changes). They are called over RPC (methods of the class), never over `fetch`. Their tables are written in the module's header comment until the server reference (T-229) holds them. Today: the `Lobby` (`LOBBY`, the one object named `lobby`), table `rooms` (`pin`, `room_id`, `created_at`, `ends_at`): `claimPin(roomId)` gives a random free PIN (a PIN whose room is past its time counts as free) or `null` when none was found, `freePin(pin, roomId)` frees it only for the room that holds it.
 - **Logs (Workers Logs, 7 days):** each call of the code is logged with its method, address and request headers; Cloudflare redacts the values of headers whose name holds `token`, `key`, `secret` or `auth`. So a token or key never goes into an address, a header that carries one is named with one of those words, and the code logs only unexpected errors, never a request.
 - **Tried locally** with `npx wrangler dev` after `node tools/build.js prod _site` (until T-201 brings the tooling); `npm start` serves only the app.
 

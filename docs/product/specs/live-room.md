@@ -19,7 +19,7 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 - **Leader** — whoever created the room, on the device that created it.
 - **Member** — whoever joined and was let in by the leader. A member with the **right to switch** can move the room to another song.
 - **Band access key** — the permission to create rooms, given by the CEO to a band's leader (e.g. `K7QF-2MZD-9XPA`).
-- **PIN** — 4 digits, the address of one live room. Not a secret: a PIN gives only a request to join, never the setlist.
+- **PIN** — 4 digits, the address of one live room: 1000–9999 (no leading zero, so a phone or a spreadsheet that reads it as a number keeps it whole), chosen at random by the server and unique among the live rooms. Not a secret: a PIN gives only a request to join, never the setlist.
 - **Guest setlist** — the setlist received from a room, kept on the device outside the library.
 
 ### Band tab *(M300, planned)*
@@ -123,7 +123,7 @@ Two jobs are kept apart (CEO, 2026-12-20): switching songs (the room's control) 
 ### Lifetime *(M300, planned)*
 
 - Rule: a room ends **24 hours after it was created**, however active it is (a fixed cap). It can end earlier by *End room*, by the CEO (admin), or when its band access key is revoked.
-- Rule: the Lobby checks its list every hour and drops rooms past their time, in case a room failed to unregister; a PIN is free again once its room is dropped.
+- Rule: a room's PIN is free again when the room ends, or at the latest when its 24 hours have passed, even if the room failed to unregister (T-203). The Lobby also checks its list every hour and drops rooms past their time.
 - Rule: when a room ends, the server deletes everything of it (the setlist, the members, the room name, the tokens); only the counts of the daily statistics stay.
 - Rule: the leader's and members' devices forget the room's tokens when they learn that it ended (or at the latest 24 hours after it was created); the guest setlist stays.
 
