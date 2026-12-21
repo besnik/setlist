@@ -24,6 +24,7 @@ test('no header or no address is one shared address', () => {
   assert.equal(from(undefined), UNKNOWN_ADDRESS);
   assert.equal(from(''), UNKNOWN_ADDRESS);
   assert.equal(from('not an address'), UNKNOWN_ADDRESS);
+  assert.equal(from('999.1.1.1'), UNKNOWN_ADDRESS);
   assert.equal(from('2001:db8::1::2'), UNKNOWN_ADDRESS);
   assert.equal(from('1:2:3:4:5:6:7'), UNKNOWN_ADDRESS);
   assert.equal(from('1:2:3:4:5:6:7:8:9'), UNKNOWN_ADDRESS);

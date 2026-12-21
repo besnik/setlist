@@ -26,7 +26,9 @@
 | T-208 — light QA (core protocol, stored data) | qa-lead | standard | 42,652 | 0:01 | 5 | 0 blocking, 0 should-fix, 4 nits (2 fixed) |
 | T-209 — lock, end, leave: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-209 — light QA (core protocol, stored data) | qa-lead | standard | 39,392 | 0:01 | 5 | 0 blocking, 0 should-fix, 6 nits (3 fixed, 1 already covered, 2 keep) |
-| **Total** | | | **359,900** | **0:34** | **47** | |
+| T-210 — abuse limits: implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-210 — QA (larger task: security, ~7 code files) | qa-lead | standard | 41,070 | 0:01 | 3 | 0 blocking, 0 should-fix, 3 suggestions (1 fixed: IPv4 octets; 2 keep) |
+| **Total** | | | **400,970** | **0:35** | **50** | |
 
 ## What drove cost
 
@@ -39,3 +41,4 @@
 - T-207: one CEO stop for the plan (the socket's address, tokens in the first message, the nickname limit, unknown secrets answered `room-not-found`). Miniflare showed that the runtime does not answer a client's close at our compatibility date: the room closes the socket in `webSocketClose`. QA found that a room could end while a handler awaited a hash; handlers check the room again after every such `await`.
 - T-208: no CEO stop (the task's protocol has no open user-facing choice; the GM's choices are in the PR). The tests' socket helpers moved to `tests/worker/room-sockets.js`, shared by the join and switch tests, and learned binary messages (the setlist).
 - T-209: no CEO stop. The GM added the server side of *Remove* (the leader removes a member) to the task: it is the same mechanism as *Leave* and no other task held it.
+- T-210: one CEO stop for the plan. Reading the spec against a real gig found that the phones of a band on one club Wi-Fi share one address, so the limit of waiting requests per address was dropped and only wrong tries (keys, PINs of no room) and creates are counted per address; the counts stay in the Lobby's memory, so no table holds an address. A role change of a socket first reset its message count; `attach()` keeps it.

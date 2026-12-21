@@ -18,7 +18,7 @@ export const ADDRESS_HEADER = 'cf-connecting-ip';
 /** The address of a call without the header: only outside Cloudflare (a local server). */
 export const UNKNOWN_ADDRESS = 'unknown';
 
-const IPV4_PATTERN = /^\d{1,3}(\.\d{1,3}){3}$/;
+const IPV4_PATTERN = /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/;
 const GROUP_PATTERN = /^[0-9a-f]{1,4}$/;
 
 /**
