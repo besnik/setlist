@@ -119,7 +119,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are conser
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | | **Stage A — server** | | | | |
-| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, the router for `/api/` with `/api/room/health`, the protocol version, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | [Notes](../../product/specs/live-room.md#notes-for-design--engineering) | in-progress | |
+| T-200 | Server skeleton: folder `worker/`, the Worker `setlist` gets code while static files keep priority, the router for `/api/` with `/api/room/health`, the protocol version, Workers Logs; checked on a preview that the app still works | hard — new component, changes the deployment | [Notes](../../product/specs/live-room.md#notes-for-design--engineering) | done | [#314](https://github.com/besnik/setlist/pull/314) |
 | T-201 | Tooling to run and unit-test the server locally (Durable Objects included) | hard — likely a new development dependency (CEO decision) | [Open questions](../../product/specs/live-room.md#open-questions) | proposed | |
 | T-202 | Limits in one place in the server, one format of errors | standard | [Limits](../../product/specs/live-room.md#limits-m300-planned), [Messages](../../product/specs/live-room.md#messages-m300-planned) | proposed | |
 | T-203 | Lobby: give and free a unique PIN of 4 digits | hard — new module | [Start a room](../../product/specs/live-room.md#start-a-room-m300-planned) | proposed | |

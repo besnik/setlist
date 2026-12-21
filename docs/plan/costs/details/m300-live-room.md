@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** T-200 (this file grows with each task PR that uses a lead)
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200); the file grows with each task PR that uses a lead
 - **Date:** 2026-12-21 –
 
 ## Lead runs
