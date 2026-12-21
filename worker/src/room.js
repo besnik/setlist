@@ -97,9 +97,8 @@ export class Room extends DurableObject {
         console.error('A room that ended could not free its PIN; the Lobby drops it by its time:', failure);
       }
     }
-    // deleteAll() deletes the alarm too at our compatibility date; deleting it first says so
-    // in the code and keeps a room ended early from waking at its old time.
-    await this.ctx.storage.deleteAlarm();
+    // deleteAll() deletes the alarm too (at our compatibility date), so a room ended early
+    // never wakes at its old time; if it throws, the alarm stays and the runtime retries.
     await this.ctx.storage.deleteAll();
   }
 }
