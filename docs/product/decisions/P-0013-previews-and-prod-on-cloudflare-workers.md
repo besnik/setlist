@@ -27,7 +27,7 @@ Other forces:
 1. **Two folders on GitHub Pages** — one origin, so they share the songs. Rejected: it does not solve the problem.
 2. **Cloudflare Pages** (the first outline) — works, but Cloudflare now develops static hosting in Workers and recommends Workers for new projects; per-branch previews exist in both.
 3. **Netlify or Vercel** — fine, but the free plans limit build minutes or forbid some uses; nothing they offer that we need over 4.
-4. **Cloudflare Workers with static assets, one Worker** ✅ — free (requests for static files are free and unlimited), a `workers.dev` address of its own, **Previews**: an isolated copy per branch at its own address (so its own origin), `_headers` support, a custom domain later, rollback to an earlier version in the dashboard. The Worker has no code of ours: it serves a folder of files.
+4. **Cloudflare Workers with static assets, one Worker** ✅ — free (requests for static files are free and unlimited), a `workers.dev` address of its own, **Previews**: an isolated copy per branch at its own address (so its own origin), `_headers` support, a custom domain later, rollback to an earlier version in the dashboard. The Worker has no code of ours: it serves a folder of files. *(Since M300, T-200: it also carries the live room's server, which runs only for addresses that are no file — [P-0016](P-0016-live-room-server.md).)*
 
 ### Who builds and publishes
 
