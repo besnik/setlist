@@ -73,7 +73,7 @@ test('the Lobby counts the rooms it opens and the limits it refuses, per day and
   ]);
 });
 
-test('refusals before any key is known count under the label -, never with an address', async () => {
+test('refusals before any key is known count under the label -, at most one write a minute, never with an address', async () => {
   const lobby = await freshLobby();
   const address = '203.0.113.7';
   assert.equal(await lobby.checkCreate(null, address, NOW), 'key-invalid');
@@ -81,8 +81,18 @@ test('refusals before any key is known count under the label -, never with an ad
   assert.equal((await lobby.findRoom('1234', address, NOW)).refused, 'too-many-tries');
   for (let tries = 1; tries < LIMITS.roomsPerAddressPerMinute; tries += 1) await lobby.checkCreate(KEY_A, address, NOW);
   assert.equal(await lobby.checkCreate(KEY_A, address, NOW), 'too-many-tries');
+  // Only the first is written at once: a flood writes at most once a minute.
+  assert.deepEqual(await statsOf(), [{ day: TODAY, key_label: '-', refused_key_invalid: 1 }]);
+  await lobby.checkCreate(null, '203.0.113.9', NOW + 30 * 1000);
+  assert.deepEqual(await statsOf(), [{ day: TODAY, key_label: '-', refused_key_invalid: 1 }]);
+  await lobby.checkCreate(null, '203.0.113.9', NOW + 60 * 1000);
+  assert.deepEqual(await statsOf(), [{ day: TODAY, key_label: '-', refused_tries: 2, refused_key_invalid: 3 }]);
+  // Any other write of the statistics writes them too.
+  await lobby.checkCreate(null, '203.0.113.10', NOW + 70 * 1000);
+  await lobby.openRoom(KEY_A, roomId(), NOW + 70 * 1000);
   assert.deepEqual(await statsOf(), [
-    { day: TODAY, key_label: '-', refused_tries: 2, refused_key_invalid: 1 },
+    { day: TODAY, key_label: '-', refused_tries: 2, refused_key_invalid: 4 },
+    { day: TODAY, key_label: 'K-001', rooms_created: 1 },
   ]);
   const text = JSON.stringify(await sql('SELECT * FROM daily_stats'));
   assert.equal(text.includes(address), false);

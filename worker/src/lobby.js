@@ -15,7 +15,11 @@
 // started that day did. A room that never reports (the hourly check drops it) is not
 // counted as ended, so `rooms_created` minus `rooms_ended` shows rooms that failed.
 // Refusals before any key is known (the tries of an address, a key not valid) go to the
-// label NO_KEY.
+// label NO_KEY. A flood of them from a script must not use up Cloudflare's free rows
+// written of a day, so they are written at most once a minute: the Lobby keeps them in
+// memory and writes them with the first such refusal of a new minute, or with any other
+// write of the statistics. A flood that stops may lose its last minute's counts when the
+// Lobby goes idle (as the tries of address-tries.js), which statistics can bear.
 //
 // The hourly check (T-206): a room frees its own PIN when it ends (room.js), but if that
 // fails, its entry would stay. The Lobby's alarm runs every hour while any room is live
@@ -138,6 +142,10 @@ export class Lobby extends DurableObject {
     this.sql = ctx.storage.sql;
     /** The tries of each address, in memory only (address-tries.js). */
     this.tries = new AddressTries();
+    /** Refusals under NO_KEY not written yet: day → column → count. */
+    this.unwritten = new Map();
+    /** When the refusals under NO_KEY were last written, milliseconds. */
+    this.writtenAt = -Infinity;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS keys (
       hash TEXT PRIMARY KEY,
       label TEXT NOT NULL UNIQUE,
@@ -171,6 +179,17 @@ export class Lobby extends DurableObject {
    * @param {Record<string, number>} counts column of STAT_COLUMNS → how many to add
    */
   #count(day, label, counts) {
+    this.#writeUnwritten();
+    this.#add(day, label, counts);
+  }
+
+  /**
+   * Writes counts to a row of the statistics.
+   * @param {string} day
+   * @param {string} label
+   * @param {Record<string, number>} counts
+   */
+  #add(day, label, counts) {
     const columns = Object.keys(counts);
     if (columns.length === 0) return;
     const values = columns.map((column) => counts[column]);
@@ -184,11 +203,35 @@ export class Lobby extends DurableObject {
   /**
    * Counts a refusal the Lobby makes, today.
    * @param {keyof typeof REFUSAL_COLUMNS} code
-   * @param {string} label a key's label or NO_KEY
+   * @param {string} label a key's label
    * @param {number} now milliseconds
    */
   #refused(code, label, now) {
     this.#count(dayOf(now), label, { [REFUSAL_COLUMNS[code]]: 1 });
+  }
+
+  /**
+   * Counts a refusal before any key is known (label NO_KEY): in memory, written at most
+   * once a minute (see the head of this file).
+   * @param {'too-many-tries' | 'key-invalid'} code
+   * @param {number} now milliseconds
+   */
+  #refusedNoKey(code, now) {
+    const day = dayOf(now);
+    const counts = this.unwritten.get(day) ?? {};
+    const column = REFUSAL_COLUMNS[code];
+    counts[column] = (counts[column] ?? 0) + 1;
+    this.unwritten.set(day, counts);
+    if (now - this.writtenAt >= MINUTE) {
+      this.writtenAt = now;
+      this.#writeUnwritten();
+    }
+  }
+
+  /** Writes the refusals under NO_KEY kept in memory. */
+  #writeUnwritten() {
+    for (const [day, counts] of this.unwritten) this.#add(day, NO_KEY, counts);
+    this.unwritten.clear();
   }
 
   /**
@@ -219,7 +262,7 @@ export class Lobby extends DurableObject {
   checkCreate(keyHash, address, now = Date.now()) {
     if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
     if (this.tries.over('create', address, now) || this.tries.over('key', address, now)) {
-      this.#refused('too-many-tries', NO_KEY, now);
+      this.#refusedNoKey('too-many-tries', now);
       return 'too-many-tries';
     }
     this.tries.count('create', address, now);
@@ -227,7 +270,7 @@ export class Lobby extends DurableObject {
       && this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
     if (valid) return 'ok';
     this.tries.count('key', address, now);
-    this.#refused('key-invalid', NO_KEY, now);
+    this.#refusedNoKey('key-invalid', now);
     return 'key-invalid';
   }
 
@@ -310,7 +353,7 @@ export class Lobby extends DurableObject {
   findRoom(pin, address, now = Date.now()) {
     if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
     if (this.tries.over('pin', address, now)) {
-      this.#refused('too-many-tries', NO_KEY, now);
+      this.#refusedNoKey('too-many-tries', now);
       return { refused: 'too-many-tries' };
     }
     const room = typeof pin === 'string' && PIN_PATTERN.test(pin)
@@ -383,6 +426,7 @@ export class Lobby extends DurableObject {
    * @returns {Promise<number>} how many rooms were dropped
    */
   async checkRooms(now = Date.now()) {
+    this.#writeUnwritten();
     const dropped = this.#dropEndedRooms(now);
     if (dropped > 0) console.log(`The Lobby's hourly check dropped ${dropped} room(s) that did not unregister.`);
     const live = Number(this.sql.exec('SELECT COUNT(*) AS count FROM rooms').one().count);

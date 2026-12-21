@@ -607,6 +607,8 @@ export class Room extends DurableObject {
         refusedRoomFull: Number(row.refused_room_full),
         refusedMessages: Number(row.refused_messages),
       };
+      // If deleteAll() below fails, the alarm retries end() and the room reports again:
+      // rare, and the statistics bear a room counted twice.
       try {
         await this.env.LOBBY.getByName(LOBBY_NAME).endRoom(room.pin, this.ctx.id.toString(), report);
       } catch (failure) {
