@@ -39,7 +39,7 @@ The app itself needs no build ([ADR P-0004](P-0004-tech-stack-and-architecture.m
 
 1. **Node.js is a development tool only.** `package.json` at the repository root holds the commands and development dependencies; the app never depends on it.
 2. **Commands** (documented in [ARCHITECTURE.md](../../../ARCHITECTURE.md)): `npm start` (dev server), `npm test` (all tests), `npm run test:unit`, `npm run test:e2e`, `npm run check` (project rules).
-3. **The only development dependency is `@playwright/test`**, pinned to an exact version that matches the browsers available in the agent environment (today `1.63.0`). Unit tests use `node --test`. The dev server and the check are our own scripts in `tools/`.
+3. **The only development dependency is `@playwright/test`**, pinned to an exact version that matches the browsers available in the agent environment (today `1.63.0`). Unit tests use `node --test`. The dev server and the check are our own scripts in `tools/`. Amended (CEO, 2026-12-21, T-201): the second development dependency is `miniflare`, for tests of the live room's server in Cloudflare's runtime ([P-0016](P-0016-live-room-server.md)).
    - E2E tests run in Chromium everywhere; WebKit runs in CI (the agent environment has only Chromium).
    - The dev server serves the app under the same path as production (`/setlist/app/`) with correct content types, so path and scope bugs show up locally. The app uses relative URLs only.
 4. **The check command** starts with: layer and part import rules, a header comment in every source file. Later checks are added when a rule matters (e.g. the offline file list in M002).

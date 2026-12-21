@@ -10,12 +10,15 @@
   },
   "scripts": {
     "start": "node tools/serve.js",
+    "server": "npx --yes wrangler@4.173.1 dev --assets app",
     "check": "node tools/check.js",
-    "test": "npm run test:unit && npm run test:e2e",
-    "test:unit": "node --test --test-reporter=dot \"tests/app/unit/**/*.test.js\" \"tests/tools/**/*.test.js\"",
+    "test": "npm run test:unit && npm run test:worker && npm run test:e2e",
+    "test:unit": "node --test --test-reporter=dot \"tests/app/unit/**/*.test.js\" \"tests/worker/unit/**/*.test.js\" \"tests/tools/**/*.test.js\"",
+    "test:worker": "node --test --test-reporter=dot \"tests/worker/runtime/**/*.test.js\"",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0"
+    "@playwright/test": "1.63.0",
+    "miniflare": "5.20261208.1"
   }
 }

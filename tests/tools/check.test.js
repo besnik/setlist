@@ -59,6 +59,13 @@ test('the app imports only existing relative files', () => {
 });
 
 // Parts are isolated; only app/src/domain may be shared, and never with tools/.
+test('the server imports only its own files, the domain layer and the runtime', () => {
+  assert.deepEqual(importProblems('worker/src/index.js', `import { DurableObject } from 'cloudflare:workers';`, all), []);
+  assert.deepEqual(importProblems('worker/src/room.js', `import x from '../../app/src/domain/library-file.js';`, all), []);
+  assert.match(importProblems('worker/src/index.js', `import { Hono } from 'hono';`, all)[0], /server has no runtime dependencies/);
+  assert.match(importProblems('worker/src/index.js', `import x from '../../app/src/data/database.js';`, all)[0], /another part/);
+});
+
 test('parts are isolated', () => {
   assert.deepEqual(importProblems('importer/parse.js', `import x from '../app/src/domain/song.js';`, all), []);
   assert.match(importProblems('importer/parse.js', `import x from '../app/src/ui/songs.js';`, all)[0], /another part/);
@@ -185,6 +192,8 @@ test('no error is swallowed silently in app/ and tools/', () => {
   assert.match(errorHandlingProblems('app/src/ui/x.js', `lock.release().catch(() => {});`)[0], /empty \.catch\(\) handler/);
   assert.match(errorHandlingProblems('app/src/ui/x.js', `p.catch(() => undefined);`)[0], /empty \.catch\(\) handler/);
   // Tests may build servers that answer anything with 404.
+  assert.match(errorHandlingProblems('worker/src/x.js', `try { a(); } catch {\n  // refused\n}`)[0], /catch without its error/);
+  assert.deepEqual(errorHandlingProblems('worker/src/x.js', `console.error('x', error);`), []);
   assert.deepEqual(errorHandlingProblems('tests/app/e2e/x.spec.js', `try { a(); } catch {}`), []);
 });
 

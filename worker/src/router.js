@@ -1,0 +1,103 @@
+// The router of the server's `/api/` (live-room.md, ADR P-0016): which code answers
+// which address, the protocol version and the JSON answers. worker/src/index.js, the
+// Worker's entry, hands it every call that is no static file of the app.
+//
+// Addresses: the app's API `/api/room/…` (here `/api/room/health`); the admin area
+// `/api/admin/<domain>/…` comes with T-212. Every call of the app's API carries the
+// protocol version in the header `x-protocol`; a too old app gets the code `update`.
+// The health check answers without it, so a script or a person can try the server.
+
+/** The protocol of the app's API and its WebSocket messages; raised when they change. */
+export const PROTOCOL = 1;
+
+/** The oldest protocol the server still serves; an older app is asked to update. */
+export const MIN_PROTOCOL = 1;
+
+/** The header with the app's protocol version. */
+export const PROTOCOL_HEADER = 'x-protocol';
+
+const JSON_HEADERS = {
+  'content-type': 'application/json; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+};
+
+/**
+ * A JSON answer of the API: never cached.
+ * @param {number} status HTTP status
+ * @param {object} body the answer
+ * @param {Record<string, string>} [headers] more headers
+ * @returns {Response}
+ */
+export function json(status, body, headers = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...headers } });
+}
+
+/**
+ * An error answer of the API: `{ "error": { "code": … } }`. The codes and their lines
+ * in the app are in the spec (live-room.md, *Messages*); T-202 puts them in one place.
+ * @param {number} status HTTP status
+ * @param {string} code the error's code
+ * @param {Record<string, string>} [headers] more headers
+ * @returns {Response}
+ */
+export function error(status, code, headers) {
+  return json(status, { error: { code } }, headers);
+}
+
+/**
+ * Reads the protocol version an app sent.
+ * @param {Request} request
+ * @returns {'ok' | 'update' | 'unsupported'} `update` when it is missing, not a whole
+ *   number or older than MIN_PROTOCOL; `unsupported` when it is newer than this server
+ */
+export function protocolOf(request) {
+  const text = request.headers.get(PROTOCOL_HEADER) ?? '';
+  if (!/^\d{1,6}$/.test(text)) return 'update';
+  const version = Number(text);
+  if (version < MIN_PROTOCOL) return 'update';
+  if (version > PROTOCOL) return 'unsupported';
+  return 'ok';
+}
+
+/**
+ * `/api/room/health`: the server runs, and which protocol it speaks.
+ * @param {Request} request
+ * @returns {Response}
+ */
+function health(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return error(405, 'method', { allow: 'GET, HEAD' });
+  return json(200, { status: 'ok', protocol: PROTOCOL, minProtocol: MIN_PROTOCOL });
+}
+
+/** The routes of the app's API that need the protocol, by the path after `/api/room/` (the next tasks add them). */
+const ROOM_ROUTES = new Map();
+
+/**
+ * The app's API `/api/room/…`: the health check answers anyone; every other call
+ * needs a protocol this server serves.
+ * @param {Request} request
+ * @param {string} path the path after `/api/room/`
+ * @returns {Response | Promise<Response>}
+ */
+function room(request, path) {
+  if (path === 'health') return health(request);
+  const protocol = protocolOf(request);
+  if (protocol === 'update') return error(426, 'update');
+  if (protocol === 'unsupported') return error(400, 'unavailable');
+  const route = ROOM_ROUTES.get(path);
+  return route ? route(request) : error(404, 'not-found');
+}
+
+/**
+ * Answers one call of the server.
+ * @param {Request} request
+ * @param {object} _env the Worker's bindings (none yet; the Durable Objects come with T-203)
+ * @returns {Response | Promise<Response>}
+ */
+export function route(request, _env) {
+  const { pathname } = new URL(request.url);
+  if (pathname.startsWith('/api/room/')) return room(request, pathname.slice('/api/room/'.length));
+  if (pathname === '/api' || pathname.startsWith('/api/')) return error(404, 'not-found');
+  return new Response('Not found', { status: 404, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}

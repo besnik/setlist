@@ -7,7 +7,8 @@
 //    the app's pure domain layer (app/src/domain/), which other parts may import —
 //    except tools/, which import nothing from app/, with one exception: the song report
 //    (tools/song-report.js) reads songs with the app's own readers. Tests may import anything.
-// 3. The app imports only relative paths to existing files (no packages, no CDN).
+// 3. The app and the server (worker/) import only relative paths to existing files
+//    (no packages, no CDN); the server may also import the runtime's own `cloudflare:` modules.
 // 4. Layers inside app/src: main.js → ui → data → domain. A layer imports only
 //    itself and layers to its right.
 // 5. HTML and CSS load only files of their own part, by relative path: <script src>,
@@ -26,7 +27,7 @@
 //    and components, and the domain layer, and use no browser globals.
 // 10. app/src/main.js only wires the layers together: no state (let), no own
 //    functions, no event listeners, no rendering and no work with the address.
-// 11. No error is silently swallowed in app/ and tools/: no catch without its
+// 11. No error is silently swallowed in app/, worker/ and tools/: no catch without its
 //    error, no empty catch block and no .catch() with an empty handler.
 // 12. In app/, only app/src/ui/log.js writes to the console.
 // 13. Plan statuses agree (close-milestone skill): a done milestone has only done or
@@ -41,7 +42,7 @@
 // 15. Every link to a heading in a markdown file (`file.md#anchor`, or `#anchor` within
 //     the same file) points to a heading that exists, so a heading that is renamed or
 //     removed does not leave a dead link behind.
-// 16. No function in app/ and tools/ is longer than FUNCTION_LIMIT lines (its inner
+// 16. No function in app/, worker/ and tools/ is longer than FUNCTION_LIMIT lines (its inner
 //     functions included), unless the line above it says why:
 //     `// check: long function — <reason>`.
 // 17. Stored data (ARCHITECTURE.md, "Stored data and dbVersion"): the upgrade steps in
@@ -144,6 +145,9 @@ export function importProblems(path, source, exists) {
     if (!specifier.startsWith('./') && !specifier.startsWith('../')) {
       if (part === 'app') {
         problems.push(`${where} — the app has no runtime dependencies and loads nothing from other websites. Import our own files with a relative path ('./x.js').`);
+      }
+      if (part === 'worker' && !specifier.startsWith('cloudflare:')) {
+        problems.push(`${where} — the server has no runtime dependencies (ADR P-0016). Import our own files with a relative path ('./x.js'), or a module of the runtime ('cloudflare:workers').`);
       }
       continue; // packages and Node built-ins are fine outside the app
     }
@@ -312,7 +316,7 @@ const LOG = 'app/src/ui/log.js';
  * @returns {string[]} problem messages
  */
 export function errorHandlingProblems(path, source) {
-  if (!path.endsWith('.js') || !/^(app|tools)\//.test(path)) return [];
+  if (!path.endsWith('.js') || !/^(app|worker|tools)\//.test(path)) return [];
   const code = stripComments(source);
   const problems = SWALLOWED.filter(([pattern]) => pattern.test(code)).map(([, what]) =>
     `${path}: ${what} hides every error. Catch only the expected case (by error name, type or code) and rethrow or log the rest (golden principle 20; ARCHITECTURE.md, "Errors and logging").`);
@@ -460,7 +464,7 @@ function matchingParen(code, close) {
 }
 
 /**
- * Checks rule 16: no function in app/ or tools/ is longer than FUNCTION_LIMIT
+ * Checks rule 16: no function in app/, worker/ or tools/ is longer than FUNCTION_LIMIT
  * lines, unless the line above it is a marker with a reason:
  * `// check: long function — <reason>`.
  * @param {string} path repository-relative path with forward slashes
@@ -468,7 +472,7 @@ function matchingParen(code, close) {
  * @returns {string[]} problem messages
  */
 export function functionLengthProblems(path, source) {
-  if (!path.endsWith('.js') || !/^(app|tools)\//.test(path)) return [];
+  if (!path.endsWith('.js') || !/^(app|worker|tools)\//.test(path)) return [];
   const lines = source.split('\n');
   return functionsOf(source).filter((fn) => fn.lines > FUNCTION_LIMIT).flatMap((fn) => {
     const marker = LONG_MARKER.exec(lines[fn.line - 2] ?? '');
