@@ -2,7 +2,9 @@
 // Object per room, created for each *Create room* with a new unique id (its id is the
 // `room_id` of the Lobby's table `rooms`, by which Data Studio opens it). It keeps the
 // room's fixed setlist, the hash of the leader token, the current song and its members
-// in its own SQLite storage.
+// in its own SQLite storage. Until the admin API can create band keys (T-213) no room
+// lives outside tests, so the tables are written whole; a column added after that reaches
+// a room that lives through its deploy with ALTER TABLE.
 //
 // Joining (T-207; live-room.md, *Join a room* and *Letting people in*): the Worker hands
 // the room every WebSocket for its PIN (join-room.js); the room accepts it for
@@ -132,7 +134,7 @@ export class Room extends DurableObject {
    * The room, or undefined when it never opened or has ended. After deleteAll() the
    * object lives on in memory without its tables until it is rebuilt, so it asks whether
    * the table is there.
-   * @returns {Room | undefined}
+   * @returns {RoomRow | undefined}
    */
   #room() {
     const opened = this.sql.exec("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'room'").toArray().length === 1;
@@ -225,7 +227,7 @@ export class Room extends DurableObject {
    * `lead`: the leader, proved by the leader token.
    * @param {WebSocket} socket
    * @param {{ token?: unknown }} message
-   * @param {Room} room
+   * @param {RoomRow} room
    */
   async #lead(socket, message, room) {
     const token = typeof message.token === 'string' && SECRET_PATTERN.test(message.token) ? message.token : null;
@@ -320,7 +322,7 @@ export class Room extends DurableObject {
    * @param {WebSocket} socket
    * @param {{ song?: unknown }} message
    * @param {{ role: string, memberId?: string }} who
-   * @param {Room} room
+   * @param {RoomRow} room
    */
   #switch(socket, { song }, who, room) {
     if (!Number.isInteger(song) || song < 0 || song >= room.song_count) return send(socket, errorMessage('bad-request'));
@@ -391,8 +393,7 @@ export class Room extends DurableObject {
   /**
    * Tells everyone in who is in: the leader gets the waiting requests (in the order they
    * came) and the members with their ids and their right to switch; a member gets the
-   * members' nicknames. Both
-   * learn who is online, the leader included.
+   * members' nicknames. Both learn who is online, the leader included.
    * @param {WebSocket} [closing] a socket whose close is handled: it counts as gone
    */
   #sendPeople(closing) {
@@ -467,7 +468,7 @@ export class Room extends DurableObject {
 
 /**
  * The room's row as `#room()` reads it.
- * @typedef {{ pin: string, name: string, ends_at: number, leader_token_hash: string, song_count: number, current_song: number }} Room
+ * @typedef {{ pin: string, name: string, ends_at: number, leader_token_hash: string, song_count: number, current_song: number }} RoomRow
  */
 
 /**
