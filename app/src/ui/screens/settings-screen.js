@@ -44,7 +44,8 @@ import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { applyAccent, applyTheme } from '../theme.js';
 import { startSyncFlow, syncCard } from '../sync-flow.js';
-import { getGuestSetlist } from '../../data/guest-setlist-repository.js';
+import { getGuestSetlist, removeGuestSetlist } from '../../data/guest-setlist-repository.js';
+import { forgetMemberRoom } from '../../data/member-room-repository.js';
 import { leaveMemberRoom, memberRoomName } from '../../data/room/member-room-connection.js';
 import { leaveLedRooms } from '../../data/room/led-room-connections.js';
 import { forgetSyncConnection, isSyncConnected } from '../../data/sync/sync-connection.js';
@@ -92,6 +93,8 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
         }
         leaveLedRooms();
         leaveMemberRoom();
+        forgetMemberRoom(); // also one that another tab joined
+        await removeGuestSetlist(); // one that arrived during the reset
         await forgetResumes();
         await forgetBackupState();
         await forgetSyncConnection();

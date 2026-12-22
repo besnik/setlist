@@ -18,7 +18,7 @@ export const CREATE_ACTION = 'create-room';
 
 /**
  * @param {{ memberOf: string | null, choices: import('../../data/room/room-packing.js').RoomSetlist[], name: string, message: string | null }} state
- *   memberOf: the name of the room this device is in as a member, which keeps it from leading one;
+ *   memberOf: the name of the room this device is in as a member ('' while it asks), which keeps it from leading one;
  *   choices: the setlists with songs; the first one is chosen; name: the room name filled in
  */
 export function startRoomView({ memberOf, choices, name, message }) {
@@ -26,7 +26,9 @@ export function startRoomView({ memberOf, choices, name, message }) {
     return html`
       <div class="screen-bar">${backButton('Back')}</div>
       <header class="screen-header"><h1>Start a room</h1></header>
-      ${warnLine(`This device is in the live room “${memberOf}”. Leave it on the Band screen first.`)}`;
+      ${warnLine(memberOf === ''
+        ? 'This device is asking to join a live room. Cancel it on the Band screen first.'
+        : `This device is in the live room “${memberOf}”. Leave it on the Band screen first.`)}`;
   }
   return html`
     <div class="screen-bar">${backButton('Back')}</div>

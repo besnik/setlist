@@ -70,6 +70,8 @@ test('the card shows the room this device is in or waits for', () => {
   assert.doesNotMatch(inside, /From the room/);
   assert.match(shown({ online: false }), /Offline\. Connecting again…<[\s\S]*>Play</);
   assert.match(shown({ online: null }), /Connecting…</);
+  const asking = shown({ status: 'asking', online: null, name: '', setlist: 'coming' }, null);
+  assert.match(asking, /Joining a room<[\s\S]*Connecting…<[\s\S]*>Cancel<[\s\S]*plain-outline" type="button" data-action="join-room"/);
   assert.match(shown({ setlist: 'failed' }), /could not be saved on this device/);
   const coming = shown({ setlist: 'coming' });
   assert.match(coming, /Getting the setlist…<[\s\S]*>Leave room<[\s\S]*From the room Old,[\s\S]*>Play</, 'the older setlist under its own room');

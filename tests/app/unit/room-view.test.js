@@ -76,6 +76,7 @@ test('Start a room lists the setlists with songs, the first one chosen', () => {
   assert.doesNotMatch(none, /create-room"/);
   // A member of a room cannot lead one.
   const member = String(startRoomView({ memberOf: EVIL, choices, name: 'Gig', message: null }));
+  assert.match(String(startRoomView({ memberOf: '', choices, name: '', message: null })), /asking to join a live room/);
   assert.match(member, /This device is in the live room “&lt;img/);
   assert.doesNotMatch(member, /<img|create-room"|<input/);
 });

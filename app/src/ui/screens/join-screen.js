@@ -10,7 +10,7 @@ import { getNickname } from '../../data/settings-repository.js';
 import { PIN_LENGTH, nicknameError, pinDigits, pinError } from '../../domain/member-room.js';
 import { readNickname } from '../../domain/nickname.js';
 import { roomLine } from '../../domain/room-messages.js';
-import { CANCEL_JOIN_ACTION, isInRoom } from '../components/member-room.js';
+import { CANCEL_JOIN_ACTION } from '../components/member-room.js';
 import { fieldMessage, warnLine } from '../components/form-lines.js';
 import { delegate, onKeys } from '../events.js';
 import { followGuestRoom, loadGuest } from '../guest-room.js';
@@ -40,6 +40,8 @@ export function createJoinScreen() {
       /** @type {string | null} the step shown: 'form', 'waiting' or 'in' */
       let step = null;
       let asking = false; // the room has not answered yet
+      /** @type {string | null} */
+      let told = null; // the status drawn last: an end is said once
       render(root, joinView());
       window.scrollTo(0, 0);
       const part = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));
@@ -58,17 +60,20 @@ export function createJoinScreen() {
       /** @param {import('../guest-room.js').GuestRoom} now */
       function draw({ member, ...guest }) {
         const before = step;
-        step = isInRoom(member) ? member.status : 'form';
+        const news = member?.status !== told;
+        told = member?.status ?? null;
+        step = member?.status === 'waiting' || member?.status === 'in' ? member.status : 'form';
         if (step !== 'form') {
+          const onHeading = document.activeElement?.id === JOIN_STEP_ID;
           renderKeepingFocus(place, joinedPart({ ...guest, member }));
-          if (before !== null && before !== step) part(JOIN_STEP_ID).focus();
+          if (onHeading || (before !== null && before !== step)) part(JOIN_STEP_ID).focus();
           return;
         }
         if (before !== 'form') render(place, joinForm({ leads, pin, nickname }));
         if (leads) return;
         asking = member?.status === 'asking';
         part(JOIN_BUTTON_ID).textContent = asking ? 'Joining…' : 'Join';
-        if (member?.status === 'ended') {
+        if (member?.status === 'ended' && news) {
           say(roomLine(member.code));
           part(REFUSED_FIELD[member.code] ?? JOIN_BUTTON_ID).focus();
         } else if (before !== 'form') {

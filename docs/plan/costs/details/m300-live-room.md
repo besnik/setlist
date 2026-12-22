@@ -51,7 +51,9 @@
 | T-221 — QA (larger task: stored data, untrusted data) | qa-lead | standard | 119,754 | 0:04 | 21 | 0 blocking, 1 should-fix (fixed: a replaced guest setlist played a neighbour song), 4 suggestions (1 fixed: a comment; 1 to T-223) |
 | T-222 — the leader's room: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-222 — QA (larger task: new screens, stored data) | qa-lead | standard | 113,826 | 0:02 | 23 | 1 blocking (fixed: *Later* forgotten after a lost connection), 6 should-fix (fixed), 4 suggestions (2 settled) |
-| **Total** | | | **1,411,733** | **0:57** | **225** | |
+| T-223 — join a room: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-223 — QA (larger task: new screens, a stored secret) | qa-lead | standard | 131,492 | 0:02 | 18 | 2 blocking (fixed: a stale tab forgot another room; a request not answered yet did not count as a room), 4 should-fix (fixed), 6 suggestions (4 fixed) |
+| **Total** | | | **1,543,225** | **0:59** | **243** | |
 
 ## What drove cost
 
@@ -78,3 +80,4 @@
 - T-220: two CEO stops for the prototype (3 variants, then a fourth that joins two of them). The CEO asked for one neutral line for every wrong key. QA simulated a keyboard that composes the text: the dashes never came, as no input event follows the last composed one.
 - T-221: no CEO stop before the code (a clear, approved task; the card's look was chosen in T-218). The session ran on the standard tier, so the implementation went to the engineering lead.
 - T-222: two CEO stops for the prototype (three variants, then B with the large PIN of A). Walking the whole way against the real server code in Miniflare, with real joining clients, took one script and checked what the e2e test's played server cannot. QA proved that a put-off request came back after a lost connection.
+- T-223: one CEO stop for the prototype (three variants, four decisions in one answer). The two-device walk against the real server code in Miniflare passed at the first try; what it could not show, QA found by thinking of two tabs and of the seconds before the server's first answer. Waiting for a setlist to be read before drawing joined two changes into one and showed that a redraw took the focus from the card's heading.

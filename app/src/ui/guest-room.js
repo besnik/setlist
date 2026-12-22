@@ -31,13 +31,26 @@ export async function loadGuest() {
 export function followGuestRoom({ guest, continueId }, onChange) {
   let stopped = false;
   let kept = { guest, continueId };
-  const followed = followMemberRoom(async (member) => {
+  /** @type {Promise<void> | null} the arrived setlist being read: changes wait for it */
+  let reading = null;
+  const read = () => {
+    reading = loadGuest().then((now) => { kept = now; }).finally(() => { reading = null; });
+  };
+  const change = async () => {
+    await reading;
+    if (!stopped) onChange({ ...kept, member: last });
+  };
+  const followed = followMemberRoom((member) => {
     const arrived = member?.setlist === 'kept' && last?.setlist !== 'kept';
     last = member;
-    if (arrived) kept = await loadGuest();
-    if (!stopped) onChange({ ...kept, member: last });
+    if (arrived) read();
+    return change();
   });
   let last = followed.state;
+  if (last?.setlist === 'kept') { // it may have arrived after the screen was loaded
+    read();
+    change();
+  }
   return {
     now: { ...kept, member: last },
     stop() {

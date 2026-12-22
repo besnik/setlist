@@ -12,10 +12,16 @@ import { validateMemberRoom } from '../domain/member-room.js';
 
 const stored = sharedText('setlist.memberRoom');
 
-/** @returns {MemberRoom | null} null when there is none, it is damaged or its time has passed */
+/**
+ * @returns {MemberRoom | null} null when there is none, or it is damaged or past its time:
+ *   it is forgotten then, with its secret
+ */
 export function getMemberRoom() {
   const text = stored.read();
-  return text === null ? null : validateMemberRoom(parseJson(text), Date.now());
+  if (text === null) return null;
+  const room = validateMemberRoom(parseJson(text), Date.now());
+  if (room === null) forgetMemberRoom();
+  return room;
 }
 
 /** @param {MemberRoom} room */

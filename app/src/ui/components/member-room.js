@@ -15,12 +15,12 @@ export const CANCEL_JOIN_ACTION = 'cancel-join';
 /** @typedef {import('../../data/room/member-room-connection.js').MemberRoomState} MemberRoomState */
 /** @typedef {import('../../domain/guest-setlist.js').GuestSetlist} GuestSetlist */
 
-/** Whether the state is a room the device is in or waits for. @param {MemberRoomState | null} member */
-export const isInRoom = (member) => member?.status === 'waiting' || member?.status === 'in';
+/** Whether the state is a room the device is in or asks to join. @param {MemberRoomState | null} member */
+export const isInRoom = (member) => member !== null && member.status !== 'ended';
 
 /** The connection and the setlist in words. @param {MemberRoomState} member */
 export function memberStateText({ status, online, setlist }) {
-  if (online === null) return 'Connecting…';
+  if (status === 'asking' || online === null) return 'Connecting…';
   if (!online) return 'Offline. Connecting again…';
   if (status === 'waiting') return 'Waiting for the leader to let you in…';
   if (setlist === 'coming') return 'Getting the setlist…';
@@ -35,13 +35,13 @@ export const playGuestLink = ({ guest, continueId }, className = '') => html`<a 
 
 /** @param {{ member: MemberRoomState, guest: GuestSetlist | null, continueId: string | null }} room */
 export function memberRoomBlock({ member, guest, continueId }) {
-  const waiting = member.status === 'waiting';
+  const inside = member.status === 'in';
   return html`<div class="band-room">
-        <h3 class="band-room__name">${member.name}</h3>
+        <h3 class="band-room__name">${member.name || 'Joining a room'}</h3>
         <p class="band-room__state">${memberDot(member)}${memberStateText(member)}</p>
         <div class="band-card__buttons">
           ${member.setlist === 'kept' && guest && playGuestLink({ guest, continueId })}
-          ${waiting
+          ${!inside
             ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${CANCEL_JOIN_ACTION}">Cancel</button>`
             : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}
         </div>
@@ -56,8 +56,8 @@ export function memberRoomBlock({ member, guest, continueId }) {
 export function leaveRoomQuestion({ name, status }, { toJoin = false } = {}) {
   return dialog({
     id: 'leave-room-dialog',
-    title: `Leave the room “${name}”?`,
-    content: status === 'waiting'
+    title: name === '' ? 'Leave the room?' : `Leave the room “${name}”?`,
+    content: status !== 'in'
       ? html`<p>Your request to join is taken back.</p>`
       : html`<p>The setlist stays on this device${toJoin && ' until another room replaces it'}.</p>`,
     buttons: [

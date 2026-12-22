@@ -40,11 +40,14 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
   const nickname = page.getByRole('textbox', { name: 'Nickname' });
   const card = page.locator('.band-room');
   const memberRecord = () => page.evaluate(() => localStorage.getItem('setlist.memberRoom'));
+  await page.addInitScript(() => localStorage.setItem('setlist.nickname', 'Anna'));
   await page.goto('./#/band');
 
   await test.step('both fields are needed; the PIN leads on to the nickname', async () => {
     await button('Join a room').click();
     await expect(pin).toBeFocused();
+    await expect(nickname, 'the nickname of Settings').toHaveValue('Anna');
+    await nickname.fill('');
     await button('Join').click();
     await expect(page.getByText('Enter the 4 digits of the PIN.')).toBeVisible();
     await expect(page.getByText('Enter a nickname.')).toBeVisible();
@@ -130,6 +133,7 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
     await question.getByRole('button', { name: 'Leave' }).click();
     await expect(page.getByText(`From the room ${NAME}`)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible();
+    await expect(button('Join a room')).toBeFocused();
     await expect.poll(() => room.sent.at(-1)).toEqual({ type: 'leave' });
     expect(await memberRecord()).toBeNull();
   });

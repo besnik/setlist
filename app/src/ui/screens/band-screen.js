@@ -63,7 +63,11 @@ export function createBandScreen() {
       let shownLines = String(bandLines({ online: navigator.onLine, member: mine.member }));
 
       function drawRooms() {
-        renderKeepingFocus(part(BAND_ROOMS_ID), bandRooms({ ...mine, rooms, now: new Date() }));
+        const place = part(BAND_ROOMS_ID);
+        const focused = place.contains(document.activeElement);
+        renderKeepingFocus(place, bandRooms({ ...mine, rooms, now: new Date() }));
+        // The focused control went away with its room (Leave room, Cancel).
+        if (focused && !place.contains(document.activeElement)) /** @type {HTMLElement} */ (place.querySelector(`[data-action="${JOIN_ROOM_ACTION}"]`)).focus();
       }
       /** Only a new line is written, so a screen reader says it once. */
       function drawLines() {
@@ -89,7 +93,9 @@ export function createBandScreen() {
         if (navigator.onLine) await openStartRoom(button, navigation);
       };
       const removeGuest = async (_event, button) => {
-        if (await ask(removeGuestQuestion(mine.guest), button) !== 'remove') return;
+        const asked = mine.guest;
+        if (await ask(removeGuestQuestion(asked), button) !== 'remove') return;
+        if (mine.guest?.receivedAt !== asked.receivedAt) return; // a new one arrived meanwhile
         await removeGuestSetlist();
         if (root.contains(part(BAND_ROOMS_ID))) await navigation.replace(BAND_HASH);
       };

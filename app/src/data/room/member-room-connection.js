@@ -33,7 +33,13 @@ import { connectRoom } from './room-connection.js';
 
 /** @callback MemberRoomListener @param {MemberRoomState | null} state null: in no room */
 
-/** @typedef {{ state: MemberRoomState, connection: import('./room-connection.js').RoomConnection }} Entry */
+/**
+ * @typedef {object} Entry
+ * @property {MemberRoomState} state
+ * @property {import('./room-connection.js').RoomConnection} connection
+ * @property {string | null} memberId null until the leader lets the device in
+ * @property {Promise<void> | null} checked after a restart: whether the setlist is on the device
+ */
 
 /** The ends after which this device is no member any more, so it forgets the room. */
 const GONE = new Set(['room-ended', 'room-not-found', 'removed', 'left']);
@@ -86,19 +92,25 @@ export function leaveMemberRoom() {
 }
 
 /**
- * The name of the room this device is in or asks to join, or null.
+ * The name of the room this device is in or asks to join: '' while the room has not
+ * answered yet, null when there is none.
  * @returns {string | null}
  */
 export function memberRoomName() {
-  if (current !== null && current.state.status !== 'ended') return current.state.name || null;
+  if (current !== null && current.state.status !== 'ended') return current.state.name;
   return getMemberRoom()?.name ?? null;
 }
 
 function leave() {
   current?.connection.send({ type: 'leave' }); // only a member in the room can send
   current?.connection.close();
+  forget(current);
   current = null;
-  forgetMemberRoom();
+}
+
+/** Forgets the stored room, unless another tab has joined a different one since. */
+function forget(/** @type {Entry | null} */ entry) {
+  if (entry === null || getMemberRoom()?.memberId === entry.memberId) forgetMemberRoom();
 }
 
 /** @param {import('../../domain/member-room.js').MemberRoom} room */
@@ -112,9 +124,10 @@ function comeBack(room, parts) {
 
 /** @param {{ pin: string, who: import('./room-connection.js').Who, name: string, nickname: string }} room */
 function connect({ pin, who, name, nickname }, parts) {
-  /** @type {Entry & { checked: Promise<void> | null }} */
+  /** @type {Entry} */
   const entry = {
     state: { status: who.type === 'join' ? 'asking' : 'in', online: null, name, nickname, setlist: 'coming', code: null },
+    memberId: who.type === 'rejoin' ? who.memberId : null,
     checked: null,
     connection: connectRoom({
       pin,
@@ -128,7 +141,7 @@ function connect({ pin, who, name, nickname }, parts) {
       },
       onOnline(online) { update(entry, { online }); },
       onEnd(code) {
-        if (entry.state.status === 'in' && GONE.has(code)) forgetMemberRoom();
+        if (entry.state.status === 'in' && GONE.has(code)) forget(entry);
         update(entry, { status: 'ended', online: false, code });
       },
     }, parts),
@@ -138,6 +151,7 @@ function connect({ pin, who, name, nickname }, parts) {
 
   async function welcome({ memberId, secret, name: roomName }) {
     const kept = roomNameOf(roomName);
+    entry.memberId = memberId;
     if (secret !== undefined) saveMemberRoom({ pin, name: kept, memberId, secret, joinedAt: new Date().toISOString() });
     update(entry, { status: 'in', name: kept });
     if (entry.checked === null) return; // the connection sees to a setlist lost on its way

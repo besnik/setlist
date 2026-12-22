@@ -107,6 +107,7 @@ test('the Join screen: the form, the wait, then You are in with Play; names are 
 test('a request waits, is let in and keeps the secret at once', () => {
   const { sockets, state } = ask();
   assert.equal(state().status, 'asking');
+  assert.equal(memberRoomName(), '', 'asking counts as in a room');
   assert.equal(sockets[0].sent[0].type, 'join');
   assert.equal(sockets[0].sent[0].nickname, 'Anna');
   sockets[0].answer(WAITING);
@@ -148,6 +149,21 @@ test('the room is forgotten when it ended or the member was removed, not when th
     followed.stop();
     leaveMemberRoom();
   }
+});
+
+test('an end of an older room keeps the room another tab joined since', () => {
+  const { sockets, state } = ask();
+  sockets[0].answer({ ...WELCOME, secret: 'the-secret' });
+  saveMemberRoom(roomOf({ pin: '5000', memberId: 'm2', secret: 'other' }));
+  sockets[0].drop(1000, 'room-ended');
+  assert.equal(state().code, 'room-ended');
+  assert.equal(getMemberRoom()?.memberId, 'm2');
+});
+
+test('a room past its time is forgotten with its secret when it is read', () => {
+  saveMemberRoom(roomOf({ joinedAt: '2020-01-01T10:00:00.000Z' }));
+  assert.equal(getMemberRoom(), null);
+  assert.doesNotMatch(JSON.stringify(items), /the-secret/);
 });
 
 test('after a restart the member comes back and asks for a setlist it has not got', async () => {
