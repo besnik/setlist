@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CONFLICT_LINES, conflictQuestion, fileErrorText, importResultMessage, songTextErrorText } from '../../../app/src/ui/components/import-message.js';
+import { CONFLICT_LINES, GUEST_WORDS, conflictQuestion, fileErrorText, importResultMessage, songTextErrorText } from '../../../app/src/ui/components/import-message.js';
 
 const none = { songs: 0, setlists: 0 };
 const result = (parts) => ({ added: none, replaced: none, already: none, skipped: none, damaged: none, ...parts });
@@ -104,4 +104,12 @@ test('the conflict list shows at most 20 lines, then how many more', () => {
   assert.equal(question.lines[19], 'Song 20 — Artist');
   assert.equal(question.more, 'and 5 more');
   assert.equal(conflictQuestion({ conflicts: conflicts.slice(0, 20), summary: summary({ new: 0, already: 0, differ: 20 }) }).more, null);
+});
+
+// Rule (live-room.md, Save to my library): the same messages without a word of a file.
+test('Save to my library has its own words', () => {
+  assert.deepEqual(importResultMessage(result({ added: { songs: 2, setlists: 1 } }), GUEST_WORDS), { title: 'Saved to your library', lines: ['Added: 2 songs, 1 setlist.'] });
+  assert.equal(importResultMessage(result({ already: { songs: 2, setlists: 1 } }), GUEST_WORDS).title, 'Already in your library');
+  const summary = { songs: { new: 1, already: 0, differ: 1 }, setlists: { new: 1, already: 0, differ: 0 } };
+  assert.equal(conflictQuestion({ conflicts: [{ type: 'song', title: 'A', artist: '' }], summary }, GUEST_WORDS).summary, 'In the setlist: 1 new song and 1 new setlist, 1 song that differs.');
 });

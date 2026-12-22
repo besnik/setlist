@@ -1,7 +1,7 @@
 // The guest setlist after a room, a card of its own on the Band screen (live-room.md, Band
 // tab, "a guest setlist after the room"; look from T-223): what it is, its name, the room it
 // came from and when, Play (Continue when play mode left a place in it, as on the Setlist
-// screen) and Remove with its question. Pure: state in, HTML out. The names come from other
+// screen), Save to my library (T-226) and, quiet below them, Remove with its question. Pure: state in, HTML out. The names come from other
 // people: html escapes them as every value.
 
 import { dayAndTime } from '../../domain/day-time.js';
@@ -9,7 +9,8 @@ import { html } from '../html.js';
 import { dialog } from './dialog.js';
 import { playGuestLink } from './member-room.js';
 
-/** The action of Remove. */
+/** The actions of Save to my library and Remove. */
+export const SAVE_GUEST_ACTION = 'save-guest-setlist';
 export const REMOVE_GUEST_ACTION = 'remove-guest-setlist';
 
 /**
@@ -24,8 +25,9 @@ export function guestSetlistCard({ guest, continueId, now }) {
         <p class="band-room__state">From the room ${guest.roomName}, ${dayAndTime(guest.receivedAt, now)}</p>
         <div class="band-card__buttons">
           ${playGuestLink({ guest, continueId }, 'pill-button--plain-outline')}
-          <button class="pill-button pill-button--plain-outline" type="button" data-action="${REMOVE_GUEST_ACTION}" aria-haspopup="dialog">Remove</button>
+          <button class="pill-button pill-button--plain-outline" type="button" data-action="${SAVE_GUEST_ACTION}">Save to my library</button>
         </div>
+        <button class="band-card__quiet" type="button" data-action="${REMOVE_GUEST_ACTION}" aria-haspopup="dialog">Remove</button>
       </section>`;
 }
 

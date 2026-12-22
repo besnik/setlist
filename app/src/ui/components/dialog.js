@@ -67,3 +67,15 @@ function dialogButton({ label, value, variant = 'plain', submit = false, action,
   if (safe) return html`<button class="pill-button pill-button--${variant}" type="button" value="${value}" data-dialog-choice data-dialog-safe ${focused && 'autofocus'}>${label}</button>`;
   return html`<button class="pill-button pill-button--${variant}" type="button" value="${value}" data-dialog-choice ${focused && 'autofocus'}>${label}</button>`;
 }
+
+/**
+ * A message with one button, Close: what `dialog` takes, without its id.
+ * @param {string} title
+ * @param {string[]} lines one paragraph each
+ * @returns {Omit<Parameters<typeof dialog>[0], 'id'>}
+ */
+export const messageDialog = (title, lines) => ({
+  title,
+  content: html`${lines.map((line) => html`<p>${line}</p>`)}`,
+  buttons: [{ label: 'Close', value: 'close' }],
+});
