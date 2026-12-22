@@ -84,7 +84,7 @@ test('the leader creates a room, lets people in, gives the right to switch, remo
     await expect(page.getByText('Nobody yet.')).toBeVisible();
     await button('Copy link').click();
     await expect(button('Copied')).toBeVisible();
-    expect(await page.evaluate(() => window.copied)).toBe(`Join our live room “Barn gig” in Setlist: ${new URL('/#/join/4821', page.url()).href}\nPIN 4821`);
+    expect(await page.evaluate(() => window.copied)).toBe(`Join our live room “Barn gig” in Setlist.\nPIN 4821 (in the app: Band → Join a room)\nNo app? ${new URL('/#/join/4821', page.url()).href}`);
     const [stored] = await inStore(page, 'rooms', 'getAll');
     expect(stored).toMatchObject(ROOM);
     expect(stored.songs.map(({ id }) => id)).toEqual(stored.setlist.songIds);
