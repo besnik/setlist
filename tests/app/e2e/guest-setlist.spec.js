@@ -79,7 +79,8 @@ test('a guest setlist is played offline, stays out of the library, is replaced a
     expect(songs).toHaveLength(library.songs.length + 3);
     expect(songs).toEqual(expect.arrayContaining(library.songs));
     const added = setlists.find(({ name }) => name === 'Friday <b>gig</b> (2)');
-    expect(added.songIds.map((id) => songs.find((record) => record.id === id).title)).toEqual(['First', '<img src=x>', 'Third']);
+    expect(added.songIds.map((id) => songs.find((record) => record.id === id).title)).toEqual(['First (2)', '<img src=x>', 'Third']);
+    expect(songs.find(({ id }) => id === 'two').transpose, 'as on this device').toBe(1);
     await expect(resume).toHaveAttribute('href', '#/play/guest/two');
   });
 

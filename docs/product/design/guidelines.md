@@ -242,7 +242,7 @@ Used first by the song form ([songs.md](../specs/songs.md#manage-songs-m005-1));
 - **Danger outline:** `--color-surface` background, `--color-danger` text and 1 px border (Delete song at the end of the edit form).
 - **Accent outline:** `--color-surface` background, `--color-accent-fill` text and 1 px border (Reload in the notice bar, M101): easy to find, lighter than a filled button.
 - **Plain outline:** `--color-surface` background, `--color-ink` text and 1 px `--color-line` border, where a plain pill would not show on a surface card (Copy address of the About screen, M101; Disconnect and the choices of a sync conflict, M104).
-- **Quiet text button** (not a pill): underlined `body` text in `--color-muted`, `--touch-min` high, centered below the pills, for a rare action that must not be tapped by mistake (Remove of the guest setlist, T-226).
+- **Quiet text button** (not a pill): underlined `body` text in `--color-muted`, `--touch-min` high, centered below the pills, for a rare action that must not be tapped by mistake (Remove of the guest setlist, T-226). Pressed it is in `--color-ink`; the focus as below.
 - States: pressed — plain and the outlines `--color-line`, accent and danger 85 % brightness (`filter: brightness(0.85)`); keyboard focus — 2 px `--color-accent` outline, offset 2 px; disabled — opacity 0.4.
 
 ### Round add button
