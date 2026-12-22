@@ -145,25 +145,27 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
   });
 
-  await test.step('Band: the Live room card with a led room and a guest setlist (their long names shortened) and the three tabs, the offline line above the bar', async () => {
+  await test.step('Band: the Live room card with a led room and a guest setlist (their long names shortened) above the bar, and the three tabs', async () => {
     await page.goto('./#/band');
     await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
     await expect(page.locator('.tab-bar__tab')).toHaveCount(3);
     await expect(page.locator('.band-room__name')).toHaveCount(2);
     for (const name of await page.locator('.band-room__name').all()) await expectShortened(name);
+    await expectFits(page);
+    await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
+  });
+
+  await test.step('In no room: the offline line; Join a room: the form with its longest line; the room after it', async () => {
+    await page.goto('./#/join');
+    await expect(page.getByText('This device leads a live room')).toBeVisible();
+    await inStore(page, 'rooms', 'clear');
+    await page.goto('./#/band');
     await page.context().setOffline(true);
     await expect(page.getByRole('status').getByText('You are offline.')).toBeVisible();
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
     await page.context().setOffline(false);
     await expect(page.getByText('You are offline.')).toBeHidden();
-  });
-
-  await test.step('Join a room: the form with its longest line; the room after it', async () => {
-    await page.goto('./#/join');
-    await expect(page.getByText('This device leads a live room')).toBeVisible();
-    await inStore(page, 'rooms', 'clear');
-    await page.goto('./#/band');
     await page.goto('./#/join');
     await page.getByRole('button', { name: 'Join', exact: true }).click();
     await expect(page.getByText('Enter a nickname.')).toBeVisible();
@@ -188,12 +190,18 @@ test('every screen fits a 320 px phone', async ({ page }) => {
 
   await test.step('Start a room: the last setlist above the bar with its line; the room of the leader', async () => {
     await page.goto('./#/start-room');
+    await expect(page.getByText('This device leads the live room')).toBeVisible();
+    await expectFits(page);
+    await inStore(page, 'rooms', 'clear');
+    await page.goto('./#/band');
+    await page.goto('./#/start-room');
     await expect(page.getByRole('radio')).toHaveCount(3);
     await page.context().setOffline(true);
     await expect(page.getByText('You are offline.')).toBeVisible();
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('.start-room__list li'), page.locator('.action-bar'));
     await page.context().setOffline(false);
+    await inStore(page, 'rooms', 'put', [LED_ROOM]);
     await page.goto('./#/room/4821');
     await expect(page.locator('.room-pin')).toHaveText('4821');
     await expectFits(page);

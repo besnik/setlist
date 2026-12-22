@@ -5,7 +5,7 @@
 
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { answerRequest, followLedRoom, leaveLedRooms, sendToLedRoom, switchLedRoom } from '../../../app/src/data/room/led-room-connections.js';
+import { answerRequest, endLedRoom, followLedRoom, leaveLedRooms, sendToLedRoom, switchLedRoom } from '../../../app/src/data/room/led-room-connections.js';
 import { getLedRoom, listLedRooms, saveLedRoom, setLedSongTranspose } from '../../../app/src/data/led-rooms-repository.js';
 
 const TIME = '2026-12-22T18:04:00.000Z';
@@ -50,7 +50,7 @@ test('the screens learn who waits and who is in, over one connection that stays 
   assert.equal(first.state.status, 'connecting');
   first.answered();
   assert.deepEqual(first.sockets[0].sent, [{ type: 'lead', token: 'token-4821' }]);
-  assert.deepEqual(states.at(-1), { status: 'online', code: null, waiting: [ZUZKA], members: [ANNA], song: 0 });
+  assert.deepEqual(states.at(-1), { status: 'online', code: null, waiting: [ZUZKA], members: [ANNA], song: 0, locked: false });
 
   first.stop();
   const second = follow(room);
@@ -79,7 +79,7 @@ test('a lost connection keeps the members and forgets who waited', () => {
   const { sockets, answered } = follow(roomOf('4821'), (now) => { state = now; });
   answered();
   sockets[0].drop(1006, '');
-  assert.deepEqual(state, { status: 'offline', code: null, waiting: [], members: [ANNA], song: 0 });
+  assert.deepEqual(state, { status: 'offline', code: null, waiting: [], members: [ANNA], song: 0, locked: false });
 });
 
 test('the song is the room\'s; a switch shows at once and only while connected', () => {
@@ -143,6 +143,45 @@ test('a room that ended is forgotten; one this app is too old for is kept', asyn
     assert.equal(state.code, reason);
     assert.equal(await getLedRoom('4821') !== null, kept, reason);
   }
+});
+
+test('Lock is what the room says, also after coming back to it', () => {
+  let state;
+  const { sockets, answered } = follow(roomOf('4821'), (now) => { state = now; });
+  answered();
+  sockets[0].answer({ type: 'locked', locked: true });
+  assert.equal(state.locked, true);
+  sockets[0].answer({ type: 'room', pin: '4821', name: 'Friday gig', endsAt: TIME, song: 0, locked: false });
+  assert.equal(state.locked, false);
+});
+
+test('a room the leader ends is forgotten before the screens hear of it, and needs no line', async () => {
+  const room = roomOf('4821');
+  assert.equal(endLedRoom(room), false, 'not connected');
+  await saveLedRoom(room);
+  let kept;
+  const ended = new Promise((resolve) => {
+    const { sockets, answered } = follow(room, (now) => {
+      if (now.status === 'ended') { kept = getLedRoom('4821'); resolve(now); }
+    });
+    answered();
+    assert.equal(endLedRoom(room), true);
+    assert.deepEqual(sockets[0].sent.at(-1), { type: 'end' });
+    sockets[0].drop(1000, 'room-ended');
+  });
+  assert.equal((await ended).code, 'left');
+  assert.equal(await kept, null);
+});
+
+test('an end that got lost with the connection does not hide a later end', async () => {
+  const room = roomOf('4821');
+  let state;
+  const { sockets, answered } = follow(room, (now) => { state = now; });
+  answered();
+  endLedRoom(room);
+  sockets[0].answer({ type: 'room', pin: '4821', name: 'Friday gig', endsAt: TIME, song: 0, locked: false }); // back in the room
+  sockets[0].drop(1000, 'room-ended');
+  assert.equal(state.code, 'room-ended');
 });
 
 test('storage refused: the room is kept while the app is open, until its end or Reset data', async () => {

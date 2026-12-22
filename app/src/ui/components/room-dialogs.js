@@ -1,6 +1,6 @@
 // The questions of the leader's room screen (live-room.md, *Letting people in*; look from
-// T-222): one request to join at a time, and Remove a member. ui/room-questions.js renders
-// and opens them. Pure: state in, HTML out; the nicknames come from other people.
+// T-222): one request to join at a time, Remove a member, and End room (T-225; also in play
+// mode, ui/play-room.js). ui/room-questions.js renders and opens them. Pure: state in, HTML out; the nicknames come from other people.
 
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
@@ -42,6 +42,18 @@ export function removeMemberDialog({ nickname }) {
     buttons: [
       { label: 'Cancel', value: 'cancel' },
       { label: 'Remove', value: 'remove', variant: 'danger' },
+    ],
+  });
+}
+
+export function endRoomDialog() {
+  return dialog({
+    id: 'end-room-dialog',
+    title: 'End the room for everybody?',
+    content: html`<p>Nobody can follow any more. The setlist stays on everyone’s device.</p>`,
+    buttons: [
+      { label: 'Cancel', value: 'cancel' },
+      { label: 'End room', value: 'end', variant: 'danger' },
     ],
   });
 }

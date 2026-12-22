@@ -173,6 +173,16 @@
   line-height: var(--text-small-leading);
 }
 
+/* With Lock at its end the row keeps the heading's place. */
+.room-panel .room-people-head {
+  margin: var(--space-4) 0 var(--space-1);
+}
+
+.room-people-head .room-panel__heading {
+  flex: 1;
+  margin: 0;
+}
+
 /* A request to join: the accent ring of the room screen's card. */
 .room-panel__request {
   margin-top: var(--space-3);

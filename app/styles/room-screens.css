@@ -143,6 +143,51 @@
   text-align: center;
 }
 
+/* Locked: the PIN lets nobody in. */
+.room-pin--locked {
+  color: var(--color-muted);
+}
+
+.room-pin__locked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-small-size);
+  font-weight: 600;
+  line-height: var(--text-small-leading);
+}
+
+/* The leader's controls, also in the room panel of play mode (components/room-controls.js). */
+.room-people-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.room-lock {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.room-end-button {
+  width: 100%;
+  margin: var(--space-5) 0 0;
+}
+
+.room-lock[aria-disabled="true"],
+.room-end-button[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.start-room__open {
+  margin-top: var(--space-3);
+}
+
 .member-list {
   margin: var(--space-2) 0 0;
   padding: 0;

@@ -55,7 +55,7 @@ export function bandView({ online, now, ...card }) {
       <h2 class="band-card__heading" id="live-room-heading">${LIVE_ICON}Live room</h2>
       <div class="band-card__ended" id="${BAND_ENDED_ID}" role="status">${endedLine(card.member)}</div>
       <div id="${BAND_ROOMS_ID}">${bandRooms(card)}</div>
-      <div id="${BAND_OFFLINE_ID}" role="status">${offlineLine({ online, member: card.member })}</div>
+      <div id="${BAND_OFFLINE_ID}" role="status">${offlineLine({ online, ...card })}</div>
     </section>
     <div id="${BAND_GUEST_ID}">${bandGuest({ now, ...card })}</div>
     <div id="${BAND_QUESTION_ID}"></div>
@@ -64,21 +64,24 @@ export function bandView({ online, now, ...card }) {
   `;
 }
 
+/** Whether a room this device leads lives. @param {BandCard['rooms']} rooms */
+const leadsRoom = (rooms) => rooms.some(({ state }) => state.status !== 'ended');
+
 /**
  * The rooms of this device and what it can do now: in a room (or asking to join) only that
- * room, leading one also Start a room, else both buttons.
+ * room, leading one only that one, else both buttons.
  * @param {BandCard} state
  */
 export function bandRooms({ rooms, member, guest, continueId }) {
   if (isInRoom(member)) return memberRoomBlock({ member, guest, continueId });
-  const leads = rooms.some(({ state }) => state.status !== 'ended');
+  const leads = leadsRoom(rooms);
   return html`
       ${ledRoomBlocks(rooms)}
       ${!leads && html`<p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>`}
-      <div class="band-card__buttons">
-        ${!leads && html`<button class="pill-button pill-button--accent" type="button" data-action="${JOIN_ROOM_ACTION}">Join a room</button>`}
+      ${!leads && html`<div class="band-card__buttons">
+        <button class="pill-button pill-button--accent" type="button" data-action="${JOIN_ROOM_ACTION}">Join a room</button>
         <button class="pill-button pill-button--plain-outline" type="button" data-action="${START_ROOM_ACTION}">Start a room</button>
-      </div>`;
+      </div>`}`;
 }
 
 /**
@@ -96,6 +99,6 @@ export const endedLine = (member) => warnLine(member?.status === 'ended' && memb
 
 /**
  * That Join and Start need the internet, or nothing; a room this device is in says its own state.
- * @param {{ online: boolean, member: BandCard['member'] }} state
+ * @param {{ online: boolean, member: BandCard['member'], rooms: BandCard['rooms'] }} state
  */
-export const offlineLine = ({ online, member }) => warnLine(online || isInRoom(member) ? null : roomLine('offline'));
+export const offlineLine = ({ online, member, rooms }) => warnLine(online || isInRoom(member) || leadsRoom(rooms) ? null : roomLine('offline'));

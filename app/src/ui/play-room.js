@@ -9,16 +9,17 @@
 //   answers again, whoever follows is shown its current song.
 // - A move the room refused (the right was taken meanwhile) stays the member's own move.
 // - The room ended, or the member is out of it: play mode goes on alone. The line that says
-//   so stays until it is closed.
+//   so stays until it is closed. Who left the room or ended it needs no line.
 // - Nothing opens by itself while playing: who asks to join only changes the button.
 
 import { closeDialogs } from './dialogs.js';
 import {
-  CLOSE_END_ACTION, FOLLOW_ACTION, LEAVE_ROOM_ACTION, LET_IN_ACTION, OPEN_ROOM_ACTION, REJECT_ACTION, RIGHT_ACTION, ROOM_BUTTON_ID,
+  CLOSE_END_ACTION, END_ROOM_ACTION, FOLLOW_ACTION, LEAVE_ROOM_ACTION, LET_IN_ACTION, LOCK_ACTION, OPEN_ROOM_ACTION, REJECT_ACTION, RIGHT_ACTION, ROOM_BUTTON_ID,
   ROOM_CORNER_ID, ROOM_END_ID, ROOM_FOLLOW_ID, ROOM_PANEL_LIVE_ID, ROOM_PANEL_PLACE_ID, ROOM_PANEL_TITLE_ID, SWITCH_SONG_ACTION,
   followPill, roomButton, roomEndLine, roomPanel, roomPanelLive,
 } from './components/play-room.js';
 import { leaveRoomQuestion } from './components/member-room.js';
+import { endRoomDialog } from './components/room-dialogs.js';
 import { delegate } from './events.js';
 import { html } from './html.js';
 import { renderKeepingFocus } from './keep-focus.js';
@@ -133,10 +134,23 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
     link.setRight(member.id, !member.canSwitch);
     draw();
   };
-  const leave = async () => {
+  const lock = () => {
+    if (!online()) return;
+    refusal = null;
+    link.lock(!room.locked);
+    draw();
+  };
+  /** A question in place of the panel; the focus goes back to the Room button. */
+  const askInstead = (question) => {
     closeDialogs(holder);
     const button = root.querySelector(`.stage--full #${ROOM_CORNER_ID} button`) ?? root.querySelector(`#${ROOM_BUTTON_ID} button`);
-    if (await askLive(holder, leaveRoomQuestion(room), button) === 'leave') link.leave();
+    return askLive(holder, question, button);
+  };
+  const leave = async () => {
+    if (await askInstead(leaveRoomQuestion(room)) === 'leave') link.leave();
+  };
+  const end = async () => {
+    if (online() && await askInstead(endRoomDialog()) === 'end') link.end();
   };
   const stopClicks = delegate(root, 'click', {
     [OPEN_ROOM_ACTION]: open,
@@ -147,6 +161,8 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
     [REJECT_ACTION]: answer(false),
     [RIGHT_ACTION]: changeRight,
     [LEAVE_ROOM_ACTION]: leave,
+    [LOCK_ACTION]: lock,
+    [END_ROOM_ACTION]: end,
   });
 
   return {

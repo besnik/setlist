@@ -57,6 +57,7 @@ export function createBandScreen() {
         return Object.assign(shown, followLedRoom(room, (state) => {
           shown.state = state;
           drawRooms();
+          drawLines();
         }));
       });
       const followed = followGuestRoom(kept, (now) => {
@@ -68,7 +69,7 @@ export function createBandScreen() {
       let mine = followed.now;
       render(root, bandView({ ...mine, rooms, online: navigator.onLine, now: new Date() }));
       window.scrollTo(0, scroll);
-      const shownLines = new Map(LINES.map(([id, line]) => [id, String(line({ online: navigator.onLine, member: mine.member }))]));
+      const shownLines = new Map(LINES.map(([id, line]) => [id, String(line({ online: navigator.onLine, member: mine.member, rooms }))]));
 
       function drawRooms() {
         const place = part(BAND_ROOMS_ID);
@@ -80,7 +81,7 @@ export function createBandScreen() {
       /** Only a new line is written, so a screen reader says it once. */
       function drawLines() {
         for (const [id, lineOf] of LINES) {
-          const line = lineOf({ online: navigator.onLine, member: mine.member });
+          const line = lineOf({ online: navigator.onLine, member: mine.member, rooms });
           if (String(line) !== shownLines.get(id)) render(part(id), line);
           shownLines.set(id, String(line));
         }

@@ -8,6 +8,7 @@ import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { warnLine } from '../components/form-lines.js';
+import { roomHash } from '../routes.js';
 
 export const ROOM_NAME_ID = 'room-name';
 export const ROOM_NAME_MESSAGE_ID = 'room-name-message';
@@ -17,11 +18,12 @@ export const CHOOSE_ACTION = 'choose-setlist';
 export const CREATE_ACTION = 'create-room';
 
 /**
- * @param {{ memberOf: string | null, choices: import('../../data/room/room-packing.js').RoomSetlist[], name: string, message: string | null }} state
+ * @param {{ memberOf: string | null, leads: { name: string, pin: string } | null, choices: import('../../data/room/room-packing.js').RoomSetlist[], name: string, message: string | null }} state
  *   memberOf: the name of the room this device is in as a member ('' while it asks), which keeps it from leading one;
+ *   leads: the live room this device leads, which it ends first;
  *   choices: the setlists with songs; the first one is chosen; name: the room name filled in
  */
-export function startRoomView({ memberOf, choices, name, message }) {
+export function startRoomView({ memberOf, leads, choices, name, message }) {
   if (memberOf !== null) {
     return html`
       <div class="screen-bar">${backButton('Back')}</div>
@@ -29,6 +31,13 @@ export function startRoomView({ memberOf, choices, name, message }) {
       ${warnLine(memberOf === ''
         ? 'This device is asking to join a live room. Cancel it on the Band screen first.'
         : `This device is in the live room “${memberOf}”. Leave it on the Band screen first.`)}`;
+  }
+  if (leads !== null) {
+    return html`
+      <div class="screen-bar">${backButton('Back')}</div>
+      <header class="screen-header"><h1>Start a room</h1></header>
+      ${warnLine(`This device leads the live room “${leads.name}”. End it before you start another one.`)}
+      <a class="pill-button pill-button--plain-outline start-room__open" href="${roomHash(leads.pin)}">Open room</a>`;
   }
   return html`
     <div class="screen-bar">${backButton('Back')}</div>

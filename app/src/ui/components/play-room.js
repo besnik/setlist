@@ -10,6 +10,7 @@ import { waitingText } from './led-rooms.js';
 import { LEAVE_ROOM_ACTION } from './member-room.js';
 import { positionText } from './play-bar.js';
 import { RIGHT_ACTION, rightButton } from './right-button.js';
+import { END_ROOM_ACTION, LOCK_ACTION, endRoomButton, peopleHead } from './room-controls.js';
 import { CLOSE_ICON } from './stage-button.js';
 
 /** @typedef {import('../play-rooms.js').PlayRoom} PlayRoom */
@@ -30,7 +31,7 @@ export const CLOSE_END_ACTION = 'close-room-end';
 export const SWITCH_SONG_ACTION = 'switch-room-song';
 export const LET_IN_ACTION = 'let-in-request';
 export const REJECT_ACTION = 'reject-request';
-export { LEAVE_ROOM_ACTION, RIGHT_ACTION };
+export { END_ROOM_ACTION, LEAVE_ROOM_ACTION, LOCK_ACTION, RIGHT_ACTION };
 
 /** Two people; crossed out while the device is offline. */
 const roomIcon = (crossed) => html`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -100,14 +101,17 @@ export function roomPanel(panel) {
 /** @param {RoomPanel} panel */
 export function roomPanelLive({ room, following, songs, refusal }) {
   const online = room.connection === 'online';
+  const heading = html`<h3 class="room-panel__heading">In the room</h3>`;
   return html`
-    <p class="room-panel__state"><span class="online-dot" data-online="${String(online)}"></span>${playRoomState(room, following)}${room.pin && ` · PIN ${room.pin}`}</p>
+    <p class="room-panel__state"><span class="online-dot" data-online="${String(online)}"></span>${playRoomState(room, following)}${room.pin && ` · PIN ${room.pin}`}${room.locked && ' · Locked'}</p>
     ${refusal && html`<p class="warn-line" role="status">${roomLine(refusal)}</p>`}
     ${room.waiting.map(request)}
     ${online && room.song !== null && songPart(room, songs)}
-    <h3 class="room-panel__heading">In the room</h3>
+    ${room.leads ? peopleHead(heading, { locked: room.locked, connected: online }) : heading}
     <ul class="member-list">${room.people.map((person) => personRow(person, online))}</ul>
-    ${!room.leads && html`<button class="pill-button pill-button--plain-outline room-panel__leave" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}`;
+    ${room.leads
+      ? endRoomButton({ connected: online })
+      : html`<button class="pill-button pill-button--plain-outline room-panel__leave" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}`;
 }
 
 /** @param {{ id: string, nickname: string }} request */
