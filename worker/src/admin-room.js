@@ -5,7 +5,13 @@
 //                                             the server keeps only its hash
 //   GET  /api/admin/room/keys                 every key with its use
 //   POST /api/admin/room/keys/<label>/revoke  revokes the key and ends its live rooms
-// Live rooms (T-214) and statistics (T-215) come here too.
+// Live rooms (T-214):
+//   GET  /api/admin/room/rooms                every live room
+//   POST /api/admin/room/rooms/<id>/close     ends the room for everybody in it
+// Statistics (T-215) come here too.
+//
+// A room is closed by its id from the list, not by its PIN: a PIN is free again once its
+// room ends, so a PIN read a while ago could by now belong to another band's room.
 //
 // A new key is made here, in the Worker, and only its hash goes to the Lobby, as with a
 // key that creates a room (band-key.js). The answer that shows the key is never logged
@@ -19,6 +25,9 @@ import { LOBBY_NAME } from './create-room.js';
 
 /** A time of the Lobby (milliseconds) as the admin API shows it: ISO 8601 in UTC. */
 const iso = (time) => (time === null ? null : new Date(time).toISOString());
+
+/** The id of a Durable Object as text: 64 hex digits. */
+const ROOM_ID_PATTERN = /^[0-9a-f]{64}$/;
 
 /**
  * `POST /api/admin/room/keys`: a new key under the next label.
@@ -67,6 +76,36 @@ async function revokeKey(lobby, label, env) {
 }
 
 /**
+ * `GET /api/admin/room/rooms`: every live room, newest first.
+ * @param {DurableObjectStub} lobby
+ * @returns {Promise<Response>}
+ */
+async function listRooms(lobby) {
+  const rooms = await lobby.listRooms();
+  return json(200, {
+    rooms: rooms.map((room) => ({ ...room, createdAt: iso(room.createdAt), endsAt: iso(room.endsAt) })),
+  });
+}
+
+/**
+ * `POST /api/admin/room/rooms/<id>/close`: ends a live room as *End room* of its leader
+ * does. The Lobby's entry is dropped only after the room ended: a room that cannot be
+ * reached stays in the list (500), so the admin can try again. The room frees its PIN
+ * itself; `freePin` drops an entry left by a room that ended without reaching the Lobby.
+ * @param {DurableObjectStub} lobby
+ * @param {string} id the room's id from the list
+ * @param {{ ROOM: DurableObjectNamespace }} env
+ * @returns {Promise<Response>}
+ */
+async function closeRoom(lobby, id, env) {
+  const room = (await lobby.listRooms()).find((live) => live.id === id);
+  if (!room) return error('not-found');
+  await env.ROOM.get(env.ROOM.idFromString(id)).end();
+  await lobby.freePin(room.pin, id);
+  return json(200, { id, pin: room.pin, name: room.name, keyLabel: room.keyLabel });
+}
+
+/**
  * The domain `room` of the admin area.
  * @param {Request} request
  * @param {string} path the path after `/api/admin/room/`
@@ -84,6 +123,15 @@ export async function adminRoom(request, path, env) {
   if (revoke && LABEL_PATTERN.test(revoke[1])) {
     if (request.method !== 'POST') return error('method', { headers: { allow: 'POST' } });
     return revokeKey(lobby, revoke[1], env);
+  }
+  if (path === 'rooms') {
+    if (request.method !== 'GET') return error('method', { headers: { allow: 'GET' } });
+    return listRooms(lobby);
+  }
+  const close = /^rooms\/([^/]+)\/close$/.exec(path);
+  if (close && ROOM_ID_PATTERN.test(close[1])) {
+    if (request.method !== 'POST') return error('method', { headers: { allow: 'POST' } });
+    return closeRoom(lobby, close[1], env);
   }
   return error('not-found');
 }

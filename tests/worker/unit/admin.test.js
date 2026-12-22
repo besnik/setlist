@@ -136,16 +136,19 @@ test('the token is read only from Authorization: Bearer', async () => {
   assert.equal(await hasAdminToken(new Request(ORIGIN, { headers: { 'x-admin-token': TOKEN } }), { ADMIN_TOKEN: TOKEN }), false);
 });
 
-// The domain `room` (worker/src/admin-room.js; T-213) with a fake Lobby and rooms; the
-// same in the runtime with the real Durable Objects: tests/worker/runtime/admin-keys.test.js.
+// The domain `room` (worker/src/admin-room.js; T-213, T-214) with a fake Lobby and rooms;
+// the same in the runtime with the real Durable Objects: tests/worker/runtime/admin-keys.test.js
+// and admin-rooms.test.js.
 
 /** A fake of the Worker's bindings: a Lobby that records its calls, and rooms that end or fail. */
-function fakeRooms({ revoked = { revokedAt: 0, roomIds: [] }, failing = [] } = {}) {
+function fakeRooms({ revoked = { revokedAt: 0, roomIds: [] }, rooms = [], failing = [] } = {}) {
   const calls = [];
   const lobby = {
     createKey: async (hash) => { calls.push(['createKey', hash]); return { label: 'K-004', createdAt: Date.UTC(2026, 11, 21) }; },
     listKeys: async () => { calls.push(['listKeys']); return [{ label: 'K-001', createdAt: 0, revokedAt: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }]; },
     revokeKey: async (label) => { calls.push(['revokeKey', label]); return label === 'K-404' ? null : revoked; },
+    listRooms: async () => { calls.push(['listRooms']); return rooms; },
+    freePin: async (pin, id) => { calls.push(['freePin', pin, id]); return false; },
   };
   return {
     calls,
@@ -212,9 +215,50 @@ test('each address of keys takes only its methods', async () => {
   assert.deepEqual(calls, []);
 });
 
+const ROOM_ID = 'a1'.repeat(32);
+const LIVE = { id: ROOM_ID, pin: '4821', name: 'Friday gig', keyLabel: 'K-008', createdAt: 0, endsAt: 24 * 60 * 60 * 1000 };
+
+test('the list of live rooms shows times in ISO', async () => {
+  const { env } = fakeRooms({ rooms: [LIVE] });
+  const response = await route(admin('/api/admin/room/rooms'), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { rooms: [{ ...LIVE, createdAt: '1970-01-01T00:00:00.000Z', endsAt: '1970-01-02T00:00:00.000Z' }] });
+});
+
+test('closing ends the room first, then drops an entry it may have left; a room not live is not-found', async () => {
+  const { calls, env } = fakeRooms({ rooms: [LIVE] });
+  const response = await route(admin(`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST'), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { id: ROOM_ID, pin: '4821', name: 'Friday gig', keyLabel: 'K-008' });
+  assert.deepEqual(calls, [['listRooms'], ['end', ROOM_ID], ['freePin', '4821', ROOM_ID]]);
+
+  calls.length = 0;
+  assert.equal((await route(admin(`/api/admin/room/rooms/${'b2'.repeat(32)}/close`, 'POST'), env)).status, 404);
+  assert.deepEqual(calls, [['listRooms']], 'no room is touched');
+});
+
+test('a room that cannot be reached keeps its entry, so closing can be tried again', async () => {
+  const { calls, env } = fakeRooms({ rooms: [LIVE], failing: [ROOM_ID] });
+  await assert.rejects(route(admin(`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST'), env), /unreachable/);
+  assert.deepEqual(calls, [['listRooms'], ['end', ROOM_ID]]);
+});
+
+test('live rooms take only their methods and a room\'s id, never a PIN', async () => {
+  const { calls, env } = fakeRooms({ rooms: [LIVE] });
+  for (const [path, method, allow] of [['/api/admin/room/rooms', 'POST', 'GET'], [`/api/admin/room/rooms/${ROOM_ID}/close`, 'GET', 'POST']]) {
+    const response = await route(admin(path, method), env);
+    assert.equal(response.status, 405, `${method} ${path}`);
+    assert.equal(response.headers.get('allow'), allow);
+  }
+  for (const path of ['rooms/', 'rooms/4821/close', `rooms/${ROOM_ID}`, `rooms/${ROOM_ID}/close/x`]) {
+    assert.equal((await route(admin(`/api/admin/room/${path}`, 'POST'), env)).status, 404, path);
+  }
+  assert.deepEqual(calls, []);
+});
+
 test('the domain room needs the token like every other', async () => {
   const { calls, env } = fakeRooms();
-  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST']]) {
+  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST'], ['/api/admin/room/rooms', 'GET'], [`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST']]) {
     assert.equal((await route(call(path, { method, authorization: 'Bearer wrong' }), env)).status, 401);
   }
   assert.deepEqual(calls, []);

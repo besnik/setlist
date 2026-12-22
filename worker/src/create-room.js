@@ -71,7 +71,7 @@ export async function createRoom(request, env) {
   const leaderTokenHash = await sha256Hex(leaderToken);
 
   const roomId = env.ROOM.newUniqueId();
-  const opened = await lobby.openRoom(keyHash, roomId.toString(), createdAt);
+  const opened = await lobby.openRoom(keyHash, roomId.toString(), createdAt, upload.name);
   if (opened.refused) return error(opened.refused);
   const { pin, keyLabel, endsAt } = opened;
   // If the key is revoked right now, the Lobby has already dropped this room's entry and
