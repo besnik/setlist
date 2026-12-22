@@ -10,6 +10,7 @@
 // set a header on a WebSocket (join-room.js). The health check answers without it, so a
 // script or a person can try the server.
 
+import { PROTOCOL, PROTOCOL_HEADER } from '../../app/src/domain/room-protocol.js';
 import { ADMIN_PREFIX, admin } from './admin.js';
 import { createRoom } from './create-room.js';
 import { joinRoom } from './join-room.js';
@@ -17,14 +18,11 @@ import { error, json } from './answers.js';
 
 export { error, json };
 
-/** The protocol of the app's API and its WebSocket messages; raised when they change. */
-export const PROTOCOL = 1;
+// The protocol the server speaks is the one of the app of the same release.
+export { PROTOCOL, PROTOCOL_HEADER };
 
 /** The oldest protocol the server still serves; an older app is asked to update. */
 export const MIN_PROTOCOL = 1;
-
-/** The header with the app's protocol version. */
-export const PROTOCOL_HEADER = 'x-protocol';
 
 /**
  * Reads a protocol version an app sent.

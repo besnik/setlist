@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.22';
+const VERSION = '2026.12.22.2';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -37,6 +37,10 @@ const FILES = [
   'src/data/setlist-repository.js',
   'src/data/settings-repository.js',
   'src/data/song-repository.js',
+  'src/data/room/room-client.js',
+  'src/data/room/room-connection.js',
+  'src/data/room/room-error.js',
+  'src/data/room/room-packing.js',
   'src/data/sync/connectors.js',
   'src/data/sync/google-drive.js',
   'src/data/sync/sync-error.js',
@@ -57,6 +61,7 @@ const FILES = [
   'src/domain/library-file-records.js',
   'src/domain/library-file.js',
   'src/domain/resume.js',
+  'src/domain/room-protocol.js',
   'src/domain/accent.js',
   'src/domain/backup-reminder.js',
   'src/domain/change-time.js',

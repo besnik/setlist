@@ -10,10 +10,10 @@
 // The Lobby finds a key by its hash; the time of that lookup can tell at most something
 // about the hash of the caller's own input, never about a valid key.
 
+import { BAND_KEY_HEADER } from '../../app/src/domain/room-protocol.js';
 import { sha256Hex } from './token.js';
 
-/** The header that carries the key (only to create a room); never the address. */
-export const BAND_KEY_HEADER = 'x-band-key';
+export { BAND_KEY_HEADER };
 
 /** The characters of a key: digits and capitals without 0, 1, I, L and O, which are easy to misread. */
 export const KEY_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';

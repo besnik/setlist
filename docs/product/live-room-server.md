@@ -43,7 +43,7 @@ The leader's app opens the room's WebSocket (`GET /api/room/socket?v=1&pin=<PIN>
 
 1. A member's app opens the room's WebSocket with the PIN. The Worker asks the Lobby for the live room with that PIN (`findRoom`): a PIN of no live room → `room-not-found`, and counted as a wrong PIN of the address (past 5 a minute → `too-many-tries`). A PIN of a live room is never counted, so a band on one Wi-Fi joins freely.
 2. The room accepts the socket (at most 40 open sockets → `room-full`). Its first message is `join` with a nickname.
-3. The room checks, in this order: the room is locked → `room-locked`; 12 members or 10 waiting requests → `room-full`; the nickname 1–24 characters (`bad-request`), not "Leader" and not used by a member or another request, letter case ignored (`nickname-taken`).
+3. An older waiting request with the same `device` id is dropped first: the device asks again after its connection died, which the room may not know yet. Then the room checks, in this order: the room is locked → `room-locked`; 12 members or 10 waiting requests → `room-full`; the nickname 1–24 characters (`bad-request`), not "Leader" and not used by a member or another request, letter case ignored (`nickname-taken`).
 4. The device gets `waiting` with the room name; the leader's `people` lists the request. **The request lives only in the socket**: when the socket closes, the request is gone.
 5. The leader sends `approve` (with or without the right to switch) or `reject`.
    - `approve`: the room keeps the member (table `members`), counts `members_joined`, and the device gets `welcome` with its **member id and secret — given once**, then the setlist as one binary message. Everyone in gets `people`. In a full room the request is sent away with `room-full` and the leader gets the same error.
@@ -100,7 +100,7 @@ Counts only, per UTC day and key label, never a room name, nickname, setlist or 
 
 All addresses are on the app's own origin (e.g. `https://setlist.halitestudios.workers.dev`). Every answer is JSON, never cached. Every error is `{ "error": { "code": "…" } }` with the status of its code ([Error codes](#error-codes)); an unexpected error is logged and answered 500 `unavailable`. Any other address under `/api/` is 404 `not-found`; a wrong method is 405 `method`.
 
-**Protocol version:** today `1` (`PROTOCOL` and `MIN_PROTOCOL` in `router.js`). Every call except the health check sends it: in the header `x-protocol`, or for the WebSocket as `v` in its address (a browser cannot set a header on a WebSocket). Missing, not a whole number or older than `MIN_PROTOCOL` → 426 `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the messages change.
+**Protocol version:** today `1` (`PROTOCOL` in `app/src/domain/room-protocol.js`, `MIN_PROTOCOL` in `router.js`). Every call except the health check sends it: in the header `x-protocol`, or for the WebSocket as `v` in its address (a browser cannot set a header on a WebSocket). Missing, not a whole number or older than `MIN_PROTOCOL` → 426 `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the messages change.
 
 ### `GET /api/room/health`
 
@@ -132,13 +132,15 @@ The WebSocket of a room, with the upgrade `Upgrade: websocket`, for the leader, 
 
 Every text message is a JSON object with a `type`; at most 1,024 bytes (UTF-8) and 20 messages per 10 seconds per socket, or the socket is closed (`too-big`, `too-many-tries`). A wrong message from a socket that is in gets the error `bad-request` and the socket stays open; a wrong **first** message closes it.
 
+**What the app and the server share** (the protocol version, the names of the headers, the heartbeat, the close code 4000) has one home, `app/src/domain/room-protocol.js`; the server imports it. The app checks every message there: a new message or field of the server is added to its table `MESSAGES`, or the app ignores the message.
+
 **Heartbeat:** the app sends exactly `{"type":"ping"}` (every 20 s, T-219); Cloudflare answers `{"type":"pong"}` itself, without waking the room, so it costs nothing.
 
 ### From the app to the room
 
 | `type` | Who | Fields | What it does |
 |---|---|---|---|
-| `join` | a new socket, first message | `nickname` | asks to join ([workflow](#join-and-approve)) |
+| `join` | a new socket, first message | `nickname`, `device` (optional: a random UUID of this request to join) | asks to join ([workflow](#join-and-approve)) |
 | `rejoin` | a new socket, first message | `memberId`, `secret` | a member comes back |
 | `lead` | a new socket, first message | `token` (the leader token) | the leader connects |
 | `approve` | leader | `requestId`, `canSwitch` (optional, `false`) | lets a waiting device in |
