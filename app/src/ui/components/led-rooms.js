@@ -15,12 +15,12 @@ import { PLAY_ICON } from './play-icon.js';
  * @param {LedRoomState} state
  * @returns {string}
  */
-export function roomStateText({ status, code, members }) {
+export function roomStateText({ status, code, members, locked }) {
   if (status === 'connecting') return 'Connecting…';
   if (status === 'offline') return 'Offline. Connecting again…';
   if (status === 'ended') return code === 'room-ended' || code === 'room-not-found' ? 'The room ended.' : roomLine(code ?? '');
-  if (members.length === 0) return 'No members yet';
-  return members.length === 1 ? '1 member' : `${members.length} members`;
+  const count = members.length === 0 ? 'No members yet' : members.length === 1 ? '1 member' : `${members.length} members`;
+  return locked ? `${count} · Locked` : count;
 }
 
 /**
@@ -41,9 +41,9 @@ export function playRoomLink({ room, state, continueId }, className = 'pill-butt
   return html`<a class="pill-button ${className}" data-action="play-room" data-item="${room.pin}" href="${playRoomHash(room.pin, current ?? continueId ?? room.songs[0].id)}">${PLAY_ICON}${!current && continueId ? 'Continue' : 'Play'}</a>`;
 }
 
-/** @param {Parameters<typeof playRoomLink>[0][]} rooms */
+/** Not the room the leader just ended here. @param {Parameters<typeof playRoomLink>[0][]} rooms */
 export function ledRoomBlocks(rooms) {
-  return html`${rooms.map(({ room, state, continueId }) => html`<div class="band-room">
+  return html`${rooms.filter(({ state }) => state.code !== 'left').map(({ room, state, continueId }) => html`<div class="band-room">
         <div class="band-room__head">
           <div class="band-room__text">
             <h3 class="band-room__name">${room.name}</h3>

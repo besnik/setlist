@@ -41,7 +41,7 @@ test('the card shows the guest setlist after the room', () => {
 });
 
 // Rule (Band tab, "rooms you lead"): each with its name, state, PIN, who wants to join and
-// Play at the room's current song (offline Continue at the remembered place) and Open room; Start stays, Join does not: a leader cannot join. A nickname is text, never HTML.
+// Play at the room's current song (offline Continue at the remembered place) and Open room; neither Join nor Start (T-225). A nickname is text, never HTML.
 test('the card shows the rooms this device leads', () => {
   const room = (pin, state) => /** @type {any} */ ({ room: { pin, name: `Room ${pin}`, songs: [{ id: 'a' }, { id: 'b/1' }, { id: 'c' }] }, continueId: 'c', state: { status: 'online', code: null, waiting: [], members: [], song: 1, ...state } });
   const markup = String(card({ rooms: [
@@ -53,8 +53,9 @@ test('the card shows the rooms this device leads', () => {
   assert.match(markup, /Room 5000<[\s\S]*Offline\. Connecting again…<[\s\S]*href="#\/play\/room\/5000\/c">[\s\S]*Continue<[\s\S]*href="#\/room\/5000"/);
   assert.match(markup, /Room 6000<[\s\S]*The room ended\.</);
   assert.doesNotMatch(markup, /#\/room\/6000|<b>|Play one setlist together/);
-  assert.match(markup, />Start a room</);
-  assert.doesNotMatch(markup, />Join a room</);
+  assert.doesNotMatch(markup, />(Join|Start) a room</, 'one room at a time');
+  assert.doesNotMatch(String(card({ rooms: [room('7000', { status: 'ended', code: 'left' })] })), /Room 7000/, 'ended by the leader here');
+  assert.match(String(card({ rooms: [room('4821', { members: [{}], locked: true })] })), />1 member · Locked</);
   assert.match(String(card({ rooms: [room('6000', { status: 'ended', code: 'room-ended' })] })), /The room ended\.<[\s\S]*>Join a room</);
 });
 
@@ -103,9 +104,11 @@ test('offline the card says that joining and starting need the internet', () => 
   assert.match(markup, /role="status"><p [^>]*>You are offline\. Connect to the internet to join or start a room\.<\/p>/);
   assert.doesNotMatch(markup, /disabled/);
   // Back online the line is emptied: a template, as render() refuses a plain ''.
-  const place = /** @type {any} */ ({ innerHTML: String(offlineLine({ online: false, member: null })) });
-  render(place, offlineLine({ online: true, member: null }));
+  const place = /** @type {any} */ ({ innerHTML: String(offlineLine({ online: false, member: null, rooms: [] })) });
+  render(place, offlineLine({ online: true, member: null, rooms: [] }));
   assert.equal(place.innerHTML, '');
+  // A room this device leads says its own state.
+  assert.equal(String(offlineLine({ online: false, member: null, rooms: /** @type {any} */ ([{ state: { status: 'offline' } }]) })), '');
 });
 
 // Rule: the three screens with the tab bar show the same three tabs.

@@ -3,13 +3,13 @@
 // name, filled in from the setlist until the user types one. Create room sends the setlist
 // (data/room/room-client.js), keeps the room on the device and shows its screen in place of
 // this one. A refused key asks for another and tries again; any other failure changes
-// nothing and says why above the button. A device that is a member of a room cannot lead one:
-// the screen then only says so.
+// nothing and says why above the button. A device in a room, as a member or as its
+// leader, cannot start one: the screen then only says so.
 
 import { listSongs } from '../../data/song-repository.js';
 import { listSetlists } from '../../data/setlist-repository.js';
 import { getBandKey } from '../../data/settings-repository.js';
-import { saveLedRoom } from '../../data/led-rooms-repository.js';
+import { listLedRooms, saveLedRoom } from '../../data/led-rooms-repository.js';
 import { memberRoomName } from '../../data/room/member-room-connection.js';
 import { createRoom } from '../../data/room/room-client.js';
 import { roomLine } from '../../domain/room-messages.js';
@@ -29,25 +29,27 @@ import {
 } from '../views/start-room-view.js';
 
 /** @typedef {import('../../data/room/room-packing.js').RoomSetlist} RoomSetlist */
+/** @typedef {{ leads: import('../../domain/led-room.js').LedRoom | null, choices: RoomSetlist[] }} StartRoomData
+ *  leads: a live room this device leads; choices: the setlists with songs, the one of the address first */
 
 /** @returns {import('../router.js').Screen} */
 export function createStartRoomScreen() {
   return {
-    /** @returns {Promise<RoomSetlist[]>} the setlists with songs, the one of the address first */
+    /** @returns {Promise<StartRoomData>} */
     async load({ id }) {
-      const [{ setlists }, { songs }] = await Promise.all([listSetlists(), listSongs()]);
+      const [{ setlists }, { songs }, [leads = null]] = await Promise.all([listSetlists(), listSongs(), listLedRooms()]);
       const choices = sortSetlists(setlists).map((setlist) => ({ setlist, songs: setlistSongs(setlist, songs) })).filter((choice) => choice.songs.length > 0);
-      return [...choices.filter(({ setlist }) => setlist.id === id), ...choices.filter(({ setlist }) => setlist.id !== id)];
+      return { leads, choices: [...choices.filter(({ setlist }) => setlist.id === id), ...choices.filter(({ setlist }) => setlist.id !== id)] };
     },
 
-    show(root, /** @type {RoomSetlist[]} */ choices, navigation) {
+    show(root, /** @type {StartRoomData} */ { leads, choices }, navigation) {
       const memberOf = memberRoomName();
-      let chosen = memberOf === null ? choices[0] : undefined;
+      let chosen = memberOf === null && leads === null ? choices[0] : undefined;
       let typed = false; // the name is the user's: choosing a setlist keeps it
       let creating = false;
       let shown = true;
       const offline = () => (navigator.onLine ? null : roomLine('offline'));
-      render(root, startRoomView({ memberOf, choices, name: chosen ? roomNameOf(chosen.setlist.name) : '', message: offline() }));
+      render(root, startRoomView({ memberOf, leads, choices, name: chosen ? roomNameOf(chosen.setlist.name) : '', message: offline() }));
       window.scrollTo(0, 0);
 
       const part = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));

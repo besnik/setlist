@@ -30,6 +30,11 @@ async function fakeRoom(page) {
         room.song = message.song;
         return socket.send(JSON.stringify({ type: 'song', song: message.song }));
       }
+      if (message.type === 'lock') {
+        if (message.locked) room.waiting = [];
+        socket.send(JSON.stringify({ type: 'locked', locked: message.locked }));
+      }
+      if (message.type === 'end') return socket.close({ code: 1000, reason: 'room-ended' });
       const asked = room.waiting.find(({ id }) => id === message.requestId);
       if (asked) room.waiting = room.waiting.filter((each) => each !== asked);
       if (message.type === 'approve') room.members.push({ id: `m-${asked.id}`, nickname: asked.nickname, online: true, canSwitch: message.canSwitch });
@@ -41,7 +46,7 @@ async function fakeRoom(page) {
   return room;
 }
 
-test('the leader creates a room, lets people in, gives the right to switch, removes a member and plays with the band', async ({ page }) => {
+test('the leader creates a room, lets people in, gives the right to switch, removes a member, plays with the band, locks and ends the room', async ({ page }) => {
   const room = await fakeRoom(page);
   await page.addInitScript(() => {
     // One way to send the PIN in every browser: no share sheet, a clipboard that keeps the text.
@@ -131,6 +136,17 @@ test('the leader creates a room, lets people in, gives the right to switch, remo
     expect(room.sent.at(-1)).toEqual({ type: 'remove', memberId: 'm-r1' });
   });
 
+  await test.step('Lock and Unlock on the room screen; the focus stays on the toggle', async () => {
+    const lock = button('Lock room');
+    await lock.click();
+    await expect(page.getByText('Locked. Nobody else can join.')).toBeVisible();
+    await expect(lock).toHaveAttribute('aria-pressed', 'true');
+    await expect(lock).toBeFocused();
+    await lock.click();
+    await expect(button('Copy PIN')).toBeVisible();
+    expect(room.sent.slice(-2)).toEqual([{ type: 'lock', locked: true }, { type: 'lock', locked: false }]);
+  });
+
   await test.step('the Band screen shows the room over the same connection', async () => {
     room.waiting = [{ id: 'r4', nickname: 'Anna' }];
     await button('Back to Band').click();
@@ -179,5 +195,41 @@ test('the leader creates a room, lets people in, gives the right to switch, remo
     await button('Close').click();
     await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Barn gig' })).toHaveCount(0);
+  });
+
+  const startRoom = async () => {
+    room.song = 0;
+    await button('Start a room').click();
+    await button('Create room').click();
+    await expect(page.locator('.room-pin')).toHaveText('4821');
+  };
+  const endQuestion = page.getByRole('dialog', { name: 'End the room for everybody?' });
+
+  await test.step('End room on the room screen asks first and leads to the Band screen, ready for a new room', async () => {
+    await startRoom();
+    await page.goto('./#/start-room');
+    await expect(page.getByText('This device leads the live room')).toBeVisible();
+    await page.getByRole('link', { name: 'Open room' }).click();
+    await button('End room').click();
+    await endQuestion.getByRole('button', { name: 'Cancel' }).click();
+    await expect(button('End room')).toBeFocused();
+    await button('End room').click();
+    await endQuestion.getByRole('button', { name: 'End room' }).click();
+    await expect(button('Start a room')).toBeVisible();
+    await expect(page.getByText('The room ended.')).toHaveCount(0);
+    expect(await inStore(page, 'rooms', 'getAll')).toEqual([]);
+  });
+
+  await test.step('End room in the room panel: the leader plays on, without a line about it', async () => {
+    await startRoom();
+    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    await button('Room, Leading').click();
+    await button('End room').click();
+    await endQuestion.getByRole('button', { name: 'End room' }).click();
+    await expect(page.locator('[data-action="open-room-panel"]')).toHaveCount(0);
+    await expect(page.getByText('The room ended.')).toHaveCount(0);
+    const shown = await title.textContent();
+    await button('Next song').click();
+    await expect(title).not.toHaveText(shown);
   });
 });

@@ -1,10 +1,11 @@
 // The leader's room screen (live-room.md, *Letting people in*; T-222), `#/room/<PIN>`:
 // follows the room (data/room/led-room-connections.js) and shows who is in and who wants to
 // join as it changes. The questions are ui/room-questions.js. A room this device does not
-// lead, or one that ended, shows the Band screen; a room that ends while shown says so.
+// lead, or one that ended, shows the Band screen; a room that ends while shown says so,
+// one the leader ends here (T-225) closes the screen.
 
 import { getLedRoom } from '../../data/led-rooms-repository.js';
-import { answerRequest, followLedRoom, sendToLedRoom } from '../../data/room/led-room-connections.js';
+import { answerRequest, endLedRoom, followLedRoom, sendToLedRoom } from '../../data/room/led-room-connections.js';
 import { inviteText } from '../../domain/room-messages.js';
 import { COPIED_TIME } from '../clipboard.js';
 import { delegate, onKeys } from '../events.js';
@@ -14,6 +15,7 @@ import { ledRoomContinueId } from '../led-room-place.js';
 import { createRoomQuestions } from '../room-questions.js';
 import { canShareText, shareText } from '../share-text.js';
 import { RIGHT_ACTION } from '../components/right-button.js';
+import { END_ROOM_ACTION, LOCK_ACTION } from '../components/room-controls.js';
 import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, ROOM_STATUS_ID, SHARE_PIN_ACTION, roomLive, roomStatus, roomView } from '../views/room-view.js';
 
 /** @returns {import('../router.js').Screen} */
@@ -29,7 +31,8 @@ export function createRoomScreen() {
       const followed = followLedRoom(room, (state, refusal) => {
         live = { ...live, state, refusal: refusal ?? live.refusal };
         questions.update(state);
-        draw();
+        if (state.code === 'left') navigation.close();
+        else draw();
       });
       /** @type {import('../views/room-view.js').RoomLive} */
       let live = { room, continueId, state: followed.state, refusal: null, canShare: canShareText(), copy: null };
@@ -58,6 +61,7 @@ export function createRoomScreen() {
       const questions = createRoomQuestions(/** @type {HTMLElement} */ (root.querySelector(`#${ROOM_QUESTION_ID}`)), {
         answer: (answer) => act(() => answerRequest(room, answer)),
         remove: (memberId) => send({ type: 'remove', memberId }),
+        end: () => act(() => endLedRoom(room)),
       });
       questions.update(live.state);
 
@@ -86,6 +90,8 @@ export function createRoomScreen() {
           [ANSWER_ACTION]: questions.answerNow,
           [RIGHT_ACTION]: changeRight,
           [REMOVE_MEMBER_ACTION]: removeMember,
+          [LOCK_ACTION]: () => send({ type: 'lock', locked: !live.state.locked }),
+          [END_ROOM_ACTION]: (_event, button) => { if (live.state.status === 'online') questions.end(button); },
         }),
         onKeys(document, { Escape: navigation.close }),
         followed.stop,

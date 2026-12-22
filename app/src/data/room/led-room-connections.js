@@ -4,7 +4,9 @@
 // open, so going from screen to screen never shows the leader as offline to the band. It
 // ends when the room ends — the room is then forgotten — or with leaveLedRooms (Reset data).
 // A request to join that was answered is hidden at once; when the connection is lost before
-// the room confirms the answer, the request comes back with the connection.
+// the room confirms the answer, the request comes back with the connection. A room the
+// leader ends (endLedRoom) is forgotten before its end is told, with the code `left`: the
+// one who ended it needs no line about it.
 
 import { connectRoom } from './room-connection.js';
 import { forgetLedRoom, forgetRoomsInMemory } from '../led-rooms-repository.js';
@@ -17,13 +19,14 @@ import { NO_SONG, currentSong, songHeard, songOnEntry, songSent, songsDropped } 
  * @typedef {object} LedRoomState
  * @property {'connecting' | 'online' | 'offline' | 'ended'} status offline: the connection
  *   was lost and the app tries again by itself
- * @property {string | null} code why it ended: `room-ended`, or a code of ROOM_ERROR_CODES
+ * @property {string | null} code why it ended: `left` (this device ended it), `room-ended`, or a code of ROOM_ERROR_CODES
  *   (e.g. `update`: the room lives on, but this app cannot lead it)
  * @property {{ id: string, nickname: string }[]} waiting who asks to join, in the order of
  *   asking, without those already answered; none while not online
  * @property {{ id: string, nickname: string, online: boolean, canSwitch: boolean }[]} members
  * @property {number | null} song the room's current song, a position in its setlist from 0;
  *   null before the room said it
+ * @property {boolean} locked nobody else can ask to join
  */
 
 /**
@@ -40,6 +43,7 @@ import { NO_SONG, currentSong, songHeard, songOnEntry, songSent, songsDropped } 
  * @property {import('./room-connection.js').RoomConnection} connection
  * @property {Set<LedRoomListener>} listeners
  * @property {import('../../domain/room-song.js').RoomSong} song
+ * @property {boolean} ending the leader ended it and the room has not confirmed it yet
  * @property {Set<string>} answered the ids of requests whose answer is on its way
  * @property {(changes: Partial<LedRoomState>, refusal?: string) => void} update
  */
@@ -102,6 +106,18 @@ export function answerRequest(room, answer) {
   return true;
 }
 
+/**
+ * Ends a room for everybody. It is over once the room confirms it (status `ended`).
+ * @param {LedRoom} room
+ * @returns {boolean} false when the device is not connected: the room lives on
+ */
+export function endLedRoom(room) {
+  const entry = entries.get(room.leaderToken);
+  if (!entry?.connection.send({ type: 'end' })) return false;
+  entry.ending = true;
+  return true;
+}
+
 /** Leaves every room this device leads: the connections close and the tokens are forgotten. */
 export function leaveLedRooms() {
   for (const { connection } of entries.values()) connection.close();
@@ -114,9 +130,10 @@ function connect(room, parts) {
   /** @type {Entry} */
   const entry = {
     room,
-    state: { status: 'connecting', code: null, waiting: [], members: [], song: null },
+    state: { status: 'connecting', code: null, waiting: [], members: [], song: null, locked: false },
     listeners: new Set(),
     song: NO_SONG,
+    ending: false,
     answered: new Set(),
     update,
     connection: connectRoom({
@@ -125,8 +142,12 @@ function connect(room, parts) {
       onMessage(message) {
         // The first list of people makes it online: until then nobody is known.
         if (message.type === 'people') people(message);
-        else if (message.type === 'room') setSong(songOnEntry(message.song));
+        else if (message.type === 'room') {
+          entry.ending = false; // back in the room: its end got lost with the connection
+          setSong(songOnEntry(message.song), { locked: message.locked });
+        }
         else if (message.type === 'song') setSong(songHeard(entry.song, message.song));
+        else if (message.type === 'locked') update({ locked: message.locked });
         else if (message.type === 'error') update({}, message.code);
       },
       onSetlist() {}, // the leader plays its own snapshot and never asks for it
@@ -138,8 +159,12 @@ function connect(room, parts) {
       },
       onEnd(code) {
         entries.delete(room.leaderToken);
-        if (GONE.has(code)) forgetLedRoom(room);
-        update({ status: 'ended', code, waiting: [], members: [] });
+        const end = (/** @type {string} */ why) => update({ status: 'ended', code: why, waiting: [], members: [] });
+        if (!GONE.has(code)) return end(code);
+        const forgotten = forgetLedRoom(room);
+        // The Band screen shows next and must not find it any more.
+        if (entry.ending) forgotten.finally(() => end('left'));
+        else end(code);
       },
     }, parts),
   };
@@ -147,10 +172,10 @@ function connect(room, parts) {
     for (const id of entry.answered) if (!waiting.some((request) => request.id === id)) entry.answered.delete(id);
     update({ status: 'online', waiting: waiting.filter(({ id }) => !entry.answered.has(id)), members });
   }
-  /** @param {import('../../domain/room-song.js').RoomSong} song */
-  function setSong(song) {
+  /** @param {import('../../domain/room-song.js').RoomSong} song @param {Partial<LedRoomState>} [changes] */
+  function setSong(song, changes) {
     entry.song = song;
-    update({ song: currentSong(song) });
+    update({ ...changes, song: currentSong(song) });
   }
   /** @param {Partial<LedRoomState>} changes @param {string} [refusal] */
   function update(changes, refusal) {

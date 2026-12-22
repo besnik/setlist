@@ -1,6 +1,6 @@
 // The leader's room screen (live-room.md, *Start a room*, *Letting people in*; look from
 // T-222): the room's name and end, its PIN with Share PIN, who wants to join, and the
-// members with their right to switch and Remove. The live part is rendered again on every
+// members with their right to switch and Remove, Lock and End room (T-225). The live part is rendered again on every
 // change (roomLive). A pure view: state in, HTML out; the names come from other people.
 
 import { dayAndTime } from '../../domain/day-time.js';
@@ -9,6 +9,7 @@ import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { playRoomLink, roomStateText, waitingText } from '../components/led-rooms.js';
 import { rightButton } from '../components/right-button.js';
+import { endRoomButton, lockIcon, peopleHead } from '../components/room-controls.js';
 
 export const ROOM_LIVE_ID = 'room-live';
 export const ROOM_STATUS_ID = 'room-status';
@@ -63,15 +64,17 @@ export function roomStatus({ state, refusal, copy }) {
 /** @param {RoomLive} live */
 export function roomLive({ room, state, continueId, canShare, copy }) {
   if (state.status === 'ended') return html``;
-  // The main thing to do until somebody comes; then the people are.
-  const alone = state.members.length + state.waiting.length === 0;
+  const { locked } = state;
+  const connected = state.status === 'online';
+  // Share PIN is the main thing to do until somebody comes; then, or when nobody can, Play is.
+  const alone = !locked && state.members.length + state.waiting.length === 0;
   const look = (main) => `pill-button--${main ? 'accent' : 'plain-outline'} room-card__button`;
   const label = copy === 'copied' ? 'Copied' : canShare ? 'Share PIN' : 'Copy PIN';
   return html`
     <section class="room-card" aria-labelledby="room-pin-label">
       <p class="room-pin__label" id="room-pin-label">PIN</p>
-      <p class="room-pin">${room.pin}</p>
-      <button class="pill-button ${look(alone)}" type="button" data-action="${SHARE_PIN_ACTION}">${canShare && SHARE_ICON}${label}</button>
+      <p class="room-pin ${locked && 'room-pin--locked'}">${room.pin}</p>
+      ${locked ? html`<p class="room-pin__locked">${lockIcon(16)}Locked. Nobody else can join.</p>` : html`<button class="pill-button ${look(alone)}" type="button" data-action="${SHARE_PIN_ACTION}">${canShare && SHARE_ICON}${label}</button>`}
       ${playRoomLink({ room, state, continueId }, look(!alone))}
     </section>
     ${state.waiting.length > 0 && html`<section class="room-card room-card--requests">
@@ -79,11 +82,12 @@ export function roomLive({ room, state, continueId, canShare, copy }) {
       <button class="pill-button pill-button--accent" type="button" data-action="${ANSWER_ACTION}" aria-haspopup="dialog">Answer</button>
     </section>`}
     <section class="room-card" aria-labelledby="room-members">
-      <h2 class="room-card__heading" id="room-members">In the room</h2>
+      ${peopleHead(html`<h2 class="room-card__heading" id="room-members">In the room</h2>`, { locked, connected })}
       ${state.members.length > 0
-        ? html`<ul class="member-list">${state.members.map((member) => memberRow(member, state.status === 'online'))}</ul>`
-        : state.status === 'online' && html`<p class="room-card__text">Nobody yet. Send the PIN to your band.</p>`}
+        ? html`<ul class="member-list">${state.members.map((member) => memberRow(member, connected))}</ul>`
+        : connected && html`<p class="room-card__text">Nobody yet. ${locked ? 'Unlock the room to let people in.' : 'Send the PIN to your band.'}</p>`}
     </section>
+    ${endRoomButton({ connected })}
   `;
 }
 

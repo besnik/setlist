@@ -262,7 +262,7 @@ app/src/ui/
   band-key-flow.js    asks for the band access key and keeps it (components/band-key-dialog.js), for the Band
                       and the Settings screen and again after a refused key on the Start a room screen
   start-room.js       the way to the Start a room screen, from the Band card and a setlist's menu (asks for the key first)
-  room-questions.js   the leader's questions on the room screen, one at a time: who may come in, Remove a member
+  room-questions.js   the leader's questions on the room screen, one at a time: who may come in, Remove a member, End room
   live-question.js    a question over a part that is rendered again by itself (the live room)
   led-room-place.js   the song to continue with in a room this device leads
   guest-room.js       the room this device is in with the setlist it brought: what the Band and the Join screen show
