@@ -8,9 +8,10 @@ import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PIN_LENGTH, nicknameError, pinDigits, pinError, validateMemberRoom } from '../../../app/src/domain/member-room.js';
 import { getMemberRoom, saveMemberRoom } from '../../../app/src/data/member-room-repository.js';
-import { askToJoin, followMemberRoom, leaveMemberRoom, memberRoomName } from '../../../app/src/data/room/member-room-connection.js';
+import { askToJoin, followMemberRoom, leaveMemberRoom, memberRoomName, switchMemberRoom } from '../../../app/src/data/room/member-room-connection.js';
 import { joinForm, joinedPart } from '../../../app/src/ui/views/join-view.js';
 import { leaveRoomQuestion } from '../../../app/src/ui/components/member-room.js';
+import { followGuestPlayRoom } from '../../../app/src/ui/play-rooms.js';
 import { LIMITS } from '../../../worker/src/limits.js';
 
 const HOUR = 3_600_000;
@@ -93,11 +94,12 @@ test('the Join screen: the form, the wait, then You are in with Play; names are 
   assert.doesNotMatch(leads, /<input|<button/);
 
   const guest = /** @type {any} */ ({ setlist: { name: EVIL }, songs: [{ id: 'a' }, { id: 'b' }] });
-  const part = (member, kept = guest) => String(joinedPart({ guest: kept, continueId: null, member: { status: 'in', online: true, name: EVIL, nickname: EVIL, setlist: 'kept', code: null, ...member } }));
+  const part = (member, kept = guest) => String(joinedPart({ guest: kept, continueId: null, member: { status: 'in', online: true, name: EVIL, nickname: EVIL, setlist: 'kept', code: null, song: null, ...member } }));
   const waiting = part({ status: 'waiting', setlist: 'coming' });
   assert.match(waiting, /<h1>&lt;img src=x&gt;<\/h1>[\s\S]*Waiting for the leader to let you in…<[\s\S]*You asked to join as &lt;img src=x&gt;\.[\s\S]*>Cancel</);
   assert.doesNotMatch(waiting, /Play/);
   assert.match(part({}), /You are in<[\s\S]*&lt;img src=x&gt;, 2 songs\. [\s\S]*href="#\/play\/guest\/a">/);
+  assert.match(part({ song: 1 }), /href="#\/play\/guest\/b">/, 'the song the room is at');
   assert.match(part({ setlist: 'coming' }), /You are in<[\s\S]*Getting the setlist…/);
   assert.doesNotMatch(part({ setlist: 'coming' }), /#\/play/);
   assert.match(part({ online: false }), /Offline\. Connecting again…[\s\S]*#\/play/);
@@ -111,7 +113,7 @@ test('a request waits, is let in and keeps the secret at once', () => {
   assert.equal(sockets[0].sent[0].type, 'join');
   assert.equal(sockets[0].sent[0].nickname, 'Anna');
   sockets[0].answer(WAITING);
-  assert.deepEqual({ ...state() }, { status: 'waiting', online: true, name: 'Friday gig', nickname: 'Anna', setlist: 'coming', code: null });
+  assert.deepEqual({ ...state() }, { status: 'waiting', online: true, name: 'Friday gig', nickname: 'Anna', setlist: 'coming', code: null, song: null, canSwitch: false, leaderOnline: false, members: [] });
   assert.equal(getMemberRoom(), null, 'a request is not kept');
   sockets[0].answer({ ...WELCOME, secret: 'the-secret' });
   assert.equal(state().status, 'in');
@@ -122,6 +124,27 @@ test('a request waits, is let in and keeps the secret at once', () => {
   sockets[0].drop(1006, '');
   assert.equal(state().online, false);
   assert.equal(state().status, 'in');
+});
+
+test('a member knows the room\'s song, who is in and its right to switch; a refused switch leaves the room\'s song', () => {
+  const refusals = [];
+  const { sockets, state } = ask();
+  following.push(followMemberRoom((_state, refusal) => { if (refusal) refusals.push(refusal); }));
+  sockets[0].answer({ ...WELCOME, secret: 'the-secret', song: 2 });
+  sockets[0].answer({ type: 'people', leaderOnline: true, members: [{ nickname: 'Anna', online: true }] });
+  assert.deepEqual([state().song, state().canSwitch, state().leaderOnline, state().members.length], [2, false, true, 1]);
+  sockets[0].answer({ type: 'song', song: 3 });
+  sockets[0].answer({ type: 'right', canSwitch: true });
+  assert.deepEqual([state().song, state().canSwitch], [3, true]);
+  assert.equal(switchMemberRoom(4), true);
+  assert.deepEqual(sockets[0].sent.at(-1), { type: 'switch', song: 4 });
+  assert.equal(state().song, 4);
+  sockets[0].answer({ type: 'right', canSwitch: false }); // taken while the switch was on its way
+  sockets[0].answer({ type: 'error', code: 'not-allowed' });
+  assert.deepEqual([state().song, state().canSwitch, refusals], [3, false, ['not-allowed']]);
+  sockets[0].drop(1006, '');
+  assert.equal(switchMemberRoom(5), false);
+  assert.equal(state().song, 3, 'as last known');
 });
 
 test('a refusal ends the request; the end stays until a screen has shown it', () => {
@@ -204,4 +227,17 @@ test('leaving tells the room, forgets the secret and starts nothing again', () =
   askToJoin({ pin: '6000', nickname: 'Anna' }, parts);
   assert.equal(sockets[1].readyState, 3);
   assert.equal(sockets.length, 3);
+});
+
+test('a rejection that comes while an older guest setlist plays is still said afterwards', () => {
+  const { sockets, parts } = fakes();
+  askToJoin({ pin: '4821', nickname: 'Anna' }, parts);
+  const playing = followGuestPlayRoom(() => {}); // play mode of the guest setlist: it shows nothing of the request
+  sockets[0].open();
+  sockets[0].answer(WAITING);
+  sockets[0].drop(4000, 'rejected');
+  playing.stop();
+  const band = followMemberRoom(() => {});
+  following.push(band);
+  assert.equal(band.state?.code, 'rejected');
 });

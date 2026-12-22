@@ -3,9 +3,12 @@
 // A connection opens when a screen first follows its room and then stays while the app is
 // open, so going from screen to screen never shows the leader as offline to the band. It
 // ends when the room ends — the room is then forgotten — or with leaveLedRooms (Reset data).
+// A request to join that was answered is hidden at once; when the connection is lost before
+// the room confirms the answer, the request comes back with the connection.
 
 import { connectRoom } from './room-connection.js';
 import { forgetLedRoom, forgetRoomsInMemory } from '../led-rooms-repository.js';
+import { NO_SONG, currentSong, songHeard, songOnEntry, songSent, songsDropped } from '../../domain/room-song.js';
 
 /** @typedef {import('../../domain/led-room.js').LedRoom} LedRoom */
 
@@ -17,8 +20,10 @@ import { forgetLedRoom, forgetRoomsInMemory } from '../led-rooms-repository.js';
  * @property {string | null} code why it ended: `room-ended`, or a code of ROOM_ERROR_CODES
  *   (e.g. `update`: the room lives on, but this app cannot lead it)
  * @property {{ id: string, nickname: string }[]} waiting who asks to join, in the order of
- *   asking; none while not online
+ *   asking, without those already answered; none while not online
  * @property {{ id: string, nickname: string, online: boolean, canSwitch: boolean }[]} members
+ * @property {number | null} song the room's current song, a position in its setlist from 0;
+ *   null before the room said it
  */
 
 /**
@@ -29,7 +34,14 @@ import { forgetLedRoom, forgetRoomsInMemory } from '../led-rooms-repository.js';
  */
 
 /**
- * @typedef {{ room: LedRoom, state: LedRoomState, connection: import('./room-connection.js').RoomConnection, listeners: Set<LedRoomListener> }} Entry
+ * @typedef {object} Entry
+ * @property {LedRoom} room
+ * @property {LedRoomState} state
+ * @property {import('./room-connection.js').RoomConnection} connection
+ * @property {Set<LedRoomListener>} listeners
+ * @property {import('../../domain/room-song.js').RoomSong} song
+ * @property {Set<string>} answered the ids of requests whose answer is on its way
+ * @property {(changes: Partial<LedRoomState>, refusal?: string) => void} update
  */
 
 /** The ends after which the room is no more, so the device forgets it. */
@@ -62,6 +74,34 @@ export function sendToLedRoom(room, message) {
   return entries.get(room.leaderToken)?.connection.send(message) ?? false;
 }
 
+/**
+ * Moves the room to a song for everybody.
+ * @param {LedRoom} room
+ * @param {number} song a position in its setlist from 0
+ * @returns {boolean} false when the device is not connected
+ */
+export function switchLedRoom(room, song) {
+  const entry = entries.get(room.leaderToken);
+  if (!entry?.connection.send({ type: 'switch', song })) return false;
+  entry.song = songSent(entry.song, song);
+  entry.update({ song });
+  return true;
+}
+
+/**
+ * Answers a request to join; it no longer counts as waiting.
+ * @param {LedRoom} room
+ * @param {{ type: 'approve', requestId: string, canSwitch: boolean } | { type: 'reject', requestId: string }} answer
+ * @returns {boolean} false when the device is not connected: the request keeps waiting
+ */
+export function answerRequest(room, answer) {
+  const entry = entries.get(room.leaderToken);
+  if (!entry?.connection.send(answer)) return false;
+  entry.answered.add(answer.requestId);
+  entry.update({ waiting: entry.state.waiting.filter(({ id }) => id !== answer.requestId) });
+  return true;
+}
+
 /** Leaves every room this device leads: the connections close and the tokens are forgotten. */
 export function leaveLedRooms() {
   for (const { connection } of entries.values()) connection.close();
@@ -74,19 +114,27 @@ function connect(room, parts) {
   /** @type {Entry} */
   const entry = {
     room,
-    state: { status: 'connecting', code: null, waiting: [], members: [] },
+    state: { status: 'connecting', code: null, waiting: [], members: [], song: null },
     listeners: new Set(),
+    song: NO_SONG,
+    answered: new Set(),
+    update,
     connection: connectRoom({
       pin: room.pin,
       who: { type: 'lead', token: room.leaderToken },
       onMessage(message) {
         // The first list of people makes it online: until then nobody is known.
-        if (message.type === 'people') update({ status: 'online', waiting: message.waiting ?? [], members: message.members });
+        if (message.type === 'people') people(message);
+        else if (message.type === 'room') setSong(songOnEntry(message.song));
+        else if (message.type === 'song') setSong(songHeard(entry.song, message.song));
         else if (message.type === 'error') update({}, message.code);
       },
       onSetlist() {}, // the leader plays its own snapshot and never asks for it
       onOnline(online) {
-        if (!online) update({ status: 'offline', waiting: [] });
+        if (online) return;
+        entry.answered.clear();
+        entry.song = songsDropped(entry.song);
+        update({ status: 'offline', waiting: [], song: entry.song.room });
       },
       onEnd(code) {
         entries.delete(room.leaderToken);
@@ -95,6 +143,15 @@ function connect(room, parts) {
       },
     }, parts),
   };
+  function people({ waiting = [], members }) {
+    for (const id of entry.answered) if (!waiting.some((request) => request.id === id)) entry.answered.delete(id);
+    update({ status: 'online', waiting: waiting.filter(({ id }) => !entry.answered.has(id)), members });
+  }
+  /** @param {import('../../domain/room-song.js').RoomSong} song */
+  function setSong(song) {
+    entry.song = song;
+    update({ song: currentSong(song) });
+  }
   /** @param {Partial<LedRoomState>} changes @param {string} [refusal] */
   function update(changes, refusal) {
     entry.state = { ...entry.state, ...changes };

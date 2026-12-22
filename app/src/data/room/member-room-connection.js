@@ -10,12 +10,15 @@
 //   comes back by itself when a screen first follows the room.
 // - The setlist is kept as the guest setlist, once per room. A device that lost it on the
 //   way (restarted too soon) asks for it again.
+// - The room's current song, the right to switch and who is in stay as last known while the
+//   connection is lost; each connection starts with how they are then.
 // - An end stays until a screen has shown it: the member may be elsewhere in the app.
 
 import { STORAGE_FAILURES } from '../database.js';
 import { getGuestSetlist, saveGuestSetlist } from '../guest-setlist-repository.js';
 import { forgetMemberRoom, getMemberRoom, saveMemberRoom } from '../member-room-repository.js';
 import { roomNameOf } from '../../domain/room-name.js';
+import { NO_SONG, currentSong, songHeard, songOnEntry, songSent, songsDropped } from '../../domain/room-song.js';
 import { connectRoom } from './room-connection.js';
 
 /**
@@ -25,18 +28,29 @@ import { connectRoom } from './room-connection.js';
  * @property {boolean | null} online null until the first answer; false: the connection was
  *   lost and the app tries again by itself
  * @property {string} name the room name; '' while asking
- * @property {string} nickname as asked with; '' after a restart
+ * @property {string} nickname as asked with; '' after a restart, until the room answers
  * @property {'coming' | 'kept' | 'failed'} setlist kept: it is the guest setlist now;
  *   failed: it could not be read or stored
  * @property {string | null} code why it ended: `room-ended`, `left`, or a code of ROOM_ERROR_CODES
+ * @property {number | null} song the room's current song, a position in its setlist from 0;
+ *   null before the room said it
+ * @property {boolean} canSwitch whether this member may switch the song for everybody
+ * @property {boolean} leaderOnline
+ * @property {{ nickname: string, online: boolean }[]} members everybody let in, this device too
  */
 
-/** @callback MemberRoomListener @param {MemberRoomState | null} state null: in no room */
+/**
+ * @callback MemberRoomListener
+ * @param {MemberRoomState | null} state null: in no room
+ * @param {string} [refusal] the code of an answer that refused what the member did
+ *   (`not-allowed`: the right to switch was taken meanwhile)
+ */
 
 /**
  * @typedef {object} Entry
  * @property {MemberRoomState} state
  * @property {import('./room-connection.js').RoomConnection} connection
+ * @property {import('../../domain/room-song.js').RoomSong} song
  * @property {string | null} memberId null until the leader lets the device in
  * @property {Promise<void> | null} checked after a restart: whether the setlist is on the device
  */
@@ -49,14 +63,15 @@ let current = null;
 /** @type {Set<MemberRoomListener>} */
 const listeners = new Set();
 
-const tell = () => { for (const listener of [...listeners]) listener(current?.state ?? null); };
+const tell = (/** @type {string} */ refusal = undefined) => { for (const listener of [...listeners]) listener(current?.state ?? null, refusal); };
 
 /**
  * Follows the room this device is in or asks to join, coming back to it after a restart.
  * @param {MemberRoomListener} listener called on every change
  * @param {Parameters<typeof connectRoom>[1]} [parts] the browser's parts, for tests
- * @returns {{ state: MemberRoomState | null, stop: () => void }} the state now; `stop` ends
- *   the calls, the connection stays
+ * @returns {{ state: MemberRoomState | null, stop: (showsEnds?: boolean) => void }} the state now;
+ *   `stop` ends the calls, the connection stays; showsEnds false: this screen would not have
+ *   shown that the room ended, so it is kept for the next one
  */
 export function followMemberRoom(listener, parts) {
   const room = current === null ? getMemberRoom() : null;
@@ -64,9 +79,9 @@ export function followMemberRoom(listener, parts) {
   listeners.add(listener);
   return {
     state: current?.state ?? null,
-    stop() {
+    stop(showsEnds = true) {
       listeners.delete(listener);
-      if (listeners.size === 0 && current?.state.status === 'ended') current = null; // it was shown
+      if (showsEnds && listeners.size === 0 && current?.state.status === 'ended') current = null; // it was shown
     },
   };
 }
@@ -89,6 +104,17 @@ export function askToJoin({ pin, nickname }, parts) {
 export function leaveMemberRoom() {
   leave();
   tell();
+}
+
+/**
+ * Moves the room to a song for everybody; only for a member with the right to switch.
+ * @param {number} song a position in its setlist from 0
+ * @returns {boolean} false when the device is not connected
+ */
+export function switchMemberRoom(song) {
+  if (current === null || !current.connection.send({ type: 'switch', song })) return false;
+  setSong(current, songSent(current.song, song));
+  return true;
 }
 
 /**
@@ -126,7 +152,8 @@ function comeBack(room, parts) {
 function connect({ pin, who, name, nickname }, parts) {
   /** @type {Entry} */
   const entry = {
-    state: { status: who.type === 'join' ? 'asking' : 'in', online: null, name, nickname, setlist: 'coming', code: null },
+    state: { status: who.type === 'join' ? 'asking' : 'in', online: null, name, nickname, setlist: 'coming', code: null, song: null, canSwitch: false, leaderOnline: false, members: [] },
+    song: NO_SONG,
     memberId: who.type === 'rejoin' ? who.memberId : null,
     checked: null,
     connection: connectRoom({
@@ -135,11 +162,18 @@ function connect({ pin, who, name, nickname }, parts) {
       onMessage(message) {
         if (message.type === 'waiting') update(entry, { status: 'waiting', name: roomNameOf(message.name) });
         if (message.type === 'welcome') welcome(message);
+        if (message.type === 'song') setSong(entry, songHeard(entry.song, message.song));
+        if (message.type === 'right') update(entry, { canSwitch: message.canSwitch });
+        if (message.type === 'people') update(entry, { leaderOnline: message.leaderOnline, members: message.members });
+        if (message.type === 'error') refused(message.code);
       },
       async onSetlist(roomSetlist) {
         update(entry, { setlist: await keep(entry.state.name, roomSetlist) ? 'kept' : 'failed' });
       },
-      onOnline(online) { update(entry, { online }); },
+      onOnline(online) {
+        if (!online) entry.song = songsDropped(entry.song);
+        update(entry, { online, song: entry.song.room });
+      },
       onEnd(code) {
         if (entry.state.status === 'in' && GONE.has(code)) forget(entry);
         update(entry, { status: 'ended', online: false, code });
@@ -149,11 +183,18 @@ function connect({ pin, who, name, nickname }, parts) {
   current = entry;
   return entry;
 
-  async function welcome({ memberId, secret, name: roomName }) {
+  /** A refused switch: the room stays where it was. */
+  function refused(code) {
+    if (code === 'not-allowed') entry.song = songsDropped(entry.song);
+    update(entry, { song: currentSong(entry.song) }, code);
+  }
+
+  async function welcome({ memberId, secret, nickname: known, name: roomName, canSwitch, song }) {
     const kept = roomNameOf(roomName);
     entry.memberId = memberId;
     if (secret !== undefined) saveMemberRoom({ pin, name: kept, memberId, secret, joinedAt: new Date().toISOString() });
-    update(entry, { status: 'in', name: kept });
+    entry.song = songOnEntry(song);
+    update(entry, { status: 'in', name: kept, nickname: known, canSwitch, song });
     if (entry.checked === null) return; // the connection sees to a setlist lost on its way
     await entry.checked;
     if (entry.state.setlist !== 'kept') entry.connection.send({ type: 'setlist' });
@@ -161,10 +202,16 @@ function connect({ pin, who, name, nickname }, parts) {
 }
 
 /** Changes the state of a room, unless the device left it meanwhile. */
-function update(entry, changes) {
+function update(entry, changes, refusal) {
   if (current !== entry) return;
   entry.state = { ...entry.state, ...changes };
-  tell();
+  tell(refusal);
+}
+
+/** @param {Entry} entry @param {import('../../domain/room-song.js').RoomSong} song */
+function setSong(entry, song) {
+  entry.song = song;
+  update(entry, { song: currentSong(song) });
 }
 
 /** Keeps the setlist as the guest setlist; false when it could not be read or stored. */

@@ -37,6 +37,9 @@ export function validateLedRoom(record) {
   return { pin, name, endsAt, leaderToken, setlist, songs };
 }
 
+/** The id under which play mode remembers its place in the room with this PIN (domain/resume.js). */
+export const ledRoomPlaceId = (/** @type {string} */ pin) => `room ${pin}`;
+
 /**
  * Whether the room's time has passed.
  * @param {LedRoom} room

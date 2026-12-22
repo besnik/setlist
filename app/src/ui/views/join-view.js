@@ -73,6 +73,6 @@ export function joinedPart({ member, guest, continueId }) {
       ${!waiting && ready && html`<p class="room-card__text">${guest.setlist.name}, ${songCountLabel(guest.songs.length)}. The setlist is on this device and plays offline too.</p>`}
       ${!waiting && (!ready || member.online !== true) && html`<p class="room-card__text">${state}</p>`}
       ${waiting && html`<button class="pill-button pill-button--plain-outline room-card__button" type="button" data-action="${CANCEL_JOIN_ACTION}">Cancel</button>`}
-      ${ready && !waiting && playGuestLink({ guest, continueId }, 'pill-button--accent room-card__button')}
+      ${ready && !waiting && playGuestLink({ guest, continueId, member }, 'pill-button--accent room-card__button')}
     </section>`;
 }

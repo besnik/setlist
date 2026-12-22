@@ -5,8 +5,8 @@
 
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { followLedRoom, leaveLedRooms, sendToLedRoom } from '../../../app/src/data/room/led-room-connections.js';
-import { getLedRoom, listLedRooms, saveLedRoom } from '../../../app/src/data/led-rooms-repository.js';
+import { answerRequest, followLedRoom, leaveLedRooms, sendToLedRoom, switchLedRoom } from '../../../app/src/data/room/led-room-connections.js';
+import { getLedRoom, listLedRooms, saveLedRoom, setLedSongTranspose } from '../../../app/src/data/led-rooms-repository.js';
 
 const TIME = '2026-12-22T18:04:00.000Z';
 const times = { createdAt: TIME, updatedAt: TIME };
@@ -50,7 +50,7 @@ test('the screens learn who waits and who is in, over one connection that stays 
   assert.equal(first.state.status, 'connecting');
   first.answered();
   assert.deepEqual(first.sockets[0].sent, [{ type: 'lead', token: 'token-4821' }]);
-  assert.deepEqual(states.at(-1), { status: 'online', code: null, waiting: [ZUZKA], members: [ANNA] });
+  assert.deepEqual(states.at(-1), { status: 'online', code: null, waiting: [ZUZKA], members: [ANNA], song: 0 });
 
   first.stop();
   const second = follow(room);
@@ -79,7 +79,49 @@ test('a lost connection keeps the members and forgets who waited', () => {
   const { sockets, answered } = follow(roomOf('4821'), (now) => { state = now; });
   answered();
   sockets[0].drop(1006, '');
-  assert.deepEqual(state, { status: 'offline', code: null, waiting: [], members: [ANNA] });
+  assert.deepEqual(state, { status: 'offline', code: null, waiting: [], members: [ANNA], song: 0 });
+});
+
+test('the song is the room\'s; a switch shows at once and only while connected', () => {
+  const room = roomOf('4821');
+  let state;
+  const { sockets, answered } = follow(room, (now) => { state = now; });
+  assert.equal(switchLedRoom(room, 1), false);
+  answered();
+  assert.equal(switchLedRoom(room, 1), true);
+  assert.equal(state.song, 1);
+  assert.deepEqual(sockets[0].sent.at(-1), { type: 'switch', song: 1 });
+  switchLedRoom(room, 2);
+  sockets[0].answer({ type: 'song', song: 1 });
+  assert.equal(state.song, 2, 'the first switch, confirmed late, does not move back');
+  sockets[0].answer({ type: 'song', song: 2 });
+  sockets[0].answer({ type: 'song', song: 0 });
+  assert.equal(state.song, 0, 'a member with the right switched');
+});
+
+test('an answered request no longer waits, unless the connection is lost before the room confirms it', () => {
+  const room = roomOf('4821');
+  let state;
+  const { sockets, answered } = follow(room, (now) => { state = now; });
+  const answer = /** @type {const} */ ({ type: 'approve', requestId: 'r1', canSwitch: false });
+  assert.equal(answerRequest(room, answer), false);
+  answered();
+  assert.equal(answerRequest(room, answer), true);
+  assert.deepEqual(sockets[0].sent.at(-1), answer);
+  assert.deepEqual(state.waiting, []);
+  sockets[0].answer(PEOPLE); // sent before the room got the answer
+  assert.deepEqual(state.waiting, []);
+  sockets[0].answer({ ...PEOPLE, waiting: [] });
+  sockets[0].answer(PEOPLE);
+  assert.deepEqual(state.waiting, [ZUZKA], 'the room let go of the request, so this is a new one');
+});
+
+test('a transposition stays with the room, and goes on without storage after its end', async () => {
+  const room = roomOf('4821');
+  await saveLedRoom(room);
+  assert.equal((await setLedSongTranspose(room, 'a', 3)).transpose, 3);
+  assert.equal((await getLedRoom('4821')).songs[0].transpose, 3);
+  assert.equal(await setLedSongTranspose(room, 'gone', 3), null);
 });
 
 test('a room that cannot be reached at first is offline, not connecting for ever', () => {

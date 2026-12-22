@@ -1,11 +1,12 @@
 // Keeps the keyboard's and the screen reader's place when a live part of a screen is
 // rendered again by itself (live-room.md: somebody comes or goes): the focus goes back to
-// the same control, known by its action, item and address, not by its element.
+// the same control, known by its action and item (a link without an action by its address),
+// not by its element.
 
 import { render } from './html.js';
 
 const CONTROLS = '[data-action], a[href]';
-const keyOf = (element) => ['data-action', 'data-item', 'href'].map((name) => element.getAttribute(name)).join(' ');
+const keyOf = (element) => (element.matches('[data-action]') ? ['data-action', 'data-item'] : ['href']).map((name) => element.getAttribute(name)).join(' ');
 
 /**
  * Renders the place again; a focused control in it keeps the focus.

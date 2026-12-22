@@ -15,16 +15,17 @@ import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
 import { CLOSE_ICON, COLUMNS_ICON, EDIT_ICON, FULL_SCREEN_ICON, stageButton } from './stage-button.js';
 
 /**
- * @param {{ editHash: string | null, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, fullScreen?: boolean, more?: ReturnType<typeof html> | string }} bar
+ * @param {{ editHash: string | null, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, fullScreen?: boolean, room?: ReturnType<typeof html> | string, more?: ReturnType<typeof html> | string }} bar
  *   editHash: the address of the shown song's edit form, null for a read-only song (no Edit); fontSize: the sheet's font size in px;
  *   columns: the user's choice of one column or columns; fullScreen: given, the bar has the
- *   Full screen toggle, and this says whether it is on (play mode); more: the screen's More button, last
+ *   Full screen toggle, and this says whether it is on (play mode); room: the place of play mode's Room button, after Close; more: the screen's More button, last
  */
-export function stageBar({ editHash, fontSize, columns, fullScreen, more = '' }) {
+export function stageBar({ editHash, fontSize, columns, fullScreen, room = '', more = '' }) {
   return html`
     <div class="stage-bar">
       ${stageButton({ name: 'Close', action: 'close-stage', content: CLOSE_ICON, plain: true })}
       ${editHash !== null && stageButton({ name: 'Edit song', href: editHash, content: EDIT_ICON, plain: true })}
+      ${room}
       <span class="stage-bar__title" aria-hidden="true"></span>
       <div class="stage-bar__end">
         <div class="stage-bar__columns" hidden>

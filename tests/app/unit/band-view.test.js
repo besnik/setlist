@@ -41,16 +41,16 @@ test('the card shows the guest setlist after the room', () => {
 });
 
 // Rule (Band tab, "rooms you lead"): each with its name, state, PIN, who wants to join and
-// Open room; Start stays, Join does not: a leader cannot join. A nickname is text, never HTML.
+// Play at the room's current song (offline Continue at the remembered place) and Open room; Start stays, Join does not: a leader cannot join. A nickname is text, never HTML.
 test('the card shows the rooms this device leads', () => {
-  const room = (pin, state) => /** @type {any} */ ({ room: { pin, name: `Room ${pin}` }, state: { status: 'online', code: null, waiting: [], members: [], ...state } });
+  const room = (pin, state) => /** @type {any} */ ({ room: { pin, name: `Room ${pin}`, songs: [{ id: 'a' }, { id: 'b/1' }, { id: 'c' }] }, continueId: 'c', state: { status: 'online', code: null, waiting: [], members: [], song: 1, ...state } });
   const markup = String(card({ rooms: [
     room('4821', { members: [{}, {}], waiting: [{ id: 'r', nickname: '<b>Zuzka</b>' }] }),
     room('5000', { status: 'offline', waiting: [], members: [{}] }),
     room('6000', { status: 'ended', code: 'room-ended' }),
   ] }));
-  assert.match(markup, /Room 4821<[\s\S]*2 members<[\s\S]*aria-label="PIN 4821"[\s\S]*&lt;b&gt;Zuzka&lt;\/b&gt; wants to join<[\s\S]*href="#\/room\/4821">Open room</);
-  assert.match(markup, /Room 5000<[\s\S]*Offline\. Connecting again…<[\s\S]*href="#\/room\/5000"/);
+  assert.match(markup, /Room 4821<[\s\S]*2 members<[\s\S]*aria-label="PIN 4821"[\s\S]*&lt;b&gt;Zuzka&lt;\/b&gt; wants to join<[\s\S]*href="#\/play\/room\/4821\/b%2F1">[\s\S]*Play<[\s\S]*href="#\/room\/4821">Open room</);
+  assert.match(markup, /Room 5000<[\s\S]*Offline\. Connecting again…<[\s\S]*href="#\/play\/room\/5000\/c">[\s\S]*Continue<[\s\S]*href="#\/room\/5000"/);
   assert.match(markup, /Room 6000<[\s\S]*The room ended\.</);
   assert.doesNotMatch(markup, /#\/room\/6000|<b>|Play one setlist together/);
   assert.match(markup, />Start a room</);
@@ -62,7 +62,7 @@ test('the card shows the rooms this device leads', () => {
 // waiting, then Play and Leave room, and neither Join nor Start; its setlist shows once, not again as a guest setlist.
 test('the card shows the room this device is in or waits for', () => {
   const guest = /** @type {any} */ ({ id: 'guest', roomName: 'Old', receivedAt: NOW.toISOString(), setlist: { id: 's', name: 'Gig' }, songs: [{ id: 'a' }] });
-  const member = (changes) => /** @type {any} */ ({ status: 'in', online: true, name: '<b>Barn', nickname: 'Anna', setlist: 'kept', code: null, ...changes });
+  const member = (changes) => /** @type {any} */ ({ status: 'in', online: true, name: '<b>Barn', nickname: 'Anna', setlist: 'kept', code: null, song: null, ...changes });
   const shown = (changes, kept = guest) => String(card({ member: member(changes), guest: kept })).split('<dialog')[0];
   const waiting = shown({ status: 'waiting', setlist: 'coming' });
   assert.match(waiting, /&lt;b&gt;Barn<[\s\S]*Waiting for the leader to let you in…<[\s\S]*>Cancel<[\s\S]*From the room Old,[\s\S]*>Play</);
@@ -73,6 +73,9 @@ test('the card shows the room this device is in or waits for', () => {
   assert.doesNotMatch(String(card({ online: false, member: member({ online: false }), guest })), /You are offline/);
   assert.match(shown({ online: false }), /Offline\. Connecting again…<[\s\S]*>Play</);
   assert.match(shown({ online: null }), /Connecting…</);
+  const two = { ...guest, songs: [{ id: 'a' }, { id: 'b' }, { id: 'c' }] };
+  assert.match(shown({ song: 2 }, two), /href="#\/play\/guest\/c">[\s\S]*Play</, 'the song the room is at');
+  assert.match(shown({ song: 2, online: false }, two), /href="#\/play\/guest\/a">/);
   const asking = shown({ status: 'asking', online: null, name: '', setlist: 'coming' }, null);
   assert.match(asking, /Joining a room<[\s\S]*Connecting…<[\s\S]*>Cancel</);
   assert.doesNotMatch(asking, />(Join|Start) a room</);

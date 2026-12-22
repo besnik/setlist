@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, JOIN_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playGuestHash, playSetlistHash, roomHash, routeOf, setlistHash, songHash, startRoomHash } from '../../../app/src/ui/routes.js';
+import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, JOIN_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playGuestHash, playRoomHash, playSetlistHash, roomHash, routeOf, setlistHash, songHash, startRoomHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -152,6 +152,15 @@ test('#/play/guest/<song id> is play mode of the guest setlist at that song', ()
   }
 });
 
+// Rule (live-room.md, Following in play mode): the leader plays a room at #/play/room/<PIN>/<song id>.
+test('#/play/room/<PIN>/<song id> is play mode of a room this device leads', () => {
+  assert.equal(playRoomHash('4821', 'a/b'), '#/play/room/4821/a%2Fb');
+  assert.deepEqual(routeOf('#/play/room/4821/a%2Fb'), { screen: 'play-room', pin: '4821', songId: 'a/b' });
+  for (const hash of ['#/play/room/4821', '#/play/room/482/a', '#/play/room/abcd/a', '#/play/room/4821/a/b', '#/play/room/4821/%E0']) {
+    assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+  }
+});
+
 // Rule (import-export.md, Export songs): the Export songs screen has the address #/export.
 test('#/export is the Export songs screen', () => {
   assert.equal(EXPORT_SONGS_HASH, '#/export');
@@ -220,6 +229,9 @@ test('a screen closes back to where it was opened from, or by its address to its
     [play, null, at(setlistHash('s/1'))],
     [{ screen: 'play-guest', songId: 'a b' }, 'band', BACK],
     [{ screen: 'play-guest', songId: 'a b' }, null, at(BAND_HASH)],
+    [{ screen: 'play-room', pin: '4821', songId: 'a' }, 'band', BACK],
+    [{ screen: 'play-room', pin: '4821', songId: 'a' }, 'room', BACK],
+    [{ screen: 'play-room', pin: '4821', songId: 'a' }, null, at(BAND_HASH)],
     [{ screen: 'start-room' }, 'band', BACK],
     [{ screen: 'start-room', id: 's/1' }, 'setlist', BACK],
     [{ screen: 'start-room', id: 's/1' }, null, at(BAND_HASH)],
@@ -271,6 +283,7 @@ test('the address of a missing record shows the Setlists screen, the setlist or 
     // No guest setlist, or a song that is not in it.
     [{ screen: 'play-guest', songId: 'gone' }, BAND_HASH],
     // A room this device does not lead, or one that ended.
+    [{ screen: 'play-room', pin: '4821', songId: 'a' }, BAND_HASH],
     [{ screen: 'room', pin: '4821' }, BAND_HASH],
     [{ screen: 'song', id: 'gone' }, ''],
     [{ screen: 'edit-song', id: 'gone' }, ''],

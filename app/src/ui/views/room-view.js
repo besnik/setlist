@@ -7,14 +7,14 @@ import { dayAndTime } from '../../domain/day-time.js';
 import { roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
-import { roomStateText, waitingText } from '../components/led-rooms.js';
+import { playRoomLink, roomStateText, waitingText } from '../components/led-rooms.js';
+import { rightButton } from '../components/right-button.js';
 
 export const ROOM_LIVE_ID = 'room-live';
 export const ROOM_STATUS_ID = 'room-status';
 export const ROOM_QUESTION_ID = 'room-question';
 export const SHARE_PIN_ACTION = 'share-pin';
 export const ANSWER_ACTION = 'answer-requests';
-export const RIGHT_ACTION = 'change-right';
 export const REMOVE_MEMBER_ACTION = 'remove-member';
 
 /**
@@ -22,7 +22,7 @@ export const REMOVE_MEMBER_ACTION = 'remove-member';
  * @typedef {object} RoomLive
  * @property {import('../../domain/led-room.js').LedRoom} room
  * @property {import('../../data/room/led-room-connections.js').LedRoomState} state
- * @property {{ id: string, nickname: string }[]} waiting the requests not answered yet
+ * @property {string | null} continueId the song play mode remembers in it
  * @property {string | null} refusal the code of the last refused action
  * @property {boolean} canShare the browser has a share sheet; else the PIN is copied
  * @property {'copied' | 'failed' | null} copy what became of the last copy
@@ -61,19 +61,21 @@ export function roomStatus({ state, refusal, copy }) {
 }
 
 /** @param {RoomLive} live */
-export function roomLive({ room, state, waiting, canShare, copy }) {
+export function roomLive({ room, state, continueId, canShare, copy }) {
   if (state.status === 'ended') return html``;
   // The main thing to do until somebody comes; then the people are.
-  const share = state.members.length + waiting.length > 0 ? 'plain-outline' : 'accent';
+  const alone = state.members.length + state.waiting.length === 0;
+  const look = (main) => `pill-button--${main ? 'accent' : 'plain-outline'} room-card__button`;
   const label = copy === 'copied' ? 'Copied' : canShare ? 'Share PIN' : 'Copy PIN';
   return html`
     <section class="room-card" aria-labelledby="room-pin-label">
       <p class="room-pin__label" id="room-pin-label">PIN</p>
       <p class="room-pin">${room.pin}</p>
-      <button class="pill-button pill-button--${share} room-card__button" type="button" data-action="${SHARE_PIN_ACTION}">${canShare && SHARE_ICON}${label}</button>
+      <button class="pill-button ${look(alone)}" type="button" data-action="${SHARE_PIN_ACTION}">${canShare && SHARE_ICON}${label}</button>
+      ${playRoomLink({ room, state, continueId }, look(!alone))}
     </section>
-    ${waiting.length > 0 && html`<section class="room-card room-card--requests">
-      <h2 class="room-card__heading">${waitingText(waiting)}</h2>
+    ${state.waiting.length > 0 && html`<section class="room-card room-card--requests">
+      <h2 class="room-card__heading">${waitingText(state.waiting)}</h2>
       <button class="pill-button pill-button--accent" type="button" data-action="${ANSWER_ACTION}" aria-haspopup="dialog">Answer</button>
     </section>`}
     <section class="room-card" aria-labelledby="room-members">
@@ -85,16 +87,14 @@ export function roomLive({ room, state, waiting, canShare, copy }) {
   `;
 }
 
-/** While the leader is offline the row shows what was last known and nothing can be changed:
- * aria-disabled, not disabled, so a short loss never takes the focus from a button. */
+/** While the leader is offline the row shows what was last known and nothing can be changed. */
 function memberRow({ id, nickname, online, canSwitch }, connected) {
   return html`<li class="member-row">
     <div class="member-row__text">
       <div class="member-row__name">${nickname}</div>
       ${connected && html`<div class="member-row__state"><span class="online-dot" data-online="${String(online)}"></span>${online ? 'Online' : 'Offline'}</div>`}
     </div>
-    <button class="tag-pill tag-pill--small" type="button" data-action="${RIGHT_ACTION}" data-item="${id}" aria-pressed="${String(canSwitch)}"
-      aria-label="Can switch: ${nickname}" aria-disabled="${String(!connected)}">Can switch</button>
+    ${rightButton({ id, nickname, canSwitch }, connected)}
     <button class="row-button row-button--remove" type="button" data-action="${REMOVE_MEMBER_ACTION}" data-item="${id}"
       aria-label="Remove ${nickname}" title="Remove" aria-haspopup="dialog" aria-disabled="${String(!connected)}">${REMOVE_ICON}</button>
   </li>`;

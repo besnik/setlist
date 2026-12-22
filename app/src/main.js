@@ -63,6 +63,7 @@ await startRouter(document.getElementById('app'), {
   'choose-songs': createSongPickerScreen(),
   'play-setlist': playScreen,
   'play-guest': playScreen,
+  'play-room': playScreen,
   'export-songs': createExportSongsScreen(),
   'export-setlists': createExportSetlistsScreen(),
   // After Reset data the list screens forget their search text and scroll position.
