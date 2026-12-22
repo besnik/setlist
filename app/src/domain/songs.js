@@ -84,6 +84,19 @@ export function songTranspose(value) {
 }
 
 /**
+ * The song with this transposition (0 leaves the field out); every other field stays.
+ * Throws on a bad value: a bug in the caller, never saved.
+ * @param {Song} song
+ * @param {number} shift semitones, −11…+11 (0: as written)
+ * @returns {Song}
+ */
+export function withTranspose(song, shift) {
+  if (songTranspose(shift) !== shift) throw new TypeError('Transposition not saved: not a whole number from −11 to +11');
+  const { transpose: _old, ...rest } = song;
+  return shift === 0 ? rest : { ...rest, transpose: shift };
+}
+
+/**
  * The transposition after one step down (−1) or up (+1); past ±11 it is 0 again
  * (twelve semitones are the same key).
  * @param {number} shift −11…+11

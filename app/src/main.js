@@ -44,6 +44,7 @@ await startTheme();
 const songsScreen = createSongsScreen();
 const setlistsScreen = createSetlistsScreen();
 const songFormScreen = createSongFormScreen();
+const playScreen = createPlayScreen();
 await startRouter(document.getElementById('app'), {
   songs: songsScreen,
   song: createSongScreen({ filterSongsBy: songsScreen.filterBy }),
@@ -54,7 +55,8 @@ await startRouter(document.getElementById('app'), {
   setlist: createSetlistScreen(),
   'edit-setlist': createSetlistEditScreen(),
   'choose-songs': createSongPickerScreen(),
-  'play-setlist': createPlayScreen(),
+  'play-setlist': playScreen,
+  'play-guest': playScreen,
   'export-songs': createExportSongsScreen(),
   'export-setlists': createExportSetlistsScreen(),
   // After Reset data the list screens forget their search text and scroll position.

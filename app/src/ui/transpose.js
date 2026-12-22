@@ -1,8 +1,8 @@
 // What the key chip and the transpose panel do on a stage screen (product spec
 // songs.md, Transpose and "Transpose panel (T-098)"; play-mode.md, Font size and screen
 // lock): the chip opens and closes the panel, −1, +1 and Reset save the song's new
-// transposition at once (data/song-repository.js, setSongTranspose) and show the song
-// again, Done and Escape inside the panel close it. Shared by the Song view and play
+// transposition at once (the screen's save; data/song-repository.js, setSongTranspose,
+// unless it gives another) and show the song again, Done and Escape inside the panel close it. Shared by the Song view and play
 // mode; the song shown and the open panel are the screen's song part (ui/stage.js,
 // startSongPart), shared with the unreadable chords panel (ui/unreadable.js): opening
 // one panel closes the other.
@@ -30,9 +30,11 @@ const OPEN = Object.freeze({ panel: 'transpose', failed: false });
  * Starts the key chip and the transpose panel for the song part of the screen `root`.
  * @param {HTMLElement} root the stage screen
  * @param {import('./stage.js').SongPart} songPart the song shown and the header's panel
+ * @param {(id: string, shift: number) => Promise<import('../domain/songs.js').Song | null>} [save]
+ *   saves the song's new transposition; a song of the library when not given
  * @returns {() => void} undoes everything
  */
-export function startTranspose(root, songPart) {
+export function startTranspose(root, songPart, save = setSongTranspose) {
   const isOpen = () => songPart.header().panel === 'transpose';
   const setOpen = (open) => songPart.update({ header: open ? OPEN : CLOSED_HEADER }, ['toggle-transpose']);
 
@@ -45,7 +47,7 @@ export function startTranspose(root, songPart) {
     if (shift === (shown.transpose ?? 0)) return;
     const focus = [action, 'transpose-done'];
     try {
-      const song = await setSongTranspose(shown.id, shift);
+      const song = await save(shown.id, shift);
       if (songPart.stopped() || songPart.song().id !== shown.id) return; // another song shows meanwhile
       if (!song) {
         songPart.gone();

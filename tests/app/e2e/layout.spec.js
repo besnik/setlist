@@ -105,6 +105,10 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'setlists', 'put', SETLISTS);
   await inStore(page, 'songs', 'put', SONGS);
+  await inStore(page, 'guest', 'put', [{
+    id: 'guest', roomName: 'W'.repeat(40), receivedAt: TIME, songs: SONGS,
+    setlist: { id: 'long', name: LONG_NAME, songIds: SONGS.map(({ id }) => id), ...times },
+  }]);
 
   await test.step('Songs: a long title is shortened on one line; the More menu', async () => {
     await page.goto('./');
@@ -134,10 +138,11 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
   });
 
-  await test.step('Band: the Live room card and the three tabs, the offline line above the bar', async () => {
+  await test.step('Band: the Live room card with a guest setlist (its long name shortened) and the three tabs, the offline line above the bar', async () => {
     await page.goto('./#/band');
     await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
     await expect(page.locator('.tab-bar__tab')).toHaveCount(3);
+    await expectShortened(page.locator('.band-room__name'));
     await page.context().setOffline(true);
     await expect(page.getByRole('status').getByText('You are offline.')).toBeVisible();
     await expectFits(page);

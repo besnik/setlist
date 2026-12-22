@@ -1,11 +1,12 @@
 {
-  "dbVersion": 4,
+  "dbVersion": 5,
   "shape": {
     "stores": [
       "createObjectStore('songs', { keyPath: 'id' })",
       "createObjectStore('setlists', { keyPath: 'id' })",
       "createObjectStore('deleted', { keyPath: ['kind', 'id'] })",
-      "createObjectStore('syncBase', { keyPath: ['kind', 'id'] })"
+      "createObjectStore('syncBase', { keyPath: ['kind', 'id'] })",
+      "createObjectStore('guest', { keyPath: 'id' })"
     ],
     "records": {
       "Song": [
@@ -40,6 +41,13 @@
         "kind: 'song' | 'setlist'",
         "id: string",
         "updatedAt: string"
+      ],
+      "GuestSetlist": [
+        "id: string",
+        "roomName: string",
+        "receivedAt: string",
+        "setlist: import('./setlists.js').Setlist",
+        "songs: import('./songs.js').Song[]"
       ]
     }
   }

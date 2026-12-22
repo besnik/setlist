@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playGuestHash, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -126,6 +126,19 @@ test('#/play/setlist/<id>/<song id> is play mode of that setlist at that song', 
   }
 });
 
+// Rule (live-room.md, Following in play mode): play mode of the guest setlist has the
+// address #/play/guest/<song id>, the id encoded.
+test('#/play/guest/<song id> is play mode of the guest setlist at that song', () => {
+  for (const songId of ['sample-greensleeves', 'a/b', 'č#?%&']) {
+    const hash = playGuestHash(songId);
+    assert.match(hash, /^#\/play\/guest\/[^/#?]+$/, songId);
+    assert.deepEqual(routeOf(hash), { screen: 'play-guest', songId }, hash);
+  }
+  for (const hash of ['#/play/guest', '#/play/guest/', '#/play/guest/x/y', '#/play/guest/%E0']) {
+    assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+  }
+});
+
 // Rule (import-export.md, Export songs): the Export songs screen has the address #/export.
 test('#/export is the Export songs screen', () => {
   assert.equal(EXPORT_SONGS_HASH, '#/export');
@@ -192,6 +205,8 @@ test('a screen closes back to where it was opened from, or by its address to its
     [play, 'setlist', BACK],
     [play, 'song', at(setlistHash('s/1'))],
     [play, null, at(setlistHash('s/1'))],
+    [{ screen: 'play-guest', songId: 'a b' }, 'band', BACK],
+    [{ screen: 'play-guest', songId: 'a b' }, null, at(BAND_HASH)],
     [{ screen: 'export-songs' }, 'songs', BACK],
     [{ screen: 'export-songs' }, null, at('')],
     [{ screen: 'export-setlists' }, 'setlists', BACK],
@@ -233,6 +248,8 @@ test('the address of a missing record shows the Setlists screen, the setlist or 
     [{ screen: 'choose-songs', id: 'gone' }, SETLISTS_HASH],
     // A song not in the setlist (or an unknown setlist, which goes on to the Setlists screen).
     [{ screen: 'play-setlist', id: 's/1', songId: 'gone' }, setlistHash('s/1')],
+    // No guest setlist, or a song that is not in it.
+    [{ screen: 'play-guest', songId: 'gone' }, BAND_HASH],
     [{ screen: 'song', id: 'gone' }, ''],
     [{ screen: 'edit-song', id: 'gone' }, ''],
   ];

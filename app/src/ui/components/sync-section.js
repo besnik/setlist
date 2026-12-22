@@ -9,6 +9,7 @@
 // card, so a screen reader reads it. No provider's name is written here: it comes
 // from the registry.
 
+import { dayAndTime } from '../../domain/day-time.js';
 import { html } from '../html.js';
 
 /** The actions of the card's buttons (their `click` event). */
@@ -75,11 +76,6 @@ export function syncMessage(message) {
   return html`${message.text}<a href="${url}" target="_blank" rel="noopener noreferrer">${text}</a>${after}`;
 }
 
-/** The names of the months, for the times the Sync section and its conflict steps show. */
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-/** @param {number} value */
-export const twoDigits = (value) => String(value).padStart(2, '0');
-
 /**
  * The line of the last sync, in the device's time zone: "Last synced today at 18:04",
  * "Last synced 12 December at 18:04" (this year), "Last synced 12 December 2025 at
@@ -90,12 +86,7 @@ export const twoDigits = (value) => String(value).padStart(2, '0');
  */
 export function lastSyncText(lastSync, now) {
   if (lastSync === null) return 'Not synced yet';
-  const time = new Date(lastSync);
-  const clock = `${twoDigits(time.getHours())}:${twoDigits(time.getMinutes())}`;
-  const sameYear = time.getFullYear() === now.getFullYear();
-  if (sameYear && time.getMonth() === now.getMonth() && time.getDate() === now.getDate()) return `Last synced today at ${clock}`;
-  const day = `${time.getDate()} ${MONTHS[time.getMonth()]}${sameYear ? '' : ` ${time.getFullYear()}`}`;
-  return `Last synced ${day} at ${clock}`;
+  return `Last synced ${dayAndTime(lastSync, now)}`;
 }
 
 /** The lines of a sync that failed, by its reason (data/sync/sync-run.js); `{cloud}` is the provider's name. */

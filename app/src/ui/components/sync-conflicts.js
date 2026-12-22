@@ -20,7 +20,7 @@ import { html } from '../html.js';
 import { keyChip } from './key-chip.js';
 import { checkboxRow } from './checkbox-row.js';
 import { shiftText } from './transpose-panel.js';
-import { MONTHS, twoDigits } from './sync-section.js';
+import { MONTHS, twoDigits } from '../../domain/day-time.js';
 import { splitLines } from '../../domain/songs.js';
 import { sameTags } from '../../domain/song-tags.js';
 

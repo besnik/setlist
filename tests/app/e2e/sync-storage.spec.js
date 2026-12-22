@@ -46,7 +46,8 @@ test('deletion marks and change times', async ({ page }) => {
     expect(await inStore(page, 'setlists', 'getAll')).toEqual(setlists);
     expect(await marks(page)).toEqual([]);
     expect(await inStore(page, 'syncBase', 'getAll')).toEqual([]);
-    expect(await storedVersion(page)).toBe(4);
+    expect(await inStore(page, 'guest', 'getAll')).toEqual([]); // version 5 (live-room.md)
+    expect(await storedVersion(page)).toBe(5);
   });
 
   // Rule: a new change time is later than the stored one (at least 1 ms), even when

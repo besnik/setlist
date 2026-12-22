@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.22.3';
+const VERSION = '2026.12.22.4';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -34,6 +34,7 @@ const FILES = [
   'src/data/library-repository.js',
   'src/data/sample-setlists.js',
   'src/data/sample-songs.js',
+  'src/data/guest-setlist-repository.js',
   'src/data/setlist-repository.js',
   'src/data/settings-repository.js',
   'src/data/song-repository.js',
@@ -54,9 +55,11 @@ const FILES = [
   'src/domain/chordpro.js',
   'src/domain/columns.js',
   'src/domain/chords.js',
+  'src/domain/day-time.js',
   'src/domain/export-file-names.js',
   'src/domain/feedback-mail.js',
   'src/domain/font-size.js',
+  'src/domain/guest-setlist.js',
   'src/domain/import-kind.js',
   'src/domain/import-plan.js',
   'src/domain/library-file-records.js',
@@ -94,6 +97,7 @@ const FILES = [
   'src/ui/error-notice.js',
   'src/ui/log.js',
   'src/ui/menu.js',
+  'src/ui/play-queues.js',
   'src/ui/routes.js',
   'src/ui/router.js',
   'src/ui/song-draft.js',
@@ -117,6 +121,7 @@ const FILES = [
   'src/ui/components/checkbox-row.js',
   'src/ui/components/chordpro-sheet.js',
   'src/ui/components/dialog.js',
+  'src/ui/components/guest-setlist.js',
   'src/ui/components/help-button.js',
   'src/ui/components/import-message.js',
   'src/ui/components/key-chip.js',

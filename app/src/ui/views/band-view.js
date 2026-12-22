@@ -1,11 +1,13 @@
 // The Band screen (product spec live-room.md, Band tab, M300): the page header and the
-// Live room card — a line of what a live room is, Join a room and Start a room, and
+// Live room card — a line of what a live room is, or the guest setlist after a room
+// (components/guest-setlist.js, T-221), Join a room and Start a room, and
 // while the device is offline the line that joining and starting need the internet.
 // Start a room asks for the band access key when none is kept (components/band-key-dialog.js,
 // T-220); the forms come with T-222 (start) and T-223 (join), and until then the Band tab is hidden (components/tab-bar.js). A pure view: state in, HTML out.
 
 import { html } from '../html.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
+import { guestSetlistBlock, removeGuestQuestion } from '../components/guest-setlist.js';
 import { tabBar } from '../components/tab-bar.js';
 
 /** The place of the offline line in the card (empty while online). */
@@ -20,9 +22,10 @@ export const START_ROOM_ACTION = 'start-room';
 
 /**
  * The whole screen.
- * @param {{ online: boolean }} state
+ * @param {{ online: boolean, guest: import('../../domain/guest-setlist.js').GuestSetlist | null, continueId: string | null, now: Date }} state
+ *   guest: the guest setlist kept on the device; continueId: its song to continue with
  */
-export function bandView({ online }) {
+export function bandView({ online, guest, continueId, now }) {
   return html`
     <div class="list-bar">
       <header class="page-header page-header--inline">
@@ -33,7 +36,9 @@ export function bandView({ online }) {
     </div>
     <section class="band-card" aria-labelledby="live-room-heading">
       <h2 class="band-card__heading" id="live-room-heading">${LIVE_ICON}Live room</h2>
-      <p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>
+      ${guest
+        ? guestSetlistBlock({ guest, continueId, now })
+        : html`<p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>`}
       <div class="band-card__buttons">
         <button class="pill-button pill-button--accent" type="button">Join a room</button>
         <button class="pill-button pill-button--plain-outline" type="button" data-action="${START_ROOM_ACTION}">Start a room</button>
@@ -41,6 +46,7 @@ export function bandView({ online }) {
       <div id="${BAND_OFFLINE_ID}" role="status">${offlineLine(online)}</div>
     </section>
     ${bandKeyDialog({ confirm: 'Continue' })}
+    ${guest && removeGuestQuestion(guest)}
     ${tabBar('band')}
   `;
 }

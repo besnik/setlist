@@ -17,7 +17,7 @@
 import { DELETED, SETLISTS, SONGS, askToKeepData, change, get, getAll, put, readOrSamples, sampleRecords } from './database.js';
 import { changeTime } from '../domain/change-time.js';
 import { songFieldErrors, validateSong } from '../domain/song-fields.js';
-import { NOTATIONS, songTranspose } from '../domain/songs.js';
+import { NOTATIONS, withTranspose } from '../domain/songs.js';
 import { removeSong, validateSetlist } from '../domain/setlists.js';
 
 /**
@@ -94,7 +94,6 @@ export async function updateSong(id, fields) {
  * @returns {Promise<import('../domain/songs.js').Song | null>}
  */
 export async function setSongTranspose(id, shift) {
-  if (songTranspose(shift) !== shift) throw new TypeError('Transposition not saved: not a whole number from −11 to +11');
   /** @type {import('../domain/songs.js').Song | null} */
   let saved = null;
   await change([SONGS], async (requests) => {
@@ -102,8 +101,7 @@ export async function setSongTranspose(id, shift) {
     if (record === undefined) return;
     const stored = validateSong(record);
     if (stored === null) throw new TypeError('Transposition not saved: the stored record is damaged');
-    const { transpose: _old, ...rest } = stored;
-    saved = { ...rest, ...(shift !== 0 && { transpose: shift }), updatedAt: changeTime(new Date().toISOString(), stored.updatedAt) };
+    saved = { ...withTranspose(stored, shift), updatedAt: changeTime(new Date().toISOString(), stored.updatedAt) };
     requests.put(SONGS, saved);
   });
   if (saved) askToKeepData();
