@@ -12,7 +12,8 @@ import { BAND_HASH, SETLISTS_HASH, SONGS_HASH } from '../routes.js';
 // The Band tab stays hidden until a live room can be joined and started in the app
 // (live-room.md, Band tab; CEO, 2026-12-22): the Songs and Setlists screens show two
 // tabs, the Band screen, reached only by its address, all three. T-223 sets it to true.
-const BAND_TAB_SHOWN = false;
+// The Settings screen's Live room section follows it too (views/settings-view.js).
+export const BAND_TAB_SHOWN = false;
 
 // The icons: 24 px, 2 px stroke in the tab's text color. Songs: a music note (T-150);
 // Setlists: a numbered list; Band: two people (T-218).

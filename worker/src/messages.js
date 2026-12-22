@@ -27,7 +27,7 @@
 
 import { parseJson } from '../../app/src/domain/library-file.js';
 import { PING, PONG, REFUSED } from '../../app/src/domain/room-protocol.js';
-import { cleanLine } from '../../app/src/domain/song-fields.js';
+import { readNickname as nicknameForm } from '../../app/src/domain/nickname.js';
 import { ERRORS, LIMITS } from './limits.js';
 
 // The heartbeat and the close code, shared with the app.
@@ -63,7 +63,7 @@ export function readMessage(data) {
 }
 
 /**
- * A nickname as kept: one line, trimmed (as the room name, room-file.js), 1–LIMITS.nicknameLength
+ * A nickname as kept, in the app's one form (domain/nickname.js): one line, trimmed, 1–LIMITS.nicknameLength
  * characters (UTF-16 code units, as a text field of a browser counts them).
  * @param {unknown} text
  * @returns {{ ok: true, nickname: string } | { ok: false, code: 'bad-request' | 'nickname-taken' }}
@@ -71,8 +71,8 @@ export function readMessage(data) {
  */
 export function readNickname(text) {
   if (typeof text !== 'string' || !text.isWellFormed()) return { ok: false, code: 'bad-request' };
-  const nickname = cleanLine(text);
-  if (nickname.length < 1 || nickname.length > LIMITS.nicknameLength) return { ok: false, code: 'bad-request' };
+  const nickname = nicknameForm(text);
+  if (nickname === '') return { ok: false, code: 'bad-request' };
   if (nicknameKey(nickname) === nicknameKey(LEADER_NAME)) return { ok: false, code: 'nickname-taken' };
   return { ok: true, nickname };
 }

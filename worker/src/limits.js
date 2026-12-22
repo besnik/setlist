@@ -4,6 +4,8 @@
 // Conservative starting values (CEO, 2026-12-20): each is confirmed with the CEO in the
 // task that first enforces it and loosened only when the statistics show a need.
 
+import { MAX_NICKNAME_LENGTH } from '../../app/src/domain/nickname.js';
+
 /** The limits, by name; the unit is in the comment. */
 export const LIMITS = Object.freeze({
   // The setlist of a room (T-205; CEO, 2026-12-21): a gig of 3 hours is about 36–50
@@ -16,7 +18,7 @@ export const LIMITS = Object.freeze({
 
   // Texts from people (T-207).
   roomNameLength: 40, // characters
-  nicknameLength: 24, // characters
+  nicknameLength: MAX_NICKNAME_LENGTH, // characters, shared with the app
 
   // One room (T-207, T-210; CEO, 2026-12-21). No limit of requests per address: a band
   // on the Wi-Fi of a club shares one address (address.js).

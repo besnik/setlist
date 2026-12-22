@@ -3,7 +3,9 @@
 // the header "Settings" and the settings grouped in sections, each with a section
 // heading and a card: Chords (M10) with the radio choice Chord notation, Play mode
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
-// choice Theme and below it the round swatches of Accent colour (T-154), Sync (M104, components/sync-section.js), then Data: a short text and
+// choice Theme and below it the round swatches of Accent colour (T-154), Sync (M104, components/sync-section.js), Live room
+// (T-220, components/live-room-section.js; hidden while the Band tab is, unless the device
+// keeps a nickname or a key), then Data: a short text and
 // Reset data…, with its question (its line about the cloud shown only while a cloud
 // is connected) and its failure message, and the empty dialog of a sync's conflict
 // questions (components/sync-conflicts.js). No tab bar, no More button,
@@ -12,8 +14,11 @@
 import { ACCENTS } from '../../domain/accent.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
+import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
+import { liveRoomSection, removeKeyQuestion } from '../components/live-room-section.js';
+import { BAND_TAB_SHOWN } from '../components/tab-bar.js';
 import { syncSection } from '../components/sync-section.js';
 import { syncConflictsDialog } from '../components/sync-conflicts.js';
 
@@ -70,10 +75,12 @@ const ACCENT_NAMES = {
  * The whole screen.
  * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
  *   theme: import('../../domain/theme.js').Theme, accent: import('../../domain/accent.js').Accent,
+ *   nickname: string, bandKey: string,
  *   sync: import('../components/sync-section.js').SyncCard }} settings
  *   the device's preferences shown, and the first state of the Sync card
  */
-export function settingsView({ chordNotation, playVideo, theme, accent, sync }) {
+export function settingsView({ chordNotation, playVideo, theme, accent, nickname, bandKey, sync }) {
+  const liveRoom = BAND_TAB_SHOWN || nickname !== '' || bandKey !== '';
   return html`
     ${backButton('Back')}
     <header class="page-header settings-header">
@@ -85,9 +92,11 @@ export function settingsView({ chordNotation, playVideo, theme, accent, sync }) 
     ${section('play-mode', 'Play mode', playModeContent(playVideo))}
     ${section('theme', 'Theme', themeContent(theme, accent))}
     ${section('sync', 'Sync', syncSection(sync))}
+    ${liveRoom && section('live-room', 'Live room', liveRoomSection({ nickname, bandKey }))}
     ${section('data', 'Data', dataContent())}
     ${resetQuestion()}
     ${resetFailure()}
+    ${liveRoom && html`${bandKeyDialog({ confirm: 'Save key' })}${removeKeyQuestion()}`}
     ${syncConflictsDialog()}
   `;
 }

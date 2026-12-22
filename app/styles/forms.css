@@ -334,6 +334,48 @@
   align-items: stretch;
 }
 
+/* The band access key question (components/band-key-dialog.js; live-room.md, look from
+   T-220): the text, the field in mono, the confirm button 16 px below it; then, after a
+   line, how to get a key and Request access. */
+.band-key__text {
+  margin: 0 0 var(--space-4);
+  color: var(--color-muted);
+}
+
+.band-key__field {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.band-key__button {
+  width: 100%;
+  margin-top: var(--space-4);
+}
+
+.band-key__help {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-line);
+}
+
+.band-key__heading {
+  margin: 0 0 var(--space-2);
+  font-family: inherit;
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.band-key__steps {
+  margin: 0;
+  padding-left: 1.3em;
+  color: var(--color-muted);
+}
+
+.band-key__steps li + li {
+  margin-top: var(--space-1);
+}
+
 /* The import conflict question: a label and one line per song or setlist that
    differs, each ending with an ellipsis; no bullets. */
 .conflict-list__label {

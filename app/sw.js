@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.22.2';
+const VERSION = '2026.12.22.3';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -48,6 +48,7 @@ const FILES = [
   'src/data/sync/sync-connection.js',
   'src/data/sync/sync-state.js',
   'src/domain/ai-prompt.js',
+  'src/domain/band-key.js',
   'src/domain/chord-name.js',
   'src/domain/chord-notation.js',
   'src/domain/chordpro.js',
@@ -61,6 +62,7 @@ const FILES = [
   'src/domain/library-file-records.js',
   'src/domain/library-file.js',
   'src/domain/resume.js',
+  'src/domain/nickname.js',
   'src/domain/room-protocol.js',
   'src/domain/accent.js',
   'src/domain/backup-reminder.js',
@@ -121,6 +123,9 @@ const FILES = [
   'src/ui/components/link-row.js',
   'src/ui/components/menu.js',
   'src/ui/components/failure-message.js',
+  'src/ui/band-key-flow.js',
+  'src/ui/components/band-key-dialog.js',
+  'src/ui/components/live-room-section.js',
   'src/ui/components/name-dialog.js',
   'src/ui/components/plain-sheet.js',
   'src/ui/components/play-bar.js',

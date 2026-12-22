@@ -20,6 +20,9 @@
 // fresh data, no new history entry), else in place of this address. When the reset
 // cannot be saved, nothing is forgotten and a message shows; the screen stays.
 //
+// The Live room section (T-220, live-room.md): the nickname is saved while it is typed;
+// Enter key asks for the band access key (ui/band-key-flow.js), Remove asks first.
+//
 // The Sync section (M104, sync.md) is ui/sync-flow.js on its card: it continues the
 // connect or the sync a sign-in left for. The reset question says that the device is
 // also disconnected when a cloud is connected, and a saved reset forgets the
@@ -29,8 +32,13 @@
 import { resetLibrary } from '../../data/library-repository.js';
 import { STORAGE_FAILURES } from '../../data/database.js';
 import {
-  forgetBackupState, forgetResumes, getAccent, getChordNotation, getPlayVideo, getTheme, setAccent, setChordNotation, setPlayVideo, setTheme,
+  forgetBackupState, forgetResumes, getAccent, getBandKey, getChordNotation, getNickname, getPlayVideo, getTheme,
+  setAccent, setBandKey, setChordNotation, setNickname, setPlayVideo, setTheme,
 } from '../../data/settings-repository.js';
+import { askBandKey } from '../band-key-flow.js';
+import {
+  BAND_KEY_ROW_ID, ENTER_KEY_ACTION, NICKNAME_ACTION, REMOVE_KEY_ACTION, REMOVE_KEY_DIALOG_ID, bandKeyRow,
+} from '../components/live-room-section.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -51,7 +59,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
     async load() {
       const syncState = await getSyncState();
-      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), accent: await getAccent(), syncState };
+      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), accent: await getAccent(), nickname: await getNickname(), bandKey: await getBandKey(), syncState };
     },
 
     show(root, /** @type {Omit<Parameters<typeof settingsView>[0], 'sync'> & { syncState: import('../../data/sync/sync-state.js').SyncState }} */ settings, navigation) {
@@ -87,8 +95,22 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
         navigation.closeGone();
       };
 
+      // Shows the key as it is now; its new button takes the focus of the replaced one.
+      const showKey = (key) => {
+        if (!shown) return;
+        render(part(BAND_KEY_ROW_ID), bandKeyRow(key));
+        part(BAND_KEY_ROW_ID).querySelector('button').focus();
+      };
+      const enterKey = async (_event, button) => showKey(await askBandKey(button));
+      const removeKey = async (_event, button) => {
+        if (await openDialog(part(REMOVE_KEY_DIALOG_ID), button) !== 'remove') return;
+        await setBandKey('');
+        showKey('');
+      };
+
       const stops = [
-        delegate(root, 'click', { back: navigation.close, 'reset-data': reset }),
+        delegate(root, 'click', { back: navigation.close, 'reset-data': reset, [ENTER_KEY_ACTION]: enterKey, [REMOVE_KEY_ACTION]: removeKey }),
+        delegate(root, 'input', { [NICKNAME_ACTION]: (_event, field) => setNickname(field.value) }),
         delegate(root, 'change', {
           [CHORD_NOTATION_ACTION]: (_event, radio) => setChordNotation(radio.value),
           [PLAY_VIDEO_ACTION]: (_event, box) => setPlayVideo(box.checked),
