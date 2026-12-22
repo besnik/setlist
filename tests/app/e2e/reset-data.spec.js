@@ -2,7 +2,7 @@
 // question and failure message"): the Data section's text and Reset data…; the question
 // (Cancel focused, Reset as danger) changes nothing when cancelled; Reset deletes every
 // song and setlist — damaged records too — and saves the samples as on the first start
-// (at the fixed old time), forgets play mode's places, deletion marks, the sync base, the guest setlist and the rooms this device leads, keeps the font size and shows the Songs screen with an
+// (at the fixed old time), forgets play mode's places, deletion marks, the sync base, the guest setlist and the live rooms of this device, keeps the font size and shows the Songs screen with an
 // empty search at the top. When storage is full or refused nothing changes and a
 // message shows. The data layer (resetLibrary) is also reached from the page, as in
 // storage.spec.js.
@@ -79,6 +79,8 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await inStore(page, 'guest', 'put', [{ id: 'guest', roomName: 'Barn', receivedAt: TIMES.updatedAt, setlist: MY_SETLIST, songs: [MY_SONG] }]);
   // A room this device leads (live-room.md, Start a room).
   await inStore(page, 'rooms', 'put', [{ pin: '4821', name: 'Barn', endsAt: TIMES.updatedAt, leaderToken: 'test-token', setlist: MY_SETLIST, songs: [MY_SONG] }]);
+  // A room this device is in as a member (live-room.md, Join a room); its server is not here.
+  await page.evaluate(() => localStorage.setItem('setlist.memberRoom', JSON.stringify({ pin: '5000', name: 'Barn', memberId: 'm1', secret: 'test-secret', joinedAt: new Date().toISOString() })));
   await page.evaluate(() => localStorage.setItem('setlist.fontSize', '24'));
   await page.evaluate(() => localStorage.setItem('setlist.columns', 'columns'));
   await page.evaluate(() => localStorage.setItem('setlist.playVideo', 'true'));
@@ -101,6 +103,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   await test.step('the question has its texts and buttons, Cancel is focused', async () => {
     await expect(question(page)).toContainText('All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.');
     await expect(question(page)).toContainText('To keep a copy, choose Back up everything in the ⋯ menu of the Songs screen first.');
+    await expect(question(page)).toContainText('The setlist “My gig” from a live room will be deleted too, and this device leaves the room. It is not in the backup.');
     await expect(question(page).getByRole('button')).toHaveText(['Cancel', 'Reset']);
     await expect(question(page).getByRole('button', { name: 'Reset' })).toHaveClass(/pill-button--danger\b/);
     await expect(question(page).getByRole('button', { name: 'Cancel' })).toBeFocused();
@@ -130,6 +133,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   expect(await inStore(page, 'syncBase', 'getAll')).toEqual([]);
   expect(await inStore(page, 'guest', 'getAll')).toEqual([]);
   expect(await inStore(page, 'rooms', 'getAll')).toEqual([]);
+  expect(await page.evaluate(() => localStorage.getItem('setlist.memberRoom'))).toBeNull();
   expect(await storedResume(page)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).toBeNull();
   await expect(page.getByRole('region', { name: 'Backup reminder' })).toHaveCount(0);

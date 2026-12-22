@@ -33,7 +33,7 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 ### Navigation *(M006)*
 
-The Songs and Setlists screens have a bottom tab bar Songs / Setlists; see [setlists.md](setlists.md#navigation-m006); M300 adds a third tab, Band, hidden until live rooms work in the app ([live-room.md](live-room.md#band-tab-m300-planned)).
+The Songs and Setlists screens have a bottom tab bar Songs / Setlists / Band; see [setlists.md](setlists.md#navigation-m006) and, for Band (M300), [live-room.md](live-room.md#band-tab-m300-planned).
 
 ### Install and offline
 

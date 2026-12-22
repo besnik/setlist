@@ -13,7 +13,6 @@ import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
 import { PLAY_ICON } from '../components/play-icon.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
-import { BAND_TAB_SHOWN } from '../components/tab-bar.js';
 import { backButton } from '../components/back-button.js';
 import { moreButton, moreMenu, setlistMenuItems } from '../components/menu.js';
 import { songRow } from '../components/song-row.js';
@@ -56,7 +55,7 @@ export function setlistView({ setlist, songs, continueId = null, notation = DEFA
           </div>
         </div>`}
     ${moreMenu(setlistMenuItems({ hasSongs: songs.length > 0 }))}
-    ${BAND_TAB_SHOWN && bandKeyDialog({ confirm: 'Continue' })}
+    ${bandKeyDialog({ confirm: 'Continue' })}
   `;
 }
 

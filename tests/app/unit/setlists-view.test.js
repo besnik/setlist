@@ -90,12 +90,12 @@ test('the header is in the list top bar', () => {
   assert.match(markup, /^\s*<div class="list-bar">\s*<header class="page-header page-header--inline">/);
 });
 
-// Rules (Navigation): both list screens have the tab bar; the shown screen's tab is active.
-test('the tab bar links both screens and marks the active tab', () => {
+// Rules (Navigation): the list screens have the tab bar; the shown screen's tab is active.
+test('the tab bar links the three screens and marks the active tab', () => {
   const tabs = (markup) => [...markup.matchAll(/<a class="tab-bar__tab" href="([^"]*)" data-action="switch-tab"( aria-current="page")?>/g)].map((m) => [m[1], Boolean(m[2])]);
-  assert.deepEqual(tabs(String(tabBar('songs'))), [['#/', true], ['#/setlists', false]]);
-  assert.deepEqual(tabs(String(tabBar('setlists'))), [['#/', false], ['#/setlists', true]]);
+  assert.deepEqual(tabs(String(tabBar('songs'))), [['#/', true], ['#/setlists', false], ['#/band', false]]);
+  assert.deepEqual(tabs(String(tabBar('setlists'))), [['#/', false], ['#/setlists', true], ['#/band', false]]);
   assert.match(String(tabBar('songs')), /<nav class="tab-bar" aria-label="Main">[\s\S]*>Songs<\/span>[\s\S]*>Setlists<\/span>/);
-  assert.deepEqual(tabs(String(songsView({ songs: [], shown: [], query: { text: '', tag: '' } }))), [['#/', true], ['#/setlists', false]]);
-  assert.deepEqual(tabs(String(setlistsView({ rows: [] }))), [['#/', false], ['#/setlists', true]]);
+  assert.deepEqual(tabs(String(songsView({ songs: [], shown: [], query: { text: '', tag: '' } }))), [['#/', true], ['#/setlists', false], ['#/band', false]]);
+  assert.deepEqual(tabs(String(setlistsView({ rows: [] }))), [['#/', false], ['#/setlists', true], ['#/band', false]]);
 });

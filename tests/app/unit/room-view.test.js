@@ -66,12 +66,17 @@ test('the questions name the person; Later and Cancel are the safe choices', () 
 
 test('Start a room lists the setlists with songs, the first one chosen', () => {
   const choices = /** @type {any} */ ([{ setlist: { id: 'a', name: EVIL }, songs: [{}] }, { setlist: { id: 'b', name: 'Gig' }, songs: [{}, {}] }]);
-  const markup = String(startRoomView({ choices, name: 'Gig "x"', message: 'You are offline.' }));
+  const markup = String(startRoomView({ memberOf: null, choices, name: 'Gig "x"', message: 'You are offline.' }));
   assert.match(markup, /value="Gig &quot;x&quot;" maxlength="40"/);
   assert.match(markup, /value="a"[^>]* checked>[\s\S]*1 song<[\s\S]*value="b"[^>]*data-action="choose-setlist" >[\s\S]*2 songs</);
   assert.match(markup, /class="warn-line">You are offline\.<[\s\S]*>Create room</);
   assert.doesNotMatch(markup, /<img/);
-  const none = String(startRoomView({ choices: [], name: '', message: null }));
+  const none = String(startRoomView({ memberOf: null, choices: [], name: '', message: null }));
   assert.match(none, /No setlist with songs/);
   assert.doesNotMatch(none, /create-room"/);
+  // A member of a room cannot lead one.
+  const member = String(startRoomView({ memberOf: EVIL, choices, name: 'Gig', message: null }));
+  assert.match(String(startRoomView({ memberOf: '', choices, name: '', message: null })), /asking to join a live room/);
+  assert.match(member, /This device is in the live room “&lt;img/);
+  assert.doesNotMatch(member, /<img|create-room"|<input/);
 });

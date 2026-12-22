@@ -26,6 +26,13 @@ export function roomNameError(name) {
 }
 
 /**
+ * Whether a value from outside (a stored record) is a room name as sent.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export const isRoomName = (value) => typeof value === 'string' && cleanRoomName(value) === value && roomNameError(value) === null;
+
+/**
  * The room name filled in for a setlist: its name, cut to the longest room name between
  * whole characters (half of an emoji would be refused by the server).
  * @param {string} setlistName

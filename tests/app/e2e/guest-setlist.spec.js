@@ -1,6 +1,6 @@
 // The guest setlist of a live room (product spec live-room.md, Guest setlist; T-221): one
-// walk from the setlist a room delivered to its Remove. No screen joins a room yet (T-223),
-// so the test saves it through the repository function that joining will call.
+// walk from the setlist a room delivered to its Remove. Joining a room is
+// join-room.spec.js; here the setlist is saved through the repository function it calls.
 // Unit-tested elsewhere: the check of the record (guest-setlist.test.js), the card's words
 // (band-view.test.js), where play mode closes to (routes.test.js). Reset data is a step of
 // reset-data.spec.js, the 320 px check of layout.spec.js.

@@ -1,6 +1,6 @@
 // Tab bar (product spec setlists.md, Navigation; design guidelines, "Components (M6)",
 // Tab bar): the bar at the bottom of the Songs, Setlists and Band screens with one tab
-// for each; the Band tab is hidden for now (BAND_TAB_SHOWN). Tabs are links to the
+// for each. Tabs are links to the
 // screens' addresses with the action `switch-tab`; the screen's action (ui/tabs.js)
 // replaces the address instead of adding a history entry. The active tab is marked with aria-current. Pure: the active tab in, HTML out.
 
@@ -8,12 +8,6 @@ import { html } from '../html.js';
 import { BAND_HASH, SETLISTS_HASH, SONGS_HASH } from '../routes.js';
 
 /** @typedef {'songs' | 'setlists' | 'band'} Tab */
-
-// The Band tab stays hidden until a live room can be joined and started in the app
-// (live-room.md, Band tab; CEO, 2026-12-22): the Songs and Setlists screens show two
-// tabs, the Band screen, reached only by its address, all three. T-223 sets it to true.
-// The Settings screen's Live room section follows it too (views/settings-view.js).
-export const BAND_TAB_SHOWN = false;
 
 // The icons: 24 px, 2 px stroke in the tab's text color. Songs: a music note (T-150);
 // Setlists: a numbered list; Band: two people (T-218).
@@ -34,9 +28,8 @@ const TABS = [
  * @param {Tab} active the tab of the shown screen
  */
 export function tabBar(active) {
-  const tabs = TABS.filter(({ tab }) => tab !== 'band' || BAND_TAB_SHOWN || active === 'band');
   return html`<nav class="tab-bar" aria-label="Main">
-  <div class="tab-bar__tabs">${tabs.map((tab) => tabLink(tab, tab.tab === active))}</div>
+  <div class="tab-bar__tabs">${TABS.map((tab) => tabLink(tab, tab.tab === active))}</div>
 </nav>`;
 }
 

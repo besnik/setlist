@@ -6,67 +6,118 @@
 // while offline it opens nothing. Then the Start a room screen (ui/start-room.js, T-222).
 // The rooms this device leads (T-222) are followed while the screen is shown: each block
 // says who is in and who wants to join; the answer is given on the room's screen.
+// The room it is in as a member (T-223) is followed the same way, with the setlist it
+// brought (ui/guest-room.js); Leave room asks first.
 // The guest setlist (T-221): Play is a link to play mode, whose close comes back here;
 // Remove asks first and then shows the screen again without it. A failed remove changes
 // nothing and reaches the app's one error message (ui/error-notice.js).
 
-import { getGuestSetlist, removeGuestSetlist } from '../../data/guest-setlist-repository.js';
+import { removeGuestSetlist } from '../../data/guest-setlist-repository.js';
 import { listLedRooms } from '../../data/led-rooms-repository.js';
 import { followLedRoom } from '../../data/room/led-room-connections.js';
-import { getResume } from '../../data/settings-repository.js';
-import { GUEST_SETLIST_ID } from '../../domain/guest-setlist.js';
-import { continueSongId } from '../../domain/resume.js';
-import { REMOVE_GUEST_ACTION, REMOVE_GUEST_DIALOG_ID } from '../components/guest-setlist.js';
-import { LED_ROOMS_ID, ledRoomBlocks } from '../components/led-rooms.js';
-import { closeDialogs, openDialog } from '../dialogs.js';
+import { leaveMemberRoom } from '../../data/room/member-room-connection.js';
+import { REMOVE_GUEST_ACTION, removeGuestQuestion } from '../components/guest-setlist.js';
+import { CANCEL_JOIN_ACTION, LEAVE_ROOM_ACTION, leaveRoomQuestion } from '../components/member-room.js';
+import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
+import { followGuestRoom, loadGuest } from '../guest-room.js';
 import { render } from '../html.js';
 import { renderKeepingFocus } from '../keep-focus.js';
-import { BAND_HASH } from '../routes.js';
+import { askLive } from '../live-question.js';
+import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
 import { tabActions } from '../tabs.js';
-import { BAND_OFFLINE_ID, START_ROOM_ACTION, bandView, offlineLine } from '../views/band-view.js';
+import {
+  BAND_ENDED_ID, BAND_GUEST_ID, BAND_OFFLINE_ID, BAND_QUESTION_ID, BAND_ROOMS_ID, JOIN_ROOM_ACTION, START_ROOM_ACTION,
+  bandGuest, bandRooms, bandView, endedLine, offlineLine,
+} from '../views/band-view.js';
+
+/** The lines with a place of their own. */
+const LINES = /** @type {const} */ ([[BAND_ENDED_ID, ({ member }) => endedLine(member)], [BAND_OFFLINE_ID, offlineLine]]);
+
+/** @typedef {{ kept: import('../guest-room.js').KeptGuest, ledRooms: import('../../domain/led-room.js').LedRoom[] }} BandData */
 
 /** @returns {import('../router.js').Screen} */
 export function createBandScreen() {
   let scroll = 0;
 
   return {
+    /** @returns {Promise<BandData>} */
     async load() {
-      const [guest, resume, ledRooms] = await Promise.all([getGuestSetlist(), getResume(GUEST_SETLIST_ID), listLedRooms()]);
-      return { guest, continueId: guest && continueSongId(resume, guest.songs), ledRooms };
+      const [kept, ledRooms] = await Promise.all([loadGuest(), listLedRooms()]);
+      return { kept, ledRooms };
     },
 
-    show(root, /** @type {{ guest: import('../../domain/guest-setlist.js').GuestSetlist | null, continueId: string | null, ledRooms: import('../../domain/led-room.js').LedRoom[] }} */ { ledRooms, ...data }, navigation) {
+    show(root, /** @type {BandData} */ { kept, ledRooms }, navigation) {
+      const part = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));
       // An ended room stays, saying so, until the screen is shown again.
       const rooms = ledRooms.map((room) => {
         const shown = { room, state: /** @type {import('../../data/room/led-room-connections.js').LedRoomState} */ (/** @type {unknown} */ (null)), stop: () => {} };
         return Object.assign(shown, followLedRoom(room, (state) => {
           shown.state = state;
-          renderKeepingFocus(/** @type {HTMLElement} */ (root.querySelector(`#${LED_ROOMS_ID}`)), ledRoomBlocks(rooms));
+          drawRooms();
         }));
       });
-      render(root, bandView({ ...data, rooms, online: navigator.onLine, now: new Date() }));
+      const followed = followGuestRoom(kept, (now) => {
+        mine = now;
+        drawRooms();
+        renderKeepingFocus(part(BAND_GUEST_ID), bandGuest({ ...mine, now: new Date() }));
+        drawLines();
+      });
+      let mine = followed.now;
+      render(root, bandView({ ...mine, rooms, online: navigator.onLine, now: new Date() }));
       window.scrollTo(0, scroll);
+      const shownLines = new Map(LINES.map(([id, line]) => [id, String(line({ online: navigator.onLine, member: mine.member }))]));
 
-      const follow = () => render(/** @type {HTMLElement} */ (root.querySelector(`#${BAND_OFFLINE_ID}`)), offlineLine(navigator.onLine));
-      window.addEventListener('online', follow);
-      window.addEventListener('offline', follow);
+      function drawRooms() {
+        const place = part(BAND_ROOMS_ID);
+        const focused = place.contains(document.activeElement);
+        renderKeepingFocus(place, bandRooms({ ...mine, rooms }));
+        // The focused control went away with its room (Leave room, Cancel).
+        if (focused && !place.contains(document.activeElement)) /** @type {HTMLElement} */ (place.querySelector('a, button')).focus();
+      }
+      /** Only a new line is written, so a screen reader says it once. */
+      function drawLines() {
+        for (const [id, lineOf] of LINES) {
+          const line = lineOf({ online: navigator.onLine, member: mine.member });
+          if (String(line) !== shownLines.get(id)) render(part(id), line);
+          shownLines.set(id, String(line));
+        }
+      }
+      window.addEventListener('online', drawLines);
+      window.addEventListener('offline', drawLines);
+
+      const ask = (template, button) => askLive(part(BAND_QUESTION_ID), template, button);
+      const leave = async (_event, button) => {
+        if (await ask(leaveRoomQuestion(mine.member), button) === 'leave') leaveMemberRoom();
+      };
+      const join = () => {
+        if (navigator.onLine) navigation.open(JOIN_HASH);
+      };
       const start = async (_event, button) => {
         if (navigator.onLine) await openStartRoom(button, navigation);
       };
       const removeGuest = async (_event, button) => {
-        const question = /** @type {HTMLDialogElement} */ (root.querySelector(`#${REMOVE_GUEST_DIALOG_ID}`));
-        if (await openDialog(question, button) !== 'remove') return;
+        const asked = mine.guest;
+        if (await ask(removeGuestQuestion(asked), button) !== 'remove') return;
+        if (mine.guest?.receivedAt !== asked.receivedAt) return; // a new one arrived meanwhile
         await removeGuestSetlist();
-        if (button.isConnected) await navigation.replace(BAND_HASH);
+        if (root.contains(part(BAND_ROOMS_ID))) await navigation.replace(BAND_HASH);
       };
-      const stop = delegate(root, 'click', { ...tabActions(navigation), [START_ROOM_ACTION]: start, [REMOVE_GUEST_ACTION]: removeGuest });
+      const stop = delegate(root, 'click', {
+        ...tabActions(navigation),
+        [JOIN_ROOM_ACTION]: join,
+        [START_ROOM_ACTION]: start,
+        [CANCEL_JOIN_ACTION]: leaveMemberRoom,
+        [LEAVE_ROOM_ACTION]: leave,
+        [REMOVE_GUEST_ACTION]: removeGuest,
+      });
       return () => {
         scroll = window.scrollY;
-        window.removeEventListener('online', follow);
-        window.removeEventListener('offline', follow);
+        window.removeEventListener('online', drawLines);
+        window.removeEventListener('offline', drawLines);
         rooms.forEach((room) => room.stop());
+        followed.stop();
         closeDialogs(root);
         stop();
       };

@@ -4,8 +4,7 @@
 // heading and a card: Chords (M10) with the radio choice Chord notation, Play mode
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
 // choice Theme and below it the round swatches of Accent colour (T-154), Sync (M104, components/sync-section.js), Live room
-// (T-220, components/live-room-section.js; hidden while the Band tab is, unless the device
-// keeps a nickname or a key), then Data: a short text and
+// (T-220, components/live-room-section.js), then Data: a short text and
 // Reset data…, with its question (its line about the cloud shown only while a cloud
 // is connected) and its failure message, and the empty dialog of a sync's conflict
 // questions (components/sync-conflicts.js). No tab bar, no More button,
@@ -18,7 +17,6 @@ import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
 import { liveRoomSection, removeKeyQuestion } from '../components/live-room-section.js';
-import { BAND_TAB_SHOWN } from '../components/tab-bar.js';
 import { syncSection } from '../components/sync-section.js';
 import { syncConflictsDialog } from '../components/sync-conflicts.js';
 
@@ -75,12 +73,11 @@ const ACCENT_NAMES = {
  * The whole screen.
  * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
  *   theme: import('../../domain/theme.js').Theme, accent: import('../../domain/accent.js').Accent,
- *   nickname: string, bandKey: string,
+ *   nickname: string, bandKey: string, guest: import('../../domain/guest-setlist.js').GuestSetlist | null, inRoom: boolean,
  *   sync: import('../components/sync-section.js').SyncCard }} settings
  *   the device's preferences shown, and the first state of the Sync card
  */
-export function settingsView({ chordNotation, playVideo, theme, accent, nickname, bandKey, sync }) {
-  const liveRoom = BAND_TAB_SHOWN || nickname !== '' || bandKey !== '';
+export function settingsView({ chordNotation, playVideo, theme, accent, nickname, bandKey, guest, inRoom, sync }) {
   return html`
     ${backButton('Back')}
     <header class="page-header settings-header">
@@ -92,11 +89,12 @@ export function settingsView({ chordNotation, playVideo, theme, accent, nickname
     ${section('play-mode', 'Play mode', playModeContent(playVideo))}
     ${section('theme', 'Theme', themeContent(theme, accent))}
     ${section('sync', 'Sync', syncSection(sync))}
-    ${liveRoom && section('live-room', 'Live room', liveRoomSection({ nickname, bandKey }))}
+    ${section('live-room', 'Live room', liveRoomSection({ nickname, bandKey }))}
     ${section('data', 'Data', dataContent())}
-    ${resetQuestion()}
+    ${resetQuestion(guest, inRoom)}
     ${resetFailure()}
-    ${liveRoom && html`${bandKeyDialog({ confirm: 'Save key' })}${removeKeyQuestion()}`}
+    ${bandKeyDialog({ confirm: 'Save key' })}
+    ${removeKeyQuestion()}
     ${syncConflictsDialog()}
   `;
 }
@@ -194,14 +192,17 @@ function dataContent() {
   `;
 }
 
-/** The question before a reset: Cancel (safe, focused) and Reset (danger); the line about the cloud is hidden until the screen shows it. */
-export function resetQuestion() {
+/** The question before a reset: Cancel (safe, focused) and Reset (danger); the line about the cloud is hidden until the screen shows it.
+ * @param {import('../../domain/guest-setlist.js').GuestSetlist | null} guest the setlist of a live room, which goes too
+ * @param {boolean} inRoom whether this device is in a live room as a member, which it leaves */
+export function resetQuestion(guest, inRoom) {
   return dialog({
     id: RESET_DIALOG_ID,
     title: 'Reset data?',
     content: html`
       <p>All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.</p>
       <p>To keep a copy, choose Back up everything in the ⋯ menu of the Songs screen first.</p>
+      ${guest && html`<p>The setlist “${guest.setlist.name}” from a live room will be deleted too${inRoom && ', and this device leaves the room'}. It is not in the backup.</p>`}
       <p id="${RESET_SYNC_LINE_ID}" hidden>This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back.</p>
     `,
     buttons: [

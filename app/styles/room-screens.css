@@ -46,6 +46,43 @@
   margin: var(--space-2) 0 0;
 }
 
+/* Join a room (look from T-223): Join stands below the fields, not in a fixed bar, which a
+   phone's keyboard would cover. */
+.join-form__pin {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+}
+
+.join-form__pin::placeholder {
+  color: var(--color-line);
+}
+
+.join-form__next {
+  margin-top: var(--space-4);
+}
+
+.join-form__message .warn-line {
+  margin: var(--space-3) 0 0;
+}
+
+/* The dot of a request that waits for the leader pulses, unless motion is unwelcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .online-dot--waiting[data-online="true"] {
+    animation: waiting-dot 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes waiting-dot {
+  50% { opacity: 0.25; }
+}
+
+/* Focused by the app when the step changes, for screen readers: no focus ring. */
+.join-step:focus-visible {
+  outline: none;
+}
+
 .room-card {
   margin-top: var(--space-2);
   padding: var(--space-4) var(--row-inset);

@@ -1,8 +1,10 @@
 // The way to the Start a room screen (live-room.md, *Band access key*), from the Live room
 // card and from a setlist's More menu: a device without a key is asked for it first. The
 // screen it is called from has the question in its view (components/band-key-dialog.js).
-// Without a network nothing is asked: the Start a room screen says so.
+// Without a network, or as a member of a
+// room, nothing is asked: the Start a room screen says why it cannot start one.
 
+import { memberRoomName } from '../data/room/member-room-connection.js';
 import { getBandKey } from '../data/settings-repository.js';
 import { askBandKey } from './band-key-flow.js';
 import { startRoomHash } from './routes.js';
@@ -13,6 +15,6 @@ import { startRoomHash } from './routes.js';
  * @param {string} [setlistId] the setlist to choose
  */
 export async function openStartRoom(button, navigation, setlistId) {
-  const ready = !navigator.onLine || await getBandKey() !== '' || (button.isConnected && await askBandKey(button) !== '');
+  const ready = !navigator.onLine || memberRoomName() !== null || await getBandKey() !== '' || (button.isConnected && await askBandKey(button) !== '');
   if (ready && button.isConnected) navigation.open(startRoomHash(setlistId));
 }
