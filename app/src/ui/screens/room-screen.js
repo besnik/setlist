@@ -13,10 +13,11 @@ import { render } from '../html.js';
 import { renderKeepingFocus } from '../keep-focus.js';
 import { ledRoomContinueId } from '../led-room-place.js';
 import { createRoomQuestions } from '../room-questions.js';
+import { joinHash } from '../routes.js';
 import { canShareText, shareText } from '../share-text.js';
 import { RIGHT_ACTION } from '../components/right-button.js';
 import { END_ROOM_ACTION, LOCK_ACTION } from '../components/room-controls.js';
-import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, ROOM_STATUS_ID, SHARE_PIN_ACTION, roomLive, roomStatus, roomView } from '../views/room-view.js';
+import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, ROOM_STATUS_ID, SHARE_LINK_ACTION, roomLive, roomStatus, roomView } from '../views/room-view.js';
 
 /** @returns {import('../router.js').Screen} */
 export function createRoomScreen() {
@@ -67,7 +68,7 @@ export function createRoomScreen() {
 
       const memberOf = (button) => live.state.status === 'online' && live.state.members.find(({ id }) => id === button.getAttribute('data-item'));
       const share = async () => {
-        const result = await shareText(inviteText(room));
+        const result = await shareText(inviteText(room, new URL(`./${joinHash(room.pin)}`, location.href).href));
         if (!place.isConnected) return;
         live = { ...live, copy: result === 'copied' || result === 'failed' ? result : null };
         draw();
@@ -86,7 +87,7 @@ export function createRoomScreen() {
       const stops = [
         delegate(root, 'click', {
           back: navigation.close,
-          [SHARE_PIN_ACTION]: share,
+          [SHARE_LINK_ACTION]: share,
           [ANSWER_ACTION]: questions.answerNow,
           [RIGHT_ACTION]: changeRight,
           [REMOVE_MEMBER_ACTION]: removeMember,

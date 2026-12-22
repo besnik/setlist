@@ -19,14 +19,14 @@ const view = ({ state = {}, ...live } = {}) => String(roomView(/** @type {any} *
   state: { status: 'online', code: null, waiting: [], members: [], song: 1, locked: false, ...state }, ...live,
 })));
 
-test('an empty room shows the PIN and Share PIN as the main thing to do', () => {
+test('an empty room shows the PIN and Share link as the main thing to do', () => {
   const markup = view();
   assert.match(markup, /Ends tomorrow at 18:04</);
   assert.match(markup, /class="room-pin ">4821</);
-  assert.match(markup, /pill-button--accent[^>]*data-action="share-pin">[\s\S]*Share PIN</);
+  assert.match(markup, /pill-button--accent[^>]*data-action="share-link">[\s\S]*Share link</);
   assert.match(markup, /pill-button--plain-outline[^>]*href="#\/play\/room\/4821\/b"/);
-  assert.match(markup, /Nobody yet\. Send the PIN to your band\./);
-  assert.match(view({ canShare: false }), />Copy PIN</);
+  assert.match(markup, /Nobody yet\. Send the link to your band\./);
+  assert.match(view({ canShare: false }), />Copy link</);
   assert.match(view({ copy: 'copied' }), />Copied</);
   assert.match(view({ copy: 'failed' }), /Could not copy\. Tell your band the PIN\./);
   assert.doesNotMatch(markup, /the-token|<img/);
@@ -35,7 +35,7 @@ test('an empty room shows the PIN and Share PIN as the main thing to do', () => 
 test('who waits is counted with Answer; the members have Can switch and Remove', () => {
   const markup = view({ state: { waiting: [{ id: 'r1', nickname: EVIL }], members: [ANNA, PETO] } });
   assert.match(markup, /&lt;img[^<]* wants to join<\/h2>[\s\S]*>Answer</);
-  assert.match(markup, /pill-button--plain-outline[^>]*data-action="share-pin"[\s\S]*pill-button--accent[^>]*href="#\/play\/room\/4821\/b"/);
+  assert.match(markup, /pill-button--plain-outline[^>]*data-action="share-link"[\s\S]*pill-button--accent[^>]*href="#\/play\/room\/4821\/b"/);
   assert.match(markup, /Anna<\/div>[\s\S]*Online<\/div>[\s\S]*data-item="m1" aria-pressed="true"\s+aria-label="Can switch: Anna"[\s\S]*aria-label="Remove Anna"/);
   assert.match(markup, /Offline<\/div>[\s\S]*data-item="m2" aria-pressed="false"/);
   assert.doesNotMatch(markup, /<img/);
@@ -50,16 +50,16 @@ test('while not connected it says so and nothing can be changed; an ended room o
   assert.match(view({ refusal: 'room-full' }), /The room is full\./);
   const ended = view({ state: { status: 'ended', code: 'room-ended' } });
   assert.match(ended, /The room ended\./);
-  assert.doesNotMatch(ended, /share-pin/);
+  assert.doesNotMatch(ended, /share-link/);
   assert.match(view({ state: { status: 'ended', code: 'update' } }), /Update the app to use live rooms\./);
 });
 
-test('a locked room says so in place of Share PIN, and Play is the main thing to do', () => {
+test('a locked room says so in place of Share link, and Play is the main thing to do', () => {
   assert.match(view(), /aria-pressed="false"\s+aria-label="Lock room"[^>]*>[\s\S]*<\/svg>Lock<[\s\S]*>End room</);
   const locked = view({ state: { locked: true } });
   assert.match(locked, /room-pin--locked[\s\S]*Locked\. Nobody else can join\.<[\s\S]*pill-button--accent[^>]*data-action="play-room"/);
   assert.match(locked, /aria-pressed="true"\s+aria-label="Lock room"[^>]*>[\s\S]*<\/svg>Locked<[\s\S]*Unlock the room to let people in\./);
-  assert.doesNotMatch(locked, /share-pin/);
+  assert.doesNotMatch(locked, /share-link/);
 });
 
 test('the questions name the person; Later and Cancel are the safe choices', () => {

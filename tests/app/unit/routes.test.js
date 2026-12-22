@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, JOIN_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playGuestHash, playRoomHash, playSetlistHash, roomHash, routeOf, setlistHash, songHash, startRoomHash } from '../../../app/src/ui/routes.js';
+import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, JOIN_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, joinHash, missingTo, playGuestHash, playRoomHash, playSetlistHash, roomHash, routeOf, setlistHash, songHash, startRoomHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -134,7 +134,11 @@ test('#/start-room and #/room/<PIN> are the leader\'s screens, #/join the member
   assert.deepEqual(routeOf(startRoomHash('a/1 ž')), { screen: 'start-room', id: 'a/1 ž' });
   assert.deepEqual(routeOf(roomHash('4821')), { screen: 'room', pin: '4821' });
   assert.deepEqual(routeOf(JOIN_HASH), { screen: 'join' });
-  for (const hash of ['#/join/', '#/join/4821', '#/start-room/', '#/start-room/a/b', '#/start-room/%E0', '#/room', '#/room/482', '#/room/48210', '#/room/abcd']) {
+  assert.deepEqual(routeOf(joinHash('4821')), { screen: 'join', pin: '4821' }, 'the link to join');
+  for (const hash of ['#/join/', '#/join/482', '#/join/48210', '#/join/abcd', '#/join/4821/x', '#/join/%E0']) {
+    assert.deepEqual(routeOf(hash), { screen: 'join' }, `${hash}: an empty form`);
+  }
+  for (const hash of ['#/joined', '#/start-room/', '#/start-room/a/b', '#/start-room/%E0', '#/room', '#/room/482', '#/room/48210', '#/room/abcd']) {
     assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
   }
 });

@@ -27,8 +27,10 @@ const LINES = Object.freeze({
 export const roomLine = (code) => (Object.hasOwn(LINES, code) ? LINES[code] : 'Live rooms are not available now. Try again later.');
 
 /**
- * The text a leader sends to the band. The link to join comes with T-227.
+ * The text a leader sends to the band: the link to join, and the PIN for who types it
+ * into the app (an iPhone opens the link in Safari, not in the app on the Home Screen).
  * @param {{ name: string, pin: string }} room
+ * @param {string} link
  * @returns {string}
  */
-export const inviteText = ({ name, pin }) => `Join our live room “${name}” in Setlist: PIN ${pin}`;
+export const inviteText = ({ name, pin }, link) => `Join our live room “${name}” in Setlist: ${link}\nPIN ${pin}`;
