@@ -25,13 +25,14 @@ Based on a throwaway prototype (Worker `room-prototype`, 2026-12-20, tried on ph
 ### Band tab *(M300, planned)*
 
 - Rule: the Songs screen and the Setlists screen get a third tab at the bottom, **Band**, after Songs and Setlists, with the address `#/band`. The tab bar rules of [setlists.md — Navigation](setlists.md#navigation-m006) hold for all three tabs (switching replaces the address; each screen keeps its scroll position while the app is open; the tab bar only on these three screens).
+- Rule *(T-218)*: until a live room can be joined and started in the app, the Band tab is **hidden** (CEO, 2026-12-22): the Songs and Setlists screens show two tabs. The Band screen opens only by its address `#/band` and shows all three tabs. The task that makes both work (T-223) shows the tab everywhere.
 - Rule: the Band screen is the home of the band features; it holds cards, today one: **Live room**. No "coming soon" cards.
 - Rule: the Live room card shows one of these states:
   - **nothing yet** — a line of what a live room is, and the buttons **Join a room** and **Start a room**;
   - **rooms you lead** — for each live room this device leads (at most 3): the room name, the PIN, the number of members inside, *Open room* (the leader's room screen) and *Play*;
   - **a room you are in** (as a member, also while waiting) — the room name, the state ("Waiting for the leader", "Connected", "Offline — playing from this device"), *Play* and *Leave room*;
   - **a guest setlist after the room** — the setlist's name, "From the room <name>, <day and time>", *Play*, *Save to my library* and *Remove*; and *Join a room*, *Start a room* again.
-- Rule: the Band tab works without a network: the card shows its state from the device; *Join a room* and *Start a room* say "You are offline. Connect to the internet to join or start a room." instead of opening a form.
+- Rule: the Band tab works without a network: the card shows its state from the device. Given the device is offline, then the card shows "You are offline. Connect to the internet to join or start a room." below the buttons at once, not only after a tap, and the line goes away when the connection returns; the buttons stay enabled but open no form (T-218).
 - Rule: the Setlist screen's More menu gets **Start live room** (the same flow as *Start a room*, with that setlist chosen). Given no band access key is stored, it opens the key step first (*Band access key*).
 
 ### Band access key *(M300, planned)*
@@ -211,10 +212,15 @@ For the CEO, not in the app; the operations and the data model are in the [serve
 
 Built from existing components: the tab bar, cards and pills, the dialog, the form fields, the play mode bars ([guidelines](../design/guidelines.md)). The UI is the key part of the live room (CEO, 2026-12-20): **every** extension or change of the UI in M300 — a new screen, card, bar, section, button or menu item — is decided by a clickable prototype with 2–3 variants **in its task** (`new-feature`, step 3), never written from this spec alone:
 
-- **Band tab and the Live room card** (T-218): where the third tab sits on a 320 px phone, the card's states.
+- **Band tab and the Live room card** (T-218, chosen by the CEO, 2026-12-22): one surface card, `--space-2` below the top bar: `--radius-card`, padding `--space-4` `--row-inset`.
+  - Heading "Live room" (`heading` step) with a 22 px live-signal icon in `--color-chord`; `--space-2` below it the line "Play one setlist together. When the leader changes the song, everyone follows." in `--color-muted`; `--space-4` below it the pills **Join a room** (accent) and **Start a room** (plain outline), `--space-2` apart: they fill the card's width, side by side where both fit, below each other on a 320 px phone. Join is first and filled, as most of a band only joins.
+  - The offline line: `--space-3` below the buttons, `small` in `--color-warn` on `--color-warn-tint`, `--radius-chip`, padding `--space-2` `--space-3`.
+  - The tab: third, after Setlists, with an icon of two people (24 px, 2 px stroke). The Band screen's header has no Add and no More button.
+  - The other states, as tried in the prototype, for the tasks that build them: a room is a block of the card above the buttons, a `--color-line` line between blocks: the name (`row` step, one line with an ellipsis), the state below it in small muted text with a dot, a leader's PIN at the right on `--color-tint`, then its buttons with *Play* in the accent. After the room, *Play* comes first, then *Save to my library* and *Remove*.
+  - Rejected: two large rows with an icon and an explanation (take the most room; only their always visible offline line was adopted) and a PIN field right on the card (the nickname needs a second step anyway, and nothing says what a live room is).
 - **Leader's room screen** (T-222): the PIN, sharing, the requests and members with their rights, lock and end.
 - **Join and waiting** (T-223): PIN and nickname, the room name while waiting.
-- **Band access key and Live room in Settings** (T-220): the key step, *Request access*, the Settings section with the nickname and the key.
+- **Band access key and Live room in Settings** (T-220): the key step, *Request access*, the Settings section with the nickname and the key. The prototype also answers what the Live room card shows without a stored key (CEO, 2026-12-22): recommended nothing — *Start a room* opens the key step, and joining needs no key — against a small hint at *Start a room*.
 - **Lock, end, leave, removed** (T-225): the questions and the lines on the card and in play mode.
 - **Save to my library and Remove** (T-226): their place on the card.
 - **Link to join** (T-227): the Join form opened by a link.

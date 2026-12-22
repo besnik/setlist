@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.21';
+const VERSION = '2026.12.22';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -139,6 +139,7 @@ const FILES = [
   'src/ui/components/unreadable-panel.js',
   'src/ui/components/video-block.js',
   'src/ui/screens/about-screen.js',
+  'src/ui/screens/band-screen.js',
   'src/ui/screens/export-setlists-screen.js',
   'src/ui/screens/export-songs-screen.js',
   'src/ui/screens/play-screen.js',
@@ -151,6 +152,7 @@ const FILES = [
   'src/ui/screens/song-screen.js',
   'src/ui/screens/songs-screen.js',
   'src/ui/views/about-view.js',
+  'src/ui/views/band-view.js',
   'src/ui/views/export-setlists-view.js',
   'src/ui/views/export-songs-view.js',
   'src/ui/views/play-view.js',
@@ -169,6 +171,7 @@ const FILES = [
   'theme-start.js',
   'styles/about-screen.css',
   'styles/ai-prompt.css',
+  'styles/band-screen.css',
   'styles/base.css',
   'styles/components.css',
   'styles/export-setlists-screen.css',

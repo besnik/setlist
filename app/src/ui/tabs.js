@@ -1,4 +1,4 @@
-// The tab bar's action (product spec setlists.md, Navigation), shared by the two
+// The tab bar's action (product spec setlists.md, Navigation), shared by the
 // screens that show the bar (components/tab-bar.js): tapping the other tab replaces
 // the address with its screen's, so a tab switch adds no history entry and Back goes
 // where it went before the switch. Tapping the active tab does nothing. A tap with a

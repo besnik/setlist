@@ -1,7 +1,7 @@
 // The app's addresses (product specs songs.md, "Song view (M3)" and "Manage songs
 // (M5)", and setlists.md, Navigation): the URL hash names the screen. `#/song/<id>`
 // is the Song view of one song, `#/song/<id>/edit` its edit form, `#/new` the form of
-// a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` the screen of one
+// a new song, `#/setlists` the Setlists screen, `#/band` the Band screen (live-room.md), `#/setlist/<id>` the screen of one
 // setlist, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its
 // song picker (Choose songs), `#/play/setlist/<id>/<song id>` play mode of a setlist at
 // that song (product spec play-mode.md, The play queue), `#/export` the Export songs
@@ -20,7 +20,7 @@
 // leaves to the previous website.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'band' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -28,6 +28,9 @@ export const SONGS_HASH = '#/';
 
 /** The address hash of the Setlists screen. */
 export const SETLISTS_HASH = '#/setlists';
+
+/** The address hash of the Band screen. */
+export const BAND_HASH = '#/band';
 
 /** The address hash of the form of a new song. */
 export const NEW_SONG_HASH = '#/new';
@@ -57,6 +60,7 @@ const PLAY_SETLIST_HASH = /^#\/play\/setlist\/([^/]+)\/([^/]+)$/;
 export function routeOf(hash) {
   if (hash === NEW_SONG_HASH) return { screen: 'new-song' };
   if (hash === SETLISTS_HASH) return { screen: 'setlists' };
+  if (hash === BAND_HASH) return { screen: 'band' };
   if (hash === EXPORT_SONGS_HASH) return { screen: 'export-songs' };
   if (hash === EXPORT_SETLISTS_HASH) return { screen: 'export-setlists' };
   if (hash === SETTINGS_HASH) return { screen: 'settings' };
@@ -138,7 +142,7 @@ function idOf(route) {
 
 /** @param {Closing | undefined} closing @param {Route} route @param {Route['screen'] | null} from @returns {Target} */
 function follow(closing, route, from) {
-  if (closing === undefined) return { hash: '' }; // no table row (the Songs and the Setlists screen): the Songs screen
+  if (closing === undefined) return { hash: '' }; // no table row (the screens with the tab bar): the Songs screen
   const back = from !== null && (closing.backFrom === 'any' || closing.backFrom.includes(from));
   return back ? BACK : { hash: closing.to(route) };
 }
@@ -146,8 +150,8 @@ function follow(closing, route, from) {
 /**
  * Where a screen closes to (its close or back button, Cancel, Escape, a Done that
  * ends it): back when it was opened from the screen it closes to, else that screen
- * in place of this address. A screen without a close (the Songs and the Setlists
- * screen) shows the Songs screen.
+ * in place of this address. A screen without a close (the ones with the
+ * tab bar) shows the Songs screen.
  * @param {Route} route the shown screen's route
  * @param {Route['screen'] | null} from the screen shown before it; null when the app started with it
  * @returns {Target}

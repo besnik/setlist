@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), [#331](https://github.com/besnik/setlist/pull/331) (T-213), [#332](https://github.com/besnik/setlist/pull/332) (T-214), [#333](https://github.com/besnik/setlist/pull/333) (T-215); the file grows with each task PR that uses a lead
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), [#331](https://github.com/besnik/setlist/pull/331) (T-213), [#332](https://github.com/besnik/setlist/pull/332) (T-214), [#333](https://github.com/besnik/setlist/pull/333) (T-215); the file grows with each task PR that uses a lead, [#337](https://github.com/besnik/setlist/pull/337) (T-218)
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -41,7 +41,9 @@
 | T-215 — light QA (security, stored data) | qa-lead | standard | 59,650 | 0:01 | 9 | 0 blocking, 2 should-fix (this record and the task's status, both done before the PR), 1 nit (fixed: a doc paragraph moved to *Keys*) |
 | T-216 — skill `live-room-admin`, CEO guide, admin token | GM | n/a | n/a | n/a | n/a | not measured; no lead (documents and a skill only) |
 | T-217 — register of bands in the skill `live-room-admin` | GM | n/a | n/a | n/a | n/a | not measured; no lead (documents and a skill only) |
-| **Total** | | | **675,186** | **0:40** | **86** | |
+| T-218 — Band screen: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-218 — QA (larger task: new screen) | qa-lead | standard | 70,714 | 0:01 | 15 | 1 blocking (fixed: a wrong import in a new unit test), 0 should-fix, 4 nits (3 fixed, 1 keep: scroll position after Reset data) |
+| **Total** | | | **745,900** | **0:41** | **101** | |
 
 ## What drove cost
 
@@ -63,3 +65,4 @@
 - T-215: no CEO stop (a clear, approved task; the GM's choices are in the PR: 30 days when not said, rows per day and key without sums).
 - T-216: no CEO stop (a clear, approved task; the GM's choices are in the PR: an environment of its own for the admin token, no token on previews). The skill's calls were tried against the server run locally with a throwaway token; production waits for the CEO to set the real one.
 - T-217: no CEO stop. The plan counted on the Google Drive connector alone; trying it showed that it finds, creates and reads a sheet but cannot change its content, so writing rows needs the Google Sheets connector, and the skill gives the row to enter by hand without it. The Drive connector also sees only the files it created, so the skill makes the folder and the sheet itself. With Google Sheets connected, adding, changing and clearing rows was tried on a throwaway sheet.
+- T-218: one CEO stop for the prototype (3 variants; card, people icon, tab hidden until rooms work). The layout e2e step found that the offline line never went away: `render()` refuses a plain empty string.

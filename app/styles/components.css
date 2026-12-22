@@ -6,11 +6,12 @@
 
 /* ---- Components (M6) (docs/product/design/guidelines.md, "Components (M6)") ---- */
 
-/* Tab bar (components/tab-bar.js): fixed at the bottom of the window on the Songs and
-   Setlists screens; the background spans the window, the two tabs share the column.
+/* Tab bar (components/tab-bar.js): fixed at the bottom of the window on the Songs,
+   Setlists and Band screens; the background spans the window, the tabs share the column.
    Screens with the bar make room for it below their content (base padding + bar). */
 #app[data-screen="songs"],
-#app[data-screen="setlists"] {
+#app[data-screen="setlists"],
+#app[data-screen="band"] {
   padding-bottom: calc(var(--tab-bar-height) + env(safe-area-inset-bottom) + var(--space-5));
 }
 

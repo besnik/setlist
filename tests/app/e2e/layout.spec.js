@@ -134,6 +134,18 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
   });
 
+  await test.step('Band: the Live room card and the three tabs, the offline line above the bar', async () => {
+    await page.goto('./#/band');
+    await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
+    await expect(page.locator('.tab-bar__tab')).toHaveCount(3);
+    await page.context().setOffline(true);
+    await expect(page.getByRole('status').getByText('You are offline.')).toBeVisible();
+    await expectFits(page);
+    await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
+    await page.context().setOffline(false);
+    await expect(page.getByText('You are offline.')).toBeHidden();
+  });
+
   await test.step('Setlist: a long name wraps, the last row above the bar with Play', async () => {
     await page.goto('./#/setlist/long');
     const heading = page.getByRole('heading', { name: LONG_NAME });

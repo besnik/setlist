@@ -12,7 +12,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 
 ### Navigation *(M006)*
 
-- Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active. *(M300, planned: a third tab, Band, after Setlists, by the same rules — [live-room.md](live-room.md#band-tab-m300-planned).)*
+- Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with two tabs, Songs and Setlists. The tab of the shown screen is marked as active. *(M300: a third tab, Band, after Setlists, by the same rules, hidden until live rooms work in the app — [live-room.md](live-room.md#band-tab-m300-planned).)*
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
 - Rule: switching tabs does not add to the history: the new screen's address replaces the current one. Back after a switch goes where Back went before the switch (e.g. out of the app), not to the other tab (CEO, 2026-11-29).
 - Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text, a tag filter (M203) and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
@@ -167,8 +167,8 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 └────────────────────────────────┘  + safe area at the bottom
 ```
 
-- Fixed at the bottom of the window, full window width; the two tabs share the width of the content column (on wide screens they stay in the column, the bar's background spans the window).
-- Icons: a music note for Songs (T-150), a numbered list for Setlists; the whole half is the target.
+- Fixed at the bottom of the window, full window width; the tabs (two; three on the Band screen, M300) share the width of the content column (on wide screens they stay in the column, the bar's background spans the window).
+- Icons: a music note for Songs (T-150), a numbered list for Setlists; the whole tab is the target.
 - The page gets extra bottom padding, so the last row can scroll above the bar. In landscape on a phone the bar stays and the page scrolls under it — accepted for a browse screen.
 
 ### Setlists screen

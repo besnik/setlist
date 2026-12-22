@@ -1,0 +1,49 @@
+// The Band screen (product spec live-room.md, Band tab, M300): the page header and the
+// Live room card — a line of what a live room is, Join a room and Start a room, and
+// while the device is offline the line that joining and starting need the internet.
+// The buttons do nothing yet: the forms come with T-222 (start) and T-223 (join), and
+// until then the Band tab is hidden (components/tab-bar.js). A pure view: state in, HTML out.
+
+import { html } from '../html.js';
+import { tabBar } from '../components/tab-bar.js';
+
+/** The place of the offline line in the card (empty while online). */
+export const BAND_OFFLINE_ID = 'band-offline';
+
+// The card's icon: a live signal, 22 px (live-room.md, UX and visual design).
+const LIVE_ICON = html`<svg class="band-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14"/></svg>`;
+
+/**
+ * The whole screen.
+ * @param {{ online: boolean }} state
+ */
+export function bandView({ online }) {
+  return html`
+    <div class="list-bar">
+      <header class="page-header page-header--inline">
+        <div class="page-header__text">
+          <h1>Band</h1>
+        </div>
+      </header>
+    </div>
+    <section class="band-card" aria-labelledby="live-room-heading">
+      <h2 class="band-card__heading" id="live-room-heading">${LIVE_ICON}Live room</h2>
+      <p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>
+      <div class="band-card__buttons">
+        <button class="pill-button pill-button--accent" type="button">Join a room</button>
+        <button class="pill-button pill-button--plain-outline" type="button">Start a room</button>
+      </div>
+      <div id="${BAND_OFFLINE_ID}" role="status">${offlineLine(online)}</div>
+    </section>
+    ${tabBar('band')}
+  `;
+}
+
+/**
+ * The line shown while the device is offline; nothing while online.
+ * @param {boolean} online
+ */
+export function offlineLine(online) {
+  return online ? html`` : html`<p class="band-card__offline">You are offline. Connect to the internet to join or start a room.</p>`;
+}
