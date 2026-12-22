@@ -168,7 +168,7 @@ How the server works, its API and its tables: the [server reference](../product/
 | You want | Write |
 |---|---|
 | Check that the token works | "Skontroluj admin token live room." |
-| A key for a band | "Vytvor kľúč pre kapelu." — the key shows **once**: send it to the band's leader. Say the band, the contact person and the contact too: they go with the label (e.g. `K-008`) into the [register](#live-room), never the key |
+| A key for a band | "Vytvor kľúč pre kapelu." — have ready the **band**, the **contact person**, the **contact** (e-mail, phone or profile) and, if you like, a note. The agent asks for what is missing, shows a summary and creates the key only after you confirm it. The key shows **once**: send it to the band's leader. The data go with the label (e.g. `K-008`) into the register below, never the key |
 | Keys and how much they are used | "Ukáž kľúče kapiel." |
 | Stop a key | "Zruš kľúč K-008." — its live rooms end too; the agent asks you to confirm |
 | Who a key belongs to | "Komu patrí K-008?" |
