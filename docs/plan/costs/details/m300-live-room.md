@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), [#331](https://github.com/besnik/setlist/pull/331) (T-213), [#332](https://github.com/besnik/setlist/pull/332) (T-214), [#333](https://github.com/besnik/setlist/pull/333) (T-215); the file grows with each task PR that uses a lead, [#337](https://github.com/besnik/setlist/pull/337) (T-218), [#338](https://github.com/besnik/setlist/pull/338) (T-219), [#339](https://github.com/besnik/setlist/pull/339) (T-220), [#341](https://github.com/besnik/setlist/pull/341) (T-221), [#344](https://github.com/besnik/setlist/pull/344) (T-224)
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), [#331](https://github.com/besnik/setlist/pull/331) (T-213), [#332](https://github.com/besnik/setlist/pull/332) (T-214), [#333](https://github.com/besnik/setlist/pull/333) (T-215); the file grows with each task PR that uses a lead, [#337](https://github.com/besnik/setlist/pull/337) (T-218), [#338](https://github.com/besnik/setlist/pull/338) (T-219), [#339](https://github.com/besnik/setlist/pull/339) (T-220), [#341](https://github.com/besnik/setlist/pull/341) (T-221), [#344](https://github.com/besnik/setlist/pull/344) (T-224), [#345](https://github.com/besnik/setlist/pull/345) (T-225)
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -57,7 +57,7 @@
 | T-224 — QA (larger task: play mode, order of events) | qa-lead | standard | 151,706 | 0:04 | 27 | 3 blocking (fixed: a room change under the Leave question, a new setlist arriving during play, a rejection lost during play), 1 should-fix (fixed), 3 suggestions (2 fixed, 1 to tech debt) |
 | T-225 — lock and end: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-225 — QA (larger task: new controls, order of events) | qa-lead | standard | 122,285 | 0:01 | 15 | 0 blocking, 0 should-fix, 6 suggestions (2 fixed) |
-| **Total** | | | **1,694,931** | **1:03** | **270** | |
+| **Total** | | | **1,817,216** | **1:04** | **285** | |
 
 ## What drove cost
 
