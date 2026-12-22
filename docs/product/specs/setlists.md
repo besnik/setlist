@@ -167,8 +167,8 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 └────────────────────────────────┘  + safe area at the bottom
 ```
 
-- Fixed at the bottom of the window, full window width; the two tabs share the width of the content column (on wide screens they stay in the column, the bar's background spans the window).
-- Icons: a music note for Songs (T-150), a numbered list for Setlists; the whole half is the target.
+- Fixed at the bottom of the window, full window width; the tabs (two; three on the Band screen, M300) share the width of the content column (on wide screens they stay in the column, the bar's background spans the window).
+- Icons: a music note for Songs (T-150), a numbered list for Setlists; the whole tab is the target.
 - The page gets extra bottom padding, so the last row can scroll above the bar. In landscape on a phone the bar stays and the page scrolls under it — accepted for a browse screen.
 
 ### Setlists screen

@@ -1,8 +1,8 @@
 // Tab bar (product spec setlists.md, Navigation; design guidelines, "Components (M6)",
 // Tab bar): the bar at the bottom of the Songs, Setlists and Band screens with one tab
-// for each; the Band tab is hidden for now (BAND_TAB_SHOWN). Tabs are links to the screens' addresses with the action `switch-tab`; the
-// screen's action (ui/tabs.js) replaces the address instead of adding a history
-// entry. The active tab is marked with aria-current. Pure: the active tab in, HTML out.
+// for each; the Band tab is hidden for now (BAND_TAB_SHOWN). Tabs are links to the
+// screens' addresses with the action `switch-tab`; the screen's action (ui/tabs.js)
+// replaces the address instead of adding a history entry. The active tab is marked with aria-current. Pure: the active tab in, HTML out.
 
 import { html } from '../html.js';
 import { BAND_HASH, SETLISTS_HASH, SONGS_HASH } from '../routes.js';

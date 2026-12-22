@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bandView, offlineLine } from '../../../app/src/ui/views/band-view.js';
-import { SafeHtml } from '../../../app/src/ui/html.js';
+import { render } from '../../../app/src/ui/html.js';
 import { tabBar } from '../../../app/src/ui/components/tab-bar.js';
 
 const labels = (markup) => [...String(markup).matchAll(/tab-bar__label">([^<]*)</g)].map((m) => m[1]);
@@ -25,9 +25,10 @@ test('offline the card says that joining and starting need the internet', () => 
   const markup = String(bandView({ online: false }));
   assert.match(markup, /role="status"><p [^>]*>You are offline\. Connect to the internet to join or start a room\.<\/p>/);
   assert.doesNotMatch(markup, /disabled/);
-  // Online the line is an empty template, as render() refuses a plain ''.
-  assert.ok(offlineLine(true) instanceof SafeHtml);
-  assert.equal(String(offlineLine(true)), '');
+  // Back online the line is emptied: a template, as render() refuses a plain ''.
+  const place = /** @type {any} */ ({ innerHTML: String(offlineLine(false)) });
+  render(place, offlineLine(true));
+  assert.equal(place.innerHTML, '');
 });
 
 // Rule: the Band tab is hidden until rooms work in the app; the Band screen shows all three.
