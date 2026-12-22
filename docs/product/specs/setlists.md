@@ -216,7 +216,7 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 └────────────────────────────────┘  outline, Play accent and wider (1 : 1.6)
 ```
 
-- **No tab bar.** The screen top bar (guidelines, *Screen top bar*) stays at the top while the list scrolls: Back at the left; Edit (a pencil, a link, "Edit setlist") and More (*Export setlist*, [import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)) at the right.
+- **No tab bar.** The screen top bar (guidelines, *Screen top bar*) stays at the top while the list scrolls: Back at the left; Edit (a pencil, a link, "Edit setlist") and More (*Start live room* once live rooms show in the app, [live-room.md](live-room.md#band-tab-m300-planned), and *Export setlist*, [import-export.md](import-export.md#more-on-the-setlist-screen-and-the-song-view)) at the right.
 - **Heading:** the name in the `title` step, 8 px below the bar, the count below it.
 - **Song rows:** the card list (guidelines, *Card list*): position (muted, right-aligned, just `10`), title and artist, the key chip. The position column is as wide as the setlist's longest number — one, two or three digits (a setlist holds up to 500 songs), the digits all one width — so the numbers line up and a three-digit number never pushes into the row's edge or the title.
 - **Bar at the bottom:** the bottom action bar with two links: *Add songs* (plain outline pill with the plus) and *Play* (accent pill with ▶, the wider one, on the right thumb's side; *Continue* when there is a place). The page gets bottom padding for it. Not shown for an empty setlist.

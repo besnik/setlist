@@ -105,6 +105,11 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await expect(page.getByText('11 songs')).toBeVisible();
   await inStore(page, 'setlists', 'put', SETLISTS);
   await inStore(page, 'songs', 'put', SONGS);
+  // A room this device leads; the room's server is not here, so the leader stays offline.
+  await inStore(page, 'rooms', 'put', [{
+    pin: '4821', name: 'W'.repeat(40), endsAt: '2100-01-01T10:00:00.000Z', leaderToken: 'test-token', songs: SONGS,
+    setlist: { id: 'long', name: LONG_NAME, songIds: SONGS.map(({ id }) => id), ...times },
+  }]);
   await inStore(page, 'guest', 'put', [{
     id: 'guest', roomName: 'W'.repeat(40), receivedAt: TIME, songs: SONGS,
     setlist: { id: 'long', name: LONG_NAME, songIds: SONGS.map(({ id }) => id), ...times },
@@ -138,17 +143,31 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
   });
 
-  await test.step('Band: the Live room card with a guest setlist (its long name shortened) and the three tabs, the offline line above the bar', async () => {
+  await test.step('Band: the Live room card with a led room and a guest setlist (their long names shortened) and the three tabs, the offline line above the bar', async () => {
     await page.goto('./#/band');
     await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
     await expect(page.locator('.tab-bar__tab')).toHaveCount(3);
-    await expectShortened(page.locator('.band-room__name'));
+    await expect(page.locator('.band-room__name')).toHaveCount(2);
+    for (const name of await page.locator('.band-room__name').all()) await expectShortened(name);
     await page.context().setOffline(true);
     await expect(page.getByRole('status').getByText('You are offline.')).toBeVisible();
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
     await page.context().setOffline(false);
     await expect(page.getByText('You are offline.')).toBeHidden();
+  });
+
+  await test.step('Start a room: the last setlist above the bar with its line; the room of the leader', async () => {
+    await page.goto('./#/start-room');
+    await expect(page.getByRole('radio')).toHaveCount(3);
+    await page.context().setOffline(true);
+    await expect(page.getByText('You are offline.')).toBeVisible();
+    await expectFits(page);
+    await expectLastAboveBar(page, page.locator('.start-room__list li'), page.locator('.action-bar'));
+    await page.context().setOffline(false);
+    await page.goto('./#/room/4821');
+    await expect(page.locator('.room-pin')).toHaveText('4821');
+    await expectFits(page);
   });
 
   await test.step('Setlist: a long name wraps, the last row above the bar with Play', async () => {

@@ -48,7 +48,8 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-accent-fill-end` | `#c2410c` | `#ff7a4d` | The end of the fill's diagonal blend (`--color-accent-fill-gradient`, painted over the fill); the fill itself for a colour of its own, the pair's other colour for a pair (T-154) |
 | `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M005) |
 | `--color-warn` | `#a15c07` | `#f5b83d` | Warnings that are not errors: the warning chip and the ring of an unreadable chord (from T-101) |
-| `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord and of the open warning chip (from T-101) |
+| `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord, of the open warning chip (from T-101) and of the warning line |
+| `--color-online` | `#2e9e5b` | `#4cc47c` | The dot of who is online in a live room, always beside the word (from T-222) |
 
 #### Accent colours *(T-154)*
 
@@ -370,3 +371,7 @@ Used by the Songs and Setlists screens, the Setlist screen and the Song view ([i
 ### Dialog with stacked buttons
 
 - For a question with more than two answers (the import conflict question): the buttons stack, full width, `--space-2` apart, the recommended one (accent) first and the safe one last. The title gets the focus (not the safe button: Safari scrolls the dialog to a focused last button), so the dialog opens scrolled to its top; the safe one is still what Escape, a tap outside and Back choose.
+
+### Warning line *(T-222)*
+
+- One line that says why something does not work now or that somebody waits (the live room's card and screens): `small` in `--color-warn` on `--color-warn-tint`, `--radius-chip`, padding `--space-2` `--space-3`, `--space-3` below what it belongs to. It is the class `.warn-line`; the place around it is a `role="status"` when it comes by itself.

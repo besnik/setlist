@@ -32,7 +32,7 @@ import { html } from '../html.js';
  * @property {string} [action] the button does not answer the question: the screen does
  *   this action (data-action) and the dialog stays open; never the safe choice (not first)
  * @property {string} [className] a class added to the button, with action
- * @property {'plain' | 'accent' | 'danger'} [variant] the pill button's look; 'plain' by default
+ * @property {'plain' | 'plain-outline' | 'accent' | 'danger'} [variant] the pill button's look; 'plain' by default
  * @property {boolean} [submit] Enter in a text field of the dialog chooses this button
  */
 

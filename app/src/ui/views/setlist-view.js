@@ -1,6 +1,6 @@
 // The Setlist screen (product spec setlists.md, Setlist; look from T-152): a sticky
-// screen top bar (Back, then Edit — a link — and the More button, its menu: Export
-// setlist), the setlist's name as the heading (it wraps, never shortened) with the
+// screen top bar (Back, then Edit — a link — and the More button, its menu: Start
+// live room, Export setlist), the setlist's name as the heading (it wraps, never shortened) with the
 // number of its songs, then its songs in order in a card list — each row with its
 // position (a column as wide as the longest number), linked to play mode at that song
 // (the song to continue with marked) — or an empty state with Add songs. Below, a fixed bar with Add songs and Play (accent; Continue,
@@ -12,8 +12,10 @@ import { html } from '../html.js';
 import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
 import { PLAY_ICON } from '../components/play-icon.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
+import { bandKeyDialog } from '../components/band-key-dialog.js';
+import { BAND_TAB_SHOWN } from '../components/tab-bar.js';
 import { backButton } from '../components/back-button.js';
-import { SETLIST_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
+import { moreButton, moreMenu, setlistMenuItems } from '../components/menu.js';
 import { songRow } from '../components/song-row.js';
 import { chooseSongsHash, editSetlistHash, playSetlistHash } from '../routes.js';
 import { songCountLabel } from '../../domain/songs.js';
@@ -53,7 +55,8 @@ export function setlistView({ setlist, songs, continueId = null, notation = DEFA
             <a class="pill-button pill-button--accent setlist-bar__play" href="${playSetlistHash(setlist.id, continueId ?? songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>
           </div>
         </div>`}
-    ${moreMenu(SETLIST_MENU_ITEMS)}
+    ${moreMenu(setlistMenuItems({ hasSongs: songs.length > 0 }))}
+    ${BAND_TAB_SHOWN && bandKeyDialog({ confirm: 'Continue' })}
   `;
 }
 

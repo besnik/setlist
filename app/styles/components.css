@@ -543,3 +543,30 @@
   color: var(--color-muted);
   font-weight: inherit;
 }
+
+/* Warning line: why something does not work now or what waits for the user, in the live
+   room's card and screens. */
+.warn-line {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-chip);
+  background: var(--color-warn-tint);
+  color: var(--color-warn);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+  overflow-wrap: anywhere;
+}
+
+/* Online dot: 8 px before a state in words (the live room); muted when offline. */
+.online-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--color-muted);
+}
+
+.online-dot[data-online="true"] {
+  background: var(--color-online);
+}

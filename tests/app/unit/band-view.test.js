@@ -9,7 +9,7 @@ import { render } from '../../../app/src/ui/html.js';
 import { tabBar } from '../../../app/src/ui/components/tab-bar.js';
 
 const NOW = new Date(2026, 11, 22, 21, 0);
-const card = (state = {}) => bandView({ online: true, guest: null, continueId: null, now: NOW, ...state });
+const card = (state = {}) => bandView({ online: true, guest: null, continueId: null, now: NOW, rooms: [], ...state });
 const labels = (markup) => [...String(markup).matchAll(/tab-bar__label">([^<]*)</g)].map((m) => m[1]);
 
 // Rule: with nothing yet, the card says what a live room is and offers Join and Start.
@@ -38,6 +38,22 @@ test('the card shows the guest setlist after the room', () => {
   assert.match(shown, /href="#\/play\/guest\/a%2F1">[\s\S]*<\/svg>Play<[\s\S]*>Remove<[\s\S]*>Join a room<[\s\S]*>Start a room</);
   assert.doesNotMatch(shown, /Play one setlist together/);
   assert.match(String(card({ guest, continueId: 'b' })), /href="#\/play\/guest\/b">[\s\S]*<\/svg>Continue</);
+});
+
+// Rule (Band tab, "rooms you lead"): each with its name, state, PIN, who wants to join and
+// Open room; Join and Start stay, both outlined. A nickname is text, never HTML.
+test('the card shows the rooms this device leads', () => {
+  const room = (pin, state) => /** @type {any} */ ({ room: { pin, name: `Room ${pin}` }, state: { status: 'online', code: null, waiting: [], members: [], ...state } });
+  const markup = String(card({ rooms: [
+    room('4821', { members: [{}, {}], waiting: [{ id: 'r', nickname: '<b>Zuzka</b>' }] }),
+    room('5000', { status: 'offline', waiting: [], members: [{}] }),
+    room('6000', { status: 'ended', code: 'room-ended' }),
+  ] }));
+  assert.match(markup, /Room 4821<[\s\S]*2 members<[\s\S]*aria-label="PIN 4821"[\s\S]*&lt;b&gt;Zuzka&lt;\/b&gt; wants to join<[\s\S]*href="#\/room\/4821">Open room</);
+  assert.match(markup, /Room 5000<[\s\S]*Offline\. Connecting again…<[\s\S]*href="#\/room\/5000"/);
+  assert.match(markup, /Room 6000<[\s\S]*The room ended\.</);
+  assert.doesNotMatch(markup, /#\/room\/6000|<b>|Play one setlist together/);
+  assert.match(markup, /pill-button--plain-outline" type="button">Join a room</);
 });
 
 // Rule: Start a room without a key opens the key question, which says how to get one;

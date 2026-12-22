@@ -2,7 +2,8 @@
 // (components/band-key-dialog.js, rendered by the screen) and keeps a key of the right
 // form on the device; anything else shows "Invalid key." and the question stays open.
 // The field shows capitals and dashes by itself while the user types.
-// Whether the server takes the key shows only when a room is created (T-222).
+// Whether the server takes the key shows only when a room is created: the Start a room
+// screen then asks again with "Invalid key." (T-222).
 
 import { getBandKey, setBandKey } from '../data/settings-repository.js';
 import { groupKey, normalizeKey } from '../domain/band-key.js';
@@ -12,19 +13,20 @@ import { render } from './html.js';
 
 /**
  * @param {Element} opener the button that asks; gets the focus back
- * @returns {Promise<string>} the key now kept on the device; '' when there is none
- *   (cancelled)
+ * @param {string | null} [message] shown at once: INVALID_KEY when the server refused the
+ *   kept key, which stays kept until another is entered
+ * @returns {Promise<string>} the key entered, now kept on the device; '' when cancelled
  */
-export async function askBandKey(opener) {
+export async function askBandKey(opener, message = null) {
   const dialog = /** @type {HTMLDialogElement} */ (document.getElementById(BAND_KEY_DIALOG_ID));
   const field = /** @type {HTMLInputElement} */ (document.getElementById(BAND_KEY_FIELD_ID));
-  const show = (message) => {
-    render(/** @type {HTMLElement} */ (document.getElementById(BAND_KEY_MESSAGE_ID)), bandKeyMessage(message));
-    field.setAttribute('aria-invalid', String(message !== null));
+  const show = (line) => {
+    render(/** @type {HTMLElement} */ (document.getElementById(BAND_KEY_MESSAGE_ID)), bandKeyMessage(line));
+    field.setAttribute('aria-invalid', String(line !== null));
   };
-  if (dialog.open) return getBandKey(); // a second tap before the question showed
+  if (dialog.open) return ''; // a second tap before the question showed
   field.value = '';
-  show(null);
+  show(message);
   // Typed at the end of the field only, so the cursor never jumps; while a keyboard still
   // composes the text (Android), the dashes wait until it is done or the field is left.
   const group = () => {
@@ -37,7 +39,7 @@ export async function askBandKey(opener) {
   field.addEventListener('compositionend', group);
   field.onchange = () => { field.value = groupKey(field.value); };
 
-  await openDialog(dialog, opener, {
+  const choice = await openDialog(dialog, opener, {
     check: async () => {
       const key = normalizeKey(field.value);
       if (key === null) {
@@ -51,5 +53,5 @@ export async function askBandKey(opener) {
   });
   field.removeEventListener('compositionend', group);
   field.value = ''; // the key stays nowhere in the page
-  return getBandKey();
+  return choice === 'save' ? getBandKey() : '';
 }

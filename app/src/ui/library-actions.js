@@ -17,6 +17,8 @@
 // Settings: opens the Settings screen (ui/screens/settings-screen.js). About Setlist:
 // opens the About screen (ui/screens/about-screen.js).
 //
+// Start live room: opens the Start a room screen with the setlist (ui/start-room.js).
+//
 // Print song: opens the system's print dialog; the print layout is styles/print.css.
 //
 // Back up everything, Export setlist, Export song: read the stored data when the item
@@ -39,6 +41,7 @@ import { importFile } from './import-flow.js';
 import { READ_FAILURE, showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
+import { openStartRoom } from './start-room.js';
 import { ABOUT_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, SETLISTS_HASH, SETTINGS_HASH } from './routes.js';
 
 /** @typedef {(button: HTMLElement) => Promise<unknown> | void} ItemAction what a menu item does; `button` is the More button */
@@ -73,6 +76,7 @@ export function moreMenuActions(navigation, { onBackedUp = () => {} } = {}) {
  */
 export function setlistMenuActions(setlistId, navigation) {
   return moreButtonAction({
+    'start-live-room': (button) => openStartRoom(button, navigation, setlistId),
     'export-setlist': async (button) => {
       if ((await exportSetlist(setlistId, button)) === 'gone') navigation.replace(SETLISTS_HASH);
     },

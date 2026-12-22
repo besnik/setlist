@@ -36,7 +36,10 @@ test('the band access key is asked for once, kept, removed and entered again in 
   });
 
   await test.step('the key is kept: Start a room does not ask again', async () => {
+    await expect(page.getByRole('heading', { name: 'Start a room' })).toBeVisible();
+    await page.getByRole('button', { name: 'Back' }).click();
     await start.click();
+    await expect(page.getByRole('heading', { name: 'Start a room' })).toBeVisible();
     await expect(question).toBeHidden();
   });
 

@@ -1,0 +1,143 @@
+// The leader's way through a live room (product spec live-room.md, *Start a room*, *Letting
+// people in*, *Band tab*; T-222): one walk from Start a room to a member removed. The room's
+// server is played by the test: POST /api/room/create and the WebSocket. The app's client
+// against the real server: tests/worker/runtime/app-client.test.js.
+
+import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
+
+const ROOM = { pin: '4821', name: 'Barn gig', endsAt: '2100-01-01T10:00:00.000Z', leaderToken: 'test-leader-token' };
+
+/** The room's server: refuses the first key, then plays a room with who waits and who is in. */
+async function fakeRoom(page) {
+  const room = { creates: 0, sent: [], waiting: [], members: [], socket: null, people: () => {} };
+  await page.route('**/api/room/create', (route) => {
+    room.creates += 1;
+    return room.creates === 1
+      ? route.fulfill({ status: 403, json: { error: { code: 'key-invalid' } } })
+      : route.fulfill({ status: 201, json: ROOM });
+  });
+  room.people = () => room.socket.send(JSON.stringify({ type: 'people', leaderOnline: true, waiting: room.waiting, members: room.members }));
+  await page.routeWebSocket(/\/api\/room\/socket/, (socket) => {
+    room.socket = socket;
+    socket.onMessage((text) => {
+      if (text === 'ping') return socket.send('pong');
+      const message = JSON.parse(String(text));
+      room.sent.push(message);
+      if (message.type === 'lead') socket.send(JSON.stringify({ type: 'room', ...ROOM, leaderToken: undefined, song: 0, locked: false }));
+      const asked = room.waiting.find(({ id }) => id === message.requestId);
+      if (asked) room.waiting = room.waiting.filter((each) => each !== asked);
+      if (message.type === 'approve') room.members.push({ id: `m-${asked.id}`, nickname: asked.nickname, online: true, canSwitch: message.canSwitch });
+      if (message.type === 'can-switch') room.members.find(({ id }) => id === message.memberId).canSwitch = message.canSwitch;
+      if (message.type === 'remove') room.members = room.members.filter(({ id }) => id !== message.memberId);
+      room.people();
+    });
+  });
+  return room;
+}
+
+test('the leader creates a room, lets people in, gives the right to switch and removes a member', async ({ page }) => {
+  const room = await fakeRoom(page);
+  await page.addInitScript(() => {
+    // One way to send the PIN in every browser: no share sheet, a clipboard that keeps the text.
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => ({ writeText: async (text) => { window.copied = text; } }) });
+  });
+  const button = (name) => page.getByRole('button', { name, exact: true });
+  const request = (nickname) => page.getByRole('dialog', { name: `${nickname} wants to join` });
+  const question = page.getByRole('dialog', { name: 'Band access key' });
+  await page.goto('./#/band');
+
+  await test.step('the name follows the setlist until it is typed; a refused key is asked for again', async () => {
+    await button('Start a room').click();
+    await question.getByRole('textbox').fill('K7QF-2MZD-9XPA');
+    await question.getByRole('button', { name: 'Continue' }).click();
+    const name = page.getByRole('textbox', { name: 'Room name' });
+    await expect(name).toHaveValue('Campfire evening');
+    await page.getByText('Sample setlist').click();
+    await expect(name).toHaveValue('Sample setlist');
+    await name.fill(' ');
+    await button('Create room').click();
+    await expect(page.getByText('Enter a name.')).toBeVisible();
+    await name.fill('Barn gig');
+    await page.getByText('Campfire evening').click();
+    await expect(name).toHaveValue('Barn gig');
+    await button('Create room').click();
+    await expect(question.getByText('Invalid key.')).toBeVisible();
+    await question.getByRole('textbox').fill('K7QF-2MZD-9XPB');
+    await question.getByRole('button', { name: 'Continue' }).click();
+  });
+
+  await test.step('the room shows its PIN, kept on the device with its setlist', async () => {
+    await expect(page.locator('.room-pin')).toHaveText('4821');
+    await expect(page.getByText('Nobody yet.')).toBeVisible();
+    await button('Copy PIN').click();
+    await expect(button('Copied')).toBeVisible();
+    expect(await page.evaluate(() => window.copied)).toBe('Join our live room “Barn gig” in Setlist: PIN 4821');
+    const [stored] = await inStore(page, 'rooms', 'getAll');
+    expect(stored).toMatchObject(ROOM);
+    expect(stored.songs.map(({ id }) => id)).toEqual(stored.setlist.songIds);
+    expect(room.sent).toEqual([{ type: 'lead', token: ROOM.leaderToken }]);
+  });
+
+  await test.step('requests are asked about one by one; Later puts them off until Answer', async () => {
+    room.waiting = [{ id: 'r1', nickname: 'Zuzka' }, { id: 'r2', nickname: 'Peťo' }, { id: 'r3', nickname: 'Eva' }];
+    room.people();
+    await expect(request('Zuzka').getByText('2 more waiting')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('heading', { name: '3 people want to join' })).toBeVisible();
+    // A lost connection does not bring back a question that was put off.
+    const connections = room.sent.length;
+    await room.socket.close({ code: 1011, reason: 'lost' });
+    await expect(page.getByText('Offline. Connecting again…')).toBeVisible();
+    await expect.poll(() => room.sent.length).toBe(connections + 1);
+    await expect(page.getByRole('heading', { name: '3 people want to join' })).toBeVisible();
+    await page.waitForTimeout(600); // longer than the pause before a question
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await button('Answer').click();
+    await request('Zuzka').getByLabel('Can switch songs for everyone').check();
+    await button('Let in').click();
+    await expect(request('Peťo')).toBeVisible();
+    await button('Reject').click();
+    await expect(request('Eva')).toBeVisible();
+  });
+
+  await test.step('a request that is gone closes its question', async () => {
+    room.waiting = [];
+    room.people();
+    await expect(request('Eva')).toBeHidden();
+    expect(room.sent.filter(({ type }) => type !== 'lead')).toEqual([{ type: 'approve', requestId: 'r1', canSwitch: true }, { type: 'reject', requestId: 'r2' }]);
+  });
+
+  await test.step('the right to switch is a toggle; Remove asks first', async () => {
+    const right = button('Can switch: Zuzka');
+    await expect(right).toHaveAttribute('aria-pressed', 'true');
+    await right.click();
+    await expect(right).toHaveAttribute('aria-pressed', 'false');
+    await button('Remove Zuzka').click();
+    room.people(); // the list is rendered again under the question
+    await button('Cancel').click();
+    await expect(button('Remove Zuzka')).toBeFocused();
+    await expect(right).toBeVisible();
+    await button('Remove Zuzka').click();
+    await button('Remove').click();
+    await expect(page.getByText('Nobody yet.')).toBeVisible();
+    expect(room.sent.at(-1)).toEqual({ type: 'remove', memberId: 'm-r1' });
+  });
+
+  await test.step('the Band screen shows the room over the same connection; an ended room is forgotten', async () => {
+    room.waiting = [{ id: 'r4', nickname: 'Anna' }];
+    await button('Back to Band').click();
+    await expect(page.getByRole('heading', { name: 'Barn gig' })).toBeVisible();
+    room.people();
+    await expect(page.getByText('Anna wants to join')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(room.sent.filter(({ type }) => type === 'lead'), 'one more only after the lost connection').toHaveLength(2);
+    await page.getByRole('link', { name: 'Open room' }).click();
+    await expect(request('Anna')).toBeVisible();
+    await room.socket.close({ code: 1000, reason: 'room-ended' });
+    await expect(page.getByText('The room ended.')).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect.poll(() => inStore(page, 'rooms', 'getAll')).toEqual([]);
+  });
+});

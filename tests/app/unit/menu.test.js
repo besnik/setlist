@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SONGS_MENU_ITEMS, SETLISTS_MENU_ITEMS, MORE_MENU_ID, SETLIST_MENU_ITEMS, SONG_MENU_ITEMS, menu, moreButton, moreMenu,
+  SONGS_MENU_ITEMS, SETLISTS_MENU_ITEMS, MORE_MENU_ID, SONG_MENU_ITEMS, menu, moreButton, moreMenu, setlistMenuItems,
 } from '../../../app/src/ui/components/menu.js';
 import { focusTarget } from '../../../app/src/ui/menu.js';
 
@@ -50,9 +50,20 @@ test('the More menu of the Setlists screen offers Export setlists and no backup'
   ]);
 });
 
+const SETLIST_MENU_ITEMS = setlistMenuItems({ hasSongs: true, bandShown: true });
+
+// Rule (live-room.md, Start a room): a setlist with songs offers Start live room, hidden
+// while the Band tab is.
+test('Start live room shows for a setlist with songs, not before the Band tab', () => {
+  const valuesOf = (options) => setlistMenuItems(options).map(({ value }) => value);
+  assert.deepEqual(valuesOf({ hasSongs: true, bandShown: true }), ['start-live-room', 'export-setlist']);
+  assert.deepEqual(valuesOf({ hasSongs: false, bandShown: true }), ['export-setlist']);
+  assert.deepEqual(valuesOf({ hasSongs: true }), ['export-setlist'], 'hidden for now');
+});
+
 // Rule (songs.md, Song view, Full screen; T-157): the Song view's menu has Full screen last.
 test('the More menu of the Setlist screen and of the Song view has one export each', () => {
-  assert.deepEqual(itemsOf(String(moreMenu(SETLIST_MENU_ITEMS))), [['export-setlist', 'Export setlist']]);
+  assert.deepEqual(itemsOf(String(moreMenu(SETLIST_MENU_ITEMS))), [['start-live-room', 'Start live room'], ['export-setlist', 'Export setlist']]);
   assert.deepEqual(itemsOf(String(moreMenu(SONG_MENU_ITEMS))), [
     ['export-song', 'Export song'], ['print-song', 'Print song'], ['full-screen', 'Full screen'],
   ]);
@@ -87,9 +98,9 @@ test('every item has an icon, aria-hidden, and the same action has the same icon
   }
   const byIcon = new Map();
   for (const { icon, value } of all) byIcon.set(icon, new Set([...(byIcon.get(icon) ?? []), value.replace(/-(songs|setlists|setlist|song)$/, '')]));
-  assert.deepEqual([...byIcon.keys()].sort(), ['backup', 'export', 'full-screen', 'import', 'info', 'print', 'settings']);
+  assert.deepEqual([...byIcon.keys()].sort(), ['backup', 'export', 'full-screen', 'import', 'info', 'live', 'print', 'settings']);
   assert.ok([...byIcon.values()].every((values) => values.size === 1), 'one icon per action');
-  assert.equal(new Set(iconsOf(all)).size, 7);
+  assert.equal(new Set(iconsOf(all)).size, 8);
 });
 
 test('Songs and Setlists menus have a divider before Settings; the one-group menus have none', () => {

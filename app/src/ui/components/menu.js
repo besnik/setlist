@@ -9,9 +9,10 @@
 // items (ui/library-message.js renders a dialog there). One More menu per screen. Pure: the items in, HTML out.
 
 import { html } from '../html.js';
+import { BAND_TAB_SHOWN } from './tab-bar.js';
 
 /**
- * @typedef {'import' | 'export' | 'backup' | 'settings' | 'info' | 'print' | 'full-screen'} MenuIcon
+ * @typedef {'import' | 'export' | 'backup' | 'settings' | 'info' | 'print' | 'full-screen' | 'live'} MenuIcon
  * @typedef {{ label: string, value: string, icon: MenuIcon, dividerBefore?: boolean }} MenuItem
  *   icon: the picture before the label (ICONS); dividerBefore: a line above the item,
  *   between the groups of a menu
@@ -38,8 +39,16 @@ export const SETLISTS_MENU_ITEMS = Object.freeze([
   { label: 'About Setlist', value: 'about', icon: 'info' },
 ]);
 
-/** The items of the More menu of the Setlist screen. @type {readonly MenuItem[]} */
-export const SETLIST_MENU_ITEMS = Object.freeze([{ label: 'Export setlist', value: 'export-setlist', icon: 'export' }]);
+/**
+ * The items of the More menu of the Setlist screen: Start live room for a setlist with
+ * songs, hidden as long as the Band tab is (live-room.md, Band tab).
+ * @param {{ hasSongs: boolean, bandShown?: boolean }} setlist
+ * @returns {MenuItem[]}
+ */
+export const setlistMenuItems = ({ hasSongs, bandShown = BAND_TAB_SHOWN }) => [
+  ...(hasSongs && bandShown ? [/** @type {MenuItem} */ ({ label: 'Start live room', value: 'start-live-room', icon: 'live' })] : []),
+  { label: 'Export setlist', value: 'export-setlist', icon: 'export' },
+];
 
 /** The items of the More menu of the Song view. @type {readonly MenuItem[]} */
 export const SONG_MENU_ITEMS = Object.freeze([
@@ -56,6 +65,8 @@ const ICONS = Object.freeze({
   backup: 'M4 7h16v13H4zM2 4h20v3H2zM10 11h4',
   settings: 'M9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
   info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v6M12 7.5v.5',
+  // The live signal of the Live room card.
+  live: 'M10 12a2 2 0 1 0 4 0a2 2 0 1 0-4 0M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14',
   print: 'M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z',
   // The frame of four corners of the Full screen stage button (components/stage-button.js).
   'full-screen': 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
