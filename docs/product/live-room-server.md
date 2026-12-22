@@ -280,6 +280,8 @@ A band access key is made by the server and shown **once**, in the answer that c
 - `roomsNotEnded` counts rooms that could not be reached (logged as an error): nobody can join them, and their members stay until the room's time.
 - Revoking a revoked key changes nothing: the first `revokedAt`, 0 rooms. An unknown label → 404 `not-found`; another method → 405 `method`.
 
+A key can be created only once the admin token is set in Cloudflare (T-216); until then **no room can be created in production**.
+
 ### Live rooms — `/api/admin/room/rooms` (T-214)
 
 **`GET /api/admin/room/rooms`** — every live room, newest first; a room past its time is not in the list.
@@ -311,10 +313,6 @@ A band access key is made by the server and shown **once**, in the answer that c
 - One row per day and key label, newest day first; a day or a key without any count has no row. The label `-` holds the refusals before any key is known.
 - Each count is a column of the table [`daily_stats`](#lobby--table-daily_stats), its meaning there (`rooms_created` → `roomsCreated`). A live room's members, songs and refusals are not in it yet: the room reports them when it ends.
 - `days` that is not a whole number from 1 to 800 → 400 `bad-request`; another method → 405 `method`.
-
-### Before the first key
-
-A key can be created only once the admin token is set in Cloudflare (T-216); until then **no room can be created in production**.
 
 ## Data model
 
