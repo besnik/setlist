@@ -25,18 +25,15 @@
 // socket's address.
 
 import { parseJson } from '../../app/src/domain/library-file.js';
+import { PING, PONG, REFUSED } from '../../app/src/domain/room-protocol.js';
 import { cleanLine } from '../../app/src/domain/song-fields.js';
 import { ERRORS, LIMITS } from './limits.js';
 
-/** The heartbeat of a client and the runtime's answer, both exact texts. */
-export const PING = '{"type":"ping"}';
-export const PONG = '{"type":"pong"}';
+// The heartbeat and the close code, shared with the app.
+export { PING, PONG, REFUSED };
 
 /** The name members see for the leader; no member may take it (letter case ignored). */
 export const LEADER_NAME = 'Leader';
-
-/** The close code of a socket the server refuses or sends away; the reason is the error code. */
-export const REFUSED = 4000;
 
 /**
  * Whether a message of a client is longer than LIMITS.messageBytes in UTF-8 (a binary

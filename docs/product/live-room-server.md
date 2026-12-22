@@ -100,7 +100,7 @@ Counts only, per UTC day and key label, never a room name, nickname, setlist or 
 
 All addresses are on the app's own origin (e.g. `https://setlist.halitestudios.workers.dev`). Every answer is JSON, never cached. Every error is `{ "error": { "code": "…" } }` with the status of its code ([Error codes](#error-codes)); an unexpected error is logged and answered 500 `unavailable`. Any other address under `/api/` is 404 `not-found`; a wrong method is 405 `method`.
 
-**Protocol version:** today `1` (`PROTOCOL` and `MIN_PROTOCOL` in `router.js`). Every call except the health check sends it: in the header `x-protocol`, or for the WebSocket as `v` in its address (a browser cannot set a header on a WebSocket). Missing, not a whole number or older than `MIN_PROTOCOL` → 426 `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the messages change.
+**Protocol version:** today `1` (`PROTOCOL` in `app/src/domain/room-protocol.js`, `MIN_PROTOCOL` in `router.js`). Every call except the health check sends it: in the header `x-protocol`, or for the WebSocket as `v` in its address (a browser cannot set a header on a WebSocket). Missing, not a whole number or older than `MIN_PROTOCOL` → 426 `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the messages change.
 
 ### `GET /api/room/health`
 
@@ -131,6 +131,8 @@ The WebSocket of a room, with the upgrade `Upgrade: websocket`, for the leader, 
 ## WebSocket messages
 
 Every text message is a JSON object with a `type`; at most 1,024 bytes (UTF-8) and 20 messages per 10 seconds per socket, or the socket is closed (`too-big`, `too-many-tries`). A wrong message from a socket that is in gets the error `bad-request` and the socket stays open; a wrong **first** message closes it.
+
+**What the app and the server share** (the protocol version, the names of the headers, the heartbeat, the close code 4000) has one home, `app/src/domain/room-protocol.js`; the server imports it. The app checks every message there: a new message or field of the server is added to its table `MESSAGES`, or the app ignores the message.
 
 **Heartbeat:** the app sends exactly `{"type":"ping"}` (every 20 s, T-219); Cloudflare answers `{"type":"pong"}` itself, without waking the room, so it costs nothing.
 
