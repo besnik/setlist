@@ -2,7 +2,7 @@
 // question and failure message"): the Data section's text and Reset data…; the question
 // (Cancel focused, Reset as danger) changes nothing when cancelled; Reset deletes every
 // song and setlist — damaged records too — and saves the samples as on the first start
-// (at the fixed old time), forgets play mode's places, deletion marks and the sync base, keeps the font size and shows the Songs screen with an
+// (at the fixed old time), forgets play mode's places, deletion marks, the sync base and the guest setlist, keeps the font size and shows the Songs screen with an
 // empty search at the top. When storage is full or refused nothing changes and a
 // message shows. The data layer (resetLibrary) is also reached from the page, as in
 // storage.spec.js.
@@ -75,6 +75,8 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   // A deletion mark and what was remembered at a sync (sync.md, M104).
   await inStore(page, 'deleted', 'put', [{ kind: 'song', id: 'gone', deletedAt: TIMES.updatedAt }]);
   await inStore(page, 'syncBase', 'put', [{ kind: 'song', id: 'my-song', updatedAt: TIMES.updatedAt }]);
+  // A guest setlist of a live room (live-room.md, Guest setlist).
+  await inStore(page, 'guest', 'put', [{ id: 'guest', roomName: 'Barn', receivedAt: TIMES.updatedAt, setlist: MY_SETLIST, songs: [MY_SONG] }]);
   await page.evaluate(() => localStorage.setItem('setlist.fontSize', '24'));
   await page.evaluate(() => localStorage.setItem('setlist.columns', 'columns'));
   await page.evaluate(() => localStorage.setItem('setlist.playVideo', 'true'));
@@ -124,6 +126,7 @@ test('Reset brings back the sample data and keeps the font size', async ({ page 
   // ones and the sync base are forgotten.
   expect(await inStore(page, 'deleted', 'getAll')).toEqual([]);
   expect(await inStore(page, 'syncBase', 'getAll')).toEqual([]);
+  expect(await inStore(page, 'guest', 'getAll')).toEqual([]);
   expect(await storedResume(page)).toBeNull();
   expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).toBeNull();
   await expect(page.getByRole('region', { name: 'Backup reminder' })).toHaveCount(0);

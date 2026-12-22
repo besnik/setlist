@@ -46,8 +46,16 @@ function toVersion3(db) {
  */
 function toVersion4() {}
 
+/**
+ * @type {Step} 4 → 5 (M300): an empty store of the guest setlist (live-room.md); every
+ * other store and record stays as it is.
+ */
+function toVersion5(db) {
+  db.createObjectStore('guest', { keyPath: 'id' });
+}
+
 /** The steps in order: STEPS[i] brings version i to i + 1. */
-export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4]);
+export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4, toVersion5]);
 
 /** The dbVersion of this app: the version after the last step. */
 export const DB_VERSION = STEPS.length;

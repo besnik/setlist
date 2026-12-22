@@ -1,7 +1,8 @@
 // The app's database on the device (ADR P-0009; product specs songs.md, "Manage songs
 // (M5)", and setlists.md, Saved on the device): IndexedDB `setlist` with the object
 // stores `songs` and `setlists`, and for sync (sync.md, ADR P-0014) `deleted` (the
-// deletion marks) and `syncBase` (what was remembered at the last sync). The only
+// deletion marks) and `syncBase` (what was remembered at the last sync), and `guest` (the
+// setlist received from a live room, live-room.md; outside the library). The only
 // code in the app that touches IndexedDB (with migrations.js, its upgrade steps). It
 // opens the database at dbVersion and runs the steps, writes the sample
 // songs and the sample setlist on the very first start, wraps IndexedDB's events in
@@ -44,6 +45,8 @@ export const SETLISTS = 'setlists';
 export const DELETED = 'deleted';
 /** What was synced last: SyncBaseEntry records, key [kind, id]; written by sync. */
 export const SYNC_BASE = 'syncBase';
+/** The guest setlist of a live room with its songs: one GuestSetlist record. */
+export const GUEST = 'guest';
 
 /**
  * A record of the sync base: the song or setlist with this id had `updatedAt` at the
@@ -138,7 +141,8 @@ export async function remove(store, key) {
  * rejects; otherwise it resolves with the result of `work` once the writes are on
  * the device, and marks the data changed when `work` wrote anything — unless the
  * caller says the writes are no change the user made or received (`quiet`: a sync
- * that received nothing, import-export.md, "Backup reminder"). A change of songs or
+ * that received nothing, import-export.md, "Backup reminder"; the guest setlist, which is
+ * in no backup). A change of songs or
  * setlists also covers the store of deletion marks (see the header).
  * @template T
  * @param {string[]} stores

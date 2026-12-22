@@ -1,5 +1,5 @@
 // Band screen (product spec live-room.md, Band tab, M300): the pure markup — the Live
-// room card with nothing yet, its offline line, and the Band tab, hidden on the other
+// room card with nothing yet or with the guest setlist, its offline line, and the Band tab, hidden on the other
 // screens for now.
 
 import { test } from 'node:test';
@@ -8,11 +8,13 @@ import { bandView, offlineLine } from '../../../app/src/ui/views/band-view.js';
 import { render } from '../../../app/src/ui/html.js';
 import { tabBar } from '../../../app/src/ui/components/tab-bar.js';
 
+const NOW = new Date(2026, 11, 22, 21, 0);
+const card = (state = {}) => bandView({ online: true, guest: null, continueId: null, now: NOW, ...state });
 const labels = (markup) => [...String(markup).matchAll(/tab-bar__label">([^<]*)</g)].map((m) => m[1]);
 
 // Rule: with nothing yet, the card says what a live room is and offers Join and Start.
 test('the Live room card has its line, Join a room and Start a room', () => {
-  const markup = String(bandView({ online: true }));
+  const markup = String(card());
   assert.match(markup, /<h1>Band<\/h1>/);
   assert.match(markup, /<h2 [^>]*>[\s\S]*Live room<\/h2>/);
   assert.match(markup, /Play one setlist together\. When the leader changes the song, everyone follows\./);
@@ -20,10 +22,28 @@ test('the Live room card has its line, Join a room and Start a room', () => {
   assert.doesNotMatch(markup, /You are offline/);
 });
 
+// Rule (Band tab, "a guest setlist after the room"): the setlist's name, the room and the
+// time, Play first, then Remove; Join and Start again. Play reads Continue and leads to the
+// remembered song. The names come from other people: shown as text, never as HTML.
+test('the card shows the guest setlist after the room', () => {
+  const guest = {
+    id: 'guest', roomName: '<i>Barn</i>', receivedAt: new Date(2026, 11, 22, 18, 4).toISOString(),
+    setlist: { id: 's', name: '<img src=x onerror=alert(1)>', songIds: ['a/1', 'b'] }, songs: [{ id: 'a/1' }, { id: 'b' }],
+  };
+  const markup = String(card({ guest }));
+  const [shown] = markup.split('<dialog');
+  assert.match(shown, /<h3 [^>]*>&lt;img src=x onerror=alert\(1\)&gt;<\/h3>/);
+  assert.match(shown, /From the room &lt;i&gt;Barn&lt;\/i&gt;, today at 18:04</);
+  assert.doesNotMatch(markup, /<img|<i>/);
+  assert.match(shown, /href="#\/play\/guest\/a%2F1">[\s\S]*<\/svg>Play<[\s\S]*>Remove<[\s\S]*>Join a room<[\s\S]*>Start a room</);
+  assert.doesNotMatch(shown, /Play one setlist together/);
+  assert.match(String(card({ guest, continueId: 'b' })), /href="#\/play\/guest\/b">[\s\S]*<\/svg>Continue</);
+});
+
 // Rule: Start a room without a key opens the key question, which says how to get one;
 // Request access is an e-mail the user sends, nothing is sent by the app.
 test('the band access key question says how to get a key', () => {
-  const question = String(bandView({ online: true })).split('<dialog')[1];
+  const question = String(card()).split('<dialog')[1];
   assert.match(question, /Starting a room needs a band access key\. Joining a room does not\./);
   assert.match(question, /<button [^>]*data-dialog-submit>Continue<\/button>/);
   assert.match(question, /No key yet\?[\s\S]*Ask for a key by e-mail[\s\S]*<a [^>]*href="mailto:[^"]*subject=Live%20room[^"]*"[^>]*>Request access<\/a>/);
@@ -32,7 +52,7 @@ test('the band access key question says how to get a key', () => {
 
 // Rule: without a network the card says so at once; the buttons stay enabled.
 test('offline the card says that joining and starting need the internet', () => {
-  const markup = String(bandView({ online: false }));
+  const markup = String(card({ online: false }));
   assert.match(markup, /role="status"><p [^>]*>You are offline\. Connect to the internet to join or start a room\.<\/p>/);
   assert.doesNotMatch(markup, /disabled/);
   // Back online the line is emptied: a template, as render() refuses a plain ''.
@@ -45,6 +65,6 @@ test('offline the card says that joining and starting need the internet', () => 
 test('the Band tab shows only on the Band screen for now', () => {
   assert.deepEqual(labels(tabBar('songs')), ['Songs', 'Setlists']);
   assert.deepEqual(labels(tabBar('setlists')), ['Songs', 'Setlists']);
-  assert.deepEqual(labels(bandView({ online: true })), ['Songs', 'Setlists', 'Band']);
+  assert.deepEqual(labels(card()), ['Songs', 'Setlists', 'Band']);
   assert.match(String(tabBar('band')), /href="#\/band" data-action="switch-tab" aria-current="page"/);
 });

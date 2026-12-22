@@ -1,6 +1,10 @@
 // Play mode of a setlist (product spec play-mode.md): plays the setlist's songs (the
 // queue) one at a time, from the song its address names (`#/play/setlist/<id>/<song id>`).
 //
+// - The guest setlist of a live room (`#/play/guest/<song id>`, live-room.md) plays the
+//   same way. What differs — the stored songs, the addresses, the remembered place, where a
+//   transposition is saved, no Edit — is in ui/play-queues.js; the Band screen takes the
+//   place of the Setlist screen below (routes.js, missingTo and closeTo).
 // - Queue: the setlist's songs that exist, in its order (setlistSongs; damaged records
 //   are left out by the repository). A song not in the queue shows the Setlist screen
 //   (the router replaces the address with `missing`); the Setlist screen itself goes on
@@ -46,16 +50,15 @@
 import {
   getChordNotation, getColumns, getFontSize, getPlayFullScreen, getPlayVideo, setPlayFullScreen, setResume,
 } from '../../data/settings-repository.js';
-import { getSetlist } from '../../data/setlist-repository.js';
-import { listSongs } from '../../data/song-repository.js';
-import { setlistSongs, songAfterDelete } from '../../domain/setlists.js';
+import { songAfterDelete } from '../../domain/setlists.js';
 import { PLAY_CORNER_POSITION_ID, PLAY_POSITION_ID, playButtonsDisabled, playPosition, positionText } from '../components/play-bar.js';
 import { stageSong } from '../components/stage-song.js';
 import { delegate, onKeys } from '../events.js';
 import { startFullScreen } from '../full-screen.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
-import { editSongHash, missingTo, playSetlistHash, setlistHash } from '../routes.js';
+import { PLAY_QUEUES } from '../play-queues.js';
+import { editSongHash, missingTo } from '../routes.js';
 import { startSongPart, startStage } from '../stage.js';
 import { onSwipe } from '../swipe.js';
 import { startTranspose } from '../transpose.js';
@@ -63,6 +66,7 @@ import { startVideo } from '../video.js';
 import { PLAY_SONG_ID, PLAY_VIDEO_ID, playVideoBlock, playView } from '../views/play-view.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
+/** @typedef {Extract<import('../routes.js').Route, { screen: 'play-setlist' | 'play-guest' }>} PlayRoute */
 
 const END_LABEL = 'End of setlist';
 
@@ -75,37 +79,38 @@ export function createPlayScreen() {
   let last = null;
   // The remembered place when it is the one at this route's address. Not cleared when
   // play mode is left (the Edit form leaves it): it counts only for that same address.
-  const lastAt = ({ id, songId }) => (last?.hash === playSetlistHash(id, songId) ? last : null);
+  const lastAt = (route) => (last?.hash === PLAY_QUEUES[route.screen].hash(route, route.songId) ? last : null);
 
   return {
-    // A song not in the queue shows the Setlist screen; at the place shown last (the
-    // song was deleted from its edit form), the song after it in the remembered queue
+    // A song not in the queue shows the Setlist screen; in an editable queue at the place
+    // shown last (the song was deleted from its edit form), the song after it in the remembered queue
     // shows, else the one before it. When that one is gone too, its own load fails and
     // this ends at the Setlist screen (it is not the place shown last).
     missing(route) {
-      const at = lastAt(route);
+      const at = PLAY_QUEUES[route.screen].editable && lastAt(route);
       const neighbour = at && songAfterDelete(at.ids, at.index);
-      return neighbour ? playSetlistHash(route.id, neighbour) : missingTo(route);
+      return neighbour ? PLAY_QUEUES[route.screen].hash(route, neighbour) : missingTo(route);
     },
 
     // null when the setlist does not exist or the song is not in its queue
     async load(route) {
       const [queue, fontSize, columns, playVideo, notation, fullScreen] = await Promise.all([
-        loadQueue(route.id), getFontSize(), getColumns(), getPlayVideo(), getChordNotation(), getPlayFullScreen(),
+        PLAY_QUEUES[route.screen].load(route), getFontSize(), getColumns(), getPlayVideo(), getChordNotation(), getPlayFullScreen(),
       ]);
       const index = queue?.findIndex((song) => song.id === route.songId) ?? -1;
-      return index === -1 ? null : { id: route.id, queue, index, fontSize, columns, playVideo, notation, fullScreen };
+      return index === -1 ? null : { route, queue, index, fontSize, columns, playVideo, notation, fullScreen };
     },
 
-    show(root, /** @type {{ id: string, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean, notation: import('../../domain/chord-notation.js').ChordNotation, fullScreen: boolean }} */ data, navigation) {
-      const { id } = data;
+    show(root, /** @type {{ route: PlayRoute, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean, notation: import('../../domain/chord-notation.js').ChordNotation, fullScreen: boolean }} */ data, navigation) {
+      const { route } = data;
+      const { load, hash, placeId, saveTranspose, editable } = PLAY_QUEUES[route.screen];
       let { queue, index } = data;
       const remember = () => {
-        last = { hash: playSetlistHash(id, queue[index].id), ids: queue.map((song) => song.id), index };
-        setResume(id, queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
+        last = { hash: hash(route, queue[index].id), ids: queue.map((song) => song.id), index };
+        setResume(placeId(route), queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
       };
       remember();
-      render(root, playView(queue[index], place(queue, index), data.fontSize, data.columns, data.playVideo, data.notation, data.fullScreen));
+      render(root, playView({ ...data, song: queue[index], place: place(queue, index), editable }));
       window.scrollTo(0, 0);
       const stage = startStage(root, data.fontSize, data.columns);
 
@@ -118,23 +123,23 @@ export function createPlayScreen() {
         saved: (song) => {
           queue = queue.map((item) => (item.id === song.id ? song : item));
         },
-        gone: () => { if (shown) navigation.replace(setlistHash(id)); },
+        gone: () => { if (shown) navigation.replace(missingTo(route)); },
       });
 
       // One move: from the shown song's place in the queue as stored now.
       const go = async (step) => {
-        const fresh = await loadQueue(id);
+        const fresh = await load(route);
         if (!shown) return;
         const at = fresh?.findIndex((song) => song.id === queue[index].id) ?? -1;
         if (at === -1) {
-          navigation.replace(setlistHash(id)); // the song or the setlist is gone
+          navigation.replace(missingTo(route)); // the song or the setlist is gone
           return;
         }
         const target = at + step;
         // No song in that direction. A tap on a faded button still reads the queue: a song
         // added meanwhile in another tab is moved to, as the queue is stored now.
         if (target < 0 || target >= fresh.length) return;
-        if (!navigation.update(playSetlistHash(id, fresh[target].id))) return;
+        if (!navigation.update(hash(route, fresh[target].id))) return;
         queue = fresh;
         index = target;
         remember();
@@ -163,7 +168,7 @@ export function createPlayScreen() {
         onKeys(document, { Escape: () => fullScreen.leave() || navigation.close(), ArrowLeft: move(-1), ArrowRight: move(1) }),
         onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .full-screen-corner, .transpose-panel' }),
         fullScreen.stop,
-        startTranspose(root, part),
+        startTranspose(root, part, saveTranspose),
         startVideo(root, part.song),
         part.stop,
         stage.stop,
@@ -174,12 +179,6 @@ export function createPlayScreen() {
       };
     },
   };
-}
-
-// The setlist's queue as stored now, or null when the setlist does not exist.
-async function loadQueue(id) {
-  const [setlist, { songs }] = await Promise.all([getSetlist(id), listSongs()]);
-  return setlist && setlistSongs(setlist, songs);
 }
 
 /**
@@ -194,7 +193,7 @@ function place(queue, index) {
 }
 
 // Shows the song and its place in the queue, scrolled to the top: the song part, its video
-// block (when the setting is on), the Edit link, the position block, the position in the
+// block (when the setting is on), the Edit link (a guest setlist has none), the position block, the position in the
 // corners and the buttons (of the play bar and of the corners). The bars stay, so a focused button
 // keeps its focus.
 function showPlace(root, at, song, fontSize, { playVideo, notation }) {

@@ -1,7 +1,7 @@
 # M300 — Live room
 
 - **Mode:** big (task PRs, M300)
-- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), [#331](https://github.com/besnik/setlist/pull/331) (T-213), [#332](https://github.com/besnik/setlist/pull/332) (T-214), [#333](https://github.com/besnik/setlist/pull/333) (T-215); the file grows with each task PR that uses a lead, [#337](https://github.com/besnik/setlist/pull/337) (T-218), [#338](https://github.com/besnik/setlist/pull/338) (T-219), [#339](https://github.com/besnik/setlist/pull/339) (T-220)
+- **PRs:** [#314](https://github.com/besnik/setlist/pull/314) (T-200), [#316](https://github.com/besnik/setlist/pull/316) (T-201), [#319](https://github.com/besnik/setlist/pull/319) (T-203), [#320](https://github.com/besnik/setlist/pull/320) (T-204), [#321](https://github.com/besnik/setlist/pull/321) (T-205), [#322](https://github.com/besnik/setlist/pull/322) (T-206), [#323](https://github.com/besnik/setlist/pull/323) (T-207), [#325](https://github.com/besnik/setlist/pull/325) (T-208), [#326](https://github.com/besnik/setlist/pull/326) (T-209), [#327](https://github.com/besnik/setlist/pull/327) (T-210), [#328](https://github.com/besnik/setlist/pull/328) (T-211), [#329](https://github.com/besnik/setlist/pull/329) (T-229), [#330](https://github.com/besnik/setlist/pull/330) (T-212), [#331](https://github.com/besnik/setlist/pull/331) (T-213), [#332](https://github.com/besnik/setlist/pull/332) (T-214), [#333](https://github.com/besnik/setlist/pull/333) (T-215); the file grows with each task PR that uses a lead, [#337](https://github.com/besnik/setlist/pull/337) (T-218), [#338](https://github.com/besnik/setlist/pull/338) (T-219), [#339](https://github.com/besnik/setlist/pull/339) (T-220), [#341](https://github.com/besnik/setlist/pull/341) (T-221)
 - **Date:** 2026-12-21 –
 
 ## Lead runs
@@ -47,7 +47,9 @@
 | T-219 — QA (larger task: new module) | qa-lead | standard | 101,881 | 0:02 | 21 | 1 blocking (fixed: a waiting device was refused by its own old request), 0 should-fix, 3 suggestions (fixed) |
 | T-220 — band access key: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-220 — QA (larger task: two screens, stored data) | qa-lead | standard | 103,080 | 0:02 | 21 | 0 blocking, 3 should-fix (fixed), 3 suggestions (2 fixed, 1 to T-223) |
-| **Total** | | | **950,861** | **0:45** | **143** | |
+| T-221 — guest setlist: implementation (hard task, standard-tier session) | engineering-lead | strong | 227,292 | 0:06 | 38 | — |
+| T-221 — QA (larger task: stored data, untrusted data) | qa-lead | standard | 119,754 | 0:04 | 21 | 0 blocking, 1 should-fix (fixed: a replaced guest setlist played a neighbour song), 4 suggestions (1 fixed: a comment; 1 to T-223) |
+| **Total** | | | **1,297,907** | **0:55** | **202** | |
 
 ## What drove cost
 
@@ -72,3 +74,4 @@
 - T-218: one CEO stop for the prototype (3 variants; card, people icon, tab hidden until rooms work). The layout e2e step found that the offline line never went away: `render()` refuses a plain empty string.
 - T-219: no CEO stop (a clear, approved task; the GM's choices are in the PR). QA played a connection that dies without the room noticing: fakes that always close cleanly hide that case, so the runtime test keeps the old socket open.
 - T-220: two CEO stops for the prototype (3 variants, then a fourth that joins two of them). The CEO asked for one neutral line for every wrong key. QA simulated a keyboard that composes the text: the dashes never came, as no input event follows the last composed one.
+- T-221: no CEO stop before the code (a clear, approved task; the card's look was chosen in T-218). The session ran on the standard tier, so the implementation went to the engineering lead.

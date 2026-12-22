@@ -74,6 +74,7 @@ const STORED_TYPES = [
   ['Setlist', 'app/src/domain/setlists.js'],
   ['DeletionMark', 'app/src/domain/sync-file.js'],
   ['SyncBaseEntry', 'app/src/data/database.js'],
+  ['GuestSetlist', 'app/src/domain/guest-setlist.js'],
 ];
 
 /**

@@ -19,17 +19,19 @@ import { videoBlock } from '../components/video-block.js';
 import { editSongHash } from '../routes.js';
 
 /**
- * @param {import('../../domain/songs.js').Song} song the current song
- * @param {import('../components/play-bar.js').PlayPlace} place
- * @param {number} fontSize the sheet's font size in px (domain/font-size.js)
- * @param {import('../../domain/columns.js').ColumnsChoice} [columns] one column or columns
- * @param {boolean} [playVideo] Show videos in play mode is on
- * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting (As written when not given)
- * @param {boolean} [fullScreen] full screen is on
+ * @param {object} state
+ * @param {import('../../domain/songs.js').Song} state.song the current song
+ * @param {import('../components/play-bar.js').PlayPlace} state.place
+ * @param {number} state.fontSize the sheet's font size in px (domain/font-size.js)
+ * @param {import('../../domain/columns.js').ColumnsChoice} state.columns one column or columns
+ * @param {boolean} state.playVideo Show videos in play mode is on
+ * @param {import('../../domain/chord-notation.js').ChordNotation} state.notation the Chord notation setting
+ * @param {boolean} state.fullScreen full screen is on
+ * @param {boolean} state.editable the song can be edited; false for a guest setlist (no Edit button)
  */
-export function playView(song, place, fontSize, columns = 'one', playVideo = false, notation, fullScreen = false) {
+export function playView({ song, place, fontSize, columns, playVideo, notation, fullScreen, editable }) {
   return html`
-    ${stageBar({ editHash: editSongHash(song.id), fontSize, columns, fullScreen })}
+    ${stageBar({ editHash: editable ? editSongHash(song.id) : null, fontSize, columns, fullScreen })}
     <div id="${PLAY_SONG_ID}">${stageSong(song, fontSize, { notation })}</div>
     <div id="${PLAY_VIDEO_ID}">${playVideoBlock(song, playVideo)}</div>
     ${playBar(place)}
