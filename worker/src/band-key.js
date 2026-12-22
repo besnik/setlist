@@ -10,37 +10,15 @@
 // The Lobby finds a key by its hash; the time of that lookup can tell at most something
 // about the hash of the caller's own input, never about a valid key.
 
+import { KEY_ALPHABET, KEY_LENGTH, normalizeKey } from '../../app/src/domain/band-key.js';
 import { BAND_KEY_HEADER } from '../../app/src/domain/room-protocol.js';
 import { sha256Hex } from './token.js';
 
-export { BAND_KEY_HEADER };
-
-/** The characters of a key: digits and capitals without 0, 1, I, L and O, which are easy to misread. */
-export const KEY_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-
-/** Characters of a key without its dashes. */
-export const KEY_LENGTH = 12;
-
-/** A key in its one form: 12 characters of the alphabet, no dashes. */
-const KEY_PATTERN = new RegExp(`^[${KEY_ALPHABET}]{${KEY_LENGTH}}$`);
+// The key's form, shared with the app.
+export { BAND_KEY_HEADER, KEY_ALPHABET, KEY_LENGTH, normalizeKey };
 
 /** A key's label, e.g. `K-008`: no personal data, given by the Lobby in order (lobby.js, `createKey`). */
 export const LABEL_PATTERN = /^K-\d{3,6}$/;
-
-/** Longer input is no key; it is refused before any work on it. */
-const MAX_INPUT_LENGTH = 64;
-
-/**
- * The key in its one form: the user may type it in any letter case, with or without the
- * dashes and spaces (live-room.md, *Band access key*).
- * @param {unknown} text the key as the app sent it
- * @returns {string | null} 12 capitals and digits, or null when it is no key
- */
-export function normalizeKey(text) {
-  if (typeof text !== 'string' || text.length > MAX_INPUT_LENGTH) return null;
-  const key = text.replace(/[\s-]/g, '').toUpperCase();
-  return KEY_PATTERN.test(key) ? key : null;
-}
 
 /**
  * The hash of a key as the Lobby stores it: SHA-256 of its one form, as 64 hex digits.

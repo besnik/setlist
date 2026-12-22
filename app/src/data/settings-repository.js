@@ -5,6 +5,7 @@
 // (settings.md, Play mode; T-095), the chord notation (settings.md, Chord notation; M10),
 // the theme (settings.md, Theme; M101; its key is read by theme-start.js too),
 // the accent colour (settings.md, Accent colour; T-154; its key is read by theme-start.js too),
+// the nickname and the band access key of the live room (live-room.md, Live room in Settings; T-220),
 // the place where a setlist was left in play mode (play-mode.md, "Continue") and the
 // state of the backup reminder (import-export.md, "Backup reminder"; M101); Reset data
 // forgets the last two (settings.md).
@@ -13,9 +14,11 @@
 // storage (e.g. private mode) or storage is full, the value is kept in memory while
 // the app is open; any other error is a bug and is not hidden.
 
+import { normalizeKey } from '../domain/band-key.js';
 import { DEFAULT_CHORD_NOTATION, isChordNotation } from '../domain/chord-notation.js';
 import { DEFAULT_COLUMNS, isColumnsChoice } from '../domain/columns.js';
 import { DEFAULT_FONT_SIZE, isFontSize } from '../domain/font-size.js';
+import { readNickname } from '../domain/nickname.js';
 import { DEFAULT_ACCENT, isAccent } from '../domain/accent.js';
 import { DEFAULT_THEME, isTheme } from '../domain/theme.js';
 import { readResumes, withResume } from '../domain/resume.js';
@@ -87,6 +90,10 @@ const theme = preference('setlist.theme', (stored) => (isTheme(stored) ? stored 
 
 // The key is read by app/theme-start.js as well (the first picture): keep the two in sync.
 const accent = preference('setlist.accent', (stored) => (isAccent(stored) ? stored : DEFAULT_ACCENT));
+
+const nickname = preference('setlist.nickname', readNickname);
+
+const bandKey = preference('setlist.bandKey', (stored) => normalizeKey(stored) ?? '');
 
 /**
  * The chosen font size in px, or the default when none is stored or it is not valid.
@@ -195,6 +202,33 @@ export const getAccent = () => accent.get();
  * @returns {Promise<void>}
  */
 export const setAccent = (value) => accent.set(value);
+
+/**
+ * The nickname filled in when joining a live room; '' when none is stored or it is not valid.
+ * @returns {Promise<string>}
+ */
+export const getNickname = () => nickname.get();
+
+/**
+ * Remembers the nickname on the device (in memory only when storage fails).
+ * @param {string} text as typed; kept as one line, trimmed (domain/nickname.js)
+ * @returns {Promise<void>}
+ */
+export const setNickname = (text) => nickname.set(readNickname(text));
+
+/**
+ * The band access key in its one form (domain/band-key.js); '' when none is stored or it
+ * is not valid. Never written to a log or an address.
+ * @returns {Promise<string>}
+ */
+export const getBandKey = () => bandKey.get();
+
+/**
+ * Remembers the band access key on the device (in memory only when storage fails).
+ * @param {string} key in its one form; '' forgets the key
+ * @returns {Promise<void>}
+ */
+export const setBandKey = (key) => bandKey.set(key);
 
 /**
  * A stored text shared by every tab of the app, read afresh each time (another tab
