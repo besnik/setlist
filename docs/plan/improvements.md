@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-232 | change | **Personal note on a song** (CEO, 2026-12-22): the musician writes their own note to a song, for example `capo 3` or `slower intro`. A new field *Note* in the song form, saved with the song, so it travels in the song file, the backup and the sync like *Source* and *Tags*; *Reset data…* treats it as the song does. The note is shown in the app; where and how is decided after a prototype (2–3 variants). The spec of the field comes with the approved task | hard — new stored field, open design question (how it is shown) | [Manage songs](../product/specs/songs.md#manage-songs-m005) | M214 | proposed | [#340](https://github.com/besnik/setlist/pull/340) |
 
 ## Closed
 
