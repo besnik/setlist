@@ -16,6 +16,7 @@ import { log, logUncaughtErrors } from './ui/log.js';
 import { startRouter } from './ui/router.js';
 import { finishSyncSignIn } from './ui/sync-sign-in.js';
 import { createAboutScreen } from './ui/screens/about-screen.js';
+import { createBandScreen } from './ui/screens/band-screen.js';
 import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
 import { createExportSongsScreen } from './ui/screens/export-songs-screen.js';
 import { createPlayScreen } from './ui/screens/play-screen.js';
@@ -49,6 +50,7 @@ await startRouter(document.getElementById('app'), {
   'new-song': songFormScreen,
   'edit-song': songFormScreen,
   setlists: setlistsScreen,
+  band: createBandScreen(),
   setlist: createSetlistScreen(),
   'edit-setlist': createSetlistEditScreen(),
   'choose-songs': createSongPickerScreen(),

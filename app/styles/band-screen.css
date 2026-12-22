@@ -1,0 +1,51 @@
+/* The Band screen (product spec live-room.md, "Band tab" and "UX and visual design",
+   look from T-218): the Live room card. The top bar, the page header, the pill buttons
+   and the tab bar are shared components. */
+
+.band-card {
+  margin-top: var(--space-2);
+  padding: var(--space-4) var(--row-inset);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.band-card__heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--text-heading-size);
+  font-weight: var(--text-heading-weight);
+  line-height: var(--text-heading-leading);
+}
+
+.band-card__icon {
+  flex: none;
+  color: var(--color-chord);
+}
+
+.band-card__text {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--color-muted);
+}
+
+/* Side by side where both fit, below each other on a narrow phone; always the full width. */
+.band-card__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.band-card__buttons .pill-button {
+  flex: 1 1 auto;
+}
+
+.band-card__offline {
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-chip);
+  background: var(--color-warn-tint);
+  color: var(--color-warn);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}

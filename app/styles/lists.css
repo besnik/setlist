@@ -186,6 +186,7 @@
    space above its content. */
 #app[data-screen="songs"],
 #app[data-screen="setlists"],
+#app[data-screen="band"],
 #app[data-screen="setlist"],
 #app[data-screen="edit-setlist"],
 #app[data-screen="choose-songs"] {

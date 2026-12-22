@@ -8,7 +8,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ABOUT_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
+import { ABOUT_HASH, BAND_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, NEW_SONG_HASH, SETLISTS_HASH, SETTINGS_HASH, SONGS_HASH, chooseSongsHash, closeTo, editSetlistHash, editSongHash, goneTo, missingTo, playSetlistHash, routeOf, setlistHash, songHash } from '../../../app/src/ui/routes.js';
 
 // Rule (Open and close): every song has its own address, #/song/<song id>.
 test('a song address names the Song view of that song', () => {
@@ -64,6 +64,13 @@ test('#/setlists is the Setlists screen', () => {
   assert.deepEqual(routeOf('#/setlists'), { screen: 'setlists' });
   assert.deepEqual(routeOf(SONGS_HASH), { screen: 'songs' });
   for (const hash of ['#/setlists/', '#/setlist', '#setlists', '#/Setlists']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
+});
+
+// Rule (live-room.md, Band tab, M300): the Band screen has the address #/band.
+test('#/band is the Band screen', () => {
+  assert.equal(BAND_HASH, '#/band');
+  assert.deepEqual(routeOf('#/band'), { screen: 'band' });
+  for (const hash of ['#/band/', '#band', '#/Band']) assert.deepEqual(routeOf(hash), { screen: 'songs' }, hash);
 });
 
 // Rule (setlists.md, Setlist): a setlist has the address #/setlist/<setlist id>, its id encoded.
