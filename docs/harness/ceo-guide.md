@@ -52,7 +52,7 @@ Skills are step-by-step procedures the GM follows. You can name one in chat to m
 | `fix-bug` | A bug in the app: triage, failing test, fix, a row in `improvements.md` |
 | `open-pr` | Opening a pull request (the GM uses it on its own) |
 | `preview-pr` | Trying a pull request on your computer before merging it (in a local session) |
-| `live-room-admin` | Running the live room server: band access keys, live rooms, statistics |
+| `live-room-admin` | Running the live room server: band access keys, live rooms, statistics, the register of bands |
 
 Built-in Claude Code commands you can also ask for: `/code-review` (find bugs in changes), `/security-review`, `/simplify`.
 
@@ -168,12 +168,17 @@ How the server works, its API and its tables: the [server reference](../product/
 | You want | Write |
 |---|---|
 | Check that the token works | "Skontroluj admin token live room." |
-| A key for a band | "Vytvor kľúč pre kapelu." — the key shows **once**: send it to the band's leader and note its label (e.g. `K-008`) with the band's name in your own records, never in the repository |
+| A key for a band | "Vytvor kľúč pre kapelu." — the key shows **once**: send it to the band's leader. Say the band, the contact person and the contact too: they go with the label (e.g. `K-008`) into the [register](#live-room), never the key |
 | Keys and how much they are used | "Ukáž kľúče kapiel." |
 | Stop a key | "Zruš kľúč K-008." — its live rooms end too; the agent asks you to confirm |
+| Who a key belongs to | "Komu patrí K-008?" |
+| Change or delete a band's data | "Zmeň kontakt pri K-008 na …", "Zmaž údaje kapely K-008 z registra." — deleting asks you to confirm |
+| Register and server agree | "Skontroluj register kapiel." |
 | Rooms live now | "Ktoré miestnosti sú živé?" |
 | End one room | "Zatvor miestnosť 4821." — the key stays valid; the agent asks you to confirm |
 | Usage | "Ukáž štatistiky live room za 7 dní." (1–800 days, 30 unless said) |
+
+**Register of bands:** a Google Sheet `Setlist live room bands` in your Drive, created with the first key; keep its name and do not share it. It needs two connectors in claude.ai (*Settings → Connectors*): **Google Drive** finds, creates and reads it, **Google Sheets** writes the rows. Without Google Sheets the agent gives you each row to enter by hand.
 
 **Looking at the data yourself:** Cloudflare's *Data Studio*, [step by step with queries](../product/live-room-server.md#looking-at-the-data-data-studio). Only read. The Lobby opens by its **name** `lobby`, a room only by its **ID** (`room_id` in the Lobby's table `rooms`) — an ID typed as a name creates a new, empty object.
 

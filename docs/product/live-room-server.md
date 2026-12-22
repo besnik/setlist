@@ -336,7 +336,7 @@ One row per band access key; never deleted, so the statistics keep the label.
 | Column | Type | Meaning |
 |---|---|---|
 | `hash` | TEXT, primary key | SHA-256 of the key in its one form (12 capitals and digits, no dashes) |
-| `label` | TEXT, unique | a label without personal data, e.g. `K-008`; who the band is lives only in the CEO's register (T-217) |
+| `label` | TEXT, unique | a label without personal data, e.g. `K-008`; who the band is lives only in the CEO's register of bands, a Google Sheet kept by the skill `live-room-admin` |
 | `created_at` | INTEGER | when the key was stored |
 | `revoked_at` | INTEGER | when it was revoked (`/api/admin/room/keys/<label>/revoke`); NULL while it is valid |
 
