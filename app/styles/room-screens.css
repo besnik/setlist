@@ -1,0 +1,169 @@
+/* The screens of a live room this device leads (product spec live-room.md, "UX and visual
+   design", look from T-222): Start a room and the leader's room screen. The bars, headings,
+   fields, card list, pills and dialogs are shared components. */
+
+/* Room below the last setlist for the fixed bar and its line. */
+#app[data-screen="start-room"] {
+  padding-bottom: calc(var(--touch-min) + 2 * var(--space-2) + 1px + env(safe-area-inset-bottom) + 72px);
+}
+
+.start-room__hint {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+.start-room__setlists {
+  min-width: 0;
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.start-room__setlists legend {
+  padding: 0;
+}
+
+.start-room__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.start-room__list .checkbox-row__name,
+.start-room__list .checkbox-row__count {
+  display: block;
+}
+
+.start-room__message {
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.start-room__message .warn-line {
+  margin: var(--space-2) 0 0;
+}
+
+.room-card {
+  margin-top: var(--space-2);
+  padding: var(--space-4) var(--row-inset);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.room-card__heading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+}
+
+.room-card__text {
+  margin: var(--space-1) 0 0;
+  color: var(--color-muted);
+}
+
+.room-card__button {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
+/* Somebody waits: the accent ring, inside the card so nothing moves. */
+.room-card--requests {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+/* The PIN, readable across a table; the last letter's spacing is balanced on the left. */
+.room-pin__label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+  text-align: center;
+}
+
+.room-pin {
+  margin: 0;
+  padding-left: 0.08em;
+  color: var(--color-chord);
+  font-family: var(--font-mono);
+  font-size: 60px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.member-list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 60px;
+}
+
+.member-row + .member-row {
+  border-top: 1px solid var(--color-line);
+}
+
+.member-row__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.member-row .tag-pill {
+  flex: none;
+  white-space: nowrap;
+}
+
+.member-row .tag-pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.member-row__name {
+  overflow: hidden;
+  font-size: var(--text-row-size);
+  font-weight: var(--text-row-weight);
+  line-height: var(--text-row-leading);
+  overflow-wrap: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-row__state {
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+/* The question of one request to join. It opens by itself, so its title, focused for screen
+   readers, shows no focus ring. */
+#request-dialog .dialog__title:focus-visible {
+  outline: none;
+}
+
+.request__more {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+  line-height: var(--text-small-leading);
+}
+
+.request__right input {
+  width: 22px;
+  height: 22px;
+}

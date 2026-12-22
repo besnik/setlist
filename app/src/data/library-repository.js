@@ -35,7 +35,7 @@
 // tab): then it saves nothing and the run starts again. Disconnect forgets the sync
 // base alone (forgetSyncBase), so the next sync is a first sync.
 
-import { DELETED, GUEST, SETLISTS, SONGS, SYNC_BASE, askToKeepData, change, getAll, writeSamples } from './database.js';
+import { DELETED, GUEST, ROOMS, SETLISTS, SONGS, SYNC_BASE, askToKeepData, change, getAll, writeSamples } from './database.js';
 import { forgetResumesOf } from './settings-repository.js';
 import { changeTime } from '../domain/change-time.js';
 import { planImport } from '../domain/import-plan.js';
@@ -125,7 +125,7 @@ export async function forgetSyncBase() {
 
 /**
  * Deletes every stored song and setlist (also damaged records), every deletion mark,
- * the sync base and the guest setlist (live-room.md), and saves the sample songs and the sample setlist again, as on
+ * the sync base, the guest setlist and the rooms this device leads (live-room.md), and saves the sample songs and the sample setlist again, as on
  * the very first start (at the fixed old time), in one transaction: all of it or
  * nothing. Rejects with the failure's name
  * when storage is refused, full or closed (nothing is changed then); it never falls
@@ -133,7 +133,7 @@ export async function forgetSyncBase() {
  * @returns {Promise<void>}
  */
 export async function resetLibrary() {
-  const stores = [SONGS, SETLISTS, DELETED, SYNC_BASE, GUEST];
+  const stores = [SONGS, SETLISTS, DELETED, SYNC_BASE, GUEST, ROOMS];
   await change(stores, async (requests) => {
     for (const store of stores) requests.clear(store);
     writeSamples(requests.put);

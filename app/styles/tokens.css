@@ -42,6 +42,7 @@
   --dark-fill-end: #ff7a4d;
   --color-warn: #a15c07; /* warnings that are not errors: the warning chip, the ring of an unreadable chord (T-101) */
   --color-warn-tint: #fdf3d8;
+  --color-online: #2e9e5b; /* the dot of who is online in a live room; always beside the word */
 
   /* Typography */
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -125,6 +126,7 @@
   --color-on-accent: #0e1013;
   --color-warn: #f5b83d;
   --color-warn-tint: #2a2210;
+  --color-online: #4cc47c;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -144,6 +146,7 @@
     --color-on-accent: #0e1013;
     --color-warn: #f5b83d;
     --color-warn-tint: #2a2210;
+    --color-online: #4cc47c;
   }
 }
 

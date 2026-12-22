@@ -44,6 +44,7 @@ import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { applyAccent, applyTheme } from '../theme.js';
 import { startSyncFlow, syncCard } from '../sync-flow.js';
+import { leaveLedRooms } from '../../data/room/led-room-connections.js';
 import { forgetSyncConnection, isSyncConnected } from '../../data/sync/sync-connection.js';
 import { getSyncState } from '../../data/sync/sync-state.js';
 import {
@@ -87,6 +88,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
         } finally {
           resetting = false;
         }
+        leaveLedRooms();
         await forgetResumes();
         await forgetBackupState();
         await forgetSyncConnection();

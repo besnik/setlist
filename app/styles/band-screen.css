@@ -29,7 +29,8 @@
   color: var(--color-muted);
 }
 
-/* A room's block (now the guest setlist after it), a line between it and what follows. */
+/* A room's block (one this device leads, or the guest setlist after one), a line between
+   it and what follows. */
 .band-room {
   margin: var(--space-3) 0 var(--space-4);
   padding-bottom: var(--space-4);
@@ -65,12 +66,34 @@
   flex: 1 1 auto;
 }
 
-.band-card__offline {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-2) var(--space-3);
+/* The name and the state, the PIN at the right (T-222). */
+.band-room__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.band-room__head .band-room__state {
+  margin: 0;
+}
+
+.band-room__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.band-room__pin {
+  flex: none;
+  padding: 6px 10px;
   border-radius: var(--radius-chip);
-  background: var(--color-warn-tint);
-  color: var(--color-warn);
-  font-size: var(--text-small-size);
-  line-height: var(--text-small-leading);
+  background: var(--color-tint);
+  color: var(--color-chord);
+  font-family: var(--font-mono);
+  font-size: var(--text-row-size);
+  font-weight: 700;
+  line-height: var(--text-row-leading);
+}
+
+.band-room__head ~ .band-card__buttons {
+  margin-top: var(--space-3);
 }

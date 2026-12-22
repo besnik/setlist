@@ -2,7 +2,8 @@
 // (M5)", and setlists.md, Saved on the device): IndexedDB `setlist` with the object
 // stores `songs` and `setlists`, and for sync (sync.md, ADR P-0014) `deleted` (the
 // deletion marks) and `syncBase` (what was remembered at the last sync), and `guest` (the
-// setlist received from a live room, live-room.md; outside the library). The only
+// setlist received from a live room) and `rooms` (the rooms this device leads; both
+// live-room.md, outside the library). The only
 // code in the app that touches IndexedDB (with migrations.js, its upgrade steps). It
 // opens the database at dbVersion and runs the steps, writes the sample
 // songs and the sample setlist on the very first start, wraps IndexedDB's events in
@@ -47,6 +48,8 @@ export const DELETED = 'deleted';
 export const SYNC_BASE = 'syncBase';
 /** The guest setlist of a live room with its songs: one GuestSetlist record. */
 export const GUEST = 'guest';
+/** The live rooms this device leads, each with its setlist: LedRoom records, key pin. */
+export const ROOMS = 'rooms';
 
 /**
  * A record of the sync base: the song or setlist with this id had `updatedAt` at the

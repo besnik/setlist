@@ -5,7 +5,8 @@
 // setlist, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its
 // song picker (Choose songs), `#/play/setlist/<id>/<song id>` play mode of a setlist at
 // that song (product spec play-mode.md, The play queue), `#/play/guest/<song id>` play mode
-// of the guest setlist (live-room.md), `#/export` the Export songs
+// of the guest setlist (live-room.md), `#/start-room` and `#/start-room/<setlist id>` the
+// Start a room screen, `#/room/<PIN>` the screen of a room this device leads, `#/export` the Export songs
 // screen and `#/export-setlists` the Export setlists screen (product spec
 // import-export.md, Export songs and Export setlists), `#/settings` the Settings
 // screen and `#/about` the About screen (product spec settings.md); any other address is the
@@ -21,7 +22,7 @@
 // leaves to the previous website.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'band' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'play-guest', songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'band' } | { screen: 'start-room', id?: string } | { screen: 'room', pin: string } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'play-guest', songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -52,6 +53,8 @@ const SONG_HASH = /^#\/song\/([^/]+)(\/edit)?$/;
 const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit|\/add)?$/;
 const SETLIST_SCREENS = { '': 'setlist', '/edit': 'edit-setlist', '/add': 'choose-songs' };
 const PLAY_SETLIST_HASH = /^#\/play\/setlist\/([^/]+)\/([^/]+)$/;
+const START_ROOM_HASH = /^#\/start-room(?:\/([^/]+))?$/;
+const ROOM_HASH = /^#\/room\/(\d{4})$/;
 const PLAY_GUEST_HASH = /^#\/play\/guest\/([^/]+)$/;
 
 /**
@@ -71,6 +74,10 @@ export function routeOf(hash) {
   if (play !== null) return playSetlistRoute(play[1], play[2]);
   const guest = PLAY_GUEST_HASH.exec(hash);
   if (guest !== null) return playGuestRoute(guest[1]);
+  const start = START_ROOM_HASH.exec(hash);
+  if (start !== null) return start[1] === undefined ? { screen: 'start-room' } : withId('start-room', start[1]);
+  const room = ROOM_HASH.exec(hash);
+  if (room !== null) return { screen: 'room', pin: room[1] };
   const setlist = SETLIST_HASH.exec(hash);
   if (setlist !== null) return withId(SETLIST_SCREENS[setlist[2] ?? ''], setlist[1]);
   const song = SONG_HASH.exec(hash);
@@ -127,6 +134,8 @@ const CLOSE = {
   'choose-songs': { backFrom: ['setlist'], to: (route) => setlistHash(idOf(route)) },
   'play-setlist': { backFrom: ['setlist'], to: (route) => setlistHash(idOf(route)) },
   'play-guest': { backFrom: ['band'], to: () => BAND_HASH },
+  'start-room': { backFrom: ['band', 'setlist'], to: () => BAND_HASH },
+  room: { backFrom: ['band'], to: () => BAND_HASH },
   'export-songs': { backFrom: ['songs'], to: () => '' },
   'export-setlists': { backFrom: ['setlists'], to: () => SETLISTS_HASH },
   settings: { backFrom: ['songs', 'setlists'], to: () => SONGS_HASH },
@@ -148,7 +157,7 @@ const GONE = {
 
 /** @param {Route} route */
 function idOf(route) {
-  return 'id' in route ? route.id : '';
+  return 'id' in route && route.id !== undefined ? route.id : '';
 }
 
 /** @param {Closing | undefined} closing @param {Route} route @param {Route['screen'] | null} from @returns {Target} */
@@ -186,7 +195,7 @@ export function goneTo(route, from) {
  * The address shown in place of an address whose record does not exist (an unknown
  * song or setlist, a song not in the setlist): a setlist's screens show the Setlists
  * screen, play mode shows its setlist (which goes on to the Setlists screen when it
- * is gone too), play mode of the guest setlist the Band screen, anything else the Songs screen ('', the start address).
+ * is gone too), play mode of the guest setlist and a room the Band screen, anything else the Songs screen ('', the start address).
  * @param {Route} route
  * @returns {string}
  */
@@ -199,6 +208,7 @@ export function missingTo(route) {
     case 'play-setlist':
       return setlistHash(route.id);
     case 'play-guest':
+    case 'room':
       return BAND_HASH;
     default:
       return '';
@@ -267,4 +277,22 @@ export function playSetlistHash(id, songId) {
  */
 export function playGuestHash(songId) {
   return `#/play/guest/${encodeURIComponent(songId)}`;
+}
+
+/**
+ * The address hash of the Start a room screen, with this setlist chosen.
+ * @param {string} [setlistId]
+ * @returns {string}
+ */
+export function startRoomHash(setlistId) {
+  return setlistId === undefined ? '#/start-room' : `#/start-room/${encodeURIComponent(setlistId)}`;
+}
+
+/**
+ * The address hash of the screen of a room this device leads.
+ * @param {string} pin
+ * @returns {string}
+ */
+export function roomHash(pin) {
+  return `#/room/${pin}`;
 }

@@ -20,6 +20,7 @@ import { createBandScreen } from './ui/screens/band-screen.js';
 import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
 import { createExportSongsScreen } from './ui/screens/export-songs-screen.js';
 import { createPlayScreen } from './ui/screens/play-screen.js';
+import { createRoomScreen } from './ui/screens/room-screen.js';
 import { createSetlistEditScreen } from './ui/screens/setlist-edit-screen.js';
 import { createSetlistScreen } from './ui/screens/setlist-screen.js';
 import { createSetlistsScreen } from './ui/screens/setlists-screen.js';
@@ -28,6 +29,7 @@ import { createSongFormScreen } from './ui/screens/song-form-screen.js';
 import { createSongPickerScreen } from './ui/screens/song-picker-screen.js';
 import { createSongScreen } from './ui/screens/song-screen.js';
 import { createSongsScreen } from './ui/screens/songs-screen.js';
+import { createStartRoomScreen } from './ui/screens/start-room-screen.js';
 import { startTheme } from './ui/theme.js';
 import { showUpdateNotice } from './ui/update-notice.js';
 
@@ -52,6 +54,8 @@ await startRouter(document.getElementById('app'), {
   'edit-song': songFormScreen,
   setlists: setlistsScreen,
   band: createBandScreen(),
+  'start-room': createStartRoomScreen(),
+  room: createRoomScreen(),
   setlist: createSetlistScreen(),
   'edit-setlist': createSetlistEditScreen(),
   'choose-songs': createSongPickerScreen(),

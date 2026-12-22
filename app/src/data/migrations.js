@@ -54,8 +54,16 @@ function toVersion5(db) {
   db.createObjectStore('guest', { keyPath: 'id' });
 }
 
+/**
+ * @type {Step} 5 → 6 (M300): an empty store of the rooms this device leads (live-room.md);
+ * every other store and record stays as it is.
+ */
+function toVersion6(db) {
+  db.createObjectStore('rooms', { keyPath: 'pin' });
+}
+
 /** The steps in order: STEPS[i] brings version i to i + 1. */
-export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4, toVersion5]);
+export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4, toVersion5, toVersion6]);
 
 /** The dbVersion of this app: the version after the last step. */
 export const DB_VERSION = STEPS.length;
