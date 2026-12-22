@@ -49,7 +49,9 @@
 | T-220 — QA (larger task: two screens, stored data) | qa-lead | standard | 103,080 | 0:02 | 21 | 0 blocking, 3 should-fix (fixed), 3 suggestions (2 fixed, 1 to T-223) |
 | T-221 — guest setlist: implementation (hard task, standard-tier session) | engineering-lead | strong | 227,292 | 0:06 | 38 | — |
 | T-221 — QA (larger task: stored data, untrusted data) | qa-lead | standard | 119,754 | 0:04 | 21 | 0 blocking, 1 should-fix (fixed: a replaced guest setlist played a neighbour song), 4 suggestions (1 fixed: a comment; 1 to T-223) |
-| **Total** | | | **1,297,907** | **0:55** | **202** | |
+| T-222 — the leader's room: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-222 — QA (larger task: new screens, stored data) | qa-lead | standard | 113,826 | 0:02 | 23 | 1 blocking (fixed: *Later* forgotten after a lost connection), 6 should-fix (fixed), 4 suggestions (2 settled) |
+| **Total** | | | **1,411,733** | **0:57** | **225** | |
 
 ## What drove cost
 
@@ -75,3 +77,4 @@
 - T-219: no CEO stop (a clear, approved task; the GM's choices are in the PR). QA played a connection that dies without the room noticing: fakes that always close cleanly hide that case, so the runtime test keeps the old socket open.
 - T-220: two CEO stops for the prototype (3 variants, then a fourth that joins two of them). The CEO asked for one neutral line for every wrong key. QA simulated a keyboard that composes the text: the dashes never came, as no input event follows the last composed one.
 - T-221: no CEO stop before the code (a clear, approved task; the card's look was chosen in T-218). The session ran on the standard tier, so the implementation went to the engineering lead.
+- T-222: two CEO stops for the prototype (three variants, then B with the large PIN of A). Walking the whole way against the real server code in Miniflare, with real joining clients, took one script and checked what the e2e test's played server cannot. QA proved that a put-off request came back after a lost connection.
