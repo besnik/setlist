@@ -26,11 +26,15 @@ export async function askBandKey(opener) {
   field.value = '';
   show(null);
   // Typed at the end of the field only, so the cursor never jumps; while a keyboard still
-  // composes the text (Android), the dashes wait until the field is left.
+  // composes the text (Android), the dashes wait until it is done or the field is left.
+  const group = () => {
+    if (field.selectionStart === field.value.length) field.value = groupKey(field.value);
+  };
   field.oninput = (event) => {
     show(null);
-    if (!(/** @type {InputEvent} */ (event).isComposing) && field.selectionStart === field.value.length) field.value = groupKey(field.value);
+    if (!(/** @type {InputEvent} */ (event).isComposing)) group();
   };
+  field.addEventListener('compositionend', group);
   field.onchange = () => { field.value = groupKey(field.value); };
 
   await openDialog(dialog, opener, {
@@ -45,6 +49,7 @@ export async function askBandKey(opener) {
       return true;
     },
   });
+  field.removeEventListener('compositionend', group);
   field.value = ''; // the key stays nowhere in the page
   return getBandKey();
 }

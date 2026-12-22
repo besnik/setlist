@@ -107,7 +107,7 @@ main.js  →  ui  →  data  →  domain
   - the header of a ChordPro text and the autofill of the New song form (`song-header.js`: the fields of the header and the detected format; `song-autofill.js`: which fields a pasted text fills — empty ones and those autofill filled before, never one changed by hand)
   - the live room's protocol (`room-protocol.js`: the version, headers, heartbeat and close code that the app and the server share — `worker/` imports them from here — and `readRoomMessage`, the check of every message of a room)
   - the band access key (`band-key.js`: its characters, its one form, how it is typed and masked) and the nickname (`nickname.js`: its length and one form), both shared with `worker/`
-  - feedback by e-mail (`feedback-mail.js`: the request for a band access key; the contact address — a placeholder until the CEO decides — the URLs of the homepage (empty until the page exists) and the source code, and the mailto address of the contact address with the version and the browser; About screen, settings.md, M101)
+  - feedback by e-mail (`feedback-mail.js`: the contact address — a placeholder until the CEO decides — the URLs of the homepage (empty until the page exists) and the source code, and the mailto address of the contact address with the version and the browser; About screen, settings.md, M101; the request for a band access key)
   - the AI prompt (`ai-prompt.js`: the prompt of the New song form, word for word the one of the contract [ChordPro for Setlist](docs/product/chordpro-contract.md); a unit test compares them)
   - a YouTube link (`youtube.js`: the video id from a link, the embed and watch addresses)
   - chords the app cannot read (`unreadable-chords.js`: a song's unreadable chords, an ambiguous key, whether the other notation fixes them)
@@ -262,7 +262,8 @@ app/src/ui/
                       the menu and the More button, the link row (a whole-row link to a page with an "opens outside" icon; the About screen's Links), the words of the import messages, the Sync section's card and the words of its lines, the video block
                       (the box with its play button, the player and Open in YouTube), the unreadable chords
                       chip and panel, the start block of the New song form, the AI prompt window, the tag filter row (Songs screen,
-                      song picker), the Song view's tag row, the Tags field of the song form)
+                      song picker), the Song view's tag row, the Tags field of the song form,
+                      the band access key question, the Live room section's card)
 ```
 
 - **Routing** uses the URL hash: `#/song/<id>` (id encoded) is the Song view, `#/song/<id>/edit` its edit form, `#/new` the form of a new song, `#/setlists` the Setlists screen, `#/setlist/<id>` (id encoded) the Setlist screen, `#/setlist/<id>/edit` its Edit setlist screen, `#/setlist/<id>/add` its song picker, `#/play/setlist/<id>/<song id>` play mode of a setlist — the place named by song id, never by index, so a reload and Back keep it — `#/export` the Export songs screen, `#/export-setlists` the Export setlists screen, `#/settings` the Settings screen, `#/about` the About screen, anything else the Songs screen (the Songs tab links to `#/`). There is no address for a tag filter: a tag in the Song view calls `songsScreen.filterBy(key)` (wired in `main.js`) and opens `#/`; `#/?tag=` was rejected, because a reload would keep a filter the spec says starts off and the address would carry user text. One screen object may serve two routes (the song form: `new-song` and `edit-song`; its `load` tells them apart). Links, Back, reload and the Android back gesture need no extra code.
