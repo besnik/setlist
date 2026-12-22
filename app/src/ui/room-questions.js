@@ -9,9 +9,9 @@
 //   then the answered request is only hidden.
 
 import { CAN_SWITCH_ID, MORE_WAITING_ID, moreWaiting, removeMemberDialog, requestDialog } from './components/room-dialogs.js';
-import { closeDialogs, openDialog } from './dialogs.js';
+import { closeDialogs } from './dialogs.js';
 import { render } from './html.js';
-import { focusKeeper } from './keep-focus.js';
+import { askLive } from './live-question.js';
 
 /** The pause between two questions, in milliseconds. */
 export const NEXT_MS = 400;
@@ -42,11 +42,8 @@ export function createRoomQuestions(holder, { send, onAnswer }) {
   /** Renders a question, opens it and resolves with the choice; null once stopped. */
   async function ask(id, template, opener) {
     asking = id;
-    const back = focusKeeper(opener ?? document.activeElement);
-    render(holder, template);
-    const choice = await openDialog(/** @type {HTMLDialogElement} */ (holder.querySelector('dialog')), opener);
+    const choice = await askLive(holder, template, opener);
     asking = null;
-    if (!stopped) back(); // the opener may have been rendered again meanwhile
     return stopped ? null : choice;
   }
 

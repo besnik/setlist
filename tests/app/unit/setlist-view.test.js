@@ -63,7 +63,7 @@ test('the setlist name and the songs are shown as text', () => {
   for (const attack of Object.values(ATTACK_FIELDS)) {
     const markup = String(setlistView({ setlist: setlist(attack), songs: [song(attack, attack, attack, 'G')] }));
     assert.ok(markup.includes(`<h1>${escapeHtml(attack)}</h1>`), attack);
-    const list = /<ol class="song-list card-list" data-digits="1">([\s\S]*)<\/ol>/.exec(markup)[1];
+    const list = /<ol class="song-list card-list" data-digits="1">([\s\S]*?)<\/ol>/.exec(markup)[1];
     assert.doesNotMatch(list, /<(?!\/?(li|div|a|span)\b)/, attack);
     assert.ok(list.includes(`<div class="song-row__title">${escapeHtml(attack)}</div>`), attack);
   }

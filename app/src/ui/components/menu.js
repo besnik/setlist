@@ -9,7 +9,6 @@
 // items (ui/library-message.js renders a dialog there). One More menu per screen. Pure: the items in, HTML out.
 
 import { html } from '../html.js';
-import { BAND_TAB_SHOWN } from './tab-bar.js';
 
 /**
  * @typedef {'import' | 'export' | 'backup' | 'settings' | 'info' | 'print' | 'full-screen' | 'live'} MenuIcon
@@ -41,12 +40,12 @@ export const SETLISTS_MENU_ITEMS = Object.freeze([
 
 /**
  * The items of the More menu of the Setlist screen: Start live room for a setlist with
- * songs, hidden as long as the Band tab is (live-room.md, Band tab).
- * @param {{ hasSongs: boolean, bandShown?: boolean }} setlist
+ * songs (live-room.md, Band tab).
+ * @param {{ hasSongs: boolean }} setlist
  * @returns {MenuItem[]}
  */
-export const setlistMenuItems = ({ hasSongs, bandShown = BAND_TAB_SHOWN }) => [
-  ...(hasSongs && bandShown ? [/** @type {MenuItem} */ ({ label: 'Start live room', value: 'start-live-room', icon: 'live' })] : []),
+export const setlistMenuItems = ({ hasSongs }) => [
+  ...(hasSongs ? [/** @type {MenuItem} */ ({ label: 'Start live room', value: 'start-live-room', icon: 'live' })] : []),
   { label: 'Export setlist', value: 'export-setlist', icon: 'export' },
 ];
 

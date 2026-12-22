@@ -44,6 +44,8 @@ import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { applyAccent, applyTheme } from '../theme.js';
 import { startSyncFlow, syncCard } from '../sync-flow.js';
+import { getGuestSetlist } from '../../data/guest-setlist-repository.js';
+import { leaveMemberRoom, memberRoomName } from '../../data/room/member-room-connection.js';
 import { leaveLedRooms } from '../../data/room/led-room-connections.js';
 import { forgetSyncConnection, isSyncConnected } from '../../data/sync/sync-connection.js';
 import { getSyncState } from '../../data/sync/sync-state.js';
@@ -60,7 +62,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
     async load() {
       const syncState = await getSyncState();
-      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), accent: await getAccent(), nickname: await getNickname(), bandKey: await getBandKey(), syncState };
+      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), accent: await getAccent(), nickname: await getNickname(), bandKey: await getBandKey(), guest: await getGuestSetlist(), inRoom: memberRoomName() !== null, syncState };
     },
 
     show(root, /** @type {Omit<Parameters<typeof settingsView>[0], 'sync'> & { syncState: import('../../data/sync/sync-state.js').SyncState }} */ settings, navigation) {
@@ -89,6 +91,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
           resetting = false;
         }
         leaveLedRooms();
+        leaveMemberRoom();
         await forgetResumes();
         await forgetBackupState();
         await forgetSyncConnection();

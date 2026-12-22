@@ -7,6 +7,7 @@ import { MAX_ROOM_NAME_LENGTH } from '../../domain/room-name.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
+import { warnLine } from '../components/form-lines.js';
 
 export const ROOM_NAME_ID = 'room-name';
 export const ROOM_NAME_MESSAGE_ID = 'room-name-message';
@@ -16,10 +17,17 @@ export const CHOOSE_ACTION = 'choose-setlist';
 export const CREATE_ACTION = 'create-room';
 
 /**
- * @param {{ choices: import('../../data/room/room-packing.js').RoomSetlist[], name: string, message: string | null }} state
+ * @param {{ memberOf: string | null, choices: import('../../data/room/room-packing.js').RoomSetlist[], name: string, message: string | null }} state
+ *   memberOf: the name of the room this device is in as a member, which keeps it from leading one;
  *   choices: the setlists with songs; the first one is chosen; name: the room name filled in
  */
-export function startRoomView({ choices, name, message }) {
+export function startRoomView({ memberOf, choices, name, message }) {
+  if (memberOf !== null) {
+    return html`
+      <div class="screen-bar">${backButton('Back')}</div>
+      <header class="screen-header"><h1>Start a room</h1></header>
+      ${warnLine(`This device is in the live room “${memberOf}”. Leave it on the Band screen first.`)}`;
+  }
   return html`
     <div class="screen-bar">${backButton('Back')}</div>
     <header class="screen-header"><h1>Start a room</h1></header>
@@ -39,7 +47,7 @@ export function startRoomView({ choices, name, message }) {
           <ul class="card-list start-room__list">${choices.map(choice)}</ul>
         </fieldset>
         <div class="action-bar">
-          <div class="start-room__message" id="${CREATE_MESSAGE_ID}" role="status">${createMessage(message)}</div>
+          <div class="start-room__message" id="${CREATE_MESSAGE_ID}" role="status">${warnLine(message)}</div>
           <div class="action-bar__buttons">
             <button class="pill-button pill-button--accent" type="button" data-action="${CREATE_ACTION}">Create room</button>
           </div>
@@ -47,12 +55,6 @@ export function startRoomView({ choices, name, message }) {
     ${bandKeyDialog({ confirm: 'Continue' })}
   `;
 }
-
-/** The line above Create room, or nothing. @param {string | null} message */
-export const createMessage = (message) => (message ? html`<p class="warn-line">${message}</p>` : html``);
-
-/** The error below the name, or nothing. @param {string | null} message */
-export const roomNameMessage = (message) => (message ? html`<p class="field-message">${message}</p>` : html``);
 
 function choice({ setlist, songs }, index) {
   return html`<li><label class="checkbox-row">

@@ -23,6 +23,7 @@ test('no record or a damaged one is no guest setlist', () => {
   const damaged = {
     'another id': { id: 'other' },
     'no room name': { roomName: ' ' },
+    'a room name longer than a room can have': { roomName: 'x'.repeat(41) },
     'a room name that is not text': { roomName: { toString: 'x' } },
     'a time that is not one': { receivedAt: 'yesterday' },
     'a damaged setlist': { setlist: { ...guest().setlist, name: 7 } },

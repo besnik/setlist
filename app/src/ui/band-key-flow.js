@@ -7,7 +7,8 @@
 
 import { getBandKey, setBandKey } from '../data/settings-repository.js';
 import { groupKey, normalizeKey } from '../domain/band-key.js';
-import { BAND_KEY_DIALOG_ID, BAND_KEY_FIELD_ID, BAND_KEY_MESSAGE_ID, INVALID_KEY, bandKeyMessage } from './components/band-key-dialog.js';
+import { fieldMessage } from './components/form-lines.js';
+import { BAND_KEY_DIALOG_ID, BAND_KEY_FIELD_ID, BAND_KEY_MESSAGE_ID, INVALID_KEY } from './components/band-key-dialog.js';
 import { openDialog } from './dialogs.js';
 import { render } from './html.js';
 
@@ -21,7 +22,7 @@ export async function askBandKey(opener, message = null) {
   const dialog = /** @type {HTMLDialogElement} */ (document.getElementById(BAND_KEY_DIALOG_ID));
   const field = /** @type {HTMLInputElement} */ (document.getElementById(BAND_KEY_FIELD_ID));
   const show = (line) => {
-    render(/** @type {HTMLElement} */ (document.getElementById(BAND_KEY_MESSAGE_ID)), bandKeyMessage(line));
+    render(/** @type {HTMLElement} */ (document.getElementById(BAND_KEY_MESSAGE_ID)), fieldMessage(line));
     field.setAttribute('aria-invalid', String(line !== null));
   };
   if (dialog.open) return ''; // a second tap before the question showed

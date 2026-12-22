@@ -43,11 +43,3 @@ export function bandKeyDialog({ confirm }) {
     buttons: [{ label: 'Cancel', value: 'cancel' }],
   });
 }
-
-/**
- * The error below the field, or nothing.
- * @param {string | null} message
- */
-export function bandKeyMessage(message) {
-  return message ? html`<p class="field-message">${message}</p>` : html``;
-}

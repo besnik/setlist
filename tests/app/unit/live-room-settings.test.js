@@ -27,7 +27,7 @@ afterEach(() => {
 });
 
 const view = (settings) => String(settingsView({
-  chordNotation: 'as-written', playVideo: false, theme: 'auto', accent: 'orange',
+  chordNotation: 'as-written', playVideo: false, theme: 'auto', accent: 'orange', guest: null, inRoom: false,
   nickname: '', bandKey: '', sync: { state: 'not-connected', providers: [] }, ...settings,
 }));
 
@@ -64,14 +64,21 @@ test('the nickname and the key are kept on the device', async () => {
   assert.deepEqual([await third.getNickname(), await third.getBandKey()], ['', '']);
 });
 
-// Rule: hidden while the Band tab is, unless the device keeps a nickname or a key; the
-// whole key is never in the page, and the nickname is only text.
+// Rule: the section is always there, without a key it offers to enter one; the whole key is never in the page, and the nickname is only text.
 test('the Live room section shows the nickname and the masked key', () => {
-  assert.doesNotMatch(view({}), /Live room/);
   const withKey = view({ nickname: '"><b>', bandKey: KEY });
   assert.match(withKey, /Sync<\/h2>[\s\S]*Live room<\/h2>[\s\S]*Data<\/h2>/);
   assert.match(withKey, /value="&quot;&gt;&lt;b&gt;"/);
   assert.match(withKey, /K7QF-••••-••••[\s\S]*>Remove<\/button>/);
   assert.doesNotMatch(withKey, /2MZD/);
   assert.match(view({ nickname: 'Anna' }), /Needed only to start a room\. Joining works without it\.[\s\S]*>Enter key<\/button>/);
+});
+
+// Rule (settings.md, Reset data): the question names the guest setlist, only when there is one.
+test('the reset question names the setlist from a live room', () => {
+  assert.doesNotMatch(view({}), /from a live room/);
+  const guest = /** @type {any} */ ({ setlist: { name: '<b>Gig' } });
+  const markup = view({ guest });
+  assert.match(markup, /The setlist “&lt;b&gt;Gig” from a live room will be deleted too\. It is not in the backup\./);
+  assert.match(view({ guest, inRoom: true }), /will be deleted too, and this device leaves the room\. It is not/);
 });

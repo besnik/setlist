@@ -6,13 +6,11 @@
 
 import { dayAndTime } from '../../domain/day-time.js';
 import { html } from '../html.js';
-import { playGuestHash } from '../routes.js';
 import { dialog } from './dialog.js';
-import { PLAY_ICON } from './play-icon.js';
+import { playGuestLink } from './member-room.js';
 
-/** The action of Remove and its question. */
+/** The action of Remove. */
 export const REMOVE_GUEST_ACTION = 'remove-guest-setlist';
-export const REMOVE_GUEST_DIALOG_ID = 'remove-guest-setlist-dialog';
 
 /**
  * @param {{ guest: import('../../domain/guest-setlist.js').GuestSetlist, continueId: string | null, now: Date }} state
@@ -23,7 +21,7 @@ export function guestSetlistBlock({ guest, continueId, now }) {
         <h3 class="band-room__name">${guest.setlist.name}</h3>
         <p class="band-room__state">From the room ${guest.roomName}, ${dayAndTime(guest.receivedAt, now)}</p>
         <div class="band-card__buttons">
-          <a class="pill-button pill-button--accent" href="${playGuestHash(continueId ?? guest.songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>
+          ${playGuestLink({ guest, continueId })}
           <button class="pill-button pill-button--plain-outline" type="button" data-action="${REMOVE_GUEST_ACTION}" aria-haspopup="dialog">Remove</button>
         </div>
       </div>`;
@@ -32,7 +30,7 @@ export function guestSetlistBlock({ guest, continueId, now }) {
 /** @param {import('../../domain/guest-setlist.js').GuestSetlist} guest */
 export function removeGuestQuestion(guest) {
   return dialog({
-    id: REMOVE_GUEST_DIALOG_ID,
+    id: 'remove-guest-setlist-dialog',
     title: `Remove “${guest.setlist.name}”?`,
     content: html`<p>The setlist from the room and its songs will be removed from this device. Your library stays as it is.</p>`,
     buttons: [

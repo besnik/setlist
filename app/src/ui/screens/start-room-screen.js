@@ -3,18 +3,21 @@
 // name, filled in from the setlist until the user types one. Create room sends the setlist
 // (data/room/room-client.js), keeps the room on the device and shows its screen in place of
 // this one. A refused key asks for another and tries again; any other failure changes
-// nothing and says why above the button.
+// nothing and says why above the button. A device that is a member of a room cannot lead one:
+// the screen then only says so.
 
 import { listSongs } from '../../data/song-repository.js';
 import { listSetlists } from '../../data/setlist-repository.js';
 import { getBandKey } from '../../data/settings-repository.js';
 import { saveLedRoom } from '../../data/led-rooms-repository.js';
+import { memberRoomName } from '../../data/room/member-room-connection.js';
 import { createRoom } from '../../data/room/room-client.js';
 import { roomLine } from '../../domain/room-messages.js';
 import { cleanRoomName, roomNameError, roomNameOf } from '../../domain/room-name.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { askBandKey } from '../band-key-flow.js';
 import { INVALID_KEY } from '../components/band-key-dialog.js';
+import { fieldMessage, warnLine } from '../components/form-lines.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -22,7 +25,7 @@ import { log } from '../log.js';
 import { roomHash } from '../routes.js';
 import {
   CHOOSE_ACTION, CREATE_ACTION, CREATE_MESSAGE_ID, ROOM_NAME_ACTION, ROOM_NAME_ID, ROOM_NAME_MESSAGE_ID,
-  createMessage, roomNameMessage, startRoomView,
+  startRoomView,
 } from '../views/start-room-view.js';
 
 /** @typedef {import('../../data/room/room-packing.js').RoomSetlist} RoomSetlist */
@@ -38,19 +41,20 @@ export function createStartRoomScreen() {
     },
 
     show(root, /** @type {RoomSetlist[]} */ choices, navigation) {
-      let chosen = choices[0];
+      const memberOf = memberRoomName();
+      let chosen = memberOf === null ? choices[0] : undefined;
       let typed = false; // the name is the user's: choosing a setlist keeps it
       let creating = false;
       let shown = true;
       const offline = () => (navigator.onLine ? null : roomLine('offline'));
-      render(root, startRoomView({ choices, name: chosen ? roomNameOf(chosen.setlist.name) : '', message: offline() }));
+      render(root, startRoomView({ memberOf, choices, name: chosen ? roomNameOf(chosen.setlist.name) : '', message: offline() }));
       window.scrollTo(0, 0);
 
       const part = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));
       const field = /** @type {HTMLInputElement | null} */ (part(ROOM_NAME_ID));
-      const say = (/** @type {string | null} */ message) => { if (shown && chosen) render(part(CREATE_MESSAGE_ID), createMessage(message)); };
+      const say = (/** @type {string | null} */ message) => { if (shown && chosen) render(part(CREATE_MESSAGE_ID), warnLine(message)); };
       const sayName = (/** @type {string | null} */ message) => {
-        render(part(ROOM_NAME_MESSAGE_ID), roomNameMessage(message));
+        render(part(ROOM_NAME_MESSAGE_ID), fieldMessage(message));
         field.setAttribute('aria-invalid', String(message !== null));
       };
 

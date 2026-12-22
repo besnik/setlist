@@ -4,6 +4,7 @@
 // made of the same checks as the library's songs and setlists, as it comes from other people.
 
 import { isDateTime, validateSong } from './song-fields.js';
+import { isRoomName } from './room-name.js';
 import { validateSetlist } from './setlists.js';
 
 /**
@@ -26,7 +27,7 @@ export const GUEST_SETLIST_ID = 'guest';
 /**
  * Checks a record and returns it as a `GuestSetlist` (a copy with only its fields), or
  * null when there is none or it is damaged: a damaged setlist or song, no song at all,
- * songs that are not the setlist's in its order, no room name or a time that is not one.
+ * songs that are not the setlist's in its order, no valid room name or a time that is not one.
  * @param {unknown} record
  * @returns {GuestSetlist | null}
  */
@@ -34,7 +35,7 @@ export function validateGuestSetlist(record) {
   if (typeof record !== 'object' || record === null) return null;
   const { id, roomName, receivedAt, setlist: storedSetlist, songs: storedSongs } = /** @type {Record<string, unknown>} */ (record);
   const setlist = validateSetlist(storedSetlist);
-  if (id !== GUEST_SETLIST_ID || typeof roomName !== 'string' || roomName.trim() === '' || !isDateTime(receivedAt)) return null;
+  if (id !== GUEST_SETLIST_ID || !isRoomName(roomName) || !isDateTime(receivedAt)) return null;
   if (setlist === null || !Array.isArray(storedSongs) || storedSongs.length === 0 || storedSongs.length !== setlist.songIds.length) return null;
   const songs = storedSongs.map(validateSong);
   if (!songs.every((song, index) => song !== null && song.id === setlist.songIds[index])) return null;

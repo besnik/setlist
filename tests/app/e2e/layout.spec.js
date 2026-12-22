@@ -106,14 +106,16 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await inStore(page, 'setlists', 'put', SETLISTS);
   await inStore(page, 'songs', 'put', SONGS);
   // A room this device leads; the room's server is not here, so the leader stays offline.
-  await inStore(page, 'rooms', 'put', [{
+  const LED_ROOM = {
     pin: '4821', name: 'W'.repeat(40), endsAt: '2100-01-01T10:00:00.000Z', leaderToken: 'test-token', songs: SONGS,
     setlist: { id: 'long', name: LONG_NAME, songIds: SONGS.map(({ id }) => id), ...times },
-  }]);
-  await inStore(page, 'guest', 'put', [{
+  };
+  await inStore(page, 'rooms', 'put', [LED_ROOM]);
+  const GUEST = {
     id: 'guest', roomName: 'W'.repeat(40), receivedAt: TIME, songs: SONGS,
     setlist: { id: 'long', name: LONG_NAME, songIds: SONGS.map(({ id }) => id), ...times },
-  }]);
+  };
+  await inStore(page, 'guest', 'put', [GUEST]);
 
   await test.step('Songs: a long title is shortened on one line; the More menu', async () => {
     await page.goto('./');
@@ -155,6 +157,33 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
     await page.context().setOffline(false);
     await expect(page.getByText('You are offline.')).toBeHidden();
+  });
+
+  await test.step('Join a room: the form with its longest line; the room after it', async () => {
+    await page.goto('./#/join');
+    await expect(page.getByText('This device leads a live room')).toBeVisible();
+    await inStore(page, 'rooms', 'clear');
+    await page.goto('./#/band');
+    await page.goto('./#/join');
+    await page.getByRole('button', { name: 'Join', exact: true }).click();
+    await expect(page.getByText('Enter a nickname.')).toBeVisible();
+    await expectFits(page);
+    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeInViewport({ ratio: 1 });
+    await inStore(page, 'rooms', 'put', [LED_ROOM]);
+    // In a room: its long name on the Band card.
+    await page.evaluate(() => localStorage.setItem('setlist.memberRoom', JSON.stringify({ pin: '5000', name: 'W'.repeat(40), memberId: 'm1', secret: 'test-secret', joinedAt: new Date().toISOString() })));
+    await inStore(page, 'guest', 'put', [{ ...GUEST, receivedAt: new Date().toISOString() }]);
+    await page.goto('./#/band');
+    await expect(page.getByRole('button', { name: 'Leave room' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Play', exact: true })).toBeVisible();
+    await expectFits(page);
+    await page.goto('./#/join');
+    await expect(page.getByRole('heading', { name: 'You are in' })).toBeVisible();
+    await expectFits(page);
+    await page.getByRole('button', { name: 'Back to Band' }).click();
+    await page.getByRole('button', { name: 'Leave room' }).click();
+    await expectFits(page);
+    await page.getByRole('button', { name: 'Leave', exact: true }).click();
   });
 
   await test.step('Start a room: the last setlist above the bar with its line; the room of the leader', async () => {

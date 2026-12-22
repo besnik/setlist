@@ -50,15 +50,13 @@ test('the More menu of the Setlists screen offers Export setlists and no backup'
   ]);
 });
 
-const SETLIST_MENU_ITEMS = setlistMenuItems({ hasSongs: true, bandShown: true });
+const SETLIST_MENU_ITEMS = setlistMenuItems({ hasSongs: true });
 
-// Rule (live-room.md, Start a room): a setlist with songs offers Start live room, hidden
-// while the Band tab is.
-test('Start live room shows for a setlist with songs, not before the Band tab', () => {
+// Rule (live-room.md, Start a room): a setlist with songs offers Start live room.
+test('Start live room shows for a setlist with songs', () => {
   const valuesOf = (options) => setlistMenuItems(options).map(({ value }) => value);
-  assert.deepEqual(valuesOf({ hasSongs: true, bandShown: true }), ['start-live-room', 'export-setlist']);
-  assert.deepEqual(valuesOf({ hasSongs: false, bandShown: true }), ['export-setlist']);
-  assert.deepEqual(valuesOf({ hasSongs: true }), ['export-setlist'], 'hidden for now');
+  assert.deepEqual(valuesOf({ hasSongs: true }), ['start-live-room', 'export-setlist']);
+  assert.deepEqual(valuesOf({ hasSongs: false }), ['export-setlist']);
 });
 
 // Rule (songs.md, Song view, Full screen; T-157): the Song view's menu has Full screen last.

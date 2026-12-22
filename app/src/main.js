@@ -19,6 +19,7 @@ import { createAboutScreen } from './ui/screens/about-screen.js';
 import { createBandScreen } from './ui/screens/band-screen.js';
 import { createExportSetlistsScreen } from './ui/screens/export-setlists-screen.js';
 import { createExportSongsScreen } from './ui/screens/export-songs-screen.js';
+import { createJoinScreen } from './ui/screens/join-screen.js';
 import { createPlayScreen } from './ui/screens/play-screen.js';
 import { createRoomScreen } from './ui/screens/room-screen.js';
 import { createSetlistEditScreen } from './ui/screens/setlist-edit-screen.js';
@@ -56,6 +57,7 @@ await startRouter(document.getElementById('app'), {
   band: createBandScreen(),
   'start-room': createStartRoomScreen(),
   room: createRoomScreen(),
+  join: createJoinScreen(),
   setlist: createSetlistScreen(),
   'edit-setlist': createSetlistEditScreen(),
   'choose-songs': createSongPickerScreen(),

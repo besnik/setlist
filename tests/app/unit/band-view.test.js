@@ -1,15 +1,14 @@
 // Band screen (product spec live-room.md, Band tab, M300): the pure markup — the Live
-// room card with nothing yet or with the guest setlist, its offline line, and the Band tab, hidden on the other
-// screens for now.
+// room card with nothing yet or with the guest setlist, or a room it is in, its lines, and the Band tab.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bandView, offlineLine } from '../../../app/src/ui/views/band-view.js';
+import { bandLines, bandView } from '../../../app/src/ui/views/band-view.js';
 import { render } from '../../../app/src/ui/html.js';
 import { tabBar } from '../../../app/src/ui/components/tab-bar.js';
 
 const NOW = new Date(2026, 11, 22, 21, 0);
-const card = (state = {}) => bandView({ online: true, guest: null, continueId: null, now: NOW, rooms: [], ...state });
+const card = (state = {}) => bandView({ online: true, guest: null, continueId: null, now: NOW, rooms: [], member: null, ...state });
 const labels = (markup) => [...String(markup).matchAll(/tab-bar__label">([^<]*)</g)].map((m) => m[1]);
 
 // Rule: with nothing yet, the card says what a live room is and offers Join and Start.
@@ -37,6 +36,7 @@ test('the card shows the guest setlist after the room', () => {
   assert.doesNotMatch(markup, /<img|<i>/);
   assert.match(shown, /href="#\/play\/guest\/a%2F1">[\s\S]*<\/svg>Play<[\s\S]*>Remove<[\s\S]*>Join a room<[\s\S]*>Start a room</);
   assert.doesNotMatch(shown, /Play one setlist together/);
+  assert.equal([...shown.matchAll(/pill-button--accent/g)].length, 1, 'only Play is filled');
   assert.match(String(card({ guest, continueId: 'b' })), /href="#\/play\/guest\/b">[\s\S]*<\/svg>Continue</);
 });
 
@@ -53,7 +53,29 @@ test('the card shows the rooms this device leads', () => {
   assert.match(markup, /Room 5000<[\s\S]*Offline\. Connecting again…<[\s\S]*href="#\/room\/5000"/);
   assert.match(markup, /Room 6000<[\s\S]*The room ended\.</);
   assert.doesNotMatch(markup, /#\/room\/6000|<b>|Play one setlist together/);
-  assert.match(markup, /pill-button--plain-outline" type="button">Join a room</);
+  assert.match(markup, /pill-button--plain-outline" type="button" data-action="join-room">Join a room</);
+});
+
+// Rule (Band tab, "a room you are in"): the room name, the state in words, Cancel while
+// waiting, then Play and Leave room; its setlist shows once, not again as a guest setlist.
+test('the card shows the room this device is in or waits for', () => {
+  const guest = /** @type {any} */ ({ id: 'guest', roomName: 'Old', receivedAt: NOW.toISOString(), setlist: { id: 's', name: 'Gig' }, songs: [{ id: 'a' }] });
+  const member = (changes) => /** @type {any} */ ({ status: 'in', online: true, name: '<b>Barn', nickname: 'Anna', setlist: 'kept', code: null, ...changes });
+  const shown = (changes, kept = guest) => String(card({ member: member(changes), guest: kept })).split('<dialog')[0];
+  const waiting = shown({ status: 'waiting', setlist: 'coming' });
+  assert.match(waiting, /&lt;b&gt;Barn<[\s\S]*Waiting for the leader to let you in…<[\s\S]*>Cancel<[\s\S]*From the room Old,[\s\S]*>Play</);
+  assert.doesNotMatch(waiting, /Leave room|<b>/);
+  const inside = shown({});
+  assert.match(inside, /Connected<[\s\S]*href="#\/play\/guest\/a">[\s\S]*>Leave room</);
+  assert.doesNotMatch(inside, /From the room/);
+  assert.match(shown({ online: false }), /Offline\. Connecting again…<[\s\S]*>Play</);
+  assert.match(shown({ online: null }), /Connecting…</);
+  assert.match(shown({ setlist: 'failed' }), /could not be saved on this device/);
+  const coming = shown({ setlist: 'coming' });
+  assert.match(coming, /Getting the setlist…<[\s\S]*>Leave room<[\s\S]*From the room Old,[\s\S]*>Play</, 'the older setlist under its own room');
+  assert.equal([...coming.matchAll(/>Play</g)].length, 1);
+  // The end is a line, the guest setlist stays with its Play.
+  assert.match(shown({ status: 'ended', code: 'removed' }), /From the room Old,[\s\S]*>The leader removed you from the room\.</);
 });
 
 // Rule: Start a room without a key opens the key question, which says how to get one;
@@ -72,15 +94,15 @@ test('offline the card says that joining and starting need the internet', () => 
   assert.match(markup, /role="status"><p [^>]*>You are offline\. Connect to the internet to join or start a room\.<\/p>/);
   assert.doesNotMatch(markup, /disabled/);
   // Back online the line is emptied: a template, as render() refuses a plain ''.
-  const place = /** @type {any} */ ({ innerHTML: String(offlineLine(false)) });
-  render(place, offlineLine(true));
+  const place = /** @type {any} */ ({ innerHTML: String(bandLines({ online: false, member: null })) });
+  render(place, bandLines({ online: true, member: null }));
   assert.equal(place.innerHTML, '');
 });
 
-// Rule: the Band tab is hidden until rooms work in the app; the Band screen shows all three.
-test('the Band tab shows only on the Band screen for now', () => {
-  assert.deepEqual(labels(tabBar('songs')), ['Songs', 'Setlists']);
-  assert.deepEqual(labels(tabBar('setlists')), ['Songs', 'Setlists']);
+// Rule: the three screens with the tab bar show the same three tabs.
+test('the Band tab shows on every screen with the tab bar', () => {
+  assert.deepEqual(labels(tabBar('songs')), ['Songs', 'Setlists', 'Band']);
+  assert.deepEqual(labels(tabBar('setlists')), ['Songs', 'Setlists', 'Band']);
   assert.deepEqual(labels(card()), ['Songs', 'Setlists', 'Band']);
   assert.match(String(tabBar('band')), /href="#\/band" data-action="switch-tab" aria-current="page"/);
 });

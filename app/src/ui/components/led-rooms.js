@@ -7,9 +7,6 @@ import { roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { roomHash } from '../routes.js';
 
-/** The place of the blocks in the card. */
-export const LED_ROOMS_ID = 'led-rooms';
-
 /** @typedef {import('../../data/room/led-room-connections.js').LedRoomState} LedRoomState */
 
 /**
