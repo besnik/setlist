@@ -85,3 +85,33 @@ test('a PIN of no room and a wrong key are refused with their codes', async () =
     { name: 'RoomError', code: 'key-invalid' },
   );
 });
+
+// live-room.md, *Join a room*: a waiting device whose connection is lost asks again with
+// the same nickname. A connection that dies silently is still open for the room.
+test('a waiting request comes back after its connection died without the room noticing', async (t) => {
+  const room = await createRoom(
+    { bandKey: KEY, name: 'Friday gig', roomSetlist: { setlist, songs } },
+    { fetch: (path, init) => fetch(origin + path, init) },
+  );
+  const sockets = [];
+  const events = [];
+  let wake;
+  const connection = connectRoom({
+    pin: room.pin, who: { type: 'join', nickname: 'Anna' },
+    onMessage: ({ type }) => events.push(type), onSetlist: () => {}, onOnline: () => {}, onEnd: (code) => events.push(`end ${code}`),
+  }, {
+    origin: () => origin,
+    open: (url) => { sockets.push(new WebSocket(url)); return sockets.at(-1); },
+    onWake: (callback) => { wake = callback; return () => {}; },
+  });
+  const until = async (done) => {
+    for (const start = Date.now(); !done() && Date.now() - start < 10_000;) await new Promise((resolve) => setTimeout(resolve, 20));
+  };
+  t.after(() => { connection.close(); for (const socket of sockets) WebSocket.prototype.close.call(socket); });
+  await until(() => events.includes('waiting'));
+  // The network is gone under the first socket: nothing of it reaches the room any more.
+  Object.assign(sockets[0], { send: () => {}, close: () => {} });
+  wake(); // no pong: lost after WAKE_ANSWER_MS, then a new socket
+  await until(() => sockets.length === 2 && events.length > 1);
+  assert.deepEqual(events, ['waiting', 'waiting']);
+});

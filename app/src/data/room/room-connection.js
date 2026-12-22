@@ -82,7 +82,8 @@ const BROWSER_PARTS = {
  *   caller keeps them to come back after a restart (`rejoin`). An `error` answers a message
  *   of this device (`not-allowed`, `bad-request`, `room-full` after `approve`)
  * @property {(roomSetlist: import('./room-packing.js').RoomSetlist | null) => void} onSetlist
- *   the room's setlist, checked; null when it could not be read
+ *   the room's setlist, checked; null when it could not be read. Unpacking takes a moment:
+ *   later messages (e.g. `song`) may come before it
  * @property {(online: boolean) => void} onOnline true when the room answered (also a
  *   waiting request), false when the connection was lost and the app tries again
  * @property {(code: string) => void} onEnd the connection ended for good: `left`,
@@ -107,7 +108,10 @@ const BROWSER_PARTS = {
 export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd }, parts = {}) {
   const browser = { ...BROWSER_PARTS, ...parts };
   const address = `${browser.origin().replace(/^http/, 'ws')}/api/room/socket?${new URLSearchParams({ v: String(PROTOCOL), pin })}`;
-  let me = who;
+  // A request that asks again names its device by a random id, so the room lets go of the
+  // older request of a socket it may still take for open (its nickname would be taken).
+  /** @type {Who & { device?: string }} */
+  let me = who.type === 'join' ? { ...who, device: crypto.randomUUID() } : who;
   /** @type {WebSocket | null} the socket in use; events of an older one are ignored */
   let socket = null;
   let online = false; // the room answered this socket
@@ -147,13 +151,11 @@ export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd },
   }
 
   function wake() {
-    if (retry !== undefined) {
-      clearTimeout(retry);
-      tries = 0;
-      open();
-    } else if (online) {
-      ping(WAKE_ANSWER_MS);
-    }
+    if (online) return ping(WAKE_ANSWER_MS);
+    // Waiting for the next try, or a socket that started to connect on the old network.
+    release();
+    tries = 0;
+    open();
   }
 
   function receive(data) {
@@ -165,7 +167,7 @@ export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd },
       // Before the first answer it is a refusal; later one that ends the socket comes
       // again as the reason of its close.
       if (!online) refused(message.code);
-      else if (ANSWERS.has(message.code)) onMessage(message);
+      else if (inside && ANSWERS.has(message.code)) onMessage(message);
       return;
     }
     if (FIRST_ANSWERS.has(message.type)) enter(message);

@@ -120,7 +120,7 @@
 //   can_switch   INTEGER: 1 when the member has the right to switch songs, else 0 (T-208)
 //
 // A socket's attachment (it outlives hibernation, as the storage): `{ role: 'new' }` until
-// its first message, then `{ role: 'waiting', requestId, nickname, askedAt }`,
+// its first message, then `{ role: 'waiting', requestId, nickname, askedAt, device }`,
 // `{ role: 'member', memberId }` or `{ role: 'leader' }`; each may also hold `rate`,
 // `{ start, count }`, the socket's messages in its current window (T-210), which a new
 // role keeps (`attach`).
@@ -270,12 +270,19 @@ export class Room extends DurableObject {
   /**
    * `join`: a request to join with a nickname, which no member and no other request uses.
    * A locked room refuses it first, then a full one (members or waiting requests), so
-   * neither tells anything about its nicknames.
+   * neither tells anything about its nicknames. A device that asks again (its connection
+   * died, which the room may not know yet) names itself by its random `device` id: its
+   * older request goes first, so it neither holds the nickname nor stands in the list twice.
    * @param {WebSocket} socket
-   * @param {{ nickname?: unknown }} message
+   * @param {{ nickname?: unknown, device?: unknown }} message
    * @param {RoomRow} room
    */
   #join(socket, message, room) {
+    const { device } = message;
+    if (device !== undefined && !(typeof device === 'string' && ID_PATTERN.test(device))) return refuse(socket, 'bad-request');
+    for (const { socket: older, who } of this.#open()) {
+      if (device !== undefined && who.role === 'waiting' && who.device === device) older.close(1000);
+    }
     if (room.locked === 1) return refuse(socket, 'room-locked');
     const full = this.#memberCount() >= LIMITS.membersPerRoom
       || this.#open().filter(({ who }) => who.role === 'waiting').length >= LIMITS.waitingRequestsPerRoom;
@@ -289,7 +296,7 @@ export class Room extends DurableObject {
     const member = this.sql.exec('SELECT 1 FROM members WHERE nickname_key = ?', key).toArray().length === 1;
     const asked = this.#open().some(({ who }) => who.role === 'waiting' && nicknameKey(who.nickname) === key);
     if (member || asked) return refuse(socket, 'nickname-taken');
-    attach(socket, { role: 'waiting', requestId: crypto.randomUUID(), nickname: read.nickname, askedAt: Date.now() });
+    attach(socket, { role: 'waiting', requestId: crypto.randomUUID(), nickname: read.nickname, askedAt: Date.now(), device });
     send(socket, JSON.stringify({ type: 'waiting', name: room.name }));
     this.#sendPeople();
   }

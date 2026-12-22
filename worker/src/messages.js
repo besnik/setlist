@@ -4,7 +4,8 @@
 //
 // Every message is a JSON object with a `type`. The first message of a socket says who
 // connects (room.js):
-//   { "type": "join", "nickname": "Anna" }                       a new member asks to join
+//   { "type": "join", "nickname": "Anna", "device": "…" }        a new member asks to join; `device`
+//                                                                (a random UUID) may be left out
 //   { "type": "rejoin", "memberId": "…", "secret": "…" }         a member comes back
 //   { "type": "lead", "token": "…" }                             the leader, with the leader token
 // then the leader answers requests and gives or takes the right to switch songs:

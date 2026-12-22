@@ -233,3 +233,20 @@ test('an address that sent too many PINs of no room is refused, even with the ri
   await other.next('waiting');
   for (const device of [...devices, other]) device.close();
 });
+
+test('a device that asks again replaces its older request; another device id, or a wrong one, does not (T-219)', async () => {
+  const room = await createRoom();
+  const leader = await lead(room);
+  const device = crypto.randomUUID();
+  const join = async (id) => { const socket = await connect({ pin: room.pin }); socket.send({ type: 'join', nickname: 'Anna', device: id }); return socket; };
+  const first = await join(device);
+  await first.next('waiting');
+  await refused(await join(crypto.randomUUID()), 'nickname-taken');
+  await refused(await join('not-an-id'), 'bad-request');
+  const [{ id: older }] = (await waitingOf(leader, 1)).waiting;
+  const second = await join(device);
+  await second.next('waiting');
+  const { waiting } = await leader.latest('people', (people) => people.waiting.length === 1 && people.waiting[0].id !== older);
+  assert.deepEqual(Object.keys(waiting[0]).sort(), ['id', 'nickname']); // the device id stays in the room
+  assert.equal((await first.closed).code, 1000);
+});

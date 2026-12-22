@@ -142,6 +142,9 @@ test('back on the page or the network: connects at once, and checks an open sock
   assert.equal(sockets.length, 2);
   mock.timers.tick(RETRY_MS[0]);
   assert.equal(sockets.length, 2); // the old wait is gone
+  page.wake(); // still connecting, on the old network
+  assert.equal(sockets.length, 3);
+  assert.equal(sockets[1].readyState, 3);
   answered(ROOM);
   page.wake();
   assert.deepEqual(last().sent.at(-1), { type: 'ping' });
@@ -160,12 +163,16 @@ test('a request to join that never reaches the room ends, it does not try again'
 });
 
 test('a waiting request asks again after a lost connection', () => {
-  const { last, answered } = connect(JOIN);
+  const { sockets, last, answered } = connect(JOIN);
   answered(WAITING);
   last().drop();
   mock.timers.tick(RETRY_MS[0]);
   last().accept();
-  assert.deepEqual(last().sent, [JOIN]);
+  // The same device id, so the room replaces the older request.
+  const [first] = sockets[0].sent;
+  assert.match(first.device, /^[0-9a-f-]{36}$/);
+  assert.deepEqual(first, { ...JOIN, device: first.device });
+  assert.deepEqual(last().sent, [first]);
 });
 
 test('a refusal ends a request to join, whatever its reason', () => {
