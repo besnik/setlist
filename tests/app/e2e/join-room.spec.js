@@ -100,6 +100,20 @@ test('a member asks to join, is let in, plays with the room, comes back after a 
     await expect(pin).toHaveValue('4821');
   });
 
+  await test.step('the link to join fills in the PIN and joins nothing by itself', async () => {
+    const asked = room.sent.length;
+    await page.goto('./#/join/1234');
+    await expect(pin).toHaveValue('1234');
+    await expect(nickname).toHaveValue('Anna');
+    await expect(button('Join')).toBeFocused();
+    await page.evaluate(() => localStorage.removeItem('setlist.nickname'));
+    await page.goto('./#/join/4821');
+    await expect(pin).toHaveValue('4821');
+    await expect(nickname).toBeFocused();
+    expect(room.sent).toHaveLength(asked);
+    await nickname.fill('Zuzka');
+  });
+
   await test.step('let in, the setlist is on the device; Play closes to the Band screen', async () => {
     await button('Join').click();
     await expect(page.getByText('You asked to join as Zuzka.')).toBeVisible();

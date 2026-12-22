@@ -1,4 +1,4 @@
-// Sending a short text out (live-room.md, *Start a room*: Share PIN): the system's share
+// Sending a short text out (live-room.md, *Start a room*: Share link): the system's share
 // sheet where the browser has one, else the clipboard. Called right in a tap's handler,
 // as browsers allow both only there.
 

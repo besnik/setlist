@@ -7,7 +7,8 @@
 // that song (product spec play-mode.md, The play queue), `#/play/guest/<song id>` play mode
 // of the guest setlist (live-room.md), `#/play/room/<PIN>/<song id>` play mode of a room this
 // device leads, `#/start-room` and `#/start-room/<setlist id>` the
-// Start a room screen, `#/room/<PIN>` the screen of a room this device leads, `#/join` the Join a room screen, `#/export` the Export songs
+// Start a room screen, `#/room/<PIN>` the screen of a room this device leads, `#/join` the Join a room screen and
+// `#/join/<PIN>` the same with the PIN filled in (the link to join), `#/export` the Export songs
 // screen and `#/export-setlists` the Export setlists screen (product spec
 // import-export.md, Export songs and Export setlists), `#/settings` the Settings
 // screen and `#/about` the About screen (product spec settings.md); any other address is the
@@ -23,7 +24,7 @@
 // leaves to the previous website.
 
 /**
- * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'band' } | { screen: 'start-room', id?: string } | { screen: 'room', pin: string } | { screen: 'join' } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'play-guest', songId: string } | { screen: 'play-room', pin: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
+ * @typedef {{ screen: 'songs' } | { screen: 'song', id: string } | { screen: 'edit-song', id: string } | { screen: 'new-song' } | { screen: 'setlists' } | { screen: 'band' } | { screen: 'start-room', id?: string } | { screen: 'room', pin: string } | { screen: 'join', pin?: string } | { screen: 'setlist', id: string } | { screen: 'edit-setlist', id: string } | { screen: 'choose-songs', id: string } | { screen: 'play-setlist', id: string, songId: string } | { screen: 'play-guest', songId: string } | { screen: 'play-room', pin: string, songId: string } | { screen: 'export-songs' } | { screen: 'export-setlists' } | { screen: 'settings' } | { screen: 'about' }} Route
  */
 
 /** The address hash of the Songs screen, as a link names it (the start address '' shows it too). */
@@ -58,6 +59,7 @@ const SETLIST_HASH = /^#\/setlist\/([^/]+)(\/edit|\/add)?$/;
 const SETLIST_SCREENS = { '': 'setlist', '/edit': 'edit-setlist', '/add': 'choose-songs' };
 const PLAY_SETLIST_HASH = /^#\/play\/setlist\/([^/]+)\/([^/]+)$/;
 const START_ROOM_HASH = /^#\/start-room(?:\/([^/]+))?$/;
+const JOIN_LINK_HASH = /^#\/join\/(?:(\d{4})$)?/;
 const ROOM_HASH = /^#\/room\/(\d{4})$/;
 const PLAY_GUEST_HASH = /^#\/play\/guest\/([^/]+)$/;
 const PLAY_ROOM_HASH = /^#\/play\/room\/(\d{4})\/([^/]+)$/;
@@ -84,6 +86,8 @@ export function routeOf(hash) {
   if (led !== null) return playRoomRoute(led[1], led[2]);
   const start = START_ROOM_HASH.exec(hash);
   if (start !== null) return start[1] === undefined ? { screen: 'start-room' } : withId('start-room', start[1]);
+  const join = JOIN_LINK_HASH.exec(hash);
+  if (join !== null) return join[1] === undefined ? { screen: 'join' } : { screen: 'join', pin: join[1] }; // no PIN in the link: an empty form
   const room = ROOM_HASH.exec(hash);
   if (room !== null) return { screen: 'room', pin: room[1] };
   const setlist = SETLIST_HASH.exec(hash);
@@ -313,6 +317,15 @@ export function playRoomHash(pin, songId) {
  */
 export function startRoomHash(setlistId) {
   return setlistId === undefined ? '#/start-room' : `#/start-room/${encodeURIComponent(setlistId)}`;
+}
+
+/**
+ * The address hash of the Join a room screen with this PIN filled in: the link to join.
+ * @param {string} pin
+ * @returns {string}
+ */
+export function joinHash(pin) {
+  return `${JOIN_HASH}/${pin}`;
 }
 
 /**

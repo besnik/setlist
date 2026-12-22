@@ -1,4 +1,5 @@
-// The Join a room screen (live-room.md, *Join a room*; T-223), `#/join`: the PIN and the
+// The Join a room screen (live-room.md, *Join a room*; T-223), `#/join`, or
+// `#/join/<PIN>` from the link to join (T-227), which fills the PIN in: the PIN and the
 // nickname, then the wait for the leader, then the setlist to play. The room is
 // data/room/member-room-connection.js: leaving the screen keeps the request waiting, and
 // the Live room card shows it. A refusal shows the form again with what was typed and says
@@ -21,7 +22,7 @@ import {
   NICKNAME_MESSAGE_ID, PIN_ACTION, PIN_ID, PIN_MESSAGE_ID, joinForm, joinView, joinedPart,
 } from '../views/join-view.js';
 
-/** @typedef {{ leads: boolean, nickname: string, kept: import('../guest-room.js').KeptGuest }} JoinData */
+/** @typedef {{ leads: boolean, pin: string, nickname: string, kept: import('../guest-room.js').KeptGuest }} JoinData */
 
 /** The field to correct after a refusal; Join for any other. */
 const REFUSED_FIELD = { 'room-not-found': PIN_ID, 'nickname-taken': NICKNAME_ID };
@@ -29,14 +30,13 @@ const REFUSED_FIELD = { 'room-not-found': PIN_ID, 'nickname-taken': NICKNAME_ID 
 /** @returns {import('../router.js').Screen} */
 export function createJoinScreen() {
   return {
-    /** @returns {Promise<JoinData>} */
-    async load() {
+    /** @param {import('../routes.js').Route} route @returns {Promise<JoinData>} */
+    async load(route) {
       const [ledRooms, nickname, kept] = await Promise.all([listLedRooms(), getNickname(), loadGuest()]);
-      return { leads: ledRooms.length > 0, nickname, kept };
+      return { leads: ledRooms.length > 0, pin: 'pin' in route && route.pin ? route.pin : '', nickname, kept };
     },
 
-    show(root, /** @type {JoinData} */ { leads, nickname, kept }, navigation) {
-      let pin = '';
+    show(root, /** @type {JoinData} */ { leads, pin, nickname, kept }, navigation) {
       /** @type {string | null} the step shown: 'form', 'waiting' or 'in' */
       let step = null;
       let asking = false; // the room has not answered yet
@@ -78,8 +78,14 @@ export function createJoinScreen() {
           part(REFUSED_FIELD[member.code] ?? JOIN_BUTTON_ID).focus();
         } else if (before !== 'form') {
           sayNetwork();
-          field(PIN_ID).focus();
+          part(nextId()).focus();
         }
+      }
+
+      /** What is left to do in the form: the first empty field, else Join. */
+      function nextId() {
+        if (pin.length < PIN_LENGTH) return PIN_ID;
+        return nickname === '' ? NICKNAME_ID : JOIN_BUTTON_ID;
       }
 
       function sayNetwork() {

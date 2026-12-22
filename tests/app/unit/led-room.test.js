@@ -55,8 +55,8 @@ test('every refusal has a line; an unknown one says live rooms are not available
   assert.equal(roomLine('key-rooms-limit'), 'You already lead 3 live rooms. End one first.');
 });
 
-test('the invitation holds the name and the PIN, never the leader token', () => {
-  assert.equal(inviteText(ROOM), 'Join our live room “Friday gig” in Setlist: PIN 4821');
+test('the invitation holds the name, the link and the PIN, never the leader token', () => {
+  assert.equal(inviteText(ROOM, 'https://example.com/#/join/4821'), 'Join our live room “Friday gig” in Setlist.\nPIN 4821 (in the app: Band → Join a room)\nNo app? https://example.com/#/join/4821');
 });
 
 test('the end of a room is said as today, tomorrow or a date', () => {
