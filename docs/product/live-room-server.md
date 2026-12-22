@@ -1,7 +1,7 @@
 # The live room server — reference
 
 - **For:** the CEO (operating the server, reading its data) and anyone who changes the server's code.
-- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211), the admin area (T-212), its keys (T-213) and live rooms (T-214). The admin API's statistics (T-215) are planned; its section says so.
+- **Covers:** the server of the live room as built — stage A of [M300](../plan/milestones/M300-live-room.md) (T-200–T-211), the admin area (T-212), its keys (T-213), live rooms (T-214) and statistics (T-215).
 - **Source of truth:** what the server should do is in the spec [live-room.md](specs/live-room.md); why it is built this way is in [ADR P-0016](decisions/P-0016-live-room-server.md); the rules of its code are in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-server). This page says **how it works**: its workflows, its addresses, its messages and its tables. Where this page and the code disagree, the code is right and this page is fixed.
 - **Kept true:** every task that changes an address, a message, an error code, a limit or a table of the server updates this page in the same pull request. A unit test (`tests/worker/unit/server-reference.test.js`) fails when an error code, a limit, a message type or a table column of the code is missing here.
 
@@ -280,6 +280,8 @@ A band access key is made by the server and shown **once**, in the answer that c
 - `roomsNotEnded` counts rooms that could not be reached (logged as an error): nobody can join them, and their members stay until the room's time.
 - Revoking a revoked key changes nothing: the first `revokedAt`, 0 rooms. An unknown label → 404 `not-found`; another method → 405 `method`.
 
+A key can be created only once the admin token is set in Cloudflare (T-216); until then **no room can be created in production**.
+
 ### Live rooms — `/api/admin/room/rooms` (T-214)
 
 **`GET /api/admin/room/rooms`** — every live room, newest first; a room past its time is not in the list.
@@ -300,11 +302,17 @@ A band access key is made by the server and shown **once**, in the answer that c
 - The key stays valid: its band can create a new room at once. To stop that, revoke the key.
 - A room that is not live (closed already, ended, unknown) → 404 `not-found`; another method → 405 `method`. A room that could not be reached → 500 `unavailable`; it stays in the list, so the call can be repeated.
 
-### Domains *(planned)*
+### Statistics — `/api/admin/room/stats` (T-215)
 
-Statistics for N days (T-215), under `/api/admin/room/`. The task writes its addresses here.
+**`GET /api/admin/room/stats?days=<N>`** — the [daily statistics](#daily-statistics) of the last N days in UTC, today included; N is 1–800 (`statsDays`), 30 when `days` is missing.
 
-A key can be created only once the admin token is set in Cloudflare (T-216); until then **no room can be created in production**.
+```json
+200 { "from": "2026-12-16", "to": "2026-12-22", "stats": [ { "day": "2026-12-20", "keyLabel": "K-008", "roomsCreated": 2, "roomsEnded": 2, "membersJoined": 7, "songsSwitched": 41, "refusedBusy": 0, "refusedKeyRooms": 0, "refusedKeyDaily": 0, "refusedTooBig": 0, "refusedRoomFull": 0, "refusedMessages": 0, "refusedTries": 0, "refusedKeyInvalid": 0 } ] }
+```
+
+- One row per day and key label, newest day first; a day or a key without any count has no row. The label `-` holds the refusals before any key is known.
+- Each count is a column of the table [`daily_stats`](#lobby--table-daily_stats), its meaning there (`rooms_created` → `roomsCreated`). A live room's members, songs and refusals are not in it yet: the room reports them when it ends.
+- `days` that is not a whole number from 1 to 800 → 400 `bad-request`; another method → 405 `method`.
 
 ## Data model
 

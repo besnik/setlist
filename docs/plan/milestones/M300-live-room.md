@@ -136,7 +136,7 @@ Proposed (CEO, 2026-12-20: small steps, stages in this order). Limits are conser
 | T-212 | Admin area `/api/admin/`: one check of the admin token for every domain, its rate limit (20 calls a minute per address, CEO 2026-12-21) and logging | hard — security | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | done | [#330](https://github.com/besnik/setlist/pull/330) |
 | T-213 | Keys: create, list with use, revoke (closes the key's live rooms) | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | done | [#331](https://github.com/besnik/setlist/pull/331) |
 | T-214 | Live rooms: list (PIN, room name, key, times), close a room | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | done | [#332](https://github.com/besnik/setlist/pull/332) |
-| T-215 | Statistics for N days | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
+| T-215 | Statistics for N days | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | done | [#333](https://github.com/besnik/setlist/pull/333) |
 | T-216 | Skill `live-room-admin`, the CEO guide (section *Live room*: link to the server reference, Data Studio, admin operations), setting the admin token in Cloudflare and in Claude Code | standard | [Back office](../../product/specs/live-room.md#back-office-m300-planned) | proposed | |
 | T-217 | The skill keeps the CEO's register of bands in a Google Sheet (needs the Google Drive connector: a CEO action) | standard | [Privacy](../../product/specs/live-room.md#privacy-m300-planned) | proposed | |
 | | **Stage C — app** | | | | |
