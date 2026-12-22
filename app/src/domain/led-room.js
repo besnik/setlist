@@ -6,7 +6,7 @@
 import { validateSetlist } from './setlists.js';
 import { isDateTime, validateSong } from './song-fields.js';
 
-/** The PIN of a room: 4 digits without a leading zero. */
+/** The PIN of a room: 4 digits without a leading zero (1000–9999), so a phone or a spreadsheet that reads it as a number keeps it whole. The server uses it too. */
 export const PIN_PATTERN = /^[1-9]\d{3}$/;
 
 /**

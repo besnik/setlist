@@ -9,9 +9,10 @@ import { inviteText } from '../../domain/room-messages.js';
 import { COPIED_TIME } from '../clipboard.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
+import { renderKeepingFocus } from '../keep-focus.js';
 import { createRoomQuestions } from '../room-questions.js';
 import { canShareText, shareText } from '../share-text.js';
-import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, RIGHT_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, SHARE_PIN_ACTION, roomLive, roomView } from '../views/room-view.js';
+import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, RIGHT_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, ROOM_STATUS_ID, SHARE_PIN_ACTION, roomLive, roomStatus, roomView } from '../views/room-view.js';
 
 /** @returns {import('../router.js').Screen} */
 export function createRoomScreen() {
@@ -32,9 +33,16 @@ export function createRoomScreen() {
       window.scrollTo(0, 0);
       const place = /** @type {HTMLElement} */ (root.querySelector(`#${ROOM_LIVE_ID}`));
 
+      const status = /** @type {HTMLElement} */ (root.querySelector(`#${ROOM_STATUS_ID}`));
+      let shownStatus = String(roomStatus(live));
+
       function draw() {
         live = { ...live, waiting: questions.pending() };
         renderKeepingFocus(place, roomLive(live));
+        // Only a new line is written, so a screen reader says it once.
+        const line = roomStatus(live);
+        if (String(line) !== shownStatus) render(status, line);
+        shownStatus = String(line);
       }
 
       /** Every new action takes away the line about the refused one before it. */
@@ -48,7 +56,7 @@ export function createRoomScreen() {
       });
       questions.update(live.state);
 
-      const memberOf = (button) => live.state.members.find(({ id }) => id === button.getAttribute('data-item'));
+      const memberOf = (button) => live.state.status === 'online' && live.state.members.find(({ id }) => id === button.getAttribute('data-item'));
       const share = async () => {
         const result = await shareText(inviteText(room));
         if (!place.isConnected) return;
@@ -82,20 +90,4 @@ export function createRoomScreen() {
       return () => stops.forEach((stop) => stop());
     },
   };
-}
-
-/**
- * Renders the live part again and gives the focus back to the same button, so somebody
- * who comes or goes never takes it from a keyboard or a screen reader.
- * @param {HTMLElement} place
- * @param {import('../html.js').SafeHtml} template
- */
-function renderKeepingFocus(place, template) {
-  const focused = place.contains(document.activeElement) ? document.activeElement : null;
-  const key = (element) => `${element.getAttribute('data-action')} ${element.getAttribute('data-item')}`;
-  const wanted = focused && key(focused);
-  render(place, template);
-  if (wanted === null) return;
-  const same = [...place.querySelectorAll('[data-action]')].find((element) => key(element) === wanted);
-  if (same instanceof HTMLElement) same.focus({ preventScroll: true });
 }

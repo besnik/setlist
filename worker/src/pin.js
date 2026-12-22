@@ -2,8 +2,7 @@
 // no secret. Pure rules, without the runtime's modules, so the router and unit tests
 // in Node use them too. The Lobby (lobby.js) gives and frees PINs.
 
-/** A PIN: 4 digits without a leading zero (1000–9999), so a phone or a spreadsheet that reads it as a number keeps it whole. */
-export const PIN_PATTERN = /^[1-9]\d{3}$/;
+export { PIN_PATTERN } from '../../app/src/domain/led-room.js'; // the form of a PIN, shared with the app
 
 const FIRST_PIN = 1000;
 const PIN_COUNT = 9000;

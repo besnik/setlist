@@ -21,6 +21,7 @@ import { LED_ROOMS_ID, ledRoomBlocks } from '../components/led-rooms.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';
+import { renderKeepingFocus } from '../keep-focus.js';
 import { BAND_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
 import { tabActions } from '../tabs.js';
@@ -42,7 +43,7 @@ export function createBandScreen() {
         const shown = { room, state: /** @type {import('../../data/room/led-room-connections.js').LedRoomState} */ (/** @type {unknown} */ (null)), stop: () => {} };
         return Object.assign(shown, followLedRoom(room, (state) => {
           shown.state = state;
-          render(/** @type {HTMLElement} */ (root.querySelector(`#${LED_ROOMS_ID}`)), ledRoomBlocks(rooms));
+          renderKeepingFocus(/** @type {HTMLElement} */ (root.querySelector(`#${LED_ROOMS_ID}`)), ledRoomBlocks(rooms));
         }));
       });
       render(root, bandView({ ...data, rooms, online: navigator.onLine, now: new Date() }));

@@ -6,6 +6,7 @@
 // Start a room asks for the band access key when none is kept (components/band-key-dialog.js,
 // T-220); joining comes with T-223, and until then the Band tab is hidden (components/tab-bar.js). A pure view: state in, HTML out.
 
+import { roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { guestSetlistBlock, removeGuestQuestion } from '../components/guest-setlist.js';
@@ -59,5 +60,5 @@ export function bandView({ online, guest, continueId, now, rooms }) {
  * @param {boolean} online
  */
 export function offlineLine(online) {
-  return online ? html`` : html`<p class="warn-line">You are offline. Connect to the internet to join or start a room.</p>`;
+  return online ? html`` : html`<p class="warn-line">${roomLine('offline')}</p>`;
 }

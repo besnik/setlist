@@ -82,6 +82,13 @@ test('a lost connection keeps the members and forgets who waited', () => {
   assert.deepEqual(state, { status: 'offline', code: null, waiting: [], members: [ANNA] });
 });
 
+test('a room that cannot be reached at first is offline, not connecting for ever', () => {
+  let state;
+  const { sockets } = follow(roomOf('4821'), (now) => { state = now; });
+  sockets[0].drop(1006, '');
+  assert.equal(state.status, 'offline');
+});
+
 test('a room that ended is forgotten; one this app is too old for is kept', async () => {
   for (const [reason, kept] of [['room-ended', false], ['update', true]]) {
     const room = roomOf('4821');

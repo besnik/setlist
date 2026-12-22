@@ -44,7 +44,7 @@ test('who waits is counted with Answer; the members have Can switch and Remove',
 test('while not connected it says so and nothing can be changed; an ended room only says so', () => {
   const offline = view({ state: { status: 'offline', members: [ANNA] } });
   assert.match(offline, /Offline\. Connecting again…/);
-  assert.equal(offline.match(/ disabled>/g).length, 2);
+  assert.equal(offline.match(/aria-disabled="true"/g).length, 2);
   assert.doesNotMatch(offline, />Online</);
   assert.match(view({ refusal: 'room-full' }), /The room is full\./);
   const ended = view({ state: { status: 'ended', code: 'room-ended' } });

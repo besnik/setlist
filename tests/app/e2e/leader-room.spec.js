@@ -86,6 +86,14 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     await expect(request('Zuzka').getByText('2 more waiting')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('heading', { name: '3 people want to join' })).toBeVisible();
+    // A lost connection does not bring back a question that was put off.
+    const connections = room.sent.length;
+    await room.socket.close({ code: 1011, reason: 'lost' });
+    await expect(page.getByText('Offline. Connecting again…')).toBeVisible();
+    await expect.poll(() => room.sent.length).toBe(connections + 1);
+    await expect(page.getByRole('heading', { name: '3 people want to join' })).toBeVisible();
+    await page.waitForTimeout(600); // longer than the pause before a question
+    await expect(page.getByRole('dialog')).toHaveCount(0);
     await button('Answer').click();
     await request('Zuzka').getByLabel('Can switch songs for everyone').check();
     await button('Let in').click();
@@ -98,7 +106,7 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     room.waiting = [];
     room.people();
     await expect(request('Eva')).toBeHidden();
-    expect(room.sent.slice(1)).toEqual([{ type: 'approve', requestId: 'r1', canSwitch: true }, { type: 'reject', requestId: 'r2' }]);
+    expect(room.sent.filter(({ type }) => type !== 'lead')).toEqual([{ type: 'approve', requestId: 'r1', canSwitch: true }, { type: 'reject', requestId: 'r2' }]);
   });
 
   await test.step('the right to switch is a toggle; Remove asks first', async () => {
@@ -107,7 +115,9 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     await right.click();
     await expect(right).toHaveAttribute('aria-pressed', 'false');
     await button('Remove Zuzka').click();
+    room.people(); // the list is rendered again under the question
     await button('Cancel').click();
+    await expect(button('Remove Zuzka')).toBeFocused();
     await expect(right).toBeVisible();
     await button('Remove Zuzka').click();
     await button('Remove').click();
@@ -122,7 +132,7 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     room.people();
     await expect(page.getByText('Anna wants to join')).toBeVisible();
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    expect(room.sent.filter(({ type }) => type === 'lead')).toHaveLength(1);
+    expect(room.sent.filter(({ type }) => type === 'lead'), 'one more only after the lost connection').toHaveLength(2);
     await page.getByRole('link', { name: 'Open room' }).click();
     await expect(request('Anna')).toBeVisible();
     await room.socket.close({ code: 1000, reason: 'room-ended' });

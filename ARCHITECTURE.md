@@ -257,6 +257,7 @@ app/src/ui/
                       and the Settings screen and again after a refused key on the Start a room screen
   start-room.js       the way to the Start a room screen, from the Band card and a setlist's menu (asks for the key first)
   room-questions.js   the leader's questions on the room screen, one at a time: who may come in, Remove a member
+  keep-focus.js       renders a live part again and keeps the focus on the same control
   share-text.js       sends a short text out (the PIN): the share sheet, else the clipboard
   import-flow.js      the flow of Import file…: choose, check, ask about conflicts, save, result
   library-message.js  shows a message or question of the More menu's items in the place next to it

@@ -11,6 +11,7 @@
 import { CAN_SWITCH_ID, MORE_WAITING_ID, moreWaiting, removeMemberDialog, requestDialog } from './components/room-dialogs.js';
 import { closeDialogs, openDialog } from './dialogs.js';
 import { render } from './html.js';
+import { focusKeeper } from './keep-focus.js';
 
 /** The pause between two questions, in milliseconds. */
 export const NEXT_MS = 400;
@@ -41,9 +42,11 @@ export function createRoomQuestions(holder, { send, onAnswer }) {
   /** Renders a question, opens it and resolves with the choice; null once stopped. */
   async function ask(id, template, opener) {
     asking = id;
+    const back = focusKeeper(opener ?? document.activeElement);
     render(holder, template);
     const choice = await openDialog(/** @type {HTMLDialogElement} */ (holder.querySelector('dialog')), opener);
     asking = null;
+    if (!stopped) back(); // the opener may have been rendered again meanwhile
     return stopped ? null : choice;
   }
 
@@ -78,7 +81,9 @@ export function createRoomQuestions(holder, { send, onAnswer }) {
     update(state) {
       waiting = state.waiting;
       const ids = new Set(waiting.map(({ id }) => id));
-      for (const set of [later, answered]) for (const id of set) if (!ids.has(id)) set.delete(id);
+      for (const id of answered) if (!ids.has(id)) answered.delete(id);
+      // Offline nobody is listed, but who was put off is still put off when it is back.
+      if (state.status === 'online') for (const id of later) if (!ids.has(id)) later.delete(id);
       if (state.status === 'ended' || (asking !== null && asking !== REMOVING && !ids.has(asking))) closeDialogs(holder);
       const more = holder.querySelector(`#${MORE_WAITING_ID}`);
       if (more) render(more, moreWaiting(pending().length - 1));

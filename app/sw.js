@@ -102,6 +102,7 @@ const FILES = [
   'src/ui/error-notice.js',
   'src/ui/log.js',
   'src/ui/menu.js',
+  'src/ui/keep-focus.js',
   'src/ui/play-queues.js',
   'src/ui/room-questions.js',
   'src/ui/routes.js',

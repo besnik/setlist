@@ -85,7 +85,8 @@ const BROWSER_PARTS = {
  *   the room's setlist, checked; null when it could not be read. Unpacking takes a moment:
  *   later messages (e.g. `song`) may come before it
  * @property {(online: boolean) => void} onOnline true when the room answered (also a
- *   waiting request), false when the connection was lost and the app tries again
+ *   waiting request), false when the connection was lost,
+ *   or could not be made at first, and the app tries again
  * @property {(code: string) => void} onEnd the connection ended for good: `left`,
  *   `room-ended` or a code of ROOM_ERROR_CODES (room-error.js)
  */
@@ -115,6 +116,7 @@ export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd },
   /** @type {WebSocket | null} the socket in use; events of an older one are ignored */
   let socket = null;
   let online = false; // the room answered this socket
+  let toldLost = false; // the caller knows that the app is trying again
   let inside = false; // and this device is in: the leader or a member, not a waiting one
   let reached = false; // the room answered at least once
   let setlistDue = false; // let in, but the setlist has not come yet
@@ -189,6 +191,7 @@ export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd },
     }
     if (online) return;
     online = true;
+    toldLost = false;
     heartbeat = setInterval(() => ping(ANSWER_MS), HEARTBEAT_MS);
     onOnline(true);
   }
@@ -215,11 +218,12 @@ export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd },
   /** The connection is lost: try again later, except a request that never reached the room. */
   function lose() {
     if (me.type === 'join' && !reached) return finish(browser.online() ? 'unavailable' : 'offline');
-    const wasOnline = online;
     release();
     retry = setTimeout(open, RETRY_MS[Math.min(tries, RETRY_MS.length - 1)]);
     tries += 1;
-    if (wasOnline) onOnline(false);
+    if (toldLost) return;
+    toldLost = true;
+    onOnline(false);
   }
 
   /** Lets the socket and the timers go. */

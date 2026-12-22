@@ -81,6 +81,10 @@
   box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
+#room-status .warn-line {
+  margin: var(--space-2) 0;
+}
+
 /* The PIN, readable across a table; the last letter's spacing is balanced on the left. */
 .room-pin__label {
   margin: 0;
@@ -129,7 +133,7 @@
   white-space: nowrap;
 }
 
-.member-row .tag-pill:disabled {
+.member-row [aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }
