@@ -40,6 +40,7 @@
 | T-215 — statistics through the admin API: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-215 — light QA (security, stored data) | qa-lead | standard | 59,650 | 0:01 | 9 | 0 blocking, 2 should-fix (this record and the task's status, both done before the PR), 1 nit (fixed: a doc paragraph moved to *Keys*) |
 | T-216 — skill `live-room-admin`, CEO guide, admin token | GM | n/a | n/a | n/a | n/a | not measured; no lead (documents and a skill only) |
+| T-217 — register of bands in the skill `live-room-admin` | GM | n/a | n/a | n/a | n/a | not measured; no lead (documents and a skill only) |
 | **Total** | | | **675,186** | **0:40** | **86** | |
 
 ## What drove cost
@@ -61,3 +62,4 @@
 - T-214: no CEO stop (a clear, approved task; the GM's choices are in the PR: a room is closed by its id, as a PIN is reused; it ends before its Lobby entry is dropped, so closing can be repeated).
 - T-215: no CEO stop (a clear, approved task; the GM's choices are in the PR: 30 days when not said, rows per day and key without sums).
 - T-216: no CEO stop (a clear, approved task; the GM's choices are in the PR: an environment of its own for the admin token, no token on previews). The skill's calls were tried against the server run locally with a throwaway token; production waits for the CEO to set the real one.
+- T-217: no CEO stop. The plan counted on the Google Drive connector alone; trying it showed that it finds, creates and reads a sheet but cannot change its content, so writing rows needs the Google Sheets connector, and the skill gives the row to enter by hand without it. The Drive connector also sees only the files it created, so the skill makes the folder and the sheet itself. With Google Sheets connected, adding, changing and clearing rows was tried on a throwaway sheet.
