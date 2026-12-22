@@ -147,7 +147,7 @@ export function createPlayScreen() {
         // No song in that direction. A tap on a faded button still reads the queue: a song
         // added meanwhile in another tab is moved to, as the queue is stored now.
         if (target < 0 || target >= fresh.length) return;
-        if (target === index && fresh[target].id === queue[index].id) return; // shown already
+        if (target === index && JSON.stringify(fresh) === JSON.stringify(queue)) return; // shown already
         if (!navigation.update(hash(route, fresh[target].id))) return;
         queue = fresh;
         index = target;
@@ -155,7 +155,7 @@ export function createPlayScreen() {
         showPlace(root, place(queue, index), queue[index], stage.fontSize(), data);
         part.show(queue[index]);
         stage.layout(); // the new song may fit another number of columns
-        if (own) room?.moved();
+        room?.shown(own);
       };
       // From the shown song's place in the queue as stored now.
       const stepBy = (step) => (fresh) => {

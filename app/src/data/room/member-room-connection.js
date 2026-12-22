@@ -69,8 +69,9 @@ const tell = (/** @type {string} */ refusal = undefined) => { for (const listene
  * Follows the room this device is in or asks to join, coming back to it after a restart.
  * @param {MemberRoomListener} listener called on every change
  * @param {Parameters<typeof connectRoom>[1]} [parts] the browser's parts, for tests
- * @returns {{ state: MemberRoomState | null, stop: () => void }} the state now; `stop` ends
- *   the calls, the connection stays
+ * @returns {{ state: MemberRoomState | null, stop: (showsEnds?: boolean) => void }} the state now;
+ *   `stop` ends the calls, the connection stays; showsEnds false: this screen would not have
+ *   shown that the room ended, so it is kept for the next one
  */
 export function followMemberRoom(listener, parts) {
   const room = current === null ? getMemberRoom() : null;
@@ -78,9 +79,9 @@ export function followMemberRoom(listener, parts) {
   listeners.add(listener);
   return {
     state: current?.state ?? null,
-    stop() {
+    stop(showsEnds = true) {
       listeners.delete(listener);
-      if (listeners.size === 0 && current?.state.status === 'ended') current = null; // it was shown
+      if (showsEnds && listeners.size === 0 && current?.state.status === 'ended') current = null; // it was shown
     },
   };
 }

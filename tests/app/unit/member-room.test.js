@@ -11,6 +11,7 @@ import { getMemberRoom, saveMemberRoom } from '../../../app/src/data/member-room
 import { askToJoin, followMemberRoom, leaveMemberRoom, memberRoomName, switchMemberRoom } from '../../../app/src/data/room/member-room-connection.js';
 import { joinForm, joinedPart } from '../../../app/src/ui/views/join-view.js';
 import { leaveRoomQuestion } from '../../../app/src/ui/components/member-room.js';
+import { followGuestPlayRoom } from '../../../app/src/ui/play-rooms.js';
 import { LIMITS } from '../../../worker/src/limits.js';
 
 const HOUR = 3_600_000;
@@ -226,4 +227,17 @@ test('leaving tells the room, forgets the secret and starts nothing again', () =
   askToJoin({ pin: '6000', nickname: 'Anna' }, parts);
   assert.equal(sockets[1].readyState, 3);
   assert.equal(sockets.length, 3);
+});
+
+test('a rejection that comes while an older guest setlist plays is still said afterwards', () => {
+  const { sockets, parts } = fakes();
+  askToJoin({ pin: '4821', nickname: 'Anna' }, parts);
+  const playing = followGuestPlayRoom(() => {}); // play mode of the guest setlist: it shows nothing of the request
+  sockets[0].open();
+  sockets[0].answer(WAITING);
+  sockets[0].drop(4000, 'rejected');
+  playing.stop();
+  const band = followMemberRoom(() => {});
+  following.push(band);
+  assert.equal(band.state?.code, 'rejected');
 });

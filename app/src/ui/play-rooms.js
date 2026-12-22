@@ -82,5 +82,5 @@ export function followGuestPlayRoom(onChange) {
     };
   };
   const { state, stop } = followMemberRoom((now, refusal) => onChange(seen(now), refusal));
-  return { now: seen(state), switchTo: switchMemberRoom, answer: nothing, setRight: nothing, leave: leaveMemberRoom, stop };
+  return { now: seen(state), switchTo: switchMemberRoom, answer: nothing, setRight: nothing, leave: leaveMemberRoom, stop: () => stop(inRoom) };
 }

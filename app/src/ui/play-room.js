@@ -37,15 +37,17 @@ const AWAY = 'stage--away';
  * @param {() => import('../domain/songs.js').Song[]} play.songs the queue
  * @param {() => number} play.index the shown song's place in it
  * @param {(target: () => number, own: boolean) => void} play.show shows another song after the
- *   moves before it; target is asked only then; own: the user's move, `moved` is called after it
- * @returns {{ moved: () => void, panelOpen: () => boolean, closePanel: () => void, stop: () => void }}
- *   moved: the user moved to the song shown now
+ *   moves before it, and a setlist that was replaced meanwhile; target is asked only then;
+ *   own: the user's move. `shown` is called after it
+ * @returns {{ shown: (own: boolean) => void, panelOpen: () => boolean, closePanel: () => void, stop: () => void }}
+ *   shown: another song shows now; own: the user moved to it
  */
 export function startPlayRoom(root, follow, { songs, index, show }) {
   const place = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));
   const holder = place(ROOM_PANEL_PLACE_ID);
   const drawn = new Map(); // place id → its markup, so only a change is rendered
   let following = true;
+  let wasIn = false;
   let endClosed = false;
   let answeredAt = -Infinity;
   /** @type {string | null} */
@@ -66,10 +68,15 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
   function live() { return room !== null && room.ended === null; }
   function online() { return live() && room.connection === 'online'; }
 
-  /** Shows the room's current song when this device follows it. */
+  /**
+   * Shows the room's current song when this device follows it. Its setlist may have arrived
+   * while the one of an older room played, so the first time the songs are read again.
+   */
   function sync() {
+    const arrived = live() && !wasIn;
+    wasIn = live();
     const wanted = () => (online() && following && room.song !== null ? room.song : index());
-    if (wanted() !== index()) show(wanted, false);
+    if (arrived || wanted() !== index()) show(wanted, false);
   }
 
   function draw() {
@@ -80,7 +87,8 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
     put(ROOM_CORNER_ID, live() ? roomButton(room, following, 'corner') : html``);
     put(ROOM_FOLLOW_ID, away ? followPill({ song: room.song, total: songs().length }) : html``);
     put(ROOM_END_ID, room?.ended && !endClosed ? roomEndLine(room) : html``);
-    if (!live() || !panelOpen()) return;
+    // The place of the panel also holds the Leave question, which stays as it is.
+    if (!live() || !panelOpen() || place(ROOM_PANEL_LIVE_ID) === null) return;
     put(ROOM_PANEL_LIVE_ID, roomPanelLive(panel()));
     // The focused control went away with what it was for (an answered request).
     if (document.activeElement === document.body) place(ROOM_PANEL_TITLE_ID).focus();
@@ -116,10 +124,14 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
     answeredAt = performance.now();
     refusal = null;
     link.answer(button.getAttribute('data-item'), letIn);
+    draw();
   };
   const changeRight = (_event, button) => {
     const member = online() && room.people.find(({ id }) => id === button.getAttribute('data-item'));
-    if (member) link.setRight(member.id, !member.canSwitch);
+    if (!member) return;
+    refusal = null;
+    link.setRight(member.id, !member.canSwitch);
+    draw();
   };
   const leave = async () => {
     closeDialogs(holder);
@@ -138,13 +150,11 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
   });
 
   return {
-    moved() {
-      if (!online()) return;
-      if (room.canSwitch) {
-        link.switchTo(index());
-        return;
+    shown(own) {
+      if (own && online()) {
+        if (room.canSwitch) link.switchTo(index());
+        else following = false;
       }
-      following = false;
       draw();
     },
     panelOpen,

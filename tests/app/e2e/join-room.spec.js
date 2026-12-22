@@ -20,7 +20,7 @@ async function fakeRoom(page) {
   const welcome = (secret) => send({ type: 'welcome', memberId: 'm1', secret, nickname: 'Zuzka', name: NAME, canSwitch: false, song: room.song });
   room.send = send;
   room.moveTo = (song) => { room.song = song; send({ type: 'song', song }); };
-  room.letIn = () => { welcome(SECRET); room.socket.send(packed); };
+  room.letIn = (setlist = packed) => { welcome(SECRET); room.socket.send(setlist); };
   room.end = (code, reason) => room.socket.close({ code, reason });
   await page.routeWebSocket(/\/api\/room\/socket/, (socket) => {
     room.socket = socket;
@@ -182,6 +182,11 @@ test('a member asks to join, is let in, plays with the room, comes back after a 
     await play.click();
     await button('Room, Following').click();
     await panel.getByRole('button', { name: 'Leave room' }).click();
+    await expect(question).toBeVisible();
+    room.send({ type: 'people', leaderOnline: false, members: [{ nickname: 'Eva', online: true }] });
+    room.send({ type: 'right', canSwitch: true });
+    await expect(button('Room, Can switch')).toHaveCount(1);
+    await expect(page.locator('#error-notice[open]'), 'the room changes while the Leave question is open').toHaveCount(0);
     await question.getByRole('button', { name: 'Leave' }).click();
     await expect(page.getByRole('button', { name: /^Room/ })).toHaveCount(0);
     await expect(title).toHaveText('Song 2');
@@ -215,5 +220,23 @@ test('a member asks to join, is let in, plays with the room, comes back after a 
     await expect(line).toHaveCount(0);
     await button('Close').click();
     await expect(page.getByText('The leader removed you from the room.'), 'said once').toHaveCount(0);
+  });
+
+  await test.step('a new setlist that arrives while the older one plays is shown', async () => {
+    const newer = setlistFile(3);
+    newer.songs = newer.songs.map((item, index) => ({ ...item, id: `6f1a7b2d-0000-4000-8000-00000000000${index}`, title: `New ${index + 1}` }));
+    newer.setlists[0].songIds = newer.songs.map((item) => item.id);
+    await button('Join a room').click();
+    await pin.fill('4821');
+    await nickname.fill('Zuzka');
+    await button('Join').click();
+    await expect(page.getByText('You asked to join as Zuzka.')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await play.click();
+    await expect(title).toHaveText('Song 1');
+    room.song = 0;
+    room.letIn(Buffer.from(await uploadBody(newer)));
+    await expect(button('Room, Following')).toBeVisible();
+    await expect(title).toHaveText('New 1');
   });
 });

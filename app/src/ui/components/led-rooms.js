@@ -38,7 +38,7 @@ export const waitingText = (waiting) => (waiting.length === 1 ? `${waiting[0].ni
  */
 export function playRoomLink({ room, state, continueId }, className = 'pill-button--accent') {
   const current = state.status === 'online' && state.song !== null ? room.songs[state.song]?.id : undefined;
-  return html`<a class="pill-button ${className}" href="${playRoomHash(room.pin, current ?? continueId ?? room.songs[0].id)}">${PLAY_ICON}${!current && continueId ? 'Continue' : 'Play'}</a>`;
+  return html`<a class="pill-button ${className}" data-action="play-room" data-item="${room.pin}" href="${playRoomHash(room.pin, current ?? continueId ?? room.songs[0].id)}">${PLAY_ICON}${!current && continueId ? 'Continue' : 'Play'}</a>`;
 }
 
 /** @param {Parameters<typeof playRoomLink>[0][]} rooms */
