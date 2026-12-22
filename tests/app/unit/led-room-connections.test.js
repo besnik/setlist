@@ -173,6 +173,20 @@ test('a room the leader ends is forgotten before the screens hear of it, and nee
   assert.equal(await kept, null);
 });
 
+test('an end whose confirmation got lost is still the leader\'s own', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const room = roomOf('4821');
+  const ended = new Promise((resolve) => {
+    const { sockets, answered } = follow(room, (now) => { if (now.status === 'ended') resolve(now); });
+    answered();
+    endLedRoom(room);
+    sockets[0].drop(1006, '');
+    t.mock.timers.tick(1000); // the next try
+    sockets[1].drop(4000, 'room-not-found');
+  });
+  assert.equal((await ended).code, 'left');
+});
+
 test('an end that got lost with the connection does not hide a later end', async () => {
   const room = roomOf('4821');
   let state;

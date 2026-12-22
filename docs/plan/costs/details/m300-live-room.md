@@ -55,6 +55,8 @@
 | T-223 — QA (larger task: new screens, a stored secret) | qa-lead | standard | 131,492 | 0:02 | 18 | 2 blocking (fixed: a stale tab forgot another room; a request not answered yet did not count as a room), 4 should-fix (fixed), 6 suggestions (4 fixed) |
 | T-224 — follow in play mode: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-224 — QA (larger task: play mode, order of events) | qa-lead | standard | 151,706 | 0:04 | 27 | 3 blocking (fixed: a room change under the Leave question, a new setlist arriving during play, a rejection lost during play), 1 should-fix (fixed), 3 suggestions (2 fixed, 1 to tech debt) |
+| T-225 — lock and end: prototype, implementation | GM | n/a | n/a | n/a | n/a | not measured |
+| T-225 — QA (larger task: new controls, order of events) | qa-lead | standard | 122,285 | 0:01 | 15 | 0 blocking, 0 should-fix, 6 suggestions (2 fixed) |
 | **Total** | | | **1,694,931** | **1:03** | **270** | |
 
 ## What drove cost
@@ -84,3 +86,4 @@
 - T-222: two CEO stops for the prototype (three variants, then B with the large PIN of A). Walking the whole way against the real server code in Miniflare, with real joining clients, took one script and checked what the e2e test's played server cannot. QA proved that a put-off request came back after a lost connection.
 - T-223: two CEO stops: the prototype (three variants, four decisions in one answer), then, from a screenshot of the PR, the Band card after a room (a static picture of two variants). A state picture of every end of a room in the first prototype would have saved the second. The two-device walk against the real server code in Miniflare passed at the first try; what it could not show, QA found by thinking of two tabs and of the seconds before the server's first answer. Waiting for a setlist to be read before drawing joined two changes into one and showed that a redraw took the focus from the card's heading.
 - T-224: three CEO stops: the variants, then C2 (the end said at the top) with a clearer text, then the text approved. The two-device walk passed; QA found all three bugs where the new screen met what was already there: an older guest setlist still playing, a question in the panel's place, the end kept for the next screen.
+- T-225: one CEO stop: three variants, the answer joined two of them (Lock of C, End room of B). The prototype ran the app's own views and styles, so its look was the real one. The two-device walk passed at the first try.

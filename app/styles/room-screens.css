@@ -178,12 +178,6 @@
   margin: var(--space-5) 0 0;
 }
 
-.room-lock[aria-disabled="true"],
-.room-end-button[aria-disabled="true"] {
-  opacity: 0.4;
-  cursor: default;
-}
-
 .start-room__open {
   margin-top: var(--space-3);
 }
@@ -215,7 +209,10 @@
   white-space: nowrap;
 }
 
-.member-row [aria-disabled="true"] {
+/* The leader's controls while the device is offline. */
+.member-row [aria-disabled="true"],
+.room-lock[aria-disabled="true"],
+.room-end-button[aria-disabled="true"] {
   opacity: 0.4;
   cursor: default;
 }

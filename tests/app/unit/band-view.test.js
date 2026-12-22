@@ -54,6 +54,7 @@ test('the card shows the rooms this device leads', () => {
   assert.match(markup, /Room 6000<[\s\S]*The room ended\.</);
   assert.doesNotMatch(markup, /#\/room\/6000|<b>|Play one setlist together/);
   assert.doesNotMatch(markup, />(Join|Start) a room</, 'one room at a time');
+  assert.doesNotMatch(String(card({ rooms: [room('7000', { status: 'ended', code: 'left' })] })), /Room 7000/, 'ended by the leader here');
   assert.match(String(card({ rooms: [room('4821', { members: [{}], locked: true })] })), />1 member · Locked</);
   assert.match(String(card({ rooms: [room('6000', { status: 'ended', code: 'room-ended' })] })), /The room ended\.<[\s\S]*>Join a room</);
 });
