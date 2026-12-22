@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { MIN_TOKEN_LENGTH, hasAdminToken, tokenOf } from '../../../worker/src/admin.js';
 import { route } from '../../../worker/src/router.js';
 import { hashKey } from '../../../worker/src/band-key.js';
+import { LIMITS } from '../../../worker/src/limits.js';
 
 const ORIGIN = 'https://setlist.example';
 const TOKEN = 'a'.repeat(MIN_TOKEN_LENGTH);
@@ -136,9 +137,9 @@ test('the token is read only from Authorization: Bearer', async () => {
   assert.equal(await hasAdminToken(new Request(ORIGIN, { headers: { 'x-admin-token': TOKEN } }), { ADMIN_TOKEN: TOKEN }), false);
 });
 
-// The domain `room` (worker/src/admin-room.js; T-213, T-214) with a fake Lobby and rooms;
+// The domain `room` (worker/src/admin-room.js; T-213, T-214, T-215) with a fake Lobby and rooms;
 // the same in the runtime with the real Durable Objects: tests/worker/runtime/admin-keys.test.js
-// and admin-rooms.test.js.
+// admin-rooms.test.js and daily-stats.test.js.
 
 /** A fake of the Worker's bindings: a Lobby that records its calls, and rooms that end or fail. */
 function fakeRooms({ revoked = { revokedAt: 0, roomIds: [] }, rooms = [], failing = [] } = {}) {
@@ -148,6 +149,7 @@ function fakeRooms({ revoked = { revokedAt: 0, roomIds: [] }, rooms = [], failin
     listKeys: async () => { calls.push(['listKeys']); return [{ label: 'K-001', createdAt: 0, revokedAt: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }]; },
     revokeKey: async (label) => { calls.push(['revokeKey', label]); return label === 'K-404' ? null : revoked; },
     listRooms: async () => { calls.push(['listRooms']); return rooms; },
+    dailyStats: async (days) => { calls.push(['dailyStats', days]); return { from: '2026-12-21', to: '2026-12-22', stats: [] }; },
     freePin: async (pin, id) => { calls.push(['freePin', pin, id]); return false; },
   };
   return {
@@ -256,9 +258,30 @@ test('live rooms take only their methods and a room\'s id, never a PIN', async (
   assert.deepEqual(calls, []);
 });
 
+test('the statistics take 1 to 800 days, 30 when not said, and anything else is a bad request', async () => {
+  const { calls, env } = fakeRooms();
+  const response = await route(admin('/api/admin/room/stats?days=2'), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { from: '2026-12-21', to: '2026-12-22', stats: [] });
+  for (const query of ['', '?days=1', `?days=${LIMITS.statsDays}`]) assert.equal((await route(admin(`/api/admin/room/stats${query}`), env)).status, 200, query);
+  assert.deepEqual(calls, [['dailyStats', 2], ['dailyStats', 30], ['dailyStats', 1], ['dailyStats', LIMITS.statsDays]]);
+
+  calls.length = 0;
+  for (const days of ['', '0', '-1', '1.5', '7x', '1e2', '%207', String(LIMITS.statsDays + 1), '9'.repeat(400)]) {
+    const refused = await route(admin(`/api/admin/room/stats?days=${days}`), env);
+    assert.equal(refused.status, 400, days);
+    assert.deepEqual(await refused.json(), { error: { code: 'bad-request' } });
+  }
+  const wrongMethod = await route(admin('/api/admin/room/stats', 'POST'), env);
+  assert.equal(wrongMethod.status, 405);
+  assert.equal(wrongMethod.headers.get('allow'), 'GET');
+  assert.equal((await route(admin('/api/admin/room/stats/'), env)).status, 404);
+  assert.deepEqual(calls, []);
+});
+
 test('the domain room needs the token like every other', async () => {
   const { calls, env } = fakeRooms();
-  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST'], ['/api/admin/room/rooms', 'GET'], [`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST']]) {
+  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST'], ['/api/admin/room/rooms', 'GET'], ['/api/admin/room/stats', 'GET'], [`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST']]) {
     assert.equal((await route(call(path, { method, authorization: 'Bearer wrong' }), env)).status, 401);
   }
   assert.deepEqual(calls, []);

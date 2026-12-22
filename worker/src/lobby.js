@@ -6,7 +6,8 @@
 // new key under the next label, lists the keys with their use and revokes a key: a
 // revoked key creates no room, and its live rooms lose their entries at once, so nobody
 // can join them; the admin area then ends each of them (admin-room.js). It also lists the
-// live rooms, from which the admin closes one (T-214).
+// live rooms, from which the admin closes one (T-214), and reads the daily statistics
+// (T-215).
 //
 // The daily statistics (T-211; live-room.md, *Privacy*): counts only, per day in UTC and
 // key label, never a room name, nickname, setlist or address. The Lobby counts what it
@@ -138,6 +139,9 @@ const REPORT_COLUMNS = Object.freeze({
  * @returns {string} `YYYY-MM-DD`
  */
 const dayOf = (time) => new Date(time).toISOString().slice(0, 10);
+
+/** The name of a count in the admin API: `rooms_created` → `roomsCreated`. */
+const countName = (column) => column.replace(/_(\w)/g, (_, letter) => letter.toUpperCase());
 
 export class Lobby extends DurableObject {
   /**
@@ -346,6 +350,32 @@ export class Lobby extends DurableObject {
       createdAt: Number(row.created_at),
       endsAt: Number(row.ends_at),
     }));
+  }
+
+  /**
+   * The daily statistics of the last days, today included, for the admin (T-215): newest
+   * day first, one row per day and key label, none for a day without any count. The
+   * refusals still in memory are written first, so the answer holds every count.
+   * @param {number} days how many days in UTC, 1 to LIMITS.statsDays
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {{ from: string, to: string, stats: Record<string, string | number>[] }} each
+   *   row holds `day`, `keyLabel` (or NO_KEY) and every count of STAT_COLUMNS (`countName`)
+   */
+  dailyStats(days, now = Date.now()) {
+    if (!Number.isInteger(days) || days < 1 || days > LIMITS.statsDays) throw new TypeError('The statistics are read for 1 to LIMITS.statsDays days.');
+    this.#writeUnwritten();
+    const from = dayOf(now - (days - 1) * DAY);
+    const to = dayOf(now);
+    const rows = this.sql.exec('SELECT * FROM daily_stats WHERE day BETWEEN ? AND ? ORDER BY day DESC, key_label', from, to).toArray();
+    return {
+      from,
+      to,
+      stats: rows.map((row) => ({
+        day: /** @type {string} */ (row.day),
+        keyLabel: /** @type {string} */ (row.key_label),
+        ...Object.fromEntries(STAT_COLUMNS.map((column) => [countName(column), Number(row[column])])),
+      })),
+    };
   }
 
   /**

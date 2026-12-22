@@ -2,10 +2,12 @@
 // only, per day in UTC and key label. The Lobby counts rooms created and the refusals it
 // makes (refusals before any key is known under the label `-`); a room counts its members,
 // switches and refusals and reports them once when it ends, on the day it was created.
-// A Lobby made before the counts existed gets their columns and keeps its rows.
+// A Lobby made before the counts existed gets their columns and keeps its rows. The admin
+// API reads them for the last N days (T-215; its routing: tests/worker/unit/admin.test.js).
 
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { MIN_TOKEN_LENGTH } from '../../../worker/src/admin.js';
 import { BAND_KEY_HEADER, hashKey } from '../../../worker/src/band-key.js';
 import { LOBBY_NAME } from '../../../worker/src/create-room.js';
 import { LIMITS } from '../../../worker/src/limits.js';
@@ -13,6 +15,7 @@ import { PROTOCOL, PROTOCOL_HEADER } from '../../../worker/src/router.js';
 import { KEY, startRoomServer } from '../room-sockets.js';
 import { setlistFile, uploadBody } from '../room-upload.js';
 
+const TOKEN = 'T'.repeat(MIN_TOKEN_LENGTH);
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 /** 23:00 UTC: a room created now ends the next day, but counts on this one. */
@@ -26,7 +29,7 @@ const COUNTS = ['rooms_created', 'rooms_ended', 'members_joined', 'songs_switche
 
 let server, createRoom, connect, ask, lead, refused, letIn, lobbies;
 before(async () => {
-  ({ server, createRoom, connect, ask, lead, refused, letIn } = await startRoomServer());
+  ({ server, createRoom, connect, ask, lead, refused, letIn } = await startRoomServer({ secrets: { ADMIN_TOKEN: TOKEN } }));
   lobbies = await server.miniflare.getDurableObjectNamespace('LOBBY');
 });
 after(() => server?.dispose());
@@ -128,6 +131,27 @@ test('the statistics of a day are kept their days, the label - too', async () =>
   assert.equal((await sql('SELECT COUNT(*) AS rows FROM daily_stats WHERE day = ?', TODAY))[0].rows, 0);
 });
 
+test('the admin reads the last N days, newest first, with every count and the refusals still in memory', async () => {
+  const lobby = await freshLobby();
+  await lobby.openRoom(KEY_A, roomId(), NOW - 2 * DAY);
+  await lobby.openRoom(KEY_A, roomId(), NOW);
+  const id = roomId();
+  const { pin } = await lobby.openRoom(KEY_A, id, NOW);
+  await lobby.endRoom(pin, id, { keyLabel: 'K-001', createdAt: NOW, membersJoined: 4, songsSwitched: 17, refusedRoomFull: 1, refusedMessages: 2 });
+  for (let tries = 0; tries < 3; tries += 1) await lobby.checkCreate(null, '203.0.113.7', NOW); // two of them only in memory
+
+  const read = async (days) => ({ ...(await lobby.dailyStats(days, NOW)) }); // a copy: Miniflare adds a symbol of its own to the answer
+  const none = { roomsCreated: 0, roomsEnded: 0, membersJoined: 0, songsSwitched: 0, refusedBusy: 0, refusedKeyRooms: 0, refusedKeyDaily: 0, refusedTooBig: 0, refusedRoomFull: 0, refusedMessages: 0, refusedTries: 0, refusedKeyInvalid: 0 };
+  const today = [
+    { day: TODAY, keyLabel: '-', ...none, refusedKeyInvalid: 3 },
+    { day: TODAY, keyLabel: 'K-001', ...none, roomsCreated: 2, roomsEnded: 1, membersJoined: 4, songsSwitched: 17, refusedRoomFull: 1, refusedMessages: 2 },
+  ];
+  assert.deepEqual(await read(1), { from: TODAY, to: TODAY, stats: today });
+  assert.deepEqual(await read(2), { from: '2026-12-20', to: TODAY, stats: today }, 'a day without counts has no row');
+  assert.deepEqual(await read(3), { from: '2026-12-19', to: TODAY, stats: [...today, { day: '2026-12-19', keyLabel: 'K-001', ...none, roomsCreated: 1 }] });
+  for (const days of [0, 1.5, LIMITS.statsDays + 1]) await assert.rejects(lobby.dailyStats(days, NOW), TypeError);
+});
+
 test('a room counts its members, switches and refusals and reports them when it ends', async () => {
   const room = await createRoom('Friday gig', { songs: 5 });
   const leader = await lead(room);
@@ -167,6 +191,11 @@ test('a room counts its members, switches and refusals and reports them when it 
     { day: new Date(day).toISOString().slice(0, 10), key_label: 'K-001', rooms_created: 1, rooms_ended: 1, members_joined: 2, songs_switched: 4, refused_room_full: 1, refused_messages: 1 },
   ]);
   for (const device of [leader, ben]) device.close();
+
+  const response = await server.fetch('/api/admin/room/stats?days=2', { headers: { authorization: `Bearer ${TOKEN}` } });
+  assert.equal(response.status, 200);
+  const [row] = (await response.json()).stats;
+  assert.deepEqual([row.keyLabel, row.roomsCreated, row.membersJoined, row.songsSwitched], ['K-001', 1, 2, 4]);
 });
 
 test('an upload refused as too big counts for its key; a damaged one does not', async () => {

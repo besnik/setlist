@@ -8,7 +8,8 @@
 // Live rooms (T-214):
 //   GET  /api/admin/room/rooms                every live room
 //   POST /api/admin/room/rooms/<id>/close     ends the room for everybody in it
-// Statistics (T-215) come here too.
+// Daily statistics (T-215):
+//   GET  /api/admin/room/stats?days=<N>       the counts of the last N days (UTC)
 //
 // A room is closed by its id from the list, not by its PIN: a PIN is free again once its
 // room ends, so a PIN read a while ago could by now belong to another band's room.
@@ -22,12 +23,16 @@
 import { error, json } from './answers.js';
 import { LABEL_PATTERN, hashKey, randomKey } from './band-key.js';
 import { LOBBY_NAME } from './create-room.js';
+import { LIMITS } from './limits.js';
 
 /** A time of the Lobby (milliseconds) as the admin API shows it: ISO 8601 in UTC. */
 const iso = (time) => (time === null ? null : new Date(time).toISOString());
 
 /** The id of a Durable Object as text: 64 hex digits. */
 const ROOM_ID_PATTERN = /^[0-9a-f]{64}$/;
+
+/** The days of the statistics when the call does not say how many. */
+const DEFAULT_STATS_DAYS = 30;
 
 /**
  * `POST /api/admin/room/keys`: a new key under the next label.
@@ -106,6 +111,19 @@ async function closeRoom(lobby, id, env) {
 }
 
 /**
+ * `GET /api/admin/room/stats?days=<N>`: the daily statistics of the last N days in UTC,
+ * today included; N is 1 to LIMITS.statsDays, the days the Lobby keeps.
+ * @param {DurableObjectStub} lobby
+ * @param {string | null} days the parameter as sent, null when it is missing
+ * @returns {Promise<Response>}
+ */
+async function showStats(lobby, days) {
+  const count = days === null ? DEFAULT_STATS_DAYS : /^[1-9]\d*$/.test(days) ? Number(days) : 0;
+  if (count < 1 || count > LIMITS.statsDays) return error('bad-request');
+  return json(200, await lobby.dailyStats(count));
+}
+
+/**
  * The domain `room` of the admin area.
  * @param {Request} request
  * @param {string} path the path after `/api/admin/room/`
@@ -132,6 +150,10 @@ export async function adminRoom(request, path, env) {
   if (close && ROOM_ID_PATTERN.test(close[1])) {
     if (request.method !== 'POST') return error('method', { headers: { allow: 'POST' } });
     return closeRoom(lobby, close[1], env);
+  }
+  if (path === 'stats') {
+    if (request.method !== 'GET') return error('method', { headers: { allow: 'GET' } });
+    return showStats(lobby, new URL(request.url).searchParams.get('days'));
   }
   return error('not-found');
 }
