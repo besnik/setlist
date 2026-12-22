@@ -116,10 +116,12 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
     await expect(card).toContainText('Connected');
     expect(room.sent).toEqual([{ type: 'rejoin', memberId: 'm1', secret: SECRET }]);
     await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible();
-    // A member of a room cannot lead one.
-    await button('Start a room').click();
+    // One room at a time: a member can neither join nor start another.
+    await expect(button('Join a room')).toHaveCount(0);
+    await expect(button('Start a room')).toHaveCount(0);
+    await page.goto('./#/start-room');
     await expect(page.getByText(`This device is in the live room “${NAME}”.`)).toBeVisible();
-    await button('Back').click();
+    await page.goto('./#/band');
   });
 
   await test.step('Leave room asks first; the setlist stays, the room is forgotten', async () => {
@@ -127,8 +129,6 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
     await button('Leave room').click();
     await question.getByRole('button', { name: 'Cancel' }).click();
     await expect(button('Leave room')).toBeFocused();
-    await button('Join a room').click(); // one room at a time
-    await question.getByRole('button', { name: 'Cancel' }).click();
     await button('Leave room').click();
     await question.getByRole('button', { name: 'Leave' }).click();
     await expect(page.getByText(`From the room ${NAME}`)).toBeVisible();

@@ -1,8 +1,8 @@
-// The guest setlist in the Live room card of the Band screen (live-room.md, Band tab, "a
-// guest setlist after the room"; look from T-218): its name, the room it came from and
-// when, Play (Continue when play mode left a place in it, as on the Setlist screen) and
-// Remove with its question. Pure: state in, HTML out. The names come from other people:
-// html escapes them as every value.
+// The guest setlist after a room, a card of its own on the Band screen (live-room.md, Band
+// tab, "a guest setlist after the room"; look from T-223): what it is, its name, the room it
+// came from and when, Play (Continue when play mode left a place in it, as on the Setlist
+// screen) and Remove with its question. Pure: state in, HTML out. The names come from other
+// people: html escapes them as every value.
 
 import { dayAndTime } from '../../domain/day-time.js';
 import { html } from '../html.js';
@@ -16,15 +16,17 @@ export const REMOVE_GUEST_ACTION = 'remove-guest-setlist';
  * @param {{ guest: import('../../domain/guest-setlist.js').GuestSetlist, continueId: string | null, now: Date }} state
  *   continueId: the song to continue with (domain/resume.js), or null
  */
-export function guestSetlistBlock({ guest, continueId, now }) {
-  return html`<div class="band-room">
+export function guestSetlistCard({ guest, continueId, now }) {
+  return html`<section class="band-card" aria-labelledby="guest-setlist-heading">
+        <h2 class="band-card__heading" id="guest-setlist-heading">Setlist from your last room</h2>
+        <p class="band-card__text">The leader shared this setlist with you. It stays on this device and plays offline, until you remove it or join another room.</p>
         <h3 class="band-room__name">${guest.setlist.name}</h3>
         <p class="band-room__state">From the room ${guest.roomName}, ${dayAndTime(guest.receivedAt, now)}</p>
         <div class="band-card__buttons">
-          ${playGuestLink({ guest, continueId })}
+          ${playGuestLink({ guest, continueId }, 'pill-button--plain-outline')}
           <button class="pill-button pill-button--plain-outline" type="button" data-action="${REMOVE_GUEST_ACTION}" aria-haspopup="dialog">Remove</button>
         </div>
-      </div>`;
+      </section>`;
 }
 
 /** @param {import('../../domain/guest-setlist.js').GuestSetlist} guest */

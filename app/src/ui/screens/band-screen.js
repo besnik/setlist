@@ -7,7 +7,7 @@
 // The rooms this device leads (T-222) are followed while the screen is shown: each block
 // says who is in and who wants to join; the answer is given on the room's screen.
 // The room it is in as a member (T-223) is followed the same way, with the setlist it
-// brought (ui/guest-room.js); Leave room asks first, and so does Join a room meanwhile.
+// brought (ui/guest-room.js); Leave room asks first.
 // The guest setlist (T-221): Play is a link to play mode, whose close comes back here;
 // Remove asks first and then shows the screen again without it. A failed remove changes
 // nothing and reaches the app's one error message (ui/error-notice.js).
@@ -17,7 +17,7 @@ import { listLedRooms } from '../../data/led-rooms-repository.js';
 import { followLedRoom } from '../../data/room/led-room-connections.js';
 import { leaveMemberRoom } from '../../data/room/member-room-connection.js';
 import { REMOVE_GUEST_ACTION, removeGuestQuestion } from '../components/guest-setlist.js';
-import { CANCEL_JOIN_ACTION, LEAVE_ROOM_ACTION, isInRoom, leaveRoomQuestion } from '../components/member-room.js';
+import { CANCEL_JOIN_ACTION, LEAVE_ROOM_ACTION, leaveRoomQuestion } from '../components/member-room.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { followGuestRoom, loadGuest } from '../guest-room.js';
@@ -27,7 +27,13 @@ import { askLive } from '../live-question.js';
 import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
 import { tabActions } from '../tabs.js';
-import { BAND_LINES_ID, BAND_QUESTION_ID, BAND_ROOMS_ID, JOIN_ROOM_ACTION, START_ROOM_ACTION, bandLines, bandRooms, bandView } from '../views/band-view.js';
+import {
+  BAND_ENDED_ID, BAND_GUEST_ID, BAND_OFFLINE_ID, BAND_QUESTION_ID, BAND_ROOMS_ID, JOIN_ROOM_ACTION, START_ROOM_ACTION,
+  bandGuest, bandRooms, bandView, endedLine, offlineLine,
+} from '../views/band-view.js';
+
+/** The lines with a place of their own. */
+const LINES = /** @type {const} */ ([[BAND_ENDED_ID, ({ member }) => endedLine(member)], [BAND_OFFLINE_ID, offlineLine]]);
 
 /** @typedef {{ kept: import('../guest-room.js').KeptGuest, ledRooms: import('../../domain/led-room.js').LedRoom[] }} BandData */
 
@@ -55,39 +61,38 @@ export function createBandScreen() {
       const followed = followGuestRoom(kept, (now) => {
         mine = now;
         drawRooms();
+        renderKeepingFocus(part(BAND_GUEST_ID), bandGuest({ ...mine, now: new Date() }));
         drawLines();
       });
       let mine = followed.now;
       render(root, bandView({ ...mine, rooms, online: navigator.onLine, now: new Date() }));
       window.scrollTo(0, scroll);
-      let shownLines = String(bandLines({ online: navigator.onLine, member: mine.member }));
+      const shownLines = new Map(LINES.map(([id, line]) => [id, String(line({ online: navigator.onLine, member: mine.member }))]));
 
       function drawRooms() {
         const place = part(BAND_ROOMS_ID);
         const focused = place.contains(document.activeElement);
-        renderKeepingFocus(place, bandRooms({ ...mine, rooms, now: new Date() }));
+        renderKeepingFocus(place, bandRooms({ ...mine, rooms }));
         // The focused control went away with its room (Leave room, Cancel).
-        if (focused && !place.contains(document.activeElement)) /** @type {HTMLElement} */ (place.querySelector(`[data-action="${JOIN_ROOM_ACTION}"]`)).focus();
+        if (focused && !place.contains(document.activeElement)) /** @type {HTMLElement} */ (place.querySelector('a, button')).focus();
       }
       /** Only a new line is written, so a screen reader says it once. */
       function drawLines() {
-        const lines = bandLines({ online: navigator.onLine, member: mine.member });
-        if (String(lines) !== shownLines) render(part(BAND_LINES_ID), lines);
-        shownLines = String(lines);
+        for (const [id, lineOf] of LINES) {
+          const line = lineOf({ online: navigator.onLine, member: mine.member });
+          if (String(line) !== shownLines.get(id)) render(part(id), line);
+          shownLines.set(id, String(line));
+        }
       }
       window.addEventListener('online', drawLines);
       window.addEventListener('offline', drawLines);
 
       const ask = (template, button) => askLive(part(BAND_QUESTION_ID), template, button);
-      /** Leaves the room this device is in after a question; true when it is in none now. */
-      const leave = async (button, options) => {
-        if (!isInRoom(mine.member)) return true;
-        if (await ask(leaveRoomQuestion(mine.member, options), button) !== 'leave') return false;
-        leaveMemberRoom();
-        return true;
+      const leave = async (_event, button) => {
+        if (await ask(leaveRoomQuestion(mine.member), button) === 'leave') leaveMemberRoom();
       };
-      const join = async (_event, button) => {
-        if (navigator.onLine && await leave(button, { toJoin: true })) navigation.open(JOIN_HASH);
+      const join = () => {
+        if (navigator.onLine) navigation.open(JOIN_HASH);
       };
       const start = async (_event, button) => {
         if (navigator.onLine) await openStartRoom(button, navigation);
@@ -104,7 +109,7 @@ export function createBandScreen() {
         [JOIN_ROOM_ACTION]: join,
         [START_ROOM_ACTION]: start,
         [CANCEL_JOIN_ACTION]: leaveMemberRoom,
-        [LEAVE_ROOM_ACTION]: (_event, button) => leave(button),
+        [LEAVE_ROOM_ACTION]: leave,
         [REMOVE_GUEST_ACTION]: removeGuest,
       });
       return () => {

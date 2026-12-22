@@ -30,8 +30,12 @@ export function memberStateText({ status, online, setlist }) {
 /** The dot before the state; it pulses while the request waits. @param {MemberRoomState} member */
 export const memberDot = ({ status, online }) => html`<span class="online-dot ${status === 'waiting' && 'online-dot--waiting'}" data-online="${String(online === true)}"></span>`;
 
-/** Play, or Continue at the place play mode remembers. @param {{ guest: GuestSetlist, continueId: string | null }} kept */
-export const playGuestLink = ({ guest, continueId }, className = '') => html`<a class="pill-button pill-button--accent ${className}" data-action="play-guest" href="${playGuestHash(continueId ?? guest.songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>`;
+/**
+ * Play, or Continue at the place play mode remembers.
+ * @param {{ guest: GuestSetlist, continueId: string | null }} kept
+ * @param {string} [className] the look: filled, unless it is given
+ */
+export const playGuestLink = ({ guest, continueId }, className = 'pill-button--accent') => html`<a class="pill-button ${className}" data-action="play-guest" href="${playGuestHash(continueId ?? guest.songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>`;
 
 /** @param {{ member: MemberRoomState, guest: GuestSetlist | null, continueId: string | null }} room */
 export function memberRoomBlock({ member, guest, continueId }) {
@@ -48,18 +52,12 @@ export function memberRoomBlock({ member, guest, continueId }) {
       </div>`;
 }
 
-/**
- * The question before the room is left.
- * @param {MemberRoomState} member
- * @param {{ toJoin?: boolean }} [options] toJoin: asked by Join a room
- */
-export function leaveRoomQuestion({ name, status }, { toJoin = false } = {}) {
+/** The question before the room is left. @param {MemberRoomState} member */
+export function leaveRoomQuestion({ name }) {
   return dialog({
     id: 'leave-room-dialog',
-    title: name === '' ? 'Leave the room?' : `Leave the room “${name}”?`,
-    content: status !== 'in'
-      ? html`<p>Your request to join is taken back.</p>`
-      : html`<p>The setlist stays on this device${toJoin && ' until another room replaces it'}.</p>`,
+    title: `Leave the room “${name}”?`,
+    content: html`<p>The setlist stays on this device.</p>`,
     buttons: [
       { label: 'Cancel', value: 'cancel' },
       { label: 'Leave', value: 'leave', variant: 'danger' },

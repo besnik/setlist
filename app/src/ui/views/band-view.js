@@ -1,23 +1,27 @@
-// The Band screen (product spec live-room.md, Band tab, M300): the page header and the
-// Live room card — a line of what a live room is, or the rooms this device leads
-// (components/led-rooms.js, T-222), the room it is in as a member (components/member-room.js,
-// T-223) and the guest setlist after a room (components/guest-setlist.js, T-221), then Join
-// a room and Start a room, and the lines: how a room ended, and while the device is offline
-// that joining and starting need the internet. Start a room asks for the band access key
-// when none is kept (components/band-key-dialog.js, T-220). A pure view: state in, HTML out.
+// The Band screen (product spec live-room.md, Band tab, M300): the page header, the Live
+// room card and, below it, the card of the guest setlist (components/guest-setlist.js). The
+// Live room card says how a room ended, then shows the rooms this device leads
+// (components/led-rooms.js, T-222) or the room it is in as a member
+// (components/member-room.js, T-223); in no room, a line of what a live room is with Join a
+// room and Start a room, and while the device is offline that they need the internet. Start
+// a room asks for the band access key when none is kept (components/band-key-dialog.js,
+// T-220). A pure view: state in, HTML out.
 
 import { roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { warnLine } from '../components/form-lines.js';
-import { guestSetlistBlock } from '../components/guest-setlist.js';
+import { guestSetlistCard } from '../components/guest-setlist.js';
 import { ledRoomBlocks } from '../components/led-rooms.js';
 import { isInRoom, memberRoomBlock } from '../components/member-room.js';
 import { tabBar } from '../components/tab-bar.js';
 
-/** The part of the card that follows the rooms, the place of its lines, and of the questions. */
+/** The places rendered again by themselves: how a room ended, the rooms with the buttons, the
+ *  offline line, the guest setlist's card, and a question. */
+export const BAND_ENDED_ID = 'band-ended';
 export const BAND_ROOMS_ID = 'band-rooms';
-export const BAND_LINES_ID = 'band-lines';
+export const BAND_OFFLINE_ID = 'band-offline';
+export const BAND_GUEST_ID = 'band-guest';
 export const BAND_QUESTION_ID = 'band-question';
 
 // The card's icon: a live signal, 22 px (live-room.md, UX and visual design).
@@ -29,7 +33,7 @@ export const JOIN_ROOM_ACTION = 'join-room';
 export const START_ROOM_ACTION = 'start-room';
 
 /**
- * What the card shows.
+ * What the two cards show.
  * @typedef {object} BandCard
  * @property {Parameters<typeof ledRoomBlocks>[0]} rooms the rooms this device leads
  * @property {import('../components/member-room.js').MemberRoomState | null} member the room it is in, asks to join, or that just ended
@@ -49,9 +53,11 @@ export function bandView({ online, now, ...card }) {
     </div>
     <section class="band-card" aria-labelledby="live-room-heading">
       <h2 class="band-card__heading" id="live-room-heading">${LIVE_ICON}Live room</h2>
-      <div id="${BAND_ROOMS_ID}">${bandRooms({ now, ...card })}</div>
-      <div id="${BAND_LINES_ID}" role="status">${bandLines({ online, member: card.member })}</div>
+      <div class="band-card__ended" id="${BAND_ENDED_ID}" role="status">${endedLine(card.member)}</div>
+      <div id="${BAND_ROOMS_ID}">${bandRooms(card)}</div>
+      <div id="${BAND_OFFLINE_ID}" role="status">${offlineLine({ online, member: card.member })}</div>
     </section>
+    <div id="${BAND_GUEST_ID}">${bandGuest({ now, ...card })}</div>
     <div id="${BAND_QUESTION_ID}"></div>
     ${bandKeyDialog({ confirm: 'Continue' })}
     ${tabBar('band')}
@@ -59,31 +65,37 @@ export function bandView({ online, now, ...card }) {
 }
 
 /**
- * The rooms, the guest setlist and the card's two buttons. The setlist of the room the
- * device is in shows in the room's block, not twice; until it comes, the one of an older
- * room stays with its own Play.
- * @param {{ now: Date } & BandCard} state
+ * The rooms of this device and what it can do now: in a room (or asking to join) only that
+ * room, leading one also Start a room, else both buttons.
+ * @param {BandCard} state
  */
-export function bandRooms({ now, rooms, member, guest, continueId }) {
-  const inRoom = isInRoom(member);
-  const shownGuest = member?.status === 'in' && member.setlist === 'kept' ? null : guest;
-  const nothing = rooms.length === 0 && !inRoom && shownGuest === null;
+export function bandRooms({ rooms, member, guest, continueId }) {
+  if (isInRoom(member)) return memberRoomBlock({ member, guest, continueId });
+  const leads = rooms.some(({ state }) => state.status !== 'ended');
   return html`
       ${ledRoomBlocks(rooms)}
-      ${inRoom && memberRoomBlock({ member, guest, continueId })}
-      ${shownGuest && guestSetlistBlock({ guest: shownGuest, continueId, now })}
-      ${nothing && html`<p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>`}
+      ${!leads && html`<p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>`}
       <div class="band-card__buttons">
-        <button class="pill-button pill-button--${nothing ? 'accent' : 'plain-outline'}" type="button" data-action="${JOIN_ROOM_ACTION}">Join a room</button>
+        ${!leads && html`<button class="pill-button pill-button--accent" type="button" data-action="${JOIN_ROOM_ACTION}">Join a room</button>`}
         <button class="pill-button pill-button--plain-outline" type="button" data-action="${START_ROOM_ACTION}">Start a room</button>
       </div>`;
 }
 
 /**
- * How the room of a member (or a request) ended, and that the device is offline.
+ * The card of the guest setlist, or nothing. The setlist of the room the device is in shows
+ * in the room's block, not twice; until it comes, the one of an older room stays.
+ * @param {{ now: Date } & BandCard} state
+ */
+export function bandGuest({ now, member, guest, continueId }) {
+  const inItsRoom = member?.status === 'in' && member.setlist === 'kept';
+  return guest === null || inItsRoom ? html`` : guestSetlistCard({ guest, continueId, now });
+}
+
+/** How the room of a member (or a request) ended, or nothing. @param {BandCard['member']} member */
+export const endedLine = (member) => warnLine(member?.status === 'ended' && member.code !== 'offline' ? roomLine(member.code) : null);
+
+/**
+ * That Join and Start need the internet, or nothing; a room this device is in says its own state.
  * @param {{ online: boolean, member: BandCard['member'] }} state
  */
-export function bandLines({ online, member }) {
-  const ended = member?.status === 'ended' && member.code !== 'offline' ? roomLine(member.code) : null;
-  return html`${warnLine(ended)}${warnLine(online ? null : roomLine('offline'))}`;
-}
+export const offlineLine = ({ online, member }) => warnLine(online || isInRoom(member) ? null : roomLine('offline'));
