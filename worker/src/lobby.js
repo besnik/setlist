@@ -5,7 +5,8 @@
 // connects to it (T-207) and frees the PIN again. For the admin API (T-213) it stores a
 // new key under the next label, lists the keys with their use and revokes a key: a
 // revoked key creates no room, and its live rooms lose their entries at once, so nobody
-// can join them; the admin area then ends each of them (admin-room.js).
+// can join them; the admin area then ends each of them (admin-room.js). It also lists the
+// live rooms, from which the admin closes one (T-214).
 //
 // The daily statistics (T-211; live-room.md, *Privacy*): counts only, per day in UTC and
 // key label, never a room name, nickname, setlist or address. The Lobby counts what it
@@ -57,6 +58,8 @@
 //   room_id    TEXT: the id of the room's Durable Object (room.js; its `ctx.id.toString()`),
 //              by which Data Studio opens the room
 //   key_label  TEXT: the label of the key that created the room
+//   name       TEXT: the room name, for the admin's list of live rooms (T-214); never in
+//              the statistics, which outlive the room
 //   created_at INTEGER: milliseconds since 1970 (UTC)
 //   ends_at    INTEGER: created_at + LIMITS.roomLifetimeHours; from then on the PIN is free
 //
@@ -163,7 +166,8 @@ export class Lobby extends DurableObject {
       room_id TEXT NOT NULL UNIQUE,
       key_label TEXT NOT NULL,
       created_at INTEGER NOT NULL,
-      ends_at INTEGER NOT NULL
+      ends_at INTEGER NOT NULL,
+      name TEXT NOT NULL DEFAULT ''
     )`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS daily_stats (
       day TEXT NOT NULL,
@@ -171,10 +175,22 @@ export class Lobby extends DurableObject {
       ${STAT_COLUMNS.map((column) => `${column} INTEGER NOT NULL DEFAULT 0`).join(',\n      ')},
       PRIMARY KEY (day, key_label)
     )`);
-    // A Lobby made before a count existed (T-204 had only `rooms_created`) gets its column.
-    const have = new Set(this.sql.exec("SELECT name FROM pragma_table_info('daily_stats')").toArray().map((row) => row.name));
-    for (const column of STAT_COLUMNS) {
-      if (!have.has(column)) this.sql.exec(`ALTER TABLE daily_stats ADD COLUMN ${column} INTEGER NOT NULL DEFAULT 0`);
+    // A Lobby made before a column existed gets it: the room name (T-214), a count
+    // (T-204 had only `rooms_created`).
+    this.#addMissingColumns('rooms', ['name'], "TEXT NOT NULL DEFAULT ''");
+    this.#addMissingColumns('daily_stats', STAT_COLUMNS, 'INTEGER NOT NULL DEFAULT 0');
+  }
+
+  /**
+   * Adds the columns a table made by an older version does not have.
+   * @param {'rooms' | 'daily_stats'} table
+   * @param {readonly string[]} columns
+   * @param {string} type the columns' type and default
+   */
+  #addMissingColumns(table, columns, type) {
+    const have = new Set(this.sql.exec('SELECT name FROM pragma_table_info(?)', table).toArray().map((row) => row.name));
+    for (const column of columns) {
+      if (!have.has(column)) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
     }
   }
 
@@ -315,6 +331,24 @@ export class Lobby extends DurableObject {
   }
 
   /**
+   * Every live room, newest first, for the admin (T-214). A room past its time is not
+   * live, even before its entry is dropped.
+   * @param {number} [now] milliseconds (tests pass their own)
+   * @returns {{ id: string, pin: string, name: string, keyLabel: string, createdAt: number, endsAt: number }[]}
+   *   `id` is the id of the room's Durable Object
+   */
+  listRooms(now = Date.now()) {
+    return this.sql.exec('SELECT room_id, pin, name, key_label, created_at, ends_at FROM rooms WHERE ends_at > ? ORDER BY created_at DESC, pin', now).toArray().map((row) => ({
+      id: /** @type {string} */ (row.room_id),
+      pin: /** @type {string} */ (row.pin),
+      name: /** @type {string} */ (row.name),
+      keyLabel: /** @type {string} */ (row.key_label),
+      createdAt: Number(row.created_at),
+      endsAt: Number(row.ends_at),
+    }));
+  }
+
+  /**
    * The first check of a try to create a room, before the Worker reads its upload: the
    * address within its tries, then the key valid (known and not revoked), so an unknown
    * key costs no unpacking or checking. Each call counts a try of the address; a key not
@@ -352,9 +386,10 @@ export class Lobby extends DurableObject {
    *   when the app sent no key or no valid one
    * @param {string} roomId the id of the room's Durable Object
    * @param {number} [now] the time of creation, milliseconds (tests pass their own)
+   * @param {string} [name] the room name, for the admin's list (`listRooms`)
    * @returns {Promise<{ pin: string, keyLabel: string, createdAt: number, endsAt: number } | { refused: 'key-invalid' | 'busy' | 'key-rooms-limit' | 'key-daily-limit' }>}
    */
-  async openRoom(keyHash, roomId, now = Date.now()) {
+  async openRoom(keyHash, roomId, now = Date.now(), name = '') {
     if (typeof roomId !== 'string' || roomId === '') throw new TypeError('A room id is required.');
     const key = typeof keyHash === 'string'
       ? this.sql.exec('SELECT label FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray()[0]
@@ -380,7 +415,7 @@ export class Lobby extends DurableObject {
     for (let tries = 0; tries < PIN_TRIES; tries += 1) {
       const pin = randomPin();
       const opened = this.storage.transactionSync(() => {
-        const taken = this.sql.exec('INSERT INTO rooms (pin, room_id, key_label, created_at, ends_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(pin) DO NOTHING RETURNING pin', pin, roomId, label, now, endsAt).toArray();
+        const taken = this.sql.exec('INSERT INTO rooms (pin, room_id, key_label, created_at, ends_at, name) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(pin) DO NOTHING RETURNING pin', pin, roomId, label, now, endsAt, name).toArray();
         if (taken.length !== 1) return false;
         this.#count(day, label, { rooms_created: 1 });
         return true;
@@ -502,7 +537,7 @@ export class Lobby extends DurableObject {
   }
 
   /**
-   * When the Lobby checks its rooms next (the admin's list of live rooms, T-214, and tests).
+   * When the Lobby checks its rooms next (for tests).
    * @returns {Promise<number | null>} milliseconds, or null while no check is set
    */
   nextCheckAt() {
