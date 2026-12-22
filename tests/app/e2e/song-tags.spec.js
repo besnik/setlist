@@ -21,7 +21,7 @@ test('an upgrade from version 3 keeps the data', async ({ page }) => {
 
   await page.goto('./');
   await expect(page.getByText('2 songs')).toBeVisible();
-  expect(await storedVersion(page)).toBe(5);
+  expect(await storedVersion(page)).toBe(6);
   expect(await inStore(page, 'songs', 'getAll')).toEqual(songs);
   expect(await inStore(page, 'setlists', 'getAll')).toEqual(setlists);
   expect(await inStore(page, 'deleted', 'getAll')).toEqual(deleted);
