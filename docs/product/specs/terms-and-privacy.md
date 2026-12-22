@@ -42,7 +42,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Contents *(M213)*
 
 - Rule: the page holds exactly the text in *Text* below: a title, a muted *Last updated* line, and short sections in plain sentences, no jokes.
-- Rule: when the app starts to send data somewhere new (e.g. the live room of [M300](../../plan/milestones/M300-live-room.md)), the same pull request adds a line to *Privacy* and changes the date.
+- Rule: when the app starts to send data somewhere new (as the live room of [M300](../../plan/milestones/M300-live-room.md) did in T-222), the same pull request adds a line to *Privacy* and changes the date.
 
 ## UX and visual design
 
@@ -76,7 +76,8 @@ None.
 > **Your songs.** What you add is yours and your responsibility, including having the right to use it. Keep a backup (*Back up everything*) and check your setlist before a gig.
 >
 > **Privacy** *(anchor `#privacy`)*
-> - Your songs, setlists and settings stay on your device. I cannot see them. No analytics, no ads, no tracking.
+> - Your songs, setlists and settings stay on your device, where I cannot see them; the exceptions are below. No analytics, no ads, no tracking.
 > - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address).
 > - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
+> - If you start or join a live room, the app sends to its server at Cloudflare what the band needs: the setlist of the room with its songs, the room name and your nickname. They are deleted when the room ends, at most 24 hours after it started; only daily counts without names or songs are kept. Cloudflare keeps logs of requests for up to 7 days.
 > - A YouTube video loads from YouTube only when you tap *Play video*.

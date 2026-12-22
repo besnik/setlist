@@ -214,7 +214,7 @@ All in `LIMITS` of `limits.js`, the one place of them. Conservative starting val
 | `songsPerSetlist` | 50 | songs in a room's setlist |
 | `uploadCompressedBytes` | 131072 | bytes (128 KB) of the gzip body of *Create room* |
 | `uploadUnpackedBytes` | 524288 | bytes (512 KB) unpacked |
-| `roomNameLength` | 40 | characters |
+| `roomNameLength` | 40 | characters; shared with the app (`app/src/domain/room-name.js`) |
 | `nicknameLength` | 24 | characters |
 | `membersPerRoom` | 12 | members of one room |
 | `waitingRequestsPerRoom` | 10 | waiting requests of one room |
