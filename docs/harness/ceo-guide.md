@@ -178,7 +178,7 @@ How the server works, its API and its tables: the [server reference](../product/
 | End one room | "Zatvor miestnosť 4821." — the key stays valid; the agent asks you to confirm |
 | Usage | "Ukáž štatistiky live room za 7 dní." (1–800 days, 30 unless said) |
 
-**Register of bands:** a Google Sheet `Setlist live room bands` in your Drive, created with the first key; keep its name and do not share it. It needs two connectors in claude.ai (*Settings → Connectors*): **Google Drive** finds, creates and reads it, **Google Sheets** writes the rows. Without Google Sheets the agent gives you each row to enter by hand.
+**Register of bands:** a Google Sheet `Setlist live room bands` in the folder `Setlist` of your Drive, created with the first key; keep both names and do not share them. The agent creates the folder too, because the connector sees only what it created itself; you can then move it wherever you like. It needs two connectors in claude.ai (*Settings → Connectors*): **Google Drive** finds, creates and reads it, **Google Sheets** writes the rows. Without Google Sheets the agent gives you each row to enter by hand.
 
 **Looking at the data yourself:** Cloudflare's *Data Studio*, [step by step with queries](../product/live-room-server.md#looking-at-the-data-data-studio). Only read. The Lobby opens by its **name** `lobby`, a room only by its **ID** (`room_id` in the Lobby's table `rooms`) — an ID typed as a name creates a new, empty object.
 

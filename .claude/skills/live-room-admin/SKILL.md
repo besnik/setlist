@@ -48,19 +48,21 @@ In Slovak, short, as a table; times in the CEO's time zone (Europe/Bratislava), 
 A Google Sheet in the CEO's Drive that says who each key belongs to. The server and the register meet only in the label. The server is the truth about keys, the register about people.
 
 - **File:** named exactly `Setlist live room bands`, one tab, one row per key, found by its name (never put its link or id into the repository).
+- **Folder:** `Setlist`, the one place in the CEO's Drive for everything about the app. The CEO may move it anywhere (e.g. into another folder); it is found by its name.
 - **Columns:** `Label` | `Band` | `Contact person` | `Contact` | `Issued` (`YYYY-MM-DD`, the key's creation day in Bratislava) | `State` (`active` or `revoked`) | `Note`. Never the key itself.
 
-**Connectors.** *Google Drive* finds, creates and reads the sheet, but cannot change it. *Google Sheets* writes its rows. Without Google Sheets, never create a second file to get around it: give the CEO the row or the change as a table to enter by hand, with the sheet's link, and say once that connecting Google Sheets in claude.ai would let you write it. Without Google Drive as well, give the row and say that you cannot see the register. The register never blocks an operation on the server.
+**Connectors.** *Google Drive* finds, creates, moves and reads the sheet, but cannot change its content. It **sees only the files and folders it created itself**: a folder or a sheet the CEO made by hand is invisible to it, so the skill makes both. *Google Sheets* writes the rows. Do every step yourself; ask the CEO only where this skill says so. Without Google Sheets, never create a second file to get around it: give the CEO the row or the change as a table to enter by hand, with the sheet's link, and say once that connecting Google Sheets in claude.ai would let you write it. Without Google Drive as well, give the row and say that you cannot see the register. The register never blocks an operation on the server.
 
 **Find it** with a Drive search: `title = 'Setlist live room bands' and mimeType = 'application/vnd.google-apps.spreadsheet' and owner = 'me'`.
 
-- None: with the first row to write, create it with Drive (`contentMimeType` `text/csv`, the content is the header line and, without Google Sheets, that first row). Tell the CEO and link it.
+- None: also look in the trash (`trashed = true`); if it is there, ask the CEO to restore it. Otherwise, with the first row to write, find the folder (`title = 'Setlist' and mimeType = 'application/vnd.google-apps.folder'`), or create it if there is none, and create the sheet in it with Drive (`parentId` the folder, `contentMimeType` `text/csv`, the content is the header line and, without Google Sheets, that first row). Tell the CEO and link it.
+- An empty page of results with a `nextPageToken` is not the end: follow the token.
 - More than one: ask which one is right; change none.
 - Before writing personal data into it, check its permissions: if anyone but the CEO has access, say who and ask first.
 
 **Read it** whole: `get_values` of the open range `A:G` (Google Sheets), or a Drive download as `text/csv`; Drive's plain read returns only a sample. A downloaded file stays outside the repository.
 
-**Write with Google Sheets:** read the sheet right before the write, find the row by its label (never by a remembered position), change only that row, read it again to check. Write text cells with a leading apostrophe (`'+421 …`, `'2026-12-22`), otherwise a phone or a date is parsed into a number or a formula. If somebody moved or renamed the columns, follow the header row.
+**Write with Google Sheets:** take the tab's name from `get_spreadsheet` (`fields` `["sheets.properties"]`). A new row: `append_values` on the range `A:G` of the tab. A change: read the sheet right before the write, find the row by its label (never by a remembered position), change only its cells with `update_values`; empty cells with `batch_clear_values`. Read the sheet again to check. Write text cells with a leading apostrophe (`'+421 …`, `'2026-12-22`), otherwise a phone or a date is parsed into a number or a formula. If somebody moved or renamed the columns, follow the header row.
 
 | When | What to do |
 |---|---|
@@ -68,7 +70,7 @@ A Google Sheet in the CEO's Drive that says who each key belongs to. The server 
 | A key revoked | `State` to `revoked`; the row stays. The CEO's OK to the revoke covers this |
 | "Komu patrí K-008?" | Answer from its row |
 | A changed contact or note | Change only the named cells |
-| A band asks to delete its data | Name the row and what goes, and wait for the CEO's OK. Then empty `Band`, `Contact person`, `Contact` and `Note`; the label, day and state stay. Say that the key still works unless revoked, and that the sheet's version history still holds the old text: to remove that too, the CEO makes a copy of the sheet, deletes the original for good and gives the copy the same name |
+| A band asks to delete its data | Name the row and what goes, and wait for the CEO's OK. Then empty `Band`, `Contact person`, `Contact` and `Note`; the label, day and state stay. Say that the key still works unless revoked, and that the sheet's version history still holds the old text: offer to remove that too: after the CEO's OK create a new sheet in the same folder with the current rows, check it against the old one, move the old one to the trash, and tell the CEO to delete it from the trash for good |
 | "Skontroluj register" | Compare with the server's list of keys: labels without a row, rows without a key, a different state. Show the differences and fix them only after the CEO's OK |
 
 ## When a call fails
