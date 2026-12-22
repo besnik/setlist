@@ -88,6 +88,7 @@ Repeatable workflows live in [.claude/skills/](.claude/skills/):
 - `update-harness` — change rules or workflow and keep all harness docs consistent.
 - `close-milestone` — close a milestone: architecture review, statuses, carry-over of open tasks, compaction of its planning notes.
 - `preview-pr` — run a pull request on the CEO's computer for a try in the browser, then clean up (local sessions only).
+- `live-room-admin` — run the live room server for the CEO: band access keys, live rooms, statistics (needs the environment with the admin token).
 
 ## Definition of done
 

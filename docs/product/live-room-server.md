@@ -234,19 +234,30 @@ All in `LIMITS` of `limits.js`, the one place of them. Conservative starting val
 
 ## The admin API
 
-For the CEO, through Claude Code (skill `live-room-admin`, T-216), never for the app. One area for every domain of the server: `/api/admin/<domain>/…` (`admin.js`). Every call passes, in this order, before any domain is reached:
+For the CEO, through Claude Code (skill [`live-room-admin`](../../.claude/skills/live-room-admin/SKILL.md)), never for the app. One area for every domain of the server: `/api/admin/<domain>/…` (`admin.js`). Every call passes, in this order, before any domain is reached:
 
 1. **The rate limit of its address:** 20 calls a minute, wrong tokens included (Cloudflare's Rate Limiting binding `ADMIN_LIMIT` of `wrangler.jsonc`, the value of `adminCallsPerAddressPerMinute`; approximate and per Cloudflare location). Past it → 429 `too-many-tries`. A preview has the same limit, counted apart.
-2. **The admin token:** the header `Authorization: Bearer <token>`, compared with the Worker's secret `ADMIN_TOKEN` by their SHA-256 hashes in constant time. No token, a wrong one or another scheme → 401 `unauthorized` (with `WWW-Authenticate: Bearer`), for every address of the area, so a caller without the token learns not even which domains exist. **The area is closed** while the secret is not set or shorter than 32 characters: every call is 401, and the Worker logs a warning. The CEO sets the secret in Cloudflare (Worker `setlist` → Settings → Variables and Secrets, type *Secret*; T-216); it is never in the repository, and Claude Code gets it as a network secret of its environment and never sees it.
+2. **The admin token:** the header `Authorization: Bearer <token>`, compared with the Worker's secret `ADMIN_TOKEN` by their SHA-256 hashes in constant time. No token, a wrong one or another scheme → 401 `unauthorized` (with `WWW-Authenticate: Bearer`), for every address of the area, so a caller without the token learns not even which domains exist. **The area is closed** while the secret is not set or shorter than 32 characters: every call is 401, and the Worker logs a warning. The CEO sets the secret in Cloudflare and in Claude Code ([Setting the admin token](#setting-the-admin-token)); it is never in the repository, and Claude Code gets it as a network secret of its environment and never sees it.
 3. **The domain:** the first part of the path after `/api/admin/`. An unknown domain → 404 `not-found` (only behind the token).
 
 Every call of the area is logged as one line `{ "admin": { "method", "path", "status" } }` — the audit of the admin's operations ([Logs](#logs)); the token and the address are never in it.
 
 If the Worker's binding `ADMIN_LIMIT` is missing (a wrong configuration), the area is closed: 500 `unavailable`, and an error in the log.
 
+### Setting the admin token
+
+One value in two places, both entered by the CEO, never in chat. A leaked or lost token is replaced the same way: the old one stops working as soon as the Worker has the new one.
+
+1. **Make it:** a password manager's generator, 48 letters and digits, no spaces or other characters (the server needs at least 32 characters). Keep it in the password manager.
+2. **Cloudflare:** dashboard → **Workers & Pages** → `setlist` → **Settings** → **Variables and Secrets** → **Add** → type **Secret**, name `ADMIN_TOKEN`, the value → **Deploy**. Later releases from `main` keep it.
+3. **Claude Code:** the settings of a cloud environment → **Network secrets** → add: host `setlist.halitestudios.workers.dev`, header `Authorization`, prefix `Bearer`, the same value. The network adds it to every request to that host from **every session of that environment**, so use an environment of its own (e.g. *setlist-admin*), not the one for development: then no other session can touch production's keys and rooms. Saving the secret also allows the host there.
+4. **Try it:** in a session of that environment write "Skontroluj admin token live room." (skill `live-room-admin`, the call below).
+
+A preview does not get this token (a preview inherits no secret), so its admin area is closed.
+
 ### `GET /api/admin/check`
 
-The token is right; touches no data. For trying the token after setting it (T-216).
+The token is right; touches no data. For trying the token after setting it.
 
 ```json
 200 { "status": "ok" }
@@ -280,7 +291,7 @@ A band access key is made by the server and shown **once**, in the answer that c
 - `roomsNotEnded` counts rooms that could not be reached (logged as an error): nobody can join them, and their members stay until the room's time.
 - Revoking a revoked key changes nothing: the first `revokedAt`, 0 rooms. An unknown label → 404 `not-found`; another method → 405 `method`.
 
-A key can be created only once the admin token is set in Cloudflare (T-216); until then **no room can be created in production**.
+A key can be created only once the [admin token is set](#setting-the-admin-token); until then **no room can be created in production**.
 
 ### Live rooms — `/api/admin/room/rooms` (T-214)
 
@@ -415,7 +426,7 @@ Cloudflare's dashboard shows and edits the SQLite storage of each Durable Object
 2. Pick the namespace: **`Lobby`** or **`Room`** (production's; a preview's objects are separate).
 3. Select **Data Studio** and give the object:
    - the Lobby by its **name**: `lobby`;
-   - a room by its **ID**: the `room_id` from the Lobby's table `rooms`.
+   - a room by its **ID**: the `room_id` from the Lobby's table `rooms`. Never type a `room_id` as a name: that creates a new, empty object.
 
 **Find a room by its PIN:** open the Lobby, then
 

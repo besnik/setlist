@@ -34,6 +34,7 @@ You can write in Slovak; these are example openers.
 | Idea for later | "Zapíš do inboxu: …" |
 | Milestone finished (all its PRs merged) | "Uzavri M<ID>." (e.g. "Uzavri M101.") (skill `close-milestone`) |
 | Try a pull request before merging | In a **local** session in the `setlist` folder: "Ukáž mi PR <číslo>." (skill `preview-pr`) |
+| Live room: a band's key, live rooms, statistics | "Vytvor kľúč pre kapelu.", "Zruš kľúč K-008.", "Ktoré miestnosti sú živé?" … (skill `live-room-admin`; [Live room](#live-room)) |
 | Change to how we work, or feedback that should become a rule | "Uprav harness: …" (skill `update-harness`) |
 
 You do not have to name a skill or a path: the GM routes every request (bug, improvement or milestone — [which path](../plan/README.md#which-path)), says the path in one line in its first reply and goes on; redirect it if you want another. A clear, specific instruction is done right away, still with a task row and the spec updated. For anything unclear or bigger, the GM first sends a short plan and waits for your OK.
@@ -51,6 +52,7 @@ Skills are step-by-step procedures the GM follows. You can name one in chat to m
 | `fix-bug` | A bug in the app: triage, failing test, fix, a row in `improvements.md` |
 | `open-pr` | Opening a pull request (the GM uses it on its own) |
 | `preview-pr` | Trying a pull request on your computer before merging it (in a local session) |
+| `live-room-admin` | Running the live room server: band access keys, live rooms, statistics |
 
 Built-in Claude Code commands you can also ask for: `/code-review` (find bugs in changes), `/security-review`, `/simplify`.
 
@@ -154,6 +156,26 @@ Sleduj PR #<číslo> a zapracuj moje komentáre.
 An automatic check (a hook in `.claude/settings.json`) stops agents from editing or committing outside a proper topic branch, from using wrong branch names or commit messages, and from pushing to `main`. It needs `python3` on the machine where Claude Code runs.
 
 Agents can push branches but cannot delete branches or force-push. A leftover branch you delete yourself at https://github.com/besnik/setlist/branches.
+
+## Live room
+
+How the server works, its API and its tables: the [server reference](../product/live-room-server.md).
+
+**Once, before the first key:** set the [admin token](../product/live-room-server.md#setting-the-admin-token) in Cloudflare and in a Claude Code environment of its own (*setlist-admin*). Without it nobody can create a key, so no room can be created.
+
+**Operations** — start a session in that environment and write:
+
+| You want | Write |
+|---|---|
+| Check that the token works | "Skontroluj admin token live room." |
+| A key for a band | "Vytvor kľúč pre kapelu." — the key shows **once**: send it to the band's leader and note its label (e.g. `K-008`) with the band's name in your own records, never in the repository |
+| Keys and how much they are used | "Ukáž kľúče kapiel." |
+| Stop a key | "Zruš kľúč K-008." — its live rooms end too; the agent asks you to confirm |
+| Rooms live now | "Ktoré miestnosti sú živé?" |
+| End one room | "Zatvor miestnosť 4821." — the key stays valid; the agent asks you to confirm |
+| Usage | "Ukáž štatistiky live room za 7 dní." (1–800 days, 30 unless said) |
+
+**Looking at the data yourself:** Cloudflare's *Data Studio*, [step by step with queries](../product/live-room-server.md#looking-at-the-data-data-studio). Only read. The Lobby opens by its **name** `lobby`, a room only by its **ID** (`room_id` in the Lobby's table `rooms`) — an ID typed as a name creates a new, empty object.
 
 ## Google sign-in project
 
