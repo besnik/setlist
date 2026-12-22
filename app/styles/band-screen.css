@@ -108,3 +108,28 @@
 .band-room__head ~ .band-card__buttons {
   margin-top: var(--space-3);
 }
+
+/* Remove of the guest setlist: quiet below Play and Save to my library, so it is not
+   tapped by mistake (T-226). */
+.band-card__quiet {
+  display: block;
+  min-height: var(--touch-min);
+  margin: var(--space-1) auto 0;
+  padding: 0 var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.band-card__quiet:active {
+  color: var(--color-ink);
+}
+
+.band-card__quiet:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

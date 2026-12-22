@@ -9,14 +9,17 @@
 // The room it is in as a member (T-223) is followed the same way, with the setlist it
 // brought (ui/guest-room.js); Leave room asks first.
 // The guest setlist (T-221): Play is a link to play mode, whose close comes back here;
-// Remove asks first and then shows the screen again without it. A failed remove changes
+// Save to my library imports it, with the import's question and result (ui/library-import.js,
+// T-226), and the card stays; Remove asks first and then shows the screen again without it. A failed remove changes
 // nothing and reaches the app's one error message (ui/error-notice.js).
 
 import { removeGuestSetlist } from '../../data/guest-setlist-repository.js';
 import { listLedRooms } from '../../data/led-rooms-repository.js';
 import { followLedRoom } from '../../data/room/led-room-connections.js';
 import { leaveMemberRoom } from '../../data/room/member-room-connection.js';
-import { REMOVE_GUEST_ACTION, removeGuestQuestion } from '../components/guest-setlist.js';
+import { dialog } from '../components/dialog.js';
+import { REMOVE_GUEST_ACTION, SAVE_GUEST_ACTION, removeGuestQuestion } from '../components/guest-setlist.js';
+import { GUEST_WORDS } from '../components/import-message.js';
 import { CANCEL_JOIN_ACTION, LEAVE_ROOM_ACTION, leaveRoomQuestion } from '../components/member-room.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
@@ -24,6 +27,7 @@ import { followGuestRoom, loadGuest } from '../guest-room.js';
 import { render } from '../html.js';
 import { renderKeepingFocus } from '../keep-focus.js';
 import { ledRoomContinueId } from '../led-room-place.js';
+import { saveToLibrary } from '../library-import.js';
 import { askLive } from '../live-question.js';
 import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
@@ -67,6 +71,7 @@ export function createBandScreen() {
         drawLines();
       });
       let mine = followed.now;
+      let isShown = true;
       render(root, bandView({ ...mine, rooms, online: navigator.onLine, now: new Date() }));
       window.scrollTo(0, scroll);
       const shownLines = new Map(LINES.map(([id, line]) => [id, String(line({ online: navigator.onLine, member: mine.member, rooms }))]));
@@ -99,6 +104,18 @@ export function createBandScreen() {
       const start = async (_event, button) => {
         if (navigator.onLine) await openStartRoom(button, navigation);
       };
+      let saving = false; // a second tap before the first dialog shows
+      const saveGuest = async (_event, button) => {
+        if (saving) return;
+        saving = true;
+        const { setlist, songs } = mine.guest;
+        const askHere = async (question) => (isShown ? ask(dialog({ id: 'save-guest-setlist-dialog', ...question }), button) : null);
+        try {
+          await saveToLibrary({ songs, setlists: [setlist], damaged: { songs: 0, setlists: 0 } }, { words: GUEST_WORDS, ask: askHere });
+        } finally {
+          saving = false;
+        }
+      };
       const removeGuest = async (_event, button) => {
         const asked = mine.guest;
         if (await ask(removeGuestQuestion(asked), button) !== 'remove') return;
@@ -112,9 +129,11 @@ export function createBandScreen() {
         [START_ROOM_ACTION]: start,
         [CANCEL_JOIN_ACTION]: leaveMemberRoom,
         [LEAVE_ROOM_ACTION]: leave,
+        [SAVE_GUEST_ACTION]: saveGuest,
         [REMOVE_GUEST_ACTION]: removeGuest,
       });
       return () => {
+        isShown = false;
         scroll = window.scrollY;
         window.removeEventListener('online', drawLines);
         window.removeEventListener('offline', drawLines);

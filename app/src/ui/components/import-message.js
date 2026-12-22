@@ -18,8 +18,34 @@ export const IMPORT_TITLE = 'Import file';
 /** The message when the chosen file cannot be read. */
 export const FILE_READ_FAILURE = 'Could not read the file.';
 
-/** The message when saving the import fails. */
-export const IMPORT_SAVE_FAILURE = "Could not import. The device's storage is full or not available. Nothing was changed.";
+/**
+ * What differs between an import of a file and Save to my library of a guest setlist
+ * (live-room.md): there is no file to speak of.
+ * @typedef {object} ImportWords
+ * @property {string} title the title when saving fails
+ * @property {string} saveFailure
+ * @property {string} contents opens the summary line of the conflict question
+ * @property {string} done the result's title when something was added or replaced
+ * @property {string} nothing the result's title when nothing was
+ */
+
+/** @type {Readonly<ImportWords>} */
+export const FILE_WORDS = Object.freeze({
+  title: IMPORT_TITLE,
+  saveFailure: "Could not import. The device's storage is full or not available. Nothing was changed.",
+  contents: 'In the file',
+  done: 'Import done',
+  nothing: 'Nothing to import',
+});
+
+/** @type {Readonly<ImportWords>} */
+export const GUEST_WORDS = Object.freeze({
+  title: 'Save to my library',
+  saveFailure: "Could not save the setlist. The device's storage is full or not available. Nothing was changed.",
+  contents: 'In the setlist',
+  done: 'Saved to your library',
+  nothing: 'Already in your library',
+});
 
 /**
  * The message of a file that cannot be imported.
@@ -73,11 +99,12 @@ const total = ({ songs, setlists }) => songs + setlists;
 
 /**
  * The result message of a saved import: "Import done", or "Nothing to import" when
- * nothing was added or replaced; one line for each number that is not zero.
+ * nothing was added or replaced (or the other words); one line for each number that is not zero.
  * @param {import('../../domain/import-plan.js').ImportPlan['result']} result
+ * @param {ImportWords} [words]
  * @returns {Message}
  */
-export function importResultMessage({ added, replaced, already, skipped, damaged }) {
+export function importResultMessage({ added, replaced, already, skipped, damaged }, words = FILE_WORDS) {
   const lines = [];
   if (total(added) > 0) lines.push(`Added: ${countsText(added)}.`);
   if (total(replaced) > 0) lines.push(`Replaced: ${countsText(replaced)}.`);
@@ -87,7 +114,7 @@ export function importResultMessage({ added, replaced, already, skipped, damaged
     lines.push(`Skipped: ${countsText(skipped)} that ${one ? 'differs' : 'differ'}, ${one ? 'yours was' : 'yours were'} kept.`);
   }
   if (total(damaged) > 0) lines.push(`Left out: ${countsText(damaged, 'damaged')}.`);
-  const title = total(added) + total(replaced) > 0 ? 'Import done' : 'Nothing to import';
+  const title = total(added) + total(replaced) > 0 ? words.done : words.nothing;
   return { title, lines };
 }
 
@@ -106,9 +133,10 @@ export const CONFLICT_LINES = 20;
 /**
  * The texts of the conflict question, from the plan of the import.
  * @param {Pick<import('../../domain/import-plan.js').ImportPlan, 'conflicts' | 'summary'>} plan
+ * @param {ImportWords} [words]
  * @returns {ConflictQuestion}
  */
-export function conflictQuestion({ conflicts, summary }) {
+export function conflictQuestion({ conflicts, summary }, words = FILE_WORDS) {
   const anySetlist = conflicts.some((conflict) => conflict.type === 'setlist');
   const line = (conflict) => (conflict.type === 'song'
     ? `${conflict.title} — ${conflict.artist || 'Unknown artist'}`
@@ -116,7 +144,7 @@ export function conflictQuestion({ conflicts, summary }) {
   const rest = conflicts.length - CONFLICT_LINES;
   return {
     title: anySetlist ? 'Some items differ from yours' : 'Some songs differ from yours',
-    summary: summaryLine(summary),
+    summary: summaryLine(summary, words),
     label: 'These differ from your versions:',
     lines: conflicts.slice(0, CONFLICT_LINES).map(line),
     more: rest > 0 ? `and ${rest} more` : null,
@@ -128,8 +156,9 @@ export function conflictQuestion({ conflicts, summary }) {
  * part names its songs and setlists ("2 songs and 1 setlist that differ"); a part
  * whose numbers are zero is left out.
  * @param {import('../../domain/import-plan.js').ImportPlan['summary']} summary
+ * @param {ImportWords} words
  */
-function summaryLine({ songs, setlists }) {
+function summaryLine({ songs, setlists }, words) {
   const both = (songCount, setlistCount, adjective) => [
     songCount > 0 && count(songCount, 'song', adjective), setlistCount > 0 && count(setlistCount, 'setlist', adjective),
   ].filter(Boolean).join(' and ');
@@ -139,5 +168,5 @@ function summaryLine({ songs, setlists }) {
     songs.already + setlists.already > 0 && `${both(songs.already, setlists.already)} you already have`,
     differ > 0 && `${both(songs.differ, setlists.differ)} that ${differ === 1 ? 'differs' : 'differ'}`,
   ].filter(Boolean);
-  return `In the file: ${parts.join(', ')}.`;
+  return `${words.contents}: ${parts.join(', ')}.`;
 }

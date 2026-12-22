@@ -4,8 +4,8 @@
 // replaces the one before, which is closed by then.
 
 import { openDialog } from './dialogs.js';
-import { html, render } from './html.js';
-import { dialog } from './components/dialog.js';
+import { render } from './html.js';
+import { dialog, messageDialog } from './components/dialog.js';
 import { LIBRARY_MESSAGE_ID } from './components/menu.js';
 
 const DIALOG_ID = 'library-message-dialog';
@@ -34,6 +34,5 @@ export async function askInLibrary(question, opener) {
  * @param {Element} opener gets the focus back
  */
 export async function showMessage(title, lines, opener) {
-  const content = html`${lines.map((line) => html`<p>${line}</p>`)}`;
-  await askInLibrary({ title, content, buttons: [{ label: 'Close', value: 'close' }] }, opener);
+  await askInLibrary(messageDialog(title, lines), opener);
 }

@@ -22,7 +22,7 @@ test('the Live room card has its line, Join a room and Start a room', () => {
 });
 
 // Rule (Band tab, "a guest setlist after the room"): the setlist's name, the room and the
-// time, Play and Remove in a card of its own below Join and Start. Play reads Continue and leads to the
+// time, Play, Save to my library and Remove in a card of its own below Join and Start. Play reads Continue and leads to the
 // remembered song. The names come from other people: shown as text, never as HTML.
 test('the card shows the guest setlist after the room', () => {
   const guest = {
@@ -34,7 +34,7 @@ test('the card shows the guest setlist after the room', () => {
   assert.match(shown, /<h3 [^>]*>&lt;img src=x onerror=alert\(1\)&gt;<\/h3>/);
   assert.match(shown, /From the room &lt;i&gt;Barn&lt;\/i&gt;, today at 18:04</);
   assert.doesNotMatch(markup, /<img|<i>/);
-  assert.match(shown, /href="#\/play\/guest\/a%2F1">[\s\S]*<\/svg>Play<[\s\S]*>Remove</);
+  assert.match(shown, /href="#\/play\/guest\/a%2F1">[\s\S]*<\/svg>Play<[\s\S]*>Save to my library<[\s\S]*>Remove</);
   assert.match(shown, /Play one setlist together[\s\S]*pill-button--accent"[^>]*>Join a room<[\s\S]*>Start a room<[\s\S]*Setlist from your last room<[\s\S]*It stays on this device and plays offline/);
   assert.equal([...shown.matchAll(/pill-button--accent/g)].length, 1, 'only Join is filled');
   assert.match(String(card({ guest, continueId: 'b' })), /href="#\/play\/guest\/b">[\s\S]*<\/svg>Continue</);
@@ -69,6 +69,7 @@ test('the card shows the room this device is in or waits for', () => {
   assert.match(waiting, /&lt;b&gt;Barn<[\s\S]*Waiting for the leader to let you in…<[\s\S]*>Cancel<[\s\S]*From the room Old,[\s\S]*>Play</);
   assert.doesNotMatch(waiting, /Leave room|<b>|>(Join|Start) a room</);
   const inside = shown({});
+  assert.doesNotMatch(inside, /Save to my library/, 'only after the room');
   assert.match(inside, /Connected<[\s\S]*href="#\/play\/guest\/a">[\s\S]*>Leave room</);
   assert.doesNotMatch(inside, /From the room|>(Join|Start) a room</);
   assert.doesNotMatch(String(card({ online: false, member: member({ online: false }), guest })), /You are offline/);

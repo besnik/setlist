@@ -1,5 +1,5 @@
 // The guest setlist of a live room (product spec live-room.md, Guest setlist; T-221): one
-// walk from the setlist a room delivered to its Remove. Joining a room is
+// walk from the setlist a room delivered over Save to my library (T-226) to its Remove. Joining a room is
 // join-room.spec.js; here the setlist is saved through the repository function it calls.
 // Unit-tested elsewhere: the check of the record (guest-setlist.test.js), the card's words
 // (band-view.test.js), where play mode closes to (routes.test.js). Reset data is a step of
@@ -59,6 +59,29 @@ test('a guest setlist is played offline, stays out of the library, is replaced a
   await test.step('the library and the backup reminder know nothing of it', async () => {
     expect({ songs: await inStore(page, 'songs', 'getAll'), setlists: await inStore(page, 'setlists', 'getAll') }).toEqual(library);
     expect(await page.evaluate(() => localStorage.getItem('setlist.backup'))).toBeNull();
+  });
+
+  await test.step('Save to my library asks about what differs, saves and keeps the card', async () => {
+    const save = page.getByRole('button', { name: 'Save to my library' });
+    const question = page.getByRole('dialog', { name: 'Some items differ from yours' });
+    await save.click();
+    await expect(question).toContainText('In the setlist: 2 new songs, 1 song and 1 setlist that differ.');
+    await question.getByRole('button', { name: 'Cancel' }).click();
+    await expect(save).toBeFocused();
+    expect(await inStore(page, 'songs', 'getAll')).toEqual(library.songs);
+
+    await save.click();
+    await question.getByRole('button', { name: 'Keep both' }).click();
+    const saved = page.getByRole('dialog', { name: 'Saved to your library' });
+    await expect(saved).toContainText('Added: 3 songs, 1 setlist.');
+    await saved.getByRole('button', { name: 'Close' }).click();
+    const [songs, setlists] = [await inStore(page, 'songs', 'getAll'), await inStore(page, 'setlists', 'getAll')];
+    expect(songs).toHaveLength(library.songs.length + 3);
+    expect(songs).toEqual(expect.arrayContaining(library.songs));
+    const added = setlists.find(({ name }) => name === 'Friday <b>gig</b> (2)');
+    expect(added.songIds.map((id) => songs.find((record) => record.id === id).title)).toEqual(['First (2)', '<img src=x>', 'Third']);
+    expect(songs.find(({ id }) => id === 'two').transpose, 'as on this device').toBe(1);
+    await expect(resume).toHaveAttribute('href', '#/play/guest/two');
   });
 
   await test.step('a setlist from a new room replaces it and forgets its place', async () => {
