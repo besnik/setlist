@@ -5,6 +5,9 @@
 //   same way. What differs — the stored songs, the addresses, the remembered place, where a
 //   transposition is saved, no Edit — is in ui/play-queues.js; the Band screen takes the
 //   place of the Setlist screen below (routes.js, missingTo and closeTo).
+// - A setlist played in a live room, as its leader (`#/play/room/<PIN>/<song id>`) or a
+//   member, also moves with the room: ui/play-room.js asks for the room's song through the
+//   same line of moves and hears of the user's own ones.
 // - Queue: the setlist's songs that exist, in its order (setlistSongs; damaged records
 //   are left out by the repository). A song not in the queue shows the Setlist screen
 //   (the router replaces the address with `missing`); the Setlist screen itself goes on
@@ -58,6 +61,7 @@ import { startFullScreen } from '../full-screen.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
 import { PLAY_QUEUES } from '../play-queues.js';
+import { startPlayRoom } from '../play-room.js';
 import { editSongHash, missingTo } from '../routes.js';
 import { startSongPart, startStage } from '../stage.js';
 import { onSwipe } from '../swipe.js';
@@ -66,7 +70,7 @@ import { startVideo } from '../video.js';
 import { PLAY_SONG_ID, PLAY_VIDEO_ID, playVideoBlock, playView } from '../views/play-view.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
-/** @typedef {Extract<import('../routes.js').Route, { screen: 'play-setlist' | 'play-guest' }>} PlayRoute */
+/** @typedef {Extract<import('../routes.js').Route, { screen: 'play-setlist' | 'play-guest' | 'play-room' }>} PlayRoute */
 
 const END_LABEL = 'End of setlist';
 
@@ -94,17 +98,18 @@ export function createPlayScreen() {
 
     // null when the setlist does not exist or the song is not in its queue
     async load(route) {
-      const [queue, fontSize, columns, playVideo, notation, fullScreen] = await Promise.all([
+      const [loaded, fontSize, columns, playVideo, notation, fullScreen] = await Promise.all([
         PLAY_QUEUES[route.screen].load(route), getFontSize(), getColumns(), getPlayVideo(), getChordNotation(), getPlayFullScreen(),
       ]);
-      const index = queue?.findIndex((song) => song.id === route.songId) ?? -1;
-      return index === -1 ? null : { route, queue, index, fontSize, columns, playVideo, notation, fullScreen };
+      const index = loaded?.songs.findIndex((song) => song.id === route.songId) ?? -1;
+      return index === -1 ? null : { route, loaded, index, fontSize, columns, playVideo, notation, fullScreen };
     },
 
-    show(root, /** @type {{ route: PlayRoute, queue: Song[], index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean, notation: import('../../domain/chord-notation.js').ChordNotation, fullScreen: boolean }} */ data, navigation) {
-      const { route } = data;
-      const { load, hash, placeId, saveTranspose, editable } = PLAY_QUEUES[route.screen];
-      let { queue, index } = data;
+    show(root, /** @type {{ route: PlayRoute, loaded: import('../play-queues.js').LoadedQueue, index: number, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, playVideo: boolean, notation: import('../../domain/chord-notation.js').ChordNotation, fullScreen: boolean }} */ data, navigation) {
+      const { route, loaded } = data;
+      const { load, fixed, hash, placeId, saveTranspose, editable } = PLAY_QUEUES[route.screen];
+      let { index } = data;
+      let queue = loaded.songs;
       const remember = () => {
         last = { hash: hash(route, queue[index].id), ids: queue.map((song) => song.id), index };
         setResume(placeId(route), queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
@@ -126,19 +131,23 @@ export function createPlayScreen() {
         gone: () => { if (shown) navigation.replace(missingTo(route)); },
       });
 
-      // One move: from the shown song's place in the queue as stored now.
-      const go = async (step) => {
-        const fresh = await load(route);
+      /** @type {ReturnType<typeof startPlayRoom> | null} the live room it is played in */
+      let room = null;
+
+      // One move, in the queue as stored now: `targetIn` gives the place to show there, or
+      // null when what it counts from is gone. `own`: the user's move, not the room's.
+      const go = async (targetIn, own) => {
+        const fresh = fixed ? queue : (await load(route))?.songs;
         if (!shown) return;
-        const at = fresh?.findIndex((song) => song.id === queue[index].id) ?? -1;
-        if (at === -1) {
+        const target = fresh ? targetIn(fresh) : null;
+        if (target === null) {
           navigation.replace(missingTo(route)); // the song or the setlist is gone
           return;
         }
-        const target = at + step;
         // No song in that direction. A tap on a faded button still reads the queue: a song
         // added meanwhile in another tab is moved to, as the queue is stored now.
         if (target < 0 || target >= fresh.length) return;
+        if (target === index && fresh[target].id === queue[index].id) return; // shown already
         if (!navigation.update(hash(route, fresh[target].id))) return;
         queue = fresh;
         index = target;
@@ -146,12 +155,26 @@ export function createPlayScreen() {
         showPlace(root, place(queue, index), queue[index], stage.fontSize(), data);
         part.show(queue[index]);
         stage.layout(); // the new song may fit another number of columns
+        if (own) room?.moved();
+      };
+      // From the shown song's place in the queue as stored now.
+      const stepBy = (step) => (fresh) => {
+        const at = fresh.findIndex((song) => song.id === queue[index].id);
+        return at === -1 ? null : at + step;
       };
 
       // Moves run one after another; a failed one is logged and the next still runs.
       let moving = Promise.resolve();
+      const goNext = (targetIn, own) => {
+        moving = moving.then(() => go(targetIn, own)).catch((error) => log.error('Could not move to another song', error));
+      };
       const move = (step) => () => {
-        moving = moving.then(() => go(step)).catch((error) => log.error('Could not move to another song', error));
+        if (!room?.panelOpen()) goNext(stepBy(step), true);
+      };
+      // Escape closes the room's panel, then full screen, and play mode only when neither is on.
+      const escape = () => {
+        if (room?.panelOpen()) room.closePanel();
+        else if (!fullScreen.leave()) navigation.close();
       };
 
       const fullScreen = startFullScreen(root, data.fullScreen, {
@@ -164,15 +187,18 @@ export function createPlayScreen() {
           'previous-song': move(-1),
           'next-song': move(1),
         }),
-        // Escape leaves full screen first, and closes play mode only when it is off.
-        onKeys(document, { Escape: () => fullScreen.leave() || navigation.close(), ArrowLeft: move(-1), ArrowRight: move(1) }),
-        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .full-screen-corner, .transpose-panel' }),
+        onKeys(document, { Escape: escape, ArrowLeft: move(-1), ArrowRight: move(1) }),
+        onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .full-screen-corner, .transpose-panel, .room-end, .room-corner, .room-follow, .dialog' }),
         fullScreen.stop,
-        startTranspose(root, part, saveTranspose),
+        startTranspose(root, part, (songId, shift) => saveTranspose(songId, shift, loaded)),
         startVideo(root, part.song),
         part.stop,
         stage.stop,
       ];
+      if (loaded.followRoom) {
+        room = startPlayRoom(root, loaded.followRoom, { songs: () => queue, index: () => index, show: goNext });
+        stops.push(room.stop);
+      }
       return () => {
         shown = false;
         stops.forEach((stop) => stop());
@@ -193,7 +219,7 @@ function place(queue, index) {
 }
 
 // Shows the song and its place in the queue, scrolled to the top: the song part, its video
-// block (when the setting is on), the Edit link (a guest setlist has none), the position block, the position in the
+// block (when the setting is on), the Edit link (a setlist of a live room has none), the position block, the position in the
 // corners and the buttons (of the play bar and of the corners). The bars stay, so a focused button
 // keeps its focus.
 function showPlace(root, at, song, fontSize, { playVideo, notation }) {

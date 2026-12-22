@@ -9,7 +9,9 @@
 // app is open: it already lives on the server, and only its token can lead it.
 
 import { ROOMS, STORAGE_FAILURES, askToKeepData, change, get, getAll, readOrSamples } from './database.js';
-import { isOver, validateLedRoom } from '../domain/led-room.js';
+import { forgetResumesOf } from './settings-repository.js';
+import { isOver, ledRoomPlaceId, validateLedRoom } from '../domain/led-room.js';
+import { withTranspose } from '../domain/songs.js';
 
 /** @typedef {import('../domain/led-room.js').LedRoom} LedRoom */
 
@@ -40,7 +42,8 @@ export async function getLedRoom(pin) {
 }
 
 /**
- * Keeps a new room; a room of the past that had the same PIN is replaced.
+ * Keeps a new room; a room of the past that had the same PIN is replaced, and the place
+ * play mode remembered in it is forgotten.
  * @param {LedRoom} room
  * @returns {Promise<void>}
  */
@@ -53,6 +56,34 @@ export async function saveLedRoom(room) {
   } else {
     inMemory.set(checked.pin, checked);
   }
+  await forgetResumesOf([ledRoomPlaceId(checked.pin)]);
+}
+
+/**
+ * Saves the transposition of a song in a room's snapshot, on this device only (as
+ * setGuestSongTranspose does for the guest setlist).
+ * @param {LedRoom} room
+ * @param {string} songId
+ * @param {number} shift semitones, −11…+11 (0: as written)
+ * @returns {Promise<import('../domain/songs.js').Song | null>} the song with it; null when
+ *   the snapshot has no such song. A room that ended meanwhile is not stored any more:
+ *   the song is returned all the same, so the leader can play on.
+ */
+export async function setLedSongTranspose({ pin, leaderToken, songs }, songId, shift) {
+  const song = songs.find(({ id }) => id === songId);
+  if (!song) return null;
+  const saved = withTranspose(song, shift);
+  const changed = (/** @type {LedRoom} */ room) => ({ ...room, songs: room.songs.map((each) => (each.id === songId ? saved : each)) });
+  const kept = inMemory.get(pin);
+  if (kept?.leaderToken === leaderToken) {
+    inMemory.set(pin, changed(kept));
+    return saved;
+  }
+  await change([ROOMS], async (requests) => {
+    const stored = validateLedRoom(await requests.get(ROOMS, pin));
+    if (stored?.leaderToken === leaderToken) requests.put(ROOMS, changed(stored));
+  }, { quiet: true });
+  return saved;
 }
 
 /**

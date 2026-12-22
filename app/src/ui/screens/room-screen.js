@@ -4,30 +4,35 @@
 // lead, or one that ended, shows the Band screen; a room that ends while shown says so.
 
 import { getLedRoom } from '../../data/led-rooms-repository.js';
-import { followLedRoom, sendToLedRoom } from '../../data/room/led-room-connections.js';
+import { answerRequest, followLedRoom, sendToLedRoom } from '../../data/room/led-room-connections.js';
 import { inviteText } from '../../domain/room-messages.js';
 import { COPIED_TIME } from '../clipboard.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { renderKeepingFocus } from '../keep-focus.js';
+import { ledRoomContinueId } from '../led-room-place.js';
 import { createRoomQuestions } from '../room-questions.js';
 import { canShareText, shareText } from '../share-text.js';
-import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, RIGHT_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, ROOM_STATUS_ID, SHARE_PIN_ACTION, roomLive, roomStatus, roomView } from '../views/room-view.js';
+import { RIGHT_ACTION } from '../components/right-button.js';
+import { ANSWER_ACTION, REMOVE_MEMBER_ACTION, ROOM_LIVE_ID, ROOM_QUESTION_ID, ROOM_STATUS_ID, SHARE_PIN_ACTION, roomLive, roomStatus, roomView } from '../views/room-view.js';
 
 /** @returns {import('../router.js').Screen} */
 export function createRoomScreen() {
   return {
     // null for a room this device does not lead: the router shows the Band screen
-    load: ({ pin }) => getLedRoom(pin),
+    async load({ pin }) {
+      const room = await getLedRoom(pin);
+      return room && { room, continueId: await ledRoomContinueId(room) };
+    },
 
-    show(root, /** @type {import('../../domain/led-room.js').LedRoom} */ room, navigation) {
+    show(root, /** @type {import('../led-room-place.js').LedRoomPlace} */ { room, continueId }, navigation) {
       const followed = followLedRoom(room, (state, refusal) => {
         live = { ...live, state, refusal: refusal ?? live.refusal };
         questions.update(state);
         draw();
       });
       /** @type {import('../views/room-view.js').RoomLive} */
-      let live = { room, state: followed.state, waiting: followed.state.waiting, refusal: null, canShare: canShareText(), copy: null };
+      let live = { room, continueId, state: followed.state, refusal: null, canShare: canShareText(), copy: null };
       let copiedTimer;
       render(root, roomView({ ...live, now: new Date() }));
       window.scrollTo(0, 0);
@@ -37,7 +42,6 @@ export function createRoomScreen() {
       let shownStatus = String(roomStatus(live));
 
       function draw() {
-        live = { ...live, waiting: questions.pending() };
         renderKeepingFocus(place, roomLive(live));
         // Only a new line is written, so a screen reader says it once.
         const line = roomStatus(live);
@@ -46,13 +50,14 @@ export function createRoomScreen() {
       }
 
       /** Every new action takes away the line about the refused one before it. */
-      const send = (message) => {
+      const act = (/** @type {() => unknown} */ action) => {
         live = { ...live, refusal: null };
-        return sendToLedRoom(room, message);
+        action();
       };
+      const send = (message) => act(() => sendToLedRoom(room, message));
       const questions = createRoomQuestions(/** @type {HTMLElement} */ (root.querySelector(`#${ROOM_QUESTION_ID}`)), {
-        send,
-        onAnswer: draw,
+        answer: (answer) => act(() => answerRequest(room, answer)),
+        remove: (memberId) => send({ type: 'remove', memberId }),
       });
       questions.update(live.state);
 

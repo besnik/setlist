@@ -1,8 +1,9 @@
 // The member's way through a live room (product spec live-room.md, *Join a room*, *Band
-// tab*; T-223): one walk from a wrong PIN to leaving. The room's server is played by the
+// tab*, *Following in play mode*; T-223, T-224): one walk from a wrong PIN over playing with
+// the room to leaving and being removed. The room's server is played by the
 // test over the WebSocket. The app's client against the real server:
 // tests/worker/runtime/app-client.test.js; the record of the room and what is said when:
-// tests/app/unit/member-room.test.js, band-view.test.js.
+// tests/app/unit/member-room.test.js, band-view.test.js, room-song.test.js, play-room.test.js.
 
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
@@ -14,9 +15,11 @@ const SECRET = 'test-member-secret';
 /** The room's server: answers a join with `answer`; the test lets people in by hand. */
 async function fakeRoom(page) {
   const packed = Buffer.from(await uploadBody(setlistFile(3)));
-  const room = { answer: 'room-not-found', sent: [], socket: null, letIn: () => {}, end: () => {} };
+  const room = { answer: 'room-not-found', sent: [], socket: null, song: 0, letIn: () => {}, end: () => {}, send: (_message) => {}, moveTo: (_song) => {} };
   const send = (message) => room.socket.send(JSON.stringify(message));
-  const welcome = (secret) => send({ type: 'welcome', memberId: 'm1', secret, nickname: 'Zuzka', name: NAME, canSwitch: false, song: 0 });
+  const welcome = (secret) => send({ type: 'welcome', memberId: 'm1', secret, nickname: 'Zuzka', name: NAME, canSwitch: false, song: room.song });
+  room.send = send;
+  room.moveTo = (song) => { room.song = song; send({ type: 'song', song }); };
   room.letIn = () => { welcome(SECRET); room.socket.send(packed); };
   room.end = (code, reason) => room.socket.close({ code, reason });
   await page.routeWebSocket(/\/api\/room\/socket/, (socket) => {
@@ -33,12 +36,15 @@ async function fakeRoom(page) {
   return room;
 }
 
-test('a member asks to join, is let in, plays the setlist, comes back after a restart and leaves', async ({ page }) => {
+test('a member asks to join, is let in, plays with the room, comes back after a restart and leaves', async ({ page }) => {
   const room = await fakeRoom(page);
   const button = (name) => page.getByRole('button', { name, exact: true });
+  const play = page.getByRole('link', { name: 'Play', exact: true });
   const pin = page.getByRole('textbox', { name: 'PIN' });
   const nickname = page.getByRole('textbox', { name: 'Nickname' });
   const card = page.locator('.band-room');
+  const title = page.locator('.song-header h1');
+  const panel = page.getByRole('dialog', { name: NAME, exact: true });
   const memberRecord = () => page.evaluate(() => localStorage.getItem('setlist.memberRoom'));
   await page.addInitScript(() => localStorage.setItem('setlist.nickname', 'Anna'));
   await page.goto('./#/band');
@@ -101,13 +107,57 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
     await expect(page.getByRole('heading', { name: 'You are in' })).toBeVisible();
     await expect(page.getByText('Friday gig, 3 songs. The setlist is on this device and plays offline too.')).toBeVisible();
     expect((await inStore(page, 'guest', 'getAll'))[0].roomName).toBe(NAME);
+    room.moveTo(1);
     await page.getByRole('link', { name: 'Play', exact: true }).click();
-    await expect(page.locator('.song-header h1')).toHaveText('Song 1');
-    await page.getByRole('button', { name: 'Next song' }).click();
-    await expect(page.locator('.song-header h1')).toHaveText('Song 2');
+    await expect(title, 'the song the room is at').toHaveText('Song 2');
+  });
+
+  await test.step('play mode follows the room until the member\'s own move, and again after Follow', async () => {
+    room.moveTo(2);
+    await expect(title).toHaveText('Song 3');
+    expect(await page.evaluate(() => location.hash)).toMatch(/^#\/play\/guest\//);
+    await button('Previous song').click();
+    await expect(title).toHaveText('Song 2');
+    await expect(button('Follow · 3 / 3')).toBeVisible();
+    room.moveTo(0);
+    await expect(button('Follow · 1 / 3'), 'the room moves on alone').toBeVisible();
+    await expect(title).toHaveText('Song 2');
+    await button('Follow · 1 / 3').click();
+    await expect(title).toHaveText('Song 1');
+    await expect(button('Follow · 1 / 3')).toHaveCount(0);
+    expect(room.sent.filter(({ type }) => type === 'switch')).toEqual([]);
+  });
+
+  await test.step('with the right to switch a move is the room\'s, also from the panel; a refused one stays the member\'s own', async () => {
+    room.send({ type: 'right', canSwitch: true });
+    await button('Next song').click();
+    await expect.poll(() => room.sent.at(-1)).toEqual({ type: 'switch', song: 1 });
+    room.moveTo(1);
+    await button('Room, Can switch').click();
+    await panel.getByRole('button', { name: 'Song 3' }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(title).toHaveText('Song 3');
+    await expect.poll(() => room.sent.at(-1)).toEqual({ type: 'switch', song: 2 });
+    room.send({ type: 'right', canSwitch: false });
+    room.send({ type: 'error', code: 'not-allowed' });
+    await expect(button('Follow · 2 / 3')).toBeVisible();
+    await expect(title).toHaveText('Song 3');
+    await button('Follow · 2 / 3').click();
+    await expect(title).toHaveText('Song 2');
+  });
+
+  await test.step('a lost connection changes nothing; back online the member is at the room\'s song', async () => {
+    room.song = 0;
+    await room.socket.close({ code: 1011, reason: 'lost' });
+    await expect(button('Room, Offline. Connecting again…')).toBeVisible();
+    await button('Next song').click();
+    await expect(title).toHaveText('Song 3');
+    await expect(button('Room, Following')).toBeVisible();
+    await expect(title).toHaveText('Song 1');
+    room.moveTo(1);
+    await expect(title).toHaveText('Song 2');
     await button('Close').click();
     await expect(card).toContainText('Connected');
-    await expect(page.getByRole('link', { name: 'Continue' })).toHaveCount(1);
   });
 
   await test.step('after a restart the member comes back, its place and setlist kept', async () => {
@@ -115,7 +165,7 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
     await page.reload();
     await expect(card).toContainText('Connected');
     expect(room.sent).toEqual([{ type: 'rejoin', memberId: 'm1', secret: SECRET }]);
-    await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible();
+    await expect(play).toHaveCount(1);
     // One room at a time: a member can neither join nor start another.
     await expect(button('Join a room')).toHaveCount(0);
     await expect(button('Start a room')).toHaveCount(0);
@@ -124,17 +174,46 @@ test('a member asks to join, is let in, plays the setlist, comes back after a re
     await page.goto('./#/band');
   });
 
-  await test.step('Leave room asks first; the setlist stays, the room is forgotten', async () => {
+  await test.step('Leave room asks first, on the card and in the panel of play mode; the setlist stays, the room is forgotten', async () => {
     const question = page.getByRole('dialog', { name: `Leave the room “${NAME}”?` });
     await button('Leave room').click();
     await question.getByRole('button', { name: 'Cancel' }).click();
     await expect(button('Leave room')).toBeFocused();
-    await button('Leave room').click();
+    await play.click();
+    await button('Room, Following').click();
+    await panel.getByRole('button', { name: 'Leave room' }).click();
     await question.getByRole('button', { name: 'Leave' }).click();
+    await expect(page.getByRole('button', { name: /^Room/ })).toHaveCount(0);
+    await expect(title).toHaveText('Song 2');
+    await expect(page.getByText('You now switch songs only for yourself.')).toHaveCount(0);
+    await button('Close').click();
     await expect(page.getByText(`From the room ${NAME}`)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Continue' })).toBeVisible();
-    await expect(button('Join a room')).toBeFocused();
+    await expect(button('Join a room')).toBeVisible();
     await expect.poll(() => room.sent.at(-1)).toEqual({ type: 'leave' });
     expect(await memberRecord()).toBeNull();
+  });
+
+  await test.step('removed while playing: the member plays on, and a line says why until it is closed', async () => {
+    const line = page.getByText('The leader removed you from the room. You now switch songs only for yourself.');
+    await button('Join a room').click();
+    await pin.fill('4821');
+    await nickname.fill('Zuzka');
+    await button('Join').click();
+    await expect(page.getByText('You asked to join as Zuzka.')).toBeVisible();
+    room.letIn();
+    await play.click();
+    await button('Room, Following').click();
+    await room.end(4000, 'removed');
+    await expect(line).toBeVisible();
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Room/ })).toHaveCount(0);
+    await button('Next song').click();
+    await expect(title).toHaveText('Song 3');
+    await expect(line).toBeVisible();
+    await button('Close message').click();
+    await expect(line).toHaveCount(0);
+    await button('Close').click();
+    await expect(page.getByText('The leader removed you from the room.'), 'said once').toHaveCount(0);
   });
 });

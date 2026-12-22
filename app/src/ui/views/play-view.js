@@ -6,12 +6,14 @@
 // Show videos in play mode is on (settings.md, T-095), the song's video block
 // (components/video-block.js) follows the song part in a place of its own, so a
 // transposition, which renders only the song part again, leaves a playing video alone.
+// The places of a live room (components/play-room.js, T-224) are empty: ui/play-room.js fills them.
 // The screen renders the song part and the video place again on a move and keeps the
 // bars, so a focused button keeps its focus. A pure view: state in, HTML out. It trusts the `Song`
 // type: the repository checked it when reading.
 
 import { html } from '../html.js';
 import { fullScreenCorner } from '../components/full-screen-toggle.js';
+import { ROOM_BUTTON_ID, ROOM_CORNER_ID, ROOM_END_ID, ROOM_FOLLOW_ID, ROOM_PANEL_PLACE_ID } from '../components/play-room.js';
 import { playBar, playCorners } from '../components/play-bar.js';
 import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
@@ -31,12 +33,16 @@ import { editSongHash } from '../routes.js';
  */
 export function playView({ song, place, fontSize, columns, playVideo, notation, fullScreen, editable }) {
   return html`
-    ${stageBar({ editHash: editable ? editSongHash(song.id) : null, fontSize, columns, fullScreen })}
+    ${stageBar({ editHash: editable ? editSongHash(song.id) : null, fontSize, columns, fullScreen, room: html`<div class="room-button-place" id="${ROOM_BUTTON_ID}"></div>` })}
+    <div class="room-end-place" id="${ROOM_END_ID}" role="status"></div>
     <div id="${PLAY_SONG_ID}">${stageSong(song, fontSize, { notation })}</div>
     <div id="${PLAY_VIDEO_ID}">${playVideoBlock(song, playVideo)}</div>
     ${playBar(place)}
     ${playCorners(place)}
     ${fullScreenCorner()}
+    <div class="room-corner" id="${ROOM_CORNER_ID}"></div>
+    <div class="room-follow-place" id="${ROOM_FOLLOW_ID}"></div>
+    <div id="${ROOM_PANEL_PLACE_ID}"></div>
   `;
 }
 

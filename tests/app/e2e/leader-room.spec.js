@@ -1,5 +1,6 @@
 // The leader's way through a live room (product spec live-room.md, *Start a room*, *Letting
-// people in*, *Band tab*; T-222): one walk from Start a room to a member removed. The room's
+// people in*, *Band tab*, *Following in play mode*; T-222, T-224): one walk from Start a room
+// over playing with the band to the room's end. The room's
 // server is played by the test: POST /api/room/create and the WebSocket. The app's client
 // against the real server: tests/worker/runtime/app-client.test.js.
 
@@ -10,7 +11,7 @@ const ROOM = { pin: '4821', name: 'Barn gig', endsAt: '2100-01-01T10:00:00.000Z'
 
 /** The room's server: refuses the first key, then plays a room with who waits and who is in. */
 async function fakeRoom(page) {
-  const room = { creates: 0, sent: [], waiting: [], members: [], socket: null, people: () => {} };
+  const room = { creates: 0, sent: [], waiting: [], members: [], song: 0, socket: null, people: () => {} };
   await page.route('**/api/room/create', (route) => {
     room.creates += 1;
     return room.creates === 1
@@ -24,7 +25,11 @@ async function fakeRoom(page) {
       if (text === 'ping') return socket.send('pong');
       const message = JSON.parse(String(text));
       room.sent.push(message);
-      if (message.type === 'lead') socket.send(JSON.stringify({ type: 'room', ...ROOM, leaderToken: undefined, song: 0, locked: false }));
+      if (message.type === 'lead') socket.send(JSON.stringify({ type: 'room', ...ROOM, leaderToken: undefined, song: room.song, locked: false }));
+      if (message.type === 'switch') {
+        room.song = message.song;
+        return socket.send(JSON.stringify({ type: 'song', song: message.song }));
+      }
       const asked = room.waiting.find(({ id }) => id === message.requestId);
       if (asked) room.waiting = room.waiting.filter((each) => each !== asked);
       if (message.type === 'approve') room.members.push({ id: `m-${asked.id}`, nickname: asked.nickname, online: true, canSwitch: message.canSwitch });
@@ -36,7 +41,7 @@ async function fakeRoom(page) {
   return room;
 }
 
-test('the leader creates a room, lets people in, gives the right to switch and removes a member', async ({ page }) => {
+test('the leader creates a room, lets people in, gives the right to switch, removes a member and plays with the band', async ({ page }) => {
   const room = await fakeRoom(page);
   await page.addInitScript(() => {
     // One way to send the PIN in every browser: no share sheet, a clipboard that keeps the text.
@@ -44,6 +49,7 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     Object.defineProperty(navigator, 'clipboard', { configurable: true, get: () => ({ writeText: async (text) => { window.copied = text; } }) });
   });
   const button = (name) => page.getByRole('button', { name, exact: true });
+  const title = page.locator('.song-header h1');
   const request = (nickname) => page.getByRole('dialog', { name: `${nickname} wants to join` });
   const question = page.getByRole('dialog', { name: 'Band access key' });
   await page.goto('./#/band');
@@ -125,7 +131,7 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     expect(room.sent.at(-1)).toEqual({ type: 'remove', memberId: 'm-r1' });
   });
 
-  await test.step('the Band screen shows the room over the same connection; an ended room is forgotten', async () => {
+  await test.step('the Band screen shows the room over the same connection', async () => {
     room.waiting = [{ id: 'r4', nickname: 'Anna' }];
     await button('Back to Band').click();
     await expect(page.getByRole('heading', { name: 'Barn gig' })).toBeVisible();
@@ -135,9 +141,43 @@ test('the leader creates a room, lets people in, gives the right to switch and r
     expect(room.sent.filter(({ type }) => type === 'lead'), 'one more only after the lost connection').toHaveLength(2);
     await page.getByRole('link', { name: 'Open room' }).click();
     await expect(request('Anna')).toBeVisible();
-    await room.socket.close({ code: 1000, reason: 'room-ended' });
-    await expect(page.getByText('The room ended.')).toBeVisible();
+    await page.keyboard.press('Escape');
+  });
+
+  await test.step('Play is at the room\'s song and moves the band; a request only changes the Room button', async () => {
+    const songs = (await inStore(page, 'rooms', 'getAll'))[0].songs;
+    const panel = page.getByRole('dialog', { name: 'Barn gig', exact: true });
+    room.song = 1;
+    await room.socket.send(JSON.stringify({ type: 'song', song: 1 }));
+    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    await expect(title).toHaveText(songs[1].title);
+    await button('Next song').click();
+    await expect(title).toHaveText(songs[2].title);
+    await expect.poll(() => room.song).toBe(2);
     await expect(page.getByRole('dialog')).toHaveCount(0);
+    await button('Room, Leading, Anna wants to join').click();
+    await panel.getByRole('button', { name: 'Let in Anna' }).click();
+    await expect(panel.getByRole('button', { name: 'Can switch: Anna' })).toHaveAttribute('aria-pressed', 'false');
+    await panel.getByRole('button', { name: 'Can switch: Anna' }).click();
+    await expect(panel.getByRole('button', { name: 'Can switch: Anna' })).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Escape');
+    await expect(panel).toHaveCount(0);
+    await expect(title, 'keys do not move the song behind the panel').toHaveText(songs[2].title);
+  });
+
+  await test.step('the room ends while the leader plays: it is forgotten, and the leader plays on', async () => {
+    const songs = (await inStore(page, 'rooms', 'getAll'))[0].songs;
+    await room.socket.close({ code: 1000, reason: 'room-ended' });
+    await expect(page.getByText('The room ended. You now switch songs only for yourself.')).toBeVisible();
     await expect.poll(() => inStore(page, 'rooms', 'getAll')).toEqual([]);
+    await button('Previous song').click();
+    await expect(title).toHaveText(songs[1].title);
+    await page.locator('.song-header .key-chip').click();
+    await page.locator('[data-action="transpose-up"]').click();
+    await expect(page.locator('.transpose-panel__shift')).toContainText('+1');
+    await button('Close').click();
+    await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Barn gig' })).toHaveCount(0);
   });
 });

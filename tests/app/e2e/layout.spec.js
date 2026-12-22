@@ -199,6 +199,23 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectFits(page);
   });
 
+  await test.step('Play mode of a room: the Room button in the bar and in full screen; the room panel with a long name', async () => {
+    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    const room = page.locator('[data-action="open-room-panel"]:visible');
+    await expect(room).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Larger text' })).toBeInViewport({ ratio: 1 });
+    await expectFits(page);
+    await room.click();
+    await expect(page.getByText('In the room', { exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+    await expectFits(page);
+    await page.keyboard.press('Escape');
+    await page.getByRole('button', { name: 'Full screen' }).click();
+    await expect(room).toBeInViewport({ ratio: 1 });
+    await expectFits(page);
+    await page.keyboard.press('Escape');
+  });
+
   await test.step('Setlist: a long name wraps, the last row above the bar with Play', async () => {
     await page.goto('./#/setlist/long');
     const heading = page.getByRole('heading', { name: LONG_NAME });

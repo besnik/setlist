@@ -31,11 +31,15 @@ export function memberStateText({ status, online, setlist }) {
 export const memberDot = ({ status, online }) => html`<span class="online-dot ${status === 'waiting' && 'online-dot--waiting'}" data-online="${String(online === true)}"></span>`;
 
 /**
- * Play, or Continue at the place play mode remembers.
- * @param {{ guest: GuestSetlist, continueId: string | null }} kept
+ * Play, or Continue at the place play mode remembers; in a room, Play at its current song.
+ * @param {{ guest: GuestSetlist, continueId: string | null, member?: MemberRoomState | null }} kept
+ *   member: the room the setlist is from, when the device is in it
  * @param {string} [className] the look: filled, unless it is given
  */
-export const playGuestLink = ({ guest, continueId }, className = 'pill-button--accent') => html`<a class="pill-button ${className}" data-action="play-guest" href="${playGuestHash(continueId ?? guest.songs[0].id)}">${PLAY_ICON}${continueId ? 'Continue' : 'Play'}</a>`;
+export function playGuestLink({ guest, continueId, member = null }, className = 'pill-button--accent') {
+  const current = member?.online && member.song !== null ? guest.songs[member.song]?.id : undefined;
+  return html`<a class="pill-button ${className}" data-action="play-guest" href="${playGuestHash(current ?? continueId ?? guest.songs[0].id)}">${PLAY_ICON}${!current && continueId ? 'Continue' : 'Play'}</a>`;
+}
 
 /** @param {{ member: MemberRoomState, guest: GuestSetlist | null, continueId: string | null }} room */
 export function memberRoomBlock({ member, guest, continueId }) {
@@ -44,7 +48,7 @@ export function memberRoomBlock({ member, guest, continueId }) {
         <h3 class="band-room__name">${member.name || 'Joining a room'}</h3>
         <p class="band-room__state">${memberDot(member)}${memberStateText(member)}</p>
         <div class="band-card__buttons">
-          ${member.setlist === 'kept' && guest && playGuestLink({ guest, continueId })}
+          ${member.setlist === 'kept' && guest && playGuestLink({ guest, continueId, member })}
           ${!inside
             ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${CANCEL_JOIN_ACTION}">Cancel</button>`
             : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}

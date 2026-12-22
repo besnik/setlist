@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.22.7';
+const VERSION = '2026.12.22.8';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -75,6 +75,7 @@ const FILES = [
   'src/domain/room-messages.js',
   'src/domain/room-name.js',
   'src/domain/room-protocol.js',
+  'src/domain/room-song.js',
   'src/domain/accent.js',
   'src/domain/backup-reminder.js',
   'src/domain/change-time.js',
@@ -107,8 +108,11 @@ const FILES = [
   'src/ui/menu.js',
   'src/ui/keep-focus.js',
   'src/ui/live-question.js',
+  'src/ui/led-room-place.js',
   'src/ui/guest-room.js',
   'src/ui/play-queues.js',
+  'src/ui/play-room.js',
+  'src/ui/play-rooms.js',
   'src/ui/room-questions.js',
   'src/ui/routes.js',
   'src/ui/router.js',
@@ -153,9 +157,11 @@ const FILES = [
   'src/ui/components/play-bar.js',
   'src/ui/components/full-screen-toggle.js',
   'src/ui/components/play-icon.js',
+  'src/ui/components/play-room.js',
   'src/ui/components/plus-icon.js',
   'src/ui/components/room-dialogs.js',
   'src/ui/components/row-buttons.js',
+  'src/ui/components/right-button.js',
   'src/ui/components/search-field.js',
   'src/ui/components/song-row.js',
   'src/ui/components/stage-bar.js',
@@ -220,6 +226,7 @@ const FILES = [
   'styles/forms.css',
   'styles/lists.css',
   'styles/play-screen.css',
+  'styles/play-room.css',
   'styles/print.css',
   'styles/setlist-edit-screen.css',
   'styles/setlist-screen.css',

@@ -23,6 +23,7 @@ import { delegate } from '../events.js';
 import { followGuestRoom, loadGuest } from '../guest-room.js';
 import { render } from '../html.js';
 import { renderKeepingFocus } from '../keep-focus.js';
+import { ledRoomContinueId } from '../led-room-place.js';
 import { askLive } from '../live-question.js';
 import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
@@ -35,7 +36,7 @@ import {
 /** The lines with a place of their own. */
 const LINES = /** @type {const} */ ([[BAND_ENDED_ID, ({ member }) => endedLine(member)], [BAND_OFFLINE_ID, offlineLine]]);
 
-/** @typedef {{ kept: import('../guest-room.js').KeptGuest, ledRooms: import('../../domain/led-room.js').LedRoom[] }} BandData */
+/** @typedef {{ kept: import('../guest-room.js').KeptGuest, ledRooms: import('../led-room-place.js').LedRoomPlace[] }} BandData */
 
 /** @returns {import('../router.js').Screen} */
 export function createBandScreen() {
@@ -44,15 +45,15 @@ export function createBandScreen() {
   return {
     /** @returns {Promise<BandData>} */
     async load() {
-      const [kept, ledRooms] = await Promise.all([loadGuest(), listLedRooms()]);
-      return { kept, ledRooms };
+      const [kept, rooms] = await Promise.all([loadGuest(), listLedRooms()]);
+      return { kept, ledRooms: await Promise.all(rooms.map(async (room) => ({ room, continueId: await ledRoomContinueId(room) }))) };
     },
 
     show(root, /** @type {BandData} */ { kept, ledRooms }, navigation) {
       const part = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));
       // An ended room stays, saying so, until the screen is shown again.
-      const rooms = ledRooms.map((room) => {
-        const shown = { room, state: /** @type {import('../../data/room/led-room-connections.js').LedRoomState} */ (/** @type {unknown} */ (null)), stop: () => {} };
+      const rooms = ledRooms.map(({ room, continueId }) => {
+        const shown = { room, continueId, state: /** @type {import('../../data/room/led-room-connections.js').LedRoomState} */ (/** @type {unknown} */ (null)), stop: () => {} };
         return Object.assign(shown, followLedRoom(room, (state) => {
           shown.state = state;
           drawRooms();
