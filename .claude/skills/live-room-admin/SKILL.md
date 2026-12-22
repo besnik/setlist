@@ -48,14 +48,14 @@ In Slovak, short, as a table; times in the CEO's time zone (Europe/Bratislava), 
 A Google Sheet in the CEO's Drive that says who each key belongs to. The server and the register meet only in the label. The server is the truth about keys, the register about people.
 
 - **File:** named exactly `Setlist live room bands`, one tab, one row per key, found by its name (never put its link or id into the repository).
-- **Folder:** `Setlist`, the one place in the CEO's Drive for everything about the app. The CEO may move it anywhere (e.g. into another folder); it is found by its name.
+- **Folder:** `Claude/Setlist`. The top-level folder `Claude` keeps what agents make apart from the CEO's own files (CEO, 2026-12-22); its folder `Setlist` is the place for everything about this app.
 - **Columns:** `Label` | `Band` | `Contact person` | `Contact` | `Issued` (`YYYY-MM-DD`, the key's creation day in Bratislava) | `State` (`active` or `revoked`) | `Note`. Never the key itself.
 
 **Connectors.** *Google Drive* finds, creates, moves and reads the sheet, but cannot change its content. It **sees only the files and folders it created itself**: a folder or a sheet the CEO made by hand is invisible to it, so the skill makes both. *Google Sheets* writes the rows. Do every step yourself; ask the CEO only where this skill says so. Without Google Sheets, never create a second file to get around it: give the CEO the row or the change as a table to enter by hand, with the sheet's link, and say once that connecting Google Sheets in claude.ai would let you write it. Without Google Drive as well, give the row and say that you cannot see the register. The register never blocks an operation on the server.
 
 **Find it** with a Drive search: `title = 'Setlist live room bands' and mimeType = 'application/vnd.google-apps.spreadsheet' and owner = 'me'`.
 
-- None: also look in the trash (`trashed = true`); if it is there, ask the CEO to restore it. Otherwise, with the first row to write, find the folder (`title = 'Setlist' and mimeType = 'application/vnd.google-apps.folder'`), or create it if there is none, and create the sheet in it with Drive (`parentId` the folder, `contentMimeType` `text/csv`, the content is the header line and, without Google Sheets, that first row). Tell the CEO and link it.
+- None: also look in the trash (`trashed = true`); if it is there, ask the CEO to restore it. Otherwise, with the first row to write, find the folder `Claude` (`title = 'Claude' and mimeType = 'application/vnd.google-apps.folder'`) and in it `Setlist` (the same with `parentId = '<id of Claude>'`), create the one that is missing, and create the sheet in `Setlist` with Drive (`parentId` its id, `contentMimeType` `text/csv`, the content is the header line and, without Google Sheets, that first row). Tell the CEO and link it.
 - An empty page of results with a `nextPageToken` is not the end: follow the token.
 - More than one: ask which one is right; change none.
 - Before writing personal data into it, check its permissions: if anyone but the CEO has access, say who and ask first.
