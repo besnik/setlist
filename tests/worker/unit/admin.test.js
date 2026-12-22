@@ -8,6 +8,7 @@ import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MIN_TOKEN_LENGTH, hasAdminToken, tokenOf } from '../../../worker/src/admin.js';
 import { route } from '../../../worker/src/router.js';
+import { hashKey } from '../../../worker/src/band-key.js';
 
 const ORIGIN = 'https://setlist.example';
 const TOKEN = 'a'.repeat(MIN_TOKEN_LENGTH);
@@ -133,4 +134,96 @@ test('the token is read only from Authorization: Bearer', async () => {
   assert.equal(at(undefined), null);
   assert.equal(at(`Bearer ${TOKEN} more`), null);
   assert.equal(await hasAdminToken(new Request(ORIGIN, { headers: { 'x-admin-token': TOKEN } }), { ADMIN_TOKEN: TOKEN }), false);
+});
+
+// The domain `room` (worker/src/admin-room.js; T-213) with a fake Lobby and rooms; the
+// same in the runtime with the real Durable Objects: tests/worker/runtime/admin-keys.test.js.
+
+/** A fake of the Worker's bindings: a Lobby that records its calls, and rooms that end or fail. */
+function fakeRooms({ revoked = { revokedAt: 0, roomIds: [] }, failing = [] } = {}) {
+  const calls = [];
+  const lobby = {
+    createKey: async (hash) => { calls.push(['createKey', hash]); return { label: 'K-004', createdAt: Date.UTC(2026, 11, 21) }; },
+    listKeys: async () => { calls.push(['listKeys']); return [{ label: 'K-001', createdAt: 0, revokedAt: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }]; },
+    revokeKey: async (label) => { calls.push(['revokeKey', label]); return label === 'K-404' ? null : revoked; },
+  };
+  return {
+    calls,
+    env: {
+      ADMIN_TOKEN: TOKEN,
+      ADMIN_LIMIT: fakeLimit(),
+      LOBBY: { getByName: () => lobby },
+      ROOM: {
+        idFromString: (id) => id,
+        get: (id) => ({ end: async () => { calls.push(['end', id]); if (failing.includes(id)) throw new Error('unreachable'); } }),
+      },
+    },
+  };
+}
+
+const admin = (path, method = 'GET') => call(path, { method, authorization: `Bearer ${TOKEN}` });
+
+test('a new key is shown once with its label; the Lobby gets only its hash', async () => {
+  const { calls, env } = fakeRooms();
+  const response = await route(admin('/api/admin/room/keys', 'POST'), env);
+  assert.equal(response.status, 201);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const body = await response.json();
+  assert.match(body.key, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+  assert.deepEqual({ ...body, key: undefined }, { key: undefined, label: 'K-004', createdAt: '2026-12-21T00:00:00.000Z' });
+  assert.deepEqual(calls, [['createKey', await hashKey(body.key)]]);
+  assert.ok(lines.length > 0 && !JSON.stringify(lines).includes(body.key), 'the key is never logged');
+});
+
+test('the list of keys shows times in ISO and no hash', async () => {
+  const { env } = fakeRooms();
+  const response = await route(admin('/api/admin/room/keys'), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { keys: [{ label: 'K-001', createdAt: '1970-01-01T00:00:00.000Z', revokedAt: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }] });
+});
+
+test('revoking ends the rooms the Lobby gave and counts the ones it could not reach', async () => {
+  const { calls, env } = fakeRooms({ revoked: { revokedAt: Date.UTC(2026, 11, 21, 20), roomIds: ['a', 'b'] }, failing: ['b'] });
+  const response = await route(admin('/api/admin/room/keys/K-002/revoke', 'POST'), env);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { label: 'K-002', revokedAt: '2026-12-21T20:00:00.000Z', roomsEnded: 1, roomsNotEnded: 1 });
+  assert.deepEqual(calls, [['revokeKey', 'K-002'], ['end', 'a'], ['end', 'b']]);
+  assert.ok(lines.some(([level]) => level === 'error'), 'the room not reached is logged');
+});
+
+test('an unknown key label is not-found; a path that is no label never reaches the Lobby', async () => {
+  const { calls, env } = fakeRooms();
+  assert.equal((await route(admin('/api/admin/room/keys/K-404/revoke', 'POST'), env)).status, 404);
+  for (const path of ['/api/admin/room', '/api/admin/room/', '/api/admin/room/key', '/api/admin/room/keys/', '/api/admin/room/keys/K-002', '/api/admin/room/keys/k-002/revoke', '/api/admin/room/keys/K-2/revoke', '/api/admin/room/keys/-/revoke', '/api/admin/room/keys/K-002/revoke/x']) {
+    const response = await route(admin(path, 'POST'), env);
+    assert.equal(response.status, 404, path);
+    assert.deepEqual(await response.json(), { error: { code: 'not-found' } });
+  }
+  assert.deepEqual(calls, [['revokeKey', 'K-404']]);
+});
+
+test('each address of keys takes only its methods', async () => {
+  const { calls, env } = fakeRooms();
+  for (const [path, method, allow] of [['/api/admin/room/keys', 'DELETE', 'GET, POST'], ['/api/admin/room/keys', 'PUT', 'GET, POST'], ['/api/admin/room/keys/K-002/revoke', 'GET', 'POST']]) {
+    const response = await route(admin(path, method), env);
+    assert.equal(response.status, 405, `${method} ${path}`);
+    assert.equal(response.headers.get('allow'), allow);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('the domain room needs the token like every other', async () => {
+  const { calls, env } = fakeRooms();
+  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST']]) {
+    assert.equal((await route(call(path, { method, authorization: 'Bearer wrong' }), env)).status, 401);
+  }
+  assert.deepEqual(calls, []);
+});
+
+test('a domain that fails is still in the audit with 500', async () => {
+  const { env } = fakeRooms();
+  env.LOBBY = { getByName: () => ({ listKeys: async () => { throw new Error('Lobby not reached'); } }) };
+  const response = await route(admin('/api/admin/room/keys'), env).catch(() => null);
+  assert.equal(response, null, 'route throws; handle answers unavailable');
+  assert.deepEqual(lines.filter(([level]) => level === 'log'), [['log', { admin: { method: 'GET', path: '/api/admin/room/keys', status: 500 } }]]);
 });

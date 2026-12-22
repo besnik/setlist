@@ -24,6 +24,9 @@ export const KEY_LENGTH = 12;
 /** A key in its one form: 12 characters of the alphabet, no dashes. */
 const KEY_PATTERN = new RegExp(`^[${KEY_ALPHABET}]{${KEY_LENGTH}}$`);
 
+/** A key's label, e.g. `K-008`: no personal data, given by the Lobby in order (lobby.js, `createKey`). */
+export const LABEL_PATTERN = /^K-\d{3,6}$/;
+
 /** Longer input is no key; it is refused before any work on it. */
 const MAX_INPUT_LENGTH = 64;
 
@@ -49,4 +52,22 @@ export async function hashKey(text) {
   const key = normalizeKey(text);
   if (key === null) return null;
   return sha256Hex(key);
+}
+
+/**
+ * A new key from Web Crypto (not Math.random), in the form the CEO gives to a band:
+ * three groups of four, e.g. `K7QF-2MZD-9XPA` (T-213). Each character is drawn without
+ * bias: a random byte past the last whole multiple of the alphabet's length is drawn again.
+ * @returns {string}
+ */
+export function randomKey() {
+  const size = KEY_ALPHABET.length;
+  const below = 256 - (256 % size);
+  let key = '';
+  while (key.length < KEY_LENGTH) {
+    for (const byte of crypto.getRandomValues(new Uint8Array(KEY_LENGTH))) {
+      if (byte < below && key.length < KEY_LENGTH) key += KEY_ALPHABET[byte % size];
+    }
+  }
+  return key.match(/.{4}/g).join('-');
 }
