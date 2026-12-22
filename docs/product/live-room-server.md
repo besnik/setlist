@@ -434,7 +434,7 @@ In a room: `SELECT pin, name, current_song, locked FROM room;` and `SELECT nickn
 
 - Data Studio works on the live, deployed objects: every query is a real request (it counts towards the free limits) and is recorded in the account's audit log.
 - **Read only** (`SELECT`). Changing a row by hand can break a room (e.g. a row of `rooms` deleted while the room lives frees its PIN for another room). Keys are created, revoked and rooms closed through the admin API (T-213, T-214), not here.
-- The tables hold no address, no band access key, no leader token and no member secret — only hashes. A room's name, its nicknames and its setlist are there while the room lives, and gone when it ends.
+- The tables hold no address, no band access key, no leader token and no member secret — only hashes. A room's name, its nicknames and its setlist are there while the room lives, and gone when it ends. One exception: if a room ends but cannot reach the Lobby, its row there (with the room name) stays until the hourly check after `ends_at`, or until the admin closes it.
 
 ## Logs
 
