@@ -39,6 +39,7 @@
 | T-214 — light QA (security, stored data) | qa-lead | standard | 70,569 | 0:01 | 9 | 0 blocking, 1 should-fix (fixed: a comment on the race with *Create room*), 2 suggestions (1 fixed: a doc clause; 1 keep: two ends of a room at one moment may count its statistics twice) |
 | T-215 — statistics through the admin API: implementation | GM | n/a | n/a | n/a | n/a | not measured |
 | T-215 — light QA (security, stored data) | qa-lead | standard | 59,650 | 0:01 | 9 | 0 blocking, 2 should-fix (this record and the task's status, both done before the PR), 1 nit (fixed: a doc paragraph moved to *Keys*) |
+| T-216 — skill `live-room-admin`, CEO guide, admin token | GM | n/a | n/a | n/a | n/a | not measured; no lead (documents and a skill only) |
 | **Total** | | | **675,186** | **0:40** | **86** | |
 
 ## What drove cost
@@ -59,3 +60,4 @@
 - T-213: no CEO stop (a clear, approved task; the GM's choices are in the PR: labels given by the server, revoke drops the room entries before it ends the rooms). QA found that a domain that throws skipped the audit line; the admin area now logs it with 500.
 - T-214: no CEO stop (a clear, approved task; the GM's choices are in the PR: a room is closed by its id, as a PIN is reused; it ends before its Lobby entry is dropped, so closing can be repeated).
 - T-215: no CEO stop (a clear, approved task; the GM's choices are in the PR: 30 days when not said, rows per day and key without sums).
+- T-216: no CEO stop (a clear, approved task; the GM's choices are in the PR: an environment of its own for the admin token, no token on previews). The skill's calls were tried against the server run locally with a throwaway token; production waits for the CEO to set the real one.
