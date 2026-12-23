@@ -45,6 +45,7 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 | [M102 — Tech debt cleanup](milestones/M102-tech-debt.md) | Replace the *Leave guard* timer code of the router with a simpler design (Back keeps a draft), look at the other debts, and a check that no function grows too long | done |
 | [M103 — Deploy and environments](milestones/M103-deploy-and-environments.md) | A preview of every pull request on Cloudflare Workers, each with its own address and data and visibly marked; prod moved from GitHub Pages to the Worker; the prod app findable by search engines | done |
 | [M104 — Sync between devices](milestones/M104-sync.md) | The songs and setlists are the same on all of the musician's devices, through their own Google Drive and a *Sync now* button (no own domain needed for phase 1) | done |
+| [M105 — Keyboard and foot pedal on stage](milestones/M105-keyboard-and-pedal.md) | A foot pedal that sends keys runs a gig: next and previous song, back to the setlist, the choice of a song with the arrows and its start with one key, and Follow in a live room | not started |
 
 ### Phase 2 — Friends
 
