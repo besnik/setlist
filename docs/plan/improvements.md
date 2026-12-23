@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-246 | fix | **Limits of open connections in a live room** (CEO, 2026-12-23): the room had one limit of 40 connections for everybody and handled messages of a connection it had already closed. Connections are now limited by who they are (10 that have not said it, 3 of each person; the oldest gives place), a closed connection is not listened to, and a room writes its count of refusals at most once a minute. Runtime tests added | hard — security-sensitive code, replaces a limit | [Limits](../product/specs/live-room.md#limits) | M300 | in-progress | |
 
 ## Closed
 

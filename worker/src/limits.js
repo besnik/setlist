@@ -25,7 +25,10 @@ export const LIMITS = Object.freeze({
   // on the Wi-Fi of a club shares one address (address.js).
   membersPerRoom: 12,
   waitingRequestsPerRoom: 10,
-  socketsPerRoom: 40, // open WebSockets of all kinds, so sockets that never say who they are cannot pile up
+  // Open WebSockets have limits by who they are (CEO, 2026-12-23), so one kind never takes
+  // the place of another; waiting requests have theirs above. One more closes the oldest.
+  silentSocketsPerRoom: 10, // that have not said who they are
+  socketsPerPerson: 3, // of the leader, and of each member
   messageBytes: 1024, // one WebSocket message, in UTF-8; a longer one closes its socket
   messagesPerMember: 20, // of one socket in messagesWindowSeconds; more closes the socket
   messagesWindowSeconds: 10,
