@@ -38,7 +38,8 @@ test('without changes, Cancel leaves the form without asking', async ({ page }) 
 });
 
 // Rule: given unsaved changes, Cancel asks; Keep editing keeps the form as it was with
-// the form's address; Discard then goes back, unsaved.
+// the form's address; Discard then goes back, unsaved. A held Escape asks once: its
+// repeats do not close the question it opened (keyboard-and-pedal.md, T-234).
 test('with changes, Cancel asks: Keep editing stays, Discard leaves', async ({ page }) => {
   await openNewForm(page);
   await field(page, 'Title').fill('Draft');
@@ -54,7 +55,11 @@ test('with changes, Cancel asks: Keep editing stays, Discard leaves', async ({ p
   await expect(field(page, 'Text')).toHaveValue('[G]la la');
   expect(await hash(page)).toBe('#/new');
 
-  await cancel.click();
+  await page.keyboard.down('Escape');
+  await expect(question(page)).toBeVisible();
+  await page.keyboard.down('Escape'); // a repeat of the held key
+  await page.keyboard.up('Escape');
+  await expect(question(page)).toBeVisible();
   await question(page).getByRole('button', { name: 'Discard' }).click();
   await expect(songsHeading(page)).toBeVisible();
   await expect(page.getByText('11 songs')).toBeVisible();
