@@ -84,7 +84,7 @@ export const ERRORS = Object.freeze({
   unavailable: 500, // anything else (400 for an app newer than the server)
   // Technical answers.
   'bad-request': 400, // input that is not what the API takes
-  'not-allowed': 403, // a member without the right to switch songs tried (the app moves only its own view)
+  'not-allowed': 403, // a member without the right to switch songs tried (the app moves only its own view), or a page of another origin opens the socket
   'not-found': 404, // no such address
   unauthorized: 401, // a call of the admin area without the admin token (T-212); the app never gets it
   method: 405,

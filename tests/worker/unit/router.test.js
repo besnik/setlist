@@ -104,3 +104,25 @@ test('the socket takes only GET with the WebSocket upgrade, without the Lobby', 
   assert.equal(plain.status, 400);
   assert.deepEqual(await plain.json(), { error: { code: 'bad-request' } });
 });
+
+test('the socket is refused to a page of another origin, before the Lobby', async () => {
+  const connect = (origin, env) => handle(new Request(`${ORIGIN}/api/room/socket?v=${PROTOCOL}&pin=4821`, {
+    headers: { upgrade: 'websocket', ...(origin === undefined ? {} : { origin }) },
+  }), env);
+  let asked = 0;
+  // The Lobby counts what it is asked; its answer leads to a room that only says it was reached.
+  const env = {
+    LOBBY: { getByName: () => ({ findRoom: async () => { asked += 1; return { roomId: 'room' }; } }) },
+    ROOM: { idFromString: (id) => id, get: () => ({ fetch: async () => new Response('the room') }) },
+  };
+  // Another site, another scheme or port, a page without an origin of its own (`null`).
+  for (const origin of ['https://other.example', 'http://setlist.example', `${ORIGIN}:8443`, 'https://setlist.example.other.example', 'null']) {
+    const response = await connect(origin, env);
+    assert.equal(response.status, 403, origin);
+    assert.deepEqual(await response.json(), { error: { code: 'not-allowed' } });
+  }
+  assert.equal(asked, 0);
+  // The app's own page, and a caller that is no browser (it could write any origin).
+  for (const origin of [ORIGIN, undefined]) assert.equal(await (await connect(origin, env)).text(), 'the room');
+  assert.equal(asked, 2);
+});

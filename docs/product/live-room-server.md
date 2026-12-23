@@ -126,7 +126,7 @@ Creates a room ([workflow](#create-a-room)).
 
 ### `GET /api/room/socket?v=1&pin=<PIN>`
 
-The WebSocket of a room, with the upgrade `Upgrade: websocket`, for the leader, a member coming back and whoever asks to join. The PIN is in the address: it is the room's address, not a secret. **Tokens and secrets never go in the address**, only in the socket's first message. A browser cannot read the answer of a refused upgrade, so a refusal is a socket too: it gets one `error` message and closes ([close codes](#close-codes)). Refusals before the room: `update`, `unavailable`, `room-not-found`, `too-many-tries`; by the room: `room-not-found` (it ended), `room-full` (the oldest of more than 10 sockets that have not said who they are). Without the upgrade header → 400 `bad-request`.
+The WebSocket of a room, with the upgrade `Upgrade: websocket`, for the leader, a member coming back and whoever asks to join. The PIN is in the address: it is the room's address, not a secret. **Tokens and secrets never go in the address**, only in the socket's first message. A browser cannot read the answer of a refused upgrade, so a refusal is a socket too: it gets one `error` message and closes ([close codes](#close-codes)). Refusals before the room: `update`, `unavailable`, `room-not-found`, `too-many-tries`; by the room: `room-not-found` (it ended), `room-full` (the oldest of more than 10 sockets that have not said who they are). Without the upgrade header → 400 `bad-request`; from a page of another origin (the header `Origin`) → 403 `not-allowed`, before anything is looked up or counted.
 
 ## WebSocket messages
 
@@ -201,7 +201,7 @@ One table in the code (`ERRORS` of `limits.js`); the app maps each code to its o
 | `update` | 426 | the app is too old for the server |
 | `unavailable` | 500 | anything unexpected (400 for an app newer than the server) |
 | `bad-request` | 400 | input that is not what the API takes |
-| `not-allowed` | 403 | a member without the right tried to switch |
+| `not-allowed` | 403 | a member without the right tried to switch; a page of another origin opened the socket |
 | `not-found` | 404 | no such address |
 | `unauthorized` | 401 | a call of the admin area without the admin token; the app never gets it |
 | `method` | 405 | a wrong HTTP method |

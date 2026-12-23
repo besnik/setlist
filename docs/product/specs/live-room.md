@@ -211,6 +211,7 @@ Conservative (CEO, 2026-12-20): the service is free, so it must not waste the fr
 
 - Rule: room names, nicknames and the songs of a guest setlist come from other people: the app shows them only as text, never as HTML (the escaping of `ui/html.js`, [ARCHITECTURE.md — Security](../../../ARCHITECTURE.md#security)); the guest songs are read by the same song format code as any song.
 - Rule: the band access key, the leader token and a member's secret never go into an address (no query string) and are never written to a log of the app or the server; they are sent in a header or in the first message of the WebSocket. The server keeps only their hashes (SHA-256). A leader token and a member's secret are compared with their one hash in constant time; a band access key is found by its hash (the time of that lookup tells at most something about the hash of the caller's own input, never about a valid key: CEO, 2026-12-21).
+- Rule: the server lets only the app's own pages connect to a room: a connection opened by a page of another origin is refused before anything is looked up or counted (CEO, 2026-12-23).
 - Rule: a failed key check counts as a try of the address (see *Limits*), as the PIN tries, so keys cannot be guessed.
 
 ### Privacy
