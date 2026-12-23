@@ -386,3 +386,12 @@ test('a base entry is checked', () => {
     assert.equal(validateBaseEntry(bad), null, JSON.stringify(bad));
   }
 });
+
+// T-232: the private note is content of the song; a removed one is a change too.
+test('a private note removed on one side reaches the other, two different ones are a conflict', () => {
+  const run = (mine, theirs) => merge({ device: device({ songs: [mine] }), cloud: library({ songs: [theirs] }), base: [base('song', 'a', T0)] });
+  const removed = run(song('a', { privateNote: 'capo 3' }), song('a', { updatedAt: T2 }));
+  assert.equal(removed.result.device.songs.length, 1);
+  assert.equal('privateNote' in removed.result.device.songs[0], false);
+  assert.equal(run(song('a', { privateNote: 'capo 3', updatedAt: T1 }), song('a', { privateNote: 'capo 2', updatedAt: T2 })).conflicts.length, 1);
+});

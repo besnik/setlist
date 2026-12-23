@@ -13,7 +13,8 @@
 //   browser); Resolve, the choices and Back are actions (data-action): the dialog stays
 //   open and the flow renders the next content.
 // - A song's version box has a tags line only when the tags of the two versions differ
-//   (M203), so the user sees what changed without noise.
+//   (M203), and a private note line only when the notes differ (T-232), so the user sees
+//   what changed without noise.
 // - Every title, artist, name, key and tag is shown as plain text (html.js escapes it).
 
 import { html } from '../html.js';
@@ -150,6 +151,16 @@ export function tagsLine(song) {
 }
 
 /**
+ * The private note line of a song's version: "Private note: Capo 3" (cut to one line by the
+ * CSS), or "No private note".
+ * @param {import('../../domain/songs.js').Song} song
+ * @returns {string}
+ */
+export function noteLine(song) {
+  return song.privateNote ? `Private note: ${song.privateNote}` : 'No private note';
+}
+
+/**
  * One step: conflict `index` of `conflicts`.
  * @param {readonly import('../../domain/sync-merge.js').SyncConflict[]} conflicts
  * @param {number} index
@@ -159,11 +170,13 @@ export function stepContent(conflicts, index, now) {
   const conflict = conflicts[index];
   const remaining = conflicts.length - index - 1;
   const showTags = conflict.kind === 'song' && !sameTags(conflict.mine.tags ?? [], conflict.cloud.tags ?? []);
+  const showNote = conflict.kind === 'song' && (conflict.mine.privateNote ?? '') !== (conflict.cloud.privateNote ?? '');
   const version = (label, record) => html`
     <div class="sync-version">
       <p class="sync-version__label">${label}</p>
       <p class="sync-version__details">${versionDetails(record, conflict.kind, now)}</p>
       ${showTags && html`<p class="sync-version__details">${tagsLine(record)}</p>`}
+      ${showNote && html`<p class="sync-version__details sync-version__note">${noteLine(record)}</p>`}
     </div>`;
   return html`
     <p class="sync-conflicts__counter">${index + 1} of ${conflicts.length}</p>

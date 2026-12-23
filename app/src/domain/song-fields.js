@@ -13,16 +13,17 @@ import { sameTags, songTags } from './song-tags.js';
  * counts: an emoji counts as 2); `tag` is the length of one tag, `tags` the number of
  * tags of a song (songs.md, "Song tags").
  */
-export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 20, tag: 30, tags: 10, source: 100, video: 300, text: 50000 });
+export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 20, tag: 30, tags: 10, privateNote: 1000, source: 100, video: 300, text: 50000 });
 
 /**
  * The fields the user enters (the song form). `source` empty means no source, `video`
- * empty no video, `tags` empty no tags.
+ * empty no video, `tags` empty no tags, `privateNote` empty no note.
  * @typedef {object} SongFields
  * @property {string} title
  * @property {string} artist
  * @property {string} key
  * @property {string[]} tags (songs.md, "Song tags")
+ * @property {string} privateNote (songs.md, "Private note")
  * @property {import('./songs.js').SongFormat} format
  * @property {import('./songs.js').Notation} notation
  * @property {string} text
@@ -50,25 +51,35 @@ export function cleanLine(value) {
 }
 
 /**
- * The fields as they are saved: the one-line fields cleaned, the tags cleaned and
- * sorted (song-tags.js), the text as written.
+ * Cleans the private note: as a one-line field, but its line breaks stay (as `\n`).
+ * @param {string} value
+ * @returns {string}
+ */
+export function cleanNote(value) {
+  const lines = value.replace(/\r\n?/g, '\n').split('\n');
+  return lines.map((line) => line.replace(LINE_BREAK_OR_TAB, ' ').replace(INVISIBLE, '')).join('\n').trim();
+}
+
+/**
+ * The fields as they are saved: the one-line fields and the private note cleaned, the
+ * tags cleaned and sorted (song-tags.js), the text as written.
  * @param {SongFields} fields
  * @returns {SongFields}
  */
 export function cleanFields(fields) {
-  const { title, artist, key, tags, source, video } = fields;
-  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), tags: songTags(tags), source: cleanLine(source), video: cleanLine(video) };
+  const { title, artist, key, tags, privateNote, source, video } = fields;
+  return { ...fields, title: cleanLine(title), artist: cleanLine(artist), key: cleanLine(key), tags: songTags(tags), privateNote: cleanNote(privateNote), source: cleanLine(source), video: cleanLine(video) };
 }
 
 /**
- * The fields of a stored song as the form shows them: no source or video is an empty field,
+ * The fields of a stored song as the form shows them: no source, video or note is an empty field,
  * no tags an empty list, and the text has the `\n` line breaks of a text area, so an
  * unchanged form compares equal.
  * @param {import('./songs.js').Song} song
  * @returns {SongFields}
  */
-export function fieldsOf({ title, artist, key, tags = [], format, notation, text, source = '', video = '' }) {
-  return { title, artist, key, tags: [...tags], format, notation, text: text.replace(/\r\n?/g, '\n'), source, video };
+export function fieldsOf({ title, artist, key, tags = [], privateNote = '', format, notation, text, source = '', video = '' }) {
+  return { title, artist, key, tags: [...tags], privateNote, format, notation, text: text.replace(/\r\n?/g, '\n'), source, video };
 }
 
 /**
@@ -107,6 +118,7 @@ export function songFieldErrors(fields) {
   if (!SONG_FORMATS.includes(fields.format)) errors.push({ field: 'format', message: 'Choose a format.' });
   if (!NOTATIONS.includes(fields.notation)) errors.push({ field: 'notation', message: 'Choose a notation.' });
   tooLong('text');
+  tooLong('privateNote');
   tooLong('source');
   const videoLength = errors.length;
   tooLong('video');
@@ -170,7 +182,7 @@ export function isDateTime(value) {
  */
 export function validateSong(record) {
   if (typeof record !== 'object' || record === null) return null;
-  const { id, title, artist, key, tags, text, source, video, importedAt, createdAt, updatedAt, format, notation, transpose } = /** @type {Record<string, unknown>} */ (record);
+  const { id, title, artist, key, tags, privateNote, text, source, video, importedAt, createdAt, updatedAt, format, notation, transpose } = /** @type {Record<string, unknown>} */ (record);
   const keptTags = checkedTags(tags);
   const valid =
     keptTags !== null &&
@@ -178,6 +190,7 @@ export function validateSong(record) {
     isText(title, SONG_FIELD_LIMITS.title) &&
     isText(artist, SONG_FIELD_LIMITS.artist) &&
     isText(key, SONG_FIELD_LIMITS.key) &&
+    (privateNote === undefined || isText(privateNote, SONG_FIELD_LIMITS.privateNote)) &&
     isText(text, SONG_FIELD_LIMITS.text) &&
     (source === undefined || isText(source, SONG_FIELD_LIMITS.source)) &&
     (video === undefined || isText(video, SONG_FIELD_LIMITS.video)) &&
@@ -188,6 +201,7 @@ export function validateSong(record) {
   /** @type {import('./songs.js').Song} */
   const song = { id, title, artist, key, text, format: songFormat(format), notation: songNotation(notation), createdAt, updatedAt };
   if (keptTags.length > 0) song.tags = keptTags;
+  if (privateNote !== undefined) song.privateNote = privateNote;
   if (source !== undefined) song.source = source;
   if (video !== undefined) song.video = video;
   if (importedAt !== undefined) song.importedAt = importedAt;

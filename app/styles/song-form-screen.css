@@ -92,6 +92,14 @@
   margin-bottom: 0;
 }
 
+/* Private note: a few lines of ordinary text; long lines wrap. */
+.song-form__note {
+  height: auto;
+  padding: var(--space-3) var(--space-4);
+  font-family: inherit;
+  resize: vertical;
+}
+
 /* Song text: mono, no wrapping — a long line scrolls sideways inside the field, so a
    chord line stays above its lyrics; the page itself never scrolls sideways. */
 .song-form__text {

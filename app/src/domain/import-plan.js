@@ -66,10 +66,14 @@ export const IMPORT_CHOICES = Object.freeze(['keep-both', 'replace', 'skip']);
 // Two songs have the same content when these fields are the same (a missing
 // transposition is 0, a missing video empty, missing tags an empty list; the video and
 // the tags as written, the tags sorted as they are kept); around the text,
-// spaces and the kind of line breaks do not count.
+// spaces and the kind of line breaks do not count. The private note counts too, but a
+// song of the file without one says nothing about yours (a setlist from a live room never
+// has the notes): then the note of the device's song does not count, and Replace mine keeps it.
 const contentKey = (song) => JSON.stringify([
   song.title, song.artist, song.key, song.format, song.notation, song.transpose ?? 0, song.video ?? '', song.tags ?? [], song.text.replace(/\r\n|\r/g, '\n').trim(),
 ]);
+const noteKey = (song) => JSON.stringify([contentKey(song), song.privateNote ?? '']);
+const fileKeyOf = (fileSong) => (fileSong.privateNote === undefined ? contentKey : noteKey);
 // The same name: the title and the artist, ignoring letter case and accents (as the search);
 // also the Keep both of a sync (sync-merge.js).
 export const songNameKey = (title, artist) => JSON.stringify([foldText(title), foldText(artist)]);
@@ -137,8 +141,9 @@ function matchSongs(fileSongs, device, newId) {
   const byContent = new Map();
   const byName = new Map();
   for (const song of device.songs) {
-    const content = contentKey(song);
-    if (!byContent.has(content)) byContent.set(content, song);
+    for (const content of [contentKey(song), noteKey(song)]) {
+      if (!byContent.has(content)) byContent.set(content, song);
+    }
     const name = songNameKey(song.title, song.artist);
     byName.set(name, byName.has(name) ? editedLast(byName.get(name), song) : song);
   }
@@ -148,11 +153,13 @@ function matchSongs(fileSongs, device, newId) {
   const ownId = (song) => (storedKeys.has(song.id) ? newId() : song.id);
 
   return fileSongs.map((song, index) => {
-    const content = contentKey(song);
-    if (earlier.has(content)) return { song, case: 'dup', of: earlier.get(content) };
-    earlier.set(content, index);
+    const whole = noteKey(song);
+    if (earlier.has(whole)) return { song, case: 'dup', of: earlier.get(whole) };
+    earlier.set(whole, index);
+    const keyOf = fileKeyOf(song);
+    const content = keyOf(song);
     const sameId = byId.get(song.id);
-    if (sameId) return { song, case: contentKey(sameId) === content ? 'A' : 'B', target: sameId, id: song.id };
+    if (sameId) return { song, case: keyOf(sameId) === content ? 'A' : 'B', target: sameId, id: song.id };
     const sameContent = byContent.get(content);
     if (sameContent) return { song, case: 'C', target: sameContent, id: song.id };
     const sameName = byName.get(songNameKey(song.title, song.artist));
@@ -295,7 +302,7 @@ export function planImport({ file, device, choice, now, newId }) {
     } else if (choice === 'replace' && !replacedSongs.has(match.target.id)) {
       // A device song is replaced at most once; a second song of the file for it is kept as both.
       replacedSongs.add(match.target.id);
-      songs.push(songRecord(song, match.target.id, match.target.createdAt, changeTime(now, match.target.updatedAt)));
+      songs.push(songRecord({ ...song, privateNote: song.privateNote ?? match.target.privateNote }, match.target.id, match.target.createdAt, changeTime(now, match.target.updatedAt)));
       songNames.add(songNameKey(song.title, song.artist));
       destinations[index] = match.target.id;
       result.replaced.songs += 1;

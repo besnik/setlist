@@ -20,7 +20,7 @@ const setlist = (changes = {}) => ({
   id: 'l1', name: 'Friday gig', songIds: ['s1'], createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
 });
 const mark = (changes = {}) => ({ kind: 'song', id: 's9', deletedAt: '2026-12-03T08:00:00.000Z', ...changes });
-const fullSong = song({ transpose: 2, source: 'akordy.sk', video: 'https://youtu.be/abcdefghijk', tags: ['Christmas', 'folk'], importedAt: '2026-11-01' });
+const fullSong = song({ transpose: 2, source: 'akordy.sk', video: 'https://youtu.be/abcdefghijk', tags: ['Christmas', 'folk'], privateNote: 'capo 3\nslow', importedAt: '2026-11-01' });
 const fileText = (changes = {}) => JSON.stringify({
   app: 'setlist', jsonVersion: 1, syncVersion: 1, exportedAt: TIME, songs: [song()], setlists: [setlist()], deleted: [mark()], ...changes,
 });
@@ -45,6 +45,12 @@ const FIELDS = {
   // M203: the song's tags.
   2: {
     song: ['id', 'title', 'artist', 'key', 'format', 'notation', 'transpose', 'text', 'source', 'video', 'tags', 'importedAt', 'createdAt', 'updatedAt'],
+    setlist: ['id', 'name', 'songIds', 'createdAt', 'updatedAt'],
+    mark: ['kind', 'id', 'deletedAt'],
+  },
+  // T-232: the song's private note.
+  3: {
+    song: ['id', 'title', 'artist', 'key', 'format', 'notation', 'transpose', 'text', 'source', 'video', 'tags', 'privateNote', 'importedAt', 'createdAt', 'updatedAt'],
     setlist: ['id', 'name', 'songIds', 'createdAt', 'updatedAt'],
     mark: ['kind', 'id', 'deletedAt'],
   },
@@ -92,6 +98,17 @@ test('a fixed syncVersion 2 file is read with the tags of its songs', () => {
   assert.deepEqual(first.tags, ['Christmas', 'Slovak']);
   assert.equal(second.tags, undefined);
   assert.equal(JSON.parse(writeSyncFile(result.library, TIME)).songs[0].tags.join(), 'Christmas,Slovak');
+});
+
+// T-232: a syncVersion 3 file carries the private notes; this file is fixed too.
+test('a fixed syncVersion 3 file is read with the private notes of its songs', () => {
+  const text = readFileSync(new URL('./fixtures/sync-file-v3.json', import.meta.url), 'utf8');
+  const result = readSyncFile(text);
+  assert.equal(result.ok, true);
+  const [first, second] = result.library.songs;
+  assert.equal(first.privateNote, 'Capo 3\nslower intro');
+  assert.equal(second.privateNote, undefined);
+  assert.equal(JSON.parse(writeSyncFile(result.library, TIME)).songs[0].privateNote, 'Capo 3\nslower intro');
 });
 
 test('writeSyncFile writes a Setlist file with the sync version and the marks', () => {

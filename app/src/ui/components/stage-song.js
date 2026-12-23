@@ -15,12 +15,14 @@
 // the chords and the key as domain/chord-notation.js composes them (the transposition,
 // then the chosen notation); the screen passes the setting. The unreadable chords
 // panel lists the chords as written.
+// Private note (songs.md, T-232): below the artist row and its panels (components/song-note.js).
 
 import { html } from '../html.js';
 import { artistName } from './artist-name.js';
 import { chordproSheet } from './chordpro-sheet.js';
 import { transposeChip } from './key-chip.js';
 import { plainSheet } from './plain-sheet.js';
+import { songNote } from './song-note.js';
 import { tagRow } from './tag-row.js';
 import { transposePanel } from './transpose-panel.js';
 import { unreadableChip, unreadablePanel } from './unreadable-panel.js';
@@ -53,6 +55,7 @@ export function stageSong(song, fontSize, { actions = '', header = CLOSED_HEADER
       </div>
       ${header.panel === 'transpose' ? transposePanel(song, header.failed, display) : ''}
       ${report && header.panel === 'unreadable' ? unreadablePanel(song, report, header.failed) : ''}
+      ${songNote(song)}
       ${tags ? tagRow(song.tags) : ''}
     </header>
     ${songSheet(song, fontSize, display)}

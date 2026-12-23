@@ -357,6 +357,13 @@
   line-height: var(--text-small-leading);
 }
 
+/* A private note: its beginning, on one line. */
+.sync-version__note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .sync-version__details .key-chip {
   display: inline-block;
 }

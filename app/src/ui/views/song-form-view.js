@@ -5,7 +5,7 @@
 // radio choices with a help button next to their label. The edit form ends with the
 // id line (short id and dates; Edit) and the Delete song button with its question
 // (Delete). The add form begins with the start block (M11, ui/components/start-block.js).
-// The Tags field after Key (M203) is components/tag-field.js.
+// The Tags field after Key (M203) is components/tag-field.js; Private note (T-232) follows Text.
 // The Discard question (Cancel, Escape with unsaved changes) and the question about a
 // draft (the form opened with its draft, ui/song-draft.js) are in every form.
 // A pure view: state in, HTML out; the screen
@@ -60,6 +60,7 @@ export const FIELD_IDS = Object.freeze({
   format: 'song-format',
   notation: 'song-notation',
   text: 'song-text',
+  privateNote: 'song-private-note',
   source: 'song-source',
   video: 'song-video',
 });
@@ -113,6 +114,7 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
       ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), mark: markOf('format'), help: FORMAT_HELP })}
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), mark: markOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
+      ${noteField({ value: fields.privateNote, message: messageOf('privateNote') })}
       ${lineField({ field: 'source', label: 'Source', value: fields.source, message: messageOf('source'), mark: markOf('source'), asWritten: true, hint: 'Optional, e.g. the name of a website' })}
       ${lineField({ field: 'video', label: 'Video', value: fields.video, message: messageOf('video'), asWritten: true, inputMode: 'url', hint: 'Optional, a YouTube link, e.g. https://youtu.be/…' })}
       ${song && html`<p class="song-form__id-line">${idLine(song)}</p>`}
@@ -212,6 +214,24 @@ function lineField({ field, label, value, message, mark = null, asWritten = fals
       ${input}
       ${fromText(id, mark)}
       ${hint && html`<p class="song-form__hint" id="${id}-hint">${hint}</p>`}
+      ${fieldMessage(id, message)}
+    </div>
+  `;
+}
+
+/**
+ * The private note (T-232): a small text area in the body font. The line break after
+ * <textarea> as in the song text below.
+ */
+function noteField({ value, message }) {
+  const id = FIELD_IDS.privateNote;
+  return html`
+    <div class="song-form__field">
+      <label class="field-label" for="${id}">Private note</label>
+      <textarea class="text-field song-form__note" id="${id}" rows="2" placeholder="e.g. capo 3, slower intro"
+        aria-invalid="${message ? 'true' : 'false'}" aria-describedby="${[`${id}-hint`, message && `${id}-message`].filter(Boolean).join(' ')}">
+${value}</textarea>
+      <p class="song-form__hint" id="${id}-hint">Optional, not sent to a live room, but included when you export the song.</p>
       ${fieldMessage(id, message)}
     </div>
   `;

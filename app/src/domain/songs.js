@@ -18,6 +18,8 @@
  *   (songs.md, "Video"); may be a text that is not one (from a file): then no video
  * @property {string[]} [tags] short labels the user groups songs by (songs.md, "Song tags",
  *   M203): 1–10 cleaned tags, never the same tag twice, sorted (song-tags.js); left out when none
+ * @property {string} [privateNote] the musician's own note (songs.md, "Private note", T-232), cleaned plain
+ *   text with line breaks; left out when none; never sent to a live room
  * @property {string} [importedAt] the date of import, 'YYYY-MM-DD'
  * @property {number} [transpose] the transposition, whole semitones −11…+11 other than 0
  *   (songs.md, Transpose); left out when the song is not transposed

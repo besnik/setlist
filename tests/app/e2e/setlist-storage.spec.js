@@ -55,7 +55,7 @@ test('an upgrade from version 1 keeps the songs and adds no setlist', async ({ p
   await expect(page.getByRole('link', { name: /My Song/ })).toBeVisible();
   expect(await inStore(page, 'songs', 'getAll')).toEqual([song]);
   expect(await inStore(page, 'setlists', 'getAll')).toEqual([]);
-  expect(await storedVersion(page)).toBe(6);
+  expect(await storedVersion(page)).toBe(7);
 });
 
 // Rules (Saved on the device): a new setlist has a random id and its times; a rename

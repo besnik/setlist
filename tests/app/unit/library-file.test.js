@@ -311,3 +311,15 @@ test('a song with a source and a date of import round-trips unchanged', () => {
   assert.equal(result.ok, true);
   assert.deepEqual(result.file, { songs, setlists, damaged: { songs: 0, setlists: 0 } });
 });
+
+// Rules (The Setlist file and Checking the file, T-232): the private note is written after
+// the tags only when the song has one, and cleaned when read; an empty one is no note.
+test('the private note is written when the song has one and cleaned when read', () => {
+  const data = JSON.parse(writeLibraryFile({ songs: [song({ tags: ['folk'], privateNote: 'capo 3\nslow' }), song({ id: 's2' })], setlists: [] }, TIME));
+  assert.deepEqual(Object.keys(data.songs[0]).slice(-4), ['tags', 'privateNote', 'createdAt', 'updatedAt']);
+  assert.equal(data.songs[0].privateNote, 'capo 3\nslow');
+  assert.equal('privateNote' in data.songs[1], false);
+  assert.equal(checkFileSong(song({ privateNote: ' capo 3\r\nslow\u202E ' })).privateNote, 'capo 3\nslow');
+  assert.equal('privateNote' in checkFileSong(song({ privateNote: ' \n ' })), false);
+  for (const bad of [1, null, ['a'], 'x'.repeat(1001)]) assert.equal(checkFileSong(song({ privateNote: bad })), null, JSON.stringify(bad));
+});

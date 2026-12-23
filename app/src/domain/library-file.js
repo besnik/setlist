@@ -63,13 +63,13 @@ export function fileSizeError(bytes) {
 
 /**
  * A song as written into the file: the fields of the stored record in a fixed order;
- * `transpose`, `source`, `video`, `tags` and `importedAt` only when the song has them. Also
+ * `transpose`, `source`, `video`, `tags`, `privateNote` and `importedAt` only when the song has them. Also
  * the sync file's song (sync-file.js) and the song an import plan stores (import-plan.js).
  * @param {import('./songs.js').Song} song
  * @returns {import('./songs.js').Song}
  */
 export const songEntry = (song) => {
-  const { id, title, artist, key, tags, format, notation, transpose, text, source, video, importedAt, createdAt, updatedAt } = song;
+  const { id, title, artist, key, tags, privateNote, format, notation, transpose, text, source, video, importedAt, createdAt, updatedAt } = song;
   return {
     id, title, artist, key, format, notation,
     ...(transpose !== undefined && { transpose }),
@@ -77,6 +77,7 @@ export const songEntry = (song) => {
     ...(source !== undefined && { source }),
     ...(video !== undefined && { video }),
     ...(tags !== undefined && { tags: [...tags] }),
+    ...(privateNote !== undefined && { privateNote }),
     ...(importedAt !== undefined && { importedAt }),
     createdAt, updatedAt,
   };

@@ -12,14 +12,16 @@ import { readLibraryFile, writeLibraryFile } from '../../domain/library-file.js'
 /**
  * The body of *Create room*: gzip of `{ "name", "file" }`. The setlist goes with exactly
  * the songs given, as the server refuses a setlist that names a song not in the file
- * (e.g. one deleted from the library).
+ * (e.g. one deleted from the library). The private notes stay on this device (songs.md,
+ * "Private note"): this is the one way of a song to the server.
  * @param {string} name the room name
  * @param {RoomSetlist} roomSetlist
  * @param {string} now the time of the export, an ISO date-time
  * @returns {Promise<ArrayBuffer>}
  */
 export function packUpload(name, { setlist, songs }, now) {
-  const file = writeLibraryFile({ songs, setlists: [{ ...setlist, songIds: songs.map((song) => song.id) }] }, now);
+  const sent = songs.map((song) => ({ ...song, privateNote: undefined }));
+  const file = writeLibraryFile({ songs: sent, setlists: [{ ...setlist, songIds: songs.map((song) => song.id) }] }, now);
   // Parsed and written again without the file's indentation, which counts to the server's limit.
   const upload = JSON.stringify({ name, file: JSON.parse(file) });
   return new Response(new Blob([upload]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();

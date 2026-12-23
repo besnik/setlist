@@ -21,7 +21,7 @@ test('an upgrade from version 3 keeps the data', async ({ page }) => {
 
   await page.goto('./');
   await expect(page.getByText('2 songs')).toBeVisible();
-  expect(await storedVersion(page)).toBe(6);
+  expect(await storedVersion(page)).toBe(7);
   expect(await inStore(page, 'songs', 'getAll')).toEqual(songs);
   expect(await inStore(page, 'setlists', 'getAll')).toEqual(setlists);
   expect(await inStore(page, 'deleted', 'getAll')).toEqual(deleted);
@@ -144,7 +144,7 @@ test('the song form adds and removes tags within the limits', async ({ page }) =
   await page.goto('./');
   await page.goto('./#/song/sample-greensleeves/edit');
   await expect(songChips(page)).toHaveText(['English', 'folk']);
-  await expect(page.locator('.field-label')).toHaveText(['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Source', 'Video']);
+  await expect(page.locator('.field-label')).toHaveText(['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Private note', 'Source', 'Video']);
 
   // The empty, focused input suggests the most used tags that the song does not have.
   await tagsInput(page).click();

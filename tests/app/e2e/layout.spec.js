@@ -21,7 +21,8 @@ const SETLISTS = [
 const song = (id, changes) => ({ id, title: `Song ${id}`, artist: 'Band', format: 'plain', notation: 'international', ...times, ...changes });
 const SONGS = [
   // A transposed minor key: the Transpose panel with the longest result line.
-  song('minor', { key: 'Ebm', text: 'Ebm\nla', transpose: 3 }),
+  // A long private note: the folded note with its More button.
+  song('minor', { key: 'Ebm', text: 'Ebm\nla', transpose: 3, privateNote: `${'W'.repeat(60)} ${'Capo 3 and slower. '.repeat(20)}` }),
   // H in the international notation: chords that cannot be transposed, with the panel.
   song('ambiguous', { key: 'E', text: 'E      H7\nAmazing grace\nE/H    A   H7\nhow sweet', transpose: 2 }),
 ];
