@@ -24,7 +24,7 @@ async function expectMarked(row) {
   const seen = await row.evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
-      ring: getComputedStyle(element).outlineStyle,
+      ring: getComputedStyle(element.closest('.setlist-row') ?? element).outlineStyle,
       above: box.top - document.querySelector('.list-bar, .screen-bar').getBoundingClientRect().bottom,
       below: document.querySelector('.tab-bar, .action-bar').getBoundingClientRect().top - box.bottom,
     };
