@@ -1,7 +1,7 @@
 # T-246 — Limits of open connections in a live room
 
 - **Description:** connections of a room limited by who they are, a closed connection not listened to, refusals written at most once a minute.
-- **PR:** PRLINK
+- **PR:** [#372](https://github.com/besnik/setlist/pull/372)
 - **Date:** 2026-12-23
 
 ## Lead runs
