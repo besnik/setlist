@@ -188,14 +188,9 @@
 
 /* ---- Top bars and card list (T-152; guidelines, "List top bar", "Screen top bar", "Card list") ---- */
 
-/* The browse screens with a top bar start at the very top: the bar's own padding is the
-   space above its content. */
-#app[data-screen="songs"],
-#app[data-screen="setlists"],
-#app[data-screen="band"],
-#app[data-screen="setlist"],
-#app[data-screen="edit-setlist"],
-#app[data-screen="choose-songs"] {
+/* A screen with a top bar starts at the very top: the bar's own padding is the space
+   above its content. Asked of the bar, not of a list of screens a new one can miss (T-244). */
+#app:has(> .list-bar, > .screen-bar) {
   padding-top: 0;
 }
 
@@ -257,7 +252,7 @@
   margin: 0;
 }
 
-/* Screen top bar (the Setlist and Edit setlist screens): Back at the left, the screen's
+/* Screen top bar (the Setlist, Edit setlist and live room screens): Back at the left, the screen's
    buttons at the right, all plain (no surface; the surface shows while pressed), 4 px
    apart; sticky and opaque like the list top bar, no line below it. */
 .screen-bar {

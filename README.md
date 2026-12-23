@@ -37,6 +37,13 @@ Start a room from a setlist and send the band its PIN or a link. You let each pl
 
 Nobody needs an account. If the connection drops, everyone can keep playing: the setlist is already on their device, and following resumes when the connection is back.
 
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/room.png" alt="The leader's room screen: the PIN, Share link and Play, and three people in the room" width="240"><br><sub><b>Room</b></sub></td>
+    <td align="center"><img src="docs/screenshots/room-follow.png" alt="Play mode of a member who moved to another song, with a Follow button back to the band's song" width="240"><br><sub><b>Follow</b></sub></td>
+  </tr>
+</table>
+
 *Starting a room is by invitation for now. Joining one needs only the PIN.*
 
 ## Why Setlist?

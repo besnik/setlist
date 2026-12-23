@@ -172,7 +172,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 
 ### Screen top bar
 
-- *(T-152)* The top of a browse screen that is opened from a list (the Setlist screen, Edit setlist): sticky like the list top bar, opaque `--color-bg`, no line, padding `--space-2`; its 44 px buttons sit `--space-2` from the column's edges (the bar's side padding is the gutter minus 8 px), `--space-1` apart. Back (←) at the left; the screen's buttons at the right (Edit, More; Rename). The buttons are **plain**: no surface, the icon in ink; `--color-surface` while pressed. A screen may put its heading in the bar (Edit setlist: `h1` in `--font-display` 700 at the `heading` size, one line with an ellipsis); otherwise the heading follows below the bar, `--space-2` from it, with its count line.
+- *(T-152)* The top of a browse screen that is opened from a list (the Setlist screen, Edit setlist, the live room screens): at the very top of the page (a screen with a top bar has no top padding of its own), sticky like the list top bar, opaque `--color-bg`, no line, padding `--space-2`; its 44 px buttons sit `--space-2` from the column's edges (the bar's side padding is the gutter minus 8 px), `--space-1` apart. Back (←) at the left; the screen's buttons at the right (Edit, More; Rename). The buttons are **plain**: no surface, the icon in ink; `--color-surface` while pressed. A screen may put its heading in the bar (Edit setlist: `h1` in `--font-display` 700 at the `heading` size, one line with an ellipsis); otherwise the heading follows below the bar, `--space-2` from it, with its count line.
 
 ### Search field
 
@@ -309,7 +309,7 @@ Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-vis
 
 ### Back button
 
-- A round button like the add button, 44 × 44 px, on `--color-surface`, an arrow ← drawn as an inline SVG (20 px, 2 px stroke, `--color-ink`). In the flow at the top of a browse screen, above the heading (Settings, About); plain, at the left of the screen top bar on the Setlist and Edit setlist screens (T-152). Name as a tooltip ("Back to setlists").
+- A round button like the add button, 44 × 44 px, on `--color-surface`, an arrow ← drawn as an inline SVG (20 px, 2 px stroke, `--color-ink`). In the flow at the top of a browse screen, above the heading (Settings, About); plain, at the left of the screen top bar on the Setlist, Edit setlist and live room screens (T-152). Name as a tooltip ("Back to setlists").
 
 ### Row buttons
 

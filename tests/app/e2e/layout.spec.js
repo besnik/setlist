@@ -55,10 +55,17 @@ async function expectTargets(page, scope = page.locator('body')) {
   expect(small, 'touch targets smaller than 44 px or outside the window').toEqual([]);
 }
 
-/** The screen fits: no sideways scroll, every target 44 px and inside the window (retried while the screen settles). */
+/** A screen's top bar, where it has one, stands at the very top of the window (T-244). */
+async function expectBarAtTop(page) {
+  const tops = await page.locator('#app > :is(.list-bar, .screen-bar)').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().top));
+  for (const top of tops) expectNear(top, 0, 'the top of the screen\'s bar');
+}
+
+/** The screen fits: no sideways scroll, its bar at the top, every target 44 px and inside the window (retried while the screen settles). */
 async function expectFits(page, scope) {
   await expect(async () => {
     await expectNoSidewaysScroll(page);
+    await expectBarAtTop(page);
     await expectTargets(page, scope);
   }).toPass({ timeout: 3000 });
 }
