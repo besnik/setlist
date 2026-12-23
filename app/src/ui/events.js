@@ -42,19 +42,21 @@ export function delegate(root, type, actions) {
  *
  * A key with an action does nothing else (the browser's own action is prevented: on
  * Android an unhandled Escape is also the system's Back), and a held key acts once: its
- * repeats do nothing, also when the key went down on the screen shown before.
+ * repeats do nothing, also when the key went down on the screen shown before. The keys in
+ * `repeating` are the exception: held, they act again and again (moving through a list).
  * @param {EventTarget} target usually `document`
  * @param {Record<string, (event: KeyboardEvent) => void>} actions key → function
  * @param {(event: KeyboardEvent) => boolean} [isForeign] true for a press that belongs to
  *   something else (e.g. a text field): it is left alone
+ * @param {readonly string[]} [repeating] the keys whose repeats act too
  * @returns {() => void} stops listening
  */
-export function onKeys(target, actions, isForeign = () => false) {
+export function onKeys(target, actions, isForeign = () => false, repeating = []) {
   const listener = (event) => {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (!Object.hasOwn(actions, event.key) || isForeign(event)) return;
     event.preventDefault();
-    if (!event.repeat) actions[event.key](event);
+    if (!event.repeat || repeating.includes(event.key)) actions[event.key](event);
   };
   target.addEventListener('keydown', listener);
   return () => target.removeEventListener('keydown', listener);

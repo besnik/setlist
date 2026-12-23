@@ -22,6 +22,7 @@
 // The router never stops a screen from being left: a screen with unsaved work keeps
 // it itself when it is hidden (the song form's draft, ui/song-draft.js).
 
+import { followLastInput } from './keys.js';
 import { closeTo, goneTo, missingTo, routeOf } from './routes.js';
 
 /** @typedef {import('./routes.js').Route} Route */
@@ -30,6 +31,10 @@ import { closeTo, goneTo, missingTo, routeOf } from './routes.js';
  * What a screen may do with the address.
  * @typedef {object} Navigation
  * @property {Route['screen'] | null} from the screen shown before this one; null on start
+ * @property {Route | null} shownBefore the route shown right before, also when going back (`from`
+ *   belongs to the history entry and does not say it); null on start
+ * @property {boolean} byKey the screen is shown by a key press, not by a tap (the list screens then
+ *   mark a row, ui/list-keys.js)
  * @property {() => void} back goes back in the history, like the browser's Back
  * @property {() => void} home replaces the address with the Songs screen's (no new history entry)
  * @property {() => void} close closes the screen where routes.js `closeTo` says: back, or its address
@@ -68,10 +73,11 @@ import { closeTo, goneTo, missingTo, routeOf } from './routes.js';
  */
 export function startRouter(root, screens) {
   let hide = () => {};
-  /** @type {Route['screen'] | null} */
+  /** @type {Route | null} */
   let shown = null;
   let index = 0; // the index of the entry shown last
   let latest = 0; // counts address changes, to drop data that arrives late
+  const lastInputIsKey = followLastInput(document);
 
   // Screens set their own scroll position; the browser's restore on Back would fight it.
   history.scrollRestoration = 'manual';
@@ -95,13 +101,14 @@ export function startRouter(root, screens) {
   function entryState() {
     const state = history.state;
     if (Number.isInteger(state?.index)) return state;
-    const fresh = shown === null ? { index: 0, from: null } : { index: index + 1, from: shown };
+    const fresh = shown === null ? { index: 0, from: null } : { index: index + 1, from: shown.screen };
     history.replaceState(fresh, '');
     return fresh;
   }
 
   async function showAddress() {
     const request = ++latest;
+    const byKey = lastInputIsKey(); // now: a tap while the data load says nothing about this address
     const state = entryState();
     index = state.index;
     const route = routeOf(location.hash);
@@ -122,8 +129,8 @@ export function startRouter(root, screens) {
     const go = (target) => ('back' in target ? back() : replace(target.hash));
     const close = () => go(closeTo(route, state.from));
     const closeGone = () => go(goneTo(route, state.from));
-    hide = screen.show(root, data, { from: state.from, back, home, close, closeGone, replace, update, open });
-    shown = route.screen;
+    hide = screen.show(root, data, { from: state.from, shownBefore: shown, byKey, back, home, close, closeGone, replace, update, open });
+    shown = route;
   }
 
   window.addEventListener('hashchange', () => showAddress());

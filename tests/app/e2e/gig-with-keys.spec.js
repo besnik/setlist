@@ -1,0 +1,102 @@
+// A gig played with the keys only, as with a foot pedal (product spec keyboard-and-pedal.md,
+// "Choosing in a list"; T-235): Setlists screen → setlist → play mode → back → another song,
+// the start rows, a held Enter, the marked row between the bars, and no mark for a user who
+// taps. Which key does what and which row is next are unit tests (keys.test.js,
+// list-keys.test.js, resume.test.js).
+
+import { test, expect } from '@playwright/test';
+import { inStore } from '../stored.js';
+
+const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
+const SONGS = Array.from({ length: 12 }, (_, i) => ({
+  id: `song-${i + 1}`, title: `Song ${i + 1}`, artist: 'Band', key: 'Am', format: 'plain', notation: 'international', text: 'Am', ...times,
+}));
+const GIG = { id: 'gig', name: 'Gig', songIds: SONGS.map((song) => song.id), ...times, updatedAt: '1990-01-01T09:00:00.000Z' }; // older than the two samples: the last row
+
+const setlistRow = (page, name) => page.locator('.setlist-row__open', { hasText: name });
+const songRow = (page, number) => page.locator('.song-row').nth(number - 1);
+const playTitle = (page) => page.locator('.song-header h1');
+const noRowMarked = (page) => expect(page.locator('.song-row:focus, .setlist-row__open:focus')).toHaveCount(0);
+
+// The row has the focus and its ring, and is whole between the top and the bottom bar.
+async function expectMarked(row) {
+  await expect(row).toBeFocused();
+  const seen = await row.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      ring: getComputedStyle(element.closest('.setlist-row') ?? element).outlineStyle,
+      above: box.top - document.querySelector('.list-bar, .screen-bar').getBoundingClientRect().bottom,
+      below: document.querySelector('.tab-bar, .action-bar').getBoundingClientRect().top - box.bottom,
+    };
+  });
+  expect(seen.ring).toBe('dashed');
+  expect(seen.above).toBeGreaterThanOrEqual(-0.5); // the browser scrolls by whole device pixels
+  expect(seen.below).toBeGreaterThanOrEqual(-0.5);
+}
+
+test('a gig with the keys only', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('11 songs')).toBeVisible();
+  await inStore(page, 'songs', 'put', SONGS);
+  await inStore(page, 'setlists', 'put', [GIG]);
+  await page.goto('./#/setlists');
+  await expect(setlistRow(page, 'Gig')).toBeVisible();
+  const { keyboard } = page;
+
+  await test.step('nothing is marked until the first key, which marks the start row', async () => {
+    await noRowMarked(page);
+    await keyboard.press('PageDown');
+    await expectMarked(page.locator('.setlist-row__open').first());
+    await keyboard.press('ArrowDown');
+    await keyboard.press('ArrowDown');
+    await expectMarked(setlistRow(page, 'Gig'));
+  });
+
+  await test.step('Enter opens the setlist at its first song; held, it does not start it', async () => {
+    await keyboard.down('Enter');
+    await expectMarked(songRow(page, 1));
+    await keyboard.down('Enter'); // a repeat of the held key
+    await keyboard.up('Enter');
+    await expectMarked(songRow(page, 1));
+  });
+
+  await test.step('the marked row stays between the bars, down to the last one', async () => {
+    for (let number = 2; number <= 12; number++) {
+      await keyboard.press('ArrowRight');
+      await expectMarked(songRow(page, number));
+    }
+    await keyboard.press('ArrowRight');
+    await expectMarked(songRow(page, 12));
+  });
+
+  await test.step('play, back to the song played last, another song', async () => {
+    await keyboard.press('PageUp');
+    await keyboard.press('Enter');
+    await expect(playTitle(page)).toHaveText('Song 11');
+    await keyboard.press('PageDown');
+    await expect(playTitle(page)).toHaveText('Song 12');
+    await keyboard.press('b');
+    await expectMarked(songRow(page, 12)); // the last song: no Continue, still the start row
+    await keyboard.press('ArrowLeft');
+    await keyboard.press('ArrowLeft');
+    await keyboard.press('Enter');
+    await expect(playTitle(page)).toHaveText('Song 10');
+    await keyboard.press('Backspace');
+    await expectMarked(songRow(page, 10));
+  });
+
+  await test.step('back to the Setlists screen, at the setlist just played', async () => {
+    await keyboard.press('b');
+    await expectMarked(setlistRow(page, 'Gig'));
+  });
+
+  await test.step('a user who taps sees no mark', async () => {
+    await setlistRow(page, 'Gig').click();
+    await expect(songRow(page, 10)).toBeInViewport(); // Continue
+    await noRowMarked(page);
+    await songRow(page, 10).click();
+    await page.getByRole('button', { name: 'Close' }).click();
+    await expect(songRow(page, 10)).toBeVisible();
+    await noRowMarked(page);
+  });
+});

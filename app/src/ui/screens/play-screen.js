@@ -75,8 +75,11 @@ import { PLAY_SONG_ID, PLAY_VIDEO_ID, playVideoBlock, playView } from '../views/
 
 const END_LABEL = 'End of setlist';
 
-/** @returns {import('../router.js').Screen} */
-export function createPlayScreen() {
+/**
+ * @param {{ onPlay: (setlistId: string) => void }} options onPlay: a setlist of the library is played
+ * @returns {import('../router.js').Screen}
+ */
+export function createPlayScreen({ onPlay }) {
   /**
    * The place shown last: its address, the queue's song ids and the index in it.
    * @type {{ hash: string, ids: string[], index: number } | null}
@@ -116,6 +119,7 @@ export function createPlayScreen() {
         setResume(placeId(route), queue[index].id).catch((error) => log.error('Could not remember the place in the setlist', error));
       };
       remember();
+      if (route.screen === 'play-setlist') onPlay(route.id);
       render(root, playView({ ...data, song: queue[index], place: place(queue, index), editable }));
       window.scrollTo(0, 0);
       const stage = startStage(root, data.fontSize, data.columns);

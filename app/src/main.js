@@ -47,7 +47,7 @@ await startTheme();
 const songsScreen = createSongsScreen();
 const setlistsScreen = createSetlistsScreen();
 const songFormScreen = createSongFormScreen();
-const playScreen = createPlayScreen();
+const playScreen = createPlayScreen({ onPlay: setlistsScreen.setLast });
 await startRouter(document.getElementById('app'), {
   songs: songsScreen,
   song: createSongScreen({ filterSongsBy: songsScreen.filterBy }),
@@ -58,7 +58,7 @@ await startRouter(document.getElementById('app'), {
   'start-room': createStartRoomScreen(),
   room: createRoomScreen(),
   join: createJoinScreen(),
-  setlist: createSetlistScreen(),
+  setlist: createSetlistScreen({ onOpen: setlistsScreen.setLast }),
   'edit-setlist': createSetlistEditScreen(),
   'choose-songs': createSongPickerScreen(),
   'play-setlist': playScreen,

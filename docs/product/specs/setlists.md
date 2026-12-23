@@ -28,7 +28,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule *(T-152)*: a setlist with songs has a **Play** button (▶) at the right of its row, name "Play <name>". It starts play mode where the setlist's own Play pill leads: at the first song, or — given play mode left a place in the setlist ([Continue](play-mode.md#continue)) — at that song, then named "Continue <name>". Play mode opens as a new history entry, so closing it returns to the Setlists screen. A setlist without songs has no Play button.
 - Rule: given there are no setlists, then instead of the list the empty state shows "No setlists yet", the line "A setlist holds the songs of one gig, in the order you play them." and the button **New setlist**, which does what the Add button does (*Create*).
 - Rule: the Setlists screen has no search (there are few setlists).
-- Rule *(planned, M105)*: a setlist is chosen and opened with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list-planned).
+- Rule *(T-235)*: a setlist is chosen and opened with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list-t-235).
 
 ### Create
 
@@ -51,14 +51,14 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 **Open and close**
 
 - Rule: given an address of a setlist that does not exist (e.g. deleted), then the Setlists screen shows and the address becomes `#/setlists`.
-- Rule: the screen has a back button (←, name "Back to setlists") at the top left. The back button, the browser's Back, the Android back gesture and Escape show the Setlists screen. Given the setlist was opened directly by its address (no Setlists screen before it), the back button and Escape show the Setlists screen too (the app does not leave to the previous website).
+- Rule: the screen has a back button (←, name "Back to setlists") at the top left. The back button, the browser's Back, the Android back gesture, Escape and the B and Backspace keys show the Setlists screen. Given the setlist was opened directly by its address (no Setlists screen before it), the back button and these keys show the Setlists screen too (the app does not leave to the previous website).
 
 **Content**
 
 - Rule: the screen shows the setlist's name as the heading (a long name wraps, it is never shortened) and the number of its songs below it, e.g. "3 songs".
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key when the song has one, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
-- Rule *(planned, M105)*: a song is chosen and started with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list-planned).
+- Rule *(T-235)*: a song is chosen and started with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list-t-235).
 - Rule: given the setlist has no songs, then instead of the list the empty state shows "No songs yet", the line "Choose songs from your songbook, in the order you play them." and the button **Add songs**, which opens *Choose songs* (T-152).
 - Rule *(M007)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m007)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
 - Rule *(Continue)*: given play mode left a place in this setlist (see [Continue](play-mode.md#continue)), then the first pill reads **Continue** and leads to that song, that song's row is marked, and the list opens scrolled so that row is in view, in place of the scroll position kept for closing play mode. Without such a place the pill reads Play and the scroll position is the one kept (see above).
@@ -193,7 +193,7 @@ Row height (CEO, 2026-12-15 and 2026-12-16, T-156): every list of the app — so
 ```
 
 - **Top bar:** the list top bar of the Songs screen without the search field (guidelines, *List top bar*): "Setlists" and the count on one line, Add (round, accent, "New setlist") and More on the right.
-- **Setlist card:** `--color-surface`, `--radius-card`, cards apart, `--row-height` high with `--row-inset` at both sides, like a song row, the content centered. The name (`row`) and the count (`small`, muted) on one line each with an ellipsis; the whole card left of the Play button is the link to the setlist (pressed and hover: the card turns `--color-line`; keyboard focus: the accent outline inside the card). **Play:** round, `--row-inset` from the card's right edge, the same as the name from the left (CEO, T-156), a filled triangle in `--color-chord` on `--color-tint` — the key chip's colors, so it is the card's action without outshouting the Add button; pressed `--color-line`; name "Play <name>" (or "Continue <name>") as a tooltip.
+- **Setlist card:** `--color-surface`, `--radius-card`, cards apart, `--row-height` high with `--row-inset` at both sides, like a song row, the content centered. The name (`row`) and the count (`small`, muted) on one line each with an ellipsis; the whole card left of the Play button is the link to the setlist (pressed and hover: the card turns `--color-line`; keyboard focus: [the cursor](keyboard-and-pedal.md#ux-and-visual-design) around the whole card with its Play button). **Play:** round, `--row-inset` from the card's right edge, the same as the name from the left (CEO, T-156), a filled triangle in `--color-chord` on `--color-tint` — the key chip's colors, so it is the card's action without outshouting the Add button; pressed `--color-line`; name "Play <name>" (or "Continue <name>") as a tooltip.
 - **Empty state:** the empty state with actions (guidelines): a 40 px numbered-list icon, "No setlists yet", the line, and the accent pill *New setlist*.
 - No search field.
 
