@@ -7,7 +7,11 @@ import assert from 'node:assert/strict';
 import { onKeys } from '../../../app/src/ui/events.js';
 import { followLastInput, onCommands } from '../../../app/src/ui/keys.js';
 
-const on = (tag) => ({ closest: (selector) => (selector.split(', ').includes(tag) ? {} : null) });
+// An element of one tag; `left` counts how often it lost the focus.
+const on = (tag) => {
+  const element = { left: 0, blur() { this.left += 1; }, closest: (selector) => (selector.split(', ').includes(tag) ? element : null) };
+  return element;
+};
 
 // A page whose commands note their names; press returns whether the browser's own action was prevented.
 function startPage({ start = (page, commands) => onCommands(page, commands) } = {}) {
@@ -58,7 +62,7 @@ test('a repeated key does nothing, in the commands and in onKeys', () => {
 });
 
 // Rules: a key with a modifier is the browser's; under an open question, menu or room
-// panel the keys do nothing; in a text field they type (Escape still leaves the screen).
+// panel the keys do nothing; in a text field they type.
 test('keys that belong to something else are left alone', () => {
   const { calls, page, press } = startPage();
   for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) assert.equal(press('ArrowLeft', { [modifier]: true }), false, modifier);
@@ -66,8 +70,18 @@ test('keys that belong to something else are left alone', () => {
   page.dialog = {};
   for (const key of ['b', 'PageDown', 'Enter', 'Escape']) assert.equal(press(key), false, key);
   assert.deepEqual(calls, []);
-  page.dialog = null;
-  press('Escape', { target: on('input') });
+});
+
+// Rule (Back between the tabs): Escape in a field only leaves it, and the browser does not
+// empty it; the next Escape is the screen's.
+test('Escape in a field only leaves the field', () => {
+  const { calls, press } = startPage();
+  const field = on('input');
+  assert.equal(press('Escape', { target: field }), true);
+  assert.equal(press('Escape', { repeat: true }), true, 'still held');
+  assert.equal(field.left, 1);
+  assert.deepEqual(calls, []);
+  press('Escape');
   assert.deepEqual(calls, ['escape']);
 });
 

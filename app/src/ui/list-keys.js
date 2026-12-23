@@ -21,10 +21,11 @@ const BOTTOM_BARS = '.tab-bar, .action-bar';
  * @param {string} list.rows the selector of the rows' links
  * @param {string | null} list.startHref the address the start row leads to; the first row when no row does
  * @param {boolean} list.markNow marks the start row now (the screen was shown by a key)
- * @param {() => void} list.back what Back and Escape do
+ * @param {() => void} list.back what Back does
+ * @param {() => void} [list.escape] what Escape does when it is not the same as back
  * @returns {() => void} stops listening
  */
-export function startListKeys(root, { rows, startHref, markNow, back }) {
+export function startListKeys(root, { rows, startHref, markNow, back, escape }) {
   // No step: the marked row, or the start row when none is marked.
   const mark = (step = 0) => {
     const links = /** @type {HTMLElement[]} */ ([...root.querySelectorAll(rows)]);
@@ -37,7 +38,7 @@ export function startListKeys(root, { rows, startHref, markNow, back }) {
     markElement(root, row);
   };
   if (markNow) mark();
-  return onCommands(document, { previous: () => mark(-1), next: () => mark(1), back, inList: true });
+  return onCommands(document, { previous: () => mark(-1), next: () => mark(1), back, escape, inList: true });
 }
 
 /**

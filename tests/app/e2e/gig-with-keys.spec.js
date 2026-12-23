@@ -1,5 +1,6 @@
 // A gig played with the keys only, as with a foot pedal (product spec keyboard-and-pedal.md,
-// "Choosing in a list"; T-235): Setlists screen → setlist → play mode → back → another song,
+// "Choosing in a list", T-235; "Back between the tabs", T-239): Setlists screen → setlist →
+// play mode → back → another song → back through the tabs,
 // the start rows, a held Enter, the marked row between the bars, and no mark for a user who
 // taps. Which key does what and which row is next are unit tests (keys.test.js,
 // list-keys.test.js, resume.test.js).
@@ -87,6 +88,23 @@ test('a gig with the keys only', async ({ page }) => {
 
   await test.step('back to the Setlists screen, at the setlist just played', async () => {
     await keyboard.press('b');
+    await expectMarked(setlistRow(page, 'Gig'));
+  });
+
+  await test.step('Back goes on through the tabs, around to the setlists; Escape only leaves the search', async () => {
+    const search = page.getByRole('searchbox');
+    await keyboard.down('b');
+    await expect(search).toBeVisible();
+    await keyboard.down('b'); // a repeat of the held key
+    await keyboard.up('b');
+    await search.fill('Song 1');
+    await keyboard.press('Escape');
+    await expect(search).not.toBeFocused();
+    await expect(search).toHaveValue('Song 1');
+    await keyboard.press('Escape'); // nothing: were it Back too, the next key would lead to the setlists
+    await keyboard.press('b');
+    await expect(page.getByRole('heading', { name: 'Band', exact: true })).toBeVisible();
+    await keyboard.press('Backspace');
     await expectMarked(setlistRow(page, 'Gig'));
   });
 

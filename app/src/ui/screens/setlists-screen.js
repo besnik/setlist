@@ -26,7 +26,7 @@ import { startListKeys } from '../list-keys.js';
 import { moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { setlistHash } from '../routes.js';
-import { tabActions } from '../tabs.js';
+import { tabActions, tabCommands } from '../tabs.js';
 import { nameDialogIds, nameFailure, nameMessage } from '../components/name-dialog.js';
 import { NEW_SETLIST_DIALOG_ID, setlistList, setlistsView } from '../views/setlists-view.js';
 
@@ -122,7 +122,7 @@ export function createSetlistsScreen() {
           rows: '.setlist-row__open',
           startHref: lastId && setlistHash(lastId),
           markNow: navigation.byKey,
-          back: () => {}, // the top of the way; handled, so Android makes no system Back of an Escape
+          ...tabCommands(navigation),
         }),
       ];
       return () => {

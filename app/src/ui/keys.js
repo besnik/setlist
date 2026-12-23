@@ -5,7 +5,8 @@
 // act once and keeps the browser from acting on a handled key.
 //
 // - While a dialog (a question, a menu, the room panel) is open, the keys are its own.
-//   In a form field the keys type; only Escape stays the screen's.
+//   In a form field the keys type; Escape only leaves the field and keeps its text (Chromium's
+//   own Escape would empty a search field). The next Escape is the screen's.
 // - Enter does not press a button that has the focus from a tap or from a script (e.g.
 //   ui/full-screen.js): a pedal would skip a song after the screen was touched. Only Tab
 //   says that the user chose the button, so Enter presses it when Tab came after the last
@@ -34,7 +35,7 @@ const everyKey = (keys, action) => (action ? Object.fromEntries(keys.map((key) =
  * @param {() => void} [commands.open] what Enter does unless a button reached with Tab has the
  *   focus; without it Enter is the browser's own
  * @param {() => void} commands.back
- * @param {() => void} [commands.escape] what Escape does when it is not the same as back
+ * @param {() => void} [commands.escape] what Escape does outside a form field when it is not the same as back
  * @param {boolean} [commands.inList] the commands move through a list
  * @returns {() => void} stops listening
  */
@@ -44,6 +45,12 @@ export function onCommands(page, { previous, next, open, back, escape = back, in
   let tabbed = false; // Tab was used after the last tap
   const onAnyKey = (event) => { if (event.key === 'Tab') tabbed = true; }; // Alt + Tab too: Safari's way to the buttons
   const onPress = () => { tabbed = false; };
+
+  const onEscape = (/** @type {KeyboardEvent} */ event) => {
+    const field = /** @type {HTMLElement | null | undefined} */ (/** @type {Element} */ (event.target).closest?.(FIELDS));
+    if (field) field.blur();
+    else escape();
+  };
 
   const isForeign = (/** @type {KeyboardEvent} */ event) => {
     if (page.querySelector('dialog[open]')) return true;
@@ -63,7 +70,7 @@ export function onCommands(page, { previous, next, open, back, escape = back, in
     Backspace: back,
     b: back,
     B: back, // with Caps Lock on; Shift + B is left to the browser by onKeys
-    Escape: escape,
+    Escape: onEscape,
   }, isForeign, inList ? [...previousKeys, ...nextKeys] : []);
   return () => {
     page.removeEventListener('keydown', onAnyKey, true);

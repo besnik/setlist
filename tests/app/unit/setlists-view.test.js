@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { escapeHtml } from '../../../app/src/ui/html.js';
 import { setlistsView } from '../../../app/src/ui/views/setlists-view.js';
 import { songsView } from '../../../app/src/ui/views/songs-view.js';
-import { tabBar } from '../../../app/src/ui/components/tab-bar.js';
+import { tabBar, tabOnLeft } from '../../../app/src/ui/components/tab-bar.js';
 import { ATTACK_FIELDS } from '../attack-strings.js';
 
 const times = { createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-11-28T09:30:00.000Z' };
@@ -88,6 +88,12 @@ test('a setlist with songs has a Play button', () => {
 test('the header is in the list top bar', () => {
   const markup = String(setlistsView({ rows: [] }));
   assert.match(markup, /^\s*<div class="list-bar">\s*<header class="page-header page-header--inline">/);
+});
+
+// Rule (keyboard-and-pedal.md, Back between the tabs): to the tab on the left, around.
+test('the tab on the left of each tab', () => {
+  assert.deepEqual(['setlists', 'songs', 'band'].map(tabOnLeft), ['#/', '#/band', '#/setlists']);
+  assert.equal(tabOnLeft('setlist'), null, 'no tab');
 });
 
 // Rules (Navigation): the list screens have the tab bar; the shown screen's tab is active.

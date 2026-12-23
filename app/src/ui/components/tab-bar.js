@@ -2,7 +2,8 @@
 // Tab bar): the bar at the bottom of the Songs, Setlists and Band screens with one tab
 // for each. Tabs are links to the
 // screens' addresses with the action `switch-tab`; the screen's action (ui/tabs.js)
-// replaces the address instead of adding a history entry. The active tab is marked with aria-current. Pure: the active tab in, HTML out.
+// replaces the address instead of adding a history entry. The active tab is marked with aria-current. The keys of Back
+// go to the tab on the left (tabOnLeft). Pure: the active tab in, HTML or an address out.
 
 import { html } from '../html.js';
 import { BAND_HASH, SETLISTS_HASH, SONGS_HASH } from '../routes.js';
@@ -23,6 +24,16 @@ const TABS = [
   { tab: 'setlists', label: 'Setlists', hash: SETLISTS_HASH, icon: SETLISTS_ICON },
   { tab: 'band', label: 'Band', hash: BAND_HASH, icon: BAND_ICON },
 ];
+
+/**
+ * The address of the tab on the left of a screen's tab; the first tab's is the last one.
+ * @param {import('../routes.js').Route['screen']} screen
+ * @returns {string | null} null for a screen that is no tab
+ */
+export function tabOnLeft(screen) {
+  const place = TABS.findIndex(({ tab }) => tab === screen);
+  return place === -1 ? null : /** @type {typeof TABS[number]} */ (TABS.at(place - 1)).hash;
+}
 
 /**
  * @param {Tab} active the tab of the shown screen
