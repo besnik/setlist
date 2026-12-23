@@ -21,15 +21,15 @@ There are four commands — **Previous, Next, Open, Back** — and they mean the
 | **Previous** | ← or Page Up | previous song *(planned, T-240)* or setlist | previous song in the list | plays the previous song | the same up |
 | | ↓ / ↑ | as Next / Previous | as Next / Previous | scrolls the song text (the browser's own) | as → / ← |
 | **Open** | Enter | opens the marked song *(planned, T-240)* or setlist | plays from the marked song | in a live room: Follow, when it shows; else nothing | back to the start of the song |
-| **Back** | B or Backspace | to the tab on the left *(planned, T-239; until then nothing)* | to the Setlists screen | to the setlist, in one press | to the screen the song was opened from, in one press |
+| **Back** | B or Backspace | to the tab on the left | to the Setlists screen | to the setlist, in one press | to the screen the song was opened from, in one press |
 | | Escape | as B | to the Setlists screen | to the setlist; in full screen it turns full screen off first | as B; in full screen it turns full screen off first (works today) |
 
-What is not marked as planned works (T-234, T-235, T-236). The Band screen and the leader's room screen have fewer keys: [Live room](#live-room-t-236); on the Band screen Back goes to the tab on the left too *(planned, T-239)*.
+What is not marked as planned works (T-234, T-235, T-236, T-239). The Band screen and the leader's room screen have fewer keys: [Live room](#live-room-t-236); on the Band screen Back goes to the tab on the left too.
 
 - Rule: the keys are fixed; the app has no screen to change them. Every guitarist sets their own pedal to them, and the app is not fitted to one model (CEO, 2026-12-23).
 - Rule: a command may have more than one key, so that different pedals fit (CEO, 2026-12-23); all keys of one row of the table do exactly the same, except in the Song view, where the arrows and the Page keys scroll by a different step. Every command has at least one key that simple programmable pedals can send: letters, arrows, Page Up, Page Down, Space and Enter. So Back has a letter next to Backspace. Open has only Enter, which these pedals send; Space stays the browser's (it scrolls the text and presses buttons). The letter works also with Caps Lock on.
 - Rule: a key pressed together with Alt, Ctrl, Meta or Shift does nothing of the above; it is the browser's.
-- Rule: while a question, a menu or the room panel is open, only its own keys work (Escape closes it, Tab and Enter choose). The keys of the screen under it do nothing. In a text field all keys type; the search field of the Songs screen has a few exceptions (Escape: [T-239](#back-between-the-tabs-planned-t-239); ↓, ↑ and the Page keys: [T-240](#songs-screen-planned-t-240)).
+- Rule: while a question, a menu or the room panel is open, only its own keys work (Escape closes it, Tab and Enter choose). The keys of the screen under it do nothing. In a text field all keys type; the search field of the Songs screen has a few exceptions (Escape: [T-239](#back-between-the-tabs-t-239); ↓, ↑ and the Page keys: [T-240](#songs-screen-planned-t-240)).
 - Rule: a key that does something in the app does nothing else: Escape never goes back two screens. In play mode and in the lists, → ← Page Down and Page Up never scroll the page, also at the first and the last song or row and while held (in the lists ↓ and ↑ too).
 - Rule: a held key acts once, also when the screen changes under it (a foot resting on the pedal never skips songs, never opens a setlist and its song at once, and never goes back two screens). The one exception: in a list, held Next and Previous go on row by row. A held Escape acts once on every screen of the app: closing a question with it never closes the screen below.
 - Rule: quick separate presses are never lost, as quick taps in play mode.
@@ -51,7 +51,7 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 - Rule: given the setlist has no songs, or there are no setlists, then Next, Previous and Enter do nothing.
 - Rule: a user who only taps sees no difference: no row gets a ring and the scroll positions stay as they are ([Setlist](setlists.md#setlist)).
 
-### Back between the tabs *(planned, T-239)*
+### Back between the tabs *(T-239)*
 
 - Rule: on the Songs, Setlists and Band screens Back (B, Backspace and Escape alike) shows the tab on the left in the tab bar; from the first tab it goes around to the last: Setlists → Songs → Band → Setlists (CEO, 2026-12-23). So a pedal reaches every tab, and from the start of the app (Songs) two presses lead to the setlists.
 - Rule: it is the same switch as a tap on the tab ([Navigation](setlists.md#navigation-m006)): it adds nothing to the history, and each screen keeps its state (search text, tag filter, scroll position). The browser's own Back and Android's back gesture stay as they are: after a tap on a tag in the Song view they return to the song, while the key Back goes to the tab on the left.
@@ -99,7 +99,7 @@ The song is read here, not played in a row of songs, so Next and Previous move t
 - Rule: given the **Follow** button shows in play mode, then Enter does what a tap on it does ([Following in play mode](live-room.md#following-in-play-mode)), unless another button was reached with Tab. Given it does not show, Enter does nothing.
 - Rule: given play mode of a live room or of the guest setlist was closed with a key, then *Play* (or *Continue*) of that setlist is marked and in view on the screen that shows (the Band screen or the leader's room screen), so Enter leads back to play mode. Closed with a tap, nothing is marked.
 - Rule: given *Play* is marked on the Band screen when the member's room ends, then the mark goes with it to the card of the guest setlist, so Enter still plays.
-- Rule: on the leader's room screen B and Backspace do what Escape does. On the Band screen the three do nothing yet; with T-239 *(planned)* they go to the tab on the left ([Back between the tabs](#back-between-the-tabs-planned-t-239)).
+- Rule: on the leader's room screen B and Backspace do what Escape does. On the Band screen the three go to the tab on the left ([Back between the tabs](#back-between-the-tabs-t-239)).
 - Rule: on both screens Next and Previous stay the browser's (they scroll), and an Enter held since play mode opens nothing.
 
 ### Devices
@@ -109,10 +109,10 @@ The song is read here, not played in a row of songs, so Next and Previous move t
 
 ### The user guide
 
-The chapter covers play mode and the setup of a pedal *(T-234)*, the lists *(T-235)* and the live room *(T-236)*.
+The chapter covers play mode and the setup of a pedal *(T-234)*, the lists *(T-235)*, the live room *(T-236)* and the way from tab to tab *(T-239)*.
 
 - Rule: the [user guide](user-guide.md) has a chapter **Keyboard and foot pedal** (anchor `#keyboard`), between *Live room* and *Before a gig*. It says how to pair and set up a pedal, which modes fit (Page Up / Page Down, or left / right arrows; the up / down mode only scrolls in play mode), what two and four buttons can do, and which key does what on which screen. It is readable on a 320 px phone.
-- Rule *(planned, T-239)*: the chapter says that B, Backspace and Escape go from tab to tab, and how to get to the setlists from the start of the app with the pedal, in place of *Open the Setlists tab before the gig*.
+- Rule *(T-239)*: the chapter says that B, Backspace and Escape go from tab to tab, and how to get to the setlists from the start of the app with the pedal.
 - Rule *(planned, T-240)*: the chapter covers the list of songs and the Song view, and says that the up / down mode of a pedal scrolls there too, by a small step.
 - Rule *(planned, T-241)*: the chapter shows clearly, for every view, what the keys do there. How it looks is open: chosen by the CEO from a prototype with 2–3 variants in that task, and then specified here.
 - Rule: every change of the keys changes the table above and the chapter in the same pull request.
@@ -151,8 +151,8 @@ Working notes for M105.
 
 **T-239 and T-240:**
 
-- **Tab on the left** (T-239): the order of the tabs lives only in `components/tab-bar.js` (`TABS`); it gives the address of the tab before the active one, and the action sits next to `tabActions` in `ui/tabs.js` (`navigation.replace`). No screen names its neighbor. The active tab is taken from the address, not from the shown screen: the router changes the address at once but keeps the old screen and its keys until the data load, so a second quick press would be lost. The Songs screen has no keys today: it gets `onCommands` with Back only, and `startListKeys` with T-240.
-- **Search field:** `onCommands` treats every key but Escape in a field as the field's. T-239 needs the Escape that only leaves the field (Chromium's own Escape empties a search field, so it has to be prevented). T-240 needs the four keys that leave it; it stays an option of `ui/keys.js` / `ui/list-keys.js`, not a second key listener in the screen.
+- **Tab on the left** (T-239): the order of the tabs lives only in `components/tab-bar.js` (`TABS`); it gives the address of the tab before the active one, and the action sits next to `tabActions` in `ui/tabs.js` (`navigation.replace`). No screen names its neighbor. The active tab is taken from the address, not from the shown screen: the router changes the address at once but keeps the old screen and its keys until the data load, so a second quick press would be lost. Built as `tabOnLeft` and `backToTabOnLeft`. The Songs screen has `onCommands` with Back only; it gets `startListKeys` with T-240.
+- **Search field:** `onCommands` treats every key but Escape in a field as the field's, and Escape there only leaves the field, on every screen with commands (T-239; Chromium's own Escape empties a search field, so it is prevented). T-240 needs the four keys that leave it; it stays an option of `ui/keys.js` / `ui/list-keys.js`, not a second key listener in the screen.
 - **Start row** (T-240): the Songs screen gets `setLast` and drops it in `forget()` like the Setlists screen, and also on every change of the query (typing, a chip, `filterBy`, Clear search). The Song view reports the shown song by an `onOpen` option wired in `main.js`. The start address is read on each press, because it changes while the screen is shown; today `startListKeys` takes a fixed `startHref`.
 - **Scrolling** (T-240): a new small module, e.g. `ui/scroll-keys.js`: the steps as a pure function (height, line height → big and small step, unit tested) and the scroll itself. `onCommands` gives the same action to the arrows and the Page keys, so it needs a way to tell them apart. A smooth `scrollBy` started while another runs counts from the place on the way and loses a part of the step: keep the target and scroll to it; a scroll by hand resets the target. The target never leaves the page, else presses at the end pile up and the first press back seems to do nothing.
 - **Enter in the Song view:** `open` is the scroll to the top, through the same kept target as the steps (a Page Down right after it counts from the top). With an action for `open`, `ui/keys.js` also stops the Enter of a tapped button.
@@ -164,7 +164,7 @@ Working notes for M105.
 - Changing the keys in the app, and a screen that shows which key a pedal sends.
 - Long presses, double presses and combinations; many pedals turn those into keys of their own.
 - Pedals that send mouse clicks, media keys or MIDI (Web MIDI would be a new layer).
-- Keys on the other screens (the song picker, Edit setlist, Settings, forms), and Next and Previous on the Band screen. Until T-239 the Setlists tab is opened by hand before the gig.
+- Keys on the other screens (the song picker, Edit setlist, Settings, forms), and Next and Previous on the Band screen.
 - Marking *Play* on the Band screen when a key only switched to that tab; joining or starting a room by a pedal.
 - A key to the tab on the right: with three tabs, two presses of Back do it.
 - Scrolling by itself (autoscroll), and the next song from the end of the text in the Song view.

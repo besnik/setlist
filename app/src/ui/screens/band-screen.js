@@ -13,7 +13,8 @@
 // T-226), and the card stays; Remove asks first and then shows the screen again without it. A failed remove changes
 // nothing and reaches the app's one error message (ui/error-notice.js).
 // Keys (keyboard-and-pedal.md, *Live room*): after play mode closed by a key, its Play is
-// marked, and stays so when the room ends and Play moves to the guest setlist's card.
+// marked, and stays so when the room ends and Play moves to the guest setlist's card. Back
+// goes to the tab on the left (ui/tabs.js).
 
 import { removeGuestSetlist } from '../../data/guest-setlist-repository.js';
 import { listLedRooms } from '../../data/led-rooms-repository.js';
@@ -35,7 +36,7 @@ import { markPlayedLink } from '../list-keys.js';
 import { askLive } from '../live-question.js';
 import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
-import { tabActions } from '../tabs.js';
+import { backToTabOnLeft, tabActions } from '../tabs.js';
 import {
   BAND_ENDED_ID, BAND_GUEST_ID, BAND_OFFLINE_ID, BAND_QUESTION_ID, BAND_ROOMS_ID, JOIN_ROOM_ACTION, START_ROOM_ACTION,
   bandGuest, bandRooms, bandView, endedLine, offlineLine,
@@ -132,8 +133,7 @@ export function createBandScreen() {
         await removeGuestSetlist();
         if (root.contains(part(BAND_ROOMS_ID))) await navigation.replace(BAND_HASH);
       };
-      // The top of the way: handled, so Android makes no system Back of an Escape.
-      const stopKeys = onCommands(document, { back: () => {} });
+      const stopKeys = onCommands(document, { back: backToTabOnLeft(navigation) });
       const stop = delegate(root, 'click', {
         ...tabActions(navigation),
         [JOIN_ROOM_ACTION]: join,

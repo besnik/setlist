@@ -15,7 +15,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with three tabs, Songs, Setlists and Band. The tab of the shown screen is marked as active. *(Band, the third tab, by the same rules: M300, shown since T-223 — [live-room.md](live-room.md#band-tab).)*
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
 - Rule: switching tabs does not add to the history: the new screen's address replaces the current one. The browser's Back and Android's back gesture after a switch go where they went before the switch (e.g. out of the app), not to the other tab (CEO, 2026-11-29).
-- Rule *(planned, T-239)*: Back on a keyboard or a foot pedal (B, Backspace, Escape) switches to the tab on the left, around: [keyboard-and-pedal.md](keyboard-and-pedal.md#back-between-the-tabs-planned-t-239).
+- Rule *(T-239)*: Back on a keyboard or a foot pedal (B, Backspace, Escape) switches to the tab on the left, around: [keyboard-and-pedal.md](keyboard-and-pedal.md#back-between-the-tabs-t-239).
 - Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text, a tag filter (M203) and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
 - Rule: the tab bar is shown only on these two screens — not in a setlist, the song picker, the Song view or the song form.
 - Rule: the app still opens on the Songs screen ([app shell](app-shell.md#start-and-address)); the Setlists screen has the address `#/setlists`.
