@@ -40,12 +40,12 @@ test('two nicknames are the same with letter case ignored', () => {
   assert.notEqual(nicknameKey('Anna'), nicknameKey('Ana'));
 });
 
-// Zero-width joiner, soft hyphen, word joiner, Hangul filler, variation selector, a C1 control.
+// Zero-width joiner, soft hyphen, word joiner, variation selector, a C1 control.
 test('two nicknames are the same when only invisible characters or the width of a space differ (T-250)', () => {
-  for (const invisible of ['\u200D', '\u00AD', '\u2060', '\u3164', '\uFE0F', '\u0085']) {
+  for (const invisible of ['\u200D', '\u00AD', '\u2060', '\uFE0F', '\u0085']) {
     for (const name of [`An${invisible}na B`, `Anna B${invisible}`]) assert.equal(nicknameKey(name), nicknameKey('Anna B'), JSON.stringify(name));
   }
-  for (const name of ['Anna  B', 'Anna\u00A0B', 'Anna \u200D B', 'Anna B \u200D']) assert.equal(nicknameKey(name), nicknameKey('Anna B'), JSON.stringify(name));
+  for (const name of ['Anna  B', 'Anna\u00A0B', 'Anna\u3164B', 'Anna\uFFA0B', 'Anna\u2800B', 'Anna \u200D B', 'Anna B \u200D']) assert.equal(nicknameKey(name), nicknameKey('Anna B'), JSON.stringify(name));
   assert.equal(nicknameKey('Re\u200D\u0301ka'), nicknameKey('R\u00e9ka'));
   assert.notEqual(nicknameKey('Anna B'), nicknameKey('AnnaB'));
 });

@@ -8,10 +8,10 @@ import { cleanLine } from './song-fields.js';
 export const MAX_NICKNAME_LENGTH = 24;
 
 // Characters that show nothing: the ones Unicode tells a font to leave out (joiners, the
-// soft hyphen, fillers, variation selectors), control and format characters. A blank Braille
-// cell looks like a space, but is none for `\s`.
+// soft hyphen, variation selectors), control and format characters. The Hangul fillers and
+// the blank Braille cell are drawn as a space, though `\s` does not hold them.
 const SHOWS_NOTHING = /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}]/gu;
-const SPACES = /[\s\u2800]+/g;
+const SPACES = /[\s\u2800\u3164\uFFA0]+/g;
 
 /**
  * What people see of a nickname, only to compare it: without the characters that show
