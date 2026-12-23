@@ -38,7 +38,13 @@ export function startSongNote(root) {
     button.setAttribute('aria-expanded', String(open));
     button.textContent = open ? 'Less' : 'More';
   };
-  const observer = new ResizeObserver(fit);
+  // On the next frame: fit may change the height of the watched note, which the browser
+  // reports as an error when it happens inside the observer's own call.
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(fit);
+  });
 
   const stopClicks = delegate(root, 'click', {
     'toggle-note': () => {
@@ -49,6 +55,7 @@ export function startSongNote(root) {
   return {
     fit,
     stop: () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       stopClicks();
     },

@@ -68,4 +68,20 @@ test('a private note is saved, shown under the artist and folded when long', asy
     await page.getByRole('button', { name: 'Previous song' }).click();
     await expect(toggle(page)).toHaveText('More');
   });
+
+  // Bug: the width changes with no window resize and the note becomes too long, so the
+  // ResizeObserver changes its own height: "loop completed with undelivered notifications",
+  // shown to the user as "Something went wrong".
+  await test.step('full screen folds a note that no longer fits, without an error', async () => {
+    await page.setViewportSize({ width: 390, height: 750 });
+    await page.goto(`./#/song/${SONG}`);
+    await saveNote(page, `${'slow '.repeat(30)}end`);
+    await expect(text(page)).toContainText('slow end');
+    await page.goto(`./#/play/setlist/sample-setlist/${SONG}`);
+    await expect(text(page)).toContainText('slow end');
+    await expect(toggle(page)).toBeHidden(); // at most 5 lines
+    await page.locator('[data-action="toggle-full-screen"]:visible').first().click(); // narrower: 6 lines
+    await expect(toggle(page)).toBeVisible();
+    await expect(page.getByText('Something went wrong')).toHaveCount(0);
+  });
 });
