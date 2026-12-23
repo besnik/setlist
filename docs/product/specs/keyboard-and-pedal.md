@@ -76,7 +76,7 @@ The song is read here, not played in a row of songs, so Next and Previous move t
 
 - Rule: Page Down and Page Up scroll the text by **a third** of the height it has on the screen: from the stage top bar to the bottom of the window, in full screen the whole window. The reader keeps two thirds of what was on the screen.
 - Rule: the arrows (→ ↓ down, ← ↑ up) scroll by a **small step** of four lines at the current font size, which is two lines of lyrics with their chords, but never by more than half of the big step (a phone on its side, a big font).
-- Rule: both steps are a first proposal. The CEO tries them with the pedal in the pull request of T-240, and the numbers chosen go into this spec.
+- Both steps were confirmed by the CEO in the pull request of T-240 (2026-12-23).
 - Rule: the text moves smoothly, so the eye can follow it; given the device asks for less motion (`prefers-reduced-motion`), then it jumps.
 - Rule: quick presses add up: two quick presses move the text by two steps.
 - Rule: at the end and at the start of the page a key moves the text only as far as it goes, then does nothing. It never opens another song and never closes the song.
