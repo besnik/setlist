@@ -15,7 +15,7 @@ Keep all your songs in one searchable list. Open a song to read it with highligh
   <tr>
     <td align="center"><img src="docs/screenshots/songs.png" alt="The Songs screen: a searchable list of songs with their keys" width="240"><br><sub><b>List</b></sub></td>
     <td align="center"><img src="docs/screenshots/song.png" alt="A song with lyrics and highlighted chords" width="240"><br><sub><b>Song</b></sub></td>
-    <td align="center"><img src="docs/screenshots/song-edit.png" alt="The Edit song form with title, artist, key, format, notation and text" width="240"><br><sub><b>Edit</b></sub></td>
+    <td align="center"><img src="docs/screenshots/song-edit.png" alt="The Edit song form with title, artist, key, tags, format and notation" width="240"><br><sub><b>Edit</b></sub></td>
   </tr>
 </table>
 
