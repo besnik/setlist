@@ -3,13 +3,14 @@
 // folder; it uploads nothing.
 //
 //   node tools/build.js prod <out>
-//     app/ unchanged (the Worker's production, indexable by search engines).
+//     app/ unchanged (the Worker's production, indexable by search engines) plus the
+//     _headers file.
 //   node tools/build.js preview <out> --commit <sha> --pr <number>
 //     app/ with the commit appended to VERSION in sw.js (`2026.12.12.3+fd0240d`),
 //     so every push to a pull request is a new version and the preview updates;
 //     the strip `Preview - GitHub PR-<number>` at the top of every .html page (the
 //     app and the pages of the user guide), a link to
-//     the pull request, so a preview cannot be mistaken for prod; plus the _headers file with noindex.
+//     the pull request, so a preview cannot be mistaken for prod; plus the _headers file of prod with noindex added.
 //
 // Cloudflare reads _headers and does not serve it. No file is added under the app's
 // own paths, so the offline file list (FILES in sw.js) stays as it is.
@@ -23,8 +24,16 @@ const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const APP_DIR = join(ROOT, 'app');
 const USAGE = 'Usage: node tools/build.js prod <out>\n       node tools/build.js preview <out> --commit <sha> --pr <number>';
 
-/** The _headers file of a preview: keeps search engines from listing any file of the folder. */
-export const NOINDEX_HEADERS = '/*\n  X-Robots-Tag: noindex\n';
+/**
+ * The _headers file, for every file of the folder (ARCHITECTURE.md, Security): no page of
+ * another site shows the app in a frame, and a browser never guesses the type of a file.
+ * `frame-ancestors` is here because a policy in a <meta> tag cannot hold it; the rest of
+ * the policy stays in the pages, and a browser applies both.
+ */
+export const HEADERS = "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n";
+
+/** The line a preview adds to HEADERS: keeps search engines from listing any file of the folder. */
+export const NOINDEX_HEADER = '  X-Robots-Tag: noindex\n';
 
 /** The repository whose pull requests have previews; the strip links back to it. */
 export const REPOSITORY = 'https://github.com/besnik/setlist';
@@ -117,8 +126,8 @@ export function build({ mode, out, commit, pr }, appDir = APP_DIR) {
         throw new Error(`${file}: ${error.message}`, { cause: error });
       }
     }
-    writeFileSync(join(out, '_headers'), NOINDEX_HEADERS);
   }
+  writeFileSync(join(out, '_headers'), mode === 'preview' ? HEADERS + NOINDEX_HEADER : HEADERS);
 }
 
 function main() {

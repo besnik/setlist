@@ -17,7 +17,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 - Rule: the preview of a pull request opens at its own `workers.dev` address made from the pull request's number, e.g. `https://pr-212-setlist.halitestudios.workers.dev/` for pull request #212 (the form is Cloudflare's: `<preview name>-<worker>.<subdomain>.workers.dev`; only the number, never the branch name, short and readable — the CEO, 2026-12-13). The address stays the same for every new push to the pull request.
 - Rule: every address is a separate app on the device. Given songs, setlists or settings saved in one, then no other sees them; each has its own offline copy and, when installed, its own icon on the home screen.
 - Rule: every app follows [Install and offline](install-offline.md) — install, offline use and updates work the same at each address.
-- Rule: the prod app is exactly the app in the repository at the merged commit: nothing is added or changed on the way, and it shows none of the preview marks below.
+- Rule: the prod app is exactly the app in the repository at the merged commit: no file is changed on the way, only response headers are added ([Response headers](#response-headers-t-249)), and it shows none of the preview marks below.
 
 ### Previews *(M103)*
 
@@ -45,6 +45,11 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 - Rule: `index.html` says what the app is in a `<meta name="description">` and names its official address in a `<link rel="canonical">` — `https://setlist.halitestudios.workers.dev/`.
 - Rule: every file of a preview is served with `X-Robots-Tag: noindex` (Cloudflare adds it to `workers.dev` previews; the build adds it too, so a custom domain for previews later does not change that).
 - Rule: no address has a `robots.txt` that forbids pages: a crawler that may not fetch a page never sees its `noindex`.
+
+### Response headers *(T-249)*
+
+- Rule: given a page of any site that puts the prod app, a preview, the user guide or the terms into a frame, then the browser shows nothing of it there. A link to the app works as before.
+- Rule: every file of prod and of a preview is served with `X-Content-Type-Options: nosniff`: the browser uses it only as the type it is served with.
 
 ### A preview is marked *(M103)*
 
