@@ -10,7 +10,8 @@
 |---|---|---|---|---|---|---|
 | Statuses and compaction | GM | n/a | n/a | n/a | n/a | not measured |
 | End-of-milestone architecture review | engineering-lead | strong | 225,075 | 2:26 | 32 | no rebuild needed; 3 cheap fixes in the PR, 1 cleanup task proposed (T-233), 1 new tech-debt entry, 3 entries corrected |
-| Light QA of the compaction | qa-lead | standard | QA_ROW |
+| Light QA of the compaction | qa-lead | standard | 165,138 | 1:23 | 30 | 0 blocking, 3 should-fix (fixed), 4 nits (fixed) |
+| **Total** | | | **390,213** | **3:49** | **62** | |
 
 ## What drove cost
 
