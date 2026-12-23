@@ -12,7 +12,7 @@
 // It keeps the scroll position of the setlist shown last while the app is open, so
 // closing play mode returns to the same place in the list; another setlist starts at the top.
 // Continue (play-mode.md): when play mode left a place in this setlist (data/settings-
-// repository.js, at most 12 hours old, a song that is not the first), the Play pill
+// repository.js, at most 12 hours old, neither the first nor the last song), the Play pill
 // reads Continue and leads to that song, its row is marked, and the list is scrolled to it
 // in place of the remembered scroll.
 // Keys (keyboard-and-pedal.md): ui/list-keys.js marks a song to play, starting at the one

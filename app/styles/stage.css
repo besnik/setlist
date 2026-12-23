@@ -676,7 +676,7 @@
   font-family: var(--font-mono);
   font-size: var(--sheet-size, 16px);
   font-weight: 400;
-  line-height: 1.5;
+  line-height: 1.5; /* also LINE_HEIGHT in ui/scroll-keys.js */
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

@@ -8,7 +8,8 @@
 
 const BIG_STEP = 1 / 3; // of the height the text has on the screen
 const SMALL_STEP_LINES = 4; // two lines of lyrics with their chords
-const LINE_HEIGHT = 1.5; // of the font size, as in the sheet (styles/stage.css)
+const LINE_HEIGHT = 1.5; // of the font size: the plain sheet's (styles/stage.css, .song-sheet; change
+// both together). Near enough for a ChordPro sheet, whose chord rows are lower.
 
 /**
  * How far one press scrolls.

@@ -26,7 +26,8 @@
 //   leaves to the previous website). Back and the Android back gesture need no code.
 // - Continue (play-mode.md): each song shown (also the first, also after a move) is stored
 //   as the setlist's place (setResume). Nothing is cleared when play mode is left: the
-//   Setlist screen ignores a place on the first or the last song (domain/resume.js).
+//   Setlist screen offers no Continue on the first or the last song, but its keys start
+//   there (domain/resume.js).
 //   A storage that refuses is no reason to stop playing: the failure is logged.
 // - Transpose (songs.md, Transpose): the key chip and the transpose panel of the Song
 //   view (ui/transpose.js); the panel is closed whenever another song shows, and a

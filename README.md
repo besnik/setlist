@@ -42,6 +42,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Bring songs in** — paste a ChordPro text and the form fills itself in. A ready-made AI prompt helps you turn a photo or a PDF of a song into such a text in any AI chat.
 - **Setlists** — build setlists for gigs, rehearsals or jam sessions and put the songs in order.
 - **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
+- **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, turns the songs, goes back to the setlist and starts another song. [Which key does what](https://setlist.halitestudios.workers.dev/guide/#keyboard).
 - **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
 - **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, everything works without a connection.
 - **Export and import** — share songs and setlists as files, and back up everything to one file.

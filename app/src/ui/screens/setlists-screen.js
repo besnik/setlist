@@ -7,7 +7,8 @@
 // from it shows this screen with the new setlist at the top of the list. A row opens
 // its setlist (a link).
 // The screen keeps its scroll position in memory while the app is open (restored when
-// it shows again; forget() drops it, after Reset data); the tab bar switches to the Songs screen (ui/tabs.js), the More
+// it shows again; forget() drops it, after Reset data); the tab bar and the keys of Back
+// switch to the other tabs (ui/tabs.js), the More
 // menu imports a file and backs up the songbook (ui/library-actions.js; after an
 // import the screen loads again). The keys (ui/list-keys.js, keyboard-and-pedal.md) mark a
 // setlist to open, starting at the one opened or played last (setLast). Damaged

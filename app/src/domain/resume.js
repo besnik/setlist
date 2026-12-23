@@ -1,8 +1,9 @@
 // Where a setlist was left in play mode (product spec play-mode.md, "Continue"): per
 // setlist the song that was shown last and when. Pure rules, no storage (the repository
 // is data/settings-repository.js): reading what is stored, the 12-hour lifetime and
-// which song the Setlist screen marks and which one its keys start at. A place is never cleared: it simply stops
-// counting (after 12 hours, or when it is on the first or the last song).
+// which song the Setlist screen marks and which one its keys start at. A place is never
+// cleared: after 12 hours it stops counting, and on the first or the last song it is no place
+// to continue from, only where the keys start right after play mode.
 
 /** How long a place is kept after the last move in play mode. */
 export const RESUME_MAX_AGE_MS = 12 * 60 * 60 * 1000;
