@@ -25,7 +25,10 @@ Build a setlist for a gig, add songs to it and put them in order. Play it song b
 
 <table>
   <tr>
+    <td align="center"><img src="docs/screenshots/setlists.png" alt="The Setlists screen: a list of setlists with the number of songs and a Play button on each" width="240"><br><sub><b>Setlists</b></sub></td>
     <td align="center"><img src="docs/screenshots/setlist.png" alt="A setlist with the second song marked as current and a Continue button" width="240"><br><sub><b>Setlist</b></sub></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/screenshots/setlist-add.png" alt="Choose songs: songs to add to a setlist, with checkboxes" width="240"><br><sub><b>Add</b></sub></td>
     <td align="center"><img src="docs/screenshots/play.png" alt="Play mode: one song full screen, with Previous and Next" width="240"><br><sub><b>Play</b></sub></td>
   </tr>
