@@ -24,19 +24,21 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 1. **Header** — the Setlist icon and the name "Setlist", and on the right a small link *Halite Studios* to the studio home page.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://setlist.halitestudios.workers.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://setlist.halitestudios.workers.dev/guide/` in the same tab.
-   - Rule: under the buttons a muted status line says that Setlist is free and in preview (it still grows), the same honesty as the README.
+   - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).
 3. **How it works** — three steps, each with a short heading, one or two sentences and a screenshot: *Add your songs* → *Build a setlist* → *Play the gig*.
-4. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
-5. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
-6. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (only on the device; back them up; sync through the user's own Google Drive is optional; not a backup) · Do I need an account? (no) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
-7. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
+4. **Live room** — a section of its own (CEO, 2026-12-23, T-243): what a live room is, that nobody needs an account, and two screenshots (the leader's room, a member with *Follow*).
+   - Rule: it says that starting a room is by invitation, with no contact next to it.
+5. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
+6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
+7. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
+8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
-8. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
+9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
    - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
 
 ### Screenshots
 
-- Rule: the page uses four of the README's screenshots (`docs/screenshots/`: song, song-edit, setlist, play; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlist* and *play*.
+- Rule: the page uses six of the README's screenshots (`docs/screenshots/`: song, song-edit, setlist, play, room, room-follow; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlist* and *play*; *Live room* uses *room* and *room-follow*.
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
 - Rule: screenshots are served small enough for a phone: WebP, each image at most ~150 kB, a 1× and a 2× size by `srcset`.
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
@@ -65,8 +67,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
-- **Stage 2 (friends) — now:** all sections above in English, the status line "free, in preview", e-mail as the feedback channel.
-- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages (M311), and the status line updated when the app leaves preview. A social channel, if the CEO opens one, is added to *Author* then.
+- **Stage 2 (friends) — now:** all sections above in English, the status line "free and ready to use", e-mail as the feedback channel.
+- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages (M311). A social channel, if the CEO opens one, is added to *Author* then.
 - **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
 
 ## UX and visual design
@@ -86,6 +88,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - On a phone the page is one column; the hero screenshot is below the status line.
 - On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the studio link line up with the hero.
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
+- *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
 - *Install*: the three ways as small cards.
 - *Questions*: each question opens its answer in place (`<details>`, no script), one per row with a + / – marker.
@@ -95,7 +98,7 @@ The exact sizes, breakpoints and copied token values live in `setlist/landing.cs
 
 ## Copy
 
-*Approved by the CEO with this spec (2026-12-19). The page uses it word for word; a change of the copy is a change of this section.*
+*Approved by the CEO with this spec (2026-12-19), changed with T-243 (2026-12-23). The page uses it word for word; a change of the copy is a change of this section.*
 
 ### Title and description
 
@@ -113,7 +116,7 @@ The exact sizes, breakpoints and copied token values live in `setlist/landing.cs
 - Headline (`h1`): Your songs and setlists, ready for the gig
 - Line: Setlist is a simple songbook app for guitarists and musicians. Add your songs, build a setlist and play it on stage — even offline.
 - Buttons: **Open the app** · Read the guide
-- Status line: Free and in preview — I keep adding to it.
+- Status line: Free and ready to use — I keep adding to it.
 - Screenshot *song*, alt: A song with lyrics and highlighted chords
 
 ### How it works
@@ -121,11 +124,24 @@ The exact sizes, breakpoints and copied token values live in `setlist/landing.cs
 Heading (`h2`): How it works
 
 1. **Add your songs.** Write a song as chords over lyrics or as ChordPro, or paste a ChordPro text and the form fills itself in.
-   - Screenshot *song-edit*, alt: The Edit song form with title, artist, key, format, notation and text
+   - Screenshot *song-edit*, alt: The Edit song form with title, artist, key, tags, format and notation
 2. **Build a setlist.** Pick songs for a gig, a rehearsal or a jam and put them in order.
    - Screenshot *setlist*, alt: A setlist with the second song marked as current and a Continue button
 3. **Play the gig.** One song full screen, the next one a tap or swipe away. If you leave in the middle, Continue takes you back.
    - Screenshot *play*, alt: Play mode: one song full screen, with Previous and Next
+
+### Live room
+
+Heading (`h2`): Live room: the whole band on the same song
+
+Start a room from a setlist and send the band its PIN or a link. You let each player in, and everyone gets the setlist on their own device. When you move to the next song, their screens move too.
+
+Nobody needs an account. If the connection drops, everyone can keep playing: the setlist is already on their device.
+
+Note (small, muted): Starting a room is by invitation for now. Joining one needs only the PIN.
+
+- Screenshot *room*, alt: The leader's room screen: the PIN, Share link and Play, and three people in the room
+- Screenshot *room-follow*, alt: Play mode of a member who moved to another song, with a Follow button back to the band's song
 
 ### What you get
 
@@ -136,11 +152,13 @@ Heading (`h2`): What you get
 - **Bring songs in** — paste ChordPro; a ready-made AI prompt helps turn a photo or PDF into such a text.
 - **Setlists** — for gigs, rehearsals or jam sessions, in the order you want.
 - **Play mode** — one song at a time, with Continue where you left off.
+- **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, changes the songs while your hands stay on the guitar.
 - **Readable on stage** — font size, columns on wide screens, full screen, printing; the screen stays on.
-- **Offline first** — songs live on your device and everything works without a connection.
+- **Live room** — share a setlist with your band; their screens follow yours from song to song. Starting a room is by invitation for now.
+- **Offline first** — your songs live on your device and play without a connection.
 - **Export and import** — share songs and setlists as files, back up everything to one file.
 - **Color theme** — light, dark or automatic, with a choice of accent colours.
-- **Sync (optional)** — through your own Google Drive; no server of mine, no accounts.
+- **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist.
 
 ### Install
 
@@ -160,10 +178,10 @@ Link: Install details in the guide (to `https://setlist.halitestudios.workers.de
 
 Heading (`h2`): Questions
 
-- **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license. It is in preview, so it still grows.
-- **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos linked in a song need a connection.
-- **Where are my songs stored?** Only on your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
-- **Do I need an account?** No. There are no accounts and no server of mine that holds your songs.
+- **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license. I keep adding to it.
+- **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos, sync and a live room need a connection; a setlist you got in a live room plays offline too.
+- **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
+- **Do I need an account?** No. There are no accounts in Setlist, not even for a live room. Only the optional sync uses your own Google account.
 - **Which devices?** Any phone, tablet or computer with a modern browser. Install it on Android, iPhone / iPad or a computer for its own icon and window. On iPhone, add it to the home screen so Safari does not clear your songs.
 - **Which song formats?** Chords over lyrics, or ChordPro. Chords are highlighted either way.
 - **How do I get my songs in?** Type them, or paste a ChordPro text and the form fills itself in. For a photo or PDF, the app has an AI prompt you can use in any AI chat. Details are in the guide.

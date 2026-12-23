@@ -479,7 +479,7 @@ Why: Back simply goes back and nothing is lost; asking on Back needed timing cod
 
 **Good to know**
 
-- Rule: the songs live only on this device and in this browser; *Back up everything* in the More menu of the Songs screen ([import-export.md](import-export.md#back-up-everything), M008) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). The README says so; the app shows nothing about it.
+- Rule: the songs live on this device and in this browser, unless the user shares or syncs them; *Back up everything* in the More menu of the Songs screen ([import-export.md](import-export.md#back-up-everything), M008) writes them to a file — keep a recent backup somewhere else. On iPhone, Safari and the app on the home screen keep separate songs, and Safari may delete the data of a website not added to the home screen after about seven days without use ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). The README says so; the app shows nothing about it.
 
 ### Bringing songs in *(M011)*
 
