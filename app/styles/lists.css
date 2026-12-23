@@ -355,7 +355,8 @@
   border-radius: var(--radius-card);
 }
 
-/* On the song to continue with the accent would not stand out. */
+/* On the song to continue with, the cursor takes the place of the accent edge: the two in
+   one color would run together (CEO, T-238). */
 .card-list .song-row--continue:focus-visible {
-  outline-color: var(--color-ink);
+  box-shadow: none;
 }
