@@ -175,7 +175,7 @@ test('one record or mark that cannot be used makes the file damaged', () => {
   assert.equal(errorOf(fileText({ songs: [song({ updatedAt: 'yesterday' })] })), 'damaged');
   assert.equal(errorOf(fileText({ setlists: [setlist({ songIds: ['s1', 's1'] })] })), 'damaged');
   assert.equal(errorOf(fileText({ setlists: [null] })), 'damaged');
-  for (const bad of [null, 'mark', mark({ kind: 'video' }), mark({ id: '' }), mark({ id: 7 }), mark({ deletedAt: '2026-12-03' }), mark({ deletedAt: undefined })]) {
+  for (const bad of [null, 'mark', mark({ kind: 'video' }), mark({ id: '' }), mark({ id: 7 }), mark({ id: 'x'.repeat(101) }), mark({ id: 'a\uD800' }), mark({ deletedAt: '2026-12-03' }), mark({ deletedAt: undefined })]) {
     assert.equal(errorOf(fileText({ deleted: [bad] })), 'damaged', JSON.stringify(bad));
   }
 });

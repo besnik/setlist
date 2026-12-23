@@ -9,6 +9,9 @@ import {
   FILE_LIMITS, FILE_MARKER, JSON_VERSION, fileSizeError, readLibraryFile, writeLibraryFile,
 } from '../../../app/src/domain/library-file.js';
 import { checkFileSetlist, checkFileSong, checkFileSongs } from '../../../app/src/domain/library-file-records.js';
+import { changeTime } from '../../../app/src/domain/change-time.js';
+import { validateSong } from '../../../app/src/domain/song-fields.js';
+import { validateDeletionMark } from '../../../app/src/domain/sync-file.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
 import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
 import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
@@ -274,6 +277,31 @@ test('a setlist of the file is cleaned and checked on its ids as in the file', (
   assert.equal(checkFileSetlist(setlist({ songIds: [1] })), null);
   assert.equal(checkFileSetlist([setlist()]), null);
   assert.deepEqual(Object.keys(checkFileSetlist({ ...setlist(), color: 'red' })), ['id', 'name', 'songIds', 'createdAt', 'updatedAt']);
+});
+
+// Rule: a record of the file whose times leave no room for a later change is damaged;
+// one at the end of the allowed times can still be changed and deleted.
+test('a song or a setlist of the file added or changed after the year 2999 is damaged', () => {
+  const last = '2999-12-31T23:59:59.999Z';
+  for (const time of ['3000-01-01T00:00:00.000Z', '9999-12-31T23:59:59.999Z']) {
+    for (const field of ['createdAt', 'updatedAt']) {
+      assert.equal(checkFileSong(song({ [field]: time })), null, `song ${field} ${time}`);
+      assert.equal(checkFileSetlist(setlist({ [field]: time })), null, `setlist ${field} ${time}`);
+    }
+  }
+  assert.notEqual(checkFileSetlist(setlist({ updatedAt: last })), null);
+  const kept = checkFileSong(song({ updatedAt: last }));
+  const changed = changeTime(TIME, kept.updatedAt);
+  assert.notEqual(validateSong({ ...kept, updatedAt: changed }), null);
+  assert.notEqual(validateDeletionMark({ kind: 'song', id: kept.id, deletedAt: changed }), null);
+});
+
+// Rule: a song with an id no address can hold is damaged; the rest of the file is read.
+test('a song of the file with an unusable id is left out and counted', () => {
+  const result = read({ songs: [song({ id: 'a\uD800' }), song({ id: 'x'.repeat(101) }), song()] });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.file.songs.map(({ id }) => id), ['s1']);
+  assert.equal(result.file.damaged.songs, 2);
 });
 
 // Rule (Security): a file is data from outside; attack strings are kept as written

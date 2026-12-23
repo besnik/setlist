@@ -61,6 +61,7 @@ test('validateSetlist rejects damaged records', () => {
     record({ name: 12 }), record({ name: undefined }), record({ name: '' }), record({ name: 'x'.repeat(101) }),
     record({ songIds: 'a,b' }), record({ songIds: undefined }), record({ songIds: ['a', 3] }), record({ songIds: ['a', ''] }),
     record({ songIds: ['a', 'b', 'a'] }), record({ songIds: Array.from({ length: 501 }, (_, i) => `s${i}`) }),
+    record({ id: 'x'.repeat(101) }), record({ id: 'a\uD800' }), record({ songIds: ['x'.repeat(101)] }), record({ songIds: ['\uDC00a'] }),
     record({ createdAt: 'yesterday' }), record({ updatedAt: undefined }),
   ];
   for (const value of damaged) assert.equal(validateSetlist(value), null, JSON.stringify(value)?.slice(0, 80));

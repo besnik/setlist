@@ -1,7 +1,8 @@
 // The check of the songs and setlists inside a Setlist file (product spec
 // import-export.md, "Checking the file"; ADR P-0010). Each record is checked exactly as
 // a record read from storage (validateSong, validateSetlist), after its one-line
-// fields are cleaned as the song form cleans them; a record that fails, or whose id
+// fields are cleaned as the song form cleans them, and its times must leave room for
+// later changes (hasUsableTimes); a record that fails, or whose id
 // came earlier in the file, is damaged and counted. Pure logic, no browser APIs.
 // The file's envelope (marker, version, limits) is checked in library-file.js.
 
@@ -19,6 +20,12 @@ import { cleanSetlistName, validateSetlist } from './setlists.js';
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const cleaned = (value) => (typeof value === 'string' ? cleanLine(value) : value);
+
+// The times of a file's record end with the year 2999: a change is always saved with a
+// later time (change-time.js), which must stay a date-time the app can read (isDateTime).
+// ISO date-times compare as texts.
+const TIMES_END = '3000';
+const hasUsableTimes = ({ createdAt, updatedAt }) => createdAt < TIMES_END && updatedAt < TIMES_END;
 
 /**
  * Checks one song of a file: the one-line fields (title, artist, key, source, video)
@@ -41,7 +48,7 @@ export function checkFileSong(record) {
     video: video === undefined ? undefined : cleaned(video),
     privateNote: typeof privateNote === 'string' ? cleanNote(privateNote) : privateNote,
   });
-  if (song === null || song.title === '') return null;
+  if (song === null || song.title === '' || !hasUsableTimes(song)) return null;
   if (song.source === '') delete song.source;
   if (song.video === '') delete song.video;
   if (song.privateNote === '') delete song.privateNote;
@@ -59,7 +66,8 @@ export function checkFileSong(record) {
 export function checkFileSetlist(record) {
   if (!isObject(record)) return null;
   const { name } = /** @type {Record<string, unknown>} */ (record);
-  return validateSetlist({ ...record, name: typeof name === 'string' ? cleanSetlistName(name) : name });
+  const setlist = validateSetlist({ ...record, name: typeof name === 'string' ? cleanSetlistName(name) : name });
+  return setlist !== null && hasUsableTimes(setlist) ? setlist : null;
 }
 
 /**

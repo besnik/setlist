@@ -166,9 +166,25 @@ export function isDateTime(value) {
   return isDate(value, ISO_DATE_TIME);
 }
 
+/** The maximum length of the id of a song or a setlist (the app's own have 36 characters). */
+const RECORD_ID_LIMIT = 100;
+// Half of a character outside the basic plane, alone: no address can hold it.
+const HALF_CHARACTER = /\p{Surrogate}/u;
+
+/**
+ * True for a usable id of a song or a setlist: a text that is not empty, is at most
+ * RECORD_ID_LIMIT long and can be a part of an address (ui/routes.js). The one check of
+ * an id, for records, the songs of a setlist and deletion marks.
+ * @param {unknown} value
+ * @returns {value is string}
+ */
+export function isRecordId(value) {
+  return typeof value === 'string' && value !== '' && value.length <= RECORD_ID_LIMIT && !HALF_CHARACTER.test(value);
+}
+
 /**
  * Checks a record read from storage and returns it as a `Song`, or null when it is
- * damaged: not an object, a missing id, a field of the wrong type or longer than its
+ * damaged: not an object, a missing or unusable id (isRecordId), a field of the wrong type or longer than its
  * maximum, or a date that is not one. A missing or unknown format or notation is not
  * damage: it gets the fallback of "Song format" (`plain`, `unknown`), and a missing or
  * bad transposition counts as 0 (left out). Tags are cleaned, without repeats and
@@ -186,7 +202,7 @@ export function validateSong(record) {
   const keptTags = checkedTags(tags);
   const valid =
     keptTags !== null &&
-    typeof id === 'string' && id !== '' &&
+    isRecordId(id) &&
     isText(title, SONG_FIELD_LIMITS.title) &&
     isText(artist, SONG_FIELD_LIMITS.artist) &&
     isText(key, SONG_FIELD_LIMITS.key) &&

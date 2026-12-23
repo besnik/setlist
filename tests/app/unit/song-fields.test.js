@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SONG_FIELD_LIMITS, cleanFields, cleanLine, cleanNote, fieldsOf, sameFields, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
+import { routeOf, songHash } from '../../../app/src/ui/routes.js';
 import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
 
 const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', tags: [], privateNote: '', format: 'plain', notation: 'german', text: '', source: '', video: '', ...changes });
@@ -132,7 +133,7 @@ test('validateSong returns a valid record as a Song', () => {
 test('validateSong rejects a damaged record', () => {
   for (const damaged of [null, undefined, 'song', 42, []]) assert.equal(validateSong(damaged), null, String(damaged));
   const cases = {
-    id: [undefined, '', 7],
+    id: [undefined, '', 7, 'x'.repeat(101), 'a\uD800', '\uDC00a'],
     title: [undefined, 1, null, 'x'.repeat(201)],
     artist: [undefined, false, 'x'.repeat(201)],
     key: [undefined, ['Am'], 'x'.repeat(21)],
@@ -145,6 +146,15 @@ test('validateSong rejects a damaged record', () => {
   };
   for (const [field, values] of Object.entries(cases)) {
     for (const value of values) assert.equal(validateSong(record({ [field]: value })), null, `${field}: ${JSON.stringify(value)}`);
+  }
+});
+
+// Rule (Saved on the device): an id of at most 100 characters is kept as it is, and an
+// address can hold it (ui/routes.js).
+test('validateSong keeps every id an address can hold', () => {
+  for (const id of ['x'.repeat(100), 'a/b?c#d%', 'pieseň 🎸']) {
+    assert.equal(validateSong(record({ id }))?.id, id);
+    assert.deepEqual(routeOf(songHash(id)), { screen: 'song', id });
   }
 });
 

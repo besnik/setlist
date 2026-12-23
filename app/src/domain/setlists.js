@@ -6,7 +6,7 @@
 // APIs. A setlist holds only song ids; its songs are looked up in the library when
 // shown, and an id with no song is left out (setlistSongs).
 
-import { cleanLine, isDateTime, validateSong } from './song-fields.js';
+import { cleanLine, isDateTime, isRecordId, validateSong } from './song-fields.js';
 
 /**
  * A setlist: the songs of one gig or rehearsal, in the order they are played.
@@ -66,7 +66,7 @@ export function setlistIsFull(songCount) {
 
 /**
  * Checks a record read from storage and returns it as a `Setlist`, or null when it
- * is damaged: not an object, a missing id, a name that is not text, empty or longer
+ * is damaged: not an object, a missing or unusable id (isRecordId), a name that is not text, empty or longer
  * than its maximum, a list of songs that is not a list of ids, holds more than the
  * maximum or a song twice, or a time that is not one. The result has only the fields
  * of the `Setlist` type (a copy); the record is not changed.
@@ -77,10 +77,10 @@ export function validateSetlist(record) {
   if (typeof record !== 'object' || record === null) return null;
   const { id, name, songIds, createdAt, updatedAt } = /** @type {Record<string, unknown>} */ (record);
   const valid =
-    typeof id === 'string' && id !== '' &&
+    isRecordId(id) &&
     typeof name === 'string' && name.trim() !== '' && name.length <= SETLIST_LIMITS.name &&
     Array.isArray(songIds) && songIds.length <= SETLIST_LIMITS.songs &&
-    songIds.every((songId) => typeof songId === 'string' && songId !== '') &&
+    songIds.every(isRecordId) &&
     new Set(songIds).size === songIds.length &&
     isDateTime(createdAt) && isDateTime(updatedAt);
   if (!valid) return null;
