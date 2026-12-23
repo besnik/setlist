@@ -1,10 +1,11 @@
 // Choosing a row of a list with the keys (product spec keyboard-and-pedal.md, "Choosing
-// in a list"; M105): the Setlists and the Setlist screen. Previous and Next move the mark
+// in a list"; M105): the Songs, the Setlists and the Setlist screen. Previous and Next move the mark
 // from row to row. The mark is the keyboard focus on the row's link, so its look is the
 // focus ring, and Enter opens the row as any focused link (ui/keys.js).
 //
 // The start row is marked at once when the screen was shown by a key, else by the first
-// Previous or Next. The rows are read on every press, so a list drawn again needs nothing.
+// Previous or Next, also from the search field. The rows and the start row are read on every
+// press, so a list drawn again needs nothing.
 //
 // The Band screen and the leader's room screen have no list to go through; after play mode
 // closed by a key they mark its Play link the same way (markPlayedLink, "Live room"; T-236).
@@ -14,12 +15,14 @@ import { onCommands } from './keys.js';
 // What covers the page above and below a list; one of each is on a screen.
 const TOP_BARS = '.list-bar, .screen-bar';
 const BOTTOM_BARS = '.tab-bar, .action-bar';
+// The screens opened from the top bar of a tab screen, not from a row of its list.
+const BESIDE_LIST = new Set(['settings', 'about', 'new-song', 'export-songs', 'export-setlists']);
 
 /**
  * @param {HTMLElement} root the screen
  * @param {object} list
  * @param {string} list.rows the selector of the rows' links
- * @param {string | null} list.startHref the address the start row leads to; the first row when no row does
+ * @param {() => string | null} list.startHref the address the start row leads to; the first row when no row does
  * @param {boolean} list.markNow marks the start row now (the screen was shown by a key)
  * @param {() => void} list.back what Back does
  * @param {() => void} [list.escape] what Escape does when it is not the same as back
@@ -28,17 +31,27 @@ const BOTTOM_BARS = '.tab-bar, .action-bar';
 export function startListKeys(root, { rows, startHref, markNow, back, escape }) {
   // No step: the marked row, or the start row when none is marked.
   const mark = (step = 0) => {
+    const start = startHref();
     const links = /** @type {HTMLElement[]} */ ([...root.querySelectorAll(rows)]);
     const row = links[rowToMark({
       count: links.length,
       marked: links.indexOf(/** @type {HTMLElement} */ (document.activeElement)),
-      start: links.findIndex((link) => link.getAttribute('href') === startHref),
+      start: links.findIndex((link) => link.getAttribute('href') === start),
     }, step)];
     if (!row) return; // an empty list
     markElement(root, row);
   };
   if (markNow) mark();
-  return onCommands(document, { previous: () => mark(-1), next: () => mark(1), back, escape, inList: true });
+  return onCommands(document, { previous: () => mark(-1), next: () => mark(1), back, escape, through: 'list' });
+}
+
+/**
+ * Whether a tab screen marks its start row at once: a key showed it. Not after a screen that
+ * was opened from its top bar: the list then stays as it was scrolled (settings.md).
+ * @param {Pick<import('./router.js').Navigation, 'byKey' | 'shownBefore'>} navigation
+ */
+export function marksStartRow({ byKey, shownBefore }) {
+  return byKey && !BESIDE_LIST.has(shownBefore?.screen ?? '');
 }
 
 /**

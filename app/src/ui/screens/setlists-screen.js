@@ -22,7 +22,7 @@ import { cleanSetlistName, setlistCountLabel, setlistNameErrors, setlistSongs, s
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { html, render } from '../html.js';
-import { startListKeys } from '../list-keys.js';
+import { marksStartRow, startListKeys } from '../list-keys.js';
 import { moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { setlistHash } from '../routes.js';
@@ -120,8 +120,8 @@ export function createSetlistsScreen() {
         delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(navigation), 'new-setlist': create }),
         startListKeys(root, {
           rows: '.setlist-row__open',
-          startHref: lastId && setlistHash(lastId),
-          markNow: navigation.byKey,
+          startHref: () => lastId && setlistHash(lastId),
+          markNow: marksStartRow(navigation),
           ...tabCommands(navigation),
         }),
       ];

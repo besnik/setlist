@@ -65,7 +65,7 @@ export function createSetlistScreen({ onOpen }) {
         delegate(root, 'click', { back: navigation.close, ...setlistMenuActions(setlist.id, navigation) }),
         startListKeys(root, {
           rows: '.song-row',
-          startHref: startId && playSetlistHash(setlist.id, startId),
+          startHref: () => startId && playSetlistHash(setlist.id, startId),
           markNow: navigation.byKey,
           back: navigation.close,
         }),

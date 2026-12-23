@@ -63,8 +63,12 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
 
   // Keyboard: Tab order chip, −1, +1, Reset (disabled: skipped), Done (in the Song view
   // Add to setlist at the end of the artist row comes after the chip; T-151); Escape
-  // closes the panel only.
-  await chip(page).press('Enter');
+  // closes the panel only. Enter presses a button only when Tab reached it after the last tap
+  // (keyboard-and-pedal.md), so the way starts with Tab, back to the chip.
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(chip(page)).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(panel(page)).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Add to setlist' })).toBeFocused();
