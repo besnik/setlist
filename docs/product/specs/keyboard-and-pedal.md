@@ -36,7 +36,7 @@ What works today: everything in the table (T-234, T-235) except Follow, which is
 
 ### Choosing in a list *(T-235)*
 
-On the Setlists screen and the Setlist screen, one row can be **marked for the keys**. The mark is the keyboard focus, not a new kind of selection, so it shows as the app's focus ring.
+On the Setlists screen and the Setlist screen, one row can be **marked for the keys**. The mark is the keyboard focus, not a new kind of selection, so it shows as the focus ring of the row ([the cursor](#ux-and-visual-design)).
 
 - Rule: Next marks the row below, Previous the row above. At the last or first row the mark stays: nothing wraps around.
 - Rule: the marked row is always fully in view, not under the top bar, the bottom bar or the tab bar. This holds for the start row too: the list scrolls from the kept scroll position only as far as needed.
@@ -77,7 +77,9 @@ The chapter covers play mode and the setup of a pedal *(T-234)* and the lists *(
 
 ## UX and visual design
 
-No new element and no change of layout: the mark is the focus ring the rows already have (2 px, accent, inside the card). The song to continue with keeps its own mark (tint and accent edge); a row can have both.
+No new element and no change of layout: the mark is the keyboard focus of the row, drawn as **the cursor**: a 3 px dashed accent outline with rounded corners (`--radius-card`), just inside the row. On the Setlists screen it goes around the whole card, with the Play button. The song to continue with keeps its own mark (tint and accent edge); a row can have both. The song rows of the Songs screen show the same cursor when reached with Tab.
+
+Chosen by the CEO in a prototype (T-235, 2026-12-23): a thin solid ring blended with the edge and tint of the song to continue with. Rejected: dashed with square corners, a thick solid or a dashed ring in black or white, a row in inverted colors.
 
 ```
 ┌────────────────────────────────┐
@@ -85,13 +87,11 @@ No new element and no change of layout: the mark is the focus ring the rows alre
 ├────────────────────────────────┤
 │▌ 2  House of the Rising…   Am  │  ▌ tint: Continue (as today)
 ├────────────────────────────────┤
-│┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓│
-│┃ 3  Scarborough Fair       Em ┃│  ring: marked for the keys
-│┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛│
+│╭╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮│
+│╎ 3  Scarborough Fair       Em ╎│  dashed: the cursor
+│╰╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╯│
 └────────────────────────────────┘
 ```
-
-Whether the ring is strong enough from a standing player's distance is tried on the preview of T-235 (see *Open questions*).
 
 ## Notes for Design / Engineering
 
@@ -123,4 +123,4 @@ Merging the spec PR accepts the recommendations of 1–3.
 1. **Page Down in play mode** is the next song; today it scrolls the text by a page (a side effect of the browser). *Recommendation:* the next song — it is what most pedals send, and ↓ and Space still scroll.
 2. **Back in full screen:** Escape takes two presses and leaves full screen off. *Recommendation:* keep Escape as decided on 2026-12-16 and add B and Backspace as a Back in one press. Two keys, because some pedals can send only letters, arrows, Page Up, Page Down, Space and Enter. The other way: Escape closes at once too, as B and Backspace do.
 3. **Follow** in a live room on Enter, or on a key of its own (e.g. F). *Recommendation:* Enter: it has no other job in play mode, and a pedal with four buttons is enough.
-4. **Is the focus ring visible enough on stage?** Decided by the CEO on the preview of T-235. If not, the candidates are a thicker ring, or a filled row.
+4. **Is the focus ring visible enough on stage?** Decided (CEO, 2026-12-23): the dashed cursor, see *UX and visual design*; tried in a prototype at a reduced size, a real stage comes with T-237.

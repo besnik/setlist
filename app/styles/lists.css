@@ -335,7 +335,16 @@
   border-radius: 0;
 }
 
-.card-list .song-row:focus-visible,
 .card-list .checkbox-row:has(.checkbox-row__box:focus-visible) {
   outline-offset: -2px;
+}
+
+/* The cursor: the keyboard focus on a row that opens something (a song row, a setlist
+   card), moved by the keys or a foot pedal. Dashed and rounded, so it does not blend with
+   the edge and tint of the song to continue with (CEO, T-235, variant A2). */
+.card-list .song-row:focus-visible,
+.setlist-row:has(.setlist-row__open:focus-visible) {
+  outline: 3px dashed var(--color-accent);
+  outline-offset: -5px;
+  border-radius: var(--radius-card);
 }

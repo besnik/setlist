@@ -56,14 +56,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The ring goes around the whole card, as its pressed color does (CEO, T-235). */
+/* The cursor goes around the whole card (lists.css, "The cursor"). */
 .setlist-row__open:focus-visible {
   outline: none;
-}
-
-.setlist-row:has(.setlist-row__open:focus-visible) {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
 }
 
 .setlist-row__name,

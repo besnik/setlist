@@ -29,7 +29,7 @@ async function expectMarked(row) {
       below: document.querySelector('.tab-bar, .action-bar').getBoundingClientRect().top - box.bottom,
     };
   });
-  expect(seen.ring).toBe('solid');
+  expect(seen.ring).toBe('dashed');
   expect(seen.above).toBeGreaterThanOrEqual(-0.5); // the browser scrolls by whole device pixels
   expect(seen.below).toBeGreaterThanOrEqual(-0.5);
 }
