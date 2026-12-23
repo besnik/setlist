@@ -27,15 +27,20 @@ export function tabActions(navigation) {
 }
 
 /**
- * What Back does on the tab screens, for their `onCommands` or `startListKeys`: shows the tab
- * on the left. The tab is read from the address, not from the shown screen: that one stays, with
- * its keys, until the next one has its data, and a quick second press is a second step.
+ * The commands that all tab screens share, for their `onCommands` or `startListKeys`. Back shows
+ * the tab on the left. The tab is read from the address, not from the shown screen: that one
+ * stays, with its keys, until the next one has its data, and a quick second press is a second
+ * step. Escape closes things, and here is nothing to close: it does nothing, but is handled, so
+ * Android makes no system Back of it.
  * @param {import('./router.js').Navigation} navigation the shown screen's
- * @returns {() => void}
+ * @returns {{ back: () => void, escape: () => void }}
  */
-export function backToTabOnLeft(navigation) {
-  return () => {
-    const hash = tabOnLeft(routeOf(location.hash).screen);
-    if (hash) navigation.replace(hash); // else another screen is on its way, e.g. a setlist just opened
+export function tabCommands(navigation) {
+  return {
+    back: () => {
+      const hash = tabOnLeft(routeOf(location.hash).screen);
+      if (hash) navigation.replace(hash); // else another screen is on its way, e.g. a setlist just opened
+    },
+    escape: () => {},
   };
 }

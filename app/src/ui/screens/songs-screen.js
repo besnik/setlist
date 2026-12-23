@@ -29,7 +29,7 @@ import { onCommands } from '../keys.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { markTagOn } from '../tag-chips.js';
-import { backToTabOnLeft, tabActions } from '../tabs.js';
+import { tabActions, tabCommands } from '../tabs.js';
 import { BACKUP_REMINDER_ID, songCount, songList, songsView, versionLine } from '../views/songs-view.js';
 
 /** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void, filterBy: (tagKey: string) => void }} */
@@ -100,7 +100,7 @@ export function createSongsScreen() {
             if (await backUpEverything(/** @type {HTMLElement} */ (button))) hideReminder();
           },
         }),
-        onCommands(document, { back: backToTabOnLeft(navigation) }),
+        onCommands(document, tabCommands(navigation)),
       ];
       return () => {
         scroll = window.scrollY;

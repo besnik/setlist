@@ -36,7 +36,7 @@ import { markPlayedLink } from '../list-keys.js';
 import { askLive } from '../live-question.js';
 import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
-import { backToTabOnLeft, tabActions } from '../tabs.js';
+import { tabActions, tabCommands } from '../tabs.js';
 import {
   BAND_ENDED_ID, BAND_GUEST_ID, BAND_OFFLINE_ID, BAND_QUESTION_ID, BAND_ROOMS_ID, JOIN_ROOM_ACTION, START_ROOM_ACTION,
   bandGuest, bandRooms, bandView, endedLine, offlineLine,
@@ -133,7 +133,7 @@ export function createBandScreen() {
         await removeGuestSetlist();
         if (root.contains(part(BAND_ROOMS_ID))) await navigation.replace(BAND_HASH);
       };
-      const stopKeys = onCommands(document, { back: backToTabOnLeft(navigation) });
+      const stopKeys = onCommands(document, tabCommands(navigation));
       const stop = delegate(root, 'click', {
         ...tabActions(navigation),
         [JOIN_ROOM_ACTION]: join,

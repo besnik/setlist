@@ -91,7 +91,7 @@ test('a gig with the keys only', async ({ page }) => {
     await expectMarked(setlistRow(page, 'Gig'));
   });
 
-  await test.step('Back goes on through the tabs, around to the setlists; Escape first leaves the search', async () => {
+  await test.step('Back goes on through the tabs, around to the setlists; Escape only leaves the search', async () => {
     const search = page.getByRole('searchbox');
     await keyboard.down('b');
     await expect(search).toBeVisible();
@@ -101,7 +101,8 @@ test('a gig with the keys only', async ({ page }) => {
     await keyboard.press('Escape');
     await expect(search).not.toBeFocused();
     await expect(search).toHaveValue('Song 1');
-    await keyboard.press('Escape');
+    await keyboard.press('Escape'); // nothing: were it Back too, the next key would lead to the setlists
+    await keyboard.press('b');
     await expect(page.getByRole('heading', { name: 'Band', exact: true })).toBeVisible();
     await keyboard.press('Backspace');
     await expectMarked(setlistRow(page, 'Gig'));
