@@ -3,7 +3,7 @@
 **Setlist and songbook app for guitarists and musicians.**
 Add your songs, create setlists and start your gig — even offline.
 
-> **Status:** ready to use — I keep adding to it. **[Open the app](https://setlist.halitestudios.workers.dev/)** · **[Landing page](https://www.halitestudios.workers.dev/setlist/)**
+> **Status:** ready to use — I keep adding to it. **[Visit the Setlist website](https://www.halitestudios.workers.dev/setlist/)**
 
 ## Showcase
 
@@ -31,6 +31,14 @@ Build a setlist for a gig, add songs to it and put them in order. Play it song b
   </tr>
 </table>
 
+### Live room: the whole band on the same song
+
+Start a room from a setlist and send the band its PIN or a link. You let each player in, and everyone gets the setlist on their own device. When you move to the next song, their screens move too.
+
+Nobody needs an account. If the connection drops, everyone can keep playing: the setlist is already on their device, and following resumes when the connection is back.
+
+*Starting a room is by invitation for now. Joining one needs only the PIN.*
+
 ## Why Setlist?
 
 I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and most music apps need a connection exactly when the venue Wi-Fi fails. I built Setlist as the one simple place for my songs that just works on stage — and I am sharing it with other guitarists and musicians.
@@ -44,10 +52,11 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
 - **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, turns the songs, goes back to the setlist and starts another song. [Which key does what](https://setlist.halitestudios.workers.dev/guide/#keyboard).
 - **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
+- **Live room** — share a setlist with your band through a temporary room: they join with a PIN and their screens follow yours from song to song. Starting a room is by invitation for now.
 - **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, everything works without a connection.
 - **Export and import** — share songs and setlists as files, and back up everything to one file.
 - **Color theme** — light, dark or automatic, and a choice of accent colours.
-- **Sync (optional)** — keep your devices the same through your own Google Drive; the app has no server of its own and no accounts.
+- **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist and no server of mine in between.
 
 ## How to install
 
@@ -65,7 +74,7 @@ Open the app once with a connection so it can store itself; after that it starts
 
 - **Minimal** — does a few things and does them well.
 - **Fast** — opens instantly, even on an old phone.
-- **Private** — your songs stay on your device.
+- **Private** — your songs stay on your device unless you choose to share or sync them.
 - **Free and open** — open source under the MIT license.
 
 ## Good to know
@@ -73,6 +82,7 @@ Open the app once with a connection so it can store itself; after that it starts
 - **Your songs live only on this device**, in this browser. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
 - **Sync** is not a backup: a deleted song is deleted on every device. Keep making backups.
+- **A live room** needs an internet connection. Its setlist, with the songs, goes through the app's server and is deleted there when the room ends, after 24 hours at the latest. Everyone you let in keeps a copy on their device. More in [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/#privacy).
 - **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube. Videos need an internet connection.
 
 ## Contributing
