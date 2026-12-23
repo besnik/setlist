@@ -43,6 +43,7 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-accent` | `#e8501f` | `#ff7a4d` | Focus ring; later primary actions (next, save) |
 | `--color-chord` | `#c2410c` | `#ffa27d` | Key chip text; chord lines of the song sheet (from M003) |
 | `--color-tint` | `#fdece5` | `#2a1a14` | Key chip background |
+| `--color-now` | 26 % accent in the surface | 38 % accent in the surface | The song being played in a list: the marked row of a setlist, the current song of the room panel (T-238); mixed from the accent, so each accent colour has its own |
 | `--color-danger` | `#c8372a` | `#ff6b5e` | Destructive actions, error messages (from M005) |
 | `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M005); darker than the accent in light, so white text reads |
 | `--color-accent-fill-end` | `#c2410c` | `#ff7a4d` | The end of the fill's diagonal blend (`--color-accent-fill-gradient`, painted over the fill); the fill itself for a colour of its own, the pair's other colour for a pair (T-154) |
@@ -83,6 +84,8 @@ Approximate WCAG contrast ratios:
 | chord on bg (key on the page background) | 4.7 | 9.7 |
 | chord on tint (Play button of a setlist card, T-152) | 4.5 | 8.5 |
 | accent (focus ring) on bg | 3.4 | 7.4 |
+| now on surface, in every accent colour (at least 1.35) | 1.4 | 2.0 |
+| ink on now, in every accent colour (at least 4.5) | 12.9 | 7.5 |
 | danger on surface / bg | 5.2 / 4.7 | 6.2 / 6.8 |
 | on-accent on accent-fill | 5.2 | 7.4 |
 | on-accent on danger | 5.2 | 6.8 |
@@ -206,7 +209,7 @@ Type scale. Each step is a set of size, weight and line-height tokens, e.g. `--t
 - **Card list (T-152; the Songs screen, a setlist, Edit setlist, the song picker):** the rows sit in one card: `--color-surface`, `--radius-card`, the column's width, no gap; a 1 px `--color-line` line between rows; each row `--row-height` (90 px; 86 px with a mouse) high, its content centered, with a padding of `--space-3` top and bottom (only the least room should the content grow) and `--row-inset` (20 px) at the sides; an edit row with its buttons 64 px and 4 px; no radius of its own. The height is set once, by the token, not by the padding, so it does not drift when a font or a line changes. The key keeps its chip. Pressed and hover (mouse): `--color-line`; keyboard focus on a song row and on a setlist card: **the cursor**, a 3 px dashed accent outline, offset −5 px, with rounded corners (`--radius-card`), so it stands apart from the marked row (CEO, T-235; [keyboard-and-pedal.md](../specs/keyboard-and-pedal.md#ux-and-visual-design)); on a checkbox row: the 2 px accent outline inside the row (offset −2 px). It replaced the flat list of T-150 (rows on the page background divided by lines): the CEO prefers rows set apart by their background (2026-12-15). The checkbox rows of Export songs and Export setlists stay separate boxes.
   - **Song lists are a card list, setlists are cards** (CEO, 2026-12-15): a setlist is a card of its own (it has its own action, Play); songs share one card. Separate song cards with a gap were tried and rejected: the card list keeps the two kinds of list apart, fits more songs on a phone and looks calmer. The first version of the card list showed the key as plain text, 64 px rows and a 12 px 16 px padding; the CEO found it cramped, so the chip came back with 90 px rows and a wider padding.
 - **Match (T-150):** while searching, the first place where the search text matches the title and the artist is underlined: 2 px `--color-accent`, 3 px below the text; the text keeps its color.
-- **Marked row** (the song a setlist is continued with): `--color-tint` background, also on hover and when pressed, and a 4 px `--color-accent` edge drawn inside the left side (`box-shadow: inset`); `aria-current="true"`. The key chip sits on `--color-surface` there, so it still shows on the tint (T-152); nothing else in the row changes.
+- **Marked row** (the song a setlist is continued with): `--color-now` background, also on hover and when pressed, and an 8 px `--color-accent` edge drawn inside the left side (`box-shadow: inset`); `aria-current="true"`. The key chip sits on `--color-surface` there, so it still shows (T-152); the position and the artist are in ink, as muted is too weak there, and so is the cursor. Chosen by the CEO in a prototype (T-238, 2026-12-23); rejected: a ▶ mark in place of the position, the row in the accent fill.
 - **States in M001:** only the default state; rows are not interactive.
 - **From M003:** the whole row is a link that opens the Song view (no underline, colors as above).
 - **From M006:** in a setlist the row starts with the song's position: a column right-aligned, `row` step in `--color-muted` (just `10`, no dot), `--space-3` before the text. *(T-152)* The column is as wide as the setlist's longest number (1, 2 or 3 digits; `1ch` per digit, the list's `data-digits`), with all digits one width (`tabular-nums`), so the numbers line up and "100" never reaches into the row's padding or the title (it had a fixed 24 px before).

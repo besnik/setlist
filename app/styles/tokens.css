@@ -43,6 +43,8 @@
   --color-warn: #a15c07; /* warnings that are not errors: the warning chip, the ring of an unreadable chord (T-101) */
   --color-warn-tint: #fdf3d8;
   --color-online: #2e9e5b; /* the dot of who is online in a live room; always beside the word */
+  --color-now: var(--color-tint); /* the song being played, in a list (T-238); the mix is below */
+  --now-mix: 26%; /* how much of the accent is in it */
 
   /* Typography */
   --font-display: "Bricolage Grotesque", system-ui, sans-serif;
@@ -88,6 +90,15 @@
   --gutter: var(--space-4);
 }
 
+/* The song being played: the accent mixed into the surface, so every accent colour gets its
+   own. Much stronger than the tint, which could not be told from the other rows in a dark
+   club (CEO, T-238). A browser without color-mix keeps the tint. */
+@supports (color: color-mix(in srgb, red, blue)) {
+  :root {
+    --color-now: color-mix(in srgb, var(--color-accent) var(--now-mix), var(--color-surface));
+  }
+}
+
 @media (min-width: 600px) {
   :root {
     --gutter: var(--space-5);
@@ -127,6 +138,7 @@
   --color-warn: #f5b83d;
   --color-warn-tint: #2a2210;
   --color-online: #4cc47c;
+  --now-mix: 38%;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -147,6 +159,7 @@
     --color-warn: #f5b83d;
     --color-warn-tint: #2a2210;
     --color-online: #4cc47c;
+    --now-mix: 38%;
   }
 }
 
