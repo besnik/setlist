@@ -47,11 +47,12 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
   2. **Songs and setlists** — in a few lines each: add a song (the form, *Paste from clipboard*, the AI prompt), the chord format in one example, import a song file, make a setlist and play it in play mode. Points to *Help* (?) next to the fields for the details, so the guide does not repeat the form.
   3. **Keep your songs safe** — the songs live only on this device; *Back up everything* and where the file goes; restoring it with *Import*; a link to *Terms and privacy* ([terms-and-privacy.md](terms-and-privacy.md)) next to the line that there is no account and no cloud; the backup reminder; that a backup moves the songbook to another device or a new address; that removing the app from the iPhone home screen deletes its songs.
   4. **Sync between devices** — what sync is and is not (not a backup: a delete is synced too); connecting Google Drive in Settings; *Sync now*; conflicts in one sentence; disconnecting. No line about Google's test users: the Google project is in *Production* since [M214](../../plan/milestones/M214-google-production.md).
-  5. **Before a gig** — a checklist: open the setlist on the device you will play from and go through it; open it once in airplane mode; charge the device and turn off its screen lock or let play mode keep the screen on; keep a fresh backup or a paper copy (*Print*); know where *Full screen* and the font size are.
-  6. **Help and feedback** — short: one sentence with the contact e-mail (the same address as the About screen) or an issue on GitHub ↗ (`https://github.com/besnik/setlist/issues`), and one tip that the e-mail from *More → About Setlist* already includes the app version (CEO, 2026-12-19).
+  5. **Live room** *(T-228)* — what a live room is and that it needs the internet but no account; starting a room (the band access key and how to ask for one, the PIN, letting people in, the right to switch, that the room plays the setlist as it was at the start); joining, and that who has the app on an iPhone types the PIN there; following in play mode, *Follow*, the *Room* button, a lost connection; *Lock*, *End room*, *Leave room* and the 24 hours; the setlist that stays on the device of everyone let in, that the next room replaces it and that it is not in the backup; a link to the privacy part of *Terms and privacy*. No limits and no messages: the app says them when they matter ([live-room.md](live-room.md)).
+  6. **Before a gig** — a checklist: open the setlist on the device you will play from and go through it; open it once in airplane mode; charge the device and turn off its screen lock or let play mode keep the screen on; keep a fresh backup or a paper copy (*Print*); know where *Full screen* and the font size are.
+  7. **Help and feedback** — short: one sentence with the contact e-mail (the same address as the About screen) or an issue on GitHub ↗ (`https://github.com/besnik/setlist/issues`), and one tip that the e-mail from *More → About Setlist* already includes the app version (CEO, 2026-12-19).
 - Rule: every chapter is a heading with its own anchor, so a chapter can be linked directly (e.g. `…/guide/#before-a-gig`, later `…/guide/sk#before-a-gig`); the anchors are short English words that stay the same in every language.
 - Rule: the guide names buttons and screens exactly as the app shows them (e.g. *Back up everything*, *Sync now*), in *italics*. It has no screenshots in the first version (text first: screenshots get old with every change of the look; an idea for automatic screenshots is in the [inbox](../../plan/inbox.md)).
-- Rule: the guide describes only what the app does in that version: a chapter for a feature that is not built (the live room, [M300](../../plan/milestones/M300-live-room.md)) comes with the feature.
+- Rule: the guide describes only what the app does in that version: a chapter for a feature that is not built comes with the feature.
 
 ### Tone of voice *(M211)*
 
@@ -145,7 +146,6 @@ The files of the guide and the one rule for every form of a page's address (serv
 - A version line, a changelog or "what's new".
 - The terms of use and the privacy notice: one page of their own next to the guide ([terms-and-privacy.md](terms-and-privacy.md)).
 - A chapter on what Setlist does not do (CEO, 2026-12-19: not in the guide).
-- The chapters for the live room ([M300](../../plan/milestones/M300-live-room.md)): with that feature.
 
 ## Open questions
 
