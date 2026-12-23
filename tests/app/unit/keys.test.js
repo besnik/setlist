@@ -1,5 +1,5 @@
 // The keys of the commands (product spec keyboard-and-pedal.md, "The keys", "Play mode";
-// T-234, "Choosing in a list" T-235, "Live room" T-236): which key runs which command, a held key, modifiers, an open dialog, form
+// T-234, "Choosing in a list" T-235, "Live room" T-236, "Songs screen" and "Song view" T-240): which key runs which command, a held key, modifiers, an open dialog, form
 // fields, Enter on a focused button, the keys in a list, and the kind of the last input. Node's own EventTarget stands in for the page.
 
 import { test } from 'node:test';
@@ -104,7 +104,7 @@ test('Enter presses a button reached with Tab, not one that was tapped', () => {
 // row and a held Back acts once; Enter is the browser's (the marked row's link, a focused
 // button), but one held since the screen before opens nothing.
 test('in a list', () => {
-  const { calls, press } = startPage({ start: (page, { open: _, ...commands }) => onCommands(page, { ...commands, inList: true }) });
+  const { calls, press } = startPage({ start: (page, { open: _, ...commands }) => onCommands(page, { ...commands, through: 'list' }) });
   for (const key of ['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp']) {
     assert.equal(press(key), true, key);
     assert.equal(press(key, { repeat: true }), true, `${key} held`);
@@ -114,6 +114,36 @@ test('in a list', () => {
   assert.equal(calls.length, 8);
   assert.equal(press('Enter', { target: on('a') }), false);
   assert.equal(press('Enter', { target: on('a'), repeat: true }), true);
+});
+
+// Rule (Songs screen): the keys that a field of one line has no use for lead from the search
+// to the list; all others stay the field's.
+test('in the search field of a list', () => {
+  const { calls, press } = startPage({ start: (page, { open: _, ...commands }) => onCommands(page, { ...commands, through: 'list' }) });
+  const field = { target: on('input') };
+  for (const key of ['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp']) assert.equal(press(key, field), true, key);
+  assert.deepEqual(calls, ['next', 'next', 'previous', 'previous']);
+  for (const key of ['ArrowLeft', 'ArrowRight', 'b', 'Backspace', 'Enter']) assert.equal(press(key, field), false, key);
+  assert.equal(calls.length, 4);
+});
+
+// Rules (Song view): all four arrows and the Page keys scroll, each kind by its own step; a
+// held key scrolls once.
+test('in a text the commands know a Page key from an arrow', () => {
+  const steps = [];
+  const { press } = startPage({
+    start: (page, { back }) => onCommands(page, {
+      previous: ({ byPage }) => steps.push(byPage ? 'page up' : 'up'),
+      next: ({ byPage }) => steps.push(byPage ? 'page down' : 'down'),
+      back,
+      through: 'text',
+    }),
+  });
+  for (const key of ['PageDown', 'ArrowRight', 'ArrowDown', 'PageUp', 'ArrowLeft', 'ArrowUp']) {
+    press(key);
+    assert.equal(press(key, { repeat: true }), true, `${key} held`);
+  }
+  assert.deepEqual(steps, ['page down', 'down', 'down', 'page up', 'up', 'up']);
 });
 
 // Rule (Live room): the Band and the room screen have only Back; the other keys, and an

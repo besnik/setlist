@@ -14,8 +14,11 @@
 // - Where the screen gives Open no action, it is the browser's own Enter: it follows the
 //   marked link and presses a focused button. Only its repeats are stopped, so an Enter held
 //   since the screen before opens nothing.
-// - In a list (ui/list-keys.js) the down and up arrows are Next and Previous too, and the
-//   two commands go on while their key is held.
+// - In a list (ui/list-keys.js) the down and up arrows are Next and Previous too, the two
+//   commands go on while their key is held, and the keys a one-line field has no use for
+//   (down, up and the Page keys) work in a form field too: they lead from the search to the list.
+// - In a text (ui/scroll-keys.js) the down and up arrows are Next and Previous too. The two
+//   commands are told whether a Page key was pressed, which scrolls by a bigger step.
 // - The keys of Previous and Next stay the browser's on a screen that gives them no action.
 
 import { onKeys } from './events.js';
@@ -24,24 +27,31 @@ const FIELDS = 'input, textarea, select';
 const PRESSABLE = 'a, button';
 const PREVIOUS_KEYS = ['ArrowLeft', 'PageUp'];
 const NEXT_KEYS = ['ArrowRight', 'PageDown'];
-const everyKey = (keys, action) => (action ? Object.fromEntries(keys.map((key) => [key, action])) : {});
+const PAGE_KEYS = ['PageUp', 'PageDown'];
+const FIELD_LEAVING_KEYS = [...PAGE_KEYS, 'ArrowUp', 'ArrowDown'];
+const everyKey = (keys, action) => (action
+  ? Object.fromEntries(keys.map((key) => [key, () => action({ byPage: PAGE_KEYS.includes(key) })]))
+  : {});
+
+/** @typedef {(press: { byPage: boolean }) => void} MoveCommand byPage: with Page Up or Page Down, not an arrow */
 
 /**
  * Listens for the keys of the commands on the whole page.
  * @param {Document} page
  * @param {object} commands
- * @param {() => void} [commands.previous]
- * @param {() => void} [commands.next]
+ * @param {MoveCommand} [commands.previous]
+ * @param {MoveCommand} [commands.next]
  * @param {() => void} [commands.open] what Enter does unless a button reached with Tab has the
  *   focus; without it Enter is the browser's own
  * @param {() => void} commands.back
  * @param {() => void} [commands.escape] what Escape does outside a form field when it is not the same as back
- * @param {boolean} [commands.inList] the commands move through a list
+ * @param {'list' | 'text'} [commands.through] what Previous and Next move through, when not from song to song
  * @returns {() => void} stops listening
  */
-export function onCommands(page, { previous, next, open, back, escape = back, inList = false }) {
-  const previousKeys = inList ? [...PREVIOUS_KEYS, 'ArrowUp'] : PREVIOUS_KEYS;
-  const nextKeys = inList ? [...NEXT_KEYS, 'ArrowDown'] : NEXT_KEYS;
+export function onCommands(page, { previous, next, open, back, escape = back, through }) {
+  const inList = through === 'list';
+  const previousKeys = through ? [...PREVIOUS_KEYS, 'ArrowUp'] : PREVIOUS_KEYS;
+  const nextKeys = through ? [...NEXT_KEYS, 'ArrowDown'] : NEXT_KEYS;
   let tabbed = false; // Tab was used after the last tap
   const onAnyKey = (event) => { if (event.key === 'Tab') tabbed = true; }; // Alt + Tab too: Safari's way to the buttons
   const onPress = () => { tabbed = false; };
@@ -55,7 +65,7 @@ export function onCommands(page, { previous, next, open, back, escape = back, in
   const isForeign = (/** @type {KeyboardEvent} */ event) => {
     if (page.querySelector('dialog[open]')) return true;
     const within = (selector) => Boolean(/** @type {Element} */ (event.target).closest?.(selector));
-    if (event.key !== 'Escape' && within(FIELDS)) return true;
+    if (within(FIELDS) && event.key !== 'Escape' && !(inList && FIELD_LEAVING_KEYS.includes(event.key))) return true;
     // A held Enter is never foreign: its repeats would press the button again.
     return event.key === 'Enter' && !event.repeat && (!open || (tabbed && within(PRESSABLE)));
   };

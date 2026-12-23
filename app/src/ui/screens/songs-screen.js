@@ -1,6 +1,8 @@
 // The Songs screen (product spec songs.md, "Song list" and "Search"; setlists.md,
 // Navigation): loads the songs, shows the list and filters it as the user types; the
-// tab bar and the keys of Back switch to the other tabs (ui/tabs.js), the More menu (and the empty
+// tab bar and the keys of Back switch to the other tabs (ui/tabs.js), the keys mark a shown
+// song to open (ui/list-keys.js, keyboard-and-pedal.md), starting at the one opened last
+// (setLast) until the search changes, the More menu (and the empty
 // songbook's Import file) imports a file and backs up the songbook
 // (ui/library-actions.js; after an import the screen loads again). The backup reminder
 // (import-export.md, "Backup reminder"; M101) is worked out from the stored backup
@@ -25,18 +27,21 @@ import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { html, render } from '../html.js';
 import { importFile } from '../import-flow.js';
-import { onCommands } from '../keys.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
+import { startListKeys } from '../list-keys.js';
 import { log } from '../log.js';
+import { songHash } from '../routes.js';
 import { markTagOn } from '../tag-chips.js';
 import { tabActions, tabCommands } from '../tabs.js';
 import { BACKUP_REMINDER_ID, songCount, songList, songsView, versionLine } from '../views/songs-view.js';
 
-/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void, filterBy: (tagKey: string) => void }} */
+/** @returns {import('../router.js').Screen & { setVersion: (version: string | null) => void, forget: () => void, setLast: (songId: string) => void, filterBy: (tagKey: string) => void }} */
 export function createSongsScreen() {
   /** @type {import('../../domain/song-search.js').SongQuery} */
   let query = EMPTY_QUERY;
   let scroll = 0;
+  /** @type {string | null} */
+  let lastId = null; // the song opened last since the app was started; null once the user changed the search
   let version = null;
 
   return {
@@ -62,7 +67,9 @@ export function createSongsScreen() {
       window.scrollTo(0, scroll);
       // Typing or a tag re-renders only the count and the list (and marks the chip that is
       // on), so the search field keeps its focus and cursor and the tag row its scroll.
-      const showSearch = () => {
+      const changeQuery = (/** @type {import('../../domain/song-search.js').SongQuery} */ changed) => {
+        query = changed;
+        lastId = null;
         const shown = searchSongs(songs, query);
         render(root.querySelector('#song-count'), html`${songCount(songs, shown, query)}`);
         render(root.querySelector('#song-list'), songList(songs, shown, notation, query, tags));
@@ -71,25 +78,22 @@ export function createSongsScreen() {
       const stops = [
         delegate(root, 'input', {
           search: (event, input) => {
-            query = { ...query, text: input.value };
-            showSearch();
+            changeQuery({ ...query, text: input.value });
           },
         }),
         delegate(root, 'click', {
           ...tabActions(navigation),
           ...moreMenuActions(navigation, { onBackedUp: hideReminder }),
           'tag-filter': (_event, chip) => {
-            query = toggleTag(query, /** @type {HTMLElement} */ (chip).dataset.item ?? '');
-            showSearch();
+            changeQuery(toggleTag(query, /** @type {HTMLElement} */ (chip).dataset.item ?? ''));
           },
           // The empty states (songs.md, T-150): Import file as in the More menu; Clear
           // search empties the field, turns the tag filter off and puts the focus in the field.
           'import-file': (_event, button) => importFile(/** @type {HTMLElement} */ (button), navigation),
           'clear-search': () => {
             const field = /** @type {HTMLInputElement | null} */ (root.querySelector('.search-field'));
-            query = EMPTY_QUERY;
             if (field) field.value = '';
-            showSearch();
+            changeQuery(EMPTY_QUERY);
             field?.focus();
           },
           'backup-later': async () => {
@@ -100,7 +104,12 @@ export function createSongsScreen() {
             if (await backUpEverything(/** @type {HTMLElement} */ (button))) hideReminder();
           },
         }),
-        onCommands(document, tabCommands(navigation)),
+        startListKeys(root, {
+          rows: '.song-row',
+          startHref: () => lastId && songHash(lastId),
+          markNow: navigation.byKey,
+          ...tabCommands(navigation),
+        }),
       ];
       return () => {
         scroll = window.scrollY;
@@ -109,16 +118,23 @@ export function createSongsScreen() {
       };
     },
 
-    /** Forgets the kept search text, tag and scroll position (Reset data): an empty search, at the top. */
+    /** Forgets the kept search text, tag, scroll position and last song (Reset data): an empty search, at the top. */
     forget() {
       query = EMPTY_QUERY;
       scroll = 0;
+      lastId = null;
+    },
+
+    /** Tells which song was opened last: the keys start at it. */
+    setLast(songId) {
+      lastId = songId;
     },
 
     /** Turns the tag filter on with an empty search text, at the top (a tap on a tag in the Song view). */
     filterBy(key) {
       query = { ...EMPTY_QUERY, tag: key };
       scroll = 0;
+      lastId = null;
     },
 
     /** Shows the app version below the list once the service worker has answered. */

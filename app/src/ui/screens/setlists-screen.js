@@ -120,7 +120,7 @@ export function createSetlistsScreen() {
         delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(navigation), 'new-setlist': create }),
         startListKeys(root, {
           rows: '.setlist-row__open',
-          startHref: lastId && setlistHash(lastId),
+          startHref: () => lastId && setlistHash(lastId),
           markNow: navigation.byKey,
           ...tabCommands(navigation),
         }),

@@ -1,11 +1,13 @@
-// A gig played with the keys only, as with a foot pedal (product spec keyboard-and-pedal.md,
+// A gig and the songbook with the keys only, as with a foot pedal (product spec keyboard-and-pedal.md,
 // "Choosing in a list", T-235; "Back between the tabs", T-239): Setlists screen → setlist →
 // play mode → back → another song → back through the tabs,
+// and, at a rehearsal, a song found and scrolled ("Songs screen", "Song view", T-240);
 // the start rows, a held Enter, the marked row between the bars, and no mark for a user who
 // taps. Which key does what and which row is next are unit tests (keys.test.js,
-// list-keys.test.js, resume.test.js).
+// list-keys.test.js, resume.test.js), and so is the size of the scroll steps (scroll-keys.test.js).
 
 import { test, expect } from '@playwright/test';
+import { expectNear } from '../pixels.js';
 import { inStore } from '../stored.js';
 
 const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09:00:00.000Z' };
@@ -116,5 +118,46 @@ test('a gig with the keys only', async ({ page }) => {
     await page.getByRole('button', { name: 'Close' }).click();
     await expect(songRow(page, 10)).toBeVisible();
     await noRowMarked(page);
+  });
+});
+
+test('the songbook with the keys only', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto('./');
+  await expect(page.getByText('11 songs')).toBeVisible();
+  const text = Array.from({ length: 80 }, (_, i) => `Line ${i + 1}`).join('\n');
+  await inStore(page, 'songs', 'put', SONGS.map((song) => ({ ...song, text })));
+  await page.reload();
+  const { keyboard } = page;
+  const search = page.getByRole('searchbox');
+  const scrollY = () => page.evaluate(() => window.scrollY);
+
+  await test.step('from the search field to the first song found, and on', async () => {
+    await search.fill('Song');
+    await noRowMarked(page);
+    await keyboard.press('PageDown');
+    await expectMarked(songRow(page, 1));
+    await keyboard.press('ArrowDown');
+    await expectMarked(songRow(page, 2));
+  });
+
+  await test.step('Enter opens the song; the keys scroll its text, quick presses add up', async () => {
+    const title = await songRow(page, 2).locator('.song-row__title').textContent();
+    await keyboard.press('Enter');
+    await expect(playTitle(page)).toHaveText(title ?? '');
+    const third = await page.evaluate(() => (window.innerHeight - document.querySelector('.stage-bar').getBoundingClientRect().bottom) / 3);
+    await keyboard.press('PageDown');
+    await keyboard.press('PageDown');
+    await expect(async () => expectNear(await scrollY(), 2 * third, 'two big steps')).toPass();
+    await keyboard.press('ArrowUp');
+    await expect.poll(scrollY).toBeLessThan(2 * third - 50);
+  });
+
+  await test.step('Enter goes to the start, Back to the marked song with the search kept', async () => {
+    await keyboard.press('Enter');
+    await expect.poll(scrollY).toBe(0);
+    await keyboard.press('b');
+    await expectMarked(songRow(page, 2));
+    await expect(search).toHaveValue('Song');
   });
 });

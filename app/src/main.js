@@ -50,7 +50,7 @@ const songFormScreen = createSongFormScreen();
 const playScreen = createPlayScreen({ onPlay: setlistsScreen.setLast });
 await startRouter(document.getElementById('app'), {
   songs: songsScreen,
-  song: createSongScreen({ filterSongsBy: songsScreen.filterBy }),
+  song: createSongScreen({ filterSongsBy: songsScreen.filterBy, onOpen: songsScreen.setLast }),
   'new-song': songFormScreen,
   'edit-song': songFormScreen,
   setlists: setlistsScreen,

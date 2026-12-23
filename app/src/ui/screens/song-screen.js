@@ -1,6 +1,7 @@
 // The Song view screen (product spec songs.md, "Song view (M3)"): loads one song
-// and shows it; closes with the close button or Escape to the screen it was opened
-// from (the Songs screen or a setlist). Back and the Android back gesture need no
+// and shows it; closes with the close button or the keys of Back to the screen it was opened
+// from (the Songs screen or a setlist). The other keys scroll the text (ui/scroll-keys.js,
+// keyboard-and-pedal.md, "Song view"). Back and the Android back gesture need no
 // code: they change the address and the router shows that screen.
 // A− and A+ (the font size), the Columns toggle and keeping the screen on are shared with play mode
 // (ui/stage.js).
@@ -33,11 +34,13 @@ import { listSetlists, setSongSetlists } from '../../data/setlist-repository.js'
 import { getSong, listSongs } from '../../data/song-repository.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
-import { delegate, onKeys } from '../events.js';
+import { delegate } from '../events.js';
 import { startFullScreen } from '../full-screen.js';
+import { onCommands } from '../keys.js';
 import { songMenuActions } from '../library-actions.js';
 import { render } from '../html.js';
 import { log } from '../log.js';
+import { startScrollKeys } from '../scroll-keys.js';
 import { startSongPart, startStage } from '../stage.js';
 import { startTranspose } from '../transpose.js';
 import { startUnreadable } from '../unreadable.js';
@@ -49,11 +52,12 @@ import {
 } from '../views/song-view.js';
 
 /**
- * @param {{ filterSongsBy?: (tagKey: string) => void }} [options] filterSongsBy: sets the Songs screen's tag filter
- *   (and empties its search text) before the screen opens
+ * @param {{ filterSongsBy?: (tagKey: string) => void, onOpen?: (songId: string) => void }} [options] filterSongsBy: sets the Songs screen's tag filter
+ *   (and empties its search text) before the screen opens;
+ *   onOpen: told which song is shown
  * @returns {import('../router.js').Screen}
  */
-export function createSongScreen({ filterSongsBy = () => {} } = {}) {
+export function createSongScreen({ filterSongsBy = () => {}, onOpen = () => {} } = {}) {
   return {
     // null for an unknown id: the router shows the list
     async load({ id }) {
@@ -67,6 +71,7 @@ export function createSongScreen({ filterSongsBy = () => {} } = {}) {
       let song = loaded;
       render(root, songView(song, fontSize, columns, notation));
       window.scrollTo(0, 0);
+      onOpen(song.id);
       let shown = true;
       let asking = false; // the question is being read or is open; another tap does nothing
       const addToSetlist = async (_event, button) => {
@@ -94,6 +99,7 @@ export function createSongScreen({ filterSongsBy = () => {} } = {}) {
         save: setSongFullScreen,
         offFocus: () => root.querySelector('.stage-bar [data-action="open-more"]'),
       });
+      const scroll = startScrollKeys(root, stage.fontSize);
       const stops = [
         delegate(root, 'click', {
           'close-stage': navigation.close,
@@ -106,8 +112,13 @@ export function createSongScreen({ filterSongsBy = () => {} } = {}) {
           },
           ...songMenuActions(song.id, navigation, fullScreen.enter),
         }),
-        // Escape leaves full screen first, and closes the Song view only when it is off.
-        onKeys(document, { Escape: () => fullScreen.leave() || navigation.close() }),
+        onCommands(document, {
+          ...scroll.commands,
+          back: navigation.close,
+          // Escape leaves full screen first, and closes the Song view only when it is off.
+          escape: () => { if (!fullScreen.leave()) navigation.close(); },
+        }),
+        scroll.stop,
         fullScreen.stop,
         startTranspose(root, part),
         startUnreadable(root, part),
