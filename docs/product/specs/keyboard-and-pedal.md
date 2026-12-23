@@ -21,12 +21,13 @@ There are four commands — **Previous, Next, Open, Back** — and they mean the
 | **Previous** | ← or Page Up | previous setlist | previous song in the list | plays the previous song |
 | | ↓ / ↑ | as Next / Previous | as Next / Previous | scrolls the song text (the browser's own) |
 | **Open** | Enter | opens the marked setlist | plays from the marked song | in a live room: Follow, when it shows; else nothing |
-| **Back** | Backspace | — (the top of the way) | to the Setlists screen | to the setlist, in one press |
+| **Back** | B | — (the top of the way) | to the Setlists screen | to the setlist, in one press |
 | | Escape | — | to the Setlists screen | to the setlist; in full screen it turns full screen off first |
 
 What works today: ← and → in play mode, Escape, and Enter on a row reached with Tab. The rest is *(planned)*.
 
-- Rule *(planned)*: the keys are fixed; the app has no screen to change them. The pedal is what gets set up.
+- Rule *(planned)*: the keys are fixed; the app has no screen to change them. Every guitarist sets their own pedal to them, and the app is not fitted to one model (CEO, 2026-12-23).
+- Rule *(planned)*: every command has a key that simple programmable pedals can send too: letters, arrows, Page Up, Page Down, Space and Enter. So Back is a letter; Escape is for keyboards. The letter works also with Caps Lock on.
 - Rule: a key pressed together with Alt, Ctrl, Meta or Shift does nothing of the above; it is the browser's.
 - Rule *(planned)*: while a question, a menu or the room panel is open, only its own keys work (Escape closes it, Tab and Enter choose). The keys of the screen under it do nothing. In a text field all keys type.
 - Rule *(planned)*: a key that does something in the app does nothing else: Escape never goes back two screens. In play mode and in the lists, → ← Page Down and Page Up never scroll the page, also at the first and the last song or row and while held (the same for ↓ and ↑ in the lists).
@@ -53,7 +54,7 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 ### Play mode *(planned, except the arrows)*
 
 - Rule: Next and Previous do what the buttons do, by the rules of [Previous and next](play-mode.md#previous-and-next).
-- Rule: Backspace closes play mode in one press, also in full screen, and full screen stays on for the next song that is opened. Escape keeps its two steps ([Full screen](play-mode.md#full-screen-m201)): on a computer it is expected to leave full screen first.
+- Rule: B closes play mode in one press, also in full screen, and full screen stays on for the next song that is opened. Escape keeps its two steps ([Full screen](play-mode.md#full-screen-m201)): on a computer it is expected to leave full screen first.
 - Rule: Enter never presses a button that got the focus from a tap or a click, so a pedal cannot skip a song or close play mode by accident after the screen was touched. A button reached with Tab is still pressed by Enter.
 - Rule: while the player of a video has the keyboard focus, the keys belong to the player ([Content](play-mode.md#content)); a tap on the song outside the player gives them back. The guide says so.
 
@@ -61,7 +62,7 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 
 - Rule: given the **Follow** button shows in play mode, then Enter does what a tap on it does ([Following in play mode](live-room.md#following-in-play-mode)), unless another button was reached with Tab. Given it does not show, Enter does nothing.
 - Rule: given play mode of a live room or of the guest setlist was closed with a key, then *Play* (or *Continue*) of that setlist is marked and in view on the screen that shows (the Band screen or the leader's room screen), so Enter leads back to play mode.
-- Rule: on the leader's room screen Backspace does what Escape does.
+- Rule: on the leader's room screen B does what Escape does.
 
 ### Devices
 
@@ -119,7 +120,6 @@ Working notes for M105.
 Merging the spec PR accepts the recommendations of 1–3.
 
 1. **Page Down in play mode** is the next song; today it scrolls the text by a page (a side effect of the browser). *Recommendation:* the next song — it is what most pedals send, and ↓ and Space still scroll.
-2. **Back in full screen:** Escape takes two presses and leaves full screen off. *Recommendation:* keep Escape as decided on 2026-12-16 and add Backspace as a Back in one press. The other way: Escape closes at once, and there is no second key.
+2. **Back in full screen:** Escape takes two presses and leaves full screen off. *Recommendation:* keep Escape as decided on 2026-12-16 and add B as a Back in one press. A letter and not Backspace, because some pedals can send only letters, arrows, Page Up, Page Down, Space and Enter. The other way: Escape closes at once, and there is no second key.
 3. **Follow** in a live room on Enter, or on a key of its own (e.g. F). *Recommendation:* Enter: it has no other job in play mode, and a pedal with four buttons is enough.
 4. **Is the focus ring visible enough on stage?** Decided by the CEO on the preview of T-235. If not, the candidates are a thicker ring, or a filled row.
-5. **Which keys does the CEO's pedal send?** Tried on the preview of T-234. If it cannot send one of the keys, the table changes there.
