@@ -1,7 +1,7 @@
 // Where a setlist was left in play mode (product spec play-mode.md, "Continue"): per
 // setlist the song that was shown last and when. Pure rules, no storage (the repository
 // is data/settings-repository.js): reading what is stored, the 12-hour lifetime and
-// which song the Setlist screen marks. A place is never cleared: it simply stops
+// which song the Setlist screen marks and which one its keys start at. A place is never cleared: it simply stops
 // counting (after 12 hours, or when it is on the first or the last song).
 
 /** How long a place is kept after the last move in play mode. */
@@ -65,4 +65,18 @@ export function continueSongId(resume, songs) {
   if (!resume) return null;
   const index = songs.findIndex((song) => song.id === resume.songId);
   return index > 0 && index < songs.length - 1 ? resume.songId : null;
+}
+
+/**
+ * The id of the song the keys start at on the Setlist screen (keyboard-and-pedal.md, "Choosing
+ * in a list"): right after play mode the song it showed last, wherever it is in the setlist;
+ * else the song to continue with; else the first one. Null for an empty setlist.
+ * @param {Resume | null} resume this setlist's place
+ * @param {{ id: string }[]} songs the setlist's songs that exist, in order
+ * @param {boolean} played play mode of this setlist was shown right before
+ * @returns {string | null}
+ */
+export function startSongId(resume, songs, played) {
+  if (played && songs.some((song) => song.id === resume?.songId)) return resume.songId;
+  return continueSongId(resume, songs) ?? songs[0]?.id ?? null;
 }

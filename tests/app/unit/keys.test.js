@@ -1,11 +1,11 @@
 // The keys of the commands (product spec keyboard-and-pedal.md, "The keys", "Play mode";
-// T-234): which key runs which command, a held key, modifiers, an open dialog, form
-// fields, and Enter on a focused button. Node's own EventTarget stands in for the page.
+// T-234, "Choosing in a list" T-235): which key runs which command, a held key, modifiers, an open dialog, form
+// fields, Enter on a focused button, the keys in a list, and the kind of the last input. Node's own EventTarget stands in for the page.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { onKeys } from '../../../app/src/ui/events.js';
-import { onCommands } from '../../../app/src/ui/keys.js';
+import { followLastInput, onCommands } from '../../../app/src/ui/keys.js';
 
 const on = (tag) => ({ closest: (selector) => (selector.split(', ').includes(tag) ? {} : null) });
 
@@ -79,6 +79,38 @@ test('Enter presses a button reached with Tab, not one that was tapped', () => {
   assert.equal(press('Enter', { ...button, repeat: true }), true, 'held');
   tap();
   assert.equal(press('Enter', button), true, 'tapped');
+});
+
+// Rules (Choosing in a list): up and down move too, a held Next or Previous goes on row by
+// row and a held Back acts once; Enter is the browser's (the marked row's link, a focused
+// button), but one held since the screen before opens nothing.
+test('in a list', () => {
+  const { calls, press } = startPage({ start: (page, commands) => onCommands(page, { ...commands, inList: true }) });
+  for (const key of ['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp']) {
+    assert.equal(press(key), true, key);
+    assert.equal(press(key, { repeat: true }), true, `${key} held`);
+  }
+  assert.deepEqual(calls, ['next', 'next', 'next', 'next', 'previous', 'previous', 'previous', 'previous']);
+  press('b', { repeat: true });
+  assert.equal(calls.length, 8);
+  assert.equal(press('Enter', { target: on('a') }), false);
+  assert.equal(press('Enter', { target: on('a'), repeat: true }), true);
+});
+
+// Rule: a screen shown by a key marks its start row, one shown by a tap does not; typing
+// (also on a phone's own keyboard) is not a key press of that kind.
+test('the kind of the last input', () => {
+  let byKey;
+  const { press, tap } = startPage({ start: (page) => { byKey = followLastInput(page); } });
+  assert.equal(byKey(), false, 'at the start');
+  press('Enter');
+  assert.equal(byKey(), true);
+  tap();
+  assert.equal(byKey(), false);
+  press('a', { target: on('input') });
+  assert.equal(byKey(), false, 'typing');
+  press('Escape', { target: on('input') });
+  assert.equal(byKey(), true);
 });
 
 test('listening can be stopped', () => {

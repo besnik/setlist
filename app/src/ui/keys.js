@@ -10,11 +10,16 @@
 //   ui/full-screen.js): a pedal would skip a song after the screen was touched. Only Tab
 //   says that the user chose the button, so Enter presses it when Tab came after the last
 //   tap. :focus-visible cannot tell: browsers turn it on by their own rules.
+// - In a list (ui/list-keys.js) the down and up arrows are Next and Previous too, and the
+//   two commands go on while their key is held. Open is the browser's own Enter: it follows
+//   the marked row's link and presses a focused button. Only its repeats are stopped, so an
+//   Enter held since the screen before opens nothing.
 
 import { onKeys } from './events.js';
 
 const FIELDS = 'input, textarea, select';
 const PRESSABLE = 'a, button';
+const LIST_STEPS = ['ArrowLeft', 'PageUp', 'ArrowUp', 'ArrowRight', 'PageDown', 'ArrowDown'];
 
 /**
  * Listens for the keys of the commands on the whole page.
@@ -24,9 +29,10 @@ const PRESSABLE = 'a, button';
  * @param {() => void} commands.next
  * @param {() => void} commands.back
  * @param {() => void} [commands.escape] what Escape does when it is not the same as back
+ * @param {boolean} [commands.inList] the commands move through a list
  * @returns {() => void} stops listening
  */
-export function onCommands(page, { previous, next, back, escape = back }) {
+export function onCommands(page, { previous, next, back, escape = back, inList = false }) {
   let tabbed = false; // Tab was used after the last tap
   const onAnyKey = (event) => { if (event.key === 'Tab') tabbed = true; }; // Alt + Tab too: Safari's way to the buttons
   const onPress = () => { tabbed = false; };
@@ -36,7 +42,7 @@ export function onCommands(page, { previous, next, back, escape = back }) {
     const within = (selector) => Boolean(/** @type {Element} */ (event.target).closest?.(selector));
     if (event.key !== 'Escape' && within(FIELDS)) return true;
     // A held Enter is never foreign: its repeats would press the button again.
-    return event.key === 'Enter' && tabbed && !event.repeat && within(PRESSABLE);
+    return event.key === 'Enter' && !event.repeat && (inList || (tabbed && within(PRESSABLE)));
   };
 
   // Captured, so a handler that stops the event does not hide it.
@@ -47,15 +53,33 @@ export function onCommands(page, { previous, next, back, escape = back }) {
     PageUp: previous,
     ArrowRight: next,
     PageDown: next,
-    Enter: () => {}, // Open: nothing to open in play mode, only kept from the focused button
+    ...(inList && { ArrowUp: previous, ArrowDown: next }),
+    Enter: () => {}, // Open: nothing to open in play mode, only kept from the focused button; in a list a repeat
     Backspace: back,
     b: back,
     B: back, // with Caps Lock on; Shift + B is left to the browser by onKeys
     Escape: escape,
-  }, isForeign);
+  }, isForeign, inList ? LIST_STEPS : []);
   return () => {
     page.removeEventListener('keydown', onAnyKey, true);
     page.removeEventListener('pointerdown', onPress, true);
     stopKeys();
   };
+}
+
+/**
+ * Remembers whether the user last pressed a key or tapped, so a screen can tell that a key
+ * showed it. Typing in a form field does not count (a phone's own keyboard sends keys too);
+ * Escape there does, as in onCommands.
+ * @param {Document} page
+ * @returns {() => boolean} true when the last input was a key
+ */
+export function followLastInput(page) {
+  let byKey = false;
+  page.addEventListener('keydown', (event) => {
+    const typing = Boolean(/** @type {Element} */ (event.target).closest?.(FIELDS));
+    if (event.key === 'Escape' || !typing) byKey = true;
+  }, true);
+  page.addEventListener('pointerdown', () => { byKey = false; }, true);
+  return () => byKey;
 }

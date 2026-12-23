@@ -9,7 +9,8 @@
 // The screen keeps its scroll position in memory while the app is open (restored when
 // it shows again; forget() drops it, after Reset data); the tab bar switches to the Songs screen (ui/tabs.js), the More
 // menu imports a file and backs up the songbook (ui/library-actions.js; after an
-// import the screen loads again). Damaged
+// import the screen loads again). The keys (ui/list-keys.js, keyboard-and-pedal.md) mark a
+// setlist to open, starting at the one opened or played last (setLast). Damaged
 // stored setlists the repository left out are logged as a count, without their content.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
@@ -21,6 +22,7 @@ import { cleanSetlistName, setlistCountLabel, setlistNameErrors, setlistSongs, s
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { html, render } from '../html.js';
+import { startListKeys } from '../list-keys.js';
 import { moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { setlistHash } from '../routes.js';
@@ -31,9 +33,11 @@ import { NEW_SETLIST_DIALOG_ID, setlistList, setlistsView } from '../views/setli
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
 /** @typedef {import('../../domain/songs.js').Song} Song */
 
-/** @returns {import('../router.js').Screen & { forget: () => void }} */
+/** @returns {import('../router.js').Screen & { forget: () => void, setLast: (setlistId: string) => void }} */
 export function createSetlistsScreen() {
   let scroll = 0;
+  /** @type {string | null} */
+  let lastId = null; // the setlist opened or played last since the app was started
 
   return {
     async load() {
@@ -112,18 +116,32 @@ export function createSetlistsScreen() {
         if (choice === 'create' && created !== null && shown) navigation.open(setlistHash(created.id));
       };
 
-      const stop = delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(navigation), 'new-setlist': create });
+      const stops = [
+        delegate(root, 'click', { ...tabActions(navigation), ...moreMenuActions(navigation), 'new-setlist': create }),
+        startListKeys(root, {
+          rows: '.setlist-row__open',
+          startHref: lastId && setlistHash(lastId),
+          markNow: navigation.byKey,
+          back: () => {}, // the top of the way; handled, so Android makes no system Back of an Escape
+        }),
+      ];
       return () => {
         shown = false;
         scroll = window.scrollY;
         closeDialogs(root);
-        stop();
+        stops.forEach((stop) => stop());
       };
     },
 
-    /** Forgets the kept scroll position (Reset data): the screen next shows at the top. */
+    /** Forgets the kept scroll position and the last setlist (Reset data): the screen next shows at the top. */
     forget() {
       scroll = 0;
+      lastId = null;
+    },
+
+    /** Tells which setlist was opened or played last: the keys start at it. */
+    setLast(setlistId) {
+      lastId = setlistId;
     },
   };
 }
