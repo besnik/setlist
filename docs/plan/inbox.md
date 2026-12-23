@@ -5,7 +5,6 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Skill `implement-task` — approved task → branch → build → the check command and tests → QA review → PR (with the first code).
 - Skill `cleanup` — a step-by-step procedure for the milestone-end [architecture review](../harness/operating-model.md#reviews): find deviations from golden principles, spaghetti code and tech debt, open small cleanup PRs. Write it after the first milestone-end review shows what it needs.
 - Quality grades per area — later.
-- Bluetooth page-turner pedals in play mode (they send PageUp / PageDown or arrow keys); test with a real pedal. Moved to [M105](milestones/M105-keyboard-and-pedal.md) (2026-12-23).
 - Slovak UI translation (texts are kept in one place from M001, but no translation system yet).
 - Linter and formatter for the code (a new development dependency — CEO decision).
 - User guide screenshots generated automatically by Playwright, so they stay current.
