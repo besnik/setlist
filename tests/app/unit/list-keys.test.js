@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { playedLink, rowToMark } from '../../../app/src/ui/list-keys.js';
+import { marksStartRow, playedLink, rowToMark } from '../../../app/src/ui/list-keys.js';
 
 // Rule: Next marks the row below, Previous the one above; nothing wraps around.
 test('the mark moves row by row and stops at the ends', () => {
@@ -26,6 +26,15 @@ test('without a mark the start row is marked', () => {
 
 test('an empty list has no row to mark', () => {
   for (const step of [-1, 0, 1]) assert.equal(rowToMark({ count: 0, marked: -1, start: -1 }, step), -1);
+});
+
+// Rule: a tab screen shown by a key marks its start row, but not after Settings and the other
+// screens of its top bar, which give the list back as it was scrolled.
+test('when a tab screen marks its start row at once', () => {
+  const marks = (screen, byKey = true) => marksStartRow({ byKey, shownBefore: screen && { screen } });
+  for (const screen of ['song', 'setlist', 'songs', 'band', null]) assert.equal(marks(screen), true, String(screen));
+  for (const screen of ['settings', 'about', 'new-song', 'export-songs', 'export-setlists']) assert.equal(marks(screen), false, screen);
+  assert.equal(marks('song', false), false, 'a tap');
 });
 
 // Rule: only play mode of a live room or of the guest setlist has a Play link to go back to,

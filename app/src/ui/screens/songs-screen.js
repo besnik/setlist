@@ -28,7 +28,7 @@ import { delegate } from '../events.js';
 import { html, render } from '../html.js';
 import { importFile } from '../import-flow.js';
 import { backUpEverything, moreMenuActions } from '../library-actions.js';
-import { startListKeys } from '../list-keys.js';
+import { marksStartRow, startListKeys } from '../list-keys.js';
 import { log } from '../log.js';
 import { songHash } from '../routes.js';
 import { markTagOn } from '../tag-chips.js';
@@ -107,7 +107,7 @@ export function createSongsScreen() {
         startListKeys(root, {
           rows: '.song-row',
           startHref: () => lastId && songHash(lastId),
-          markNow: navigation.byKey,
+          markNow: marksStartRow(navigation),
           ...tabCommands(navigation),
         }),
       ];

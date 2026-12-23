@@ -41,7 +41,7 @@ On the Setlists screen and the Setlist screen (and the [Songs screen](#songs-scr
 - Rule: Next marks the row below, Previous the row above. At the last or first row the mark stays: nothing wraps around.
 - Rule: the marked row is always fully in view, not under the top bar, the bottom bar or the tab bar. This holds for the start row too: the list scrolls from the kept scroll position only as far as needed.
 - Rule: on the Setlists screen the keys go from setlist to setlist and skip the Play buttons in the rows (Tab still reaches them). Enter opens the setlist.
-- Rule: given the Setlist screen was opened, or returned to, with a key, then its start row is marked at once, so Enter works right away. The same for the Setlists screen.
+- Rule: given the Setlist screen was opened, or returned to, with a key, then its start row is marked at once, so Enter works right away. The same for the Setlists and the Songs screen, except after a screen opened from their top bar (Settings, About, Add song, the exports): then nothing is marked and the list stays as it was scrolled ([Settings](settings.md)).
 - Rule: given no row is marked (e.g. the screen was opened with a tap), then the first Next or Previous marks the start row and does not move past it. Before that Enter starts nothing in the list (it still presses a button that has the focus).
 - Rule: the **start row** of the Setlist screen is:
   1. after play mode of this setlist: the song it showed last, also when it is the first or the last one;

@@ -15,6 +15,8 @@ import { onCommands } from './keys.js';
 // What covers the page above and below a list; one of each is on a screen.
 const TOP_BARS = '.list-bar, .screen-bar';
 const BOTTOM_BARS = '.tab-bar, .action-bar';
+// The screens opened from the top bar of a tab screen, not from a row of its list.
+const BESIDE_LIST = new Set(['settings', 'about', 'new-song', 'export-songs', 'export-setlists']);
 
 /**
  * @param {HTMLElement} root the screen
@@ -41,6 +43,15 @@ export function startListKeys(root, { rows, startHref, markNow, back, escape }) 
   };
   if (markNow) mark();
   return onCommands(document, { previous: () => mark(-1), next: () => mark(1), back, escape, through: 'list' });
+}
+
+/**
+ * Whether a tab screen marks its start row at once: a key showed it. Not after a screen that
+ * was opened from its top bar: the list then stays as it was scrolled (settings.md).
+ * @param {Pick<import('./router.js').Navigation, 'byKey' | 'shownBefore'>} navigation
+ */
+export function marksStartRow({ byKey, shownBefore }) {
+  return byKey && !BESIDE_LIST.has(shownBefore?.screen ?? '');
 }
 
 /**
