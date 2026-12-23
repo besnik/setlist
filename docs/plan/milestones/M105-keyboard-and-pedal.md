@@ -1,7 +1,7 @@
 # M105 — Keyboard and foot pedal on stage
 
 - **Status:** not started — only the rough outline is written (CEO, 2026-12-23). The analysis, the spec and the tasks are made when the milestone starts.
-- **Spec:** none yet. It changes [play-mode.md](../../product/specs/play-mode.md), [setlists.md](../../product/specs/setlists.md) and, for the follow key, [live-room.md](../../product/specs/live-room.md#following-in-play-mode-m300-planned).
+- **Spec:** none yet. It changes [play-mode.md](../../product/specs/play-mode.md), [setlists.md](../../product/specs/setlists.md) and, for the follow key, [live-room.md](../../product/specs/live-room.md) (section *Following in play mode*).
 - **ADR:** not expected, unless the analysis finds a reason for one (for example Web MIDI support, which would be a new layer).
 - **Order:** **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)). Its follow-key part depends on [M300](M300-live-room.md) (in progress), so it starts after M300 is done, or that part is split off.
 
