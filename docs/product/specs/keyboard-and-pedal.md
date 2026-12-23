@@ -114,6 +114,7 @@ The chapter covers play mode and the setup of a pedal *(T-234)*, the lists *(T-2
 - Rule: the [user guide](user-guide.md) has a chapter **Keyboard and foot pedal** (anchor `#keyboard`), between *Live room* and *Before a gig*. It says how to pair and set up a pedal, which modes fit (Page Up / Page Down, or left / right arrows; the up / down mode only scrolls in play mode), what two and four buttons can do, and which key does what on which screen. It is readable on a 320 px phone.
 - Rule *(planned, T-239)*: the chapter says that B, Backspace and Escape go from tab to tab, and how to get to the setlists from the start of the app with the pedal, in place of *Open the Setlists tab before the gig*.
 - Rule *(planned, T-240)*: the chapter covers the list of songs and the Song view, and says that the up / down mode of a pedal scrolls there too, by a small step.
+- Rule *(planned, T-241)*: the chapter shows clearly, for every view, what the keys do there. How it looks is open: chosen by the CEO from a prototype with 2–3 variants in that task, and then specified here.
 - Rule: every change of the keys changes the table above and the chapter in the same pull request.
 
 ## UX and visual design
