@@ -16,7 +16,7 @@
 
 import { FILE_MARKER, JSON_VERSION, parseJson, setlistEntry, songEntry } from './library-file.js';
 import { validateSetlist } from './setlists.js';
-import { isDateTime, validateSong } from './song-fields.js';
+import { isDateTime, isRecordId, validateSong } from './song-fields.js';
 
 /**
  * The version of the sync file this app writes and the newest it reads. Raise it
@@ -91,7 +91,7 @@ export function writeSyncFile({ songs, setlists, deleted }, writtenAt) {
 export function validateDeletionMark(record) {
   if (!isObject(record)) return null;
   const { kind, id, deletedAt } = /** @type {Record<string, unknown>} */ (record);
-  if (!KINDS.includes(/** @type {string} */ (kind)) || typeof id !== 'string' || id === '' || !isDateTime(deletedAt)) return null;
+  if (!KINDS.includes(/** @type {string} */ (kind)) || !isRecordId(id) || !isDateTime(deletedAt)) return null;
   return { kind: /** @type {'song' | 'setlist'} */ (kind), id, deletedAt: /** @type {string} */ (deletedAt) };
 }
 

@@ -12,7 +12,8 @@
 // screen and `#/export-setlists` the Export setlists screen (product spec
 // import-export.md, Export songs and Export setlists), `#/settings` the Settings
 // screen and `#/about` the About screen (product spec settings.md); any other address is the
-// Songs screen. Song and setlist ids are encoded in the address, so any id stays safe.
+// Songs screen. Song and setlist ids are encoded in the address, so any id of a checked record
+// (isRecordId in domain/song-fields.js) stays safe.
 // Pure functions on strings, so views may build links; router.js follows the address.
 //
 // Where a screen closes to (closeTo, goneTo) and which screen an address of a missing

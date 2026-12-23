@@ -348,7 +348,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: a new time of the last edit is always later than the stored one (at least 1 ms), even when the device's clock is behind; a deleted song leaves a deletion mark on the device with the time of the delete (M104, [sync.md — Merge](sync.md#merge)). Neither is shown.
 - Rule: when a song is saved, the app asks the browser to keep its data for good (persistent storage), so the browser does not delete it when the device runs low on space. Whatever the browser answers, nothing is shown.
 - Rule: given the browser does not allow storage at all (e.g. some private modes), then the Songs screen shows the sample songs and reading works as before; saving or deleting shows the failure message (see *Save fails*).
-- Rule: given a stored song is damaged (a field has the wrong type or is longer than its maximum, or the id is missing), then it is left out of the app and stays in storage untouched; a warning is logged, without the song's content. Given only its format or notation is missing or not a known value, then the song is shown with the fallbacks of *Song format* (`plain`, `unknown`).
+- Rule: given a stored song is damaged (a field has the wrong type or is longer than its maximum, or the id is missing, longer than 100 characters or a text that cannot be a part of an address), then it is left out of the app and stays in storage untouched; a warning is logged, without the song's content. Given only its format or notation is missing or not a known value, then the song is shown with the fallbacks of *Song format* (`plain`, `unknown`).
 
 **Add**
 
