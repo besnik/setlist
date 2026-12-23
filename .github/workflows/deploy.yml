@@ -1,5 +1,5 @@
 # Publishes main (ADR P-0013): runs the check and all tests again, then deploys app/
-# unchanged to the production of the Cloudflare Worker `setlist`
+# unchanged, plus the _headers file of tools/build.js, to the production of the Cloudflare Worker `setlist`
 # (setlist.halitestudios.workers.dev), the prod app.
 # It needs the tests, so a failure publishes nothing. Only main is published: a
 # manual start from another branch runs the tests and publishes nothing.
