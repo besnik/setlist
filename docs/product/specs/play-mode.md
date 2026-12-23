@@ -52,7 +52,7 @@ The songs played, in order, are the **queue**: the setlist's songs in the setlis
 - Rule: given the first song, then Previous is disabled (shown faded, a tap does nothing). Given the last song, then Next is disabled. A button that becomes disabled while it has the keyboard focus keeps it (so the arrow keys and Escape keep working). Nothing wraps around and play mode never closes by itself.
 - Rule: given a queue of one song, then both are disabled and the position reads `1 / 1`.
 - Rule: quick taps are never lost: three quick taps on Next move three songs further (and stop at the last song).
-- Rule: given a keyboard, the Right arrow key acts as Next and the Left arrow key as Previous. A key pressed together with Alt, Ctrl, Meta or Shift does nothing in play mode (Alt + Left is the browser's Back).
+- Rule: given a keyboard, the Right arrow key acts as Next and the Left arrow key as Previous. A key pressed together with Alt, Ctrl, Meta or Shift does nothing in play mode (Alt + Left is the browser's Back). All keys, also for a foot pedal: [keyboard-and-pedal.md](keyboard-and-pedal.md).
 - Rule: moving to another song does not add an entry to the browser's history: it replaces the current one (CEO, 2026-11-29). So Back always leaves play mode, however many songs were played.
 
 ### Swipe
@@ -160,7 +160,7 @@ The play screen, its queue and remembered place, the routes, the stage parts, fu
 
 ## Out of scope
 
-- Bluetooth page-turner pedals (PageUp / PageDown keys; in the [inbox](../../plan/inbox.md)), auto-scroll, metronome, timers, song durations.
+- Auto-scroll, metronome, timers, song durations.
 - Add to setlist from play mode; changing the setlist's order or songs from play mode.
 - Wrapping around from the last song to the first; closing play mode by itself at the end.
 - The browser's own fullscreen API; hiding the bars by the size or the orientation of the window (prototyped and not chosen, T-153).

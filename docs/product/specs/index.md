@@ -17,6 +17,7 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [songs.md](songs.md) | Song list, search, song view (transpose, video), song format, chord notation, managing songs, bringing songs in (autofill, Paste from clipboard, AI prompt), song tags | draft |
 | [setlists.md](setlists.md) | Navigation, setlists, choosing songs (with a tag filter, M203), sample setlist | draft |
 | [play-mode.md](play-mode.md) | Playing a setlist song by song; full screen | approved |
+| [keyboard-and-pedal.md](keyboard-and-pedal.md) | Which key does what on which screen; playing a gig with a foot pedal (M105) | draft |
 | [import-export.md](import-export.md) | More menu, backup, export and import of songs and setlists | draft |
 | [environments.md](environments.md) | Previews and prod: addresses, previews, publishing, search engines, the marks of a preview | approved |
 | [live-room.md](live-room.md) | Live room of a band (M300): Band tab, band access key, start and join a room, letting people in, following in play mode, guest setlist, lifetime, limits, privacy | approved |

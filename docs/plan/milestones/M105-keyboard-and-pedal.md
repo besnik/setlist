@@ -1,41 +1,32 @@
 # M105 — Keyboard and foot pedal on stage
 
-- **Status:** not started — only the rough outline is written (CEO, 2026-12-23). The analysis, the spec and the tasks are made when the milestone starts.
-- **Spec:** none yet. It changes [play-mode.md](../../product/specs/play-mode.md), [setlists.md](../../product/specs/setlists.md) and, for the follow key, [live-room.md](../../product/specs/live-room.md) (section *Following in play mode*).
-- **ADR:** not expected, unless the analysis finds a reason for one (for example Web MIDI support, which would be a new layer).
-- **Order:** **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)). Its follow-key part depends on [M300](M300-live-room.md) (in progress), so it starts after M300 is done, or that part is split off.
+- **Status:** not started — analysis, spec and tasks written 2026-12-23, waiting for the CEO's OK. **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)).
+- **Spec:** [keyboard-and-pedal.md](../../product/specs/keyboard-and-pedal.md), the one place for all keys; [play-mode.md](../../product/specs/play-mode.md), [setlists.md](../../product/specs/setlists.md) and [live-room.md](../../product/specs/live-room.md) link to it.
+- **ADR:** none needed.
 
 ## Goal
 
-A guitarist plays a whole gig with a foot pedal that sends keys: the next and the previous song in play mode, back to the setlist, the choice of another song with the arrows, and its start with one key. No hands needed on the phone.
+A guitarist plays a whole gig with a foot pedal that sends keys: chooses a setlist, plays the next and the previous song, goes back to the setlist, chooses another song and starts it. No hands needed on the device.
 
-## Outline
+## Scope
 
-Rough ideas from chat (CEO, 2026-12-23), not yet decided:
+- Four commands that mean the same everywhere — Previous, Next, Open, Back — on the Setlists screen, the Setlist screen and in play mode, and Follow in a live room.
+- The keys are fixed; the musician sets the pedal to them.
+- A chapter of the user guide with the keys by screen.
+- Not in this milestone: see [Out of scope](../../product/specs/keyboard-and-pedal.md#out-of-scope).
 
-- **Play mode:** the arrow keys stay Next and Previous. A second key for each (for example PageDown and PageUp, which many pedals send) may be added; the browser's own scrolling must not move the page.
-- **Back to the setlist:** Escape already leaves play mode for the setlist (play-mode spec). Nothing new is needed, but it is part of the pedal's key set.
-- **Setlist screen:** the up and down arrows move the keyboard focus from song to song; the focused row scrolls into view. The arrows left and right may do the same, so a pedal with two buttons is enough. After coming back from play mode the focus starts on the song that was being played.
-- **Start:** Enter on the focused song starts play mode at that song, as a tap on the row does.
-- **Follow in a live room:** a key for the Follow button, for a member who has stepped off the room's order (live-room spec, *Following in play mode*).
-- **A list of keys:** the keys are written down in one place for the user (the guide, possibly a short line in Settings).
+## Findings
 
-## Questions for the analysis
-
-- Which keys does a real foot pedal send? Test with the CEO's pedal first, before the mapping is fixed.
-- Should the arrows left and right also move on the setlist screen, or only up and down?
-- Which key starts the song from the list, and which one follows the room? Enter is clicked by a focused button, so a key that clicks nothing may be better for the follow part.
-- Does the set of keys fit in the guide (M211), and is a list of keys needed in the app at all?
-- Do the keys work on a phone with a Bluetooth keyboard, not only on a computer?
-
-## Depends on
-
-- [M300](M300-live-room.md) for the follow key.
-- The inbox line about page-turner pedals moves here.
+- Common pedals switch between preset modes: Page Up / Page Down, left / right, up / down, often Space / Enter and mouse clicks. The programmable ones, usually with four buttons, can send other keys too (makers' and shops' pages, 2026-12-23).
+- So Page Up / Page Down and left / right have to work alike; Enter and Back need a programmable pedal.
 
 ## Tasks
 
-None yet. IDs are given when the CEO approves the spec.
+In this order. The preview of T-234 is where the CEO tries the real pedal, before the rest is built on the keys.
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
+| T-234 | Keys of play mode: Page Down and Page Up as Next and Previous, Backspace as Back in one press (also in full screen), a held key acts once, a handled key does nothing else, no keys under an open question; the keys in one new module `ui/keys.js`; the new guide chapter *Keyboard and foot pedal* with play mode and the pedal's modes. The CEO tries the pedal on the preview | hard — new module that the later tasks build on | [Keys](../../product/specs/keyboard-and-pedal.md#the-keys), [Play mode](../../product/specs/keyboard-and-pedal.md#play-mode-planned-except-the-arrows), [Guide](../../product/specs/keyboard-and-pedal.md#the-user-guide-planned) | proposed | — |
+| T-235 | Choose a setlist and a song with the keys: the mark, the start row (the song just played, else Continue, else the first), Backspace on the Setlist screen; new module `ui/list-keys.js`; one e2e test of a gig with keys only; the guide chapter gets both lists. The CEO judges the ring on the preview | hard — new module, and the router tells a screen what was shown before | [Choosing in a list](../../product/specs/keyboard-and-pedal.md#choosing-in-a-list-planned) | proposed | — |
+| T-236 | Live room: F follows the room again; after closing play mode with a key, *Play* on the Band screen or the room screen is marked; Backspace on the room screen; the guide chapter gets the live room | standard — uses the modules of T-234 and T-235 | [Live room](../../product/specs/keyboard-and-pedal.md#live-room-planned) | proposed | — |
+| T-237 | A rehearsal with the real pedal on Android and, when at hand, an iPhone or iPad: Escape goes back once, Enter starts the song; fix what it finds; read the guide chapter against the app and add what the setup of the pedal taught us; a line in *Before a gig* | standard — checks, small fixes and texts | [Devices](../../product/specs/keyboard-and-pedal.md#devices), [Guide](../../product/specs/keyboard-and-pedal.md#the-user-guide-planned) | proposed | — |
