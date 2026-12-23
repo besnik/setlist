@@ -1,5 +1,5 @@
 // The keys of the commands (product spec keyboard-and-pedal.md, "The keys", "Play mode";
-// T-234, "Choosing in a list" T-235): which key runs which command, a held key, modifiers, an open dialog, form
+// T-234, "Choosing in a list" T-235, "Live room" T-236): which key runs which command, a held key, modifiers, an open dialog, form
 // fields, Enter on a focused button, the keys in a list, and the kind of the last input. Node's own EventTarget stands in for the page.
 
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ function startPage({ start = (page, commands) => onCommands(page, commands) } = 
   const calls = [];
   const page = Object.assign(new EventTarget(), { dialog: null, querySelector() { return this.dialog; } });
   const note = (name) => () => calls.push(name);
-  const stop = start(page, { previous: note('previous'), next: note('next'), back: note('back'), escape: note('escape') });
+  const stop = start(page, { previous: note('previous'), next: note('next'), open: note('open'), back: note('back'), escape: note('escape') });
   const press = (key, { target = on('body'), ...properties } = {}) => {
     const event = new Event('keydown', { cancelable: true });
     Object.assign(event, { key, ...properties });
@@ -34,6 +34,8 @@ test('each key runs its command and nothing else', () => {
   assert.deepEqual(calls, ['next', 'next', 'previous', 'previous', 'back', 'back', 'back', 'escape']);
   for (const key of ['ArrowDown', 'ArrowUp', ' ', 'Tab', 'x']) assert.equal(press(key), false, key);
   assert.equal(calls.length, 8);
+  assert.equal(press('Enter'), true);
+  assert.equal(calls.at(-1), 'open');
 });
 
 // Rule: Escape is Back unless the screen says otherwise.
@@ -69,23 +71,26 @@ test('keys that belong to something else are left alone', () => {
   assert.deepEqual(calls, ['escape']);
 });
 
-// Rule: Enter presses only a button reached with Tab, once.
+// Rule: Enter presses only a button reached with Tab, once; else it is Open.
 test('Enter presses a button reached with Tab, not one that was tapped', () => {
-  const { press, tap } = startPage();
+  const { calls, press, tap } = startPage();
   const button = { target: on('button') };
   assert.equal(press('Enter', button), true, 'focused by a script');
+  assert.deepEqual(calls, ['open']);
   press('Tab');
   assert.equal(press('Enter', button), false, 'reached with Tab');
   assert.equal(press('Enter', { ...button, repeat: true }), true, 'held');
+  assert.deepEqual(calls, ['open']);
   tap();
   assert.equal(press('Enter', button), true, 'tapped');
+  assert.deepEqual(calls, ['open', 'open']);
 });
 
 // Rules (Choosing in a list): up and down move too, a held Next or Previous goes on row by
 // row and a held Back acts once; Enter is the browser's (the marked row's link, a focused
 // button), but one held since the screen before opens nothing.
 test('in a list', () => {
-  const { calls, press } = startPage({ start: (page, commands) => onCommands(page, { ...commands, inList: true }) });
+  const { calls, press } = startPage({ start: (page, { open: _, ...commands }) => onCommands(page, { ...commands, inList: true }) });
   for (const key of ['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp']) {
     assert.equal(press(key), true, key);
     assert.equal(press(key, { repeat: true }), true, `${key} held`);
@@ -95,6 +100,17 @@ test('in a list', () => {
   assert.equal(calls.length, 8);
   assert.equal(press('Enter', { target: on('a') }), false);
   assert.equal(press('Enter', { target: on('a'), repeat: true }), true);
+});
+
+// Rule (Live room): the Band and the room screen have only Back; the other keys, and an
+// Enter that was not held since the screen before, stay the browser's.
+test('a screen with Back only', () => {
+  const { calls, press } = startPage({ start: (page, { back }) => onCommands(page, { back }) });
+  for (const key of ['b', 'Backspace', 'Escape']) assert.equal(press(key), true, key);
+  assert.deepEqual(calls, ['back', 'back', 'back']);
+  for (const key of ['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'Enter']) assert.equal(press(key), false, key);
+  assert.equal(press('Enter', { repeat: true }), true, 'held');
+  assert.equal(calls.length, 3);
 });
 
 // Rule: a screen shown by a key marks its start row, one shown by a tap does not; typing

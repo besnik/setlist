@@ -170,7 +170,8 @@ app/src/ui/
                       of onKeys: the only place that names them; Enter presses only a button reached with Tab;
                       followLastInput: whether the last input was a key or a tap
   list-keys.js        choosing a row of a list with the keys (the Setlists and the Setlist screen): marks a row
-                      with the keyboard focus, from the start row on, and keeps it in view between the bars
+                      with the keyboard focus, from the start row on, and keeps it in view between the bars;
+                      marks Play of a live room after play mode closed by a key
   dialogs.js          opens a dialog (components/dialog.js) as a modal and resolves with the chosen button;
                       answerDialog ends the question of a dialog of several steps (sync's conflicts)
   tabs.js             the tab bar's action (switch tabs by replacing the address), shared by the list screens

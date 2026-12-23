@@ -2,16 +2,19 @@
 // follows the room (data/room/led-room-connections.js) and shows who is in and who wants to
 // join as it changes. The questions are ui/room-questions.js. A room this device does not
 // lead, or one that ended, shows the Band screen; a room that ends while shown says so,
-// one the leader ends here (T-225) closes the screen.
+// one the leader ends here (T-225) closes the screen. The keys of Back close it too; after
+// play mode closed by a key, Play is marked (keyboard-and-pedal.md, *Live room*).
 
 import { getLedRoom } from '../../data/led-rooms-repository.js';
 import { answerRequest, endLedRoom, followLedRoom, sendToLedRoom } from '../../data/room/led-room-connections.js';
 import { inviteText } from '../../domain/room-messages.js';
 import { COPIED_TIME } from '../clipboard.js';
-import { delegate, onKeys } from '../events.js';
+import { delegate } from '../events.js';
 import { render } from '../html.js';
 import { renderKeepingFocus } from '../keep-focus.js';
+import { onCommands } from '../keys.js';
 import { ledRoomContinueId } from '../led-room-place.js';
+import { markPlayedLink } from '../list-keys.js';
 import { createRoomQuestions } from '../room-questions.js';
 import { joinHash } from '../routes.js';
 import { canShareText, shareText } from '../share-text.js';
@@ -40,6 +43,7 @@ export function createRoomScreen() {
       let copiedTimer;
       render(root, roomView({ ...live, now: new Date() }));
       window.scrollTo(0, 0);
+      markPlayedLink(root, navigation);
       const place = /** @type {HTMLElement} */ (root.querySelector(`#${ROOM_LIVE_ID}`));
 
       const status = /** @type {HTMLElement} */ (root.querySelector(`#${ROOM_STATUS_ID}`));
@@ -94,7 +98,7 @@ export function createRoomScreen() {
           [LOCK_ACTION]: () => send({ type: 'lock', locked: !live.state.locked }),
           [END_ROOM_ACTION]: (_event, button) => { if (live.state.status === 'online') questions.end(button); },
         }),
-        onKeys(document, { Escape: navigation.close }),
+        onCommands(document, { back: navigation.close }),
         followed.stop,
         questions.stop,
         () => clearTimeout(copiedTimer),

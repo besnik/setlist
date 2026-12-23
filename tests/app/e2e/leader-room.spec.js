@@ -182,6 +182,23 @@ test('the leader creates a room, lets people in, gives the right to switch, remo
     await expect(title, 'keys do not move the song behind the panel').toHaveText(songs[2].title);
   });
 
+  await test.step('with the keys: B closes to the marked Play, on the room screen and on the Band screen', async () => {
+    const play = page.getByRole('link', { name: 'Play', exact: true });
+    const played = await title.textContent();
+    await page.keyboard.press('b');
+    await expect(page.locator('.room-pin')).toHaveText('4821');
+    await expect(play).toBeFocused();
+    await expect(play).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('b');
+    await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
+    await play.click();
+    await expect(title).toHaveText(played);
+    await page.keyboard.press('Backspace');
+    await expect(play).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText(played);
+  });
+
   await test.step('the room ends while the leader plays: it is forgotten, and the leader plays on', async () => {
     const songs = (await inStore(page, 'rooms', 'getAll'))[0].songs;
     await room.socket.close({ code: 1000, reason: 'room-ended' });

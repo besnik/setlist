@@ -40,8 +40,9 @@ const AWAY = 'stage--away';
  * @param {(target: () => number, own: boolean) => void} play.show shows another song after the
  *   moves before it, and a setlist that was replaced meanwhile; target is asked only then;
  *   own: the user's move. `shown` is called after it
- * @returns {{ shown: (own: boolean) => void, stop: () => void }}
- *   shown: another song shows now; own: the user moved to it
+ * @returns {{ shown: (own: boolean) => void, follow: () => void, stop: () => void }}
+ *   shown: another song shows now; own: the user moved to it. follow: what a tap on the
+ *   Follow pill does, and nothing while it does not show (the key of Open)
  */
 export function startPlayRoom(root, follow, { songs, index, show }) {
   const place = (id) => /** @type {HTMLElement} */ (root.querySelector(`#${id}`));
@@ -68,6 +69,8 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
 
   function live() { return room !== null && room.ended === null; }
   function online() { return live() && room.connection === 'online'; }
+  /** On another song by its own move: the Follow pill shows. */
+  function away() { return online() && !following && room.song !== null; }
 
   /**
    * Shows the room's current song when this device follows it. Its setlist may have arrived
@@ -81,12 +84,11 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
   }
 
   function draw() {
-    const away = online() && !following && room.song !== null;
     root.classList.toggle(IN_ROOM, live());
-    root.classList.toggle(AWAY, away);
+    root.classList.toggle(AWAY, away());
     put(ROOM_BUTTON_ID, live() ? roomButton(room, following, 'bar') : html``);
     put(ROOM_CORNER_ID, live() ? roomButton(room, following, 'corner') : html``);
-    put(ROOM_FOLLOW_ID, away ? followPill({ song: room.song, total: songs().length }) : html``);
+    put(ROOM_FOLLOW_ID, away() ? followPill({ song: room.song, total: songs().length }) : html``);
     put(ROOM_END_ID, room?.ended && !endClosed ? roomEndLine(room) : html``);
     // The place of the panel also holds the Leave question, which stays as it is.
     if (!live() || !panelOpen() || place(ROOM_PANEL_LIVE_ID) === null) return;
@@ -173,6 +175,7 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
       }
       draw();
     },
+    follow() { if (away()) followAgain(); },
     stop() {
       link.stop();
       stopClicks();

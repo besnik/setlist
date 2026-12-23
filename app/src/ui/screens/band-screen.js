@@ -12,6 +12,8 @@
 // Save to my library imports it, with the import's question and result (ui/library-import.js,
 // T-226), and the card stays; Remove asks first and then shows the screen again without it. A failed remove changes
 // nothing and reaches the app's one error message (ui/error-notice.js).
+// Keys (keyboard-and-pedal.md, *Live room*): after play mode closed by a key, its Play is
+// marked, and stays so when the room ends and Play moves to the guest setlist's card.
 
 import { removeGuestSetlist } from '../../data/guest-setlist-repository.js';
 import { listLedRooms } from '../../data/led-rooms-repository.js';
@@ -25,9 +27,11 @@ import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { followGuestRoom, loadGuest } from '../guest-room.js';
 import { render } from '../html.js';
-import { renderKeepingFocus } from '../keep-focus.js';
+import { focusKeeper, renderKeepingFocus } from '../keep-focus.js';
+import { onCommands } from '../keys.js';
 import { ledRoomContinueId } from '../led-room-place.js';
 import { saveToLibrary } from '../library-import.js';
+import { markPlayedLink } from '../list-keys.js';
 import { askLive } from '../live-question.js';
 import { BAND_HASH, JOIN_HASH } from '../routes.js';
 import { openStartRoom } from '../start-room.js';
@@ -66,14 +70,19 @@ export function createBandScreen() {
       });
       const followed = followGuestRoom(kept, (now) => {
         mine = now;
-        drawRooms();
+        // Play of the guest setlist moves between the two places, and the focus with it: the
+        // card is drawn first, so Play is there before the room's block lets it go.
+        const keepFocus = focusKeeper(document.activeElement);
         renderKeepingFocus(part(BAND_GUEST_ID), bandGuest({ ...mine, now: new Date() }));
+        drawRooms();
+        keepFocus();
         drawLines();
       });
       let mine = followed.now;
       let isShown = true;
       render(root, bandView({ ...mine, rooms, online: navigator.onLine, now: new Date() }));
       window.scrollTo(0, scroll);
+      markPlayedLink(root, navigation);
       const shownLines = new Map(LINES.map(([id, line]) => [id, String(line({ online: navigator.onLine, member: mine.member, rooms }))]));
 
       function drawRooms() {
@@ -81,7 +90,7 @@ export function createBandScreen() {
         const focused = place.contains(document.activeElement);
         renderKeepingFocus(place, bandRooms({ ...mine, rooms }));
         // The focused control went away with its room (Leave room, Cancel).
-        if (focused && !place.contains(document.activeElement)) /** @type {HTMLElement} */ (place.querySelector('a, button')).focus();
+        if (focused && document.activeElement === document.body) /** @type {HTMLElement} */ (place.querySelector('a, button')).focus();
       }
       /** Only a new line is written, so a screen reader says it once. */
       function drawLines() {
@@ -123,6 +132,8 @@ export function createBandScreen() {
         await removeGuestSetlist();
         if (root.contains(part(BAND_ROOMS_ID))) await navigation.replace(BAND_HASH);
       };
+      // The top of the way: handled, so Android makes no system Back of an Escape.
+      const stopKeys = onCommands(document, { back: () => {} });
       const stop = delegate(root, 'click', {
         ...tabActions(navigation),
         [JOIN_ROOM_ACTION]: join,
@@ -140,6 +151,7 @@ export function createBandScreen() {
         rooms.forEach((room) => room.stop());
         followed.stop();
         closeDialogs(root);
+        stopKeys();
         stop();
       };
     },
