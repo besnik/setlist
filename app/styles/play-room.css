@@ -255,8 +255,11 @@ button.room-song {
 }
 
 .room-song--now {
-  background: var(--color-tint);
-  color: var(--color-chord);
+  background: var(--color-now);
+}
+
+.room-song--now .room-song__number {
+  color: var(--color-ink);
 }
 
 button.room-song:active {

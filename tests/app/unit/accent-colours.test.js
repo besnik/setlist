@@ -3,7 +3,8 @@
 // in :root, the others in their own block), and in the light and the dark theme each
 // passes the contrast the guidelines ask: text-sized uses (chords, the key chip, text on
 // a filled button at both ends of its blend, a fill as outline text) at least 4.5 : 1,
-// the focus ring and the marks at least 3 : 1.
+// the focus ring and the marks at least 3 : 1. The song being played (T-238) is told from
+// the other rows by its background, and its texts read on it.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -67,6 +68,23 @@ test('every accent colour passes the contrast of the guidelines in both themes',
         const ratio = contrast(a, b);
         assert.ok(ratio >= least, `${accent}, ${theme}: ${pair} is ${ratio.toFixed(2)} : 1, needs ${least}`);
       }
+    }
+  }
+});
+
+// Rule (T-238): the row of the song being played stands apart from the others in a dark club
+// too. 1.35 : 1 is a floor between the tint it had (1.04 to 1.18) and the look the CEO chose.
+test('the row of the song being played stands out in every accent colour', () => {
+  const mixed = (a, b, share) => `#${[1, 3, 5].map((index) => {
+    const [x, y] = [a, b].map((hex) => parseInt(hex.slice(index, index + 2), 16));
+    return Math.round(x * share + y * (1 - share)).toString(16).padStart(2, '0');
+  }).join('')}`;
+  for (const accent of ACCENTS) {
+    for (const theme of ['light', 'dark']) {
+      const { '--color-surface': surface, '--color-ink': ink, '--now-mix': mix } = PAGE[theme];
+      const now = mixed(colours(accent)[`--${theme}-accent`], surface, parseInt(mix, 10) / 100);
+      assert.ok(contrast(now, surface) >= 1.35, `${accent}, ${theme}: the row is ${contrast(now, surface).toFixed(2)} : 1`);
+      assert.ok(contrast(ink, now) >= 4.5, `${accent}, ${theme}: its text is ${contrast(ink, now).toFixed(2)} : 1`);
     }
   }
 });

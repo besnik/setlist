@@ -77,7 +77,7 @@ The chapter covers play mode and the setup of a pedal *(T-234)* and the lists *(
 
 ## UX and visual design
 
-No new element and no change of layout: the mark is the keyboard focus of the row, drawn as **the cursor**: a 3 px dashed accent outline with rounded corners (`--radius-card`), just inside the row. On the Setlists screen it goes around the whole card, with the Play button. The song to continue with keeps its own mark (tint and accent edge); a row can have both. The song rows of the Songs screen show the same cursor when reached with Tab.
+No new element and no change of layout: the mark is the keyboard focus of the row, drawn as **the cursor**: a 3 px dashed accent outline with rounded corners (`--radius-card`), just inside the row. On the Setlists screen it goes around the whole card, with the Play button. The song to continue with keeps its own mark (`--color-now` and an accent edge); a row can have both: it keeps the background, and the cursor, in the accent as everywhere, takes the place of the edge (CEO, T-238; rejected: the cursor in ink, in a stronger shade of the accent, and with a gap around the background). The song rows of the Songs screen show the same cursor when reached with Tab.
 
 Chosen by the CEO in a prototype (T-235, 2026-12-23): a thin solid ring blended with the edge and tint of the song to continue with. Rejected: dashed with square corners, a thick solid or a dashed ring in black or white, a row in inverted colors.
 
@@ -85,7 +85,7 @@ Chosen by the CEO in a prototype (T-235, 2026-12-23): a thin solid ring blended 
 ┌────────────────────────────────┐
 │  1  Amazing Grace           G  │
 ├────────────────────────────────┤
-│▌ 2  House of the Rising…   Am  │  ▌ tint: Continue (as today)
+│▌ 2  House of the Rising…   Am  │  ▌ colored: Continue
 ├────────────────────────────────┤
 │╭╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╮│
 │╎ 3  Scarborough Fair       Em ╎│  dashed: the cursor

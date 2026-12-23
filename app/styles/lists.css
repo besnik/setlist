@@ -101,18 +101,24 @@
 }
 
 /* The song a setlist is continued with (the Continue pill of the Setlist screen): the
-   tint of a checked row and a 4 px accent edge inside the row's left side. After the
-   hover and pressed colors, so the mark stays. */
+   color of the song being played and an 8 px accent edge inside the row's left side, to be
+   seen in a dark club (T-238). After the hover and pressed colors, so the mark stays. */
 .song-row--continue,
 .song-row--continue:active {
-  background: var(--color-tint);
-  box-shadow: inset 4px 0 0 var(--color-accent);
+  background: var(--color-now);
+  box-shadow: inset 8px 0 0 var(--color-accent);
 }
 
 @media (hover: hover) {
   .song-row--continue:hover {
-    background: var(--color-tint);
+    background: var(--color-now);
   }
+}
+
+/* The muted texts are too weak on that color. */
+.song-row--continue .song-row__position,
+.song-row--continue .song-row__artist {
+  color: var(--color-ink);
 }
 
 /* The key chip on the marked row: on the surface, as the row is already tinted (T-152). */
@@ -347,4 +353,10 @@
   outline: 3px dashed var(--color-accent);
   outline-offset: -5px;
   border-radius: var(--radius-card);
+}
+
+/* On the song to continue with, the cursor takes the place of the accent edge: the two in
+   one color would run together (CEO, T-238). */
+.card-list .song-row--continue:focus-visible {
+  box-shadow: none;
 }
