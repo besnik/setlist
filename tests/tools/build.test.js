@@ -1,7 +1,6 @@
 // Unit tests of the build of the published folder (tools/build.js), environments.md
-// (M103): the prod folder is app/
-// byte for byte; a preview has the same files
-// plus _headers, a VERSION with the commit, the strip with the pull request's number,
+// (M103): the prod folder is app/ byte for byte plus _headers; a preview has the same
+// files, a VERSION with the commit, the strip with the pull request's number,
 // and every file of the offline list; the workflows that run Wrangler use one version of it.
 
 import { test, before, after } from 'node:test';
@@ -9,7 +8,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { build, parseArgs, previewStrip, withCommitVersion, withPreviewStrip, NOINDEX_HEADERS } from '../../tools/build.js';
+import { build, parseArgs, previewStrip, withCommitVersion, withPreviewStrip, HEADERS, NOINDEX_HEADER } from '../../tools/build.js';
 import { offlineFilesOf, versionOf } from '../../tools/check.js';
 
 const APP = 'app';
@@ -31,26 +30,30 @@ function filesOf(root) {
 const appFiles = filesOf(APP);
 const changed = (out, files) => files.filter((path) => !readFileSync(join(APP, path)).equals(readFileSync(join(out, path))));
 
-// Rule: the prod app is exactly the app in the repository: nothing added or changed.
-test('prod copies app/ unchanged and adds nothing', () => {
+// Rule: the prod app is exactly the app in the repository: no file changed, only the
+// response headers added.
+test('prod copies app/ unchanged and adds only _headers', () => {
   const out = join(dir, 'prod');
   build(parseArgs(['prod', out]));
-  assert.deepEqual(filesOf(out), appFiles);
+  assert.deepEqual(filesOf(out), [...appFiles, '_headers'].sort());
   assert.deepEqual(changed(out, appFiles), []);
   assert.doesNotMatch(readFileSync(join(out, 'index.html'), 'utf8'), /preview-strip/);
 });
 
-// Rule: the prod app is indexable: its folder has no _headers file and no noindex.
-test('prod has no _headers file', () => {
-  const out = join(dir, 'prod-indexable');
+// Rules: no page of another site shows the app in a frame, and a browser never guesses
+// the type of a file; the prod app is indexable, so its headers have no noindex.
+test('prod: _headers forbids frames and type guessing for every file, without noindex', () => {
+  const out = join(dir, 'prod-headers');
   build(parseArgs(['prod', out]));
-  assert.ok(!filesOf(out).includes('_headers'));
-  assert.match(NOINDEX_HEADERS, /^\/\*\n\s+X-Robots-Tag: noindex\n$/);
+  assert.equal(
+    readFileSync(join(out, '_headers'), 'utf8'),
+    "/*\n  Content-Security-Policy: frame-ancestors 'none'\n  X-Content-Type-Options: nosniff\n",
+  );
 });
 
 // Rules: every push to a pull request is a new version of its preview; every file of
-// a preview is served with noindex; the offline file list stays valid.
-test('preview: VERSION gets the commit, every page the strip, _headers has noindex, nothing else changes', () => {
+// a preview is served with the headers of prod and noindex; the offline file list stays valid.
+test('preview: VERSION gets the commit, every page the strip, _headers adds noindex, nothing else changes', () => {
   const out = join(dir, 'preview');
   build(parseArgs(['preview', out, '--commit', COMMIT, '--pr', '212']));
   assert.deepEqual(filesOf(out), [...appFiles, '_headers'].sort());
@@ -66,7 +69,8 @@ test('preview: VERSION gets the commit, every page the strip, _headers has noind
   }
   const version = versionOf(readFileSync(join(APP, 'sw.js'), 'utf8'));
   assert.equal(versionOf(readFileSync(join(out, 'sw.js'), 'utf8')), `${version}+fd0240d`);
-  assert.equal(readFileSync(join(out, '_headers'), 'utf8'), NOINDEX_HEADERS);
+  assert.equal(readFileSync(join(out, '_headers'), 'utf8'), HEADERS + NOINDEX_HEADER);
+  assert.match(NOINDEX_HEADER, /^ {2}X-Robots-Tag: noindex\n$/);
   for (const file of offlineFilesOf(readFileSync(join(out, 'sw.js'), 'utf8'))) {
     assert.ok(appFiles.includes(file), `${file} of the offline list exists in the preview`);
   }
