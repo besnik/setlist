@@ -109,12 +109,14 @@ The song is read here, not played in a row of songs, so Next and Previous move t
 
 ### The user guide
 
-The chapter covers play mode and the setup of a pedal *(T-234)*, the lists *(T-235)*, the live room *(T-236)* and the way from tab to tab *(T-239)*.
+The chapter covers play mode and the setup of a pedal *(T-234)*, the lists *(T-235)*, the live room *(T-236)*, the way from tab to tab *(T-239)* and the form of it all *(T-241)*.
 
 - Rule: the [user guide](user-guide.md) has a chapter **Keyboard and foot pedal** (anchor `#keyboard`), between *Live room* and *Before a gig*. It says how to pair and set up a pedal, which modes fit (Page Up / Page Down, or left / right arrows; the up / down mode only scrolls in play mode), what two and four buttons can do, and which key does what on which screen. It is readable on a 320 px phone.
 - Rule *(T-239)*: the chapter says that B and Backspace go from tab to tab, and how to get to the setlists from the start of the app with the pedal.
 - Rule *(T-240)*: the chapter covers the list of songs and the Song view, and says that the up / down mode of a pedal scrolls there too, by a small step.
-- Rule *(planned, T-241)*: the chapter shows clearly, for every view, what the keys do there. How it looks is open: chosen by the CEO from a prototype with 2–3 variants in that task, and then specified here.
+- Rule *(T-241)*: after the setup of a pedal the chapter goes screen by screen: Songs, Setlists, a setlist, play mode, a song, Band, a room you lead. Each has its name, one line saying what it is, and a list with one row per action: all its keys on the left, drawn as keycaps, what they do on the right. So the part of one screen is complete by itself.
+- Rule *(T-241)*: what does not fit a row (Escape, the search field, a video) is a short text right under the list of its screen; what holds everywhere (a held key, the dashed frame) stands once, before the first screen.
+- Chosen by the CEO from a prototype with three variants (T-241, 2026-12-23): **B — keys**. Rejected: **A — pedal** (the keys once at the top, then the same four buttons on every screen: shorter, but the reader has to look up the key) and **C — pictures** (B with a small drawing of each screen: the longest, and the drawings get old with every change of the look).
 - Rule: every change of the keys changes the table above and the chapter in the same pull request.
 
 ## UX and visual design

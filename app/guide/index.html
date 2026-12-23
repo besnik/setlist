@@ -201,53 +201,87 @@
           <h3>Set up a pedal</h3>
           <ol>
             <li>Pair the pedal with your phone, tablet or computer in its Bluetooth settings, like a keyboard.</li>
-            <li>Choose the pedal's mode: <strong>Page Up / Page Down</strong> or <strong>left / right arrows</strong>. In play mode and in the lists both work the same. The up / down mode moves in the lists too, but in a song it only scrolls the text, by a small step.</li>
+            <li>Choose the pedal's mode: <kbd>Page Up</kbd> / <kbd>Page Down</kbd> or <kbd>←</kbd> / <kbd>→</kbd>. In play mode and in the lists both work the same. The up / down mode moves in the lists too, but in a song it only scrolls the text, by a small step.</li>
             <li>Play a setlist and press each button once.</li>
           </ol>
           <p>The pedal has to work as a keyboard. A mode that sends mouse clicks or MIDI does nothing useful here.</p>
-          <p>Two buttons are enough to play a setlist from start to end: one for the next song, one for the previous. With four, the pedal runs the whole gig: if it lets you choose the key of each button, set one to <strong>B</strong> to go back and one to <strong>Enter</strong> to open a setlist or start a song.</p>
-          <p>A setup that works well on a pedal with buttons A to D: <strong>A</strong> sends <strong>B</strong> (back), <strong>B</strong> sends <strong>Page Up</strong>, <strong>C</strong> sends <strong>Page Down</strong> and <strong>D</strong> sends <strong>Enter</strong>. Some pedals send MIDI until you switch them to a keyboard in the maker's own app.</p>
+          <p>Two buttons are enough to play a setlist from start to end: one for the next song, one for the previous. With four, the pedal runs the whole gig: if it lets you choose the key of each button, set one to <kbd>B</kbd> to go back and one to <kbd>Enter</kbd> to open a setlist or start a song.</p>
+          <p>A setup that works well on a pedal with buttons A to D: <strong>A</strong> sends <kbd>B</kbd> (back), <strong>B</strong> sends <kbd>Page Up</kbd>, <strong>C</strong> sends <kbd>Page Down</kbd> and <strong>D</strong> sends <kbd>Enter</kbd>. Some pedals send MIDI until you switch them to a keyboard in the maker's own app.</p>
 
-          <h3>Keys in play mode</h3>
-          <ul>
-            <li><strong>→</strong> or <strong>Page Down</strong>: next song</li>
-            <li><strong>←</strong> or <strong>Page Up</strong>: previous song</li>
-            <li><strong>B</strong> or <strong>Backspace</strong>: back to the setlist, also from full screen</li>
-            <li><strong>Escape</strong>: turns full screen off; without full screen, back to the setlist</li>
-            <li><strong>↓</strong> and <strong>↑</strong>: scroll the text of the song</li>
-            <li><strong>Enter</strong>: in a live room, takes you back to the band when <em>Follow</em> shows</li>
-          </ul>
-          <p>Holding a key counts as one press, so a heavy foot skips only one song.</p>
+          <h3>What the keys do on each screen</h3>
+          <p>In the lists the keys move a dashed frame from row to row. No frame yet? The first press of a next or previous key shows it.</p>
+          <p>Holding a key counts as one press, so a heavy foot skips only one song. Only in the lists a held key runs on.</p>
+
+          <h4 class="guide-view">Songs</h4>
+          <p class="guide-where">The tab with all your songs.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>To the <em>Band</em> tab</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Song above</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Song below</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Opens the framed song</dd></div>
+          </dl>
+          <p>Looking for a song? Type in the search field, then press <kbd>↓</kbd> or <kbd>Page Down</kbd>: the frame is on the first song found and your foot can take over. If your pedal sends left / right arrows, tap outside the field first: inside it they move in the text. <kbd>Escape</kbd> only leaves the field and your search stays.</p>
+
+          <h4 class="guide-view">Setlists</h4>
+          <p class="guide-where">The tab with all your setlists.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>To the <em>Songs</em> tab</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Setlist above</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Setlist below</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Opens the framed setlist</dd></div>
+          </dl>
+          <p>The app starts in <em>Songs</em>, so press <kbd>B</kbd> twice to get to your setlists.</p>
+
+          <h4 class="guide-view">A setlist</h4>
+          <p class="guide-where">The songs of one setlist.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>To all setlists</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Song above</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Song below</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Plays from the framed song</dd></div>
+          </dl>
+          <p><kbd>Escape</kbd> goes back to all setlists too. After play mode the frame is on the song you just played.</p>
+
+          <h4 class="guide-view">Play mode</h4>
+          <p class="guide-where">Playing a setlist, alone or in a live room.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>To the setlist</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd></dt><dd>Previous song</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd></dt><dd>Next song</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Scroll the text</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>In a live room: back to the band, when <em>Follow</em> shows</dd></div>
+          </dl>
+          <p><kbd>B</kbd> works from full screen too. <kbd>Escape</kbd> also goes back to the setlist, but turns full screen off first.</p>
+          <p>If you lead the room or can switch songs, the keys move the whole band.</p>
           <p>If you started a video, the keys control the video. Tap the song outside the video to get them back.</p>
 
-          <h3>Keys in the lists of songs and setlists</h3>
-          <p>In <em>Songs</em>, in <em>Setlists</em> and in an open setlist, the keys move a dashed frame from row to row:</p>
-          <ul>
-            <li><strong>→</strong>, <strong>↓</strong> or <strong>Page Down</strong>: next row</li>
-            <li><strong>←</strong>, <strong>↑</strong> or <strong>Page Up</strong>: previous row</li>
-            <li><strong>Enter</strong>: opens the framed song or setlist; in a setlist, plays from the framed song</li>
-            <li><strong>B</strong>, <strong>Backspace</strong> or <strong>Escape</strong>: from a setlist back to all setlists</li>
-          </ul>
-          <p>Go back from play mode with <strong>B</strong> and the frame is on the song you just played. Hold a key to run through a long list. No frame yet? The first press of a next or previous key shows it.</p>
-          <p>Looking for a song? Type in the search field, then press <strong>↓</strong> or <strong>Page Down</strong>: the frame is on the first song found and your foot can take over. If your pedal sends left / right arrows, tap outside the field first: inside it they move in the text.</p>
+          <h4 class="guide-view">A song</h4>
+          <p class="guide-where">Opened from <em>Songs</em>. Here the keys move the text, never to another song.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Closes the song</dd></div>
+            <div><dt><kbd>Page Up</kbd></dt><dd>Up by a third of the screen</dd></div>
+            <div><dt><kbd>Page Down</kbd></dt><dd>Down by a third of the screen</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>↑</kbd></dt><dd>Up by a few lines</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>↓</kbd></dt><dd>Down by a few lines</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>To the start of the song</dd></div>
+          </dl>
+          <p><kbd>B</kbd> works from full screen too. <kbd>Escape</kbd> also closes the song, but turns full screen off first.</p>
 
-          <h3>Keys in a song opened from Songs</h3>
-          <p>Here the keys move the text, never to another song:</p>
-          <ul>
-            <li><strong>Page Down</strong> and <strong>Page Up</strong>: scroll by a third of the screen</li>
-            <li><strong>→</strong> or <strong>↓</strong>, and <strong>←</strong> or <strong>↑</strong>: scroll by a few lines</li>
-            <li><strong>Enter</strong>: back to the start of the song</li>
-            <li><strong>B</strong> or <strong>Backspace</strong>: closes the song, also from full screen</li>
-            <li><strong>Escape</strong>: turns full screen off; without full screen, closes the song</li>
-          </ul>
+          <h4 class="guide-view">Band</h4>
+          <p class="guide-where">The tab with live rooms.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>To the <em>Setlists</em> tab</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Back to play mode, when <em>Play</em> is framed</dd></div>
+          </dl>
+          <p>Join or start the room by hand and tap <em>Play</em>. Close play mode with <kbd>B</kbd> and <em>Play</em> is framed, so <kbd>Enter</kbd> brings you right back.</p>
 
-          <h3>From tab to tab</h3>
-          <p>In the <em>Songs</em>, <em>Setlists</em> and <em>Band</em> tabs, <strong>B</strong> or <strong>Backspace</strong> goes to the tab on the left, and from <em>Songs</em> around to <em>Band</em>. The app starts in <em>Songs</em>, so press <strong>B</strong> twice to get to your setlists.</p>
-          <p>While you type in the search field, <strong>Escape</strong> only leaves the field and your search stays.</p>
-
-          <h3>Keys in a live room</h3>
-          <p>Join or start the room by hand and tap <em>Play</em>. The keys of play mode work as always. If you lead the room or can switch songs, they move the whole band.</p>
-          <p>Close play mode with <strong>B</strong> and <em>Play</em> is framed, so <strong>Enter</strong> brings you right back. On the screen of a room you lead, <strong>B</strong>, <strong>Backspace</strong> or <strong>Escape</strong> goes back to the <em>Band</em> tab.</p>
+          <h4 class="guide-view">A room you lead</h4>
+          <p class="guide-where">Opened from <em>Band</em>.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>To the <em>Band</em> tab</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Back to play mode, when <em>Play</em> is framed</dd></div>
+          </dl>
+          <p><kbd>Escape</kbd> goes back to the <em>Band</em> tab too.</p>
         </div>
       </section>
 
