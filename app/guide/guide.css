@@ -137,7 +137,8 @@
 }
 
 /* Text: lines of at most about 70 characters on a computer. */
-.guide-card h3 {
+.guide-card h3,
+.guide-card h4 {
   margin: var(--space-5) 0 0;
   font-size: var(--text-row-size);
   font-weight: var(--text-row-weight);
@@ -166,6 +167,52 @@
   border-left: 3px solid var(--color-accent);
   border-radius: 0 var(--radius-chip) var(--radius-chip) 0;
   background: var(--color-bg);
+}
+
+/* The keys of a screen (keyboard-and-pedal.md, The user guide): one row per action, the
+   keys on the left in a column wide enough for "Page Down" and two arrows. */
+.guide kbd {
+  display: inline-block;
+  min-width: 1.9em;
+  padding: 2px 6px;
+  border: 1px solid var(--color-muted);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--text-chip-size);
+  font-weight: var(--text-chip-weight);
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.guide-card .guide-where {
+  margin-top: 0;
+  color: var(--color-muted);
+  font-size: var(--text-small-size);
+}
+
+.guide-keys {
+  margin: var(--space-2) 0 0;
+}
+
+.guide-keys > div {
+  display: grid;
+  grid-template-columns: 154px minmax(0, 1fr);
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.guide-keys dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--space-1);
+}
+
+.guide-keys dd {
+  margin: 0;
 }
 
 /* Print (user-guide.md, Look): the text on white paper, without the back link, also in
@@ -197,5 +244,14 @@
 
   .guide-contents {
     padding: 0;
+  }
+  /* A screen's heading stays with its keys on one sheet. */
+  .guide-view,
+  .guide-where {
+    break-after: avoid;
+  }
+
+  .guide-keys {
+    break-inside: avoid;
   }
 }
