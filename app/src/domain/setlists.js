@@ -6,7 +6,7 @@
 // APIs. A setlist holds only song ids; its songs are looked up in the library when
 // shown, and an id with no song is left out (setlistSongs).
 
-import { cleanLine, isDateTime } from './song-fields.js';
+import { cleanLine, isDateTime, validateSong } from './song-fields.js';
 
 /**
  * A setlist: the songs of one gig or rehearsal, in the order they are played.
@@ -85,6 +85,23 @@ export function validateSetlist(record) {
     isDateTime(createdAt) && isDateTime(updatedAt);
   if (!valid) return null;
   return { id, name, songIds: [...songIds], createdAt, updatedAt };
+}
+
+/**
+ * Checks a setlist kept together with its songs (live-room.md: the guest setlist, a room
+ * this device leads) and returns copies of both, or null when either is damaged, there is
+ * no song, or the songs are not exactly the setlist's in its order: a missing song would
+ * shift the positions a room switches by.
+ * @param {unknown} setlistRecord
+ * @param {unknown} songRecords
+ * @returns {{ setlist: Setlist, songs: import('./songs.js').Song[] } | null}
+ */
+export function validateSetlistWithSongs(setlistRecord, songRecords) {
+  const setlist = validateSetlist(setlistRecord);
+  if (setlist === null || !Array.isArray(songRecords) || songRecords.length === 0 || songRecords.length !== setlist.songIds.length) return null;
+  const songs = songRecords.map(validateSong);
+  if (!songs.every((song, index) => song !== null && song.id === setlist.songIds[index])) return null;
+  return { setlist, songs };
 }
 
 // The same fixed collation as the song list (domain/songs.js), so the order is the

@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.23';
+const VERSION = '2026.12.23.2';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -113,7 +113,7 @@ const FILES = [
   'src/ui/guest-room.js',
   'src/ui/play-queues.js',
   'src/ui/play-room.js',
-  'src/ui/play-rooms.js',
+  'src/ui/play-room-link.js',
   'src/ui/room-questions.js',
   'src/ui/routes.js',
   'src/ui/router.js',
@@ -162,6 +162,7 @@ const FILES = [
   'src/ui/components/plus-icon.js',
   'src/ui/components/room-dialogs.js',
   'src/ui/components/row-buttons.js',
+  'src/ui/components/person-row.js',
   'src/ui/components/right-button.js',
   'src/ui/components/room-controls.js',
   'src/ui/components/search-field.js',

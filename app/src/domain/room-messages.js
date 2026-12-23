@@ -1,5 +1,6 @@
 // What the app says when a live room refuses or fails (live-room.md, *Messages*): one line
-// for a code of data/room/room-error.js or the reason a room was left. A band access key that cannot be used has its own
+// for a code of data/room/room-error.js or the reason a room was left; and the state of the
+// connection to a room. A band access key that cannot be used has its own
 // question (ui/band-key-flow.js) and is not here. Pure.
 
 const LINES = Object.freeze({
@@ -25,6 +26,16 @@ const LINES = Object.freeze({
  * @returns {string}
  */
 export const roomLine = (code) => (Object.hasOwn(LINES, code) ? LINES[code] : 'Live rooms are not available now. Try again later.');
+
+/**
+ * The state of the connection to a room, while there is none.
+ * @param {string} connection 'connecting', 'offline', or any other state
+ * @returns {string | null} null: not about the connection, the screen says its own state
+ */
+export function connectionLine(connection) {
+  if (connection === 'connecting') return 'Connecting…';
+  return connection === 'offline' ? 'Offline. Connecting again…' : null;
+}
 
 /**
  * The text a leader sends to the band: the PIN first, for who has the app

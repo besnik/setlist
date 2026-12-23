@@ -3,7 +3,7 @@
 // to join, Play and Open room. Pure: state in, HTML out. The nicknames come from other people:
 // html escapes them as every value.
 
-import { roomLine } from '../../domain/room-messages.js';
+import { connectionLine, roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { playRoomHash, roomHash } from '../routes.js';
 import { PLAY_ICON } from './play-icon.js';
@@ -16,8 +16,8 @@ import { PLAY_ICON } from './play-icon.js';
  * @returns {string}
  */
 export function roomStateText({ status, code, members, locked }) {
-  if (status === 'connecting') return 'Connecting…';
-  if (status === 'offline') return 'Offline. Connecting again…';
+  const connection = connectionLine(status);
+  if (connection !== null) return connection;
   if (status === 'ended') return code === 'room-ended' || code === 'room-not-found' ? 'The room ended.' : roomLine(code ?? '');
   const count = members.length === 0 ? 'No members yet' : members.length === 1 ? '1 member' : `${members.length} members`;
   return locked ? `${count} · Locked` : count;

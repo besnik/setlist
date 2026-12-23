@@ -11,7 +11,7 @@ import { getMemberRoom, saveMemberRoom } from '../../../app/src/data/member-room
 import { askToJoin, followMemberRoom, leaveMemberRoom, memberRoomName, switchMemberRoom } from '../../../app/src/data/room/member-room-connection.js';
 import { joinForm, joinedPart } from '../../../app/src/ui/views/join-view.js';
 import { leaveRoomQuestion } from '../../../app/src/ui/components/member-room.js';
-import { followGuestPlayRoom } from '../../../app/src/ui/play-rooms.js';
+import { followGuestPlayRoom } from '../../../app/src/ui/play-room-link.js';
 import { LIMITS } from '../../../worker/src/limits.js';
 
 const HOUR = 3_600_000;

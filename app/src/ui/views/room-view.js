@@ -8,7 +8,7 @@ import { roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { playRoomLink, roomStateText, waitingText } from '../components/led-rooms.js';
-import { rightButton } from '../components/right-button.js';
+import { personRow } from '../components/person-row.js';
 import { endRoomButton, lockIcon, peopleHead } from '../components/room-controls.js';
 
 export const ROOM_LIVE_ID = 'room-live';
@@ -84,22 +84,13 @@ export function roomLive({ room, state, continueId, canShare, copy }) {
     <section class="room-card" aria-labelledby="room-members">
       ${peopleHead(html`<h2 class="room-card__heading" id="room-members">In the room</h2>`, { locked, connected })}
       ${state.members.length > 0
-        ? html`<ul class="member-list">${state.members.map((member) => memberRow(member, connected))}</ul>`
+        ? html`<ul class="member-list">${state.members.map((member) => personRow(member, connected, removeButton(member, connected)))}</ul>`
         : connected && html`<p class="room-card__text">Nobody yet. ${locked ? 'Unlock the room to let people in.' : 'Send the link to your band.'}</p>`}
     </section>
     ${endRoomButton({ connected })}
   `;
 }
 
-/** While the leader is offline the row shows what was last known and nothing can be changed. */
-function memberRow({ id, nickname, online, canSwitch }, connected) {
-  return html`<li class="member-row">
-    <div class="member-row__text">
-      <div class="member-row__name">${nickname}</div>
-      ${connected && html`<div class="member-row__state"><span class="online-dot" data-online="${String(online)}"></span>${online ? 'Online' : 'Offline'}</div>`}
-    </div>
-    ${rightButton({ id, nickname, canSwitch }, connected)}
-    <button class="row-button row-button--remove" type="button" data-action="${REMOVE_MEMBER_ACTION}" data-item="${id}"
-      aria-label="Remove ${nickname}" title="Remove" aria-haspopup="dialog" aria-disabled="${String(!connected)}">${REMOVE_ICON}</button>
-  </li>`;
-}
+/** @param {{ id: string, nickname: string }} member @param {boolean} connected */
+const removeButton = ({ id, nickname }, connected) => html`<button class="row-button row-button--remove" type="button" data-action="${REMOVE_MEMBER_ACTION}" data-item="${id}"
+      aria-label="Remove ${nickname}" title="Remove" aria-haspopup="dialog" aria-disabled="${String(!connected)}">${REMOVE_ICON}</button>`;
