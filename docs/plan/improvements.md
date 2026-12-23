@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-250 | fix | **Names that look the same are the same, and the server drops a private note** (CEO, 2026-12-23): the room compared nicknames with their invisible characters, so two people could seem to have one name, or a member that of the leader; it now compares what is seen of a nickname (`visibleNickname`), and one that shows nothing is no nickname. The nickname itself is kept as written, as some emoji need such characters. The server relied on the app to leave out the private notes; it now leaves them out itself too. Unit tests added | hard — security-sensitive code | [Join a room](../product/specs/live-room.md#join-a-room), [Privacy](../product/specs/live-room.md#privacy) | M300 | in-progress | |
 
 ## Closed
 

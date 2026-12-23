@@ -11,7 +11,7 @@
 // hibernation and the socket's first message says who it is (messages.js):
 //   - `join` with a nickname: a request to join. It lives only in the socket's attachment,
 //     so it is gone when the socket closes. The nickname is refused (`nickname-taken`)
-//     when a member or another request uses it, letter case ignored, or it is "Leader".
+//     when a member or another request uses it (`nicknameKey`), or it is "Leader".
 //     The device gets `{ "type": "waiting", "name" }` (the room name confirms the room).
 //   - `lead` with the leader token: the leader. It gets `{ "type": "room", "pin", "name",
 //     "endsAt", "song" }` and answers requests with `approve` (with `canSwitch`, the right
@@ -119,7 +119,7 @@
 // removed (T-207, T-209):
 //   id           TEXT, the primary key: a random UUID, the member's id in the room
 //   nickname     TEXT: 1–24 characters, as the member wrote it (messages.js)
-//   nickname_key TEXT, unique: the nickname in lower case, so no two members share it
+//   nickname_key TEXT, unique: what is seen of the nickname, in lower case (`nicknameKey`), so no two members share it
 //   secret_hash  TEXT: SHA-256 of the member's secret, 64 hex digits (token.js); the
 //                secret itself is never stored
 //   joined_at    INTEGER: when the leader let the member in, milliseconds since 1970 (UTC)

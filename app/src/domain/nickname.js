@@ -1,5 +1,5 @@
 // The nickname of the device's user in live rooms (live-room.md, *Live room in Settings*
-// and *Join a room*): its longest length and its one form. The server checks a nickname
+// and *Join a room*): its longest length, its one form and what of it can be seen. The server checks a nickname
 // again when somebody asks to join (worker/src/messages.js) and takes the length from here. Pure.
 
 import { cleanLine } from './song-fields.js';
@@ -7,12 +7,27 @@ import { cleanLine } from './song-fields.js';
 /** The longest nickname, in UTF-16 code units, as a text field counts them. */
 export const MAX_NICKNAME_LENGTH = 24;
 
+// Characters that show nothing: the ones Unicode tells a font to leave out (joiners, the
+// soft hyphen, fillers, variation selectors), control and format characters. A blank Braille
+// cell looks like a space, but is none for `\s`.
+const SHOWS_NOTHING = /[\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}]/gu;
+const SPACES = /[\s\u2800]+/g;
+
 /**
- * The nickname as kept: one line, trimmed; '' (no nickname) when it is too long or no text.
+ * What people see of a nickname, only to compare it: without the characters that show
+ * nothing, every run of spaces one space. The nickname itself keeps them, as an emoji can
+ * be several characters held together by an invisible one.
+ * @param {string} nickname
+ * @returns {string}
+ */
+export const visibleNickname = (nickname) => nickname.replace(SPACES, ' ').replace(SHOWS_NOTHING, '').replace(SPACES, ' ').trim();
+
+/**
+ * The nickname as kept: one line, trimmed; '' (no nickname) when it is too long, shows nothing or is no text.
  * @param {unknown} text
  * @returns {string}
  */
 export function readNickname(text) {
   const nickname = typeof text === 'string' ? cleanLine(text) : '';
-  return nickname.length <= MAX_NICKNAME_LENGTH ? nickname : '';
+  return nickname.length <= MAX_NICKNAME_LENGTH && visibleNickname(nickname) !== '' ? nickname : '';
 }

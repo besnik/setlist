@@ -45,7 +45,8 @@ test('a key is grouped while typed and masked when kept', () => {
 test('a nickname is one trimmed line of at most 24 characters', () => {
   assert.equal(readNickname('  Anna\t'), 'Anna');
   assert.equal(readNickname('a'.repeat(24)), 'a'.repeat(24));
-  for (const text of ['a'.repeat(25), '   ', '', null]) assert.equal(readNickname(text), '');
+  // The last two show nothing: a soft hyphen with a zero-width joiner, a Hangul filler (T-250).
+  for (const text of ['a'.repeat(25), '   ', '', null, '\u00AD\u200D', '\u3164']) assert.equal(readNickname(text), '');
 });
 
 // Rules: both are kept across restarts; a stored value that cannot be read is empty.

@@ -100,3 +100,14 @@ test('what the room keeps is a Setlist file of the checked records only', () => 
   assert.deepEqual(kept.file.songs.map((item) => item.id), [songId(2), songId(1)]);
   assert.deepEqual(kept.file.setlists[0].songIds, [songId(2), songId(1)]);
 });
+
+// The app leaves the note out itself; a changed client may send one (live-room.md, Privacy).
+test('a private note never reaches the room (T-250)', () => {
+  const file = setlistFile(2);
+  file.songs[1].privateNote = 'Capo 3';
+  const upload = read({ name: 'Gig', file });
+  assert.equal(upload.ok, true);
+  assert.ok(!JSON.stringify(upload).includes('Capo 3'));
+  const text = roomFileText(upload, 0);
+  assert.ok(!text.includes('privateNote') && !text.includes('Capo 3'));
+});

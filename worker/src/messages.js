@@ -27,7 +27,7 @@
 
 import { parseJson } from '../../app/src/domain/library-file.js';
 import { PING, PONG, REFUSED, REPLACED } from '../../app/src/domain/room-protocol.js';
-import { readNickname as nicknameForm } from '../../app/src/domain/nickname.js';
+import { readNickname as nicknameForm, visibleNickname } from '../../app/src/domain/nickname.js';
 import { ERRORS, LIMITS } from './limits.js';
 
 // The heartbeat, the close code and the reason of a replaced socket, shared with the app.
@@ -78,12 +78,13 @@ export function readNickname(text) {
 }
 
 /**
- * The form of a nickname by which two are the same: letter case ignored, and a letter
- * with an accent the same whether written as one character or as two (NFC).
+ * The form of a nickname by which two are the same: only what people see of it
+ * (domain/nickname.js), letter case ignored, and a letter with an accent the same whether
+ * written as one character or as two (NFC).
  * @param {string} nickname a nickname as kept
  * @returns {string}
  */
-export const nicknameKey = (nickname) => nickname.normalize('NFC').toLowerCase();
+export const nicknameKey = (nickname) => visibleNickname(nickname).normalize('NFC').toLowerCase();
 
 /**
  * The text of an error message: `{ "type": "error", "code": … }`, the codes of the API's
