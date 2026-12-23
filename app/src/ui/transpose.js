@@ -70,6 +70,7 @@ export function startTranspose(root, songPart, save = setSongTranspose) {
   // Escape inside the panel closes it, and only it (not the stage screen).
   const escape = (event) => {
     if (event.key !== 'Escape' || !isOpen() || !(event.target instanceof Element) || !event.target.closest('.transpose-panel')) return;
+    event.preventDefault(); // on Android an unhandled Escape is also Back
     event.stopPropagation();
     setOpen(false);
   };

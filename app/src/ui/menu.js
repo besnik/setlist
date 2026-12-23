@@ -56,7 +56,7 @@ export function openMenu(menu, button) {
       if (event.key === 'Escape') {
         event.preventDefault(); // the browser would close the menu later, by itself
         event.stopPropagation();
-        settle(null);
+        if (!event.repeat) settle(null);
         return;
       }
       const all = items();

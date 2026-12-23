@@ -74,6 +74,20 @@ test('full screen is turned on and off by hand and remembered', async ({ page })
     await expect(page).toHaveURL(/#\/setlist\//);
   });
 
+  await test.step('B closes play mode in one press, full screen stays on for the next song', async () => {
+    await page.goto(`./${PLAY}`);
+    await fullScreen(page).click();
+    await expectFull(page, true);
+    await page.keyboard.press('b');
+    await expect(page).toHaveURL(/#\/setlist\//);
+    await page.goto(`./${PLAY}`);
+    await expectFull(page, true);
+    await page.keyboard.press('Escape');
+    await expectFull(page, false);
+    await page.keyboard.press('Backspace');
+    await expect(page).toHaveURL(/#\/setlist\//);
+  });
+
   await test.step('the corner toggle turns it off, also after a reload', async () => {
     await page.goto(`./${PLAY}`);
     await expectFull(page, false);

@@ -1,7 +1,7 @@
 // Play mode of a setlist (product spec play-mode.md: The play queue, Content, Previous
 // and next, Close; UX "Play bar"): opened by its address `#/play/setlist/<id>/<song id>`,
 // also after a reload; the position and the next title; Previous / Next with their
-// disabled ends, the arrow keys and the focus; the address replaced on a move; × after
+// disabled ends, the keys and the focus; the address replaced on a move; × after
 // several moves back to the Setlist screen.
 // Starting play mode from the Setlist screen (the Play pill, a row) is tested in
 // setlist.spec.js; here the setlist screen opens the play address as a new entry.
@@ -61,7 +61,7 @@ test('a play address shows that song at its place, also after a reload', async (
 
 // Rules (Previous and next, Close): Next and Previous move one song, open it at the top
 // and replace the address (no history entry); the ends are disabled and a tap there does
-// nothing; the last song shows "End of setlist". The arrow keys act as the buttons, and
+// nothing; the last song shows "End of setlist". The keys act as the buttons, and
 // a button that becomes disabled keeps the keyboard focus. × after several moves goes
 // back to the Setlist screen it was started from.
 test('Next and Previous move through the setlist and stop at its ends', async ({ page }) => {
@@ -96,12 +96,20 @@ test('Next and Previous move through the setlist and stop at its ends', async ({
   await expect(title(page)).toHaveText('When the Saints Go Marching In');
   expect(await historyLength(page)).toBe(entries);
 
-  await test.step('the arrow keys move, a disabled button keeps the focus', async () => {
+  await test.step('the keys move, a disabled button keeps the focus', async () => {
     await page.keyboard.press('ArrowRight');
     await expect(title(page)).toHaveText('A od Prešova');
     await page.keyboard.press('ArrowLeft');
     await expect(title(page)).toHaveText('When the Saints Go Marching In');
 
+    await page.keyboard.press('PageDown');
+    await expect(title(page)).toHaveText('A od Prešova');
+    await previous(page).click(); // the button has the focus from a click: Enter does not press it
+    await expect(title(page)).toHaveText('When the Saints Go Marching In');
+    await page.keyboard.press('Enter');
+    await expect(title(page)).toHaveText('When the Saints Go Marching In');
+
+    await page.keyboard.press('Tab'); // now Enter presses; focus() because Tab skips buttons in some browsers
     await next(page).focus();
     await page.keyboard.press('Enter');
     await expect(title(page)).toHaveText('A od Prešova');

@@ -12,7 +12,7 @@
 //   are left out by the repository). A song not in the queue shows the Setlist screen
 //   (the router replaces the address with `missing`); the Setlist screen itself goes on
 //   to the Setlists screen when the setlist does not exist.
-// - Previous / Next, the arrow keys, a swipe (ui/swipe.js; not from the bars): each
+// - Previous / Next, their keys (ui/keys.js), a swipe (ui/swipe.js; not from the bars): each
 //   move reads the queue again, so changes in another tab count from the next move on,
 //   and steps from the shown song's place in the queue as stored now. When that song or
 //   the setlist is gone, the Setlist screen shows. Moves run one after another, so
@@ -20,7 +20,7 @@
 //   address in place (navigation.update: no history entry, so Back leaves play mode)
 //   and renders only the song and the position: the bars stay, a focused button keeps
 //   its focus, the screen lock and the font size carry over (ui/stage.js).
-// - Close: ×, Escape go back when play mode was started from the Setlist screen, else
+// - Close: ×, the keys of Back and Escape go back when play mode was started from the Setlist screen, else
 //   show the Setlist screen in place of this address (opened directly, the app never
 //   leaves to the previous website). Back and the Android back gesture need no code.
 // - Continue (play-mode.md): each song shown (also the first, also after a move) is stored
@@ -56,9 +56,10 @@ import {
 import { songAfterDelete } from '../../domain/setlists.js';
 import { PLAY_CORNER_POSITION_ID, PLAY_POSITION_ID, playButtonsDisabled, playPosition, positionText } from '../components/play-bar.js';
 import { stageSong } from '../components/stage-song.js';
-import { delegate, onKeys } from '../events.js';
+import { delegate } from '../events.js';
 import { startFullScreen } from '../full-screen.js';
 import { render } from '../html.js';
+import { onCommands } from '../keys.js';
 import { log } from '../log.js';
 import { PLAY_QUEUES } from '../play-queues.js';
 import { startPlayRoom } from '../play-room.js';
@@ -168,14 +169,9 @@ export function createPlayScreen() {
       const goNext = (targetIn, own) => {
         moving = moving.then(() => go(targetIn, own)).catch((error) => log.error('Could not move to another song', error));
       };
-      const move = (step) => () => {
-        if (!room?.panelOpen()) goNext(stepBy(step), true);
-      };
-      // Escape closes the room's panel, then full screen, and play mode only when neither is on.
-      const escape = () => {
-        if (room?.panelOpen()) room.closePanel();
-        else if (!fullScreen.leave()) navigation.close();
-      };
+      const move = (step) => () => goNext(stepBy(step), true);
+      // Escape leaves full screen first; the other keys of Back close play mode at once.
+      const escape = () => fullScreen.leave() || navigation.close();
 
       const fullScreen = startFullScreen(root, data.fullScreen, {
         save: setPlayFullScreen,
@@ -187,7 +183,7 @@ export function createPlayScreen() {
           'previous-song': move(-1),
           'next-song': move(1),
         }),
-        onKeys(document, { Escape: escape, ArrowLeft: move(-1), ArrowRight: move(1) }),
+        onCommands(document, { previous: move(-1), next: move(1), back: navigation.close, escape }),
         onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .full-screen-corner, .transpose-panel, .room-end, .room-corner, .room-follow, .dialog' }),
         fullScreen.stop,
         startTranspose(root, part, (songId, shift) => saveTranspose(songId, shift, loaded)),

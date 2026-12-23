@@ -194,13 +194,7 @@ export function createSongFormScreen() {
       if (fromFile !== null) start?.fromFile(fromFile);
       window.scrollTo(0, 0);
       if (draft) askAboutDraft();
-      const stopKeys = onKeys(document, {
-        // Without preventDefault, the browser closes the question this press opens.
-        Escape: (event) => {
-          event.preventDefault();
-          cancel();
-        },
-      });
+      const stopKeys = onKeys(document, { Escape: cancel });
       const stop = delegate(root, 'click', {
         cancel,
         save,

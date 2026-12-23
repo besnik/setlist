@@ -1,0 +1,89 @@
+// The keys of the commands (product spec keyboard-and-pedal.md, "The keys", "Play mode";
+// T-234): which key runs which command, a held key, modifiers, an open dialog, form
+// fields, and Enter on a focused button. Node's own EventTarget stands in for the page.
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { onKeys } from '../../../app/src/ui/events.js';
+import { onCommands } from '../../../app/src/ui/keys.js';
+
+const on = (tag) => ({ closest: (selector) => (selector.split(', ').includes(tag) ? {} : null) });
+
+// A page whose commands note their names; press returns whether the browser's own action was prevented.
+function startPage({ start = (page, commands) => onCommands(page, commands) } = {}) {
+  const calls = [];
+  const page = Object.assign(new EventTarget(), { dialog: null, querySelector() { return this.dialog; } });
+  const note = (name) => () => calls.push(name);
+  const stop = start(page, { previous: note('previous'), next: note('next'), back: note('back'), escape: note('escape') });
+  const press = (key, { target = on('body'), ...properties } = {}) => {
+    const event = new Event('keydown', { cancelable: true });
+    Object.assign(event, { key, ...properties });
+    Object.defineProperty(event, 'target', { value: target });
+    page.dispatchEvent(event);
+    return event.defaultPrevented;
+  };
+  const tap = () => page.dispatchEvent(new Event('pointerdown'));
+  return { calls, page, press, tap, stop };
+}
+
+// Rule: all keys of one row of the table do the same, B also with Caps Lock on; a handled
+// key does nothing else, other keys stay the browser's.
+test('each key runs its command and nothing else', () => {
+  const { calls, press } = startPage();
+  for (const key of ['ArrowRight', 'PageDown', 'ArrowLeft', 'PageUp', 'b', 'B', 'Backspace', 'Escape']) assert.equal(press(key), true, key);
+  assert.deepEqual(calls, ['next', 'next', 'previous', 'previous', 'back', 'back', 'back', 'escape']);
+  for (const key of ['ArrowDown', 'ArrowUp', ' ', 'Tab', 'x']) assert.equal(press(key), false, key);
+  assert.equal(calls.length, 8);
+});
+
+// Rule: Escape is Back unless the screen says otherwise.
+test('Escape goes back by default', () => {
+  const { calls, press } = startPage({ start: (page, { escape: _, ...commands }) => onCommands(page, commands) });
+  press('Escape');
+  assert.deepEqual(calls, ['back']);
+});
+
+// Rule: a held key acts once, also when it went down on another screen; it never scrolls.
+test('a repeated key does nothing, in the commands and in onKeys', () => {
+  const { calls, press } = startPage();
+  for (const key of ['PageDown', 'b', 'Escape', 'Enter']) assert.equal(press(key, { repeat: true }), true, key);
+  assert.deepEqual(calls, []);
+
+  const form = startPage({ start: (page, { escape }) => onKeys(page, { Escape: escape }) });
+  assert.equal(form.press('Escape'), true);
+  assert.equal(form.press('Escape', { repeat: true }), true);
+  assert.deepEqual(form.calls, ['escape']);
+});
+
+// Rules: a key with a modifier is the browser's; under an open question, menu or room
+// panel the keys do nothing; in a text field they type (Escape still leaves the screen).
+test('keys that belong to something else are left alone', () => {
+  const { calls, page, press } = startPage();
+  for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) assert.equal(press('ArrowLeft', { [modifier]: true }), false, modifier);
+  for (const key of ['b', 'Backspace', 'ArrowLeft', 'Enter']) assert.equal(press(key, { target: on('input') }), false, key);
+  page.dialog = {};
+  for (const key of ['b', 'PageDown', 'Enter', 'Escape']) assert.equal(press(key), false, key);
+  assert.deepEqual(calls, []);
+  page.dialog = null;
+  press('Escape', { target: on('input') });
+  assert.deepEqual(calls, ['escape']);
+});
+
+// Rule: Enter presses only a button reached with Tab, once.
+test('Enter presses a button reached with Tab, not one that was tapped', () => {
+  const { press, tap } = startPage();
+  const button = { target: on('button') };
+  assert.equal(press('Enter', button), true, 'focused by a script');
+  press('Tab');
+  assert.equal(press('Enter', button), false, 'reached with Tab');
+  assert.equal(press('Enter', { ...button, repeat: true }), true, 'held');
+  tap();
+  assert.equal(press('Enter', button), true, 'tapped');
+});
+
+test('listening can be stopped', () => {
+  const { calls, press, stop } = startPage();
+  stop();
+  assert.equal(press('b'), false);
+  assert.deepEqual(calls, []);
+});

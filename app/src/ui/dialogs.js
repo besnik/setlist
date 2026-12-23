@@ -86,7 +86,7 @@ export function openDialog(dialog, opener = document.activeElement, { check } = 
       if (event.key !== 'Escape') return;
       event.preventDefault(); // the browser would close the dialog later, by itself
       event.stopPropagation();
-      choose(safeChoice);
+      if (!event.repeat) choose(safeChoice); // the held Escape that opened the question does not close it
     };
     // A close made by the browser itself; its value is empty unless a button gave one.
     // The event of an earlier close can arrive after the dialog was opened again: an
