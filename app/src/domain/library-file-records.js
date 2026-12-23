@@ -5,7 +5,7 @@
 // came earlier in the file, is damaged and counted. Pure logic, no browser APIs.
 // The file's envelope (marker, version, limits) is checked in library-file.js.
 
-import { cleanLine, validateSong } from './song-fields.js';
+import { cleanLine, cleanNote, validateSong } from './song-fields.js';
 import { cleanSetlistName, validateSetlist } from './setlists.js';
 
 /**
@@ -22,8 +22,8 @@ const cleaned = (value) => (typeof value === 'string' ? cleanLine(value) : value
 
 /**
  * Checks one song of a file: the one-line fields (title, artist, key, source, video)
- * are cleaned, then the record is checked as a stored one. A title that is empty after
- * cleaning makes it damaged; an empty source means no source, an empty video no video
+ * and the private note are cleaned, then the record is checked as a stored one. A title that is empty after
+ * cleaning makes it damaged; an empty source means no source, an empty video no video, an empty note no note
  * (a video that is not a YouTube link is kept, as in storage). Unknown fields are
  * dropped; the text is kept exactly as in the file.
  * @param {unknown} record
@@ -31,7 +31,7 @@ const cleaned = (value) => (typeof value === 'string' ? cleanLine(value) : value
  */
 export function checkFileSong(record) {
   if (!isObject(record)) return null;
-  const { title, artist, key, source, video } = /** @type {Record<string, unknown>} */ (record);
+  const { title, artist, key, source, video, privateNote } = /** @type {Record<string, unknown>} */ (record);
   const song = validateSong({
     ...record,
     title: cleaned(title),
@@ -39,10 +39,12 @@ export function checkFileSong(record) {
     key: cleaned(key),
     source: source === undefined ? undefined : cleaned(source),
     video: video === undefined ? undefined : cleaned(video),
+    privateNote: typeof privateNote === 'string' ? cleanNote(privateNote) : privateNote,
   });
   if (song === null || song.title === '') return null;
   if (song.source === '') delete song.source;
   if (song.video === '') delete song.video;
+  if (song.privateNote === '') delete song.privateNote;
   return song;
 }
 

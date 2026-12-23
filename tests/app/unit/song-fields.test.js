@@ -4,11 +4,11 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SONG_FIELD_LIMITS, cleanFields, cleanLine, fieldsOf, sameFields, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
+import { SONG_FIELD_LIMITS, cleanFields, cleanLine, cleanNote, fieldsOf, sameFields, songFieldErrors, validateSong } from '../../../app/src/domain/song-fields.js';
 import { SAMPLE_SONGS } from '../../../app/src/data/sample-songs.js';
 import { ATTACK_FIELDS, ATTACK_ID, ATTACK_TEXTS } from '../attack-strings.js';
 
-const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', tags: [], format: 'plain', notation: 'german', text: '', source: '', video: '', ...changes });
+const fields = (changes = {}) => ({ title: 'Song', artist: '', key: '', tags: [], privateNote: '', format: 'plain', notation: 'german', text: '', source: '', video: '', ...changes });
 const record = (changes = {}) => ({
   id: '3f2a91c4-0000-4000-8000-000000000000', title: 'Song', artist: 'Band', key: 'Am', text: 'Am\nla la',
   format: 'plain', notation: 'german', createdAt: '2026-11-28T09:30:00.000Z', updatedAt: '2026-12-02T18:00:00.000Z', ...changes,
@@ -46,7 +46,7 @@ test('each field may be as long as its maximum and no longer', () => {
     assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max + 1) })), [{ field, message: `Too long: ${max + 1} characters, at most ${max}.` }], `${field} at ${max + 1}`);
   }
   assert.deepEqual(songFieldErrors(fields({ title: `${'x'.repeat(199)}🎸` })), [{ field: 'title', message: 'Too long: 201 characters, at most 200.' }]);
-  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, tag: 30, tags: 10, source: 100, video: 300, text: 50000 });
+  assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, tag: 30, tags: 10, privateNote: 1000, source: 100, video: 300, text: 50000 });
 });
 
 // Rules (Song tags, M203): at most 10 tags ("At most 10 tags.") of at most 30
@@ -225,4 +225,25 @@ test('a form that changed nothing after cleaning is the same as the song it open
   assert.equal(sameFields(cleanFields({ ...opened, title: 'Song 2' }), opened), false);
   assert.equal(sameFields({ ...opened, notation: 'international' }, opened), false);
   assert.equal(sameFields({ ...opened, text: `${opened.text}\n` }, opened), false);
+});
+
+// Rules (Private note, T-232): plain text of any lines; the line breaks stay, spaces
+// around it and invisible characters go; the length counts the cleaned note.
+test('the private note keeps its line breaks and loses invisible characters', () => {
+  assert.equal(cleanNote(' \n capo 3\r\n\r\nslow\rend \n'), 'capo 3\n\nslow\nend');
+  assert.equal(cleanNote('a\tb\u0000c\u202Ed\u200B'), cleanLine('a\tb\u0000c\u202Ed\u200B'));
+  assert.equal(cleanNote(' \n\t\r\n '), '');
+  assert.equal(cleanFields(fields({ privateNote: ' capo 3 \n' })).privateNote, 'capo 3');
+  assert.equal(sameFields(fields({ privateNote: 'capo 3' }), fields({ privateNote: 'capo 3' })), true);
+  assert.equal(sameFields(fields({ privateNote: 'capo 3' }), fields({ privateNote: 'capo 4' })), false);
+});
+
+test('a stored private note is optional text of at most 1000 characters', () => {
+  assert.equal('privateNote' in validateSong(record()), false);
+  assert.equal(validateSong(record({ privateNote: 'a\nb' })).privateNote, 'a\nb');
+  assert.equal(fieldsOf(record()).privateNote, '');
+  assert.equal(fieldsOf(record({ privateNote: 'a\nb' })).privateNote, 'a\nb');
+  for (const privateNote of [1, null, ['a'], {}, 'x'.repeat(1001)]) {
+    assert.equal(validateSong(record({ privateNote })), null, JSON.stringify(privateNote));
+  }
 });

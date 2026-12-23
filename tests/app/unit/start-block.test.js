@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { CLIPBOARD_STATUS, autofillStatus, partsKey, startBlock, startBlockParts } from '../../../app/src/ui/components/start-block.js';
 import { songFormView } from '../../../app/src/ui/views/song-form-view.js';
 
-const EMPTY = { title: '', artist: '', key: '', tags: [], format: 'plain', notation: 'german', text: '', source: '', video: '' };
+const EMPTY = { title: '', artist: '', key: '', tags: [], privateNote: '', format: 'plain', notation: 'german', text: '', source: '', video: '' };
 // The block without its AI prompt window (its own words and status: ai-prompt.test.js).
 const block = (state) => String(startBlock({ text: '', status: '', undo: false, ...state }))
   .replace(/<dialog[^>]*id="ai-prompt-dialog"[\s\S]*?<\/dialog>/, '');

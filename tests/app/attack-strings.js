@@ -4,12 +4,13 @@
 // browser dialog or add an element if it ever reached the page as HTML; each value fits
 // its field's maximum length, so a save keeps it exactly as written.
 
-/** The one-line fields: markup, a broken-out attribute, a `javascript:` address. */
+/** The one-line fields and the private note: markup, a broken-out attribute, a `javascript:` address. */
 export const ATTACK_FIELDS = Object.freeze({
   title: '<script>alert(1)</script><img src=x onerror=alert(2)>',
   artist: `"><svg onload=alert(3)>'><iframe src=javascript:alert(4)>`,
   key: '"><b>Am</b>',
   source: 'javascript:alert(5)<a href="javascript:alert(6)">x</a>',
+  privateNote: '</textarea><script>alert(15)</script>\n</p><img src=x onerror=alert(16)>',
 });
 
 /**

@@ -53,7 +53,7 @@ import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, DRAFT_DIALOG_ID, FIELD_IDS, songFo
  * What the add form shows when it opens (the default notation, domain/songs.js).
  * @type {Readonly<SongFields>}
  */
-const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', tags: [], format: 'plain', notation: DEFAULT_NOTATION, text: '', source: '', video: '' });
+const NEW_SONG = Object.freeze({ title: '', artist: '', key: '', tags: [], privateNote: '', format: 'plain', notation: DEFAULT_NOTATION, text: '', source: '', video: '' });
 
 /**
  * The screens an edit form goes back to after Save and Delete (the screens with an
@@ -292,6 +292,7 @@ function readFields(root, tags) {
     artist: value('artist'),
     key: value('key'),
     tags: [...tags],
+    privateNote: value('privateNote'),
     format: /** @type {SongFields['format']} */ (choice('format')),
     notation: /** @type {SongFields['notation']} */ (choice('notation')),
     text: value('text'),

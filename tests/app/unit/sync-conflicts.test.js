@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  conflictTitle, lineCount, stepContent, summaryContent, summaryText, tagsLine, versionDetails, versionTime,
+  conflictTitle, lineCount, noteLine, stepContent, summaryContent, summaryText, tagsLine, versionDetails, versionTime,
 } from '../../../app/src/ui/components/sync-conflicts.js';
 
 const NOW = new Date(2026, 11, 15, 20, 30);
@@ -94,4 +94,14 @@ test('the tags line of a step shows only when the tags differ', () => {
   assert.doesNotMatch(step({ tags: ['folk'] }, { tags: ['folk'], text: 'other' }), /Tags:|No tags/);
   assert.doesNotMatch(step({}, { text: 'other' }), /Tags:|No tags/);
   assert.match(step({ tags: ['<img src=x onerror=alert(1)>'] }, {}), />Tags: &lt;img src=x onerror=alert\(1\)&gt;</);
+});
+
+// Rule (Conflicts, T-232): the private note line, by the same rule as the tags.
+test('the private note line of a step shows only when the notes differ', () => {
+  assert.equal(noteLine(song({ privateNote: 'Capo 3' })), 'Private note: Capo 3');
+  const step = (mine, cloud) => String(stepContent([{ key: 'song:s1', kind: 'song', mine: song(mine), cloud: song(cloud) }], 0, NOW));
+  assert.match(step({ privateNote: 'Capo 3' }, {}), /This device<\/p>[\s\S]*>Private note: Capo 3<[\s\S]*Your cloud<\/p>[\s\S]*>No private note</);
+  assert.doesNotMatch(step({ privateNote: 'Capo 3' }, { privateNote: 'Capo 3', text: 'other' }), /rivate note/);
+  assert.doesNotMatch(step({}, { text: 'other' }), /rivate note/);
+  assert.match(step({ privateNote: '<b>x</b>' }, {}), />Private note: &lt;b&gt;x&lt;\/b&gt;</);
 });

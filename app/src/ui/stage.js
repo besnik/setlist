@@ -19,6 +19,9 @@
 // under the stage top bar, the bar shows it (`stage-bar--titled`); checked on scroll and
 // whenever the layout is worked out again (another song, a resize).
 //
+// The private note under the artist row folds after 5 lines (ui/song-note.js, T-232); it is
+// fitted with the layout.
+//
 // The song part (startSongPart) holds the song shown and which header panel is open,
 // for the transpose panel and the unreadable chords panel alike.
 
@@ -28,6 +31,7 @@ import { setColumns, setFontSize } from '../data/settings-repository.js';
 import { CLOSED_HEADER } from './components/stage-song.js';
 import { delegate } from './events.js';
 import { render } from './html.js';
+import { startSongNote } from './song-note.js';
 import { keepScreenOn } from './wake-lock.js';
 
 const WIDE = 'stage--columns';
@@ -46,6 +50,7 @@ export function startStage(root, fontSize, columns = 'one') {
   let size = fontSize;
   let choice = columns;
   let stopped = false;
+  const note = startSongNote(root);
   const resize = (change) => () => {
     size = change(size);
     applyFontSize(root, size);
@@ -65,6 +70,7 @@ export function startStage(root, fontSize, columns = 'one') {
   const layout = () => {
     if (stopped) return;
     applyColumns(root, choice);
+    note.fit();
     setTitle(root);
     showTitle(root);
   };
@@ -79,6 +85,7 @@ export function startStage(root, fontSize, columns = 'one') {
       'toggle-columns': toggle,
     }),
     keepScreenOn(),
+    note.stop,
     () => window.removeEventListener('resize', layout),
     () => window.removeEventListener('scroll', title),
     () => root.classList.remove(WIDE),

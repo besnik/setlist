@@ -1,5 +1,5 @@
 {
-  "dbVersion": 6,
+  "dbVersion": 7,
   "shape": {
     "stores": [
       "createObjectStore('songs', { keyPath: 'id' })",
@@ -21,6 +21,7 @@
         "[source]: string",
         "[video]: string",
         "[tags]: string[]",
+        "[privateNote]: string",
         "[importedAt]: string",
         "[transpose]: number",
         "createdAt: string",

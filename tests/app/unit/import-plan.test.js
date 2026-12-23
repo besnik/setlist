@@ -404,3 +404,29 @@ test('the written records are valid and use no damaged or untouched device id', 
     assert.ok(ids.length > 0);
   }
 });
+
+// Same content and Replace mine (T-232): the private note counts, but a song of the file
+// without one says nothing about yours (a setlist saved from a live room has no notes).
+test('a private note of the file counts, a missing one leaves yours alone', () => {
+  const summary = (fileNote, mine) => plan({ songs: [song('s1', fileNote)] }, { songs: [deviceSong('s1', mine)] });
+  assert.equal(summary({ privateNote: 'capo 3' }, { privateNote: 'capo 2' }).summary.songs.differ, 1);
+  assert.equal(summary({ privateNote: 'capo 3' }, {}).summary.songs.differ, 1);
+  assert.deepEqual(summary({ privateNote: 'capo 3' }, { privateNote: 'capo 3' }).result.already, counts(1, 0));
+  assert.deepEqual(summary({}, { privateNote: 'capo 3' }).result.already, counts(1, 0));
+  const other = plan({ songs: [song('s1')] }, { songs: [deviceSong('mine', { title: 'Song s1', privateNote: 'capo 3' })] });
+  assert.deepEqual(other.result.already, counts(1, 0), 'under another id too');
+});
+
+test('Replace mine takes the private note of the file, and keeps yours when the file has none', () => {
+  const replaced = (fileSong) => plan({ songs: [song('s1', { text: 'other', ...fileSong })] }, { songs: [deviceSong('s1', { privateNote: 'mine' })] }, 'replace').writes.songs[0];
+  assert.equal(replaced({ privateNote: 'theirs' }).privateNote, 'theirs');
+  assert.equal(replaced({}).privateNote, 'mine');
+  const without = plan({ songs: [song('s1', { text: 'other' })] }, { songs: [deviceSong('s1')] }, 'replace').writes.songs[0];
+  assert.ok(validateSong(without));
+  assert.equal('privateNote' in without, false);
+});
+
+test('two songs of the file that differ only in the private note are both added', () => {
+  const result = plan({ songs: [song('s1', { privateNote: 'a' }), song('s2', { title: 'Song s1', privateNote: 'b' })] }, {});
+  assert.deepEqual(result.writes.songs.map(({ privateNote }) => privateNote), ['a', 'b']);
+});

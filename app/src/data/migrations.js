@@ -62,8 +62,14 @@ function toVersion6(db) {
   db.createObjectStore('rooms', { keyPath: 'pin' });
 }
 
+/**
+ * @type {Step} 6 → 7 (T-232): songs get the optional field `privateNote`; no record changes
+ * (a song without it has no note), no store changes.
+ */
+function toVersion7() {}
+
 /** The steps in order: STEPS[i] brings version i to i + 1. */
-export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4, toVersion5, toVersion6]);
+export const STEPS = Object.freeze([toVersion1, toVersion2, toVersion3, toVersion4, toVersion5, toVersion6, toVersion7]);
 
 /** The dbVersion of this app: the version after the last step. */
 export const DB_VERSION = STEPS.length;

@@ -75,7 +75,7 @@ What reaches the other side by itself and what the user decides (CEO, 2026-12-13
 - Rule: Resolve shows the conflicts one by one, songs first (by title), then setlists (by name). Each step shows:
   - a counter, "1 of 4",
   - the song as "<title> — <artist>" ("Unknown artist" when empty), or the setlist as "<name> (setlist)",
-  - one line per version, **This device** and **Your cloud**, each with the time of its last change ("today 18:04", "yesterday 21:10", "12 December 18:04"); for a song also its key with the transposition (the key chip and e.g. "(+2)", see *UX and visual design*) and the number of lines of its text, and *(M203)*, when the tags of the two versions differ, its tags ("Tags: Christmas, folk", or "No tags"), and *(T-232)*, when the notes differ, its note on one line, shortened ("Note: Capo 3", or "No note"); for a setlist its name and number of songs,
+  - one line per version, **This device** and **Your cloud**, each with the time of its last change ("today 18:04", "yesterday 21:10", "12 December 18:04"); for a song also its key with the transposition (the key chip and e.g. "(+2)", see *UX and visual design*) and the number of lines of its text, and *(M203)*, when the tags of the two versions differ, its tags ("Tags: Christmas, folk", or "No tags"), and *(T-232)*, when the private notes differ, its note on one line, shortened ("Private note: Capo 3", or "No private note"); for a setlist its name and number of songs,
   - three choices: **Keep both** (accent, recommended), **Keep mine**, **Keep the cloud's**,
   - a checkbox **Do the same for the remaining N** (shown when at least one more conflict follows the current one; N counts only those after it),
   - **Back** to the previous conflict (not on the first) and **Cancel**.

@@ -1,5 +1,5 @@
 // Attack strings sweep (product spec songs.md, "Manage songs (M005)", Security): known
-// attack strings saved into every field — title, artist, key, source and the text in
+// attack strings saved into every field — title, artist, key, source, private note and the text in
 // `plain` and `chordpro` — show as typed on every screen that shows them: the Songs
 // screen, the Song view, the edit form, the delete question and the id line; imported
 // from a Setlist file (import-export.md, Security), also in a setlist's name. Nothing
@@ -55,6 +55,7 @@ async function expectSongView(page, format, check) {
   await expect(page.locator('.song-header__artist')).toHaveText(ATTACK_FIELDS.artist);
   await expect(page.locator('.song-header .key-chip')).toHaveText(`${ATTACK_FIELDS.key}`); // the Transpose button (T-100)
   await expect(page.locator('.song-source')).toHaveText(`Source: ${ATTACK_FIELDS.source}`);
+  await expect(page.locator('.song-note__text')).toHaveText(ATTACK_FIELDS.privateNote);
   const sheet = page.locator(format === 'chordpro' ? '.chordpro-sheet' : '.song-sheet');
   for (const shown of SHOWN[format]) await expect(sheet).toContainText(shown);
   await check();
@@ -65,7 +66,7 @@ async function expectSongView(page, format, check) {
 async function expectEditForm(page, text, check) {
   await page.getByRole('link', { name: 'Edit song' }).click();
   await expect(page.getByRole('heading', { name: 'Edit song' })).toBeVisible();
-  for (const [label, name] of [['Title', 'title'], ['Artist', 'artist'], ['Key', 'key'], ['Source', 'source']]) {
+  for (const [label, name] of [['Title', 'title'], ['Artist', 'artist'], ['Key', 'key'], ['Source', 'source'], ['Private note', 'privateNote']]) {
     await expect(field(page, label)).toHaveValue(ATTACK_FIELDS[name]);
   }
   await expect(field(page, 'Text')).toHaveValue(text);
@@ -90,6 +91,7 @@ for (const format of ['plain', 'chordpro']) {
     if (format === 'chordpro') await page.getByRole('radio', { name: 'ChordPro' }).check();
     await field(page, 'Text').fill(ATTACK_TEXTS[format]);
     await field(page, 'Source').fill(ATTACK_FIELDS.source);
+    await field(page, 'Private note').fill(ATTACK_FIELDS.privateNote);
     await save(page).click();
     await expectSongView(page, format, check);
 

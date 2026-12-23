@@ -32,7 +32,7 @@ function runStep(version, stores) {
 // Rule: dbVersion is the number of steps, so every version has a step.
 test('dbVersion is the version after the last step', () => {
   assert.equal(DB_VERSION, STEPS.length);
-  assert.equal(DB_VERSION, 6);
+  assert.equal(DB_VERSION, 7);
 });
 
 // Step 0 → 1 (M5): the store of songs.
@@ -92,6 +92,12 @@ test('step to version 6 adds the store of led rooms and keeps the rest', () => {
     guest: { options: { keyPath: 'id' }, records: [{ id: 'guest' }] },
   });
   assert.deepEqual(runStep(6, stores()), { ...stores(), rooms: { options: { keyPath: 'pin' }, records: [] } });
+});
+
+// Step 6 → 7 (T-232): songs get the optional field `privateNote`; nothing stored changes.
+test('step to version 7 keeps the stores and the records', () => {
+  const stores = () => ({ songs: { options: { keyPath: 'id' }, records: [{ id: 'mine', title: 'Song' }] } });
+  assert.deepEqual(runStep(7, stores()), stores());
 });
 
 // Rule: an upgrade runs only the steps after the old version, in order, so every old

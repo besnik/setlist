@@ -78,3 +78,13 @@ test('a setlist from a room is unpacked in its order; anything damaged is null',
   assert.equal(await unpackSetlist(new TextEncoder().encode('no gzip').buffer), null);
   assert.equal(await unpackSetlist(pack(file).slice(0, 60)), null);
 });
+
+// Rule (songs.md, "Private note"; live-room.md, Privacy; T-232): a private note never
+// leaves the device for a live room; the songs given to the upload keep theirs.
+test('the upload has no private notes', async () => {
+  const noted = songs.map((song) => ({ ...song, privateNote: 'secret-note' }));
+  const text = gunzipSync(await packUpload('Friday gig', { setlist, songs: noted }, '2026-12-22T18:00:00.000Z')).toString('utf8');
+  assert.equal(readRoomUpload(text).ok, true);
+  assert.doesNotMatch(text, /secret-note|privateNote/);
+  assert.equal(noted[0].privateNote, 'secret-note');
+});
