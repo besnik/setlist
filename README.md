@@ -60,7 +60,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, turns the songs, goes back to the setlist and starts another song. [Which key does what](https://setlist.halitestudios.workers.dev/guide/#keyboard).
 - **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
 - **Live room** — share a setlist with your band through a temporary room: they join with a PIN and their screens follow yours from song to song. Starting a room is by invitation for now.
-- **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, everything works without a connection.
+- **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, you can read, edit and play them without a connection.
 - **Export and import** — share songs and setlists as files, and back up everything to one file.
 - **Color theme** — light, dark or automatic, and a choice of accent colours.
 - **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist and no server of mine in between.
@@ -86,7 +86,7 @@ Open the app once with a connection so it can store itself; after that it starts
 
 ## Good to know
 
-- **Your songs live only on this device**, in this browser. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
+- **Your songs live on this device**, in this browser, unless you share or sync them. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
 - **Sync** is not a backup: a deleted song is deleted on every device. Keep making backups.
 - **A live room** needs an internet connection. Its setlist, with the songs, goes through the app's server and is deleted there when the room ends, after 24 hours at the latest. Everyone you let in keeps a copy on their device. More in [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/#privacy).
