@@ -1,6 +1,6 @@
 # M105 — Keyboard and foot pedal on stage
 
-- **Status:** not started — analysis, spec and tasks written 2026-12-23, waiting for the CEO's OK. **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)).
+- **Status:** not started — analysis, spec and tasks written 2026-12-23 (spec PR [#353](https://github.com/besnik/setlist/pull/353)); merging it approves them. **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)).
 - **Spec:** [keyboard-and-pedal.md](../../product/specs/keyboard-and-pedal.md), the one place for all keys; [play-mode.md](../../product/specs/play-mode.md), [setlists.md](../../product/specs/setlists.md) and [live-room.md](../../product/specs/live-room.md) link to it.
 - **ADR:** none needed.
 
