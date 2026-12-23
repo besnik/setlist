@@ -1,8 +1,8 @@
 // All limits of the live room server and the one table of its error answers
 // (live-room.md, *Limits* and *Messages*; ADR P-0016). No other module holds a number
-// that limits what a client may do, or an error code: the next tasks import from here.
-// Conservative starting values (CEO, 2026-12-20): each is confirmed with the CEO in the
-// task that first enforces it and loosened only when the statistics show a need.
+// that limits what a client may do, or an error code.
+// Conservative values, each confirmed by the CEO; loosened only when the statistics show
+// a need.
 
 import { MAX_NICKNAME_LENGTH } from '../../app/src/domain/nickname.js';
 import { MAX_ROOM_NAME_LENGTH } from '../../app/src/domain/room-name.js';
@@ -61,7 +61,7 @@ export const LIMITS = Object.freeze({
  * The error answers of the API: code → HTTP status. The body is always
  * `{ "error": { "code": … } }`; the app maps each code to its line (live-room.md,
  * *Messages*) and the server never sends text. A code of the spec's table that only the
- * app can know (no network) has no row. `error()` of router.js refuses a code not here.
+ * app can know (no network) has no row. `error()` of answers.js refuses a code not here.
  */
 export const ERRORS = Object.freeze({
   // Situations of the spec's table.

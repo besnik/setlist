@@ -66,7 +66,7 @@ The own domain comes before this phase at the latest ([inbox](inbox.md)); prod i
 
 | Milestone | Goal | Status |
 |---|---|---|
-| [M300 — Live room](milestones/M300-live-room.md) | A band shares a setlist through a temporary room with a PIN, without accounts, the leader approves who joins, and the followers move along when the leader switches songs; rooms only for bands invited by the CEO (band access keys); a small server of ours on Durable Objects | in-progress |
+| [M300 — Live room](milestones/M300-live-room.md) | A band shares a setlist through a temporary room with a PIN, without accounts, the leader approves who joins, and the followers move along when the leader switches songs; rooms only for bands invited by the CEO (band access keys); a small server of ours on Durable Objects | done |
 | [M310 — The app in Slovak and Czech](milestones/M310-slovak-and-czech.md) | The whole app in Slovak and Czech (English stays the default); a *Language* choice in Settings; all texts first moved into one place; done last, before the app is shared with people | not started |
 | [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | not started |
 

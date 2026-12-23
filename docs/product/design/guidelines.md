@@ -301,7 +301,7 @@ Used first by the setlist screens ([setlists.md](../specs/setlists.md#ux-and-vis
 ### Tab bar
 
 - Fixed at the bottom of the window, on the Songs, Setlists and Band screens only. Background `--color-bg` at 85 % opacity with a 12 px backdrop blur (plain `--color-bg` without blur support), 1 px `--color-line` top border, 56 px high plus the safe area at the bottom.
-- Three tabs (Band since M300, [live-room.md](../specs/live-room.md#band-tab-m300-planned)), sharing the content column's width; each an icon (inline SVG, 24 px, 2 px stroke: Songs a music note — two eighth notes, from T-150, replacing three lines that read as a menu; Setlists a numbered list; Band two people) above its label (`small` at 600 weight). Active in `--color-accent`, the others in `--color-muted`. The whole tab is the target. Keyboard focus: the 2 px accent outline.
+- Three tabs (Band since M300, [live-room.md](../specs/live-room.md#band-tab)), sharing the content column's width; each an icon (inline SVG, 24 px, 2 px stroke: Songs a music note — two eighth notes, from T-150, replacing three lines that read as a menu; Setlists a numbered list; Band two people) above its label (`small` at 600 weight). Active in `--color-accent`, the others in `--color-muted`. The whole tab is the target. Keyboard focus: the 2 px accent outline.
 - Screens with the bar add its height, the safe area and `--space-5` to their bottom padding.
 
 ### Back button

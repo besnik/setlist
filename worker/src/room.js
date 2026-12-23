@@ -2,9 +2,9 @@
 // Object per room, created for each *Create room* with a new unique id (its id is the
 // `room_id` of the Lobby's table `rooms`, by which Data Studio opens it). It keeps the
 // room's fixed setlist, the hash of the leader token, the current song and its members
-// in its own SQLite storage. Until a key can be created in production (the admin token,
-// T-216) no room lives outside tests, so the tables are written whole; a column added
-// after that reaches a room that lives through its deploy with ALTER TABLE.
+// in its own SQLite storage. Rooms live in production, also through a deploy: a new
+// column of a table reaches them only with ALTER TABLE (as `#addMissingColumns` of the
+// Lobby), never by a change of CREATE TABLE alone.
 //
 // Joining (T-207; live-room.md, *Join a room* and *Letting people in*): the Worker hands
 // the room every WebSocket for its PIN (join-room.js); the room accepts it for

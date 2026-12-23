@@ -16,7 +16,7 @@ Move songs and setlists in and out of the app as files: back up the whole songbo
   |---|---|---|
   | Songs | page header, to the right of the Add button (+) | **Import file**, **Export songs**, **Back up everything**, **Settings**, **About Setlist** |
   | Setlists | page header, to the right of the Add button (+) | **Import file**, **Export setlists**, **Settings**, **About Setlist** |
-  | Setlist | to the right of the setlist's name | **Export setlist** (above it *Start live room* once live rooms show, [live-room.md](live-room.md#band-tab-m300-planned)) |
+  | Setlist | to the right of the setlist's name | **Export setlist** (above it *Start live room*, [live-room.md](live-room.md#band-tab)) |
   | Song view | last in the stage top bar (T-151) | **Export song**, **Print song** *(M101)*, **Full screen** *(T-157)* |
 
   Each list screen exports what it lists; Import file is on both. Back up everything (the backup of the whole songbook) is on the Songs screen only: on the Setlists screen "all" read as "all setlists" (CEO, 2026-12-01). Settings and then About Setlist are the last items of both list menus; they open the Settings and the About screen ([settings.md](settings.md); CEO, 2026-11-30 and 2026-12-11). Play mode and the Edit setlist screen have no More button. The AI prompt and Paste from clipboard (M011) are not in a More menu: they are only in the New song form ([songs.md — Bringing songs in](songs.md#bringing-songs-in-m011); CEO, 2026-12-07).
