@@ -19,7 +19,7 @@ A guitarist plays a whole gig with a foot pedal that sends keys: chooses a setli
 
 - Common pedals switch between preset modes: Page Up / Page Down, left / right, up / down, often Space / Enter and mouse clicks. The programmable ones, usually with four buttons, can send other keys too (makers' and shops' pages, 2026-12-23).
 - So Page Up / Page Down and left / right have to work alike; Enter and Back need a programmable pedal.
-- The CEO's pedal is an M-Vave Chocolate (the basic one, four buttons). By a user's write-up on the MOD Audio forum its app can switch it from MIDI to a keyboard with a key of choice per button: A to Z, arrows, Page Up, Page Down, Space, Enter — no Escape and no Backspace. Not tried yet. It is why Back has the letter B next to Backspace.
+- The CEO's pedal is an M-Vave Chocolate (the basic one, four buttons). By a user's write-up on the MOD Audio forum its app can switch it from MIDI to a keyboard with a key of choice per button: A to Z, arrows, Page Up, Page Down, Space, Enter — no Escape and no Backspace. Tried by the CEO with this pedal (2026-12-23): with the buttons A to D set to B, Page Up, Page Down and Enter it works. It is why Back has the letter B next to Backspace.
 - The keys come first, not one pedal: every guitarist maps their own (CEO, 2026-12-23).
 
 ## Tasks
