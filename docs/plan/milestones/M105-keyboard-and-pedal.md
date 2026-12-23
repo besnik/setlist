@@ -25,7 +25,7 @@ Not recorded elsewhere (the rest is in the spec):
 
 - The keys come first, not one pedal: every guitarist maps their own (CEO, 2026-12-23).
 - Common pedals switch between preset modes: Page Up / Page Down, left / right, up / down, often Space / Enter and mouse clicks. So Page Up / Page Down and left / right work alike; Enter and Back need a programmable pedal (makers' and shops' pages, 2026-12-23).
-- The CEO's pedal is an M-Vave Chocolate (the basic one, four buttons). Its app can switch it from MIDI to a keyboard with a key per button, but offers no Escape and no Backspace: that is why Back has the letter B. With the buttons A to D set to B, Page Up, Page Down and Enter it works on Windows 11 (CEO, 2026-12-23).
+- The CEO's pedal is an M-Vave Chocolate (the basic one, four buttons). Its app can switch it from MIDI to a keyboard with a key per button, but offers, by a user's write-up on the MOD Audio forum, no Escape and no Backspace: that is why Back has the letter B. With the buttons A to D set to B, Page Up, Page Down and Enter it works on Windows 11 (CEO, 2026-12-23).
 - The look of the cursor chosen by the CEO in a prototype (T-235, 2026-12-23). Rejected: a thin solid ring (blends with the edge and tint of the song to continue with), dashed with square corners, a thick solid or a dashed ring in black or white, a row in inverted colors. On the song to continue with (T-238, 2026-12-23) rejected: the cursor in ink, in a stronger shade of the accent, and with a gap around the background.
 
 ## Tasks
