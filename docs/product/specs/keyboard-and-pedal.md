@@ -3,7 +3,7 @@
 - **Status:** approved
 
 <!-- The one place that says which key does what on which screen (M105). The other specs link here
-     instead of repeating the keys. Everything marked (planned) comes with T-237. -->
+     instead of repeating the keys. -->
 
 ## Purpose
 
@@ -68,7 +68,8 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 
 ### Devices
 
-- Rule *(planned)*: the keys work in the installed app and in the browser, on Android, on an iPhone and iPad and on a computer, with a Bluetooth keyboard or a pedal that presents itself as one.
+- Rule: the keys work in the installed app and in the browser, on Android, on an iPhone and iPad and on a computer, with a Bluetooth keyboard or a pedal that presents itself as one.
+- Tried with a real pedal (M-Vave Chocolate) on Windows 11 only; Android, iPhone and iPad are not verified (T-237, CEO, 2026-12-23).
 
 ### The user guide
 
