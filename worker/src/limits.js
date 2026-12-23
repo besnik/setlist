@@ -70,7 +70,7 @@ export const ERRORS = Object.freeze({
   // Situations of the spec's table.
   'room-not-found': 404, // no live room with the PIN
   'room-locked': 409,
-  'room-full': 409, // members or waiting requests
+  'room-full': 409, // members, waiting requests or silent sockets
   rejected: 403, // the leader did not let the member in
   removed: 403, // the leader removed the member from the room (T-209)
   'nickname-taken': 409,

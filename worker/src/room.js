@@ -69,8 +69,8 @@
 // by who they are, so no kind takes the place of another: at most
 // LIMITS.silentSocketsPerRoom that have not said who they are (one more refuses the oldest
 // of them as `room-full`) and LIMITS.socketsPerPerson of the leader and of each member (one
-// more closes the person's oldest one with 1000: a connection that died, or one too many
-// tabs, whose app connects again). It needs no timer, which would keep the room awake.
+// more closes the person's oldest one with 1000 and the reason `replaced`: a connection that
+// died, or one too many tabs, whose app tries again after its longest wait). It needs no timer, which would keep the room awake.
 // A socket the room has closed is not listened to any more. A message longer than LIMITS.messageBytes closes
 // its socket with `too-big`, and more than LIMITS.messagesPerMember messages of one
 // socket in LIMITS.messagesWindowSeconds close it with `too-many-tries`: the app never
@@ -136,7 +136,7 @@ import { error } from './answers.js';
 import { LOBBY_NAME } from './create-room.js';
 import { refuseSocket } from './join-room.js';
 import { LIMITS } from './limits.js';
-import { PING, PONG, REFUSED, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from './messages.js';
+import { PING, PONG, REFUSED, REPLACED, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from './messages.js';
 import { SECRET_PATTERN, randomSecret, sameHash, sha256Hex } from './token.js';
 
 const MINUTE = 60 * 1000;
@@ -268,6 +268,8 @@ export class Room extends DurableObject {
     // The room answers the close, or the device's close never finishes (its socket ends
     // with 1006 after a wait): the runtime does not answer it at our compatibility date.
     if (socket.readyState !== WebSocket.CLOSED) socket.close(1000);
+    // Nobody knew of a socket that had not said who it is.
+    if (socket.deserializeAttachment()?.role === 'new') return;
     if (this.#room()) this.#sendPeople(socket);
   }
 
@@ -592,7 +594,7 @@ export class Room extends DurableObject {
    * @param {(who: any) => boolean} ofPerson
    */
   #closeOldest(ofPerson) {
-    for (const socket of this.#oldestOver(LIMITS.socketsPerPerson - 1, ofPerson)) socket.close(1000);
+    for (const socket of this.#oldestOver(LIMITS.socketsPerPerson - 1, ofPerson)) socket.close(1000, REPLACED);
   }
 
   /**

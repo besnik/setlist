@@ -17,7 +17,7 @@
 // The secrets go only into the first message, never into the address, an error or a log.
 // The browser's parts can be passed in, so tests run without a browser.
 
-import { PING, PROTOCOL, REFUSED, readRoomMessage } from '../../domain/room-protocol.js';
+import { PING, PROTOCOL, REFUSED, REPLACED, readRoomMessage } from '../../domain/room-protocol.js';
 import { knownCode } from './room-error.js';
 import { unpackSetlist } from './room-packing.js';
 
@@ -206,7 +206,11 @@ export function connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd },
   function closed({ code, reason }) {
     if (code === 1000 && ENDINGS.has(reason)) finish(reason);
     else if (code === REFUSED) refused(reason);
-    else lose();
+    else {
+      // Too many tabs of one person: they must not push each other out every second.
+      if (reason === REPLACED) tries = RETRY_MS.length - 1;
+      lose();
+    }
   }
 
   function refused(reason) {

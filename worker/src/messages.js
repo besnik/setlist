@@ -26,12 +26,12 @@
 // socket's address.
 
 import { parseJson } from '../../app/src/domain/library-file.js';
-import { PING, PONG, REFUSED } from '../../app/src/domain/room-protocol.js';
+import { PING, PONG, REFUSED, REPLACED } from '../../app/src/domain/room-protocol.js';
 import { readNickname as nicknameForm } from '../../app/src/domain/nickname.js';
 import { ERRORS, LIMITS } from './limits.js';
 
-// The heartbeat and the close code, shared with the app.
-export { PING, PONG, REFUSED };
+// The heartbeat, the close code and the reason of a replaced socket, shared with the app.
+export { PING, PONG, REFUSED, REPLACED };
 
 /** The name members see for the leader; no member may take it (letter case ignored). */
 export const LEADER_NAME = 'Leader';

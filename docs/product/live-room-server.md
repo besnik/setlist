@@ -176,6 +176,7 @@ Every text message is a JSON object with a `type`; at most 1,024 bytes (UTF-8) a
 |---|---|---|
 | 4000 | an error code, e.g. `room-full`, `rejected`, `removed`, `room-locked`, `too-big` | the server refused the socket or sent it away; an `error` message with the same code came first |
 | 1000 | `left` | the member left (`leave`) |
+| 1000 | `replaced` | the person has more than 3 open sockets and this was the oldest; the app tries again after 15 seconds |
 | 1000 | `room-ended` | the room ended (its time, the leader, the admin) |
 | 1000 | — | the room answers a close the app started |
 
@@ -219,7 +220,7 @@ All in `LIMITS` of `limits.js`, the one place of them. Conservative starting val
 | `membersPerRoom` | 12 | members of one room |
 | `waitingRequestsPerRoom` | 10 | waiting requests of one room |
 | `silentSocketsPerRoom` | 10 | open WebSockets of one room that have not said who they are; one more refuses the oldest of them |
-| `socketsPerPerson` | 3 | open WebSockets of the leader and of each member; one more closes the person's oldest with 1000 |
+| `socketsPerPerson` | 3 | open WebSockets of the leader and of each member; one more closes the person's oldest (`replaced`) |
 | `messageBytes` | 1024 | bytes of one WebSocket message |
 | `messagesPerMember` | 20 | messages of one socket per window |
 | `messagesWindowSeconds` | 10 | seconds |
@@ -401,8 +402,8 @@ One row (`id` = 1): the room itself.
 | `locked` | INTEGER | 1 while the leader has locked the room, else 0 |
 | `members_joined` | INTEGER | members let in (statistics, reported at the end) |
 | `songs_switched` | INTEGER | songs switched (statistics) |
-| `refused_room_full` | INTEGER | sockets and requests refused as full (statistics; written at most once a minute, the rest at the end) |
-| `refused_messages` | INTEGER | sockets closed for a flood of messages (statistics; written at most once a minute, the rest at the end) |
+| `refused_room_full` | INTEGER | sockets and requests refused as full (statistics; written at most once a minute, the rest at the end; those not written yet are lost when the room hibernates) |
+| `refused_messages` | INTEGER | sockets closed for a flood of messages (statistics; written at most once a minute, the rest at the end; those not written yet are lost when the room hibernates) |
 
 ### Room — table `members`
 

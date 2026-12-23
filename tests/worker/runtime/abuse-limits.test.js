@@ -108,9 +108,9 @@ test('the leader and a member hold a few sockets each; one more closes their old
     await anna.next('welcome');
     annas.push(anna);
   }
-  // A plain close, not a refusal: the app of a live connection comes back by itself.
-  assert.deepEqual(await leaders.shift().closed, { code: 1000, reason: '' });
-  assert.deepEqual(await annas.shift().closed, { code: 1000, reason: '' });
+  // Not a refusal: the app of a live connection comes back by itself, after a wait.
+  assert.deepEqual(await leaders.shift().closed, { code: 1000, reason: 'replaced' });
+  assert.deepEqual(await annas.shift().closed, { code: 1000, reason: 'replaced' });
   leaders[0].send({ type: 'switch', song: 1 });
   for (const device of [...leaders, ...annas, ben]) await device.next('song');
   for (const device of [...leaders, ...annas, ben]) device.close();

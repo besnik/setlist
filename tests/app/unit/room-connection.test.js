@@ -127,6 +127,23 @@ test('a heartbeat keeps the connection; without an answer it is lost', () => {
   assert.equal(log.at(-1), 'offline');
 });
 
+test('a connection replaced by newer ones of the same person waits long before it tries again, a wake at once', () => {
+  for (const who of [LEAD, REJOIN]) {
+    const { sockets, log, last, answered, page } = connect(who);
+    answered(who === LEAD ? ROOM : WELCOME);
+    last().drop(1000, 'replaced');
+    assert.equal(log.at(-1), 'offline');
+    mock.timers.tick(RETRY_MS.at(-1) - 1);
+    assert.equal(sockets.length, 1);
+    mock.timers.tick(1);
+    assert.equal(sockets.length, 2);
+    answered(who === LEAD ? ROOM : WELCOME);
+    last().drop(1000, 'replaced');
+    page.wake();
+    assert.equal(sockets.length, 3);
+  }
+});
+
 test('a socket that never answers counts as lost', () => {
   const { sockets, last } = connect(REJOIN);
   last().accept();
