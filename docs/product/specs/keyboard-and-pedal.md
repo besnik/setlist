@@ -20,7 +20,7 @@ There are four commands — **Previous, Next, Open, Back** — and they mean the
 | **Next** | → or Page Down | next song *(planned, T-240)* or setlist | next song in the list | plays the next song | scrolls the text down: Page Down by a third of the screen, → by a few lines |
 | **Previous** | ← or Page Up | previous song *(planned, T-240)* or setlist | previous song in the list | plays the previous song | the same up |
 | | ↓ / ↑ | as Next / Previous | as Next / Previous | scrolls the song text (the browser's own) | as → / ← |
-| **Open** | Enter | opens the marked song *(planned, T-240)* or setlist | plays from the marked song | in a live room: Follow, when it shows; else nothing | nothing |
+| **Open** | Enter | opens the marked song *(planned, T-240)* or setlist | plays from the marked song | in a live room: Follow, when it shows; else nothing | back to the start of the song |
 | **Back** | B or Backspace | to the tab on the left *(planned, T-239; until then nothing)* | to the Setlists screen | to the setlist, in one press | to the screen the song was opened from, in one press |
 | | Escape | as B | to the Setlists screen | to the setlist; in full screen it turns full screen off first | as B; in full screen it turns full screen off first (works today) |
 
@@ -82,7 +82,8 @@ The song is read here, not played in a row of songs, so Next and Previous move t
 - Rule: at the end and at the start of the page a key moves the text only as far as it goes, then does nothing. It never opens another song and never closes the song.
 - Rule: a held key scrolls by one step, as everywhere; it does not run on. Space, the mouse wheel and a finger scroll as before.
 - Rule: B and Backspace close the Song view in one press, also in full screen, and full screen stays on for the next song. Escape works as today: it leaves full screen first ([Full screen](songs.md#song-view-m003)). All three lead where × leads ([Open and close](songs.md#song-view-m003)).
-- Rule: Enter does nothing, except on a button reached with Tab. As in play mode, it never presses a button that got the focus from a tap, or from turning full screen on.
+- Rule: Enter scrolls back to the start of the page, with the title and the first line, to play the song again from the top (CEO, 2026-12-23). It moves as the steps do (smoothly, or a jump with less motion); at the start it does nothing. An Enter held since the song was opened does nothing.
+- Rule: a button reached with Tab is still pressed by Enter. As in play mode, Enter never presses a button that got the focus from a tap, or from turning full screen on.
 - Rule: the keys of a video that has the focus belong to its player, as in play mode.
 - Rule: with an open transpose or unreadable chords panel the keys work as in play mode: Escape inside the panel closes only the panel, the other keys are the screen's.
 
@@ -153,9 +154,9 @@ Working notes for M105.
 - **Search field:** `onCommands` treats every key but Escape in a field as the field's. T-239 needs the Escape that only leaves the field (Chromium's own Escape empties a search field, so it has to be prevented). T-240 needs the four keys that leave it; it stays an option of `ui/keys.js` / `ui/list-keys.js`, not a second key listener in the screen.
 - **Start row** (T-240): the Songs screen gets `setLast` and drops it in `forget()` like the Setlists screen, and also on every change of the query (typing, a chip, `filterBy`, Clear search). The Song view reports the shown song by an `onOpen` option wired in `main.js`. The start address is read on each press, because it changes while the screen is shown; today `startListKeys` takes a fixed `startHref`.
 - **Scrolling** (T-240): a new small module, e.g. `ui/scroll-keys.js`: the steps as a pure function (height, line height → big and small step, unit tested) and the scroll itself. `onCommands` gives the same action to the arrows and the Page keys, so it needs a way to tell them apart. A smooth `scrollBy` started while another runs counts from the place on the way and loses a part of the step: keep the target and scroll to it; a scroll by hand resets the target. The target never leaves the page, else presses at the end pile up and the first press back seems to do nothing.
-- **Enter in the Song view:** give `open` an action that does nothing, so `ui/keys.js` stops the Enter of a tapped button.
+- **Enter in the Song view:** `open` is the scroll to the top, through the same kept target as the steps (a Page Down right after it counts from the top). With an action for `open`, `ui/keys.js` also stops the Enter of a tapped button.
 - **Checked against the numbers:** a phone 360 × 640 with 16 px text: about 190 px and 95 px (four lines are 96 px); on its side, 360 px high: about 100 px and 50 px; a tablet 1024 px high: about 320 px and 96 px. The small step is never the bigger one, also at 32 px. A `chordpro` song has other line heights than a `plain` one: a line here is 1.5 × the font size for both.
-- **Tests:** unit tests for the tab on the left, the start row and the steps; the e2e flow of T-235 gets a step for the tabs (T-239); one e2e flow of the songbook (T-240): search, Next, Enter, scroll, Back to the marked row.
+- **Tests:** unit tests for the tab on the left, the start row and the steps; the e2e flow of T-235 gets a step for the tabs (T-239); one e2e flow of the songbook (T-240): search, Next, Enter, scroll, Enter to the top, Back to the marked row.
 
 ## Out of scope
 
