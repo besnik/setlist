@@ -5,8 +5,8 @@
 // token or secret is ever in an address or a log. The PIN is in the address: it is the
 // room's address, not a secret.
 //
-// The Worker checks the protocol and the PIN's form, asks the Lobby for the live room
-// with the PIN (the Lobby counts a PIN of no live room as a try of the caller's address
+// The Worker refuses pages of other origins (T-248), checks the protocol and the PIN's
+// form, asks the Lobby for the live room with the PIN (the Lobby counts a PIN of no live room as a try of the caller's address
 // and refuses `too-many-tries` past its limit, T-210) and hands the request to the
 // room's own object (room.js), which accepts
 // the socket. A browser cannot read the answer of a refused upgrade, so a refusal is a
@@ -36,6 +36,18 @@ export function refuseSocket(code) {
 }
 
 /**
+ * Whether a page of another origin asks: a browser lets any page open a WebSocket to any
+ * server and only says whose page it is, in the header `Origin`, which no page can change.
+ * A call without it comes from no browser; it could write any origin, so it goes on.
+ * @param {Request} request
+ * @returns {boolean}
+ */
+function fromAnotherPage(request) {
+  const origin = request.headers.get('origin');
+  return origin !== null && origin !== new URL(request.url).origin;
+}
+
+/**
  * Answers `GET /api/room/socket`.
  * @param {Request} request
  * @param {{ LOBBY: DurableObjectNamespace, ROOM: DurableObjectNamespace }} env
@@ -45,6 +57,7 @@ export function refuseSocket(code) {
 export async function joinRoom(request, env, protocol) {
   if (request.method !== 'GET') return error('method', { headers: { allow: 'GET' } });
   if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return error('bad-request');
+  if (fromAnotherPage(request)) return error('not-allowed');
   if (protocol === 'update') return refuseSocket('update');
   if (protocol === 'unsupported') return refuseSocket('unavailable');
   const pin = new URL(request.url).searchParams.get('pin') ?? '';

@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-248 | fix | **Only the app's own pages connect to a live room** (CEO, 2026-12-23): a browser lets a page of any site open a WebSocket, and the server did not look whose page asked. It now refuses a connection with another `Origin` with 403 `not-allowed`, before the Lobby; a call without the header comes from no browser and goes on as before. Unit test added | hard — security-sensitive code | [Security](../product/specs/live-room.md#security) | M300 | in-progress | |
 
 ## Closed
 
