@@ -17,6 +17,7 @@ The songbook: all the musician's songs with lyrics and chords in one place, quic
 - Rule: a long title or artist is shortened with an ellipsis on one line; the page never scrolls horizontally.
 - Rule: the heading shows the number of songs, e.g. "4 songs" (singular "1 song").
 - Rule *(T-150)*: given a search text, then the count reads how many songs match of all, e.g. "3 of 42"; clearing the field shows the total again ("42 songs").
+- Rule *(planned, T-240)*: a song is chosen and opened with keys or a foot pedal: [keyboard-and-pedal.md](keyboard-and-pedal.md#songs-screen-planned-t-240).
 - Rule: given the first start of the app, when the Songs screen opens, then it shows the sample songs (see *Sample songs*).
 - Rule: tapping a row opens the song in the *Song view* (M003).
 - Rule: the Songs screen has an Add button (+) that opens the song form (see *Manage songs*, M005).
@@ -62,6 +63,7 @@ A stage screen: one song full screen, read while playing. The controls follow th
 - Rule: every song has its own address, `#/song/<song id>` (e.g. `…/app/#/song/sample-amazing-grace`). Given that address is opened or reloaded, then the Song view of that song shows.
 - Rule: given an address with a song id that does not exist, then the Songs screen shows and the address becomes the Songs screen address (`…/app/`).
 - Rule: the user closes the Song view with one tap on the close button (×), with the browser's Back button, with the Android back gesture, or with the Escape key on a keyboard (in full screen: a second Escape, see *Full screen*). All of them return to the Songs screen.
+- Rule *(planned, T-240)*: B and Backspace close the Song view too, and keys scroll its text: [keyboard-and-pedal.md](keyboard-and-pedal.md#song-view-planned-t-240).
 - Rule: given the Songs screen had a search text and was scrolled, when the user closes the Song view, then the Songs screen shows the same search text, the same filtered list and the same scroll position.
 - Rule: given the Song view was opened directly by its address (no Songs screen before it), when the user taps ×, then the Songs screen shows (the app does not leave to the previous website).
 - Rule *(M006)*: opened from any screen of the app, closing goes back to it, with its scroll position; opened directly by its address, × and Escape show the Songs screen. (A setlist's song opens in play mode, see [play-mode.md](play-mode.md).)
