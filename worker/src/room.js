@@ -65,9 +65,13 @@
 // same: the Lobby treats its PIN as free from `ends_at` on and drops the entry in its
 // hourly check (lobby.js).
 //
-// Protection against abuse (T-210; live-room.md, *Limits*): the room accepts at most
-// LIMITS.socketsPerRoom open sockets (more are refused `room-full`), so sockets that
-// never say who they are cannot pile up. A message longer than LIMITS.messageBytes closes
+// Protection against abuse (T-210; live-room.md, *Limits*): open sockets are limited
+// by who they are, so no kind takes the place of another: at most
+// LIMITS.silentSocketsPerRoom that have not said who they are (one more refuses the oldest
+// of them as `room-full`) and LIMITS.socketsPerPerson of the leader and of each member (one
+// more closes the person's oldest one with 1000 and the reason `replaced`: a connection that
+// died, or one too many tabs, whose app tries again after its longest wait). It needs no timer, which would keep the room awake.
+// A socket the room has closed is not listened to any more. A message longer than LIMITS.messageBytes closes
 // its socket with `too-big`, and more than LIMITS.messagesPerMember messages of one
 // socket in LIMITS.messagesWindowSeconds close it with `too-many-tries`: the app never
 // comes near either, so only a flood is stopped, before it uses up Cloudflare's free
@@ -78,7 +82,9 @@
 //
 // Statistics (T-211; live-room.md, *Privacy*): the room counts in its own row the members
 // let in, the songs switched (in the same write as the current song), the sockets and
-// requests refused as full and the sockets closed for a flood of messages; when it ends,
+// requests refused as full and the sockets closed for a flood of messages. Refusals are
+// written at most once a minute, as in the Lobby: those in between wait in memory for the
+// next write or the end (the last ones may be lost when the room hibernates). When it ends,
 // `end()` reports them to the Lobby with its PIN in one call (`endRoom` of lobby.js), and
 // the Lobby adds them to the day the room was created. Counts only: no nickname leaves.
 //
@@ -130,9 +136,10 @@ import { error } from './answers.js';
 import { LOBBY_NAME } from './create-room.js';
 import { refuseSocket } from './join-room.js';
 import { LIMITS } from './limits.js';
-import { PING, PONG, REFUSED, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from './messages.js';
+import { PING, PONG, REFUSED, REPLACED, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from './messages.js';
 import { SECRET_PATTERN, randomSecret, sameHash, sha256Hex } from './token.js';
 
+const MINUTE = 60 * 1000;
 const HASH_PATTERN = /^[0-9a-f]{64}$/;
 
 /** The id of a member or a request: a UUID of Web Crypto. */
@@ -172,6 +179,8 @@ export class Room extends DurableObject {
       joined_at INTEGER NOT NULL,
       can_switch INTEGER NOT NULL DEFAULT 0
     )`);
+    /** @type {Partial<Record<RefusalColumn, { waiting: number, writtenAt: number }>>} refusals not written yet and the last write */
+    this.refusals = {};
     // The heartbeat is answered by the runtime, without waking the room (and free).
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
@@ -189,20 +198,21 @@ export class Room extends DurableObject {
 
   /**
    * A WebSocket for the room's PIN (join-room.js): accepted for hibernation; its first
-   * message says who it is. A room that has ended refuses it.
+   * message says who it is. A room that has ended refuses it. The oldest sockets that have
+   * not said who they are make place for it.
    * @param {Request} request
    * @returns {Response}
    */
   fetch(request) {
     if (request.headers.get('upgrade')?.toLowerCase() !== 'websocket') return error('bad-request');
     if (!this.#room()) return refuseSocket('room-not-found');
-    if (this.#open().length >= LIMITS.socketsPerRoom) {
-      this.#tally('refused_room_full');
-      return refuseSocket('room-full');
+    for (const silent of this.#oldestOver(LIMITS.silentSocketsPerRoom - 1, ({ role }) => role === 'new')) {
+      this.#countRefusal('refused_room_full');
+      refuse(silent, 'room-full');
     }
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ role: 'new' });
+    server.serializeAttachment({ role: 'new', since: Date.now() });
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -212,15 +222,17 @@ export class Room extends DurableObject {
    * @param {string | ArrayBuffer} data
    */
   async webSocketMessage(socket, data) {
+    // What a socket sends after the room closed it is dropped, before any work.
+    if (socket.readyState !== WebSocket.OPEN) return;
     const room = this.#room();
     if (!room) return refuse(socket, 'room-not-found');
     const who = socket.deserializeAttachment() ?? { role: 'new' };
     if (tooBig(data)) {
-      this.#tally('refused_messages');
+      this.#countRefusal('refused_messages');
       return refuse(socket, 'too-big');
     }
     if (!countMessage(socket, who, Date.now())) {
-      this.#tally('refused_messages');
+      this.#countRefusal('refused_messages');
       return refuse(socket, 'too-many-tries');
     }
     const message = readMessage(data);
@@ -256,6 +268,8 @@ export class Room extends DurableObject {
     // The room answers the close, or the device's close never finishes (its socket ends
     // with 1006 after a wait): the runtime does not answer it at our compatibility date.
     if (socket.readyState !== WebSocket.CLOSED) socket.close(1000);
+    // Nobody knew of a socket that had not said who it is.
+    if (socket.deserializeAttachment()?.role === 'new') return;
     if (this.#room()) this.#sendPeople(socket);
   }
 
@@ -287,7 +301,7 @@ export class Room extends DurableObject {
     const full = this.#memberCount() >= LIMITS.membersPerRoom
       || this.#open().filter(({ who }) => who.role === 'waiting').length >= LIMITS.waitingRequestsPerRoom;
     if (full) {
-      this.#tally('refused_room_full');
+      this.#countRefusal('refused_room_full');
       return refuse(socket, 'room-full');
     }
     const read = readNickname(message.nickname);
@@ -310,11 +324,12 @@ export class Room extends DurableObject {
   async #lead(socket, message, room) {
     const token = typeof message.token === 'string' && SECRET_PATTERN.test(message.token) ? message.token : null;
     const valid = token !== null && sameHash(await sha256Hex(token), room.leader_token_hash);
-    // While the hash was computed, the socket may have sent another first message.
-    if (socket.deserializeAttachment()?.role !== 'new') return;
+    // While the hash was computed, the socket may have closed or sent another first message.
+    if (socket.readyState !== WebSocket.OPEN || socket.deserializeAttachment()?.role !== 'new') return;
     // The room may have ended meanwhile.
     if (!valid || !this.#room()) return refuse(socket, 'room-not-found');
-    attach(socket, { role: 'leader' });
+    this.#closeOldest(({ role }) => role === 'leader');
+    attach(socket, { role: 'leader', since: Date.now() });
     send(socket, JSON.stringify({ type: 'room', pin: room.pin, name: room.name, endsAt: new Date(room.ends_at).toISOString(), song: this.#currentSong(), locked: this.#locked() }));
     this.#sendPeople();
   }
@@ -332,12 +347,13 @@ export class Room extends DurableObject {
       : undefined;
     const valid = row !== undefined && typeof secret === 'string' && SECRET_PATTERN.test(secret)
       && sameHash(await sha256Hex(secret), row.secret_hash);
-    if (socket.deserializeAttachment()?.role !== 'new') return;
+    if (socket.readyState !== WebSocket.OPEN || socket.deserializeAttachment()?.role !== 'new') return;
     // The member may have been let in again under a new id meanwhile: ask the table again;
     // the right and the current song may have changed too.
     const now = valid && this.#room() ? this.sql.exec('SELECT can_switch FROM members WHERE id = ?', memberId).toArray()[0] : undefined;
     if (!now) return refuse(socket, 'room-not-found');
-    attach(socket, { role: 'member', memberId });
+    this.#closeOldest((who) => who.role === 'member' && who.memberId === memberId);
+    attach(socket, { role: 'member', memberId, since: Date.now() });
     send(socket, JSON.stringify({ type: 'welcome', memberId, nickname: row.nickname, name: room.name, canSwitch: now.can_switch === 1, song: this.#currentSong() }));
     this.#sendPeople();
   }
@@ -363,7 +379,7 @@ export class Room extends DurableObject {
     if (!request) return this.#sendPeople();
     const { socket, who } = request;
     if (this.#memberCount() >= LIMITS.membersPerRoom) {
-      this.#tally('refused_room_full');
+      this.#countRefusal('refused_room_full');
       refuse(socket, 'room-full');
       send(leader, errorMessage('room-full'));
       return this.#sendPeople(socket);
@@ -378,7 +394,7 @@ export class Room extends DurableObject {
       return this.#sendPeople(socket);
     }
     this.#tally('members_joined');
-    attach(socket, { role: 'member', memberId });
+    attach(socket, { role: 'member', memberId, since: Date.now() });
     send(socket, JSON.stringify({ type: 'welcome', memberId, secret, nickname: who.nickname, name: room.name, canSwitch, song: this.#currentSong() }));
     this.#sendSetlist(socket);
     this.#sendPeople();
@@ -475,10 +491,24 @@ export class Room extends DurableObject {
 
   /**
    * Adds one to a count of the statistics in the room's row (T-211).
-   * @param {'members_joined' | 'refused_room_full' | 'refused_messages'} column
+   * @param {'members_joined' | RefusalColumn} column
+   * @param {number} [count]
    */
-  #tally(column) {
-    this.sql.exec(`UPDATE room SET ${column} = ${column} + 1`);
+  #tally(column, count = 1) {
+    this.sql.exec(`UPDATE room SET ${column} = ${column} + ?`, count);
+  }
+
+  /**
+   * Counts a refusal: written at once, but at most once a minute (see the head of this file).
+   * @param {RefusalColumn} column
+   */
+  #countRefusal(column) {
+    const refusal = this.refusals[column] ??= { waiting: 0, writtenAt: -Infinity };
+    refusal.waiting += 1;
+    const now = Date.now();
+    if (now - refusal.writtenAt < MINUTE) return;
+    this.#tally(column, refusal.waiting);
+    this.refusals[column] = { waiting: 0, writtenAt: now };
   }
 
   /** How many members the room has, online or not. */
@@ -545,6 +575,26 @@ export class Room extends DurableObject {
     return this.ctx.getWebSockets()
       .filter((socket) => socket !== closing && socket.readyState === WebSocket.OPEN)
       .map((socket) => ({ socket, who: socket.deserializeAttachment() ?? { role: 'new' } }));
+  }
+
+  /**
+   * The oldest open sockets of a kind that are over a limit.
+   * @param {number} limit
+   * @param {(who: any) => boolean} ofKind
+   * @returns {WebSocket[]}
+   */
+  #oldestOver(limit, ofKind) {
+    // A socket accepted before this rule was deployed has no `since`: the oldest.
+    const sockets = this.#open().filter(({ who }) => ofKind(who)).sort((a, b) => (a.who.since ?? 0) - (b.who.since ?? 0));
+    return sockets.slice(0, Math.max(0, sockets.length - limit)).map(({ socket }) => socket);
+  }
+
+  /**
+   * Makes place for one more socket of a person (the leader or a member).
+   * @param {(who: any) => boolean} ofPerson
+   */
+  #closeOldest(ofPerson) {
+    for (const socket of this.#oldestOver(LIMITS.socketsPerPerson - 1, ofPerson)) socket.close(1000, REPLACED);
   }
 
   /**
@@ -615,8 +665,8 @@ export class Room extends DurableObject {
         createdAt: Number(row.created_at),
         membersJoined: Number(row.members_joined),
         songsSwitched: Number(row.songs_switched),
-        refusedRoomFull: Number(row.refused_room_full),
-        refusedMessages: Number(row.refused_messages),
+        refusedRoomFull: Number(row.refused_room_full) + (this.refusals.refused_room_full?.waiting ?? 0),
+        refusedMessages: Number(row.refused_messages) + (this.refusals.refused_messages?.waiting ?? 0),
       };
       // If deleteAll() below fails, the alarm retries end() and the room reports again:
       // rare, and the statistics bear a room counted twice.
@@ -634,6 +684,8 @@ export class Room extends DurableObject {
     await this.ctx.storage.deleteAll();
   }
 }
+
+/** @typedef {'refused_room_full' | 'refused_messages'} RefusalColumn the counts of refusals in the room's row */
 
 /**
  * The room's row as `#room()` reads it.

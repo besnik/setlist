@@ -42,7 +42,7 @@ The leader's app opens the room's WebSocket (`GET /api/room/socket?v=1&pin=<PIN>
 ### Join and approve
 
 1. A member's app opens the room's WebSocket with the PIN. The Worker asks the Lobby for the live room with that PIN (`findRoom`): a PIN of no live room → `room-not-found`, and counted as a wrong PIN of the address (past 5 a minute → `too-many-tries`). A PIN of a live room is never counted, so a band on one Wi-Fi joins freely.
-2. The room accepts the socket (at most 40 open sockets → `room-full`). Its first message is `join` with a nickname.
+2. The room accepts the socket. At most 10 sockets may be open that have not said who they are; one more refuses the oldest of them (`room-full`). Its first message is `join` with a nickname.
 3. An older waiting request with the same `device` id is dropped first: the device asks again after its connection died, which the room may not know yet. Then the room checks, in this order: the room is locked → `room-locked`; 12 members or 10 waiting requests → `room-full`; the nickname 1–24 characters (`bad-request`), not "Leader" and not used by a member or another request, letter case ignored (`nickname-taken`).
 4. The device gets `waiting` with the room name; the leader's `people` lists the request. **The request lives only in the socket**: when the socket closes, the request is gone.
 5. The leader sends `approve` (with or without the right to switch) or `reject`.
@@ -126,7 +126,7 @@ Creates a room ([workflow](#create-a-room)).
 
 ### `GET /api/room/socket?v=1&pin=<PIN>`
 
-The WebSocket of a room, with the upgrade `Upgrade: websocket`, for the leader, a member coming back and whoever asks to join. The PIN is in the address: it is the room's address, not a secret. **Tokens and secrets never go in the address**, only in the socket's first message. A browser cannot read the answer of a refused upgrade, so a refusal is a socket too: it gets one `error` message and closes ([close codes](#close-codes)). Refusals before the room: `update`, `unavailable`, `room-not-found`, `too-many-tries`; by the room: `room-not-found` (it ended), `room-full` (40 open sockets). Without the upgrade header → 400 `bad-request`.
+The WebSocket of a room, with the upgrade `Upgrade: websocket`, for the leader, a member coming back and whoever asks to join. The PIN is in the address: it is the room's address, not a secret. **Tokens and secrets never go in the address**, only in the socket's first message. A browser cannot read the answer of a refused upgrade, so a refusal is a socket too: it gets one `error` message and closes ([close codes](#close-codes)). Refusals before the room: `update`, `unavailable`, `room-not-found`, `too-many-tries`; by the room: `room-not-found` (it ended), `room-full` (the oldest of more than 10 sockets that have not said who they are). Without the upgrade header → 400 `bad-request`.
 
 ## WebSocket messages
 
@@ -176,6 +176,7 @@ Every text message is a JSON object with a `type`; at most 1,024 bytes (UTF-8) a
 |---|---|---|
 | 4000 | an error code, e.g. `room-full`, `rejected`, `removed`, `room-locked`, `too-big` | the server refused the socket or sent it away; an `error` message with the same code came first |
 | 1000 | `left` | the member left (`leave`) |
+| 1000 | `replaced` | the person has more than 3 open sockets and this was the oldest; the app tries again after 15 seconds |
 | 1000 | `room-ended` | the room ended (its time, the leader, the admin) |
 | 1000 | — | the room answers a close the app started |
 
@@ -187,7 +188,7 @@ One table in the code (`ERRORS` of `limits.js`); the app maps each code to its o
 |---|---|---|
 | `room-not-found` | 404 | no live room with the PIN; a leader token or member secret the room does not know |
 | `room-locked` | 409 | `join` while the room is locked; waiting requests when it locks |
-| `room-full` | 409 | 12 members, 10 waiting requests or 40 open sockets |
+| `room-full` | 409 | 12 members, 10 waiting requests or more than 10 sockets that have not said who they are |
 | `rejected` | 403 | the leader did not let the device in |
 | `removed` | 403 | the leader removed the member |
 | `nickname-taken` | 409 | a member or a request has the nickname, or it is "Leader" |
@@ -218,7 +219,8 @@ All in `LIMITS` of `limits.js`, the one place of them. Conservative starting val
 | `nicknameLength` | 24 | characters |
 | `membersPerRoom` | 12 | members of one room |
 | `waitingRequestsPerRoom` | 10 | waiting requests of one room |
-| `socketsPerRoom` | 40 | open WebSockets of one room |
+| `silentSocketsPerRoom` | 10 | open WebSockets of one room that have not said who they are; one more refuses the oldest of them |
+| `socketsPerPerson` | 3 | open WebSockets of the leader and of each member; one more closes the person's oldest (`replaced`) |
 | `messageBytes` | 1024 | bytes of one WebSocket message |
 | `messagesPerMember` | 20 | messages of one socket per window |
 | `messagesWindowSeconds` | 10 | seconds |
@@ -400,8 +402,8 @@ One row (`id` = 1): the room itself.
 | `locked` | INTEGER | 1 while the leader has locked the room, else 0 |
 | `members_joined` | INTEGER | members let in (statistics, reported at the end) |
 | `songs_switched` | INTEGER | songs switched (statistics) |
-| `refused_room_full` | INTEGER | sockets and requests refused as full (statistics) |
-| `refused_messages` | INTEGER | sockets closed for a flood of messages (statistics) |
+| `refused_room_full` | INTEGER | sockets and requests refused as full (statistics; written at most once a minute, the rest at the end; those not written yet are lost when the room hibernates) |
+| `refused_messages` | INTEGER | sockets closed for a flood of messages (statistics; written at most once a minute, the rest at the end; those not written yet are lost when the room hibernates) |
 
 ### Room — table `members`
 

@@ -22,6 +22,9 @@ export const PONG = '{"type":"pong"}';
 /** The close code of a socket the server refuses or sends away; the reason is the error code. */
 export const REFUSED = 4000;
 
+/** The reason of a normal close (1000): newer connections of the same person took this one's place. */
+export const REPLACED = 'replaced';
+
 /**
  * A message of a room, checked. `type` says which fields it has (the server reference,
  * "From the room to the app").
