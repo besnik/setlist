@@ -1,7 +1,7 @@
 # M300 close — Live room
 
 - **Description:** Close of M300: end-of-milestone architecture review, statuses, compaction of the live room spec and the M300 milestone file, stale comments of the server, gaps of `ARCHITECTURE.md`, corrected tech-debt entries.
-- **PR:** PR_LINK
+- **PR:** [#349](https://github.com/besnik/setlist/pull/349)
 - **Date:** 2026-12-23
 
 ## Lead runs
