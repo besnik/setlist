@@ -55,6 +55,7 @@ export function startUnreadable(root, songPart) {
   // Escape inside the panel closes it, and only it (not the stage screen).
   const escape = (event) => {
     if (event.key !== 'Escape' || !isOpen() || !(event.target instanceof Element) || !event.target.closest('.unreadable-panel')) return;
+    event.preventDefault(); // on Android an unhandled Escape is also Back
     event.stopPropagation();
     setOpen(false);
   };

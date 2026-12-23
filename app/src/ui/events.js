@@ -39,14 +39,22 @@ export function delegate(root, type, actions) {
  * (`event.key`, e.g. 'Escape'). Keys are not tied to an element, so they do not
  * use data-action; a press with a modifier key or during text composition (an
  * input method editor) is left to the browser.
+ *
+ * A key with an action does nothing else (the browser's own action is prevented: on
+ * Android an unhandled Escape is also the system's Back), and a held key acts once: its
+ * repeats do nothing, also when the key went down on the screen shown before.
  * @param {EventTarget} target usually `document`
  * @param {Record<string, (event: KeyboardEvent) => void>} actions key → function
+ * @param {(event: KeyboardEvent) => boolean} [isForeign] true for a press that belongs to
+ *   something else (e.g. a text field): it is left alone
  * @returns {() => void} stops listening
  */
-export function onKeys(target, actions) {
+export function onKeys(target, actions, isForeign = () => false) {
   const listener = (event) => {
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (Object.hasOwn(actions, event.key)) actions[event.key](event);
+    if (!Object.hasOwn(actions, event.key) || isForeign(event)) return;
+    event.preventDefault();
+    if (!event.repeat) actions[event.key](event);
   };
   target.addEventListener('keydown', listener);
   return () => target.removeEventListener('keydown', listener);

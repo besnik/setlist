@@ -40,7 +40,7 @@ const AWAY = 'stage--away';
  * @param {(target: () => number, own: boolean) => void} play.show shows another song after the
  *   moves before it, and a setlist that was replaced meanwhile; target is asked only then;
  *   own: the user's move. `shown` is called after it
- * @returns {{ shown: (own: boolean) => void, panelOpen: () => boolean, closePanel: () => void, stop: () => void }}
+ * @returns {{ shown: (own: boolean) => void, stop: () => void }}
  *   shown: another song shows now; own: the user moved to it
  */
 export function startPlayRoom(root, follow, { songs, index, show }) {
@@ -173,8 +173,6 @@ export function startPlayRoom(root, follow, { songs, index, show }) {
       }
       draw();
     },
-    panelOpen,
-    closePanel: () => closeDialogs(holder),
     stop() {
       link.stop();
       stopClicks();

@@ -1,6 +1,6 @@
 # Keyboard and foot pedal
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- The one place that says which key does what on which screen (M105). The other specs link here
      instead of repeating the keys. Everything marked (planned) is built in M105. -->
@@ -24,15 +24,15 @@ There are four commands — **Previous, Next, Open, Back** — and they mean the
 | **Back** | B or Backspace | — (the top of the way) | to the Setlists screen | to the setlist, in one press |
 | | Escape | — | to the Setlists screen | to the setlist; in full screen it turns full screen off first |
 
-What works today: ← and → in play mode, Escape, and Enter on a row reached with Tab. The rest is *(planned)*.
+What works today: the *Play mode* column (T-234), except Follow; Escape on the Setlist screen; and Enter on a row reached with Tab. The rest is *(planned)*.
 
-- Rule *(planned)*: the keys are fixed; the app has no screen to change them. Every guitarist sets their own pedal to them, and the app is not fitted to one model (CEO, 2026-12-23).
-- Rule *(planned)*: a command may have more than one key, so that different pedals fit (CEO, 2026-12-23); all keys of one row of the table do exactly the same. Every command has at least one key that simple programmable pedals can send: letters, arrows, Page Up, Page Down, Space and Enter. So Back has a letter next to Backspace. Open has only Enter, which these pedals send; Space stays the browser's (it scrolls the text and presses buttons). The letter works also with Caps Lock on.
+- Rule: the keys are fixed; the app has no screen to change them. Every guitarist sets their own pedal to them, and the app is not fitted to one model (CEO, 2026-12-23).
+- Rule: a command may have more than one key, so that different pedals fit (CEO, 2026-12-23); all keys of one row of the table do exactly the same. Every command has at least one key that simple programmable pedals can send: letters, arrows, Page Up, Page Down, Space and Enter. So Back has a letter next to Backspace. Open has only Enter, which these pedals send; Space stays the browser's (it scrolls the text and presses buttons). The letter works also with Caps Lock on.
 - Rule: a key pressed together with Alt, Ctrl, Meta or Shift does nothing of the above; it is the browser's.
-- Rule *(planned)*: while a question, a menu or the room panel is open, only its own keys work (Escape closes it, Tab and Enter choose). The keys of the screen under it do nothing. In a text field all keys type.
-- Rule *(planned)*: a key that does something in the app does nothing else: Escape never goes back two screens. In play mode and in the lists, → ← Page Down and Page Up never scroll the page, also at the first and the last song or row and while held (the same for ↓ and ↑ in the lists).
-- Rule *(planned)*: a held key acts once, also when the screen changes under it (a foot resting on the pedal never skips songs, never opens a setlist and its song at once, and never goes back two screens). The one exception: in a list, held Next and Previous go on row by row. A held Escape acts once on every screen of the app: closing a question with it never closes the screen below.
-- Rule *(planned)*: quick separate presses are never lost, as quick taps in play mode.
+- Rule: while a question, a menu or the room panel is open, only its own keys work (Escape closes it, Tab and Enter choose). The keys of the screen under it do nothing. In a text field all keys type.
+- Rule: a key that does something in the app does nothing else: Escape never goes back two screens. In play mode and in the lists, → ← Page Down and Page Up never scroll the page, also at the first and the last song or row and while held (the lists, with ↓ and ↑ too, are *planned*).
+- Rule: a held key acts once, also when the screen changes under it (a foot resting on the pedal never skips songs, never opens a setlist and its song at once, and never goes back two screens). The one exception *(planned)*: in a list, held Next and Previous go on row by row. A held Escape acts once on every screen of the app: closing a question with it never closes the screen below.
+- Rule: quick separate presses are never lost, as quick taps in play mode.
 
 ### Choosing in a list *(planned)*
 
@@ -51,7 +51,7 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 - Rule: given the setlist has no songs, or there are no setlists, then Next, Previous and Enter do nothing.
 - Rule: a user who only taps sees no difference: no row gets a ring and the scroll positions stay as they are ([Setlist](setlists.md#setlist)).
 
-### Play mode *(planned, except the arrows)*
+### Play mode *(T-234)*
 
 - Rule: Next and Previous do what the buttons do, by the rules of [Previous and next](play-mode.md#previous-and-next).
 - Rule: B and Backspace close play mode in one press, also in full screen, and full screen stays on for the next song that is opened. Escape keeps its two steps ([Full screen](play-mode.md#full-screen-m201)): on a computer it is expected to leave full screen first.
@@ -68,7 +68,9 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 
 - Rule *(planned)*: the keys work in the installed app and in the browser, on Android, on an iPhone and iPad and on a computer, with a Bluetooth keyboard or a pedal that presents itself as one.
 
-### The user guide *(planned)*
+### The user guide
+
+The chapter covers play mode and the setup of a pedal *(T-234)*; the lists and the live room come with their tasks *(planned)*.
 
 - Rule: the [user guide](user-guide.md) has a chapter **Keyboard and foot pedal** (anchor `#keyboard`), between *Live room* and *Before a gig*. It says how to pair and set up a pedal, which modes fit (Page Up / Page Down, or left / right arrows; the up / down mode only scrolls in play mode), what two and four buttons can do, and which key does what on which screen. It is readable on a 320 px phone.
 - Rule: every change of the keys changes the table above and the chapter in the same pull request.
@@ -96,12 +98,11 @@ Whether the ring is strong enough from a standing player's distance is tried on 
 Working notes for M105.
 
 - **Fits the architecture**; no ADR and no dependency. No stored data changes.
-- **`ui/keys.js`** (new, T-234): the only place in the code that names the keys of the commands. It turns Previous, Next, Open and Back into the actions a screen gives it, on top of `onKeys` (`ui/events.js`); it calls `preventDefault` for its keys (also for a repeated one: `event.repeat`, which includes an Enter held while the screen changed, as the browser would press the newly focused row) and stays silent while a `<dialog>` or a menu is open. Screens and forms that use only Escape stay on `onKeys`, which ignores a repeated key and prevents its default.
+- **`ui/keys.js`** (built in T-234): the only place in the code that names the keys of the commands; its header comment says how it works. Play mode has nothing to open yet, so an Enter that is not the press of a button reached with Tab does nothing: T-235 and T-236 give Open its action there. Held Next and Previous in a list (T-235) need `onKeys` to let a repeated key through for them.
 - **`ui/list-keys.js`** (new, T-235): moves the focus over the row links of a list, marks the start row, keeps it in view (`scroll-margin` for the sticky bars). The screen gives the selector of the row links and the start row.
 - **Start row after play mode:** the screen must know that play mode was shown just before. `navigation.from` does not say it (it belongs to the history entry). The router already holds the screen shown last; passing it to `show` is the small way. The place itself is the stored one (`getResume`), which also covers the first and the last song.
 - **"With a key":** `element.focus()` from a script shows the ring in Chromium when the last input was a key and hides it after a tap, but shows it on a fresh start (checked 2026-12-23). So remember the kind of the last input (`keydown` / `pointerdown`) rather than rely on the browser.
-- **Enter in play mode:** whether the focus came from Tab or from a tap has to be known (the last input before the focus moved), as `ui/full-screen.js` and a tap leave the focus on buttons.
-- **Escape on Android:** the system turns an Escape that the app did not handle into Back. Without `preventDefault` one press could go back twice. To check on a real phone.
+- **Escape on Android:** the system turns an Escape that the app did not handle into Back. Without `preventDefault` one press could go back twice, so every Escape the app handles calls it (T-234). To check on a real phone.
 - **Enter on iPhone:** not certain that Safari follows a focused link on Enter from a Bluetooth keyboard; if not, `list-keys.js` clicks the marked row itself. To check on a real device.
 - **Service worker:** new modules go into the list of files in `app/sw.js`.
 - **Tests:** unit tests for the key and start row logic; one e2e flow of a gig with keys only (setlists → setlist → play → back → another song).
