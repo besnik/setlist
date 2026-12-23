@@ -366,6 +366,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   | Artist | one line | no | 200 characters | empty shows "Unknown artist" as before |
   | Key | one line | no | 20 characters | e.g. `Am` (shown muted in the empty field); written in the song's notation; not checked against the chord pattern |
   | Tags *(M203)* | a list of short texts | no | 10 tags of 30 characters | see *Song tags* |
+  | Note *(T-232)* | many lines | no | 1 000 characters | the musician's own note, e.g. `capo 3, slower intro` (shown muted in the empty field); empty means no note; see *Song note* |
   | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand, or selected by autofill in the New song form (M011) |
   | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand, or selected by autofill in the New song form (M011) |
   | Text | many lines | no | 50 000 characters | lyrics with chords; a song may have no text yet |
@@ -469,7 +470,7 @@ Why: Back simply goes back and nothing is lost; asking on Back needed timing cod
 - Rule: given the app is open in a tab and a newer version of the app that changes the stored data starts in another tab, then the old tab stops using the storage and shows a bar at the top: "The app was updated." with one button, Reload, which reloads the tab. An open form keeps its text on screen so it can be copied; a Save there fails with the message of *Save fails*. The same when a tab of the old version opens the storage only after the newer version did (the user's songs are never replaced by the sample songs).
 - Rule: changes of the songs in another tab of the same version need nothing: each screen reads the songs when it opens (a song added in another tab shows in the list the next time the Songs screen opens).
 
-**Security** — every field (title, artist, key, tags, source, video, text) is user input that may hold an attack.
+**Security** — every field (title, artist, key, tags, note, source, video, text) is user input that may hold an attack.
 
 - Rule: every field is shown as plain text everywhere — the Songs screen, the tag chips and suggestions (M203), the Song view in both formats (also chords and directives of a `chordpro` song), the source line, the form, the delete question: markup such as `<b>`, `<script>…</script>` or `<img src=x onerror=…>` shows exactly as typed, and nothing in it runs or changes the look.
 - Rule: the text is saved as written; there is no "sanitizer" that removes characters. Safety comes from showing every value as text (only the safe rendering writes HTML into the page).
@@ -649,6 +650,21 @@ A musician with a long songbook groups songs by short labels (*folk*, *Christmas
 
 - Rule: the sample songs get tags: the six English songs `English`, the three Slovak songs `Slovak`, the two Czech songs `Czech`, the folk songs (*A od Prešova*, *Tancuj, tancuj, vykrúcaj*, *Teče voda, teče*, *Shenandoah*, *House of the Rising Sun*, *Greensleeves*) also `folk`, *Tichá noc* and *Narodil se Kristus Pán* also `Christmas`. They show the filter at the first start.
 - Rule: the samples already stored on a device do not get the tags by themselves (they are the user's songs; *Saved on the device*): only a new install and *Reset data…* write the tagged samples.
+
+### Song note *(T-232)*
+
+The musician's own note to a song, for example `capo 3` or `slower intro`: read before the song starts, at a rehearsal and at a gig.
+
+- Rule: a song has at most one note, a plain text of up to **1 000 characters** (counted as the other fields). A longer one is not saved and shows "Too long: 1030 characters, at most 1000." below the field; typing and pasting are never cut off.
+- Rule: when the song is saved, the note is cleaned: spaces and line breaks at the start and the end are removed, and so are the invisible control characters of a one-line field; line breaks inside stay. A note that is empty after cleaning is no note.
+- Rule: the Song view and play mode, also in full screen, show the note below the artist row, as plain text with its line breaks. A song without a note shows nothing in its place.
+- Rule: given the note takes at most 5 lines on the screen, then it shows whole, without a button. Given it takes more, then its first 5 lines show, ending with "…", and **More** below them; a tap anywhere on the note shows it whole, with **Less**, which folds it again.
+- Rule: the lines are counted as shown, so turning the phone or a wider window counts them again. A note opens folded each time a song is shown, also after a move to another song and back.
+- Rule: A− and A+ do not change the note, and transposing and the chord notation do not touch it (`capo 3` or `end on G` stays as written).
+- Rule: the note goes where the song goes: the Setlist file, the backup and the sync ([import-export.md](import-export.md), [sync.md](sync.md)); *Reset data…* deletes it with the song. It is never sent to a live room ([live-room.md — Privacy](live-room.md#privacy)).
+- Rule: the note is shown only as text, never as HTML; its type and length are checked on save, on reading from storage, and in an imported or synced file, as the other fields (*Security*).
+
+Out of scope: formatting and links in the note; more notes per song or a note per setlist; the note in lists, in the search and in print; writing the note outside the song form; a note filled by the autofill or by the AI prompt.
 
 ## UX and visual design
 
@@ -1148,6 +1164,21 @@ Phone, 320 px wide:
 - **Suggestion:** a pill with a dashed border, no fill and a muted "+" before the tag; its name is "Add tag <tag>". Shown while text is typed, and with an empty input while the field has the focus; none when nothing matches.
 
 The values (sizes, gaps, colours) live in `app/styles/lists.css` (the filter row), `app/styles/tag-field.css` (the field) and `app/styles/stage.css` (the Song view row); every target is at least 44 px, which the layout test checks at 320 px.
+
+### Song note (T-232)
+
+Chosen by the CEO from a prototype (2026-12-23): **a line under the artist row, folded after 5 lines**. Why: a usual note is read at a glance without a tap, and a long one does not push the song off the screen. Rejected: the same line without a limit (a long note pushes the song down), a one-line chip beside the key (a long note always needs a tap), a strip pinned under the top bar (takes two lines from the whole song).
+
+```
+│ Traditional · [Am ⌄]           │
+│                                │  12 px
+│ ▤ Capo 3. Intro 2× on guitar   │  note icon 20 px muted, 8 px gap;
+│   only, no drums. Verse 1: …   │  text 17 px, 600, ink; at most 5 lines
+│   More ⌄                       │  only when longer; small, chord color
+```
+
+- **Tap target:** the whole folded or open note is one button at least 44 px high; its state is told as expanded or collapsed. A note of up to 5 lines is a plain paragraph. In the Song view the tag row follows below.
+- **Form field:** a text area of 2 rows, after Tags and before Format, with the hint "Your own note, shown with the song."
 
 ### Print a song (M101, T-124)
 
