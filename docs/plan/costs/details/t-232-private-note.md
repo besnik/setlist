@@ -1,7 +1,7 @@
 # T-232 — Private note on a song
 
 - **Description:** a new stored field of a song, shown below the artist row and folded after 5 lines; in the file, the backup and the sync, never in a live room.
-- **PR:** PRLINK
+- **PR:** [#371](https://github.com/besnik/setlist/pull/371)
 - **Date:** 2026-12-23
 
 ## Lead runs
