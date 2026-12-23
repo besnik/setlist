@@ -15,7 +15,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule: the Songs screen and the Setlists screen have a tab bar at the bottom with three tabs, Songs, Setlists and Band. The tab of the shown screen is marked as active. *(Band, the third tab, by the same rules: M300, shown since T-223 — [live-room.md](live-room.md#band-tab).)*
 - Rule: tapping the other tab shows its screen; tapping the active tab does nothing.
 - Rule: switching tabs does not add to the history: the new screen's address replaces the current one. The browser's Back and Android's back gesture after a switch go where they went before the switch (e.g. out of the app), not to the other tab (CEO, 2026-11-29).
-- Rule *(T-239)*: Back on a keyboard or a foot pedal (B, Backspace) switches to the tab on the left, around: [keyboard-and-pedal.md](keyboard-and-pedal.md#back-between-the-tabs-t-239).
+- Rule: Back on a keyboard or a foot pedal (B, Backspace) switches to the tab on the left, around: [keyboard-and-pedal.md](keyboard-and-pedal.md#back-between-the-tabs).
 - Rule: each of the two screens keeps its state while the app stays open (after a reload or a restart it starts fresh, on the Songs screen): given the Songs screen had a search text, a tag filter (M203) and a scroll position, when the user switches to Setlists and back, then the Songs screen shows them again. The same for the scroll position of the Setlists screen.
 - Rule: the tab bar is shown only on these two screens — not in a setlist, the song picker, the Song view or the song form.
 - Rule: the app still opens on the Songs screen ([app shell](app-shell.md#start-and-address)); the Setlists screen has the address `#/setlists`.
@@ -29,7 +29,7 @@ A setlist is the songs of one gig or rehearsal, in the order they are played. Th
 - Rule *(T-152)*: a setlist with songs has a **Play** button (▶) at the right of its row, name "Play <name>". It starts play mode where the setlist's own Play pill leads: at the first song, or — given play mode left a place in the setlist ([Continue](play-mode.md#continue)) — at that song, then named "Continue <name>". Play mode opens as a new history entry, so closing it returns to the Setlists screen. A setlist without songs has no Play button.
 - Rule: given there are no setlists, then instead of the list the empty state shows "No setlists yet", the line "A setlist holds the songs of one gig, in the order you play them." and the button **New setlist**, which does what the Add button does (*Create*).
 - Rule: the Setlists screen has no search (there are few setlists).
-- Rule *(T-235)*: a setlist is chosen and opened with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list-t-235).
+- Rule: a setlist is chosen and opened with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list).
 
 ### Create
 
@@ -59,7 +59,7 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 - Rule: the screen shows the setlist's name as the heading (a long name wraps, it is never shortened) and the number of its songs below it, e.g. "3 songs".
 - Rule: the songs are listed in the setlist's order. Each row shows its position (1, 2, 3, …), the song title, the artist ("Unknown artist" when empty) and the key when the song has one, as in the Songs screen.
 - Rule: a song can be in a setlist only once.
-- Rule *(T-235)*: a song is chosen and started with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list-t-235).
+- Rule: a song is chosen and started with keys or a foot pedal, see [keyboard-and-pedal.md](keyboard-and-pedal.md#choosing-in-a-list).
 - Rule: given the setlist has no songs, then instead of the list the empty state shows "No songs yet", the line "Choose songs from your songbook, in the order you play them." and the button **Add songs**, which opens *Choose songs* (T-152).
 - Rule *(M007)*: tapping a song row starts play mode at that song; closing play mode (×, Back, Escape) returns to the setlist with the same scroll position (see [play-mode.md](play-mode.md#start-m007)). Editing and deleting the current song from play mode: see [Edit the current song](play-mode.md#edit-the-current-song).
 - Rule *(Continue)*: given play mode left a place in this setlist (see [Continue](play-mode.md#continue)), then the first pill reads **Continue** and leads to that song, that song's row is marked, and the list opens scrolled so that row is in view, in place of the scroll position kept for closing play mode. Without such a place the pill reads Play and the scroll position is the one kept (see above).
