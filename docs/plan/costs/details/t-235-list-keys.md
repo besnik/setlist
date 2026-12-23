@@ -1,7 +1,7 @@
 # T-235 — Choosing in a list with the keys
 
 - **Description:** the mark on the Setlists and the Setlist screen, the start rows, Back with a key; the new module `ui/list-keys.js`; the guide chapter gets both lists.
-- **PR:** —
+- **PR:** [#355](https://github.com/besnik/setlist/pull/355)
 - **Date:** 2026-12-23
 
 ## Lead runs
