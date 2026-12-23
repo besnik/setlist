@@ -142,6 +142,22 @@ test('a member asks to join, is let in, plays with the room, comes back after a 
     expect(room.sent.filter(({ type }) => type === 'switch')).toEqual([]);
   });
 
+  await test.step('with the keys: Enter follows again, B closes to the marked Play, Enter plays on', async () => {
+    await page.keyboard.press('Enter');
+    await expect(title, 'Follow does not show: nothing').toHaveText('Song 1');
+    await page.keyboard.press('PageDown');
+    await expect(title).toHaveText('Song 2');
+    await expect(button('Follow · 1 / 3')).toBeVisible();
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('Song 1');
+    await expect(button('Follow · 1 / 3')).toHaveCount(0);
+    await page.keyboard.press('b');
+    await expect(play).toBeFocused();
+    await expect(play).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Enter');
+    await expect(title).toHaveText('Song 1');
+  });
+
   await test.step('with the right to switch a move is the room\'s, also from the panel; a refused one stays the member\'s own', async () => {
     room.send({ type: 'right', canSwitch: true });
     await button('Next song').click();
@@ -234,6 +250,24 @@ test('a member asks to join, is let in, plays with the room, comes back after a 
     await expect(line).toHaveCount(0);
     await button('Close').click();
     await expect(page.getByText('The leader removed you from the room.'), 'said once').toHaveCount(0);
+    await expect(page.locator('.band-card a:focus'), 'closed by a tap: nothing is marked').toHaveCount(0);
+  });
+
+  await test.step('the room ends on the Band screen: the mark stays on Play, now of the setlist kept', async () => {
+    await button('Join a room').click();
+    await pin.fill('4821');
+    await nickname.fill('Zuzka');
+    await button('Join').click();
+    await expect(page.getByText('You asked to join as Zuzka.')).toBeVisible();
+    room.song = 0;
+    room.letIn();
+    await play.click();
+    await button('Room, Following').waitFor();
+    await page.keyboard.press('Backspace');
+    await expect(card.locator('[data-action="play-guest"]')).toBeFocused();
+    await room.end(1000, 'room-ended');
+    await expect(card).toHaveCount(0);
+    await expect(page.locator('[data-action="play-guest"]')).toBeFocused();
   });
 
   await test.step('a new setlist that arrives while the older one plays is shown', async () => {

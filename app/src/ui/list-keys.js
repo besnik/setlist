@@ -5,6 +5,9 @@
 //
 // The start row is marked at once when the screen was shown by a key, else by the first
 // Previous or Next. The rows are read on every press, so a list drawn again needs nothing.
+//
+// The Band screen and the leader's room screen have no list to go through; after play mode
+// closed by a key they mark its Play link the same way (markPlayedLink, "Live room"; T-236).
 
 import { onCommands } from './keys.js';
 
@@ -31,12 +34,40 @@ export function startListKeys(root, { rows, startHref, markNow, back }) {
       start: links.findIndex((link) => link.getAttribute('href') === startHref),
     }, step)];
     if (!row) return; // an empty list
-    // focusVisible: asks for the ring also where the browser would not show it by its own rules.
-    row.focus(/** @type {FocusOptions} */ ({ preventScroll: true, focusVisible: true }));
-    scrollIntoClearView(root, row);
+    markElement(root, row);
   };
   if (markNow) mark();
   return onCommands(document, { previous: () => mark(-1), next: () => mark(1), back, inList: true });
+}
+
+/**
+ * Marks the link that leads back to play mode, when a key closed play mode of a live room or
+ * of the guest setlist right before this screen. Its setlist may be gone: then nothing.
+ * @param {HTMLElement} root the screen
+ * @param {Pick<import('./router.js').Navigation, 'byKey' | 'shownBefore'>} navigation
+ */
+export function markPlayedLink(root, { byKey, shownBefore }) {
+  const selector = byKey && playedLink(shownBefore);
+  const link = selector && root.querySelector(selector);
+  if (link instanceof HTMLElement) markElement(root, link);
+}
+
+/**
+ * The selector of the Play link of what play mode just played (components/led-rooms.js,
+ * components/member-room.js), or null when it was no live room and no guest setlist.
+ * @param {import('./routes.js').Route | null} shownBefore
+ * @returns {string | null}
+ */
+export function playedLink(shownBefore) {
+  if (shownBefore?.screen === 'play-guest') return '[data-action="play-guest"]';
+  if (shownBefore?.screen === 'play-room') return `[data-action="play-room"][data-item="${shownBefore.pin}"]`;
+  return null;
+}
+
+function markElement(root, element) {
+  // focusVisible: asks for the ring also where the browser would not show it by its own rules.
+  element.focus(/** @type {FocusOptions} */ ({ preventScroll: true, focusVisible: true }));
+  scrollIntoClearView(root, element);
 }
 
 /**
@@ -51,10 +82,10 @@ export function rowToMark({ count, marked, start }, step) {
   return Math.min(Math.max(marked + step, 0), count - 1);
 }
 
-// Scrolls only as far as needed to have the whole row between the bars. Their places are
+// Scrolls only as far as needed to have the whole element between the bars. Their places are
 // measured, not known: the notice bar moves the top one and a long heading makes it higher.
-function scrollIntoClearView(root, row) {
-  const { top, bottom } = row.getBoundingClientRect();
+function scrollIntoClearView(root, element) {
+  const { top, bottom } = element.getBoundingClientRect();
   const clearTop = root.querySelector(TOP_BARS)?.getBoundingClientRect().bottom ?? 0;
   const clearBottom = root.querySelector(BOTTOM_BARS)?.getBoundingClientRect().top ?? window.innerHeight;
   if (top < clearTop) window.scrollBy(0, Math.floor(top - clearTop));

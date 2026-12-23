@@ -3,7 +3,7 @@
 - **Status:** approved
 
 <!-- The one place that says which key does what on which screen (M105). The other specs link here
-     instead of repeating the keys. Everything marked (planned) is built in M105. -->
+     instead of repeating the keys. Everything marked (planned) comes with T-237. -->
 
 ## Purpose
 
@@ -24,7 +24,7 @@ There are four commands — **Previous, Next, Open, Back** — and they mean the
 | **Back** | B or Backspace | — (the top of the way) | to the Setlists screen | to the setlist, in one press |
 | | Escape | — | to the Setlists screen | to the setlist; in full screen it turns full screen off first |
 
-What works today: everything in the table (T-234, T-235) except Follow, which is *(planned)*.
+Everything in the table works (T-234, T-235, T-236). The Band screen and the leader's room screen have fewer keys: [Live room](#live-room-t-236).
 
 - Rule: the keys are fixed; the app has no screen to change them. Every guitarist sets their own pedal to them, and the app is not fitted to one model (CEO, 2026-12-23).
 - Rule: a command may have more than one key, so that different pedals fit (CEO, 2026-12-23); all keys of one row of the table do exactly the same. Every command has at least one key that simple programmable pedals can send: letters, arrows, Page Up, Page Down, Space and Enter. So Back has a letter next to Backspace. Open has only Enter, which these pedals send; Space stays the browser's (it scrolls the text and presses buttons). The letter works also with Caps Lock on.
@@ -58,11 +58,13 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 - Rule: Enter never presses a button that got the focus from a tap or a click, so a pedal cannot skip a song or close play mode by accident after the screen was touched. A button reached with Tab is still pressed by Enter.
 - Rule: while the player of a video has the keyboard focus, the keys belong to the player ([Content](play-mode.md#content)); a tap on the song outside the player gives them back. The guide says so.
 
-### Live room *(planned)*
+### Live room *(T-236)*
 
 - Rule: given the **Follow** button shows in play mode, then Enter does what a tap on it does ([Following in play mode](live-room.md#following-in-play-mode)), unless another button was reached with Tab. Given it does not show, Enter does nothing.
-- Rule: given play mode of a live room or of the guest setlist was closed with a key, then *Play* (or *Continue*) of that setlist is marked and in view on the screen that shows (the Band screen or the leader's room screen), so Enter leads back to play mode.
-- Rule: on the leader's room screen B and Backspace do what Escape does.
+- Rule: given play mode of a live room or of the guest setlist was closed with a key, then *Play* (or *Continue*) of that setlist is marked and in view on the screen that shows (the Band screen or the leader's room screen), so Enter leads back to play mode. Closed with a tap, nothing is marked.
+- Rule: given *Play* is marked on the Band screen when the member's room ends, then the mark goes with it to the card of the guest setlist, so Enter still plays.
+- Rule: on the leader's room screen B and Backspace do what Escape does. The Band screen is the top of the way, as the Setlists screen: there the three do nothing.
+- Rule: on both screens Next and Previous stay the browser's (they scroll), and an Enter held since play mode opens nothing.
 
 ### Devices
 
@@ -70,14 +72,14 @@ On the Setlists screen and the Setlist screen, one row can be **marked for the k
 
 ### The user guide
 
-The chapter covers play mode and the setup of a pedal *(T-234)* and the lists *(T-235)*; the live room comes with its task *(planned)*.
+The chapter covers play mode and the setup of a pedal *(T-234)*, the lists *(T-235)* and the live room *(T-236)*.
 
 - Rule: the [user guide](user-guide.md) has a chapter **Keyboard and foot pedal** (anchor `#keyboard`), between *Live room* and *Before a gig*. It says how to pair and set up a pedal, which modes fit (Page Up / Page Down, or left / right arrows; the up / down mode only scrolls in play mode), what two and four buttons can do, and which key does what on which screen. It is readable on a 320 px phone.
 - Rule: every change of the keys changes the table above and the chapter in the same pull request.
 
 ## UX and visual design
 
-No new element and no change of layout: the mark is the keyboard focus of the row, drawn as **the cursor**: a 3 px dashed accent outline with rounded corners (`--radius-card`), just inside the row. On the Setlists screen it goes around the whole card, with the Play button. The song to continue with keeps its own mark (`--color-now` and an accent edge); a row can have both: it keeps the background, and the cursor, in the accent as everywhere, takes the place of the edge (CEO, T-238; rejected: the cursor in ink, in a stronger shade of the accent, and with a gap around the background). The song rows of the Songs screen show the same cursor when reached with Tab.
+No new element and no change of layout: the mark is the keyboard focus of the row, drawn as **the cursor**: a 3 px dashed accent outline with rounded corners (`--radius-card`), just inside the row. On the Setlists screen it goes around the whole card, with the Play button. The song to continue with keeps its own mark (`--color-now` and an accent edge); a row can have both: it keeps the background, and the cursor, in the accent as everywhere, takes the place of the edge (CEO, T-238; rejected: the cursor in ink, in a stronger shade of the accent, and with a gap around the background). The song rows of the Songs screen show the same cursor when reached with Tab. A marked *Play* of a live room shows the focus ring of every pill button.
 
 Chosen by the CEO in a prototype (T-235, 2026-12-23): a thin solid ring blended with the edge and tint of the song to continue with. Rejected: dashed with square corners, a thick solid or a dashed ring in black or white, a row in inverted colors.
 
@@ -98,8 +100,8 @@ Chosen by the CEO in a prototype (T-235, 2026-12-23): a thin solid ring blended 
 Working notes for M105.
 
 - **Fits the architecture**; no ADR and no dependency. No stored data changes.
-- **`ui/keys.js`** (built in T-234): the only place in the code that names the keys of the commands; its header comment says how it works. Play mode has nothing to open yet, so an Enter that is not the press of a button reached with Tab does nothing: T-236 gives Open its action there. In a list (`inList`, T-235) Enter is the browser's own.
-- **`ui/list-keys.js`** (built in T-235): moves the focus over the row links of a list, marks the start row, keeps it in view between the bars (measured, so the notice bar and a long heading count too). The screen gives the selector of the row links and the address of the start row.
+- **`ui/keys.js`** (built in T-234): the only place in the code that names the keys of the commands; its header comment says how it works. A screen that gives Open an action (play mode: Follow, T-236) gets every Enter that is not the press of a button reached with Tab; on the others (the lists, the Band and the room screen) Enter is the browser's own.
+- **`ui/list-keys.js`** (built in T-235): moves the focus over the row links of a list, marks the start row, keeps it in view between the bars (measured, so the notice bar and a long heading count too). The screen gives the selector of the row links and the address of the start row. `markPlayedLink` (T-236) marks *Play* after play mode of a live room.
 - **Start row after play mode:** the screen must know that play mode was shown just before. `navigation.from` does not say it (it belongs to the history entry). The router passes the route shown last to `show` (`navigation.shownBefore`, T-235). The place itself is the stored one (`getResume`), which also covers the first and the last song.
 - **"With a key":** `element.focus()` from a script shows the ring in Chromium when the last input was a key and hides it after a tap, but shows it on a fresh start (checked 2026-12-23). So `followLastInput` of `ui/keys.js` remembers the kind of the last input, and the router tells the screen (`navigation.byKey`, T-235). Typing in a form field does not count: a phone's own keyboard sends keys too.
 - **Escape on Android:** the system turns an Escape that the app did not handle into Back. Without `preventDefault` one press could go back twice, so every Escape the app handles calls it (T-234). To check on a real phone.

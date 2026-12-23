@@ -20,6 +20,7 @@
 //   address in place (navigation.update: no history entry, so Back leaves play mode)
 //   and renders only the song and the position: the bars stay, a focused button keeps
 //   its focus, the screen lock and the font size carry over (ui/stage.js).
+// - Open (Enter): Follow in a live room while it shows (ui/play-room.js), else nothing.
 // - Close: ×, the keys of Back and Escape go back when play mode was started from the Setlist screen, else
 //   show the Setlist screen in place of this address (opened directly, the app never
 //   leaves to the previous website). Back and the Android back gesture need no code.
@@ -187,7 +188,7 @@ export function createPlayScreen({ onPlay }) {
           'previous-song': move(-1),
           'next-song': move(1),
         }),
-        onCommands(document, { previous: move(-1), next: move(1), back: navigation.close, escape }),
+        onCommands(document, { previous: move(-1), next: move(1), open: () => room?.follow(), back: navigation.close, escape }),
         onSwipe(root, { left: move(1), right: move(-1), ignore: '.stage-bar, .play-bar, .play-corners, .full-screen-corner, .transpose-panel, .room-end, .room-corner, .room-follow, .dialog' }),
         fullScreen.stop,
         startTranspose(root, part, (songId, shift) => saveTranspose(songId, shift, loaded)),
