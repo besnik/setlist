@@ -90,7 +90,7 @@ main.js  →  ui  →  data  →  domain
 - **Code of one outside provider lives in its own module or folder named after the provider** (CEO, 2026-12-14), e.g. `data/sync/google-drive.js`, later `data/sync/dropbox.js` or `data/sync/onedrive/`. Only there: the provider's name in code, its addresses, sign-in, API calls, types and error codes. The rest of the app knows only the shared contract (e.g. the sync connector contract, sync.md) and gets the provider's display name from the registry, so adding or removing a provider changes one module or folder and its registry entry.
 - **domain** — fully unit-testable in Node. It holds:
   - data types (JSDoc)
-  - validation (`song-fields.js`: the field limits, `cleanLine`, `songFieldErrors`, `validateSong`, and `cleanFields`, `fieldsOf`, `sameFields` — the form's saved fields and "nothing changed")
+  - validation (`song-fields.js`: the field limits, `cleanLine`, `cleanNote` (the private note: as `cleanLine`, its line breaks stay), `songFieldErrors`, `validateSong`, and `cleanFields`, `fieldsOf`, `sameFields` — the form's saved fields and "nothing changed")
   - song tags (`song-tags.js`, M203: the one home of the tag rules — `cleanTag`, `tagKey` (the same tag: `foldText` of the search), `songTags` (cleaned, once each, sorted), `sameTags`, `libraryTags` (each tag of the songbook once, in its most used spelling), `sortTags`, `spellingOf`, `suggestTags`, `addTag` (the form's add rule: the spelling already used, the sorted place, the limit message), `addTypedTags` (a typed text with commas); `song-fields.js` checks the limits and uses it for every stored, imported and synced record)
   - the readers of the song formats (`chords.js` for `plain`, `chordpro.js` for `chordpro`: text in, blocks out (also the bridge and tab blocks), no HTML; each also changes the chords of its format — `chordLineParts` keeps the columns of a `plain` chord line, `mapChordProChords` changes the chords of `chordpro` blocks — the one place of that rule for what `chordDisplay` shows)
   - the one chord pattern (`chord-name.js`: reads a chord into root, accidental, rest and bass, and writes it back — German spelled names such as `Es` and `Fis` are read as their letter and accidental and written back as spelled; the signs `♯` and `♭` are read as `#` and `b` and written back as written while the notes do not change (M202); used by `chords.js`, the transposer and the chord notation of M010)
@@ -150,7 +150,7 @@ main.js  →  ui  →  data  →  domain
     - `led-room-connections.js` — `followLedRoom(room, listener)`, `sendToLedRoom(room, message)`, `switchLedRoom(room, song)`, `answerRequest(room, answer)`, `endLedRoom(room)`, `leaveLedRooms()`: one connection per room this device leads, shared by the Band and the room screen and play mode, and kept while the app is open; it turns the messages into one state (connecting, online, offline, ended; the current song, who waits, who is in) and forgets a room that ended.
     - `member-room-connection.js` — `followMemberRoom(listener)`, `askToJoin({ pin, nickname })`, `switchMemberRoom(song)`, `leaveMemberRoom()`, `memberRoomName()`: the one room this device is in as a member, its connection shared by the Band and the Join screen and play mode, and kept while the app is open. It keeps the member's id and secret when the leader lets the device in, saves the setlist as the guest setlist, comes back after a restart, and holds an end until a screen has shown it.
     - `room-connection.js` — `connectRoom({ pin, who, onMessage, onSetlist, onOnline, onEnd })` → `{ send, close }`: one WebSocket at a time and a new one whenever it is lost, until the end (`onEnd` with the reason). It stores nothing: the caller keeps the member's id and secret (the first `welcome`) and the leader token, and passes them as `who` after a restart. `send` returns false while the device is not in the room, and nothing is sent later.
-    - `room-packing.js` — the setlist packed for the upload, and unpacked and checked (`readLibraryFile`) when a room sends it; `room-error.js` — the error codes (the server's and `offline`; a unit test compares them with the server's table).
+    - `room-packing.js` — the setlist packed for the upload (without the songs' private notes), and unpacked and checked (`readLibraryFile`) when a room sends it; `room-error.js` — the error codes (the server's and `offline`; a unit test compares them with the server's table).
     - **Limits of the platforms** (tried on phones, 2026-12-20): with the screen off a phone drops the connection after a while without a word to the page, so an open socket proves nothing: a heartbeat and the page becoming visible check it, and the current song always comes from the server.
     - The browser's parts (fetch, the socket, the page's events) can be passed in: unit tests use fakes, `tests/worker/runtime/app-client.test.js` runs the client against the real server.
   - `app-version.js` — registers the service worker and reads the version of the stored app (see "Offline and updates").
@@ -224,6 +224,9 @@ app/src/ui/
                       suggestions again without touching the input; Add, Enter, a comma and a
                       suggestion add a tag (domain/song-tags.js, addTag and addTypedTags); gives
                       the form read, typedTags and settle
+  song-note.js        the private note at work on a stage screen (components/song-note.js): folds a note
+                      longer than 5 lines as laid out, More and Less; fitted by stage.js, also when its
+                      width changes
   tag-chips.js        the tag rows at work on the page: marks the tag filter's chip that is on
                       (components/tag-filter.js) without drawing the row again, and "+N" of the
                       Song view's tag row (components/tag-row.js) shows the tags behind it
@@ -330,7 +333,7 @@ app/src/ui/
 
 Spec: [import-export.md](docs/product/specs/import-export.md); file format: [ADR P-0010](docs/product/decisions/P-0010-setlist-file.md).
 
-The import's *same content* (`contentKey` in `domain/import-plan.js`, the listed fields) and the sync's (`contentOf` in `domain/sync-merge.js`, the whole record without its times) are two rules on purpose; a new song field is added to `contentKey` by hand and reaches `contentOf` by itself.
+The import's *same content* (`contentKey` in `domain/import-plan.js`, the listed fields; the private note only when the file's song has one, `noteKey`) and the sync's (`contentOf` in `domain/sync-merge.js`, the whole record without its times) are two rules on purpose; a new song field is added to `contentKey` by hand and reaches `contentOf` by itself.
 
 Import and export are long flows (read, check, match, ask, save), so each step lives in its own layer and module, and only the outer ones touch the browser:
 
@@ -388,7 +391,7 @@ Spec: [install-offline.md](docs/product/specs/install-offline.md).
 
 The shape of the data stored on the device is a lasting contract: a user may open the app after months with data of an old version, and nothing may get lost (golden principle *Validate at the boundary — Stored data never get lost*).
 
-- **dbVersion** is the version of the database (the IndexedDB version; [ADR P-0009](docs/product/decisions/P-0009-song-storage.md)): 1 songs (M5), 2 setlists (M6), 3 deletion marks and the sync base (M104), 4 song tags (M203; no record changes), 5 the guest setlist (M300), 6 the rooms this device leads (M300). The sync file's `syncVersion` 2 is the same step for sync (M203). It is not the app version (`VERSION` in `app/sw.js`).
+- **dbVersion** is the version of the database (the IndexedDB version; [ADR P-0009](docs/product/decisions/P-0009-song-storage.md)): 1 songs (M5), 2 setlists (M6), 3 deletion marks and the sync base (M104), 4 song tags (M203; no record changes), 5 the guest setlist (M300), 6 the rooms this device leads (M300), 7 private notes (T-232; no record changes). The sync file's `syncVersion` 2 (M203) and 3 (T-232) are the same steps for sync. It is not the app version (`VERSION` in `app/sw.js`).
 - **The upgrade steps** live in `app/src/data/migrations.js`: `toVersionN` brings version N − 1 to N, and `STEPS` lists them in order. `DB_VERSION` is `STEPS.length`, so a version without a step cannot exist. On an upgrade `migrate(db, transaction, oldVersion)` runs every step after the old version, one after another, in the one upgrade transaction: all of it is written or nothing. A new install (version 0) runs them all and then gets the sample records.
 - **Any change of the stored shape adds a step** and so raises dbVersion: a store, a key, an index, or a field of a stored record (`Song`, `Setlist`, `DeletionMark`, `SyncBaseEntry`, `GuestSetlist`, `LedRoom`) — also an optional field. The step converts the old records in place and loses nothing; a missing value gets a reasonable default. A step uses only its transaction's requests and names stores and fields literally.
 - **A released step never changes** (it is history): a fix goes into a new step.
