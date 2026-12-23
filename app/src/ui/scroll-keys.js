@@ -36,9 +36,9 @@ export function startScrollKeys(root, fontSize) {
   const onScroll = () => { if (target !== null && isAt(target)) forget(); };
 
   const goTo = (/** @type {number} */ place) => {
-    const { scrollHeight, clientHeight } = document.documentElement;
     // Never past the ends: presses there would pile up and the first one back would do nothing.
-    const top = Math.min(Math.max(place, 0), scrollHeight - clientHeight);
+    // innerHeight, unlike clientHeight, follows the address bar of a phone's browser.
+    const top = Math.min(Math.max(place, 0), document.documentElement.scrollHeight - window.innerHeight);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
     target = isAt(top) ? null : top;

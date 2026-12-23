@@ -160,4 +160,10 @@ test('the songbook with the keys only', async ({ page }) => {
     await expectMarked(songRow(page, 2));
     await expect(search).toHaveValue('Song');
   });
+
+  await test.step('after a change of the search the keys start at the first song shown', async () => {
+    await search.fill('Song 1');
+    await keyboard.press('PageDown');
+    await expectMarked(songRow(page, 1));
+  });
 });
