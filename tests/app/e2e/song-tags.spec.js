@@ -144,7 +144,7 @@ test('the song form adds and removes tags within the limits', async ({ page }) =
   await page.goto('./');
   await page.goto('./#/song/sample-greensleeves/edit');
   await expect(songChips(page)).toHaveText(['English', 'folk']);
-  await expect(page.locator('.field-label')).toHaveText(['Title', 'Artist', 'Key', 'Tags', 'Private note', 'Format', 'Notation', 'Text', 'Source', 'Video']);
+  await expect(page.locator('.field-label')).toHaveText(['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Private note', 'Source', 'Video']);
 
   // The empty, focused input suggests the most used tags that the song does not have.
   await tagsInput(page).click();

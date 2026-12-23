@@ -115,10 +115,10 @@ export function songFieldErrors(fields) {
   tooLong('key');
   const tagError = tagsError(fields.tags);
   if (tagError) errors.push({ field: 'tags', message: tagError });
-  tooLong('privateNote');
   if (!SONG_FORMATS.includes(fields.format)) errors.push({ field: 'format', message: 'Choose a format.' });
   if (!NOTATIONS.includes(fields.notation)) errors.push({ field: 'notation', message: 'Choose a notation.' });
   tooLong('text');
+  tooLong('privateNote');
   tooLong('source');
   const videoLength = errors.length;
   tooLong('video');

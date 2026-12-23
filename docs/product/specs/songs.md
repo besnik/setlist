@@ -366,10 +366,10 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
   | Artist | one line | no | 200 characters | empty shows "Unknown artist" as before |
   | Key | one line | no | 20 characters | e.g. `Am` (shown muted in the empty field); written in the song's notation; not checked against the chord pattern |
   | Tags *(M203)* | a list of short texts | no | 10 tags of 30 characters | see *Song tags* |
-  | Private note *(T-232)* | many lines | no | 1 000 characters | the musician's own note, e.g. `capo 3, slower intro` (shown muted in the empty field); empty means no note; see *Private note* |
   | Format | one of two | yes | — | "Chords over lyrics" (`plain`) or "ChordPro" (`chordpro`); chosen by hand, or selected by autofill in the New song form (M011) |
   | Notation | one of three | yes | — | "International — B, Bb" (`international`), "German — H, B" (`german`) or "Not sure — chords shown as written" (`unknown`); the stored values as in ADR P-0008; chosen by hand, or selected by autofill in the New song form (M011) |
   | Text | many lines | no | 50 000 characters | lyrics with chords; a song may have no text yet |
+  | Private note *(T-232)* | many lines | no | 1 000 characters | the musician's own note, e.g. `capo 3, slower intro` (shown muted in the empty field); a muted hint below the field: "Optional, not sent to a live room, but included when you export the song."; empty means no note; see *Private note* |
   | Source | one line | no | 100 characters | plain text, e.g. `akordy.sk`; a muted hint below the field: "Optional, e.g. the name of a website"; empty means no source |
   | Video *(T-095)* | one line | no | 300 characters | a YouTube link (see *Video link*); a muted hint below the field: "Optional, a YouTube link, e.g. https://youtu.be/…"; empty means no video |
 
@@ -1178,7 +1178,7 @@ Chosen by the CEO from a prototype (2026-12-23): **a line under the artist row, 
 ```
 
 - **Tap target:** a tap anywhere on a note longer than 5 lines works; its button (*More* / *Less*, at least 44 px high) covers the whole note and tells its state as expanded or collapsed. A note of up to 5 lines is a plain paragraph. In the Song view the tag row follows below.
-- **Form field:** *Private note*, a text area of 2 rows, after Tags and before Format, with the hint "Not sent to a live room, but included when you export the song."
+- **Form field:** *Private note*, a text area of 2 rows, after Text and before Source, the other optional field (CEO, 2026-12-23), with the hint "Optional, not sent to a live room, but included when you export the song."
 
 ### Print a song (M101, T-124)
 

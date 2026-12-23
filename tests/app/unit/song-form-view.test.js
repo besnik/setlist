@@ -16,7 +16,7 @@ test('the add form shows its bar and the fields in order', () => {
   const markup = form();
   assert.match(markup, /data-action="cancel">Cancel<\/button>\s*<h1 class="form-bar__heading">New song<\/h1>\s*<button[^>]*data-action="save">Save<\/button>/);
   const labels = [...markup.matchAll(/class="field-label"[^>]*>([^<]+)</g)].map((match) => match[1]);
-  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Tags', 'Private note', 'Format', 'Notation', 'Text', 'Source', 'Video']);
+  assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Private note', 'Source', 'Video']);
   assert.doesNotMatch(markup, /failure-message|field-message|aria-invalid="true"/);
 });
 
@@ -101,7 +101,7 @@ test('the key and the note show an example, the note, the source and the video a
   assert.match(markup, /id="song-video"[^>]*aria-describedby="song-video-hint">\s*<p class="song-form__hint" id="song-video-hint">Optional, a YouTube link, e\.g\. https:\/\/youtu\.be\/…<\/p>/);
   assert.equal(markup.match(/song-form__hint"/g).length, 3);
   assert.match(markup, /<textarea[^>]*id="song-private-note"[^>]*placeholder="e\.g\. capo 3, slower intro"\s+aria-invalid="false" aria-describedby="song-private-note-hint">/);
-  assert.match(markup, /id="song-private-note-hint">Not sent to a live room, but included when you export the song\.</);
+  assert.match(markup, /id="song-private-note-hint">Optional, not sent to a live room, but included when you export the song\.</);
   const videoError = form({ errors: [{ field: 'video', message: 'Not a YouTube link.' }] });
   assert.match(videoError, /id="song-video"[^>]*aria-invalid="true" aria-describedby="song-video-hint song-video-message">[\s\S]*<p class="field-message" id="song-video-message">Not a YouTube link\.<\/p>/);
   const withError = form({ errors: [{ field: 'source', message: 'Too long: 101 characters, at most 100.' }] });
