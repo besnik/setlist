@@ -102,8 +102,9 @@ main.js  →  ui  →  data  →  domain
   - the theme (`theme.js`: the values Automatic / Light / Dark, the default and `isTheme`) and the accent colour (`accent.js`: the ten values, Orange the default, and `isAccent`)
   - columns on a wide screen (`columns.js`: the choice, how many columns of a song fit, the grouping of lines into blocks a column never splits)
   - the place where a setlist was left in play mode (`resume.js`: reading what is stored, the 12-hour lifetime, the song to continue with)
-  - the guest setlist of a live room (`guest-setlist.js`: the `GuestSetlist` type, its one id, `validateGuestSetlist` made of the checks of a song and a setlist) and a day and time in words (`day-time.js`: "today at 18:04"; the last sync, the sync conflicts, the guest setlist, the end of a live room)
-  - a room this device leads (`led-room.js`: the `LedRoom` type, `validateLedRoom`, its end), the room it is in as a member (`member-room.js`: the `MemberRoom` type, `validateMemberRoom`, the PIN as typed), the room name (`room-name.js`: its length, shared with `worker/`, and its one form) and the lines of the live room's refusals and the text of *Share link* (`room-messages.js`)
+  - the guest setlist of a live room (`guest-setlist.js`: the `GuestSetlist` type, its one id, `validateGuestSetlist`) and a day and time in words (`day-time.js`: "today at 18:04"; the last sync, the sync conflicts, the guest setlist, the end of a live room)
+  - a setlist with exactly its songs, as a live room sends it (`setlists.js`: `validateSetlistWithSongs`, the one check of the guest setlist and of a led room)
+  - a room this device leads (`led-room.js`: the `LedRoom` type, `validateLedRoom`, its end), the room it is in as a member (`member-room.js`: the `MemberRoom` type, `validateMemberRoom`, the PIN as typed), the room name (`room-name.js`: its length, shared with `worker/`, and its one form) and the lines of the live room's refusals and of its connection and the text of *Share link* (`room-messages.js`)
   - the time of a change (`change-time.js`: `SAMPLE_TIME`, the fixed old time of the samples, and `changeTime(now, ...stored)` — the clock, or 1 ms after the latest stored time, so a new change time is always later than the stored one, also with the clock behind; sync.md, M104)
   - the backup reminder (`backup-reminder.js`: reading the stored state, a change, a backup and Not now, whether it is due — 30 days, 7 days put off — and its title)
   - the Setlist file, the import plan and the export file names (see "Import and export")
@@ -180,7 +181,7 @@ app/src/ui/
                       guest setlist, a room this device leads): the stored songs, the addresses, whose place
                       is remembered, where a transposition is saved, whether Edit shows, the live room it is
                       played in; a new queue is one more entry
-  play-rooms.js       the live room behind play mode, the leader's and the member's seen the same way
+  play-room-link.js   the live room behind play mode, the leader's and the member's seen the same way
   play-room.js        play mode in a live room: follows the room's song, sends the user's moves, and draws the
                       Room button, the Follow pill, the room panel and the line of the end (components/play-room.js)
   transpose.js        what the key chip and the transpose panel of a stage screen do: open and

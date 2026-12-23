@@ -3,6 +3,7 @@
 // the link that plays its setlist and the question before it is left. Pure: state in, HTML
 // out. The names come from other people: html escapes them as every value.
 
+import { connectionLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { playGuestHash } from '../routes.js';
 import { dialog } from './dialog.js';
@@ -20,8 +21,8 @@ export const isInRoom = (member) => member !== null && member.status !== 'ended'
 
 /** The connection and the setlist in words. @param {MemberRoomState} member */
 export function memberStateText({ status, online, setlist }) {
-  if (status === 'asking' || online === null) return 'Connecting…';
-  if (!online) return 'Offline. Connecting again…';
+  if (status === 'asking' || online === null) return connectionLine('connecting');
+  if (!online) return connectionLine('offline');
   if (status === 'waiting') return 'Waiting for the leader to let you in…';
   if (setlist === 'coming') return 'Getting the setlist…';
   return setlist === 'failed' ? 'The setlist could not be saved on this device.' : 'Connected';

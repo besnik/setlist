@@ -3,9 +3,9 @@
 // repository is data/guest-setlist-repository.js): its type and the check of its record,
 // made of the same checks as the library's songs and setlists, as it comes from other people.
 
-import { isDateTime, validateSong } from './song-fields.js';
+import { isDateTime } from './song-fields.js';
 import { isRoomName } from './room-name.js';
-import { validateSetlist } from './setlists.js';
+import { validateSetlistWithSongs } from './setlists.js';
 
 /**
  * The one id: of the record (a device keeps one guest setlist, a new one replaces it) and
@@ -33,11 +33,8 @@ export const GUEST_SETLIST_ID = 'guest';
  */
 export function validateGuestSetlist(record) {
   if (typeof record !== 'object' || record === null) return null;
-  const { id, roomName, receivedAt, setlist: storedSetlist, songs: storedSongs } = /** @type {Record<string, unknown>} */ (record);
-  const setlist = validateSetlist(storedSetlist);
+  const { id, roomName, receivedAt, setlist, songs } = /** @type {Record<string, unknown>} */ (record);
   if (id !== GUEST_SETLIST_ID || !isRoomName(roomName) || !isDateTime(receivedAt)) return null;
-  if (setlist === null || !Array.isArray(storedSongs) || storedSongs.length === 0 || storedSongs.length !== setlist.songIds.length) return null;
-  const songs = storedSongs.map(validateSong);
-  if (!songs.every((song, index) => song !== null && song.id === setlist.songIds[index])) return null;
-  return { id, roomName, receivedAt, setlist, songs };
+  const kept = validateSetlistWithSongs(setlist, songs);
+  return kept && { id, roomName, receivedAt, ...kept };
 }

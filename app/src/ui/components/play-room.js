@@ -4,16 +4,17 @@
 // chords. ui/play-room.js renders them and does their actions. Pure: state in, HTML out;
 // the names come from other people.
 
-import { roomLine } from '../../domain/room-messages.js';
+import { connectionLine, roomLine } from '../../domain/room-messages.js';
 import { html } from '../html.js';
 import { waitingText } from './led-rooms.js';
 import { LEAVE_ROOM_ACTION } from './member-room.js';
+import { personRow } from './person-row.js';
 import { positionText } from './play-bar.js';
-import { RIGHT_ACTION, rightButton } from './right-button.js';
+import { RIGHT_ACTION } from './right-button.js';
 import { END_ROOM_ACTION, LOCK_ACTION, endRoomButton, peopleHead } from './room-controls.js';
 import { CLOSE_ICON } from './stage-button.js';
 
-/** @typedef {import('../play-rooms.js').PlayRoom} PlayRoom */
+/** @typedef {import('../play-room-link.js').PlayRoom} PlayRoom */
 
 /** The places in play mode (views/play-view.js), empty while no room is played. */
 export const ROOM_BUTTON_ID = 'play-room-button';
@@ -43,8 +44,8 @@ const roomIcon = (crossed) => html`<svg width="24" height="24" viewBox="0 0 24 2
  * @param {boolean} following
  */
 export function playRoomState({ connection, leads, canSwitch }, following) {
-  if (connection === 'connecting') return 'Connecting…';
-  if (connection === 'offline') return 'Offline. Connecting again…';
+  const line = connectionLine(connection);
+  if (line !== null) return line;
   if (leads) return 'Leading';
   if (canSwitch) return 'Can switch';
   return following ? 'Following' : 'On your own';
@@ -133,12 +134,3 @@ function songPart({ canSwitch, song }, songs) {
   return html`<h3 class="room-panel__heading">Switch the song for everyone</h3>
     <ol class="room-songs">${songs.map((_song, index) => html`<li><button class="room-song ${index === song && 'room-song--now'}" type="button" data-action="${SWITCH_SONG_ACTION}" data-item="${index}" aria-current="${String(index === song)}">${text(index)}${index === song && html`<span class="room-song__now">now</span>`}</button></li>`)}</ol>`;
 }
-
-/** While the device is offline: who was in, as last known. @param {import('../play-rooms.js').PlayRoomPerson} person @param {boolean} connected */
-const personRow = ({ nickname, online, you, id, canSwitch }, connected) => html`<li class="member-row">
-    <div class="member-row__text">
-      <div class="member-row__name">${nickname}${you && ' (you)'}</div>
-      ${connected && html`<div class="member-row__state"><span class="online-dot" data-online="${String(online)}"></span>${online ? 'Online' : 'Offline'}</div>`}
-    </div>
-    ${id !== undefined && rightButton({ id, nickname, canSwitch }, connected)}
-  </li>`;

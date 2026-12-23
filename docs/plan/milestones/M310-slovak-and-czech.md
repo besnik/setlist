@@ -32,7 +32,7 @@ Agreed in chat (CEO, 2026-12-09):
 - Should the date and the number formats follow the language (`Intl`)?
 - What does the *About* screen of [M101](M101-gig-ready.md) say, and in which languages is the contact text?
 
-- "Leader" is a reserved nickname, written in the server (`worker/src/messages.js`) and in the app (`ui/play-rooms.js`). Once the app shows a translated word, a member could take that word as a nickname: which words are reserved, in one list in `domain/nickname.js` for both (M300 review)?
+- "Leader" is a reserved nickname, written in the server (`worker/src/messages.js`) and in the app (`ui/play-room-link.js`). Once the app shows a translated word, a member could take that word as a nickname: which words are reserved, in one list in `domain/nickname.js` for both (M300 review)?
 - Texts fixed when a module loads (`domain/room-messages.js`, the months of `domain/day-time.js`) do not follow a change of language without a reload, and sentences built from pieces (`import-message.js`, `sync-section.js`, `roomEndLine` of `components/play-room.js`) need keys of whole sentences. The numbers in the live room's messages ("3 live rooms", "50 songs") come from the limits as values (M300 review).
 
 ## Depends on
@@ -45,4 +45,4 @@ The tasks of the translations get their IDs when the CEO approves the spec. The 
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
-| T-233 | Cleanup of the live room in the app, no change of behavior: one check of a setlist with exactly its songs (`domain/led-room.js`, `domain/guest-setlist.js`), one row of a person in the room (`views/room-view.js`, `components/play-room.js`), one wording of the connection's state (`components/led-rooms.js`, `member-room.js`, `play-room.js`), and `ui/play-rooms.js` renamed to `ui/play-room-link.js` (one letter from `ui/play-room.js`) | standard — small moves with tests in place | none | approved | |
+| T-233 | Cleanup of the live room in the app, no change of behavior: one check of a setlist with exactly its songs (`domain/led-room.js`, `domain/guest-setlist.js`), one row of a person in the room (`views/room-view.js`, `components/play-room.js`), one wording of the connection's state (`components/led-rooms.js`, `member-room.js`, `play-room.js`), and `ui/play-rooms.js` renamed to `ui/play-room-link.js` (one letter from `ui/play-room.js`) | standard — small moves with tests in place | none | done | [#350](https://github.com/besnik/setlist/pull/350) |

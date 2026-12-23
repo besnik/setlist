@@ -33,7 +33,7 @@ const AWAY = 'stage--away';
 
 /**
  * @param {HTMLElement} root the drawn play mode (views/play-view.js)
- * @param {import('./play-rooms.js').FollowPlayRoom} follow
+ * @param {import('./play-room-link.js').FollowPlayRoom} follow
  * @param {object} play
  * @param {() => import('../domain/songs.js').Song[]} play.songs the queue
  * @param {() => number} play.index the shown song's place in it

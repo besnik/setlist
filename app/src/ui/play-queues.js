@@ -3,7 +3,7 @@
 // everything else is the one play screen (ui/screens/play-screen.js). A setlist of the
 // library, the guest setlist received from a live room and the setlist of a room this
 // device leads; the songs of the last two are read-only, and the room they are played in
-// is ui/play-rooms.js.
+// is ui/play-room-link.js.
 
 import { getGuestSetlist, setGuestSongTranspose } from '../data/guest-setlist-repository.js';
 import { getLedRoom, setLedSongTranspose } from '../data/led-rooms-repository.js';
@@ -12,7 +12,7 @@ import { listSongs, setSongTranspose } from '../data/song-repository.js';
 import { GUEST_SETLIST_ID } from '../domain/guest-setlist.js';
 import { ledRoomPlaceId } from '../domain/led-room.js';
 import { setlistSongs } from '../domain/setlists.js';
-import { followGuestPlayRoom, followLedPlayRoom } from './play-rooms.js';
+import { followGuestPlayRoom, followLedPlayRoom } from './play-room-link.js';
 import { playGuestHash, playRoomHash, playSetlistHash } from './routes.js';
 
 /** @typedef {import('../domain/songs.js').Song} Song */
@@ -21,7 +21,7 @@ import { playGuestHash, playRoomHash, playSetlistHash } from './routes.js';
 /**
  * @typedef {object} LoadedQueue
  * @property {Song[]} songs
- * @property {import('./play-rooms.js').FollowPlayRoom} [followRoom] starts to follow the live room it is played in
+ * @property {import('./play-room-link.js').FollowPlayRoom} [followRoom] starts to follow the live room it is played in
  * @property {import('../domain/led-room.js').LedRoom} [ledRoom]
  */
 
