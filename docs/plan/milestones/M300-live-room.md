@@ -72,4 +72,4 @@ Not recorded elsewhere (the rest is in P-0016 and the spec):
 
 ## Architecture review
 
-REVIEW_TODO
+Engineering lead, 2026-12-23: the live room is built cleanly and in the right layers — `domain` stays pure, views never read data, the server imports only `domain`, the protocol has one home shared by the app and the server, and play mode knows a room only through one adapter. Fixed in the close PR: stale comments of `room.js` and `limits.js`, gaps of `ARCHITECTURE.md`, P-0016 on the limits per address, three tech-debt entries. To tech debt: the statistics out of `lobby.js`. Proposed: the cleanup task T-233 in [M310](M310-slovak-and-czech.md).
