@@ -44,4 +44,4 @@ T-238 (the song being played stands out in the dark) is in [improvements.md](../
 
 ## Architecture review
 
-REVIEW
+Engineering lead, 2026-12-23: the structure is sound, no refactoring and no cleanup task. The keys have one home (`ui/keys.js`), the order of the tabs too, and the two new e2e tests are two separate flows. Fixed in the close PR: stale comments, gaps of `ARCHITECTURE.md`, one tech-debt entry. To [tech debt](../tech-debt.md): a second Back while the first one still loads.

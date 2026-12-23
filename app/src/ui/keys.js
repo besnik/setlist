@@ -91,7 +91,8 @@ export function onCommands(page, { previous, next, open, back, escape = back, th
 
 /**
  * Remembers whether the user last pressed a key or tapped, so a screen can tell that a key
- * showed it. Typing in a form field does not count (a phone's own keyboard sends keys too);
+ * showed it (the browser cannot say: Chromium shows the ring after a script's focus() on a
+ * fresh start too). Typing in a form field does not count (a phone's own keyboard sends keys too);
  * Escape there does, as in onCommands.
  * @param {Document} page
  * @returns {() => boolean} true when the last input was a key

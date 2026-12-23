@@ -33,7 +33,7 @@ Agreed in chat (CEO, 2026-12-09):
 - What does the *About* screen of [M101](M101-gig-ready.md) say, and in which languages is the contact text?
 
 - "Leader" is a reserved nickname, written in the server (`worker/src/messages.js`) and in the app (`ui/play-room-link.js`). Once the app shows a translated word, a member could take that word as a nickname: which words are reserved, in one list in `domain/nickname.js` for both (M300 review)?
-- Texts fixed when a module loads (`domain/room-messages.js`, the months of `domain/day-time.js`) do not follow a change of language without a reload, and sentences built from pieces (`import-message.js`, `sync-section.js`, `roomEndLine` of `components/play-room.js`) need keys of whole sentences. The numbers in the live room's messages ("3 live rooms", "50 songs") come from the limits as values (M300 review).
+- Texts fixed when a module loads (`domain/room-messages.js`, the months of `domain/day-time.js`; the labels of `components/tab-bar.js` and `components/menu.js`, the options of `views/settings-view.js` and `views/song-form-view.js`, `END_LABEL` of `play-screen.js`; M105 review) do not follow a change of language without a reload, and sentences built from pieces (`import-message.js`, `sync-section.js`, `roomEndLine` of `components/play-room.js`) need keys of whole sentences. The numbers in the live room's messages ("3 live rooms", "50 songs") come from the limits as values (M300 review).
 
 ## Depends on
 
