@@ -29,7 +29,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 4. **Live room** — a section of its own (CEO, 2026-12-23, T-243): what a live room is, that nobody needs an account, and two screenshots (the leader's room, a member with *Follow*).
    - Rule: it says that starting a room is by invitation, with no contact next to it.
 5. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
-   - Rule: it leaves out what the sections above it already show (setlists, play mode, the live room), so it stays short (eight items; CEO, 2026-12-23, T-245).
+   - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
 6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
 7. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
@@ -150,13 +150,13 @@ Note (small, muted): Starting a room is by invitation for now. Joining one needs
 Heading (`h2`): What you get
 
 - **Songbook** — all your songs in one searchable list, with highlighted chords.
+- **Setlists** — for gigs, rehearsals or jam sessions, in the order you want.
+- **Live room** — share a setlist with your band; their screens follow yours from song to song. Starting a room is by invitation for now.
+- **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, changes the songs while your hands stay on the guitar.
+- **Offline first** — your songs live on your device and play without a connection.
 - **Transpose and notation** — change the key by semitones; show chords as B or as H.
 - **Bring songs in** — paste ChordPro; a ready-made AI prompt helps turn a photo or PDF into such a text.
-- **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, changes the songs while your hands stay on the guitar.
-- **Readable on stage** — font size, columns on wide screens, full screen, printing, light or dark theme; the screen stays on.
-- **Offline first** — your songs live on your device and play without a connection.
-- **Export and import** — share songs and setlists as files, back up everything to one file.
-- **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist.
+- **Backup and sync** — share songs and setlists as files, back up everything to one file, or sync your devices through your own Google Drive.
 
 ### Install
 
