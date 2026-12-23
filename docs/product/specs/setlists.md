@@ -51,7 +51,7 @@ The screen of one setlist, address `#/setlist/<setlist id>`: its songs in order,
 **Open and close**
 
 - Rule: given an address of a setlist that does not exist (e.g. deleted), then the Setlists screen shows and the address becomes `#/setlists`.
-- Rule: the screen has a back button (←, name "Back to setlists") at the top left. The back button, the browser's Back, the Android back gesture, Escape and the B and Backspace keys show the Setlists screen. Given the setlist was opened directly by its address (no Setlists screen before it), the back button and Escape show the Setlists screen too (the app does not leave to the previous website).
+- Rule: the screen has a back button (←, name "Back to setlists") at the top left. The back button, the browser's Back, the Android back gesture, Escape and the B and Backspace keys show the Setlists screen. Given the setlist was opened directly by its address (no Setlists screen before it), the back button and these keys show the Setlists screen too (the app does not leave to the previous website).
 
 **Content**
 

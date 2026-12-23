@@ -19,7 +19,9 @@ import { onKeys } from './events.js';
 
 const FIELDS = 'input, textarea, select';
 const PRESSABLE = 'a, button';
-const LIST_STEPS = ['ArrowLeft', 'PageUp', 'ArrowUp', 'ArrowRight', 'PageDown', 'ArrowDown'];
+const PREVIOUS_KEYS = ['ArrowLeft', 'PageUp'];
+const NEXT_KEYS = ['ArrowRight', 'PageDown'];
+const everyKey = (keys, action) => Object.fromEntries(keys.map((key) => [key, action]));
 
 /**
  * Listens for the keys of the commands on the whole page.
@@ -33,6 +35,8 @@ const LIST_STEPS = ['ArrowLeft', 'PageUp', 'ArrowUp', 'ArrowRight', 'PageDown', 
  * @returns {() => void} stops listening
  */
 export function onCommands(page, { previous, next, back, escape = back, inList = false }) {
+  const previousKeys = inList ? [...PREVIOUS_KEYS, 'ArrowUp'] : PREVIOUS_KEYS;
+  const nextKeys = inList ? [...NEXT_KEYS, 'ArrowDown'] : NEXT_KEYS;
   let tabbed = false; // Tab was used after the last tap
   const onAnyKey = (event) => { if (event.key === 'Tab') tabbed = true; }; // Alt + Tab too: Safari's way to the buttons
   const onPress = () => { tabbed = false; };
@@ -49,17 +53,14 @@ export function onCommands(page, { previous, next, back, escape = back, inList =
   page.addEventListener('keydown', onAnyKey, true);
   page.addEventListener('pointerdown', onPress, true);
   const stopKeys = onKeys(page, {
-    ArrowLeft: previous,
-    PageUp: previous,
-    ArrowRight: next,
-    PageDown: next,
-    ...(inList && { ArrowUp: previous, ArrowDown: next }),
+    ...everyKey(previousKeys, previous),
+    ...everyKey(nextKeys, next),
     Enter: () => {}, // Open: nothing to open in play mode, only kept from the focused button; in a list a repeat
     Backspace: back,
     b: back,
     B: back, // with Caps Lock on; Shift + B is left to the browser by onKeys
     Escape: escape,
-  }, isForeign, inList ? LIST_STEPS : []);
+  }, isForeign, inList ? [...previousKeys, ...nextKeys] : []);
   return () => {
     page.removeEventListener('keydown', onAnyKey, true);
     page.removeEventListener('pointerdown', onPress, true);

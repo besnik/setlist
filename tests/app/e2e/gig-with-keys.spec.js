@@ -11,7 +11,7 @@ const times = { createdAt: '2026-11-01T09:00:00.000Z', updatedAt: '2026-11-01T09
 const SONGS = Array.from({ length: 12 }, (_, i) => ({
   id: `song-${i + 1}`, title: `Song ${i + 1}`, artist: 'Band', key: 'Am', format: 'plain', notation: 'international', text: 'Am', ...times,
 }));
-const GIG = { id: 'gig', name: 'Gig', songIds: SONGS.map((song) => song.id), ...times };
+const GIG = { id: 'gig', name: 'Gig', songIds: SONGS.map((song) => song.id), ...times, updatedAt: '1990-01-01T09:00:00.000Z' }; // older than the two samples: the last row
 
 const setlistRow = (page, name) => page.locator('.setlist-row__open', { hasText: name });
 const songRow = (page, number) => page.locator('.song-row').nth(number - 1);
@@ -47,8 +47,8 @@ test('a gig with the keys only', async ({ page }) => {
     await noRowMarked(page);
     await keyboard.press('PageDown');
     await expectMarked(page.locator('.setlist-row__open').first());
-    // The order of the two setlists is not the point here: go to the gig by its place.
-    if (await setlistRow(page, 'Gig').evaluate((row) => row !== document.activeElement)) await keyboard.press('ArrowDown');
+    await keyboard.press('ArrowDown');
+    await keyboard.press('ArrowDown');
     await expectMarked(setlistRow(page, 'Gig'));
   });
 
