@@ -1,7 +1,7 @@
 # M105 close — Keyboard and foot pedal
 
 - **Description:** Close of M105: end-of-milestone architecture review, statuses, compaction of the keyboard and pedal spec and the M105 milestone file, stale comments, gaps of `ARCHITECTURE.md`, tech-debt entries.
-- **PR:** PRLINK
+- **PR:** [#365](https://github.com/besnik/setlist/pull/365)
 - **Date:** 2026-12-23
 
 ## Lead runs
