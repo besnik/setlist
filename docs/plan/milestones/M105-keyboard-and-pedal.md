@@ -1,6 +1,6 @@
 # M105 — Keyboard and foot pedal on stage
 
-- **Status:** in-progress — spec and tasks approved with the spec PR [#353](https://github.com/besnik/setlist/pull/353) (2026-12-23). **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)).
+- **Status:** in-progress — spec and tasks approved with the spec PR [#353](https://github.com/besnik/setlist/pull/353) (2026-12-23). T-239 and T-240 specified in [#361](https://github.com/besnik/setlist/pull/361). **Phase 1** (the CEO's own use on gigs; [roadmap](../roadmap.md#phases)).
 - **Spec:** [keyboard-and-pedal.md](../../product/specs/keyboard-and-pedal.md), the one place for all keys; [play-mode.md](../../product/specs/play-mode.md), [setlists.md](../../product/specs/setlists.md) and [live-room.md](../../product/specs/live-room.md) link to it.
 - **ADR:** none needed.
 
