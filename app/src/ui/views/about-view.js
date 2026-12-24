@@ -59,6 +59,6 @@ export function aboutView({ version, mailto, address, homepage }) {
         <p class="about-contact__status" id="${ABOUT_IDS.status}" role="status" aria-live="polite"></p>
       </div>
     </section>
-    <p class="about-note">Free and open source under the MIT license. No account and no tracking: your songs stay on this device unless you share or sync them.</p>
+    <p class="about-note">Free and open source under the MIT license. Your songs stay on this device unless you share or sync them.</p>
   `;
 }

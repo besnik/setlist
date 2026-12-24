@@ -74,7 +74,7 @@ A place for who makes Setlist, which version this is and how to write to the aut
   - the **User guide card** *(M211; CEO, 2026-12-19)*, right below the card of the app: an accent-framed link with a book icon, the title "User guide", the line "New here? Learn how to use Setlist." and "Open ›" at its end (the whole card is the target);
   - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://www.halitestudios.workers.dev/setlist/`, M212; shown only when the page exists), then the row **Terms and privacy** *(M213)*; there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only);
   - **Feedback** (a section heading and a card; "Help and feedback" until M211), the last section *(CEO, 2026-12-19: after Links)*: the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
-  - a short muted text: "Free and open source under the MIT license. No account and no tracking: your songs stay on this device unless you share or sync them."
+  - a short muted text: "Free and open source under the MIT license. Your songs stay on this device unless you share or sync them."
 - Rule: the version is shown here and as a small muted line below the song list of the Songs screen ([install-offline.md](install-offline.md#updates)).
 - Rule: the **address link** opens a new e-mail to the contact address in the user's mail app (`mailto:`) with the subject "Setlist feedback". The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given the version or the user agent is not known, the word "unknown" in its place). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending. One address, not a row per kind of message (CEO, 2026-12-11: one author, one address; the line and the address are one block, without a separate *Send feedback* row).
 - Rule: **Copy address** copies the address. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then a line below shows "Could not copy. Select the address and copy it." and the address is selected, to copy by hand.
@@ -238,8 +238,7 @@ Chosen by the CEO from a prototype (2026-12-11): the **business card** layout. R
 │ └────────────────────────────┘ │
 │                                │
 │  Free and open source under    │  muted, centered
-│  the MIT license. No account   │
-│  and no tracking: your songs   │
+│  the MIT license. Your songs   │
 │  stay on this device unless    │
 │  you share or sync them.       │
 └────────────────────────────────┘

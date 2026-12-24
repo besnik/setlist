@@ -101,7 +101,7 @@ test('the key and the note show an example, the note, the source and the video a
   assert.match(markup, /id="song-video"[^>]*aria-describedby="song-video-hint">\s*<p class="song-form__hint" id="song-video-hint">Optional, a YouTube link, e\.g\. https:\/\/youtu\.be\/…<\/p>/);
   assert.equal(markup.match(/song-form__hint"/g).length, 3);
   assert.match(markup, /<textarea[^>]*id="song-private-note"[^>]*placeholder="e\.g\. capo 3, slower intro"\s+aria-invalid="false" aria-describedby="song-private-note-hint">/);
-  assert.match(markup, /id="song-private-note-hint">Optional, not sent to a live room, but included when you export the song\.</);
+  assert.match(markup, /id="song-private-note-hint">Optional, not sent to a live room, but included when you export or sync the song\.</);
   const videoError = form({ errors: [{ field: 'video', message: 'Not a YouTube link.' }] });
   assert.match(videoError, /id="song-video"[^>]*aria-invalid="true" aria-describedby="song-video-hint song-video-message">[\s\S]*<p class="field-message" id="song-video-message">Not a YouTube link\.<\/p>/);
   const withError = form({ errors: [{ field: 'source', message: 'Too long: 101 characters, at most 100.' }] });

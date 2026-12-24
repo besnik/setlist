@@ -176,7 +176,7 @@ Link: Install details in the guide (to `https://setlist.halitestudios.workers.de
 
 Heading (`h2`): Questions
 
-- **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license. I keep adding to it.
+- **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license.
 - **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos, sync and a live room need a connection; a setlist you got in a live room plays offline too.
 - **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
 - **Do I need an account?** No. There are no accounts in Setlist, not even for a live room. Only the optional sync uses your own Google account.

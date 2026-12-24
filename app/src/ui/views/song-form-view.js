@@ -231,7 +231,7 @@ function noteField({ value, message }) {
       <textarea class="text-field song-form__note" id="${id}" rows="2" placeholder="e.g. capo 3, slower intro"
         aria-invalid="${message ? 'true' : 'false'}" aria-describedby="${[`${id}-hint`, message && `${id}-message`].filter(Boolean).join(' ')}">
 ${value}</textarea>
-      <p class="song-form__hint" id="${id}-hint">Optional, not sent to a live room, but included when you export the song.</p>
+      <p class="song-form__hint" id="${id}-hint">Optional, not sent to a live room, but included when you export or sync the song.</p>
       ${fieldMessage(id, message)}
     </div>
   `;

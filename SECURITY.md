@@ -2,7 +2,7 @@
 
 <!-- Before changing this text, read docs/product/writing-style.md. -->
 
-Setlist is in early development and has no releases yet.
+Setlist is ready to use, and new features keep being added.
 
 ## Reporting a vulnerability
 
@@ -28,4 +28,4 @@ Deleting it in a new commit is not enough — git history and forks keep it.
 
 1. **Revoke or rotate the secret immediately** at its issuer. Treat it as public from that moment.
 2. Remove it from the code and replace it with a placeholder.
-3. Tell the repository owner, who decides whether the history must be cleaned.
+3. Tell the author of Setlist, who decides whether the history must be cleaned.
