@@ -1,1 +1,6 @@
+# Text files have LF in the working copy on every system, also on Windows with
+# core.autocrlf=true: the check and some tests compare text character by character.
+* text=auto eol=lf
+
+# The song corpus keeps its bytes (some songs have CRLF on purpose). Keep this below.
 tests/app/fixtures/songs-in-the-wild/** -text
