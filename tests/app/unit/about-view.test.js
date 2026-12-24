@@ -27,7 +27,7 @@ test('the screen shows the card, Feedback and the note', () => {
   assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:skippovic@gmail\.com\?subject=Setlist%20feedback" id="about-address">skippovic@gmail\.com<\/a>/);
   assert.doesNotMatch(html, /Or write to|Send feedback/);
   assert.match(html, /data-action="copy-address"><span class="about-copy__label">Copy address/);
-  assert.match(html, /Free and open source under the MIT license\. No account and no tracking: your songs stay on this device unless you share or sync them\./);
+  assert.match(html, /Free and open source under the MIT license\. Your songs stay on this device unless you share or sync them\./);
   assert.doesNotMatch(html, /tab-bar|open-more/);
 });
 
