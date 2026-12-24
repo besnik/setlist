@@ -8,7 +8,8 @@
 // exactly one setlist, 1–LIMITS.songsPerSetlist songs, every song of the setlist in the
 // file and no other song, no damaged record. Anything else is refused, so a room cannot
 // store other data; and what the room keeps is written again from the checked records
-// only (roomFileText), so a field the app does not know never reaches it.
+// only (roomFileText), so a field the app does not know never reaches it. The private notes
+// are left out here too (T-250): the app never sends them, a changed client could.
 
 import { parseJson, readLibraryData, writeLibraryFile } from '../../app/src/domain/library-file.js';
 import { cleanLine } from '../../app/src/domain/song-fields.js';
@@ -59,7 +60,7 @@ export function readRoomUpload(text) {
   // A checked setlist holds each id once; with as many songs, all found, the two lists match.
   if (setlist.songIds.length === 0 || setlist.songIds.length !== songs.length) return badRequest;
   if (!setlist.songIds.every((id) => byId.has(id))) return badRequest;
-  return { ok: true, name, setlist, songs: setlist.songIds.map((id) => byId.get(id)) };
+  return { ok: true, name, setlist, songs: setlist.songIds.map((id) => ({ ...byId.get(id), privateNote: undefined })) };
 }
 
 /**
