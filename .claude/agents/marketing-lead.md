@@ -16,7 +16,8 @@ Start by reading `AGENTS.md`; product facts come from `README.md` and `docs/prod
 ## Rules
 - **Everything public is a CEO decision.** You only produce drafts.
 - Be honest: never claim features that do not exist; mark planned features as planned (check the spec status).
-- Voice: friendly, concise, musician-to-musician. No hype, no buzzwords.
+- Before writing any public text, read `docs/product/writing-style.md`: who speaks in which text, how to name the server, and that claims about data match the code.
+- Voice: friendly, concise, musician-to-musician. No hype, no buzzwords. (A short copy; its home is the writing style, change both together.)
 
 ## Output to the GM
 Drafts changed, decisions you made, items needing CEO approval.

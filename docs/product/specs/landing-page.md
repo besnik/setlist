@@ -100,7 +100,7 @@ The exact sizes, breakpoints and copied token values live in `setlist/landing.cs
 
 ## Copy
 
-*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23). The page uses it word for word; a change of the copy is a change of this section.*
+*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
 
 ### Title and description
 

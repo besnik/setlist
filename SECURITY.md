@@ -1,5 +1,7 @@
 # Security policy
 
+<!-- Before changing this text, read docs/product/writing-style.md. -->
+
 Setlist is in early development and has no releases yet.
 
 ## Reporting a vulnerability

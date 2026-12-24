@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-252 | fix | **Public texts match the code and the writing style** (CEO, 2026-12-24; found when the writing style was written): (1) `SECURITY.md` says "in early development and has no releases yet", the README says "ready to use"; (2) the guide says sync never runs by itself, but a first sync runs right after connecting; (3) *Terms and privacy* says only daily counts per key are kept, but the server also keeps the key's hash, label and dates; (4) its exceptions to "stay on your device" leave out export and sharing; (5) the guide says a private note goes with an exported song, not that it goes with sync too; (6) "nobody is watching" in the guide and its spec has an exception (the host gets the IP address); (7) "I keep adding to it" in the landing page's answer *Is it free?* (page in `halite-studios`); (8) "the repository owner" in `SECURITY.md`; (9) "the server" in the guide's live room chapter. The new wording is approved in chat first | standard — texts only | [Writing style](../product/writing-style.md) | M300 | proposed | |
 
 ## Closed
 

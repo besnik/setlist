@@ -4,7 +4,8 @@
 // offline file list of the service worker, a new version for every app change, and
 // statuses that agree across milestones, the roadmap, the ADRs and the specs, and
 // consistent task tables, links to existing headings, functions of a limited length,
-// and a new dbVersion with an upgrade step for every change of the stored shape.
+// a new dbVersion with an upgrade step for every change of the stored shape, and the
+// third person in SECURITY.md.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ import {
   assetProblems, assetReferencesOf, errorHandlingProblems, headerProblem, importProblems, importsOf, offlineFilesOf, offlineListProblems,
   mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
   adrFileProblems, adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows, taskTableProblems,
-  headingAnchors, headingLinkProblems, FUNCTION_LIMIT, functionLengthProblems, functionsOf, maskCode,
+  firstPersonProblems, headingAnchors, headingLinkProblems, FUNCTION_LIMIT, functionLengthProblems, functionsOf, maskCode,
   stepsOf, storedShape, storedShapeProblems, typedefFields,
 } from '../../tools/check.js';
 
@@ -395,4 +396,12 @@ test('a snapshot rewritten without a new dbVersion and a changed released step f
   const edited = stateOf(MIGRATIONS([1]).replace("keyPath: 'id'", "keyPath: 'uid'"));
   const problems = storedShapeProblems({ ...edited, snapshot: { dbVersion: 1, shape: edited.shape } }, baseState);
   assert.ok(problems.some((problem) => /released step toVersion1 changed/.test(problem)));
+});
+
+// Rule: legal and security texts speak in the third person (docs/product/writing-style.md).
+test('the first person in a security text is reported, but not in code, comments or link targets', () => {
+  assert.deepEqual(firstPersonProblems('SECURITY.md', 'The author replies. <!-- we --> `my` [Terms](https://example.com/our/)'), []);
+  const problems = firstPersonProblems('SECURITY.md', 'We reply soon.\nWrite to me, not to me twice.');
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /SECURITY\.md: says 'We'.*third person/);
 });
