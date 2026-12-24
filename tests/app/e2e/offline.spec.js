@@ -209,7 +209,7 @@ test('the terms page opens offline at every form of its address', async ({ conte
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and privacy');
     await expect(page.getByRole('heading', { name: 'Privacy', level: 2 })).toBeVisible();
     // The guide's style sheet applied: the sections are cards on the surface.
-    await expect(page.locator('.guide-card').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('.guide-section').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
