@@ -51,6 +51,8 @@
 //     field of the stored record types (STORED_TYPES) — matches tools/stored-shape.json;
 //     a change of the shape comes with a new dbVersion, and a step that is on the base
 //     (released) never changes. Base as in rule 8.
+// 18. SECURITY.md speaks in the third person (docs/product/writing-style.md). It is here and
+//     not in a unit test, because a pull request with only markdown runs only this check.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -66,6 +68,7 @@ const SONG_REPORT = 'tools/song-report.js'; // the one tool that may import the 
 const RENDERER = 'app/src/ui/html.js';
 const WORKER = 'app/sw.js';
 const DEFAULT_BASE = 'origin/main';
+const SECURITY_POLICY = 'SECURITY.md';
 const MIGRATIONS = 'app/src/data/migrations.js';
 const STORED_SHAPE = 'tools/stored-shape.json';
 // The types of the records the database stores, by the file that defines each.
@@ -779,6 +782,19 @@ function headingLinkCheck() {
   return files.flatMap((path) => headingLinkProblems(path, contents.get(path), anchorsOf));
 }
 
+/**
+ * Checks that a legal or security text has no first person ("I", "we" and their forms).
+ * Comments, code and link targets are not read as text.
+ * @param {string} path repository-relative path of the file
+ * @param {string} markdown its content
+ * @returns {string[]} problem messages, one per word used
+ */
+export function firstPersonProblems(path, markdown) {
+  const text = withoutCodeBlocks(markdown).replace(/<!--[\s\S]*?-->/g, '').replace(/`[^`\n]*`/g, '').replace(/\]\([^)]*\)/g, ']');
+  const words = new Set([...text.matchAll(/\b(I|me|my|mine|we|us|our|ours)\b/gi)].map(([word]) => word));
+  return [...words].map((word) => `${path}: says '${word}'. Legal and security texts speak in the third person: write "the author" or leave the person out (docs/product/writing-style.md).`);
+}
+
 /** Rule 13 over the repository's plan, ADR and spec files. */
 function statusCheck() {
   const read = (path) => (statSync(join(ROOT, path), { throwIfNoEntry: false })?.isFile() ? readFileSync(join(ROOT, path), 'utf8') : null);
@@ -959,6 +975,7 @@ function main() {
   problems.push(...statusCheck());
   problems.push(...taskTableCheck());
   problems.push(...headingLinkCheck());
+  problems.push(...firstPersonProblems(SECURITY_POLICY, readFileSync(join(ROOT, SECURITY_POLICY), 'utf8')));
   problems.push(...storedShapeCheck());
   const version = versionCheck();
   problems.push(...(version.problems ?? []));

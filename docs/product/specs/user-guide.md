@@ -57,13 +57,15 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 ### Tone of voice *(M211)*
 
+What all public texts share (the person, the server, claims about data) is in the [writing style of public texts](../writing-style.md); here are the rules of the guide only.
+
 The guide talks like a friend from the band: clear first, with a dry joke now and then (CEO, 2026-12-19: style B of three samples). Rejected: a plain, neutral manual (correct but cold for a free hobby app for guitarists) and a loud, slangy style (fun, but the information gets lost in it).
 
 - Rule: every step, warning and name of a button or screen is plain and exact, with no joke in it or around it — e.g. *Removing the app from the home screen deletes its songs.* The guide is read before a gig, often in a hurry.
 - Rule: at most one light remark per paragraph, never inside a list of steps that the user follows in order; a checklist item may end with one short remark after its plain instruction.
 - Rule: the humour comes from a musician's life (the drummer, the battery, no signal in the club, a beer on the phone) and never laughs at the user.
 - Rule: no puns, idioms or slang that do not translate: every remark must work in Slovak and Czech too ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)).
-- Rule: short sentences, the user is *you*, contractions are fine (*you'll*, *don't*).
+- Rule: short sentences, contractions are fine (*you'll*, *don't*).
 - Example (the agreed sample):
 
   > **Keep your songs safe**

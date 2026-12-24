@@ -42,7 +42,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Contents *(M213)*
 
 - Rule: the page holds exactly the text in *Text* below: a title, a muted *Last updated* line, and short sections in plain sentences, no jokes.
-- Rule: the page speaks in the third person ("the author"), never "I" or "we": "I" is too personal for terms and "we" would suggest a company (CEO, 2026-12-24). The same holds for `SECURITY.md`; the README and the landing page introduce the project and may stay personal.
+- Rule: person, tone and claims about data follow the [writing style of public texts](../writing-style.md) (CEO, 2026-12-24).
 - Rule: when the app starts to send data somewhere new (as the live room of [M300](../../plan/milestones/M300-live-room.md) did in T-222) or to read personal data from another service (as the e-mail address of the Google account, T-251), the same pull request adds a line to *Privacy* and changes the date.
 
 ## UX and visual design

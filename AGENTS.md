@@ -68,6 +68,7 @@ Sessions have no memory of earlier chats. Before new work, find out where we lef
 | Known shortcuts and debt | [docs/plan/tech-debt.md](docs/plan/tech-debt.md) |
 | What each feature cost (tokens, time) | [docs/plan/costs/](docs/plan/costs/) |
 | Architecture principles | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| Writing style of public texts (terms, `SECURITY.md`, README, user guide, landing page) — read before changing one | [docs/product/writing-style.md](docs/product/writing-style.md) |
 | Design guidelines and prototype reference | [docs/product/design/](docs/product/design/) |
 | Coding and design rules | [docs/harness/golden-principles.md](docs/harness/golden-principles.md) |
 | Why things are the way they are | [docs/harness/decisions/](docs/harness/decisions/harness-decisions.md) (how we work), [docs/product/decisions/](docs/product/decisions/product-decisions.md) (the app) — ADRs |
