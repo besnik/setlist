@@ -25,7 +25,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Where it is linked from *(M213)*
 
 - Rule: the **About** screen has one row **Terms and privacy** ([settings.md — About and feedback](settings.md#about-and-feedback-m101)) that looks like the Homepage row (with its ↗ icon) but opens the page in the same window.
-- Rule: the guide links the page (`../terms/`) in its chapter **Keep your songs safe**, next to the line that there is no account, not in *Help and feedback* (CEO, 2026-12-19).
+- Rule: the guide links the page (`../terms/`) in its chapter **Keep your songs safe**, next to the line that the songs live on this device, not in *Help and feedback* (CEO, 2026-12-19).
 - Rule: the landing page links *Terms and privacy* to the prod page in its answer *Where are my songs stored?*, not in the footer ([landing-page.md](landing-page.md); edited in `halite-studios`; CEO, 2026-12-19).
 
 ### Offline, look, search engines, security *(M213)*
@@ -77,8 +77,8 @@ None.
 > **Your songs.** What you add is yours and your responsibility, including having the right to use it. Keep a backup (*Back up everything*) and check your setlist before a gig.
 >
 > **Privacy** *(anchor `#privacy`)*
-> - Your songs, setlists and settings stay on your device, where the author cannot see them; the exceptions are below. No analytics, no ads, no tracking.
+> - Your songs, setlists and settings stay on your device, where the author cannot see them. If you export them or sync them through Google Drive, the author cannot see them either. A live room is the exception, described below.
 > - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address).
 > - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. It also reads the e-mail address of your Google account, to show you which account is connected and to sign you in to it again. The address is kept only on your device, until you disconnect; it is never sent to the author or to Setlist's server. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
-> - If you start or join a live room, the app sends to its server at Cloudflare what the band needs: the setlist of the room with its songs (without your private notes), the room name, your nickname and, to start a room, your band access key. The room is deleted when it ends, at most 24 hours after it started. The setlist stays on the devices of the people the leader let in. Cloudflare can restore deleted data for up to 30 days and keeps logs of requests for up to 7 days. Only daily counts per key, without names or songs, are kept. If you ask for a band access key by e-mail, the author keeps your band's name and contact to manage the key and deletes them when you ask.
+> - If you start or join a live room, the app sends to its server at Cloudflare what the band needs: the setlist of the room with its songs (without your private notes), the room name, your nickname and, to start a room, your band access key. The room is deleted when it ends, at most 24 hours after it started. The setlist stays on the devices of the people the leader let in. Cloudflare can restore deleted data for up to 30 days and keeps logs of requests for up to 7 days. Otherwise the server keeps only a record of each band access key and daily counts, without names or songs. If you ask for a band access key by e-mail, the author keeps your band's name and contact to manage the key and deletes them when you ask.
 > - A YouTube video loads from YouTube only when you tap *Play video*.
