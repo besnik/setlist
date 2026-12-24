@@ -66,7 +66,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, you can read, edit and play them without a connection.
 - **Export and import** — share songs and setlists as files, and back up everything to one file.
 - **Color theme** — light, dark or automatic, and a choice of accent colours.
-- **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist and no server of mine in between.
+- **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist and no server in between.
 
 ## How to install
 
