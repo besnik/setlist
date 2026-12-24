@@ -42,7 +42,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Contents *(M213)*
 
 - Rule: the page holds exactly the text in *Text* below: a title, a muted *Last updated* line, and short sections in plain sentences, no jokes.
-- Rule: when the app starts to send data somewhere new (as the live room of [M300](../../plan/milestones/M300-live-room.md) did in T-222), the same pull request adds a line to *Privacy* and changes the date.
+- Rule: when the app starts to send data somewhere new (as the live room of [M300](../../plan/milestones/M300-live-room.md) did in T-222) or to read personal data from another service (as the e-mail address of the Google account, T-251), the same pull request adds a line to *Privacy* and changes the date.
 
 ## UX and visual design
 
@@ -78,6 +78,6 @@ None.
 > **Privacy** *(anchor `#privacy`)*
 > - Your songs, setlists and settings stay on your device, where I cannot see them; the exceptions are below. No analytics, no ads, no tracking.
 > - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address).
-> - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
+> - If you connect Google Drive, the app stores one file in its own hidden folder of your Drive and talks to Google directly; it never sees your other files. It also reads the e-mail address of your Google account, to show you which account is connected and to sign you in to it again. The address is kept only on your device, until you disconnect, and is never sent to me. Setlist's use of information received from Google APIs adheres to the Google API Services User Data Policy ↗, including the Limited Use requirements.
 > - If you start or join a live room, the app sends to its server at Cloudflare what the band needs: the setlist of the room with its songs (without your private notes), the room name, your nickname and, to start a room, your band access key. The room is deleted when it ends, at most 24 hours after it started. The setlist stays on the devices of the people the leader let in. Cloudflare can restore deleted data for up to 30 days and keeps logs of requests for up to 7 days. Only daily counts per key, without names or songs, are kept. If you ask for a band access key by e-mail, I keep your band's name and contact to manage the key and delete them when you ask.
 > - A YouTube video loads from YouTube only when you tap *Play video*.

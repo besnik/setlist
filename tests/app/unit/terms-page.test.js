@@ -42,6 +42,10 @@ test('the page starts with Back and has the privacy anchor, no contact', () => {
   assert.doesNotMatch(terms, /mailto:|Contact|Hudak|hobby/);
 });
 
+test('the privacy part says that sync reads the e-mail address of the Google account', () => {
+  assert.match(terms, /<li>If you connect Google Drive,[^\n]*reads the e-mail address of your Google account/);
+});
+
 test('a link to another website opens in a new tab and says so with ↗', () => {
   const external = [...terms.matchAll(/<a\b[^>]*href="https?:[^>]*>.*?<\/a>/gs)].map((match) => match[0]);
   assert.ok(external.length >= 2, 'Cloudflare and Google');
