@@ -22,6 +22,7 @@ const SAME_EVERYWHERE = ['ChordPro', 'A−', 'A+'];
 const NAMES_OUTSIDE_APP = {
   en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Install Setlist'],
   sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu'],
+  cs: ['Nainstalovat a vytvořit zástupce', 'Nainstalovat', 'Sdílet', 'Přidat na plochu'],
 };
 
 /** One test for each page of the guide: `check` gets the page's HTML and the page. */
