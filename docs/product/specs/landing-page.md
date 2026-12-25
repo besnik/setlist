@@ -94,7 +94,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 
 - On a phone the page is one column; the hero screenshot is below the status line.
 - On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the studio link line up with the hero.
-- *The language switch* (M311): the look chosen for the guide in T-274, fitted to this header; the links are at least 44 px high and the header fits a 320 px phone.
+- *The language switch* (M311): the look chosen for the guide in T-274, fitted to this header, at its right end after the studio link; the links are at least 44 px high. Below 480 px the closed switch shows the flag alone, so the header fits a 320 px phone. It has no script, so it closes only by a second tap on it.
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
@@ -170,7 +170,7 @@ Heading (`h2`): Install
 
 Intro: There is nothing to download from a store. Open Setlist in the browser, or install it so it opens in its own window with its own icon.
 
-- **Android (Chrome):** menu → Install app.
+- **Android (Chrome):** menu → Install and create shortcut.
 - **iPhone / iPad (Safari):** Share → Add to Home Screen.
 - **Computer (Chrome or Edge):** the install icon in the address bar.
 
