@@ -19,7 +19,7 @@ import { addSetlist, listSetlists } from '../../data/setlist-repository.js';
 import { getResume } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
 import { continueSongId } from '../../domain/resume.js';
-import { cleanSetlistName, setlistCountLabel, setlistNameErrors, setlistSongs, sortSetlists } from '../../domain/setlists.js';
+import { cleanSetlistName, setlistNameErrors, setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { closeDialogs, openDialog } from '../dialogs.js';
 import { delegate } from '../events.js';
 import { html, render } from '../html.js';
@@ -27,9 +27,11 @@ import { marksStartRow, startListKeys } from '../list-keys.js';
 import { moreMenuActions } from '../library-actions.js';
 import { log } from '../log.js';
 import { setlistHash } from '../routes.js';
+import { t } from '../texts.js';
 import { tabActions, tabCommands } from '../tabs.js';
 import { nameDialogIds, nameFailure, nameMessage } from '../components/name-dialog.js';
 import { NEW_SETLIST_DIALOG_ID, setlistList, setlistsView } from '../views/setlists-view.js';
+import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
 /** @typedef {import('../../domain/songs.js').Song} Song */
@@ -66,16 +68,16 @@ export function createSetlistsScreen() {
       const field = /** @type {HTMLInputElement} */ (document.getElementById(ids.field));
 
       // The error below the field and the failure message at the top of the question.
-      const showProblem = (/** @type {string | null} */ message, failed) => {
-        field.setAttribute('aria-invalid', message ? 'true' : 'false');
-        render(/** @type {HTMLElement} */ (document.getElementById(ids.message)), nameMessage(message));
+      const showProblem = (/** @type {import('../../domain/song-fields.js').InputError | null} */ error, failed) => {
+        field.setAttribute('aria-invalid', error ? 'true' : 'false');
+        render(/** @type {HTMLElement} */ (document.getElementById(ids.message)), nameMessage(fieldErrorText(error)));
         render(/** @type {HTMLElement} */ (document.getElementById(ids.failure)), nameFailure(failed));
       };
 
       // Shows a saved setlist at the top of the list.
       const showCreated = (/** @type {Setlist} */ setlist) => {
         list = [...list, setlist];
-        render(/** @type {HTMLElement} */ (root.querySelector('.page-header__count')), html`${setlistCountLabel(list.length)}`);
+        render(/** @type {HTMLElement} */ (root.querySelector('.page-header__count')), html`${t('common.setlists', { count: list.length })}`);
         render(/** @type {HTMLElement} */ (root.querySelector('#setlist-list')), setlistList(rows()));
         window.scrollTo(0, 0);
       };

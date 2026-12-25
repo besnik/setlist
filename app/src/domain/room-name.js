@@ -1,8 +1,8 @@
 // The name of a live room (live-room.md, *Start a room*): its longest length, its one form
-// and the message of the form. The server takes the length from here (worker/src/limits.js)
+// and what is wrong with a typed one. The server takes the length from here (worker/src/limits.js)
 // and checks the name again. Pure.
 
-import { cleanLine } from './song-fields.js';
+import { cleanLine, lengthError } from './song-fields.js';
 
 /** The longest room name, in UTF-16 code units, as a text field counts them. */
 export const MAX_ROOM_NAME_LENGTH = 40;
@@ -17,13 +17,9 @@ export const cleanRoomName = (text) => cleanLine(text);
 /**
  * Why a cleaned room name cannot be used, or null when it can.
  * @param {string} name
- * @returns {string | null}
+ * @returns {import('./song-fields.js').InputError | null}
  */
-export function roomNameError(name) {
-  if (name === '') return 'Enter a name.';
-  if (name.length > MAX_ROOM_NAME_LENGTH) return `Too long: ${name.length} characters, at most ${MAX_ROOM_NAME_LENGTH}.`;
-  return null;
-}
+export const roomNameError = (name) => (name === '' ? { code: 'name-missing' } : lengthError(name, MAX_ROOM_NAME_LENGTH));
 
 /**
  * Whether a value from outside (a stored record) is a room name as sent.

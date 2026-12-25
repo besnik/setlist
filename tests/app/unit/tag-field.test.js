@@ -9,7 +9,7 @@ import { tagField } from '../../../app/src/ui/components/tag-field.js';
 import { escapeHtml } from '../../../app/src/ui/html.js';
 import { ATTACK_FIELDS } from '../attack-strings.js';
 
-const field = (state = {}) => String(tagField({ tags: [], text: '', message: '', suggestions: [], ...state }));
+const field = (state = {}) => String(tagField({ tags: [], text: '', error: null, suggestions: [], ...state }));
 
 // Rule (Tags in the song form): the label Tags, the input "Add a tag" (not corrected)
 // with the Add button; no chips and no suggestions when there are none.
@@ -26,7 +26,7 @@ test('an empty field shows the input and Add only', () => {
 // Rules (Tags in the song form): a chip per tag with × named "Remove tag <tag>"; a
 // suggestion per tag; the typed text stays; the message is tied to the input.
 test('chips, suggestions, the typed text and the message', () => {
-  const markup = field({ tags: ['folk', 'Slovak'], text: 'xyz', message: 'At most 10 tags.', suggestions: ['English'] });
+  const markup = field({ tags: ['folk', 'Slovak'], text: 'xyz', error: { code: 'too-many-tags', max: 10 }, suggestions: ['English'] });
   const chips = [...markup.matchAll(/<li class="tag-field__chip"><span class="tag-field__name">([^<]*)<\/span><button[^>]*data-action="tag-remove" data-item="([^"]*)" aria-label="([^"]*)"/g)]
     .map(([, name, item, label]) => [name, item, label]);
   assert.deepEqual(chips, [['folk', 'folk', 'Remove tag folk'], ['Slovak', 'Slovak', 'Remove tag Slovak']]);

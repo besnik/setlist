@@ -21,7 +21,7 @@ import { html } from '../html.js';
 import { keyChip } from './key-chip.js';
 import { checkboxRow } from './checkbox-row.js';
 import { shiftText } from './transpose-panel.js';
-import { MONTHS, twoDigits } from '../../domain/day-time.js';
+import { versionTime } from '../wording/day-time.js';
 import { splitLines } from '../../domain/songs.js';
 import { sameTags } from '../../domain/song-tags.js';
 import { t } from '../texts.js';
@@ -91,24 +91,6 @@ export function summaryContent(conflicts) {
 export function conflictTitle(conflict) {
   if (conflict.kind === 'setlist') return `${conflict.mine.name} (setlist)`;
   return `${conflict.mine.title} — ${conflict.mine.artist || 'Unknown artist'}`;
-}
-
-/**
- * The time of a version, in the device's time zone: "today 18:04", "yesterday 21:10",
- * "12 December 18:04" (this year) or "12 December 2025 18:04".
- * @param {string} updatedAt an ISO date-time
- * @param {Date} now
- * @returns {string}
- */
-export function versionTime(updatedAt, now) {
-  const time = new Date(updatedAt);
-  const clock = `${twoDigits(time.getHours())}:${twoDigits(time.getMinutes())}`;
-  const sameDay = (day) => time.getFullYear() === day.getFullYear() && time.getMonth() === day.getMonth() && time.getDate() === day.getDate();
-  if (sameDay(now)) return `today ${clock}`;
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  if (sameDay(yesterday)) return `yesterday ${clock}`;
-  const year = time.getFullYear() === now.getFullYear() ? '' : ` ${time.getFullYear()}`;
-  return `${time.getDate()} ${MONTHS[time.getMonth()]}${year} ${clock}`;
 }
 
 /**

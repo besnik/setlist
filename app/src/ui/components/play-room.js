@@ -4,7 +4,7 @@
 // chords. ui/play-room.js renders them and does their actions. Pure: state in, HTML out;
 // the names come from other people.
 
-import { connectionLine, roomLine } from '../../domain/room-messages.js';
+import { connectionLine, roomLine } from '../wording/room-messages.js';
 import { html } from '../html.js';
 import { waitingText } from './led-rooms.js';
 import { LEAVE_ROOM_ACTION } from './member-room.js';

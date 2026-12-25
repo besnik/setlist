@@ -7,7 +7,7 @@
 
 import { getLedRoom } from '../../data/led-rooms-repository.js';
 import { answerRequest, endLedRoom, followLedRoom, sendToLedRoom } from '../../data/room/led-room-connections.js';
-import { inviteText } from '../../domain/room-messages.js';
+import { inviteText } from '../wording/room-messages.js';
 import { COPIED_TIME } from '../clipboard.js';
 import { delegate } from '../events.js';
 import { render } from '../html.js';

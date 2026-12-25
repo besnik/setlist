@@ -31,7 +31,24 @@ export const SONG_FIELD_LIMITS = Object.freeze({ title: 200, artist: 200, key: 2
  * @property {string} video a YouTube link (songs.md, "Video link")
  */
 
-/** @typedef {{ field: keyof SongFields, message: string }} FieldError */
+/**
+ * What is wrong with a typed value, here and in the other rules of the domain: a code and
+ * the numbers of its message. The words are in ui/wording/field-errors.js.
+ * @typedef {{ code: 'title-missing' | 'name-missing' | 'nickname-missing' | 'pin-incomplete' | 'no-format' | 'no-notation' | 'not-youtube' }
+ *   | { code: 'too-long', length: number, max: number }
+ *   | { code: 'too-many-tags', max: number }
+ *   | { code: 'too-many-songs', count: number, max: number }} InputError
+ */
+
+/** @typedef {{ field: keyof SongFields } & InputError} FieldError */
+
+/**
+ * The error of a text longer than its maximum (in UTF-16 code units), or null.
+ * @param {string} text
+ * @param {number} max
+ * @returns {InputError | null}
+ */
+export const lengthError = (text, max) => (text.length > max ? { code: 'too-long', length: text.length, max } : null);
 
 // Invisible characters removed from one-line fields: the ASCII control characters
 // (tab and line breaks are turned into spaces first), the zero-width space, the byte
@@ -95,7 +112,7 @@ export function sameFields(fields, opened) {
 /**
  * The errors that stop a save, in the order of the form's fields: the title is
  * required, no field is longer than its maximum, at most 10 tags of at most 30
- * characters (one message for the field: the count first), the format and the notation are
+ * characters (one error for the field: the count first), the format and the notation are
  * allowed values, a video is a YouTube link the app can read (or empty). Expects the
  * one-line fields already cleaned (cleanLine).
  * @param {SongFields} fields
@@ -104,41 +121,38 @@ export function sameFields(fields, opened) {
 export function songFieldErrors(fields) {
   /** @type {FieldError[]} */
   const errors = [];
-  const tooLong = (field) => {
-    const length = fields[field].length;
-    const max = SONG_FIELD_LIMITS[field];
-    if (length > max) errors.push({ field, message: `Too long: ${length} characters, at most ${max}.` });
+  const add = (field, /** @type {InputError | null} */ error) => {
+    if (error) errors.push({ field, ...error });
   };
-  if (fields.title.trim() === '') errors.push({ field: 'title', message: 'Enter a title.' });
+  const tooLong = (field) => add(field, lengthError(fields[field], SONG_FIELD_LIMITS[field]));
+  if (fields.title.trim() === '') add('title', { code: 'title-missing' });
   else tooLong('title');
   tooLong('artist');
   tooLong('key');
-  const tagError = tagsError(fields.tags);
-  if (tagError) errors.push({ field: 'tags', message: tagError });
-  if (!SONG_FORMATS.includes(fields.format)) errors.push({ field: 'format', message: 'Choose a format.' });
-  if (!NOTATIONS.includes(fields.notation)) errors.push({ field: 'notation', message: 'Choose a notation.' });
+  add('tags', tagsError(fields.tags));
+  if (!SONG_FORMATS.includes(fields.format)) add('format', { code: 'no-format' });
+  if (!NOTATIONS.includes(fields.notation)) add('notation', { code: 'no-notation' });
   tooLong('text');
   tooLong('privateNote');
   tooLong('source');
   const videoLength = errors.length;
   tooLong('video');
   if (errors.length === videoLength && fields.video !== '' && youtubeVideoId(fields.video) === null) {
-    errors.push({ field: 'video', message: 'Not a YouTube link.' });
+    add('video', { code: 'not-youtube' });
   }
   return errors;
 }
 
 /**
- * The message of the tags that break a limit (songs.md, "Song tags"), or '' when they
- * keep both: "At most 10 tags.", else "Too long: 34 characters, at most 30." for the
- * first tag over the length. Expects cleaned tags.
+ * The error of the tags that break a limit (songs.md, "Song tags"), or null when they
+ * keep both: too many tags, else the first tag over the length. Expects cleaned tags.
  * @param {readonly string[]} tags
- * @returns {string}
+ * @returns {InputError | null}
  */
 export function tagsError(tags) {
-  if (tags.length > SONG_FIELD_LIMITS.tags) return `At most ${SONG_FIELD_LIMITS.tags} tags.`;
+  if (tags.length > SONG_FIELD_LIMITS.tags) return { code: 'too-many-tags', max: SONG_FIELD_LIMITS.tags };
   const long = tags.find((tag) => tag.length > SONG_FIELD_LIMITS.tag);
-  return long === undefined ? '' : `Too long: ${long.length} characters, at most ${SONG_FIELD_LIMITS.tag}.`;
+  return long === undefined ? null : lengthError(long, SONG_FIELD_LIMITS.tag);
 }
 
 // An ISO date-time as made by `new Date().toISOString()`, and a date 'YYYY-MM-DD'.
@@ -153,7 +167,7 @@ const checkedTags = (tags) => {
   if (tags === undefined) return [];
   if (!Array.isArray(tags) || !tags.every((tag) => typeof tag === 'string')) return null;
   const kept = songTags(tags);
-  return tagsError(kept) === '' ? kept : null;
+  return tagsError(kept) === null ? kept : null;
 };
 
 /**

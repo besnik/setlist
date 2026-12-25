@@ -17,7 +17,7 @@ import { backButton } from '../components/back-button.js';
 import { moreButton, moreMenu, setlistMenuItems } from '../components/menu.js';
 import { songRow } from '../components/song-row.js';
 import { chooseSongsHash, editSetlistHash, playSetlistHash } from '../routes.js';
-import { songCountLabel } from '../../domain/songs.js';
+import { t } from '../texts.js';
 
 /**
  * The whole screen.
@@ -36,7 +36,7 @@ export function setlistView({ setlist, songs, continueId = null, notation = DEFA
     </div>
     <header class="screen-header">
       <h1>${setlist.name}</h1>
-      <p class="screen-header__count">${songCountLabel(songs.length)}</p>
+      <p class="screen-header__count">${t('common.songs', { count: songs.length })}</p>
     </header>
     ${songs.length === 0
       ? html`<div class="empty-state empty-state--actions">

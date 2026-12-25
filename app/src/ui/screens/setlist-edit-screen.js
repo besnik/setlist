@@ -30,6 +30,7 @@ import { nameDialogIds, nameFailure, nameMessage } from '../components/name-dial
 import {
   DELETE_SETLIST_DIALOG_ID, RENAME_DIALOG_ID, deleteQuestion, editFailure, editHeaderLine, editSongList, setlistEditView,
 } from '../views/setlist-edit-view.js';
+import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
 /** @typedef {import('../../domain/songs.js').Song} Song */
@@ -192,9 +193,9 @@ export function createSetlistEditScreen() {
 function renameAction({ part, setlist, enqueue, showSaved, shown, toSetlists }) {
   const ids = nameDialogIds(RENAME_DIALOG_ID);
   const field = /** @type {HTMLInputElement} */ (part(ids.field));
-  const showProblem = (/** @type {string | null} */ message, failed) => {
-    field.setAttribute('aria-invalid', message ? 'true' : 'false');
-    render(part(ids.message), nameMessage(message));
+  const showProblem = (/** @type {import('../../domain/song-fields.js').InputError | null} */ error, failed) => {
+    field.setAttribute('aria-invalid', error ? 'true' : 'false');
+    render(part(ids.message), nameMessage(fieldErrorText(error)));
     render(part(ids.failure), nameFailure(failed));
   };
   let gone = false; // the setlist was not there when the name was saved

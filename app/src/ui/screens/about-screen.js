@@ -15,6 +15,7 @@ import { FEEDBACK_ADDRESS, HOMEPAGE_URL, feedbackMailto } from '../../domain/fee
 import { COPIED_TIME, writeClipboard } from '../clipboard.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
+import { t } from '../texts.js';
 import { ABOUT_IDS, COPIED_CLASS, COPY_STATUS, aboutView } from '../views/about-view.js';
 
 /** @returns {import('../router.js').Screen} */
@@ -27,7 +28,7 @@ export function createAboutScreen() {
     show(root, /** @type {{ version: string | null }} */ { version }, navigation) {
       render(root, aboutView({
         version,
-        mailto: feedbackMailto({ version, userAgent: navigator.userAgent }),
+        mailto: feedbackMailto({ subject: t('mail.feedback.subject'), version, userAgent: navigator.userAgent }),
         address: FEEDBACK_ADDRESS,
         homepage: HOMEPAGE_URL,
       }));

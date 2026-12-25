@@ -8,6 +8,9 @@
 // `tag-add` (the Add button) and `tag-suggest` (a suggestion, data-item = the tag).
 
 import { html } from '../html.js';
+import { fieldErrorText } from '../wording/field-errors.js';
+
+/** @typedef {import('../../domain/song-fields.js').InputError} InputError */
 
 /** The ids of the field's parts, so the controller can find and draw them. */
 export const TAG_FIELD_IDS = Object.freeze({
@@ -24,7 +27,7 @@ export const TAG_FIELD_IDS = Object.freeze({
  * @typedef {object} TagFieldState
  * @property {readonly string[]} tags the song's tags in the form, sorted
  * @property {string} text the input as typed
- * @property {string} message why the last tag was not added or Save stopped; '' for none
+ * @property {InputError | null} error why the last tag was not added or Save stopped
  * @property {readonly string[]} suggestions the suggested tags; none shown when empty
  */
 
@@ -32,7 +35,7 @@ export const TAG_FIELD_IDS = Object.freeze({
  * The whole field: label, chips, the input with Add, the message and the suggestions.
  * @param {TagFieldState} state
  */
-export function tagField({ tags, text, message, suggestions }) {
+export function tagField({ tags, text, error, suggestions }) {
   const { field, input, chips, suggestions: suggestionsId } = TAG_FIELD_IDS;
   return html`
     <div class="song-form__field song-form__field--tags" id="${field}">
@@ -41,10 +44,10 @@ export function tagField({ tags, text, message, suggestions }) {
       <div class="tag-field__row">
         <input class="text-field tag-field__input" id="${input}" type="text" autocomplete="off" autocapitalize="off"
           autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Add a tag" value="${text}"
-          aria-invalid="${message ? 'true' : 'false'}" aria-describedby="${message ? TAG_FIELD_IDS.message : ''}">
+          aria-invalid="${error ? 'true' : 'false'}" aria-describedby="${error ? TAG_FIELD_IDS.message : ''}">
         <button class="pill-button pill-button--accent-outline tag-field__add" type="button" data-action="tag-add">Add</button>
       </div>
-      <div id="${TAG_FIELD_IDS.messageSlot}">${tagMessage(message)}</div>
+      <div id="${TAG_FIELD_IDS.messageSlot}">${tagMessage(error)}</div>
       <div class="tag-field__suggestions" id="${suggestionsId}" role="group" aria-label="Suggested tags" ${suggestions.length === 0 && 'hidden'}>${tagSuggestions(suggestions)}</div>
     </div>
   `;
@@ -70,8 +73,8 @@ export function tagSuggestions(suggestions) {
 
 /**
  * The message below the field, or nothing.
- * @param {string} message
+ * @param {InputError | null} error
  */
-export function tagMessage(message) {
-  return message ? html`<p class="field-message" id="${TAG_FIELD_IDS.message}">${message}</p>` : html``;
+export function tagMessage(error) {
+  return error ? html`<p class="field-message" id="${TAG_FIELD_IDS.message}">${fieldErrorText(error)}</p>` : html``;
 }

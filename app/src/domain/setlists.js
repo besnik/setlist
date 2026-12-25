@@ -1,12 +1,12 @@
 // Setlists in the domain (product spec setlists.md): the setlist type, the rules of
 // its name, the check of a record read from storage, the order of the Setlists
-// screen, the count labels, and the pure operations on a setlist's songs (move,
+// screen, and the pure operations on a setlist's songs (move,
 // remove, apply the picker's selection, a song's membership, what an export of the
 // setlist holds, the song play mode shows after a delete). Pure logic, no browser
 // APIs. A setlist holds only song ids; its songs are looked up in the library when
 // shown, and an id with no song is left out (setlistSongs).
 
-import { cleanLine, isDateTime, isRecordId, validateSong } from './song-fields.js';
+import { cleanLine, isDateTime, isRecordId, lengthError, validateSong } from './song-fields.js';
 
 /**
  * A setlist: the songs of one gig or rehearsal, in the order they are played.
@@ -34,24 +34,24 @@ export function cleanSetlistName(name) {
 }
 
 /**
- * The messages that stop saving a name: it is required and at most
+ * The errors that stop saving a name: it is required and at most
  * SETLIST_LIMITS.name long. Expects the name already cleaned (cleanSetlistName).
  * @param {string} name
- * @returns {string[]} empty when the name can be saved
+ * @returns {import('./song-fields.js').InputError[]} empty when the name can be saved
  */
 export function setlistNameErrors(name) {
-  if (name.trim() === '') return ['Enter a name.'];
-  if (name.length > SETLIST_LIMITS.name) return [`Too long: ${name.length} characters, at most ${SETLIST_LIMITS.name}.`];
-  return [];
+  if (name.trim() === '') return [{ code: 'name-missing' }];
+  const tooLong = lengthError(name, SETLIST_LIMITS.name);
+  return tooLong ? [tooLong] : [];
 }
 
 /**
- * The message that stops saving a setlist's songs: at most SETLIST_LIMITS.songs.
+ * The error that stops saving a setlist's songs: at most SETLIST_LIMITS.songs.
  * @param {number} count
- * @returns {string | null}
+ * @returns {import('./song-fields.js').InputError | null}
  */
 export function setlistSongsError(count) {
-  return count > SETLIST_LIMITS.songs ? `Too many songs: ${count}, at most ${SETLIST_LIMITS.songs}.` : null;
+  return count > SETLIST_LIMITS.songs ? { code: 'too-many-songs', count, max: SETLIST_LIMITS.songs } : null;
 }
 
 /**
@@ -119,15 +119,6 @@ export function sortSetlists(setlists) {
   return [...setlists].sort(
     (a, b) => (a.updatedAt < b.updatedAt ? 1 : a.updatedAt > b.updatedAt ? -1 : 0) || collator.compare(a.name, b.name) || collator.compare(a.id, b.id),
   );
-}
-
-/**
- * The setlist count line: '1 setlist', '2 setlists'.
- * @param {number} count
- * @returns {string}
- */
-export function setlistCountLabel(count) {
-  return count === 1 ? '1 setlist' : `${count} setlists`;
 }
 
 /**

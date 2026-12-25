@@ -1,5 +1,5 @@
 // Songs in the domain (product spec songs.md): the song type and its header fields
-// ("Song format (M4)", ADR P-0008), the order of the song list and the count label.
+// ("Song format (M4)", ADR P-0008), and the order of the song list.
 // The search is in song-search.js. Pure logic, no browser APIs.
 
 /**
@@ -143,13 +143,4 @@ export function sortSongs(songs) {
   return [...songs].sort(
     (a, b) => compareText(a.title, b.title) || compareText(a.artist, b.artist) || compareText(a.id, b.id),
   );
-}
-
-/**
- * The song count line: '1 song', '4 songs'.
- * @param {number} count
- * @returns {string}
- */
-export function songCountLabel(count) {
-  return count === 1 ? '1 song' : `${count} songs`;
 }

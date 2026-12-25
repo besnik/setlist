@@ -18,7 +18,6 @@
 
 import { html } from '../html.js';
 import { setlistIsFull } from '../../domain/setlists.js';
-import { songCountLabel } from '../../domain/songs.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
@@ -123,7 +122,7 @@ function setlistChoice({ setlist, songCount, member }) {
     content: html`
       <div class="checkbox-row__text">
         <div class="checkbox-row__name">${setlist.name}</div>
-        <div class="checkbox-row__count">${songCountLabel(songCount)}${full && ' · full'}</div>
+        <div class="checkbox-row__count">${t('common.songs', { count: songCount })}${full && ' · full'}</div>
       </div>
     `,
   });

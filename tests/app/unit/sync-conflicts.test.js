@@ -1,11 +1,11 @@
 // The conflict question and steps of a sync (product spec sync.md, "Conflicts"; UX "The
 // conflict question and steps"): ui/components/sync-conflicts.js — the summary text,
-// the title of a step, the time and details of a version, and what a step shows.
+// the title of a step, the details of a version (its time: wording.test.js), and what a step shows.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  conflictTitle, lineCount, noteLine, stepContent, summaryContent, summaryText, tagsLine, versionDetails, versionTime,
+  conflictTitle, lineCount, noteLine, stepContent, summaryContent, summaryText, tagsLine, versionDetails,
 } from '../../../app/src/ui/components/sync-conflicts.js';
 
 const NOW = new Date(2026, 11, 15, 20, 30);
@@ -34,15 +34,6 @@ test('the title of a step', () => {
   assert.equal(conflictTitle(songConflict('a')), 'Hallelujah — Leonard Cohen');
   assert.equal(conflictTitle(songConflict('a', { artist: '' })), 'Hallelujah — Unknown artist');
   assert.equal(conflictTitle(setlistConflict('x')), 'Friday (setlist)');
-});
-
-// UX (Version details): today, yesterday, an earlier day of this year, another year.
-test('the time of a version', () => {
-  assert.equal(versionTime(at(2026, 11, 15, 18, 4), NOW), 'today 18:04');
-  assert.equal(versionTime(at(2026, 11, 14, 21, 10), NOW), 'yesterday 21:10');
-  assert.equal(versionTime(at(2026, 11, 12, 8, 5), NOW), '12 December 08:05');
-  assert.equal(versionTime(at(2025, 11, 12, 18, 4), NOW), '12 December 2025 18:04');
-  assert.equal(versionTime(at(2025, 11, 31, 23, 0), new Date(2026, 0, 1, 9)), 'yesterday 23:00');
 });
 
 // UX (Version details): the number of lines of the text; line breaks at the end do not count.

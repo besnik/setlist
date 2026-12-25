@@ -22,9 +22,9 @@
 // 8. When a file under app/ differs from the base, VERSION in app/sw.js differs too.
 //    Base: $CHECK_VERSION_BASE (CI: origin/main on a pull request, HEAD^ on deploy),
 //    else origin/main. Skipped with a note when that base is missing locally.
-// 9. Views and components (app/src/ui/views/, app/src/ui/components/) are pure:
-//    state in, HTML out. They import only ui/html.js, ui/routes.js, ui/texts.js, other
-//    views and components, and the domain layer, and use no browser globals.
+// 9. Views, components and the wording (app/src/ui/views/, components/, wording/) are
+//    pure: state in, HTML or text out. They import only ui/html.js, ui/routes.js,
+//    ui/texts.js, each other and the domain layer, and use no browser globals.
 // 10. app/src/main.js only wires the layers together: no state (let), no own
 //    functions, no event listeners, no rendering and no work with the address.
 // 11. No error is silently swallowed in app/, worker/ and tools/: no catch without its
@@ -259,7 +259,7 @@ export function rawHtmlProblems(path, source) {
     `${path}: writes HTML directly ('${found.trim()}'). Build it with the html\`…\` template and insert it with render() from ${RENDERER}, which escape values (see ARCHITECTURE.md, "Layers of the app").`);
 }
 
-const PURE_UI_DIRS = ['app/src/ui/views/', 'app/src/ui/components/'];
+const PURE_UI_DIRS = ['app/src/ui/views/', 'app/src/ui/components/', 'app/src/ui/wording/'];
 const PURE_UI_IMPORTS = ['app/src/ui/html.js', 'app/src/ui/routes.js', 'app/src/ui/texts.js', ...PURE_UI_DIRS, DOMAIN_DIR];
 const BROWSER_GLOBALS = /\b(?:window|document|location|history|navigator|localStorage|sessionStorage|indexedDB|fetch)\b/g;
 // Calls that find, change or move the focus in a drawn page (M203 review: an element passed in

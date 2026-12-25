@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 
-import { FEEDBACK_ADDRESS, FEEDBACK_SUBJECT, SOURCE_CODE_URL } from '../../../app/src/domain/feedback-mail.js';
+import { FEEDBACK_ADDRESS, SOURCE_CODE_URL } from '../../../app/src/domain/feedback-mail.js';
+import english from '../../../app/src/ui/texts/en.js';
 
 const read = (path) => readFileSync(new URL(`../../../app/${path}`, import.meta.url), 'utf8').replace(/<!--.*?-->/gs, '');
 const PAGES = readdirSync(new URL('../../../app/guide/', import.meta.url)).filter((name) => name.endsWith('.html'));
@@ -81,7 +82,7 @@ everyPage('every contents link leads to a chapter heading of the page, in order'
 
 // A static page cannot import feedback-mail.js, so it copies its values: this keeps them equal.
 everyPage('the guide has the contact address, the e-mail subject and the source code address of the app', (guide) => {
-  const mailto = `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(FEEDBACK_SUBJECT)}`;
+  const mailto = `mailto:${FEEDBACK_ADDRESS}?subject=${encodeURIComponent(english['mail.feedback.subject'])}`;
   assert.ok(guide.includes(`<a href="${mailto}">${FEEDBACK_ADDRESS}</a>`), 'the contact address, with the subject');
   assert.ok(guide.includes(`href="${SOURCE_CODE_URL}/issues"`), 'the issues of the source code repository');
 });

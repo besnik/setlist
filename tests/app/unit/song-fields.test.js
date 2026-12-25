@@ -30,8 +30,8 @@ test('cleanLine trims, turns tabs and line breaks into spaces and removes invisi
 
 // Rule (Song form): the title is required ("Enter a title."); empty or only spaces counts as empty.
 test('an empty title stops the save', () => {
-  assert.deepEqual(songFieldErrors(fields({ title: '' })), [{ field: 'title', message: 'Enter a title.' }]);
-  assert.deepEqual(songFieldErrors(fields({ title: '   ' })), [{ field: 'title', message: 'Enter a title.' }]);
+  assert.deepEqual(songFieldErrors(fields({ title: '' })), [{ field: 'title', code: 'title-missing' }]);
+  assert.deepEqual(songFieldErrors(fields({ title: '   ' })), [{ field: 'title', code: 'title-missing' }]);
   assert.deepEqual(songFieldErrors(fields()), []);
 });
 
@@ -44,9 +44,9 @@ test('each field may be as long as its maximum and no longer', () => {
   for (const [field, max] of Object.entries(SONG_FIELD_LIMITS).filter(([field]) => field !== 'tag' && field !== 'tags')) {
     assert.equal(filler(field, max).length, max);
     assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max) })), [], `${field} at ${max}`);
-    assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max + 1) })), [{ field, message: `Too long: ${max + 1} characters, at most ${max}.` }], `${field} at ${max + 1}`);
+    assert.deepEqual(songFieldErrors(fields({ [field]: filler(field, max + 1) })), [{ field, code: 'too-long', length: max + 1, max }], `${field} at ${max + 1}`);
   }
-  assert.deepEqual(songFieldErrors(fields({ title: `${'x'.repeat(199)}🎸` })), [{ field: 'title', message: 'Too long: 201 characters, at most 200.' }]);
+  assert.deepEqual(songFieldErrors(fields({ title: `${'x'.repeat(199)}🎸` })), [{ field: 'title', code: 'too-long', length: 201, max: 200 }]);
   assert.deepEqual(SONG_FIELD_LIMITS, { title: 200, artist: 200, key: 20, tag: 30, tags: 10, privateNote: 1000, source: 100, video: 300, text: 50000 });
 });
 
@@ -56,10 +56,10 @@ test('each field may be as long as its maximum and no longer', () => {
 test('the tags stop a save past 10 tags or 30 characters', () => {
   const ten = Array.from({ length: 10 }, (_, i) => `tag ${i}`);
   assert.deepEqual(songFieldErrors(fields({ tags: ten })), []);
-  assert.deepEqual(songFieldErrors(fields({ tags: [...ten, 'more'] })), [{ field: 'tags', message: 'At most 10 tags.' }]);
+  assert.deepEqual(songFieldErrors(fields({ tags: [...ten, 'more'] })), [{ field: 'tags', code: 'too-many-tags', max: 10 }]);
   assert.deepEqual(songFieldErrors(fields({ tags: ['x'.repeat(30)] })), []);
-  assert.deepEqual(songFieldErrors(fields({ tags: ['ok', 'x'.repeat(34)] })), [{ field: 'tags', message: 'Too long: 34 characters, at most 30.' }]);
-  assert.deepEqual(songFieldErrors(fields({ tags: [...ten, 'x'.repeat(34)] })), [{ field: 'tags', message: 'At most 10 tags.' }]);
+  assert.deepEqual(songFieldErrors(fields({ tags: ['ok', 'x'.repeat(34)] })), [{ field: 'tags', code: 'too-long', length: 34, max: 30 }]);
+  assert.deepEqual(songFieldErrors(fields({ tags: [...ten, 'x'.repeat(34)] })), [{ field: 'tags', code: 'too-many-tags', max: 10 }]);
   assert.deepEqual(
     songFieldErrors(fields({ title: '', key: 'x'.repeat(21), tags: ['x'.repeat(31)], format: 'tabs' })).map((error) => error.field),
     ['title', 'key', 'tags', 'format'],
@@ -106,14 +106,14 @@ test('only the allowed format and notation are saved; errors follow the field or
 // Rule (Video link, T-095): the form refuses a video that is not a YouTube link the app
 // can read; an empty field is always fine. A too long text gets only the length message.
 test('a video that is not a YouTube link stops the save', () => {
-  const notLink = [{ field: 'video', message: 'Not a YouTube link.' }];
+  const notLink = [{ field: 'video', code: 'not-youtube' }];
   for (const video of ['x', 'https://vimeo.com/123', 'https://www.youtube.com/playlist?list=PL1', 'javascript:alert(1)', 'youtu.be/short', '"><img src=x onerror=alert(1)>']) {
     assert.deepEqual(songFieldErrors(fields({ video })), notLink, video);
   }
   for (const video of ['', 'https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42s&list=PL1', 'youtube.com/shorts/dQw4w9WgXcQ']) {
     assert.deepEqual(songFieldErrors(fields({ video })), [], video);
   }
-  assert.deepEqual(songFieldErrors(fields({ video: 'x'.repeat(301) })), [{ field: 'video', message: 'Too long: 301 characters, at most 300.' }]);
+  assert.deepEqual(songFieldErrors(fields({ video: 'x'.repeat(301) })), [{ field: 'video', code: 'too-long', length: 301, max: 300 }]);
 });
 
 // Rule (Saved on the device): a valid record is read as a Song with only the fields of the type.

@@ -4,7 +4,7 @@
 // screen), Save to my library (T-226) and, quiet below them, Remove with its question. Pure: state in, HTML out. The names come from other
 // people: html escapes them as every value.
 
-import { dayAndTime } from '../../domain/day-time.js';
+import { dayAndTime } from '../wording/day-time.js';
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
 import { playGuestLink } from './member-room.js';

@@ -69,7 +69,7 @@ test('text, key, source and video are not corrected', () => {
 
 // Rules (Song form): a field with a problem is marked and its message shown below it.
 test('a field with a problem shows its message', () => {
-  const markup = form({ errors: [{ field: 'title', message: 'Enter a title.' }, { field: 'key', message: 'Too long: 21 characters, at most 20.' }] });
+  const markup = form({ errors: [{ field: 'title', code: 'title-missing' }, { field: 'key', code: 'too-long', length: 21, max: 20 }] });
   assert.match(markup, /id="song-title"[^>]*aria-invalid="true" aria-describedby="song-title-message">\s*<p class="field-message" id="song-title-message">Enter a title\.<\/p>/);
   assert.match(markup, /<p class="field-message" id="song-key-message">Too long: 21 characters, at most 20\.<\/p>/);
   assert.match(markup, /id="song-artist"[^>]*aria-invalid="false" aria-describedby="">/);
@@ -102,9 +102,9 @@ test('the key and the note show an example, the note, the source and the video a
   assert.equal(markup.match(/song-form__hint"/g).length, 3);
   assert.match(markup, /<textarea[^>]*id="song-private-note"[^>]*placeholder="e\.g\. capo 3, slower intro"\s+aria-invalid="false" aria-describedby="song-private-note-hint">/);
   assert.match(markup, /id="song-private-note-hint">Optional, not sent to a live room, but included when you export or sync the song\.</);
-  const videoError = form({ errors: [{ field: 'video', message: 'Not a YouTube link.' }] });
+  const videoError = form({ errors: [{ field: 'video', code: 'not-youtube' }] });
   assert.match(videoError, /id="song-video"[^>]*aria-invalid="true" aria-describedby="song-video-hint song-video-message">[\s\S]*<p class="field-message" id="song-video-message">Not a YouTube link\.<\/p>/);
-  const withError = form({ errors: [{ field: 'source', message: 'Too long: 101 characters, at most 100.' }] });
+  const withError = form({ errors: [{ field: 'source', code: 'too-long', length: 101, max: 100 }] });
   assert.match(withError, /id="song-source"[^>]*aria-describedby="song-source-hint song-source-message"/);
 });
 

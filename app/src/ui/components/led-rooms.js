@@ -3,7 +3,7 @@
 // to join, Play and Open room. Pure: state in, HTML out. The nicknames come from other people:
 // html escapes them as every value.
 
-import { connectionLine, roomLine } from '../../domain/room-messages.js';
+import { connectionLine, roomLine } from '../wording/room-messages.js';
 import { html } from '../html.js';
 import { playRoomHash, roomHash } from '../routes.js';
 import { PLAY_ICON } from './play-icon.js';

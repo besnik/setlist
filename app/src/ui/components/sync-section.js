@@ -9,7 +9,7 @@
 // card, so a screen reader reads it. No provider's name is written here: it comes
 // from the registry.
 
-import { dayAndTime } from '../../domain/day-time.js';
+import { dayAndTime } from '../wording/day-time.js';
 import { html } from '../html.js';
 
 /** The actions of the card's buttons (their `click` event). */

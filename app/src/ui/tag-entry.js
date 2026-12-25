@@ -1,5 +1,5 @@
 // The Tags field of the song form at work (product spec songs.md, "Song tags" — Tags in
-// the song form): it keeps the song's tags in the form, the typed text and the message,
+// the song form): it keeps the song's tags in the form, the typed text and the error,
 // and draws the field's chips, message and suggestions again (components/tag-field.js)
 // without drawing the input again, so typing, the caret and the phone keyboard stay.
 //
@@ -22,13 +22,15 @@ import { delegate } from './events.js';
 import { render } from './html.js';
 import { TAG_FIELD_IDS, tagChips, tagMessage, tagSuggestions } from './components/tag-field.js';
 
+/** @typedef {import('../domain/song-fields.js').InputError} InputError */
+
 /**
  * @typedef {object} TagEntry
  * @property {() => import('./components/tag-field.js').TagFieldState} view what the field shows, for a redraw of the whole form
  * @property {() => string[]} read the tags, with a typed text that Add would take
  * @property {() => string[]} typedTags the tags with any typed text as the last tag, for Save
- * @property {(message: string) => void} settle after Save's check: '' takes the typed text
- *   into the tags (cleaned and sorted) and empties the input; a message keeps the text and shows it
+ * @property {(error: InputError | null) => void} settle after Save's check: null takes the typed text
+ *   into the tags (cleaned and sorted) and empties the input; an error keeps the text and shows its message
  * @property {(tags: readonly string[]) => void} reset the field as opened with these tags (Discard of a draft)
  * @property {() => void} stop
  */
@@ -43,7 +45,8 @@ import { TAG_FIELD_IDS, tagChips, tagMessage, tagSuggestions } from './component
 export function startTagEntry(root, tags, songs) {
   let current = [...tags];
   let text = '';
-  let message = '';
+  /** @type {InputError | null} */
+  let error = null;
   let focused = false;
 
   const element = (id) => /** @type {HTMLElement | null} */ (root.querySelector(`#${id}`));
@@ -60,9 +63,9 @@ export function startTagEntry(root, tags, songs) {
       list.hidden = current.length === 0;
     }
     if (field.value !== text) field.value = text;
-    field.setAttribute('aria-invalid', message ? 'true' : 'false');
-    field.setAttribute('aria-describedby', message ? TAG_FIELD_IDS.message : '');
-    render(/** @type {HTMLElement} */ (element(TAG_FIELD_IDS.messageSlot)), tagMessage(message));
+    field.setAttribute('aria-invalid', error ? 'true' : 'false');
+    field.setAttribute('aria-describedby', error ? TAG_FIELD_IDS.message : '');
+    render(/** @type {HTMLElement} */ (element(TAG_FIELD_IDS.messageSlot)), tagMessage(error));
     const box = /** @type {HTMLElement} */ (element(TAG_FIELD_IDS.suggestions));
     const shown = suggestions();
     render(box, tagSuggestions(shown));
@@ -73,8 +76,8 @@ export function startTagEntry(root, tags, songs) {
   function add(typed) {
     const result = addTag(current, typed, songs);
     current = result.tags;
-    message = result.message;
-    return message === '';
+    error = result.error;
+    return error === null;
   }
 
   function addTyped() {
@@ -89,7 +92,7 @@ export function startTagEntry(root, tags, songs) {
     },
     'tag-suggest': (_event, button) => {
       add(/** @type {HTMLElement} */ (button).dataset.item ?? '');
-      text = message === '' ? '' : text;
+      text = error === null ? '' : text;
       update({ chips: true });
       input()?.focus({ preventScroll: true });
     },
@@ -98,7 +101,7 @@ export function startTagEntry(root, tags, songs) {
       const index = current.indexOf(tag ?? '');
       const hadFocus = document.activeElement === button;
       current = current.filter((other) => other !== tag);
-      message = '';
+      error = null;
       update({ chips: true });
       if (!hadFocus) return;
       const removes = root.querySelectorAll(`#${TAG_FIELD_IDS.chips} [data-action="tag-remove"]`);
@@ -117,12 +120,12 @@ export function startTagEntry(root, tags, songs) {
     if (event.target !== input()) return;
     const value = /** @type {HTMLInputElement} */ (event.target).value;
     if (value.includes(',')) {
-      ({ tags: current, text, message } = addTypedTags(current, value, songs));
+      ({ tags: current, text, error } = addTypedTags(current, value, songs));
       update({ chips: true });
       return;
     }
     text = value;
-    message = '';
+    error = null;
     update();
   };
 
@@ -153,17 +156,17 @@ export function startTagEntry(root, tags, songs) {
   root.addEventListener('focusout', onFocusOut);
 
   return {
-    view: () => ({ tags: current, text, message, suggestions: suggestions() }),
+    view: () => ({ tags: current, text, error, suggestions: suggestions() }),
     read() {
       // A typed text over a limit is left out on purpose: only a text that Add would
       // take counts (songs.md, Tags in the song form); Save still stops on it.
       const result = addTag(current, text, songs);
-      return result.message === '' ? result.tags : [...current];
+      return result.error === null ? result.tags : [...current];
     },
     typedTags: () => (cleanTag(text) === '' ? [...current] : [...current, spellingOf(text, songs)]),
     settle(found) {
-      message = found;
-      if (found === '') {
+      error = found;
+      if (found === null) {
         current = songTags(cleanTag(text) === '' ? current : [...current, spellingOf(text, songs)]);
         text = '';
       }
@@ -171,7 +174,7 @@ export function startTagEntry(root, tags, songs) {
     reset(opened) {
       current = [...opened];
       text = '';
-      message = '';
+      error = null;
     },
     stop() {
       stopClicks();

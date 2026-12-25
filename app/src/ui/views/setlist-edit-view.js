@@ -16,7 +16,6 @@ import { dialog } from '../components/dialog.js';
 import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { moveButtons, removeButton } from '../components/row-buttons.js';
-import { songCountLabel } from '../../domain/songs.js';
 import { t } from '../texts.js';
 
 /** The ids of the questions' dialogs, so the screen can open them. */
@@ -64,7 +63,7 @@ export function setlistEditView({ setlist, songs, failed }) {
  * @param {unknown[]} songs
  */
 export function editHeaderLine(setlist, songs) {
-  return html`<p class="edit-header__name">${setlist.name}</p><p class="screen-header__count">${songCountLabel(songs.length)}</p>`;
+  return html`<p class="edit-header__name">${setlist.name}</p><p class="screen-header__count">${t('common.songs', { count: songs.length })}</p>`;
 }
 
 /**

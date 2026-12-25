@@ -1,9 +1,8 @@
-// Song list order (product spec songs.md, "Song list"), the song count label,
-// the sample songs from the repository and the song row markup.
+// Song list order (product spec songs.md, "Song list"), the sample songs from the repository and the song row markup.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { songCountLabel, sortSongs } from '../../../app/src/domain/songs.js';
+import { sortSongs } from '../../../app/src/domain/songs.js';
 import { getSong, listSongs } from '../../../app/src/data/song-repository.js';
 import { songCount, songList } from '../../../app/src/ui/views/songs-view.js';
 
@@ -24,13 +23,6 @@ test('sorting is stable and leaves the input alone', () => {
   assert.deepEqual(sortSongs(input), [b, a]);
   assert.deepEqual(sortSongs([b, a]), [b, a]);
   assert.deepEqual(input, [a, b]);
-});
-
-// Rule (Song list): the heading shows "5 songs", singular "1 song".
-test('the count label is singular for one song', () => {
-  assert.equal(songCountLabel(0), '0 songs');
-  assert.equal(songCountLabel(1), '1 song');
-  assert.equal(songCountLabel(5), '5 songs');
 });
 
 // Rule (Sample songs): the public-domain songs with chords, artist "Traditional".

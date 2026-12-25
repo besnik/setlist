@@ -1,7 +1,7 @@
 // The room this device is in as a member (live-room.md, *Join a room*): what the device
 // keeps of it until it ends, so it comes back without a new approval. Pure rules, no
 // storage (the repository is data/member-room-repository.js): its type, the check of its
-// record, the PIN as typed and the messages of the join form.
+// record, the PIN as typed and what is wrong in the join form.
 
 import { PIN_PATTERN } from './led-room.js';
 import { isRoomName } from './room-name.js';
@@ -43,8 +43,10 @@ export function validateMemberRoom(record, now) {
  */
 export const pinDigits = (text) => text.replace(/\D/g, '').slice(0, PIN_LENGTH);
 
-/** Why the digits cannot be sent, or null when they can. @param {string} pin */
-export const pinError = (pin) => (pin.length === PIN_LENGTH ? null : 'Enter the 4 digits of the PIN.');
+/** @typedef {import('./song-fields.js').InputError} InputError */
 
-/** Why a cleaned nickname cannot be sent, or null when it can. @param {string} nickname */
-export const nicknameError = (nickname) => (nickname === '' ? 'Enter a nickname.' : null);
+/** Why the digits cannot be sent, or null when they can. @param {string} pin @returns {InputError | null} */
+export const pinError = (pin) => (pin.length === PIN_LENGTH ? null : { code: 'pin-incomplete' });
+
+/** Why a cleaned nickname cannot be sent, or null when it can. @param {string} nickname @returns {InputError | null} */
+export const nicknameError = (nickname) => (nickname === '' ? { code: 'nickname-missing' } : null);

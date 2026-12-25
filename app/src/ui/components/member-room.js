@@ -3,7 +3,7 @@
 // the link that plays its setlist and the question before it is left. Pure: state in, HTML
 // out. The names come from other people: html escapes them as every value.
 
-import { connectionLine } from '../../domain/room-messages.js';
+import { connectionLine } from '../wording/room-messages.js';
 import { html } from '../html.js';
 import { playGuestHash } from '../routes.js';
 import { dialog } from './dialog.js';

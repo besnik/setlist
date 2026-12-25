@@ -3,8 +3,8 @@
 // members with their right to switch and Remove, Lock and End room (T-225). The live part is rendered again on every
 // change (roomLive). A pure view: state in, HTML out; the names come from other people.
 
-import { dayAndTime } from '../../domain/day-time.js';
-import { roomLine } from '../../domain/room-messages.js';
+import { dayAndTime } from '../wording/day-time.js';
+import { roomLine } from '../wording/room-messages.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { playRoomLink, roomStateText, waitingText } from '../components/led-rooms.js';

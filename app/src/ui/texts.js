@@ -14,8 +14,8 @@ import { LANGUAGES } from './texts/languages.js';
 
 /** @typedef {import('./texts/languages.js').Dictionary} Dictionary */
 
-/** A dictionary with the plural rules of its language. */
-const shownAs = (/** @type {string} */ code, /** @type {Dictionary} */ texts) => ({ code, texts, plurals: new Intl.PluralRules(code) });
+/** A dictionary with the plural rules of its language and the locale of its dates: English writes the day before the month, as in Britain. */
+const shownAs = (/** @type {string} */ code, /** @type {Dictionary} */ texts) => ({ code, texts, plurals: new Intl.PluralRules(code), dates: code === 'en' ? 'en-GB' : code });
 
 const ENGLISH = shownAs('en', english);
 let shown = ENGLISH;
@@ -39,6 +39,15 @@ export function t(key, values = {}) {
 export function tParts(key, pieces) {
   return html`${partsOf(key, pieces)}`;
 }
+
+/**
+ * A date or a time as the language shown writes it, in the device's time zone. The lines
+ * of the app are in ui/wording/day-time.js.
+ * @param {Date} date
+ * @param {Intl.DateTimeFormatOptions} options
+ * @returns {string}
+ */
+export const dateText = (date, options) => new Intl.DateTimeFormat(shown.dates, options).format(date);
 
 /**
  * Shows the app in a language from now on: loads its dictionary, or English when that fails.

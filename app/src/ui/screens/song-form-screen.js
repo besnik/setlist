@@ -148,7 +148,7 @@ export function createSongFormScreen() {
         const typed = { ...read(), tags: tags.typedTags() };
         const fields = cleanFields(typed);
         const errors = songFieldErrors(fields);
-        tags.settle(errors.find((error) => error.field === 'tags')?.message ?? '');
+        tags.settle(errors.find((error) => error.field === 'tags') ?? null);
         // The form keeps showing what was typed; the failure message goes until this Save fails.
         state = { ...state, fields: read(), errors, failure: null };
         if (errors.length > 0) {
