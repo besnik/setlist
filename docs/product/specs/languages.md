@@ -84,7 +84,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak words are confirmed too (CEO, 2026-12-25, T-263). The Czech ones are a proposal until a Czech reader confirms them (T-268); *knihovna*, *tag*, *intro* and *sync* follow the CEO's choice for Slovak.
+One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak and the Czech words are confirmed too (CEO, 2026-12-25, T-263 and T-268).
 
 | English | Slovak | Czech |
 |---|---|---|
