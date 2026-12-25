@@ -15,6 +15,13 @@ export default {
   'common.close': 'Close',
   'common.songs': { one: '{count} song', other: '{count} songs' },
   'common.setlists': { one: '{count} setlist', other: '{count} setlists' },
+  'common.version': 'Version {version}',
+  'common.unknownArtist': 'Unknown artist',
+  // How many songs or setlists are checked in a list, for both: "Selected: 2" is fine too.
+  'common.selected': '{count} selected',
+  // A list to choose songs from (Export songs, Choose songs): the songbook is empty; no song matches the search.
+  'common.noSongs': 'No songs yet.',
+  'common.noSongsFound': 'No songs found.',
 
   // A day and time inside a sentence or after it: "Last synced today at 18:04", "Ends tomorrow at 18:04".
   // {date} is "12 December" or "12 December 2025", written by the browser in the language.
@@ -38,9 +45,13 @@ export default {
   'error.noNotation': 'Choose a notation.',
   'error.notYoutube': 'Not a YouTube link.',
 
-  // The backup reminder on the Songs screen.
+  // The backup reminder on the Songs screen; `label` is its name, not seen.
+  'backup.label': 'Backup reminder',
   'backup.none': 'No backup yet',
   'backup.last': { one: 'Last backup: {count} day ago', other: 'Last backup: {count} days ago' },
+  'backup.why': 'Back up to keep a copy of your songs off this device.',
+  'backup.later': 'Not now',
+  'backup.now': 'Back up',
 
   // The live room: why it refused, how it ended, the connection to it.
   'room.offline': 'You are offline. Connect to the internet to join or start a room.',
@@ -77,10 +88,47 @@ export default {
   'tabs.setlists': 'Setlists',
   'tabs.band': 'Band',
 
+  // The menu behind the button with three dots; `more` is the name of both, not seen. The
+  // names of the exports are also the headings of their screens and messages.
+  'menu.more': 'More',
+  'menu.importFile': 'Import file',
+  'menu.exportSongs': 'Export songs',
+  'menu.exportSetlists': 'Export setlists',
+  'menu.backUp': 'Back up everything',
+  'menu.settings': 'Settings',
+  'menu.about': 'About Setlist',
+  'menu.startLiveRoom': 'Start live room',
+  'menu.exportSetlist': 'Export setlist',
+  'menu.exportSong': 'Export song',
+  'menu.printSong': 'Print song',
+  'menu.fullScreen': 'Full screen',
+
+  // The search field above a list of songs; the placeholder must fit a narrow phone. `label` is its name, not seen.
+  'search.placeholder': 'Search title, artist, tag',
+  'search.label': 'Search songs',
+  // The name of the row of tags below the search field, not seen.
+  'tagFilter.label': 'Filter by tag',
+
+  // The Songs screen.
+  'songs.add': 'Add song',
+  // Below the heading while searching: 3 of all 42 songs show.
+  'songs.shownOfAll': '{shown} of {all}',
+  'songs.empty.title': 'No songs yet',
+  'songs.empty.text': 'Add your first song, or import a file you exported before.',
+  // {text} is what the user searched for, {tag} the tag that is on.
+  'songs.noMatch.title': 'No songs match “{text}”',
+  'songs.noMatch.titleInTag': 'No songs match “{text}” in “{tag}”',
+  'songs.noMatch.text': 'Search looks in titles, artists and tags.',
+  'songs.noMatch.clear': 'Clear search',
+
+  // Export songs and Export setlists; `export` is the button. The message stands for every export and the backup.
+  'export.export': 'Export',
+  'export.noSetlists': 'No setlists yet.',
+  'export.readFailed': "Could not read your songs. The device's storage is not available.",
+
   // The About screen.
   'about.pitch': 'Your songs and setlists, ready for the stage.',
   'about.author': 'Made by Slavomir Hudak · Halite Studios',
-  'about.version': 'Version {version}',
   'about.guide.title': 'User guide',
   'about.guide.note': 'New here? Learn how to use Setlist.',
   'about.guide.open': 'Open',

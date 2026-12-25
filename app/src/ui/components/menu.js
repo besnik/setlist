@@ -9,11 +9,12 @@
 // items (ui/library-message.js renders a dialog there). One More menu per screen. Pure: the items in, HTML out.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 /**
  * @typedef {'import' | 'export' | 'backup' | 'settings' | 'info' | 'print' | 'full-screen' | 'live'} MenuIcon
- * @typedef {{ label: string, value: string, icon: MenuIcon, dividerBefore?: boolean }} MenuItem
- *   icon: the picture before the label (ICONS); dividerBefore: a line above the item,
+ * @typedef {{ label: () => string, value: string, icon: MenuIcon, dividerBefore?: boolean }} MenuItem
+ *   label: a function, so the item is in the language shown when the menu is drawn; icon: the picture before the label (ICONS); dividerBefore: a line above the item,
  *   between the groups of a menu
  */
 
@@ -23,19 +24,19 @@ export const LIBRARY_MESSAGE_ID = 'library-message';
 
 /** The items of the More menu of the Songs screen, in their order. @type {readonly MenuItem[]} */
 export const SONGS_MENU_ITEMS = Object.freeze([
-  { label: 'Import file', value: 'import-file', icon: 'import' },
-  { label: 'Export songs', value: 'export-songs', icon: 'export' },
-  { label: 'Back up everything', value: 'back-up', icon: 'backup' },
-  { label: 'Settings', value: 'settings', icon: 'settings', dividerBefore: true },
-  { label: 'About Setlist', value: 'about', icon: 'info' },
+  { label: () => t('menu.importFile'), value: 'import-file', icon: 'import' },
+  { label: () => t('menu.exportSongs'), value: 'export-songs', icon: 'export' },
+  { label: () => t('menu.backUp'), value: 'back-up', icon: 'backup' },
+  { label: () => t('menu.settings'), value: 'settings', icon: 'settings', dividerBefore: true },
+  { label: () => t('menu.about'), value: 'about', icon: 'info' },
 ]);
 
 /** The items of the More menu of the Setlists screen, in their order. @type {readonly MenuItem[]} */
 export const SETLISTS_MENU_ITEMS = Object.freeze([
-  { label: 'Import file', value: 'import-file', icon: 'import' },
-  { label: 'Export setlists', value: 'export-setlists', icon: 'export' },
-  { label: 'Settings', value: 'settings', icon: 'settings', dividerBefore: true },
-  { label: 'About Setlist', value: 'about', icon: 'info' },
+  { label: () => t('menu.importFile'), value: 'import-file', icon: 'import' },
+  { label: () => t('menu.exportSetlists'), value: 'export-setlists', icon: 'export' },
+  { label: () => t('menu.settings'), value: 'settings', icon: 'settings', dividerBefore: true },
+  { label: () => t('menu.about'), value: 'about', icon: 'info' },
 ]);
 
 /**
@@ -45,15 +46,15 @@ export const SETLISTS_MENU_ITEMS = Object.freeze([
  * @returns {MenuItem[]}
  */
 export const setlistMenuItems = ({ hasSongs }) => [
-  ...(hasSongs ? [/** @type {MenuItem} */ ({ label: 'Start live room', value: 'start-live-room', icon: 'live' })] : []),
-  { label: 'Export setlist', value: 'export-setlist', icon: 'export' },
+  ...(hasSongs ? [/** @type {MenuItem} */ ({ label: () => t('menu.startLiveRoom'), value: 'start-live-room', icon: 'live' })] : []),
+  { label: () => t('menu.exportSetlist'), value: 'export-setlist', icon: 'export' },
 ];
 
 /** The items of the More menu of the Song view. @type {readonly MenuItem[]} */
 export const SONG_MENU_ITEMS = Object.freeze([
-  { label: 'Export song', value: 'export-song', icon: 'export' },
-  { label: 'Print song', value: 'print-song', icon: 'print' },
-  { label: 'Full screen', value: 'full-screen', icon: 'full-screen' },
+  { label: () => t('menu.exportSong'), value: 'export-song', icon: 'export' },
+  { label: () => t('menu.printSong'), value: 'print-song', icon: 'print' },
+  { label: () => t('menu.fullScreen'), value: 'full-screen', icon: 'full-screen' },
 ]);
 
 // The pictures of the items: 20 px, drawn with a 2 px line in the muted color (a menu
@@ -88,12 +89,12 @@ export function menu({ id, label, items }) {
 
 /** @param {MenuItem} item @param {boolean} focused */
 function menuItem({ label, value, icon, dividerBefore }, focused) {
-  return html`${dividerBefore && html`<div class="menu__divider" role="separator"></div>`}<button class="menu__item" type="button" role="menuitem" value="${value}" data-menu-item ${focused && 'autofocus'}><svg class="menu__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[icon]}"/></svg><span class="menu__label">${label}</span></button>`;
+  return html`${dividerBefore && html`<div class="menu__divider" role="separator"></div>`}<button class="menu__item" type="button" role="menuitem" value="${value}" data-menu-item ${focused && 'autofocus'}><svg class="menu__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[icon]}"/></svg><span class="menu__label">${label()}</span></button>`;
 }
 
 /** The More button, at the right of a screen's heading; it opens the More menu (moreMenu). */
 export function moreButton() {
-  return html`<button class="more-button" type="button" data-action="open-more" aria-label="More" title="More"
+  return html`<button class="more-button" type="button" data-action="open-more" aria-label="${t('menu.more')}" title="${t('menu.more')}"
     aria-haspopup="menu" aria-expanded="false" aria-controls="${MORE_MENU_ID}">${MORE_ICON}</button>`;
 }
 
@@ -103,6 +104,6 @@ export function moreButton() {
  * @param {readonly MenuItem[]} items
  */
 export function moreMenu(items) {
-  return html`${menu({ id: MORE_MENU_ID, label: 'More', items })}
+  return html`${menu({ id: MORE_MENU_ID, label: t('menu.more'), items })}
 <div id="${LIBRARY_MESSAGE_ID}"></div>`;
 }

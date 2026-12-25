@@ -37,14 +37,14 @@ export function exportSongsView({ songs, shown, checked, notation = DEFAULT_CHOR
   return html`
     <div id="export-failure"></div>
     <header class="export-header">
-      <h1>Export songs</h1>
+      <h1>${t('menu.exportSongs')}</h1>
       <p class="export-header__count" id="export-count">${exportCount(checked.size)}</p>
     </header>
     ${searchField('')}
     <div id="export-song-list">${exportSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
       { label: t('common.cancel'), action: 'cancel', variant: 'plain' },
-      { label: 'Export', action: 'export', variant: 'accent', disabled: checked.size === 0 },
+      { label: t('export.export'), action: 'export', variant: 'accent', disabled: checked.size === 0 },
     ])}
   `;
 }
@@ -54,7 +54,7 @@ export function exportSongsView({ songs, shown, checked, notation = DEFAULT_CHOR
  * @param {number} count
  */
 export function exportCount(count) {
-  return `${count} selected`;
+  return t('common.selected', { count });
 }
 
 /**
@@ -67,8 +67,8 @@ export function exportCount(count) {
  * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting of the key chips; As written when not given
  */
 export function exportSongList(songs, shown, checked, notation = DEFAULT_CHORD_NOTATION) {
-  if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
-  if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
+  if (songs.length === 0) return html`<p class="empty-state">${t('common.noSongs')}</p>`;
+  if (shown.length === 0) return html`<p class="empty-state">${t('common.noSongsFound')}</p>`;
   return html`<ul class="song-list card-list">${shown.map((song) => checkboxRow({
     action: 'toggle',
     item: song.id,

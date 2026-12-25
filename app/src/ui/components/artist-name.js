@@ -4,7 +4,9 @@
 // one place. Returns plain text; the caller puts it in its own element, and `html`
 // escapes it there.
 
+import { t } from '../texts.js';
+
 /** @param {string} artist the song's artist; empty when unknown */
 export function artistName(artist) {
-  return artist || 'Unknown artist';
+  return artist || t('common.unknownArtist');
 }

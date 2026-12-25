@@ -38,11 +38,11 @@ export function songsView({ songs, shown, query, tags = [], version, notation = 
     <div class="list-bar">
       <header class="page-header page-header--inline">
         <div class="page-header__text">
-          <h1>Songs</h1>
+          <h1>${t('tabs.songs')}</h1>
           <p class="page-header__count" id="song-count">${songCount(songs, shown, query)}</p>
         </div>
         <div class="page-header__actions">
-          <a class="add-button" href="${NEW_SONG_HASH}" aria-label="Add song" title="Add song">${PLUS_ICON}</a>
+          <a class="add-button" href="${NEW_SONG_HASH}" aria-label="${t('songs.add')}" title="${t('songs.add')}">${PLUS_ICON}</a>
           ${moreButton()}
         </div>
       </header>
@@ -63,12 +63,12 @@ export function songsView({ songs, shown, query, tags = [], version, notation = 
  * @param {number | null} days whole days since the last backup; null when none
  */
 export function backupReminder(days) {
-  return html`<section class="reminder-card" aria-label="Backup reminder">
+  return html`<section class="reminder-card" aria-label="${t('backup.label')}">
       <p class="reminder-card__title">${days === null ? t('backup.none') : t('backup.last', { count: days })}</p>
-      <p class="reminder-card__text">Back up to keep a copy of your songs off this device.</p>
+      <p class="reminder-card__text">${t('backup.why')}</p>
       <div class="reminder-card__buttons">
-        <button class="pill-button pill-button--plain reminder-card__later" type="button" data-action="backup-later">Not now</button>
-        <button class="pill-button pill-button--accent-outline" type="button" data-action="backup-now">Back up</button>
+        <button class="pill-button pill-button--plain reminder-card__later" type="button" data-action="backup-later">${t('backup.later')}</button>
+        <button class="pill-button pill-button--accent-outline" type="button" data-action="backup-now">${t('backup.now')}</button>
       </div>
     </section>`;
 }
@@ -78,7 +78,7 @@ export function backupReminder(days) {
  * @param {string} version
  */
 export function versionLine(version) {
-  return html`<p class="version-line">Version ${version}</p>`;
+  return html`<p class="version-line">${t('common.version', { version })}</p>`;
 }
 
 /**
@@ -89,7 +89,7 @@ export function versionLine(version) {
  * @param {import('../../domain/song-search.js').SongQuery} query
  */
 export function songCount(songs, shown, query) {
-  return isFiltered(query) ? `${shown.length} of ${songs.length}` : t('common.songs', { count: songs.length });
+  return isFiltered(query) ? t('songs.shownOfAll', { shown: shown.length, all: songs.length }) : t('common.songs', { count: songs.length });
 }
 
 // The empty songbook's icon: a music note, 40 px, the tab icon's lines (guidelines, Empty state).
@@ -111,20 +111,20 @@ export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query 
   if (songs.length === 0) {
     return html`<div class="empty-state empty-state--actions">
       ${NOTE_ICON}
-      <p class="empty-state__title">No songs yet</p>
-      <p class="empty-state__text">Add your first song, or import a file you exported before.</p>
+      <p class="empty-state__title">${t('songs.empty.title')}</p>
+      <p class="empty-state__text">${t('songs.empty.text')}</p>
       <div class="empty-state__buttons">
-        <button class="pill-button pill-button--plain-outline" type="button" data-action="import-file">Import file</button>
-        <a class="pill-button pill-button--accent" href="${NEW_SONG_HASH}">Add song</a>
+        <button class="pill-button pill-button--plain-outline" type="button" data-action="import-file">${t('menu.importFile')}</button>
+        <a class="pill-button pill-button--accent" href="${NEW_SONG_HASH}">${t('songs.add')}</a>
       </div>
     </div>`;
   }
   if (shown.length === 0) {
     return html`<div class="empty-state empty-state--actions">
       <p class="empty-state__title">${noMatchTitle(query.text.trim(), tags.find(({ key }) => key === query.tag)?.tag ?? '')}</p>
-      <p class="empty-state__text">Search looks in titles, artists and tags.</p>
+      <p class="empty-state__text">${t('songs.noMatch.text')}</p>
       <div class="empty-state__buttons">
-        <button class="pill-button pill-button--plain-outline" type="button" data-action="clear-search">Clear search</button>
+        <button class="pill-button pill-button--plain-outline" type="button" data-action="clear-search">${t('songs.noMatch.clear')}</button>
       </div>
     </div>`;
   }
@@ -137,5 +137,5 @@ export function songList(songs, shown, notation = DEFAULT_CHORD_NOTATION, query 
  * @param {string} tagName the name of the tag that is on; '' for none
  */
 function noMatchTitle(text, tagName) {
-  return tagName === '' ? `No songs match “${text}”` : `No songs match “${text}” in “${tagName}”`;
+  return tagName === '' ? t('songs.noMatch.title', { text }) : t('songs.noMatch.titleInTag', { text, tag: tagName });
 }

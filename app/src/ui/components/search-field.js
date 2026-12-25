@@ -6,6 +6,7 @@
 // is the browser's own, where it has one.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 // The magnifier: 20 px, 2 px stroke in the muted color (CSS); decoration only.
 const MAGNIFIER = html`<svg class="search-box__icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
@@ -13,6 +14,6 @@ const MAGNIFIER = html`<svg class="search-box__icon" width="20" height="20" view
 
 /** @param {string} text the search text to show, e.g. the screen's kept query text */
 export function searchField(text) {
-  return html`<div class="search-box">${MAGNIFIER}<input class="search-field" type="search" placeholder="Search title, artist, tag"
-    aria-label="Search songs" autocomplete="off" value="${text}" data-action="search"></div>`;
+  return html`<div class="search-box">${MAGNIFIER}<input class="search-field" type="search" placeholder="${t('search.placeholder')}"
+    aria-label="${t('search.label')}" autocomplete="off" value="${text}" data-action="search"></div>`;
 }

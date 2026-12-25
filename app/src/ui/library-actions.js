@@ -38,11 +38,12 @@ import { setlistExport, sortSetlists } from '../domain/setlists.js';
 import { sortSongs } from '../domain/songs.js';
 import { sendFile } from './files.js';
 import { importFile } from './import-flow.js';
-import { READ_FAILURE, showMessage } from './library-message.js';
+import { showMessage } from './library-message.js';
 import { openMenu } from './menu.js';
 import { MORE_MENU_ID } from './components/menu.js';
 import { openStartRoom } from './start-room.js';
 import { ABOUT_HASH, EXPORT_SETLISTS_HASH, EXPORT_SONGS_HASH, SETLISTS_HASH, SETTINGS_HASH } from './routes.js';
+import { t } from './texts.js';
 
 /** @typedef {(button: HTMLElement) => Promise<unknown> | void} ItemAction what a menu item does; `button` is the More button */
 
@@ -128,7 +129,7 @@ function moreButtonAction(items) {
  * @returns {Promise<boolean>} whether the file was sent out
  */
 export async function backUpEverything(button) {
-  const library = await readForExport('Back up everything', button);
+  const library = await readForExport(t('menu.backUp'), button);
   if (!library) return false;
   const now = new Date();
   const text = writeLibraryFile({ songs: sortSongs(library.songs), setlists: sortSetlists(library.setlists) }, now.toISOString());
@@ -143,7 +144,7 @@ export async function backUpEverything(button) {
  *   was written) and the screen still shows
  */
 async function exportSetlist(setlistId, button) {
-  const library = await readForExport('Export setlist', button);
+  const library = await readForExport(t('menu.exportSetlist'), button);
   if (!library) return;
   const setlist = library.setlists.find(({ id }) => id === setlistId);
   // Deleted meanwhile: 'gone' only while the screen still shows (its More button is in the page).
@@ -158,7 +159,7 @@ async function exportSetlist(setlistId, button) {
  *   written) and the screen still shows
  */
 async function exportSong(songId, button) {
-  const library = await readForExport('Export song', button);
+  const library = await readForExport(t('menu.exportSong'), button);
   if (!library) return;
   const song = library.songs.find(({ id }) => id === songId);
   // Deleted meanwhile: 'gone' only while the screen still shows (its More button is in the page).
@@ -178,7 +179,7 @@ async function readForExport(title, button) {
     return await readLibrary();
   } catch (failure) {
     if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
-    await showMessage(title, [READ_FAILURE], button);
+    await showMessage(title, [t('export.readFailed')], button);
     return null;
   }
 }

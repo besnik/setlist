@@ -8,6 +8,7 @@
 // without drawing the row again. A songbook without tags has no row.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 /**
  * The row of tag chips, or nothing when the songbook has no tags.
@@ -16,6 +17,6 @@ import { html } from '../html.js';
  */
 export function tagFilter(tags, on) {
   if (tags.length === 0) return html``;
-  return html`<div class="tag-filter" role="group" aria-label="Filter by tag">${tags.map(({ tag, key }) => html`<button
+  return html`<div class="tag-filter" role="group" aria-label="${t('tagFilter.label')}">${tags.map(({ tag, key }) => html`<button
     class="tag-pill tag-filter__chip" type="button" data-action="tag-filter" data-item="${key}" aria-pressed="${String(key === on)}">${tag}</button>`)}</div>`;
 }
