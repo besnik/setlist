@@ -14,7 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
-| T-270 | change | **An icon at the heading of every section in Settings** (CEO, 2026-12-25, from the prototype of T-265): the *Language* section gets a globe at its heading; the other sections (Chords, Play mode, Theme, Sync, Live room, Data) get an icon in the same style, so the screen looks like one whole and a section is found at a glance. The headings keep their words, the icons are decoration for a screen reader. The set of icons is shown to the CEO first, on the real screen. After T-265 | standard — one component and its styles, no new mechanism | [Settings screen](../product/specs/settings.md#settings-screen-m009) | M300 | approved | — |
+| T-270 | change | **An icon at the heading of every section in Settings** (CEO, 2026-12-25, from the prototype of T-265): the *Language* section has a globe at its heading; the other sections (Chords, Play mode, Theme, Sync, Live room, Data) get an icon in the same style, so the screen looks like one whole and a section is found at a glance. The headings keep their words, the icons are decoration for a screen reader. The set of icons is shown to the CEO first, on the real screen. After T-265 | standard — one component and its styles, no new mechanism | [Settings screen](../product/specs/settings.md#settings-screen-m009) | M300 | approved | — |
 
 ## Closed
 
