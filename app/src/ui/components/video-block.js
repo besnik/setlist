@@ -11,6 +11,7 @@
 import { html } from '../html.js';
 import { PLAY_ICON } from './play-icon.js';
 import { youtubeEmbedUrl, youtubeVideoId, youtubeWatchUrl } from '../../domain/youtube.js';
+import { t } from '../texts.js';
 
 /** The id of the box, which ui/video.js fills with the button or the player. */
 export const VIDEO_BOX_ID = 'video-box';
@@ -32,8 +33,8 @@ export function videoBlock(song, online = true) {
   return html`
     <div class="video-block">
       <div class="video-block__head">
-        <span class="video-block__title">Video</span>
-        <a class="video-block__link" href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer" aria-label="Open in YouTube">${EXTERNAL_ICON}</a>
+        <span class="video-block__title">${t('video.title')}</span>
+        <a class="video-block__link" href="${youtubeWatchUrl(id)}" target="_blank" rel="noopener noreferrer" aria-label="${t('video.openInYoutube')}">${EXTERNAL_ICON}</a>
       </div>
       <div class="video-block__box" id="${VIDEO_BOX_ID}">${videoButton(song.title, online)}</div>
     </div>
@@ -48,16 +49,16 @@ export function videoBlock(song, online = true) {
 export function videoButton(title, online) {
   return online
     ? html`
-      <button class="video-block__play" type="button" data-action="play-video" aria-label="Play video: ${title}">
+      <button class="video-block__play" type="button" data-action="play-video" aria-label="${t('video.playTitle', { title })}">
         <span class="video-block__icon">${PLAY_ICON}</span>
-        <span class="video-block__text">Play video</span>
+        <span class="video-block__text">${t('video.play')}</span>
       </button>
     `
     : html`
-      <button class="video-block__play" type="button" data-action="play-video" aria-label="Play video: ${title}"
+      <button class="video-block__play" type="button" data-action="play-video" aria-label="${t('video.playTitle', { title })}"
         aria-describedby="${OFFLINE_TEXT_ID}" disabled>
         <span class="video-block__icon">${PLAY_ICON}</span>
-        <span class="video-block__text" id="${OFFLINE_TEXT_ID}">The video needs an internet connection.</span>
+        <span class="video-block__text" id="${OFFLINE_TEXT_ID}">${t('video.offline')}</span>
       </button>
     `;
 }
@@ -72,7 +73,7 @@ export function videoButton(title, online) {
  */
 export function videoPlayer(id, title) {
   return html`
-    <iframe class="video-block__player" src="${youtubeEmbedUrl(id)}" title="Video: ${title}"
+    <iframe class="video-block__player" src="${youtubeEmbedUrl(id)}" title="${t('video.player', { title })}"
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
       referrerpolicy="strict-origin-when-cross-origin"></iframe>
   `;

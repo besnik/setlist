@@ -55,7 +55,7 @@ export const setlistMenuItems = ({ hasSongs }) => [
 export const SONG_MENU_ITEMS = Object.freeze([
   { label: () => t('menu.exportSong'), value: 'export-song', icon: 'export' },
   { label: () => t('menu.printSong'), value: 'print-song', icon: 'print' },
-  { label: () => t('menu.fullScreen'), value: 'full-screen', icon: 'full-screen' },
+  { label: () => t('common.fullScreen'), value: 'full-screen', icon: 'full-screen' },
 ]);
 
 // The pictures of the items: 20 px, drawn with a 2 px line in the muted color (a menu

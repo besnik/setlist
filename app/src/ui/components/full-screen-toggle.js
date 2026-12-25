@@ -6,12 +6,13 @@
 
 import { html } from '../html.js';
 import { FULL_SCREEN_ICON, stageButton } from './stage-button.js';
+import { t } from '../texts.js';
 
 /** The class of the corner's place; ui/full-screen.js finds the toggle in it. */
 export const FULL_SCREEN_CORNER = 'full-screen-corner';
 
 export function fullScreenCorner() {
   return html`<div class="${FULL_SCREEN_CORNER}">
-    ${stageButton({ name: 'Full screen', action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: true })}
+    ${stageButton({ name: t('common.fullScreen'), action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: true })}
   </div>`;
 }

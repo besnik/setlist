@@ -15,7 +15,7 @@ const song = (changes = {}) => ({
   text: 'E      H7\nla la la', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', ...changes,
 });
 const text = (markup) => String(markup).replace(/<[^>]*>/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
-const MARK = '<span class="unreadable-chord" title="Can\x27t be transposed">';
+const MARK = '<span class="unreadable-chord" title="Can&#39;t be transposed">';
 const panelOf = (changes, failed = false) => {
   const shown = song(changes);
   return String(unreadablePanel(shown, unreadableReport(shown), failed));

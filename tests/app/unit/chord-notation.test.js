@@ -23,7 +23,7 @@ const song = (changes = {}) => ({
   text: 'Hm      B\nla la la', createdAt: '2026-12-01T10:00:00.000Z', updatedAt: '2026-12-01T10:00:00.000Z', ...changes,
 });
 const text = (markup) => String(markup).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
-const MARK = '<span class="unreadable-chord" title="Can\x27t be transposed">';
+const MARK = '<span class="unreadable-chord" title="Can&#39;t be transposed">';
 /** A line of a plain song as the sheet shows it (components/plain-sheet.js), not transposed. */
 const line = (shown, notation, chosen) => {
   if (!isChordLine(shown)) return shown;

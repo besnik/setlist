@@ -63,9 +63,15 @@ html:has(#app[data-screen="song"]) body > :not(#app),
   font-size: inherit;
 }
 
-/* The key chip brings its own " · Key: ". */
+/* " · Key: " between the artist and the key; its text is in the page, in the language
+   of the app. A song without a key shows only the artist. */
 #app[data-screen="song"] .song-header__artist::after {
   content: none;
+}
+
+#app[data-screen="song"] .song-header__artist:not([data-key-label=""])::after {
+  content: " · " attr(data-key-label);
+  margin: 0;
 }
 
 /* The key as plain text, as the key chip shows it (also "G → A" when transposed);
@@ -78,10 +84,6 @@ html:has(#app[data-screen="song"]) body > :not(#app),
   background: none;
   color: inherit;
   font: inherit;
-}
-
-#app[data-screen="song"] .key-chip::before {
-  content: " · Key: ";
 }
 
 #app[data-screen="song"] .song-header button:not(.key-chip),

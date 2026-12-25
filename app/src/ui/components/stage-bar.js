@@ -25,19 +25,19 @@ export function stageBar({ editHash, fontSize, columns, fullScreen, room = '', m
   return html`
     <div class="stage-bar">
       ${stageButton({ name: t('common.close'), action: 'close-stage', content: CLOSE_ICON, plain: true })}
-      ${editHash !== null && stageButton({ name: 'Edit song', href: editHash, content: EDIT_ICON, plain: true })}
+      ${editHash !== null && stageButton({ name: t('common.editSong'), href: editHash, content: EDIT_ICON, plain: true })}
       ${room}
       <span class="stage-bar__title" aria-hidden="true"></span>
       <div class="stage-bar__end">
         <div class="stage-bar__columns" hidden>
-          ${stageButton({ name: 'Columns', action: 'toggle-columns', content: COLUMNS_ICON, pressed: columns === 'columns' })}
+          ${stageButton({ name: t('stage.columns'), action: 'toggle-columns', content: COLUMNS_ICON, pressed: columns === 'columns' })}
           <span class="stage-bar__separator"></span>
         </div>
-        ${fullScreen !== undefined && stageButton({ name: 'Full screen', action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: fullScreen })}
-        <div class="stage-bar__size" role="group" aria-label="Text size">
-          ${stageButton({ name: 'Smaller text', action: 'smaller-text', content: 'A−', disabled: !canShrinkFontSize(fontSize) })}
+        ${fullScreen !== undefined && stageButton({ name: t('common.fullScreen'), action: 'toggle-full-screen', content: FULL_SCREEN_ICON, pressed: fullScreen })}
+        <div class="stage-bar__size" role="group" aria-label="${t('stage.textSize')}">
+          ${stageButton({ name: t('stage.smallerText'), action: 'smaller-text', content: 'A−', disabled: !canShrinkFontSize(fontSize) })}
           <span class="stage-bar__divider"></span>
-          ${stageButton({ name: 'Larger text', action: 'larger-text', content: 'A+', disabled: !canGrowFontSize(fontSize) })}
+          ${stageButton({ name: t('stage.largerText'), action: 'larger-text', content: 'A+', disabled: !canGrowFontSize(fontSize) })}
         </div>
         ${more}
       </div>
