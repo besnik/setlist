@@ -15,7 +15,7 @@ export default {
   'common.close': 'Close',
   'common.save': 'Save',
   'common.delete': 'Delete',
-  // Shows for two seconds in place of the text of a copy button.
+  // Shows for two seconds in place of the text of a copy button; a screen reader also says it.
   'common.copied': 'Copied',
   'common.editSong': 'Edit song',
   'common.tags': 'Tags',
@@ -148,7 +148,7 @@ export default {
   'songForm.video.hint': 'Optional, a YouTube link, e.g. https://youtu.be/…',
   // A small mark below a field the app filled in from the pasted text.
   'songForm.fromText': 'from text',
-  // The last line of the form; the dates are "28 Nov 2026".
+  // The last line of the form: when the song was added and edited (both words speak of the song); the dates are "28 Nov 2026".
   'songForm.idLine': 'ID {id} · added {added}',
   'songForm.idLineEdited': 'ID {id} · added {added} · edited {edited}',
   'songForm.saveFailed': "Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.",
@@ -184,6 +184,7 @@ export default {
   // The chords stand above their syllables: keep them in place when the lyrics change (\n ends a line).
   'help.format.plain.example': 'G           C        G\nAmazing grace, how sweet',
   'help.format.chordpro': '{name} — chords in square brackets, right before the syllable they belong to. Chords stay on their syllables when a line wraps on a small screen:',
+  // The same lyrics as in the example above.
   'help.format.chordpro.example': '[G]Amazing [C]grace, how [G]sweet',
   // The placeholders are what the user writes in the text: {sov} and {eov} around a verse,
   // {soc} and {eoc} around a chorus, {comment} is "{c: Capo 2}".
@@ -207,11 +208,11 @@ export default {
   // The block above the fields of New song: paste a song, and the fields fill in.
   'startBlock.title': 'Paste a song',
   'startBlock.text': 'Copy a ChordPro text, then paste it here. The fields fill in by themselves.',
-  // Also named in `aiPrompt.text`.
   'startBlock.paste': 'Paste from clipboard',
   'startBlock.pasteAgain': 'Paste again',
   'startBlock.undo': 'Undo paste',
   'startBlock.byHand': 'or fill in the song by hand',
+  // In place of the paste area once the user typed a text into the Text field.
   'startBlock.typed': 'Song text in the form.',
   // {fields} are labels of the form: "Title, Artist, Key".
   'startBlock.pasted': 'Text pasted. Filled in: {fields}.',
@@ -219,8 +220,8 @@ export default {
   'startBlock.fromFile': 'Text from the file. Filled in: {fields}.',
   'startBlock.fromFileNothing': 'Text from the file. Nothing to fill in.',
   'startBlock.clipboardEmpty': 'The clipboard is empty. Copy the song text first.',
-  // "Text" is the label of the field, `songForm.text`.
-  'startBlock.clipboardFailed': 'The clipboard was not pasted. Tap again, or paste the text into the Text field.',
+  // {field} is the label of the field, `songForm.text`.
+  'startBlock.clipboardFailed': 'The clipboard was not pasted. Tap again, or paste the text into the {field} field.',
   'startBlock.replace.question': 'Replace the text?',
   'startBlock.replace.text': 'The song text you have will be replaced by the pasted one.',
   'startBlock.replace': 'Replace',
@@ -228,8 +229,8 @@ export default {
   // The window with the prompt for an AI chat; the prompt itself stays in English.
   'aiPrompt.open': 'No ChordPro yet? Use the AI prompt',
   'aiPrompt.title': 'AI prompt',
-  // "Paste from clipboard" is the button `startBlock.paste`.
-  'aiPrompt.text': "Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI's answer and tap Paste from clipboard.",
+  // {button} is the name of the button, `startBlock.paste`.
+  'aiPrompt.text': "Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI's answer and tap {button}.",
   // The name of the box with the prompt, not seen.
   'aiPrompt.label': 'Prompt',
   'aiPrompt.copy': 'Copy to clipboard',

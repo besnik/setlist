@@ -40,7 +40,7 @@ export const typedStatus = () => t('startBlock.typed');
 /** The statuses of Paste from clipboard when nothing is pasted (calm, not errors). */
 export const CLIPBOARD_STATUS = Object.freeze({
   empty: () => t('startBlock.clipboardEmpty'),
-  failed: () => t('startBlock.clipboardFailed'),
+  failed: () => t('startBlock.clipboardFailed', { field: t('songForm.text') }),
 });
 
 // The labels of the fields autofill fills (domain/song-autofill.js), as in the form.

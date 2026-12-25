@@ -50,7 +50,7 @@ export function aiPromptDialog() {
     id: AI_PROMPT_IDS.dialog,
     title: t('aiPrompt.title'),
     content: html`
-      <p>${t('aiPrompt.text')}</p>
+      <p>${t('aiPrompt.text', { button: t('startBlock.paste') })}</p>
       <textarea class="ai-prompt__text" id="${AI_PROMPT_IDS.prompt}" rows="10" readonly aria-label="${t('aiPrompt.label')}"
         autocapitalize="off" autocorrect="off" spellcheck="false">
 ${AI_PROMPT}</textarea>
