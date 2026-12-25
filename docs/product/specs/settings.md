@@ -209,7 +209,7 @@ Chosen by the CEO from a prototype (2026-12-11): the **business card** layout. R
 │ └──┘                           │
 │ ┌────────────────────────────┐ │
 │ │          ┌────┐            │ │  card, centered:
-│ │          │ S  │            │ │  app icon
+│ │          │icon│            │ │  app icon
 │ │          └────┘            │ │
 │ │          Setlist           │ │  h1
 │ │ Your songs and setlists,   │ │  muted

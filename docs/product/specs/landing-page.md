@@ -84,7 +84,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 
 - **Tokens copied, not linked:** the page has its own `setlist/landing.css` with the colour, type and spacing values copied from the app's tokens — the Orange accent only, light and dark by `prefers-color-scheme` (no theme switch). The app's `tokens.css` is not linked across sites: the page must not break when the app's styles change.
 - **Fonts:** Bricolage Grotesque 700 (headings) and DM Sans 400 and 600 (text), the app's WOFF2 files with their OFL licence files copied into `setlist/fonts/`; `font-display: swap`. No JetBrains Mono (no song text on the page).
-- **Icon:** the app's icon (`icon-192.png`) in the header and as the page's favicon.
+- **Icon:** the app's icon (`icon-192.png`) in the header and its small logo (`favicon-48.png`) as the page's favicon, both copied from `app/assets/icons/`.
 - **Column:** one centered column with the app's content width and gutters; some sections use a somewhat wider row. Mobile first from 320 px wide; nothing widens the page.
 - **Buttons:** pill buttons at least 44 px high (the app's touch size); *Open the app* filled in the accent, *Read the guide* outlined. Both stay on one row from 360 px wide and stack below it.
 - **Screenshots:** in a rounded frame with a thin line border, so the light screenshots read on the dark page too.

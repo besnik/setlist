@@ -59,8 +59,9 @@ Tokens: [design guidelines](../design/guidelines.md).
 
 ### App icon and install
 
-- The icon (chosen by the CEO from a prototype of four variants, T-155, 2026-12-16): a rounded square with a diagonal blend of orange from light (top left) to deep (bottom right) — the same blend as the filled accent buttons — and a white bold "S" in the display font, centered, with a soft shadow. Rejected: today's flat icon kept, a dark tile, a list mark. The icon stays orange whatever accent colour is chosen in Settings.
-- The "S" stays inside the central safe zone, so Android can cut the icon into a circle, a squircle or a rounded square without cutting the letter. There is a rounded icon for browsers and Windows, a full-bleed *maskable* one for Android and a full-bleed one for the iPhone home screen (which rounds the corners itself).
+- The icon (drawn by the CEO, T-280, 2026-12-25; it replaces the white "S" of T-155): the outline of a guitar pick with a setlist in it — three lines, a play triangle before the first one and dots before the others — off-white with a soft shadow, on a diagonal blend of orange from light (top left) to deep (bottom right), close to the blend of the filled accent buttons. Rejected: a round blend, a neon glow, other colours. The icon stays orange whatever accent colour is chosen in Settings.
+- One drawing for every device: it stays inside the central safe zone, so Android can cut the icon into a circle, a squircle or a rounded square without cutting the pick. There is a rounded icon for browsers and Windows, a full-bleed *maskable* one for Android and a full-bleed one for the iPhone home screen (which rounds the corners itself).
+- Rule: the browser tab of the app, the user guide and *Terms and privacy* shows a **small logo** — the same pick with a thicker outline and three plain lines, almost to the edge — because the full drawing cannot be read at 16 px.
 - Name and short name: "Setlist".
 - Splash screen and window background (Android) are dark — a short dark splash is harmless in daylight and never blinds on a dark stage. The window bar follows the theme. On Windows in light mode the window may show the dark background for a moment while starting — accepted.
 - iPhone: status bar in the default style, content below it (no `viewport-fit=cover`).

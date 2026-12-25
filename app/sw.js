@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.25.23';
+const VERSION = '2026.12.25.25';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -270,6 +270,7 @@ const FILES = [
   'assets/fonts/jetbrains-mono-400.woff2',
   'assets/fonts/jetbrains-mono-700.woff2',
   'assets/icons/apple-touch-icon-180.png',
+  'assets/icons/favicon-48.png',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   'assets/icons/icon-maskable-512.png',

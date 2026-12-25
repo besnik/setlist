@@ -51,6 +51,13 @@ test('the manifest icons exist and have the stated sizes', () => {
   }
 });
 
+// Rule (App icon): the browser tab shows the small logo.
+test('the page has the icon for the browser tab', () => {
+  const icon = /<link rel="icon" href="([^"]+)" sizes="([^"]+)">/.exec(html);
+  assert.ok(icon, 'icon');
+  assert.equal(pngSize(readFileSync(new URL(icon[1], APP))), icon[2]);
+});
+
 // Rules (Install): the page links the manifest; on the iPhone, Add to Home Screen uses
 // the 180 px icon and the name "Setlist".
 test('the page links the manifest and has the iPhone home screen icon and title', () => {
