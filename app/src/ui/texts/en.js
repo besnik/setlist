@@ -179,7 +179,7 @@ export default {
   'joinRoom.pin.hint': 'The leader of the room tells you the PIN.',
   'joinRoom.nickname.hint': 'The band sees this name.',
   'joinRoom.leads': 'This device leads a live room, so it cannot join another one.',
-  // While the leader decides; use a colon or quotes where the nickname would need an ending.
+  // While the leader decides; use a colon or quotes where the nickname would need an ending, and no past tense that tells a man from a woman: "Your request to join as: {nickname}."
   'joinRoom.askedAs': 'You asked to join as {nickname}.',
   // The leader let the user in: the heading, and the setlist that came; {songs} is `common.songs`.
   'joinRoom.in': 'You are in',
@@ -228,7 +228,7 @@ export default {
 
   // The room in play mode. `room` is the name of the button that opens its panel, not seen, followed by the state: "Room, Following".
   'playRoom.room': 'Room',
-  // What this device does in the room: leads it, may change the song for everyone, goes with the room's song, or shows another song.
+  // What this device does in the room: leads it, may change the song for everyone, goes with the room's song, or shows another song. The words must fit a man and a woman.
   'playRoom.leading': 'Leading',
   'playRoom.canSwitch': 'Can switch',
   'playRoom.following': 'Following',
