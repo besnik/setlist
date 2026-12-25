@@ -15,10 +15,13 @@ export default {
   'common.close': 'Close',
   'common.save': 'Save',
   'common.delete': 'Delete',
+  'common.done': 'Done',
   // Shows for two seconds in place of the text of a copy button; a screen reader also says it.
   'common.copied': 'Copied',
   'common.editSong': 'Edit song',
   'common.tags': 'Tags',
+  // The item of the menu and the button of the Song view and play mode.
+  'common.fullScreen': 'Full screen',
   'common.songs': { one: '{count} song', other: '{count} songs' },
   'common.setlists': { one: '{count} setlist', other: '{count} setlists' },
   'common.version': 'Version {version}',
@@ -108,7 +111,6 @@ export default {
   'menu.exportSetlist': 'Export setlist',
   'menu.exportSong': 'Export song',
   'menu.printSong': 'Print song',
-  'menu.fullScreen': 'Full screen',
 
   // The search field above a list of songs; the placeholder must fit a narrow phone. `label` is its name, not seen.
   'search.placeholder': 'Search title, artist, tag',
@@ -127,6 +129,76 @@ export default {
   'songs.noMatch.titleInTag': 'No songs match “{text}” in “{tag}”',
   'songs.noMatch.text': 'Search looks in titles, artists and tags.',
   'songs.noMatch.clear': 'Clear search',
+
+  // The bar at the top of the Song view and play mode: names of buttons, not seen; `textSize` names the two buttons A− and A+.
+  'stage.columns': 'Columns',
+  'stage.textSize': 'Text size',
+  'stage.smallerText': 'Smaller text',
+  'stage.largerText': 'Larger text',
+
+  // The song on the Song view and in play mode.
+  // On paper only, between the artist and the key: "Percy Montrose · Key: C".
+  'song.printedKey': 'Key:',
+  // Where the song's text comes from, e.g. the name of a website; below the song.
+  'song.source': 'Source: {source}',
+  // The name of the button "+2" after the first three tags, not seen.
+  'song.moreTags': { one: 'Show {count} more tag', other: 'Show {count} more tags' },
+  // The button of a private note longer than five lines: shows the whole note, then folds it.
+  'songNote.more': 'More',
+  'songNote.less': 'Less',
+
+  // The panel below the key of a song. `title` is also the button of a song without a key.
+  'transpose.title': 'Transpose',
+  'transpose.down': 'Transpose down',
+  'transpose.up': 'Transpose up',
+  // Below the key in the panel: the song is not transposed, or by how much; {shift} is the count with its sign, "+3" or "−2".
+  'transpose.originalKey': 'original key',
+  'transpose.semitones': { one: '{shift} semitone', other: '{shift} semitones' },
+  'transpose.reset': 'Reset',
+  // {key} is the original key, e.g. Am.
+  'transpose.resetTo': 'Reset to {key}',
+
+  // Chords the app cannot read: the mark of one in the song, the warning after the key and its panel. The names are not seen.
+  'unreadable.chord': "Can't be transposed",
+  'unreadable.name': "Chords that can't be transposed",
+  'unreadable.nameWithCount': "Chords that can't be transposed: {count}",
+  'unreadable.heading': { one: "{count} chord can't be transposed", other: "{count} chords can't be transposed" },
+  // The key of the song in the list of these chords.
+  'unreadable.key': 'Key {key}',
+  // Why; H and B are written chords, "B flat" is the note. The notations are named as in `notation.international` and `notation.german`.
+  'unreadable.hint.international': 'In International notation H is not a note name.',
+  'unreadable.hint.german': 'In German notation B already means B flat.',
+  // For any notation, e.g. a chord CΔ7. This text and the next one also show for a single chord: a form may say "this chord" and "it".
+  'unreadable.hint.unknown': { one: "The app doesn't know these chords.", other: "The app doesn't know these chords." },
+  // A sentence of its own after one of the three above; "Edit" is the form of the song, `common.editSong`.
+  'unreadable.fixInEdit': { one: 'Fix them in Edit.', other: 'Fix them in Edit.' },
+  'unreadable.switchToInternational': 'Switch to International',
+  'unreadable.switchToGerman': 'Switch to German',
+
+  // The video of a song; {title} is the title of the song.
+  'video.title': 'Video',
+  'video.openInYoutube': 'Open in YouTube',
+  'video.play': 'Play video',
+  // The name of the same button and of the player, not seen.
+  'video.playTitle': 'Play video: {title}',
+  'video.player': 'Video: {title}',
+  'video.offline': 'The video needs an internet connection.',
+
+  // Add to setlist in the Song view: the button (a plus stands before its word) and its window.
+  'addToSetlist.button': 'Setlist',
+  'addToSetlist.title': 'Add to setlist',
+  // {screen} is the name of the screen, `tabs.setlists`.
+  'addToSetlist.noSetlists': 'No setlists yet. Create one on the {screen} screen.',
+  // {songs} is `common.songs`; the setlist can take no more songs.
+  'addToSetlist.full': '{songs} · full',
+
+  // Play mode: the bar at the bottom; `label` (playing the setlist, not a sound), `previous` and `next` are names, not seen.
+  'play.label': 'Play',
+  'play.previous': 'Previous song',
+  'play.next': 'Next song',
+  // Below the position "3 / 12": the title of the next song, or the last song is shown.
+  'play.nextSong': 'Next: {title}',
+  'play.end': 'End of setlist',
 
   // New song and Edit song: the form. The labels of the fields are also the names in
   // "Filled in: Title, Artist, Key." and the titles of the help windows.

@@ -8,6 +8,7 @@
 
 import { html } from '../html.js';
 import { tagKey } from '../../domain/song-tags.js';
+import { t } from '../texts.js';
 
 /** How many tags show before "+N". */
 export const VISIBLE_TAGS = 3;
@@ -18,10 +19,10 @@ export const VISIBLE_TAGS = 3;
 export function tagRow(tags) {
   if (!tags || tags.length === 0) return '';
   const more = tags.length - VISIBLE_TAGS;
-  return html`<div class="song-tags" role="group" aria-label="Tags">
+  return html`<div class="song-tags" role="group" aria-label="${t('common.tags')}">
     ${tags.map((tag, index) => html`<button class="tag-pill tag-pill--small tag-pill--muted song-tags__tag" type="button" data-action="filter-by-tag"
       data-item="${tagKey(tag)}" data-extra="${String(index >= VISIBLE_TAGS)}">${tag}</button>`)}
     ${more > 0 ? html`<button class="tag-pill tag-pill--small song-tags__more" type="button" data-action="show-all-tags"
-      aria-label="Show ${more} more ${more === 1 ? 'tag' : 'tags'}">+${more}</button>` : ''}
+      aria-label="${t('song.moreTags', { count: more })}">+${more}</button>` : ''}
   </div>`;
 }

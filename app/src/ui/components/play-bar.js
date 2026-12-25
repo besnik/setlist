@@ -13,6 +13,7 @@
 // toggle in the top right corner is shared with the Song view (components/full-screen-toggle.js).
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 /**
  * Where play mode is in its queue.
@@ -27,13 +28,13 @@ import { html } from '../html.js';
 export function playBar(place) {
   const disabled = playButtonsDisabled(place);
   return html`
-    <nav class="play-bar" aria-label="Play">
+    <nav class="play-bar" aria-label="${t('play.label')}">
       <div class="play-bar__row">
-        <button class="play-button" type="button" data-action="previous-song" aria-label="Previous song"
-          title="Previous song" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
+        <button class="play-button" type="button" data-action="previous-song" aria-label="${t('play.previous')}"
+          title="${t('play.previous')}" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
         <div class="play-bar__position" id="${PLAY_POSITION_ID}">${playPosition(place)}</div>
-        <button class="play-button play-button--next" type="button" data-action="next-song" aria-label="Next song"
-          title="Next song" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
+        <button class="play-button play-button--next" type="button" data-action="next-song" aria-label="${t('play.next')}"
+          title="${t('play.next')}" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
       </div>
     </nav>
   `;
@@ -60,11 +61,11 @@ export function playCorners(place) {
   const disabled = playButtonsDisabled(place);
   return html`
     <div class="play-corners">
-      <button class="play-corner" type="button" data-action="previous-song" aria-label="Previous song"
-        title="Previous song" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
+      <button class="play-corner" type="button" data-action="previous-song" aria-label="${t('play.previous')}"
+        title="${t('play.previous')}" aria-disabled="${String(disabled.previous)}">${PREVIOUS_ICON}</button>
       <div class="play-corners__position" id="${PLAY_CORNER_POSITION_ID}">${positionText(place)}</div>
-      <button class="play-corner play-corner--next" type="button" data-action="next-song" aria-label="Next song"
-        title="Next song" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
+      <button class="play-corner play-corner--next" type="button" data-action="next-song" aria-label="${t('play.next')}"
+        title="${t('play.next')}" aria-disabled="${String(disabled.next)}">${NEXT_ICON}</button>
     </div>
   `;
 }
@@ -88,7 +89,7 @@ export const PLAY_POSITION_ID = 'play-position';
 export function playPosition({ index, total, nextTitle, endLabel }) {
   return html`
     <div class="play-bar__count">${positionText({ index, total })}</div>
-    <div class="play-bar__next">${nextTitle === null ? endLabel : `Next: ${nextTitle}`}</div>
+    <div class="play-bar__next">${nextTitle === null ? endLabel : t('play.nextSong', { title: nextTitle })}</div>
   `;
 }
 

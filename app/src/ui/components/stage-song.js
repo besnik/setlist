@@ -15,6 +15,8 @@
 // the chords and the key as domain/chord-notation.js composes them (the transposition,
 // then the chosen notation); the screen passes the setting. The unreadable chords
 // panel lists the chords as written.
+// Print (songs.md, Print a song): the artist carries the label of the key, which only
+// styles/print.css shows.
 // Private note (songs.md, T-232): below the artist row and its panels (components/song-note.js).
 
 import { html } from '../html.js';
@@ -28,6 +30,7 @@ import { transposePanel } from './transpose-panel.js';
 import { unreadableChip, unreadablePanel } from './unreadable-panel.js';
 import { DEFAULT_CHORD_NOTATION, chordDisplay } from '../../domain/chord-notation.js';
 import { unreadableReport, unreadableTest } from '../../domain/unreadable-chords.js';
+import { t } from '../texts.js';
 
 /** The header with no panel open. */
 export const CLOSED_HEADER = Object.freeze({ panel: null, failed: false });
@@ -48,7 +51,7 @@ export function stageSong(song, fontSize, { actions = '', header = CLOSED_HEADER
     <header class="song-header">
       <h1>${song.title}</h1>
       <div class="song-header__meta">
-        <span class="song-header__artist">${artistName(song.artist)}</span>
+        <span class="song-header__artist" data-key-label="${song.key ? t('song.printedKey') : ''}">${artistName(song.artist)}</span>
         ${transposeChip(song, header.panel === 'transpose', display)}
         ${report ? unreadableChip(report, header.panel === 'unreadable') : ''}
         ${actions}
@@ -92,5 +95,5 @@ function songSheet(song, fontSize, display) {
  */
 function sourceLine(source) {
   const text = source?.trim() ?? '';
-  return text ? html`<p class="song-source">Source: ${text}</p>` : '';
+  return text ? html`<p class="song-source">${t('song.source', { source: text })}</p>` : '';
 }

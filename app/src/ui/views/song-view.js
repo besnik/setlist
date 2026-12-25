@@ -60,8 +60,8 @@ export const SONG_PART_ID = 'song-part';
  */
 export function songPart(song, fontSize, header, notation) {
   return stageSong(song, fontSize, {
-    actions: html`<button class="song-header__action" type="button" data-action="add-to-setlist" aria-label="Add to setlist"
-      title="Add to setlist" aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}Setlist</button>`,
+    actions: html`<button class="song-header__action" type="button" data-action="add-to-setlist" aria-label="${t('addToSetlist.title')}"
+      title="${t('addToSetlist.title')}" aria-haspopup="dialog" aria-controls="${ADD_TO_SETLIST_DIALOG_ID}">${PLUS_ICON}${t('addToSetlist.button')}</button>`,
     header,
     warning: true,
     tags: true,
@@ -93,20 +93,20 @@ export function addToSetlistQuestion(choices) {
   if (choices.length === 0) {
     return dialog({
       id: ADD_TO_SETLIST_DIALOG_ID,
-      title: 'Add to setlist',
-      content: html`<p>No setlists yet. Create one on the Setlists screen.</p>`,
+      title: t('addToSetlist.title'),
+      content: html`<p>${t('addToSetlist.noSetlists', { screen: t('tabs.setlists') })}</p>`,
       buttons: [{ label: t('common.close'), value: 'close' }],
     });
   }
   return dialog({
     id: ADD_TO_SETLIST_DIALOG_ID,
-    title: 'Add to setlist',
+    title: t('addToSetlist.title'),
     content: html`
       <div id="${ADD_TO_SETLIST_FAILURE_ID}"></div>
       <ul class="dialog-list">${choices.map(setlistChoice)}</ul>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Done', value: 'done', variant: 'accent' },
+      { label: t('common.done'), value: 'done', variant: 'accent' },
     ],
   });
 }
@@ -114,6 +114,7 @@ export function addToSetlistQuestion(choices) {
 /** @param {SetlistChoice} choice */
 function setlistChoice({ setlist, songCount, member }) {
   const full = !member && setlistIsFull(songCount);
+  const songs = t('common.songs', { count: songCount });
   return checkboxRow({
     action: 'choose-setlist',
     item: setlist.id,
@@ -122,7 +123,7 @@ function setlistChoice({ setlist, songCount, member }) {
     content: html`
       <div class="checkbox-row__text">
         <div class="checkbox-row__name">${setlist.name}</div>
-        <div class="checkbox-row__count">${t('common.songs', { count: songCount })}${full && ' · full'}</div>
+        <div class="checkbox-row__count">${full ? t('addToSetlist.full', { songs }) : songs}</div>
       </div>
     `,
   });

@@ -10,6 +10,7 @@
 import { html } from '../html.js';
 import { canTranspose } from '../../domain/transpose.js';
 import { TRANSPOSE_PANEL_ID, shiftText } from './transpose-panel.js';
+import { t } from '../texts.js';
 
 // The arrow: a 14 px chevron drawn with a 2 px line in the chip's text color; CSS turns
 // it up while the panel is open (aria-expanded).
@@ -37,7 +38,7 @@ export function transposeChip(song, open, display) {
   const expanded = String(open);
   if (!song.key) {
     return html`<button class="pill-button pill-button--plain transpose-pill" type="button" data-action="toggle-transpose"
-      title="Transpose" aria-expanded="${expanded}" aria-controls="${TRANSPOSE_PANEL_ID}">${shift === 0 ? 'Transpose' : shiftText(shift)}${arrow}</button>`;
+      title="${t('transpose.title')}" aria-expanded="${expanded}" aria-controls="${TRANSPOSE_PANEL_ID}">${shift === 0 ? t('transpose.title') : shiftText(shift)}${arrow}</button>`;
   }
   const { key, newKey } = display;
   const label = !display.transposed
@@ -47,5 +48,5 @@ export function transposeChip(song, open, display) {
       : html`<span class="key-chip__from">${key}</span> → ${newKey}`;
   const transposed = display.transposed ? 'key-chip--transposed' : '';
   return html`<button class="key-chip key-chip--button ${transposed}" type="button" data-action="toggle-transpose"
-    title="Transpose" aria-expanded="${expanded}" aria-controls="${TRANSPOSE_PANEL_ID}">${label}${arrow}</button>`;
+    title="${t('transpose.title')}" aria-expanded="${expanded}" aria-controls="${TRANSPOSE_PANEL_ID}">${label}${arrow}</button>`;
 }

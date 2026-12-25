@@ -16,22 +16,8 @@ const ENGLISH = `${TEXTS_DIR}en.js`;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-258 to T-262). It only gets shorter; the last task removes it. */
+/** Files whose texts are not moved yet (M310, T-259 to T-262). It only gets shorter; the last task removes it. */
 export const TO_MOVE = [
-  // T-258: the Song view and play mode.
-  'ui/components/full-screen-toggle.js',
-  'ui/components/key-chip.js',
-  'ui/components/play-bar.js',
-  'ui/components/song-note.js',
-  'ui/components/stage-bar.js',
-  'ui/components/stage-song.js',
-  'ui/components/tag-row.js',
-  'ui/components/transpose-panel.js',
-  'ui/components/unreadable-panel.js',
-  'ui/components/video-block.js',
-  'ui/screens/play-screen.js',
-  'ui/song-note.js',
-  'ui/views/song-view.js',
   // T-259: setlists.
   'ui/components/failure-message.js',
   'ui/components/name-dialog.js',

@@ -6,6 +6,7 @@
 // starts folded, and so does this one after a move to another and back.
 
 import { delegate } from './events.js';
+import { t } from './texts.js';
 
 const FOLDED = 'song-note__text--folded';
 
@@ -36,7 +37,7 @@ export function startSongNote(root) {
     text.classList.toggle(FOLDED, !open);
     button.hidden = !long;
     button.setAttribute('aria-expanded', String(open));
-    button.textContent = open ? 'Less' : 'More';
+    button.textContent = open ? t('songNote.less') : t('songNote.more');
   };
   // On the next frame: fit may change the height of the watched note, which the browser
   // reports as an error when it happens inside the observer's own call.

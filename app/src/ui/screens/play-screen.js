@@ -68,14 +68,13 @@ import { startPlayRoom } from '../play-room.js';
 import { editSongHash, missingTo } from '../routes.js';
 import { startSongPart, startStage } from '../stage.js';
 import { onSwipe } from '../swipe.js';
+import { t } from '../texts.js';
 import { startTranspose } from '../transpose.js';
 import { startVideo } from '../video.js';
 import { PLAY_SONG_ID, PLAY_VIDEO_ID, playVideoBlock, playView } from '../views/play-view.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
 /** @typedef {Extract<import('../routes.js').Route, { screen: 'play-setlist' | 'play-guest' | 'play-room' }>} PlayRoute */
-
-const END_LABEL = 'End of setlist';
 
 /**
  * @param {{ onPlay: (setlistId: string) => void }} options onPlay: a setlist of the library is played
@@ -217,7 +216,7 @@ export function createPlayScreen({ onPlay }) {
  */
 function place(queue, index) {
   const next = queue[index + 1];
-  return { index, total: queue.length, nextTitle: next ? next.title : null, endLabel: END_LABEL };
+  return { index, total: queue.length, nextTitle: next ? next.title : null, endLabel: t('play.end') };
 }
 
 // Shows the song and its place in the queue, scrolled to the top: the song part, its video

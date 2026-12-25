@@ -68,6 +68,7 @@ test('the print holds only the song, dark on white at a fixed size', async ({ pa
   }
   await expect(page.getByRole('heading', { name: 'Printed Song' })).toBeVisible();
   await expect(app.locator('.song-header__artist')).toHaveText('Some Band');
+  expect(await app.locator('.song-header__artist').evaluate((element) => getComputedStyle(element, '::after').content)).toContain('Key:');
   await expect(app.locator('.key-chip')).toBeVisible();
   await expect(app.locator('.key-chip')).toContainText('A');
   await expect(app.locator('.song-sheet')).toContainText('Chorus');

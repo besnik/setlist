@@ -5,6 +5,7 @@
 // so a tap anywhere on it works. A song without a note has nothing here.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 const NOTE_ICON = html`<svg class="song-note__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v10l-5 6H5zM14 20v-6h5M8.5 8.5h7M8.5 12h4"/></svg>`;
@@ -19,7 +20,7 @@ export function songNote({ id, privateNote }) {
       ${NOTE_ICON}
       <div class="song-note__body">
         <p class="song-note__text song-note__text--folded" id="${TEXT_ID}">${privateNote}</p>
-        <button class="song-note__more" type="button" data-action="toggle-note" aria-expanded="false" aria-controls="${TEXT_ID}" hidden>More</button>
+        <button class="song-note__more" type="button" data-action="toggle-note" aria-expanded="false" aria-controls="${TEXT_ID}" hidden>${t('songNote.more')}</button>
       </div>
     </div>`;
 }
