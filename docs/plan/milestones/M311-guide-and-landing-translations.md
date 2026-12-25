@@ -25,6 +25,9 @@ Agreed in chat (CEO, 2026-12-09):
 
 - Which language does the root of the landing page show by default (English, or Slovak because of the first users)?
 - Is the Czech landing page needed at the start, or does Slovak come first?
+- In which language does the guide open, and how does the reader change it (CEO, 2026-12-25)? The same answer for *Terms and privacy*. From the app it follows the app's language (outline above), and with *Automatic* so the browser's. Open is a guide opened without the app (a link, a search engine, the landing page):
+  - (a) `…/guide/` is English, with a visible switch English · Slovenčina · Čeština on every page; the Slovak and the Czech landing page link their own guide. No redirect, as on the landing page (the GM's recommendation);
+  - (b) `…/guide/` opens by the language chosen in the app, else by the browser, with the same switch; it needs a script with a redirect, and a link to the English guide must then say so.
 
 ## For the analysis
 
