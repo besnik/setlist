@@ -15,7 +15,7 @@ import { scanCode } from './scan-code.js';
 const TEXTS_DIR = 'app/src/ui/texts/';
 const ENGLISH = `${TEXTS_DIR}en.js`;
 const TEXTS_MODULE = 'app/src/ui/texts.js';
-const IMPORTS_TEXTS = /\bfrom\s*'(?:\.\.?\/)+texts\.js'/;
+const TEXTS_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*'(?:\.\.?\/)+texts\.js'/;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
@@ -96,11 +96,14 @@ function keyProblems(sources) {
   const used = new Set();
   const problems = keys.filter((key, index) => keys.indexOf(key) !== index).map((key) => `${ENGLISH}: has the key '${key}' twice; the second hides the first. Remove or rename one.`);
   for (const [path, source] of Object.entries(sources)) {
-    const imported = IMPORTS_TEXTS.test(source);
-    for (const { line, key } of keyCalls(source)) {
-      if (!imported) {
+    const imported = (TEXTS_IMPORT.exec(source)?.[1] ?? '').split(',').map((name) => name.trim());
+    for (const { name, line, key } of keyCalls(source)) {
+      if (!imported.includes(name)) {
         // Another function called t is none of this rule's business; only a known key is.
-        if (known.has(key) && path !== TEXTS_MODULE) problems.push(`${path}:${line}: asks for the text '${key}' without importing the function. Import it from app/src/ui/texts.js.`);
+        if (known.has(key) && path !== TEXTS_MODULE) {
+          problems.push(`${path}:${line}: asks for the text '${key}' without importing ${name}. Import it from app/src/ui/texts.js.`);
+          used.add(key);
+        }
         continue;
       }
       if (key === null) problems.push(`${path}:${line}: asks for a text without a key written out. Write t('area.what'), with a choice around the calls (done ? t('a.b') : t('a.c')), so this check can find the key.`);
@@ -120,11 +123,11 @@ function keysOf(source) {
 /** The calls of functions named t and tParts in a file; key: null when it is not one plain string. */
 function keyCalls(source) {
   const { code, strings } = scanCode(source);
-  return [...code.matchAll(/(?<![\w$.])(?:t|tParts)\(/g)].map((call) => {
+  return [...code.matchAll(/(?<![\w$.])(t|tParts)\(/g)].map((call) => {
     const open = call.index + call[0].length;
     const start = open + source.slice(open).search(/\S/);
     const key = strings.find((string) => string.start === start);
-    return { line: lineAt(source, call.index), key: key && /^\s*[,)]/.test(code.slice(key.end)) ? key.text : null };
+    return { name: call[1], line: lineAt(source, call.index), key: key && /^\s*[,)]/.test(code.slice(key.end)) ? key.text : null };
   });
 }
 

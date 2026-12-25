@@ -138,10 +138,11 @@ export default {
   // The Setlists screen. `new` is the button and the title of its window with the field `name`, which also shows when a setlist is renamed; `create` is the button that saves.
   'setlists.new': 'New setlist',
   'setlists.create': 'Create',
+  // The name of a setlist, not of a person.
   'setlists.name': 'Name',
   'setlists.empty.title': 'No setlists yet',
   'setlists.empty.text': 'A setlist holds the songs of one gig, in the order you play them.',
-  // The names of the play button of a setlist, not seen; {name} is the name of the setlist.
+  // The names of the play button of a setlist, not seen; {name} is the name of the setlist: use quotes or a colon where the word would need an ending.
   'setlists.playSetlist': 'Play {name}',
   'setlists.continueSetlist': 'Continue {name}',
 
@@ -154,6 +155,7 @@ export default {
   // Edit setlist; `title` is also the name of the button that opens it. `back`, `remove`, `moveUp` and `moveDown` (one song of the list) are names of buttons, not seen.
   'setlistEdit.title': 'Edit setlist',
   'setlistEdit.back': 'Back to setlist',
+  // The name of the button with a pencil, not seen, and the title of its window.
   'setlistEdit.rename': 'Rename setlist',
   'setlistEdit.noSongs': 'No songs in this setlist.',
   'setlistEdit.remove': 'Remove from setlist',

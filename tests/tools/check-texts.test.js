@@ -75,7 +75,11 @@ test('a key put together or chosen inside the call fails', () => {
 });
 
 test('a key asked for without the import fails', () => {
-  assert.match(textProblems({ [EN]: english('songs.one'), [VIEW]: `show(t('songs.one', { one }))` }, []).join('\n'), /'songs\.one' without importing/);
+  for (const [imports, call] of [['', 't'], [`import { tParts } from '../texts.js';\n`, 't'], [`import { t } from '../texts.js';\n`, 'tParts']]) {
+    const problems = textProblems({ [EN]: english('songs.one'), [VIEW]: `${imports}show(${call}('songs.one', { one }))` }, []);
+    assert.equal(problems.length, 1, imports + call);
+    assert.match(problems[0], new RegExp(`'songs\\.one' without importing ${call}\\.`));
+  }
 });
 
 // The texts move in T-256 to T-262: what is no text must not keep a file on TO_MOVE,
