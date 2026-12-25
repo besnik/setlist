@@ -12,7 +12,7 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 
 ### Install
 
-- Rule: given Chrome on Android, when the user opens the app, then the browser offers to install it (its install banner or *Install app* in the menu).
+- Rule: given Chrome on Android, when the user opens the app, then the browser offers to install it (its install banner or *Install and create shortcut* in the menu).
 - Rule: given Safari on iPhone, when the user taps *Share → Add to Home Screen*, then the home screen gets the icon and the name "Setlist".
 - Rule: given Chrome or Edge on Windows, when the user opens the app, then the browser offers to install it (icon in the address bar or *Install Setlist* in the menu).
 - Rule: the installed app has the name "Setlist" and the Setlist icon, opens in its own window without the browser's address bar, and starts on the Songs screen.
