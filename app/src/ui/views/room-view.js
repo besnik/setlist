@@ -10,6 +10,7 @@ import { backButton } from '../components/back-button.js';
 import { playRoomLink, roomStateText, waitingText } from '../components/led-rooms.js';
 import { personRow } from '../components/person-row.js';
 import { endRoomButton, lockIcon, peopleHead } from '../components/room-controls.js';
+import { t } from '../texts.js';
 
 export const ROOM_LIVE_ID = 'room-live';
 export const ROOM_STATUS_ID = 'room-status';
@@ -32,10 +33,10 @@ export const REMOVE_MEMBER_ACTION = 'remove-member';
 /** @param {{ now: Date } & RoomLive} state */
 export function roomView({ now, ...live }) {
   return html`
-    <div class="screen-bar">${backButton('Back to Band')}</div>
+    <div class="screen-bar">${backButton(t('liveRoom.backToBand'))}</div>
     <header class="screen-header">
       <h1>${live.room.name}</h1>
-      <p class="screen-header__count">Ends ${dayAndTime(live.room.endsAt, now)}</p>
+      <p class="screen-header__count">${t('ledRoom.ends', { when: dayAndTime(live.room.endsAt, now) })}</p>
     </header>
     <div id="${ROOM_STATUS_ID}" role="status">${roomStatus(live)}</div>
     <div id="${ROOM_LIVE_ID}">${roomLive(live)}</div>
@@ -58,7 +59,7 @@ export function roomStatus({ state, refusal, copy }) {
   return html`
     ${state.status !== 'online' && html`<p class="warn-line">${roomStateText(state)}</p>`}
     ${refusal && html`<p class="warn-line">${roomLine(refusal)}</p>`}
-    ${copy === 'failed' && html`<p class="warn-line">Could not copy. Tell your band the PIN.</p>`}`;
+    ${copy === 'failed' && html`<p class="warn-line">${t('ledRoom.copyFailed')}</p>`}`;
 }
 
 /** @param {RoomLive} live */
@@ -69,23 +70,23 @@ export function roomLive({ room, state, continueId, canShare, copy }) {
   // Share link is the main thing to do until somebody comes; then, or when nobody can, Play is.
   const alone = !locked && state.members.length + state.waiting.length === 0;
   const look = (main) => `pill-button--${main ? 'accent' : 'plain-outline'} room-card__button`;
-  const label = copy === 'copied' ? 'Copied' : canShare ? 'Share link' : 'Copy link';
+  const label = copy === 'copied' ? t('common.copied') : canShare ? t('ledRoom.shareLink') : t('ledRoom.copyLink');
   return html`
     <section class="room-card" aria-labelledby="room-pin-label">
-      <p class="room-pin__label" id="room-pin-label">PIN</p>
+      <p class="room-pin__label" id="room-pin-label">${t('liveRoom.pin')}</p>
       <p class="room-pin ${locked && 'room-pin--locked'}">${room.pin}</p>
-      ${locked ? html`<p class="room-pin__locked">${lockIcon(16)}Locked. Nobody else can join.</p>` : html`<button class="pill-button ${look(alone)}" type="button" data-action="${SHARE_LINK_ACTION}">${canShare && SHARE_ICON}${label}</button>`}
+      ${locked ? html`<p class="room-pin__locked">${lockIcon(16)}${t('ledRoom.locked')}</p>` : html`<button class="pill-button ${look(alone)}" type="button" data-action="${SHARE_LINK_ACTION}">${canShare && SHARE_ICON}${label}</button>`}
       ${playRoomLink({ room, state, continueId }, look(!alone))}
     </section>
     ${state.waiting.length > 0 && html`<section class="room-card room-card--requests">
       <h2 class="room-card__heading">${waitingText(state.waiting)}</h2>
-      <button class="pill-button pill-button--accent" type="button" data-action="${ANSWER_ACTION}" aria-haspopup="dialog">Answer</button>
+      <button class="pill-button pill-button--accent" type="button" data-action="${ANSWER_ACTION}" aria-haspopup="dialog">${t('ledRoom.answer')}</button>
     </section>`}
     <section class="room-card" aria-labelledby="room-members">
-      ${peopleHead(html`<h2 class="room-card__heading" id="room-members">In the room</h2>`, { locked, connected })}
+      ${peopleHead(html`<h2 class="room-card__heading" id="room-members">${t('liveRoom.people')}</h2>`, { locked, connected })}
       ${state.members.length > 0
         ? html`<ul class="member-list">${state.members.map((member) => personRow(member, connected, removeButton(member, connected)))}</ul>`
-        : connected && html`<p class="room-card__text">Nobody yet. ${locked ? 'Unlock the room to let people in.' : 'Send the link to your band.'}</p>`}
+        : connected && html`<p class="room-card__text">${locked ? t('ledRoom.nobodyLocked') : t('ledRoom.nobody')}</p>`}
     </section>
     ${endRoomButton({ connected })}
   `;
@@ -93,4 +94,4 @@ export function roomLive({ room, state, continueId, canShare, copy }) {
 
 /** @param {{ id: string, nickname: string }} member @param {boolean} connected */
 const removeButton = ({ id, nickname }, connected) => html`<button class="row-button row-button--remove" type="button" data-action="${REMOVE_MEMBER_ACTION}" data-item="${id}"
-      aria-label="Remove ${nickname}" title="Remove" aria-haspopup="dialog" aria-disabled="${String(!connected)}">${REMOVE_ICON}</button>`;
+      aria-label="${t('ledRoom.removeName', { nickname })}" title="${t('common.remove')}" aria-haspopup="dialog" aria-disabled="${String(!connected)}">${REMOVE_ICON}</button>`;

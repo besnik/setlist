@@ -16,7 +16,6 @@ import { roomLine } from '../wording/room-messages.js';
 import { cleanRoomName, roomNameError, roomNameOf } from '../../domain/room-name.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { askBandKey } from '../band-key-flow.js';
-import { INVALID_KEY } from '../components/band-key-dialog.js';
 import { fieldMessage, warnLine } from '../components/form-lines.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
@@ -27,6 +26,7 @@ import {
   CHOOSE_ACTION, CREATE_ACTION, CREATE_MESSAGE_ID, ROOM_NAME_ACTION, ROOM_NAME_ID, ROOM_NAME_MESSAGE_ID,
   startRoomView,
 } from '../views/start-room-view.js';
+import { t } from '../texts.js';
 import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {import('../../data/room/room-packing.js').RoomSetlist} RoomSetlist */
@@ -80,12 +80,12 @@ export function createStartRoomScreen() {
         say(offline());
         if (!navigator.onLine) return;
         creating = true;
-        button.textContent = 'Creating…';
+        button.textContent = t('startRoom.creating');
         try {
           await createAndOpen(name, chosen, button);
         } finally {
           creating = false;
-          button.textContent = 'Create room';
+          button.textContent = t('startRoom.create');
         }
       };
 
@@ -106,7 +106,7 @@ export function createStartRoomScreen() {
               log.warn(`No room created (${failure.code})`, failure);
               return say(roomLine(failure.code));
             }
-            bandKey = shown && await askBandKey(button, INVALID_KEY);
+            bandKey = shown && await askBandKey(button, t('bandKey.invalid'));
           }
         }
       };

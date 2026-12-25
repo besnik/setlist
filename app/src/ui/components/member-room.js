@@ -24,9 +24,9 @@ export const isInRoom = (member) => member !== null && member.status !== 'ended'
 export function memberStateText({ status, online, setlist }) {
   if (status === 'asking' || online === null) return connectionLine('connecting');
   if (!online) return connectionLine('offline');
-  if (status === 'waiting') return 'Waiting for the leader to let you in…';
-  if (setlist === 'coming') return 'Getting the setlist…';
-  return setlist === 'failed' ? 'The setlist could not be saved on this device.' : 'Connected';
+  if (status === 'waiting') return t('memberRoom.waiting');
+  if (setlist === 'coming') return t('memberRoom.gettingSetlist');
+  return setlist === 'failed' ? t('memberRoom.setlistNotSaved') : t('memberRoom.connected');
 }
 
 /** The dot before the state; it pulses while the request waits. @param {MemberRoomState} member */
@@ -40,20 +40,20 @@ export const memberDot = ({ status, online }) => html`<span class="online-dot ${
  */
 export function playGuestLink({ guest, continueId, member = null }, className = 'pill-button--accent') {
   const current = member?.online && member.song !== null ? guest.songs[member.song]?.id : undefined;
-  return html`<a class="pill-button ${className}" data-action="play-guest" href="${playGuestHash(current ?? continueId ?? guest.songs[0].id)}">${PLAY_ICON}${!current && continueId ? 'Continue' : 'Play'}</a>`;
+  return html`<a class="pill-button ${className}" data-action="play-guest" href="${playGuestHash(current ?? continueId ?? guest.songs[0].id)}">${PLAY_ICON}${!current && continueId ? t('common.continue') : t('common.play')}</a>`;
 }
 
 /** @param {{ member: MemberRoomState, guest: GuestSetlist | null, continueId: string | null }} room */
 export function memberRoomBlock({ member, guest, continueId }) {
   const inside = member.status === 'in';
   return html`<div class="band-room">
-        <h3 class="band-room__name">${member.name || 'Joining a room'}</h3>
+        <h3 class="band-room__name">${member.name || t('memberRoom.joining')}</h3>
         <p class="band-room__state">${memberDot(member)}${memberStateText(member)}</p>
         <div class="band-card__buttons">
           ${member.setlist === 'kept' && guest && playGuestLink({ guest, continueId, member })}
           ${!inside
             ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${CANCEL_JOIN_ACTION}">${t('common.cancel')}</button>`
-            : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}
+            : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">${t('liveRoom.leave')}</button>`}
         </div>
       </div>`;
 }
@@ -62,11 +62,11 @@ export function memberRoomBlock({ member, guest, continueId }) {
 export function leaveRoomQuestion({ name }) {
   return dialog({
     id: 'leave-room-dialog',
-    title: `Leave the room “${name}”?`,
-    content: html`<p>The setlist stays on this device.</p>`,
+    title: t('memberRoom.leave.question', { room: name }),
+    content: html`<p>${t('memberRoom.leave.text')}</p>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Leave', value: 'leave', variant: 'danger' },
+      { label: t('memberRoom.leave'), value: 'leave', variant: 'danger' },
     ],
   });
 }

@@ -7,6 +7,7 @@ import { connectionLine, roomLine } from '../wording/room-messages.js';
 import { html } from '../html.js';
 import { playRoomHash, roomHash } from '../routes.js';
 import { PLAY_ICON } from './play-icon.js';
+import { t } from '../texts.js';
 
 /** @typedef {import('../../data/room/led-room-connections.js').LedRoomState} LedRoomState */
 
@@ -18,9 +19,9 @@ import { PLAY_ICON } from './play-icon.js';
 export function roomStateText({ status, code, members, locked }) {
   const connection = connectionLine(status);
   if (connection !== null) return connection;
-  if (status === 'ended') return code === 'room-ended' || code === 'room-not-found' ? 'The room ended.' : roomLine(code ?? '');
-  const count = members.length === 0 ? 'No members yet' : members.length === 1 ? '1 member' : `${members.length} members`;
-  return locked ? `${count} · Locked` : count;
+  if (status === 'ended') return code === 'room-ended' || code === 'room-not-found' ? t('room.ended') : roomLine(code ?? '');
+  const count = members.length === 0 ? t('liveRoom.noMembers') : t('liveRoom.members', { count: members.length });
+  return locked ? `${count} · ${t('liveRoom.locked')}` : count;
 }
 
 /**
@@ -28,7 +29,7 @@ export function roomStateText({ status, code, members, locked }) {
  * @param {{ nickname: string }[]} waiting at least one
  * @returns {string}
  */
-export const waitingText = (waiting) => (waiting.length === 1 ? `${waiting[0].nickname} wants to join` : `${waiting.length} people want to join`);
+export const waitingText = (waiting) => (waiting.length === 1 ? t('liveRoom.wantsToJoin', { nickname: waiting[0].nickname }) : t('liveRoom.wantToJoin', { count: waiting.length }));
 
 /**
  * Play at the room's current song; while the app does not know it, Continue at the place
@@ -38,7 +39,7 @@ export const waitingText = (waiting) => (waiting.length === 1 ? `${waiting[0].ni
  */
 export function playRoomLink({ room, state, continueId }, className = 'pill-button--accent') {
   const current = state.status === 'online' && state.song !== null ? room.songs[state.song]?.id : undefined;
-  return html`<a class="pill-button ${className}" data-action="play-room" data-item="${room.pin}" href="${playRoomHash(room.pin, current ?? continueId ?? room.songs[0].id)}">${PLAY_ICON}${!current && continueId ? 'Continue' : 'Play'}</a>`;
+  return html`<a class="pill-button ${className}" data-action="play-room" data-item="${room.pin}" href="${playRoomHash(room.pin, current ?? continueId ?? room.songs[0].id)}">${PLAY_ICON}${!current && continueId ? t('common.continue') : t('common.play')}</a>`;
 }
 
 /** Not the room the leader just ended here. @param {Parameters<typeof playRoomLink>[0][]} rooms */
@@ -49,12 +50,12 @@ export function ledRoomBlocks(rooms) {
             <h3 class="band-room__name">${room.name}</h3>
             <p class="band-room__state"><span class="online-dot" data-online="${String(state.status === 'online')}"></span>${roomStateText(state)}</p>
           </div>
-          <span class="band-room__pin" aria-label="PIN ${room.pin}">${room.pin}</span>
+          <span class="band-room__pin" aria-label="${t('liveRoom.pinOf', { pin: room.pin })}">${room.pin}</span>
         </div>
         ${state.waiting.length > 0 && html`<p class="warn-line">${waitingText(state.waiting)}</p>`}
         ${state.status !== 'ended' && html`<div class="band-card__buttons">
           ${playRoomLink({ room, state, continueId })}
-          <a class="pill-button pill-button--plain-outline" href="${roomHash(room.pin)}">Open room</a>
+          <a class="pill-button pill-button--plain-outline" href="${roomHash(room.pin)}">${t('liveRoom.open')}</a>
         </div>`}
       </div>`)}`;
 }

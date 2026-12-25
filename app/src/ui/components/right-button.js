@@ -2,6 +2,7 @@
 // screen and in the room panel of play mode (live-room.md, *Letting people in*). Pure.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 export const RIGHT_ACTION = 'change-right';
 
@@ -11,4 +12,4 @@ export const RIGHT_ACTION = 'change-right';
  *   so a short loss never takes the focus from the button
  */
 export const rightButton = ({ id, nickname, canSwitch }, connected) => html`<button class="tag-pill tag-pill--small" type="button" data-action="${RIGHT_ACTION}" data-item="${id}" aria-pressed="${String(canSwitch)}"
-      aria-label="Can switch: ${nickname}" aria-disabled="${String(!connected)}">Can switch</button>`;
+      aria-label="${t('liveRoom.memberCanSwitchName', { nickname })}" aria-disabled="${String(!connected)}">${t('liveRoom.memberCanSwitch')}</button>`;

@@ -8,13 +8,14 @@
 import { getBandKey, setBandKey } from '../data/settings-repository.js';
 import { groupKey, normalizeKey } from '../domain/band-key.js';
 import { fieldMessage } from './components/form-lines.js';
-import { BAND_KEY_DIALOG_ID, BAND_KEY_FIELD_ID, BAND_KEY_MESSAGE_ID, INVALID_KEY } from './components/band-key-dialog.js';
+import { BAND_KEY_DIALOG_ID, BAND_KEY_FIELD_ID, BAND_KEY_MESSAGE_ID } from './components/band-key-dialog.js';
 import { openDialog } from './dialogs.js';
 import { render } from './html.js';
+import { t } from './texts.js';
 
 /**
  * @param {Element} opener the button that asks; gets the focus back
- * @param {string | null} [message] shown at once: INVALID_KEY when the server refused the
+ * @param {string | null} [message] shown at once: `bandKey.invalid` when the server refused the
  *   kept key, which stays kept until another is entered
  * @returns {Promise<string>} the key entered, now kept on the device; '' when cancelled
  */
@@ -44,7 +45,7 @@ export async function askBandKey(opener, message = null) {
     check: async () => {
       const key = normalizeKey(field.value);
       if (key === null) {
-        show(INVALID_KEY);
+        show(t('bandKey.invalid'));
         field.focus();
         return false;
       }

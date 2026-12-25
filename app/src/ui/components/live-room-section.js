@@ -21,10 +21,10 @@ export const REMOVE_KEY_DIALOG_ID = 'remove-band-key-dialog';
 /** @param {{ nickname: string, bandKey: string }} settings '' for none */
 export function liveRoomSection({ nickname, bandKey }) {
   return html`
-    <label class="field-label" for="settings-nickname">Nickname</label>
+    <label class="field-label" for="settings-nickname">${t('liveRoom.nickname')}</label>
     <input class="text-field" id="settings-nickname" type="text" value="${nickname}" maxlength="${MAX_NICKNAME_LENGTH}" autocomplete="off"
       autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="settings-nickname-text" data-action="${NICKNAME_ACTION}">
-    <p class="settings-option__text" id="settings-nickname-text">Filled in when you join a room. You can change it there.</p>
+    <p class="settings-option__text" id="settings-nickname-text">${t('liveRoomSettings.nickname.hint')}</p>
     <div class="live-room-key" id="${BAND_KEY_ROW_ID}">${bandKeyRow(bandKey)}</div>
   `;
 }
@@ -33,14 +33,14 @@ export function liveRoomSection({ nickname, bandKey }) {
 export function bandKeyRow(bandKey) {
   return html`
     <div class="live-room-key__text">
-      <div class="settings-option__label">Band access key</div>
+      <div class="settings-option__label">${t('bandKey.title')}</div>
       ${bandKey
         ? html`<div class="live-room-key__value">${maskKey(bandKey)}</div>`
-        : html`<div class="settings-option__text">Needed only to start a room. Joining works without it.</div>`}
+        : html`<div class="settings-option__text">${t('liveRoomSettings.noKey')}</div>`}
     </div>
     ${bandKey
-      ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${REMOVE_KEY_ACTION}" aria-haspopup="dialog">Remove</button>`
-      : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${ENTER_KEY_ACTION}" aria-haspopup="dialog">Enter key</button>`}
+      ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${REMOVE_KEY_ACTION}" aria-haspopup="dialog">${t('common.remove')}</button>`
+      : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${ENTER_KEY_ACTION}" aria-haspopup="dialog">${t('liveRoomSettings.enterKey')}</button>`}
   `;
 }
 
@@ -48,11 +48,11 @@ export function bandKeyRow(bandKey) {
 export function removeKeyQuestion() {
   return dialog({
     id: REMOVE_KEY_DIALOG_ID,
-    title: 'Remove the band access key?',
-    content: html`<p>To start a room again, you will need to enter the key again.</p>`,
+    title: t('liveRoomSettings.removeKey.question'),
+    content: html`<p>${t('liveRoomSettings.removeKey.text')}</p>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Remove', value: 'remove', variant: 'danger' },
+      { label: t('common.remove'), value: 'remove', variant: 'danger' },
     ],
   });
 }

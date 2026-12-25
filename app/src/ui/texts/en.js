@@ -15,6 +15,7 @@ export default {
   'common.close': 'Close',
   'common.save': 'Save',
   'common.delete': 'Delete',
+  'common.remove': 'Remove',
   'common.done': 'Done',
   // Shows for two seconds in place of the text of a copy button; a screen reader also says it.
   'common.copied': 'Copied',
@@ -96,6 +97,158 @@ export default {
   // "Band" and "Join a room" are the names of the tab and of the button.
   'room.invite': 'Join our live room “{name}” in Setlist.\nPIN {pin} (in the app: Band → Join a room)\nNo app? {link}',
 
+  // Words of the live room shared by its screens: Band, Join a room, Start a room, the leader's room, the room in play mode, Settings.
+  // The heading of the card on the Band screen.
+  'liveRoom.title': 'Live room',
+  // Each is a button and the heading of the screen it opens.
+  'liveRoom.join': 'Join a room',
+  'liveRoom.start': 'Start a room',
+  // The name of the arrow button, not seen.
+  'liveRoom.backToBand': 'Back to Band',
+  'liveRoom.open': 'Open room',
+  'liveRoom.leave': 'Leave room',
+  // Ends the room for everybody; only the leader has it.
+  'liveRoom.end': 'End room',
+  'liveRoom.nickname': 'Nickname',
+  'liveRoom.pin': 'PIN',
+  'liveRoom.pinOf': 'PIN {pin}',
+  // The heading above the list of people; the list may be empty.
+  'liveRoom.people': 'In the room',
+  // The leader in that list, in place of a nickname.
+  'liveRoom.leader': 'Leader',
+  // The person of that list who holds this device.
+  'liveRoom.you': '{nickname} (you)',
+  // Whether a person of that list is connected now; the word must fit a man and a woman.
+  'liveRoom.online': 'Online',
+  'liveRoom.offline': 'Offline',
+  'liveRoom.noMembers': 'No members yet',
+  'liveRoom.members': { one: '{count} member', other: '{count} members' },
+  // Nobody else can ask to join: the state of the room, also on the button that is `lock` while it is open. `lockRoom` is the name of that button, not seen.
+  'liveRoom.locked': 'Locked',
+  'liveRoom.lock': 'Lock',
+  'liveRoom.lockRoom': 'Lock room',
+  // The leader's switch next to a member: they may change the song for everyone. The second text is its name, not seen.
+  'liveRoom.memberCanSwitch': 'Can switch',
+  'liveRoom.memberCanSwitchName': 'Can switch: {nickname}',
+  // Somebody asks the leader to join; the second text when there are more of them.
+  'liveRoom.wantsToJoin': '{nickname} wants to join',
+  'liveRoom.wantToJoin': { one: '{count} person wants to join', other: '{count} people want to join' },
+  // The leader's answers to one person.
+  'liveRoom.letIn': 'Let in',
+  'liveRoom.reject': 'Reject',
+
+  // The Band screen; its heading is `tabs.band`. What a live room is, above the buttons Join a room and Start a room.
+  'band.intro': 'Play one setlist together. When the leader changes the song, everyone follows.',
+
+  // The band access key: the window that asks for it before a room starts, also opened from Settings. `title` is also the label of its field and of the key in Settings.
+  'bandKey.title': 'Band access key',
+  'bandKey.text': 'Starting a room needs a band access key. Joining a room does not.',
+  // For every key that cannot be used; it never says why.
+  'bandKey.invalid': 'Invalid key.',
+  // How to get a key: three steps and the button that prepares an e-mail (`mail.bandKey.subject`).
+  'bandKey.help.title': 'No key yet?',
+  'bandKey.help.ask': 'Ask for a key by e-mail. It is free for bands invited to try live rooms.',
+  'bandKey.help.get': 'You get one key for your band.',
+  'bandKey.help.enter': 'Enter it here once. This device keeps it.',
+  'bandKey.request': 'Request access',
+
+  // The Live room section of Settings: the nickname and the band access key.
+  'liveRoomSettings.nickname.hint': 'Filled in when you join a room. You can change it there.',
+  'liveRoomSettings.noKey': 'Needed only to start a room. Joining works without it.',
+  'liveRoomSettings.enterKey': 'Enter key',
+  'liveRoomSettings.removeKey.question': 'Remove the band access key?',
+  'liveRoomSettings.removeKey.text': 'To start a room again, you will need to enter the key again.',
+
+  // The Start a room screen. `create` is the button, `creating` shows on it while it works.
+  'startRoom.name': 'Room name',
+  'startRoom.name.hint': 'Everyone who enters the PIN sees this name.',
+  // The heading above the setlists to choose one from.
+  'startRoom.setlist': 'Setlist',
+  'startRoom.create': 'Create room',
+  'startRoom.creating': 'Creating…',
+  'startRoom.empty.title': 'No setlist with songs',
+  'startRoom.empty.text': 'A room plays one setlist. Add songs to a setlist first.',
+  // Why this device cannot start a room now. {screen} is the name of the screen, `tabs.band`.
+  'startRoom.asking': 'This device is asking to join a live room. Cancel it on the {screen} screen first.',
+  'startRoom.inRoom': 'This device is in the live room “{room}”. Leave it on the {screen} screen first.',
+  'startRoom.leads': 'This device leads the live room “{room}”. End it before you start another one.',
+
+  // The Join a room screen. `join` is the button, `joining` shows on it until the room answers.
+  'joinRoom.join': 'Join',
+  'joinRoom.joining': 'Joining…',
+  'joinRoom.pin.hint': 'The leader of the room tells you the PIN.',
+  'joinRoom.nickname.hint': 'The band sees this name.',
+  'joinRoom.leads': 'This device leads a live room, so it cannot join another one.',
+  // While the leader decides; use a colon or quotes where the nickname would need an ending, and no past tense that tells a man from a woman: "Your request to join as: {nickname}."
+  'joinRoom.askedAs': 'You asked to join as {nickname}.',
+  // The leader let the user in: the heading, and the setlist that came; {songs} is `common.songs`.
+  'joinRoom.in': 'You are in',
+  'joinRoom.setlistReady': '{name}, {songs}. The setlist is on this device and plays offline too.',
+
+  // The room this device is in as a member: its state on the Band screen and on Join a room.
+  // In place of the room's name until the room answers.
+  'memberRoom.joining': 'Joining a room',
+  'memberRoom.waiting': 'Waiting for the leader to let you in…',
+  'memberRoom.gettingSetlist': 'Getting the setlist…',
+  'memberRoom.setlistNotSaved': 'The setlist could not be saved on this device.',
+  'memberRoom.connected': 'Connected',
+  'memberRoom.leave.question': 'Leave the room “{room}”?',
+  'memberRoom.leave.text': 'The setlist stays on this device.',
+  'memberRoom.leave': 'Leave',
+
+  // The screen of a room this device leads.
+  // {when} is `time.todayAt`, `time.tomorrowAt` or `time.dateAt`.
+  'ledRoom.ends': 'Ends {when}',
+  // Sends `room.invite`; where the browser cannot share, the button copies it.
+  'ledRoom.shareLink': 'Share link',
+  'ledRoom.copyLink': 'Copy link',
+  'ledRoom.copyFailed': 'Could not copy. Tell your band the PIN.',
+  // In place of Share link.
+  'ledRoom.locked': 'Locked. Nobody else can join.',
+  // The button that opens the question about who wants to join.
+  'ledRoom.answer': 'Answer',
+  // No members yet, in an open and in a locked room.
+  'ledRoom.nobody': 'Nobody yet. Send the link to your band.',
+  'ledRoom.nobodyLocked': 'Nobody yet. Unlock the room to let people in.',
+  // The name of the button, not seen; use a colon where the nickname would need an ending.
+  'ledRoom.removeName': 'Remove {nickname}',
+
+  // The leader's questions: somebody wants to join (its title is `liveRoom.wantsToJoin`), remove a member, end the room.
+  // How many others wait after this one; plural forms are allowed.
+  'roomQuestion.moreWaiting': '{count} more waiting',
+  // A checkbox: the person may change the song for everyone.
+  'roomQuestion.canSwitch': 'Can switch songs for everyone',
+  // Leaves the question unanswered; the person keeps waiting.
+  'roomQuestion.later': 'Later',
+  'roomQuestion.remove': 'Remove “{nickname}” from the room?',
+  // About one person, man or woman.
+  'roomQuestion.remove.text': 'They leave the room and keep the setlist on their device. They can ask to join again.',
+  'roomQuestion.end': 'End the room for everybody?',
+  'roomQuestion.end.text': 'Nobody can follow any more. The setlist stays on everyone’s device.',
+
+  // The room in play mode. `room` is the name of the button that opens its panel, not seen, followed by the state: "Room, Following".
+  'playRoom.room': 'Room',
+  // What this device does in the room: leads it, may change the song for everyone, goes with the room's song, or shows another song. The words must fit a man and a woman.
+  'playRoom.leading': 'Leading',
+  'playRoom.canSwitch': 'Can switch',
+  'playRoom.following': 'Following',
+  'playRoom.onYourOwn': 'On your own',
+  // The button back to the room's song; {position} is "3 / 12".
+  'playRoom.follow': 'Follow · {position}',
+  // The room is over for this device. The second text follows this one or another reason, `room.ended` or `room.removed`.
+  'playRoom.noLongerIn': 'You are no longer in the room.',
+  'playRoom.onlyForYourself': 'You now switch songs only for yourself.',
+  // The name of the button, not seen.
+  'playRoom.closeMessage': 'Close message',
+  // The names of the two answers to one person, not seen; use a colon where the nickname would need an ending.
+  'playRoom.rejectName': 'Reject {nickname}',
+  'playRoom.letInName': 'Let in {nickname}',
+  // Headings in the panel: the one song the room is at, or the whole setlist to choose from.
+  'playRoom.songOfRoom': 'Song of the room',
+  'playRoom.switchSong': 'Switch the song for everyone',
+  // A small mark at the song the room is at.
+  'playRoom.now': 'now',
+
   // The e-mails the app prepares for the user to send.
   'mail.feedback.subject': 'Setlist feedback',
   'mail.bandKey.subject': 'Live room — band access key',
@@ -103,7 +256,7 @@ export default {
   'mail.bandKey.body': 'Band name: \nContact person: \nE-mail or phone: \n',
 
   // The bar at the bottom of the Songs, Setlists and Band screens; `label` is its name, not seen.
-  // `tabs.songs` and `tabs.setlists` are also the headings of their screens.
+  // The last three are also the headings of their screens.
   'tabs.label': 'Main',
   'tabs.songs': 'Songs',
   'tabs.setlists': 'Setlists',
@@ -402,7 +555,14 @@ export default {
   'import.damagedSongs': { one: '{count} damaged song', other: '{count} damaged songs' },
   'import.damagedSetlists': { one: '{count} damaged setlist', other: '{count} damaged setlists' },
 
-  // The setlist a leader sent, saved to the user's songs: the title of the message, then the same question and result as an import.
+  // The setlist a leader sent, kept after the room ended: its card on the Band screen.
+  'guestSetlist.title': 'Setlist from your last room',
+  'guestSetlist.text': 'The leader shared this setlist with you. It stays on this device and plays offline, until you remove it or join another room.',
+  // {when} is `time.todayAt` or `time.dateAt`; {room} is the name of the room: use quotes where it would need an ending.
+  'guestSetlist.from': 'From the room {room}, {when}',
+  'guestSetlist.remove.question': 'Remove “{name}”?',
+  'guestSetlist.remove.text': 'The setlist from the room and its songs will be removed from this device. Your library stays as it is.',
+  // Saved to the user's songs: `save` is the button and the title of the message, then the same question and result as an import.
   'guestSetlist.save': 'Save to my library',
   'guestSetlist.saveFailed': "Could not save the setlist. The device's storage is full or not available. Nothing was changed.",
   // {parts} as in `import.summary`.
