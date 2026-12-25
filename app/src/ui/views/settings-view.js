@@ -43,32 +43,40 @@ export const ACCENT_ACTION = 'choose-accent';
 
 /**
  * The values of Chord notation in order, with their labels and texts (settings.md).
- * @type {{ value: import('../../domain/chord-notation.js').ChordNotation, label: string, text: string }[]}
+ * @returns {{ value: import('../../domain/chord-notation.js').ChordNotation, label: string, text: string }[]}
  */
-const CHORD_NOTATION_CHOICES = [
-  { value: 'as-written', label: 'As written', text: 'Chords as typed in each song.' },
-  { value: 'international', label: 'International — B, Bb', text: 'Songs in German notation show H as B and B as Bb.' },
-  { value: 'german', label: 'German — H, B', text: 'Songs in International notation show B as H and Bb as B.' },
+const chordNotationChoices = () => [
+  { value: 'as-written', label: t('settings.notation.asWritten'), text: t('settings.notation.asWritten.text') },
+  { value: 'international', label: t('notation.international.choice'), text: t('settings.notation.international.text') },
+  { value: 'german', label: t('notation.german.choice'), text: t('settings.notation.german.text') },
 ];
 
 /**
  * The values of Theme in order, with their labels and texts (settings.md).
- * @type {{ value: import('../../domain/theme.js').Theme, label: string, text: string }[]}
+ * @returns {{ value: import('../../domain/theme.js').Theme, label: string, text: string }[]}
  */
-const THEME_CHOICES = [
-  { value: 'auto', label: 'Automatic', text: 'Follows the system setting.' },
-  { value: 'light', label: 'Light', text: 'Light colors, also when the system is dark.' },
-  { value: 'dark', label: 'Dark', text: 'Dark colors, also when the system is light.' },
+const themeChoices = () => [
+  { value: 'auto', label: t('settings.theme.auto'), text: t('settings.theme.auto.text') },
+  { value: 'light', label: t('settings.theme.light'), text: t('settings.theme.light.text') },
+  { value: 'dark', label: t('settings.theme.dark'), text: t('settings.theme.dark.text') },
 ];
 
 /**
  * The names of the accent colours, in the order of domain/accent.js (settings.md).
- * @type {Record<import('../../domain/accent.js').Accent, string>}
+ * @returns {Record<import('../../domain/accent.js').Accent, string>}
  */
-const ACCENT_NAMES = {
-  orange: 'Orange', blue: 'Blue', teal: 'Teal', violet: 'Violet', pink: 'Pink', graphite: 'Graphite',
-  ocean: 'Ocean', forest: 'Forest', sunset: 'Sunset', berry: 'Berry',
-};
+const accentNames = () => ({
+  orange: t('settings.accent.orange'),
+  blue: t('settings.accent.blue'),
+  teal: t('settings.accent.teal'),
+  violet: t('settings.accent.violet'),
+  pink: t('settings.accent.pink'),
+  graphite: t('settings.accent.graphite'),
+  ocean: t('settings.accent.ocean'),
+  forest: t('settings.accent.forest'),
+  sunset: t('settings.accent.sunset'),
+  berry: t('settings.accent.berry'),
+});
 
 /**
  * The whole screen.
@@ -83,18 +91,18 @@ export function settingsView({ chordNotation, playVideo, theme, accent, nickname
     ${backButton(t('common.back'))}
     <header class="page-header settings-header">
       <div class="page-header__text">
-        <h1>Settings</h1>
+        <h1>${t('menu.settings')}</h1>
       </div>
     </header>
-    ${section('chords', 'Chords', chordsContent(chordNotation))}
-    ${section('play-mode', 'Play mode', playModeContent(playVideo))}
-    ${section('theme', 'Theme', themeContent(theme, accent))}
-    ${section('sync', 'Sync', syncSection(sync))}
-    ${section('live-room', 'Live room', liveRoomSection({ nickname, bandKey }))}
-    ${section('data', 'Data', dataContent())}
+    ${section('chords', t('settings.chords'), chordsContent(chordNotation))}
+    ${section('play-mode', t('settings.playMode'), playModeContent(playVideo))}
+    ${section('theme', t('settings.theme'), themeContent(theme, accent))}
+    ${section('sync', t('settings.sync'), syncSection(sync))}
+    ${section('live-room', t('liveRoom.title'), liveRoomSection({ nickname, bandKey }))}
+    ${section('data', t('settings.data'), dataContent())}
     ${resetQuestion(guest, inRoom)}
     ${resetFailure()}
-    ${bandKeyDialog({ confirm: 'Save key' })}
+    ${bandKeyDialog({ confirm: t('settings.saveKey') })}
     ${removeKeyQuestion()}
     ${syncConflictsDialog()}
   `;
@@ -103,15 +111,15 @@ export function settingsView({ chordNotation, playVideo, theme, accent, nickname
 // The Chords section: the radio choice Chord notation and the note below it.
 function chordsContent(chordNotation) {
   return html`
-    ${radioChoice({ name: 'chord-notation', legend: 'Chord notation', action: CHORD_NOTATION_ACTION, choices: CHORD_NOTATION_CHOICES, value: chordNotation })}
-    <p class="settings-choice__note">Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written.</p>
+    ${radioChoice({ name: 'chord-notation', legend: t('settings.notation'), action: CHORD_NOTATION_ACTION, choices: chordNotationChoices(), value: chordNotation })}
+    <p class="settings-choice__note">${t('settings.notation.note', { notSure: t('notation.unknown') })}</p>
   `;
 }
 
 // The Theme section: the radio choice Theme, then Accent colour.
 function themeContent(theme, accent) {
   return html`
-    ${radioChoice({ name: 'theme', legend: 'Theme', action: THEME_ACTION, choices: THEME_CHOICES, value: theme })}
+    ${radioChoice({ name: 'theme', legend: t('settings.theme'), action: THEME_ACTION, choices: themeChoices(), value: theme })}
     ${accentChoice(accent)}
   `;
 }
@@ -123,16 +131,17 @@ function themeContent(theme, accent) {
  * @param {import('../../domain/accent.js').Accent} value
  */
 function accentChoice(value) {
+  const names = accentNames();
   return html`
     <fieldset class="settings-choice accent-choice">
-      <legend class="settings-option__label">Accent colour</legend>
+      <legend class="settings-option__label">${t('settings.accent')}</legend>
       <div class="accent-choice__list">
         ${ACCENTS.map((accent) => html`
           <label class="accent-choice__item">
             <input class="accent-choice__input" type="radio" name="accent" value="${accent}" data-action="${ACCENT_ACTION}"
               ${accent === value && 'checked'}>
             <span class="accent-choice__swatch accent-choice__swatch--${accent}" aria-hidden="true"></span>
-            <span class="accent-choice__name">${ACCENT_NAMES[accent]}</span>
+            <span class="accent-choice__name">${names[accent]}</span>
           </label>
         `)}
       </div>
@@ -175,8 +184,8 @@ function playModeContent(playVideo) {
         checked: playVideo,
         content: html`
           <div class="checkbox-row__text">
-            <div class="settings-option__label">Show videos in play mode</div>
-            <div class="settings-option__text">Songs with a YouTube link show the video at the end of the song, as in the Song view.</div>
+            <div class="settings-option__label">${t('settings.showVideos')}</div>
+            <div class="settings-option__text">${t('settings.showVideos.text')}</div>
           </div>
         `,
       })}
@@ -187,9 +196,9 @@ function playModeContent(playVideo) {
 // The Data section: the text and Reset data… (a danger outline, the full card width).
 function dataContent() {
   return html`
-    <p class="settings-section__text">Delete all songs and setlists on this device and start again with the sample songs.</p>
+    <p class="settings-section__text">${t('settings.data.text')}</p>
     <button class="pill-button pill-button--danger-outline settings-section__button" type="button" data-action="reset-data"
-      aria-haspopup="dialog" aria-controls="${RESET_DIALOG_ID}">Reset data…</button>
+      aria-haspopup="dialog" aria-controls="${RESET_DIALOG_ID}">${t('resetData.open')}</button>
   `;
 }
 
@@ -199,16 +208,16 @@ function dataContent() {
 export function resetQuestion(guest, inRoom) {
   return dialog({
     id: RESET_DIALOG_ID,
-    title: 'Reset data?',
+    title: t('resetData.question'),
     content: html`
-      <p>All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.</p>
-      <p>To keep a copy, choose Back up everything in the ⋯ menu of the Songs screen first.</p>
-      ${guest && html`<p>The setlist “${guest.setlist.name}” from a live room will be deleted too${inRoom && ', and this device leaves the room'}. It is not in the backup.</p>`}
-      <p id="${RESET_SYNC_LINE_ID}" hidden>This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back.</p>
+      <p>${t('resetData.text')}</p>
+      <p>${t('resetData.backUpFirst', { item: t('menu.backUp'), screen: t('tabs.songs') })}</p>
+      ${guest && html`<p>${inRoom ? t('resetData.guestSetlistInRoom', { name: guest.setlist.name }) : t('resetData.guestSetlist', { name: guest.setlist.name })}</p>`}
+      <p id="${RESET_SYNC_LINE_ID}" hidden>${t('resetData.cloud')}</p>
     `,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Reset', value: 'reset', variant: 'danger' },
+      { label: t('resetData.reset'), value: 'reset', variant: 'danger' },
     ],
   });
 }
@@ -217,8 +226,8 @@ export function resetQuestion(guest, inRoom) {
 export function resetFailure() {
   return dialog({
     id: RESET_FAILURE_DIALOG_ID,
-    title: 'Reset data',
-    content: html`<p>Could not reset the data. The device's storage is full or not available. Nothing was changed.</p>`,
+    title: t('resetData.title'),
+    content: html`<p>${t('resetData.failed')}</p>`,
     buttons: [{ label: t('common.close'), value: 'close' }],
   });
 }

@@ -11,6 +11,7 @@
 import { delegate } from './events.js';
 import { html, render } from './html.js';
 import { log } from './log.js';
+import { t } from './texts.js';
 
 /** Shows the notice bar once; later calls change nothing. */
 export function showUpdateNotice() {
@@ -20,8 +21,8 @@ export function showUpdateNotice() {
   bar.className = 'notice-bar';
   // An alert, not a status: screen readers announce it at once, and the user has to act.
   bar.setAttribute('role', 'alert');
-  render(bar, html`<p class="notice-bar__text">The app was updated.</p>
-<button class="pill-button pill-button--accent-outline" type="button" data-action="reload">Reload</button>`);
+  render(bar, html`<p class="notice-bar__text">${t('updateNotice.text')}</p>
+<button class="pill-button pill-button--accent-outline" type="button" data-action="reload">${t('common.reload')}</button>`);
   delegate(bar, 'click', { reload: () => location.reload() });
   document.body.append(bar);
   // Follows the bar's height (its text wraps on a narrow screen or a turned phone).

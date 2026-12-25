@@ -17,6 +17,8 @@ export default {
   'common.delete': 'Delete',
   'common.remove': 'Remove',
   'common.done': 'Done',
+  // Loads the app again; the button of the two messages `errorNotice` and `updateNotice`.
+  'common.reload': 'Reload',
   // Shows for two seconds in place of the text of a copy button; a screen reader also says it.
   'common.copied': 'Copied',
   // Play starts a setlist, Continue goes on at the song it was left at. Continue is also the button of a window that goes on with what was started.
@@ -152,6 +154,62 @@ export default {
   'bandKey.help.enter': 'Enter it here once. This device keeps it.',
   'bandKey.request': 'Request access',
 
+  // The Settings screen; its heading is `menu.settings`. Each group of settings has a heading: `chords`, `playMode`, `theme`, `sync`, `liveRoom.title` and `data`.
+  'settings.chords': 'Chords',
+  // How the app shows the chords of every song. The other two choices are `notation.international.choice` and `notation.german.choice`.
+  'settings.notation': 'Chord notation',
+  'settings.notation.asWritten': 'As written',
+  'settings.notation.asWritten.text': 'Chords as typed in each song.',
+  // H, B and Bb are written chords; keep them in every language. The notations are named as in `notation.international` and `notation.german`.
+  'settings.notation.international.text': 'Songs in German notation show H as B and B as Bb.',
+  'settings.notation.german.text': 'Songs in International notation show B as H and Bb as B.',
+  // {notSure} is the name of the choice in the form of the song, `notation.unknown`: use quotes where it would need an ending.
+  'settings.notation.note': 'Songs keep their own notation; only the display changes. Songs with notation {notSure} are always shown as written.',
+  'settings.playMode': 'Play mode',
+  // A checkbox and the text below it.
+  'settings.showVideos': 'Show videos in play mode',
+  'settings.showVideos.text': 'Songs with a YouTube link show the video at the end of the song, as in the Song view.',
+  // The heading and also the name of the choice below it: how light or dark the app is.
+  'settings.theme': 'Theme',
+  'settings.theme.auto': 'Automatic',
+  'settings.theme.auto.text': 'Follows the system setting.',
+  'settings.theme.light': 'Light',
+  'settings.theme.light.text': 'Light colors, also when the system is dark.',
+  'settings.theme.dark': 'Dark',
+  'settings.theme.dark.text': 'Dark colors, also when the system is light.',
+  // The colour of buttons and chords. The names stand below small round swatches: one short word each. The last four are pairs of a deep and a light colour: navy and sky blue, deep green and mint, red-orange and yellow, burgundy and pink.
+  'settings.accent': 'Accent colour',
+  'settings.accent.orange': 'Orange',
+  'settings.accent.blue': 'Blue',
+  'settings.accent.teal': 'Teal',
+  'settings.accent.violet': 'Violet',
+  'settings.accent.pink': 'Pink',
+  'settings.accent.graphite': 'Graphite',
+  'settings.accent.ocean': 'Ocean',
+  'settings.accent.forest': 'Forest',
+  'settings.accent.sunset': 'Sunset',
+  'settings.accent.berry': 'Berry',
+  'settings.sync': 'Sync',
+  // The button of the window that asks for the band access key, when it is opened from Settings.
+  'settings.saveKey': 'Save key',
+  'settings.data': 'Data',
+  'settings.data.text': 'Delete all songs and setlists on this device and start again with the sample songs.',
+
+  // Reset data: `open` is the button in Settings, `question` the title of its window, `reset` the button that does it, `title` the title of the message when it failed.
+  'resetData.open': 'Reset data…',
+  'resetData.question': 'Reset data?',
+  'resetData.text': 'All songs and setlists on this device will be deleted, and the sample songs and the sample setlist come back, as on the first start. There is no undo.',
+  // {item} is the item of the menu, `menu.backUp`, and {screen} the name of the screen, `tabs.songs`; ⋯ is the button of the menu.
+  'resetData.backUpFirst': 'To keep a copy, choose {item} in the ⋯ menu of the {screen} screen first.',
+  // The setlist a leader sent; the second text when this device is still in the room.
+  'resetData.guestSetlist': 'The setlist “{name}” from a live room will be deleted too. It is not in the backup.',
+  'resetData.guestSetlistInRoom': 'The setlist “{name}” from a live room will be deleted too, and this device leaves the room. It is not in the backup.',
+  // Only while a cloud is connected.
+  'resetData.cloud': 'This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back.',
+  'resetData.reset': 'Reset',
+  'resetData.title': 'Reset data',
+  'resetData.failed': "Could not reset the data. The device's storage is full or not available. Nothing was changed.",
+
   // The Live room section of Settings: the nickname and the band access key.
   'liveRoomSettings.nickname.hint': 'Filled in when you join a room. You can change it there.',
   'liveRoomSettings.noKey': 'Needed only to start a room. Joining works without it.',
@@ -269,6 +327,7 @@ export default {
   'menu.exportSongs': 'Export songs',
   'menu.exportSetlists': 'Export setlists',
   'menu.backUp': 'Back up everything',
+  // Also the heading of its screen.
   'menu.settings': 'Settings',
   'menu.about': 'About Setlist',
   'menu.startLiveRoom': 'Start live room',
@@ -630,6 +689,12 @@ export default {
   'syncConflicts.keepCloud': "Keep the cloud's",
   // A checkbox; {count} are the songs and setlists after this one; plural forms are allowed.
   'syncConflicts.sameForRest': 'Do the same for the remaining {count}',
+
+  // The message of an unexpected error, over any screen; its buttons are `common.close` and `common.reload`.
+  'errorNotice.title': 'Something went wrong',
+  'errorNotice.text': 'Reloading the app usually fixes it. Nothing was deleted. Text you typed stays on screen if you close this.',
+  // The bar at the top after the app was updated in another tab; its button is `common.reload`.
+  'updateNotice.text': 'The app was updated.',
 
   // The About screen.
   'about.pitch': 'Your songs and setlists, ready for the stage.',

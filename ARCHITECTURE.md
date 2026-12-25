@@ -368,7 +368,7 @@ ui/import-flow.js          the import flow, step by step; its dialogs through ui
 
 ## Texts and languages
 
-Decision: [ADR P-0017](docs/product/decisions/P-0017-translation-of-the-app.md). Spec: [languages.md](docs/product/specs/languages.md). The texts move file by file (M310, T-254–T-262).
+Decision: [ADR P-0017](docs/product/decisions/P-0017-translation-of-the-app.md). Spec: [languages.md](docs/product/specs/languages.md).
 
 - **Every text for the user is a key of `ui/texts/en.js`**, asked for with `t('area.what', { name })` of `ui/texts.js`; `common.` holds the words many screens share. A sentence with a piece of HTML (a link, bold text) uses ``tParts(key, { link: html`…` })``: it returns a template and escapes everything else. `domain/` and `data/` return codes and values, never sentences.
 - **What the domain answers gets its words in `ui/wording/`** when more than one screen says it: `field-errors.js` (an `InputError` of `domain/song-fields.js`, `{ code: 'too-long', length, max }`; a new code is one row there), `room-messages.js` (a refusal of the live room, its connection, the text of *Share link*), `library-items.js` (songs and setlists named and counted in one line, for an import and a sync) and `day-time.js`. Dates and times go through `dateText` of `ui/texts.js` (`Intl.DateTimeFormat` in the language shown), never through names of months in the code.
@@ -377,7 +377,7 @@ Decision: [ADR P-0017](docs/product/decisions/P-0017-translation-of-the-app.md).
 - **Write the key out in the call:** `done ? t('a.b') : t('a.c')`, not `t(done ? …)`, so the check finds unknown and unused keys.
 - **The language shown** is the only state of `ui/texts.js`. `setLanguage(code)` loads its dictionary; when that fails, the app is in English and the log has a warning. A text missing in the language is in English.
 - **`ui/texts/languages.js`** lists the languages: code, own name, loader, `complete` (the unit test wants every key) and `offered` (the user can choose it). A dictionary may also export `keptInEnglish`, the keys left in English on purpose.
-- **Checks:** `tests/app/unit/dictionaries.test.js` checks every language of the list (missing and leftover keys, empty or untranslated texts, placeholders, plural forms, HTML). `npm run check` (rule 19, `tools/check-texts.js`) fails on a text outside the dictionaries, an unknown or unused key, a key written twice, one not written out and one asked for without importing `t`. Its list `TO_MOVE` names the files not moved yet: it only gets shorter — a file with nothing left to move must leave it — and T-262 removes it. The rule reads texts by their look; a string that only looks like one goes to `NOT_TEXTS`.
+- **Checks:** `tests/app/unit/dictionaries.test.js` checks every language of the list (missing and leftover keys, empty or untranslated texts, placeholders, plural forms, HTML). `npm run check` (rule 19, `tools/check-texts.js`) fails on a text outside the dictionaries, an unknown or unused key, a key written twice, one not written out and one asked for without importing `t`. The rule reads texts by their look; a string that only looks like one goes to `NOT_TEXTS`.
 
 ## Errors and logging
 

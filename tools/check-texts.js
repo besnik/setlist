@@ -19,14 +19,6 @@ const TEXTS_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*'(?:\.\.?\/)+texts\.js'/;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-262). It only gets shorter; the last task removes it. */
-export const TO_MOVE = [
-  // T-262: Settings and the notices.
-  'ui/error-notice.js',
-  'ui/update-notice.js',
-  'ui/views/settings-view.js',
-].map((path) => `app/src/${path}`);
-
 /** Names that are the same in every language; the rest of the text around them still counts. */
 const NAMES = /\b(?:Setlist|ChordPro|YouTube|Google Drive)\b/g;
 
@@ -48,18 +40,12 @@ const CODE_LIKE = /^(?:[A-H](?:[#b]|is|es|s)?|(?:\p{Lu}\p{Ll}+){2,}|[.#][\w…-]
 /**
  * Checks rule 19 over the files of app/src.
  * @param {Record<string, string>} sources file content by repository-relative path
- * @param {readonly string[]} [toMove] files whose texts are not moved yet
  * @returns {string[]} problem messages
  */
-export function textProblems(sources, toMove = TO_MOVE) {
+export function textProblems(sources) {
   const checked = Object.keys(sources).filter((path) => CHECKED.test(path) && !path.startsWith(TEXTS_DIR) && path !== AI_PROMPT);
   return [
-    ...toMove.filter((path) => !checked.includes(path)).map((path) => `tools/check-texts.js: TO_MOVE names ${path}, which does not exist. Remove it from the list.`),
-    ...checked.flatMap((path) => {
-      const texts = userTexts(sources[path]);
-      if (!toMove.includes(path)) return texts.map(({ line, text }) => `${path}:${line}: has a text for the user, '${text}'. Put it into ${ENGLISH} and ask for it with t('area.what') of app/src/ui/texts.js; the domain returns a code instead (ARCHITECTURE.md, "Texts and languages"). If it is no text for the user, add it to NOT_TEXTS in tools/check-texts.js.`);
-      return texts.length ? [] : [`tools/check-texts.js: ${path} has no text left to move. Remove it from TO_MOVE.`];
-    }),
+    ...checked.flatMap((path) => userTexts(sources[path]).map(({ line, text }) => `${path}:${line}: has a text for the user, '${text}'. Put it into ${ENGLISH} and ask for it with t('area.what') of app/src/ui/texts.js; the domain returns a code instead (ARCHITECTURE.md, "Texts and languages"). If it is no text for the user, add it to NOT_TEXTS in tools/check-texts.js.`)),
     ...keyProblems(sources),
   ];
 }

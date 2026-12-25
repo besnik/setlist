@@ -28,9 +28,9 @@ export function showErrorNotice() {
   holder = document.createElement('div');
   render(holder, dialog({
     id: DIALOG_ID,
-    title: 'Something went wrong',
-    content: html`<p>Reloading the app usually fixes it. Nothing was deleted. Text you typed stays on screen if you close this.</p>`,
-    buttons: [{ label: t('common.close'), value: 'close' }, { label: 'Reload', value: 'reload', variant: 'accent' }],
+    title: t('errorNotice.title'),
+    content: html`<p>${t('errorNotice.text')}</p>`,
+    buttons: [{ label: t('common.close'), value: 'close' }, { label: t('common.reload'), value: 'reload', variant: 'accent' }],
   }));
   document.body.append(holder);
   const element = /** @type {HTMLDialogElement} */ (holder.querySelector(`#${DIALOG_ID}`));

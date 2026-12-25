@@ -45,23 +45,15 @@ const DOMAIN = 'app/src/domain/x.js';
 const IMPORT = `import { t, tParts } from '../texts.js';\n`;
 const english = (...keys) => `export default {\n${keys.map((key) => `  '${key}': 'Text: {one}',`).join('\n')}\n};`;
 
-test('a text outside the dictionaries fails, except in a file still to move', () => {
+test('a text outside the dictionaries fails, in ui/ and domain/ only', () => {
   const sources = { [EN]: english(), [VIEW]: `x('Cancel')`, [DOMAIN]: `x('Too long')`, 'app/src/data/x.js': `x('Sample song')` };
-  assert.deepEqual(textProblems(sources, []).map((problem) => problem.split(' ')[0]), [`${VIEW}:1:`, `${DOMAIN}:1:`]);
-  assert.deepEqual(textProblems(sources, [VIEW, DOMAIN]), []);
-});
-
-// The list of files to move only gets shorter: a moved or removed file must leave it.
-test('a file with nothing left to move, or gone, must leave the list', () => {
-  const problems = textProblems({ [EN]: english(), [VIEW]: `x('cancel')` }, [VIEW, DOMAIN]);
-  assert.match(problems[0], /TO_MOVE names app\/src\/domain\/x\.js, which does not exist/);
-  assert.match(problems[1], /x-view\.js has no text left to move/);
+  assert.deepEqual(textProblems(sources).map((problem) => problem.split(' ')[0]), [`${VIEW}:1:`, `${DOMAIN}:1:`]);
 });
 
 test('an unknown key, an unused one and one written twice fail', () => {
   const used = `${IMPORT}x(t('a.one'), tParts(\n  'a.two', { one }));`;
-  assert.deepEqual(textProblems({ [EN]: english('a.one', 'a.two'), [VIEW]: used }, []), []);
-  const [twice, unknown, unused] = textProblems({ [EN]: english('a.one', 'a.one', 'a.old'), [VIEW]: used }, []);
+  assert.deepEqual(textProblems({ [EN]: english('a.one', 'a.two'), [VIEW]: used }), []);
+  const [twice, unknown, unused] = textProblems({ [EN]: english('a.one', 'a.one', 'a.old'), [VIEW]: used });
   assert.match(twice, /has the key 'a\.one' twice/);
   assert.match(unknown, /x-view\.js:2: asks for the text 'a\.two'/);
   assert.match(unused, /the key 'a\.old' is used nowhere/);
@@ -69,22 +61,21 @@ test('an unknown key, an unused one and one written twice fail', () => {
 
 test('a key put together or chosen inside the call fails', () => {
   for (const call of [`t(key)`, `t('a.' + name)`, `t(\`a.\${name}\`)`, `t(done ? 'a.one' : 'a.two')`]) {
-    assert.match(textProblems({ [EN]: english(), [VIEW]: IMPORT + call }, [VIEW]).join('\n'), /without a key written out/, call);
+    assert.match(textProblems({ [EN]: english(), [VIEW]: IMPORT + call }).join('\n'), /without a key written out/, call);
   }
   // Another function called t, in a file that does not ask for texts, is none of this rule's business.
-  assert.deepEqual(textProblems({ [EN]: english(), [VIEW]: `t(key)` }, []), []);
+  assert.deepEqual(textProblems({ [EN]: english(), [VIEW]: `t(key)` }), []);
 });
 
 test('a key asked for without the import fails', () => {
   for (const [imports, call] of [['', 't'], [`import { tParts } from '../texts.js';\n`, 't'], [`import { t } from '../texts.js';\n`, 'tParts']]) {
-    const problems = textProblems({ [EN]: english('songs.one'), [VIEW]: `${imports}show(${call}('songs.one', { one }))` }, []);
+    const problems = textProblems({ [EN]: english('songs.one'), [VIEW]: `${imports}show(${call}('songs.one', { one }))` });
     assert.equal(problems.length, 1, imports + call);
     assert.match(problems[0], new RegExp(`'songs\\.one' without importing ${call}\\.`));
   }
 });
 
-// The texts move in T-256 to T-262: what is no text must not keep a file on TO_MOVE,
-// and must not end up in a dictionary.
+// What is no text must not end up in a dictionary.
 test('drawings, ChordPro directives and marks in a template are no texts', () => {
   assert.deepEqual(textsOf(`const ICONS = { import: 'M12 3v12m0 0l-4-4M4 17v3h16v-3' };`), []);
   assert.deepEqual(textsOf('html`<p><code>{sov}</code> <code>{eov}</code></p><input placeholder="XXXX-XXXX-XXXX"><span>A−</span><b>H</b>`'), []);
