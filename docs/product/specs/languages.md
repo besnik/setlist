@@ -10,7 +10,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Choosing the language *(M310)*
 
-- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština** *(planned, T-269)*. A language is offered only when its translation is complete and read by a native speaker.
+- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**. A language is offered only when its translation is complete and read by a native speaker.
 - Rule: given *Automatic*, then the app takes the first language of the browser's list of preferred languages that it offers (`sk-SK` counts as `sk`); given none is offered, then English. The setting shows which language *Automatic* means now, e.g. "Automatic (Slovenčina)".
 - Rule: given the user chooses a language, then it is saved at once and the Settings screen shows in it at once, at the same scroll position and with the focus on the choice; every screen opened after it, also the one Back returns to, is in the new language. Nothing is reloaded: a live room stays connected. While a sync runs, the choice is disabled, as *Reset data…* waits for it too.
 - Rule: given the app starts, then its very first picture with any text is already in the chosen language (no flash of English).
@@ -46,7 +46,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Reserved nicknames *(M310)*
 
-- Rule: the word for the leader of a live room in every offered language is a reserved nickname on the server, as "Leader" is today ([live-room.md](live-room.md)), whatever the language of the person who asks to join: "Leader" and "Kapelník". They are one list in `domain/nickname.js` (`RESERVED_NICKNAMES`), read by the server; a unit test fails when the word of an offered language is not on it.
+- Rule: the word for the leader of a live room in every offered language is a reserved nickname on the server, as "Leader" is today ([live-room.md](live-room.md)), whatever the language of the person who asks to join: "Leader" and "Kapelník" (the same word in Slovak and Czech). They are one list in `domain/nickname.js` (`RESERVED_NICKNAMES`), read by the server; a unit test fails when the word of an offered language is not on it.
 
 ### Checks *(M310)*
 
@@ -73,6 +73,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
                                     │        browser.            │
                                     │ ○ [GB] English             │
                                     │ ○ [SK] Slovenčina          │
+                                    │ ○ [CZ] Čeština             │
                                     │                     Close  │
                                     └────────────────────────────┘
 ```

@@ -19,7 +19,7 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 ### Language
 
-- Rule: the app is in English and Slovak (Czech: planned, M310), in the language of the browser or the one chosen in Settings: [languages.md](languages.md). Song content can be in any language.
+- Rule: the app is in English, Slovak and Czech, in the language of the browser or the one chosen in Settings: [languages.md](languages.md). Song content can be in any language.
 
 ### Theme
 

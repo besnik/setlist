@@ -22,5 +22,5 @@
 export const LANGUAGES = Object.freeze([
   { code: 'en', name: 'English', load: () => import('./en.js'), complete: true, offered: true },
   { code: 'sk', name: 'Slovenčina', load: () => import('./sk.js'), complete: true, offered: true },
-  { code: 'cs', name: 'Čeština', load: () => import('./cs.js'), complete: true, offered: false },
+  { code: 'cs', name: 'Čeština', load: () => import('./cs.js'), complete: true, offered: true },
 ]);
