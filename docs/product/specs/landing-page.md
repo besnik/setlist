@@ -74,8 +74,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
-- **Stage 2 (friends):** all sections above in English, the status line "free and ready to use", e-mail as the feedback channel.
-- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). A social channel, if the CEO opens one, is added to *Author* then.
+- **Stage 2 (friends):** all sections above, the status line "free and ready to use", e-mail as the feedback channel.
+- **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). A social channel, if the CEO opens one, is added to *Author* then.
 - **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
 
 ## UX and visual design
@@ -94,7 +94,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 
 - On a phone the page is one column; the hero screenshot is below the status line.
 - On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the studio link line up with the hero.
-- *The language switch* (M311): the look chosen for the guide in T-274, fitted to this header, at its right end after the studio link; the links are at least 44 px high. Below 480 px the closed switch shows the flag alone, so the header fits a 320 px phone. It has no script, so it closes only by a second tap on it.
+- *The language switch* (M311): the look of [the guide's switch](user-guide.md#ux-and-visual-design), fitted to this header, at its right end after the studio link; the links are at least 44 px high. Below 480 px the closed switch shows the flag alone, so the header fits a 320 px phone. It has no script, so it closes only by a second tap on it.
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.

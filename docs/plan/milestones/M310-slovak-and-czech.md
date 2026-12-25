@@ -3,7 +3,7 @@
 - **Status:** done — outline 2026-12-09, analysis and spec PR [#383](https://github.com/besnik/setlist/pull/383) 2026-12-25, approved by the CEO; T-254–T-269 done the same day. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)).
 - **Spec:** [languages.md](../../product/specs/languages.md); the setting in [settings.md](../../product/specs/settings.md#language-m310).
 - **ADR:** [P-0017](../../product/decisions/P-0017-translation-of-the-app.md) — a small module of our own, one dictionary per language (accepted, CEO, 2026-12-25).
-- **Next:** [M311](M311-guide-and-landing-translations.md) soon after: until then the guide is in English and names the buttons in English.
+- **Next:** [M311](M311-guide-and-landing-translations.md) translated the guide, the landing page and *Terms and privacy* (done).
 
 ## Goal
 

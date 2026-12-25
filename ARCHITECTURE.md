@@ -78,7 +78,7 @@ package.json          development commands and dependencies only
 wrangler.jsonc        the Cloudflare Worker `setlist`: it serves the folder tools/build.js assembles in _site/ (git-ignored), and its code worker/src/index.js answers every address that is no file there
 ```
 
-Future parts get their own folder when they are needed. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `HOMEPAGE_URL` in `domain/feedback-mail.js`.
+Future parts get their own folder when they are needed. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `homepageAddress` of `domain/page-address.js`.
 
 ## Layers of the app
 
@@ -114,7 +114,8 @@ main.js  →  ui  →  data  →  domain
   - the header of a ChordPro text and the autofill of the New song form (`song-header.js`: the fields of the header and the detected format; `song-autofill.js`: which fields a pasted text fills — empty ones and those autofill filled before, never one changed by hand)
   - the live room's protocol (`room-protocol.js`: the version, headers, heartbeat and close code that the app and the server share — `worker/` imports them from here — and `readRoomMessage`, the check of every message of a room) and the room's current song while this device's switches are on their way (`room-song.js`)
   - the band access key (`band-key.js`: its characters, its one form, how it is typed and masked) and the nickname (`nickname.js`: its length, the reserved words for the leader, one form and what of it can be seen), both shared with `worker/`
-  - feedback by e-mail (`feedback-mail.js`: the contact address — a placeholder until the CEO decides — the URL of the source code, and the mailto address of the contact address with the version and the browser; About screen, settings.md, M101; the request for a band access key; the subjects and texts come in from `ui/`)
+  - feedback by e-mail (`feedback-mail.js`: the contact address, the URL of the source code, and the mailto address of the contact address with the version and the browser; About screen, settings.md, M101; the request for a band access key; the subjects and texts come in from `ui/`)
+  - the addresses of the static pages and of the landing page in a language (`page-address.js`; see "Static pages and their languages")
   - the AI prompt (`ai-prompt.js`: the prompt of the New song form, word for word the one of the contract [ChordPro for Setlist](docs/product/chordpro-contract.md); a unit test compares them)
   - a YouTube link (`youtube.js`: the video id from a link, the embed and watch addresses)
   - chords the app cannot read (`unreadable-chords.js`: a song's unreadable chords, an ambiguous key, whether the other notation fixes them)
@@ -396,8 +397,8 @@ Which language and when is the CEO's decision, and it needs a native reader who 
    - `offered: true` in its row, and its word for the leader in `RESERVED_NICKNAMES` of `domain/nickname.js` when it is not there yet (a unit test fails without it).
    - The layout sweep now runs in the language too: `npx playwright test layout`. Where a text does not fit, a shorter word comes first, then the style.
    - The static pages, once a native speaker has read them: `terms/<code>.html` and `guide/<code>.html`, each in `TRANSLATIONS` of `domain/page-address.js` and in the offline list of `sw.js`; the switch and the `hreflang` links on every page of the folder (the unit tests name what is missing). Until then the app opens the English page.
-   - The landing page (repository `halite-studios`): `setlist/<code>/`, and its language under `homepage` in `TRANSLATIONS` once the page is published; no test names it when it is missing.
-   - The texts that name the languages: the README, the guide (`guide/index.html`) and the specs `languages.md`, `settings.md` and `app-shell.md`.
+   - The landing page (repository `halite-studios`): `setlist/<code>/`, the switch and the `hreflang` links on every page there, and its language under `homepage` in `TRANSLATIONS` once the page is published; no test names it when it is missing.
+   - The texts that name the languages: the README, every page of the guide (`guide/*.html`), the question *Which languages?* on every landing page and the specs `languages.md`, `settings.md`, `app-shell.md`, `user-guide.md`, `terms-and-privacy.md` and `landing-page.md`.
 
 Nothing else changes: *Automatic*, the *Language* dialog, the plural rules and the dates follow the list and the code of the language.
 
@@ -479,7 +480,10 @@ Spec: [songs.md — Manage songs (M005), Security](docs/product/specs/songs.md#m
 
 **Deployment:** every merge to `main` runs the workflow `.github/workflows/deploy.yml`: the check and all tests again, then `node tools/build.js prod _site` copies `app/` unchanged, adds the `_headers` file ([Security](#security)), and `wrangler deploy` publishes it to the Worker's production. Only `main` is published. A bad release is rolled back in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`. Wrangler runs by `npx` at an exact version written in the three workflows and in the script `server` of `package.json` (not as a dependency; `tests/tools/build.test.js` checks that the four agree). The dev server serves `app/` at the root of its address (`/`), as the Cloudflare Worker does ([environments.md](docs/product/specs/environments.md#addresses-m103)). All app paths are relative. The e2e specs use paths relative to Playwright's `baseURL`: the base path is written only in `playwright.config.js` (and in `offline.spec.js`, which runs its own server at `/`).
 
-Storage and installed apps belong to the origin `https://setlist.halitestudios.workers.dev` (a preview has an origin of its own). Moving to an own domain later changes the origin once more: users move their data with the backup ([ADR P-0013](docs/product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md)).
+Storage and installed apps belong to the origin `https://setlist.halitestudios.workers.dev` (a preview has an origin of its own). Moving to an own domain later changes the origin once more: users move their data with the backup ([ADR P-0013](docs/product/decisions/P-0013-previews-and-prod-on-cloudflare-workers.md)). Static HTML cannot read a shared value, so the address is written in more places, which change together:
+
+- **The app moves:** the canonical and `hreflang` links of `app/index.html`, `app/guide/` and `app/terms/`; `ORIGINS` in `data/sync/google-drive.js` and the Google project; the literals in `tests/`; the workflows, the README, `SECURITY.md`, the docs and the skill `live-room-admin` (find them by the old address); the links of `halite-studios` to the app.
+- **The landing page moves:** `HOMEPAGE_URL` in `domain/page-address.js` **and** the host in `fromSetlist` of `app/page-top.js` (no test compares the two; without it *Back* on the guide and the terms opens the app instead of the landing page); the canonical and `hreflang` links in `halite-studios`; the README, the specs and the literals in `tests/` (find them by the old address).
 
 ## Function length
 
