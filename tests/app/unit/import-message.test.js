@@ -126,11 +126,11 @@ test('the messages can be worded in a language with three plural forms', async (
     'import.summary': 'V súbore: {parts}.',
     'import.newSongs': { one: '{count} nová pieseň', few: '{count} nové piesne', many: '{count} novej piesne', other: '{count} nových piesní' },
     'import.summary.already': 'už máš {items}',
-    'import.summary.differ': { one: 'líši sa {items}', few: 'líšia sa {items}', many: 'líši sa {items}', other: 'líši sa {items}' },
-    'import.skipped': 'Preskočené, lebo sa líšia: {items}.',
+    'import.summary.differ': 'odlišné: {items}',
+    'import.skipped': 'Preskočené ako odlišné: {items}.',
   };
   await setLanguage('sk', [{ code: 'sk', name: 'Slovenčina', load: async () => ({ default: slovak }), complete: false, offered: false }]);
   const { summary: line } = conflictQuestion({ conflicts: [songConflict('A')], summary: summary({ new: 12, already: 3, differ: 1 }, { new: 0, already: 1, differ: 1 }) });
-  assert.equal(line, 'V súbore: 12 nových piesní, už máš 3 piesne a 1 setlist, líšia sa 1 pieseň a 1 setlist.');
-  assert.deepEqual(importResultMessage(result({ skipped: { songs: 5, setlists: 0 } })).lines, ['Preskočené, lebo sa líšia: 5 piesní.']);
+  assert.equal(line, 'V súbore: 12 nových piesní, už máš 3 piesne a 1 setlist, odlišné: 1 pieseň a 1 setlist.');
+  assert.deepEqual(importResultMessage(result({ skipped: { songs: 5, setlists: 0 } })).lines, ['Preskočené ako odlišné: 5 piesní.']);
 });

@@ -377,11 +377,13 @@ export default {
   'import.conflicts.label': 'These differ from your versions:',
   // The last line of a long list; plural forms are allowed.
   'import.conflicts.more': 'and {count} more',
+  // "Mine" is my version of each song and setlist that differs, one or more.
   'import.conflicts.replace': 'Replace mine',
   'import.conflicts.skip': 'Skip',
   // The line above that list: "In the file: 12 new songs and 1 new setlist, 3 songs you already have, 2 songs that differ."
   // {parts} are up to three texts with commas between them: new, already, differ. {items} is "3 songs", "1 setlist"
-  // or "3 songs and 1 setlist", and the form is chosen by all of them together: put {items} last, "you already have {items}", where a word would need a gender.
+  // or "3 songs and 1 setlist", and the form is chosen by all of them together (2 songs and 3 setlists: the form of 5).
+  // So no word may agree with {items} in gender or number: put {items} last, "you already have {items}", "different: {items}".
   'import.summary': 'In the file: {parts}.',
   'import.newSongs': { one: '{count} new song', other: '{count} new songs' },
   'import.newSetlists': { one: '{count} new setlist', other: '{count} new setlists' },
@@ -393,7 +395,7 @@ export default {
   'import.added': 'Added: {items}.',
   'import.replaced': 'Replaced: {items}.',
   'import.already': 'Already on this device: {items}.',
-  // The form is chosen by all the items together: "Skipped, because they differ: {items}." is fine where a word would need a gender.
+  // The form is chosen by all the items together, so no word may agree with {items} in gender or number: "Skipped as different: {items}. Your versions stay."
   'import.skipped': { one: 'Skipped: {items} that differs, yours was kept.', other: 'Skipped: {items} that differ, yours were kept.' },
   // Here {items} is made of the two texts below.
   'import.leftOut': 'Left out: {items}.',
@@ -422,7 +424,7 @@ export default {
   // On the same button while it works.
   'sync.syncing': 'Syncing…',
   'sync.disconnect': 'Disconnect',
-  // How a sync ended. {count} changes came to this device, {sent} went to the cloud; either may be 0.
+  // How a sync ended. {count} changes came to this device, {sent} went to the cloud; either may be 0. {sent} does not choose a form: write it without a noun, "sent: {sent}".
   'sync.synced': { one: 'Synced. {count} change received, {sent} sent.', other: 'Synced. {count} changes received, {sent} sent.' },
   'sync.upToDate': 'Synced. Everything was up to date.',
   'sync.cancelled': 'Sync cancelled. Nothing was changed.',
@@ -445,7 +447,7 @@ export default {
 
   // The question of a sync about what was changed on the device and in the cloud, then one step for each song or setlist.
   'syncConflicts.title': 'Changed on both sides',
-  // {items} is "3 songs", "1 setlist" or "3 songs and 1 setlist"; the form is chosen by all of them together: "Changed …: {items}." is fine where the verb would need a gender.
+  // {items} is "3 songs", "1 setlist" or "3 songs and 1 setlist"; the form is chosen by all of them together, so no word may agree with {items} in gender or number: "Changes on this device and in your cloud since the last sync: {items}."
   'syncConflicts.summary': {
     one: '{items} was changed on this device and in your cloud since the last sync. Decide for each which version to keep.',
     other: '{items} were changed on this device and in your cloud since the last sync. Decide for each which version to keep.',
@@ -462,6 +464,7 @@ export default {
   'syncConflicts.noTags': 'No tags',
   'syncConflicts.note': 'Private note: {note}',
   'syncConflicts.noNote': 'No private note',
+  // "Mine" is the version on this device, of one song or setlist (of more with the checkbox below).
   'syncConflicts.keepMine': 'Keep mine',
   // The version in the cloud.
   'syncConflicts.keepCloud': "Keep the cloud's",
