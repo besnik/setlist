@@ -103,14 +103,17 @@ const NAMES = /\b(?:Setlist|ChordPro|YouTube|Google Drive)\b/g;
 
 /** Strings that read as texts but are values: keys, selectors, media queries, ids. A `${…}` in a template reads as `…`. */
 const NOT_TEXTS = new Set(['Enter', 'Escape', 'NFD', 'not all', 'a, button', 'input, textarea, select',
+  'XXXX-XXXX-XXXX', // the pattern of a band access key
+  'A−', 'A+', // the buttons of the text size
   'R:', // the mark of a chorus in a song's text (domain/chordpro.js)
   'room …', // the id of a room's place in play mode (domain/led-room.js)
   'raw text', // a state of the template reader (ui/html.js)
 ]);
 
 // Notes and chords (B, Bb, Es), names in camel case (ArrowLeft, NotFoundError), and CSS:
-// a selector, a media query or a list of classes with a modifier (dialog dialog--stacked).
-const CODE_LIKE = /^(?:[A-H](?:[#b]|is|es|s)?|(?:\p{Lu}\p{Ll}+){2,}|[.#][\w…-].*|\([\w-]+: .*\)|--.*|[\w…-]+(?: [\w…-]+)*--[\w…-]+(?: [\w…-]+)*)$/u;
+// a selector, a media query or a list of classes with a modifier (dialog dialog--stacked);
+// ChordPro directives ({soc}) and the path of a drawing (M12 3v12).
+const CODE_LIKE = /^(?:[A-H](?:[#b]|is|es|s)?|(?:\p{Lu}\p{Ll}+){2,}|[.#][\w…-].*|\([\w-]+: .*\)|--.*|\{[^}]*\}|M-?[\d.]+[\s,-][\d\s.,a-zA-Z-]*|[\w…-]+(?: [\w…-]+)*--[\w…-]+(?: [\w…-]+)*)$/u;
 
 /**
  * Checks rule 19 over the files of app/src.
@@ -177,23 +180,26 @@ export function userTexts(source) {
   const joined = templates.map(({ tag, start, end, chunks }) => ({ isHtml: tag === 'html', start, end, text: chunks.join('…') }));
   return [
     ...joined.filter(({ isHtml }) => isHtml).flatMap(({ start, text }) => htmlTexts(text).map((found) => ({ start, text: found }))),
-    ...[...strings, ...joined.filter(({ isHtml }) => !isHtml)].filter((string) => readsAsText(string.text) && !isForDevelopers(code, string)),
+    ...[...strings, ...joined.filter(({ isHtml }) => !isHtml)].filter((string) => AFTER_COUNT.test(code.slice(0, string.start)) || (readsAsText(string.text) && !isForDevelopers(code, string))),
   ].sort((a, b) => a.start - b.start).map(({ start, text }) => ({ line: lineAt(source, start), text: text.trim() }));
 }
 
-const hasLetters = (text) => /\p{L}/u.test(text.replace(NAMES, ''));
+const isCode = (text) => NOT_TEXTS.has(text) || CODE_LIKE.test(text);
+
+/** The words of `count === 1 ? 'song' : 'songs'`: a plural made in the code, which only a dictionary may do. */
+const AFTER_COUNT = /=== 1\s*\?\s*$/;
 
 /** The pieces of text in an html template: its named attributes and what is between the tags. */
 function htmlTexts(markup) {
   const tags = /<!--[\s\S]*?-->|<[a-z/!](?:"[^"]*"|'[^']*'|[^'">])*>/gi;
   const attributes = [...markup.matchAll(/\s(?:aria-label|placeholder|title|alt)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)].map((match) => match[1] ?? match[2]);
   const between = markup.replace(tags, '\n').replace(/&#?\w+;/g, '').split('\n');
-  return [...attributes, ...between].filter(hasLetters);
+  return [...attributes, ...between].filter((text) => /\p{L}/u.test(text.replace(NAMES, '')) && !isCode(text.trim()));
 }
 
 /** Whether a string reads as a sentence or a label: a capital letter first, or several words (also a number and a word). */
 function readsAsText(text) {
-  if (NOT_TEXTS.has(text) || CODE_LIKE.test(text)) return false;
+  if (isCode(text)) return false;
   const rest = text.replace(NAMES, '').trim();
   return /^\p{Lu}/u.test(rest) || /\p{L}[,.:;!?]?\s+[\p{L}…]|[\d…]\s+\p{L}{2}/u.test(rest);
 }

@@ -18,6 +18,8 @@ test('letters in an html template are found: between tags and in the named attri
 
 test('a string that reads as a sentence or a label is found', () => {
   assert.deepEqual(textsOf(`const a = 'Cancel'; const b = "no songs"; const c = \`\${n} songs\`;`), ['Cancel', 'no songs', '… songs']);
+  // A plural made in the code, also of single words.
+  assert.deepEqual(textsOf(`x(count === 1 ? 'song' : 'songs')`), ['song']);
   assert.deepEqual(userTexts(`a();\nb('Too long');`), [{ line: 2, text: 'Too long' }]);
 });
 
@@ -70,4 +72,11 @@ test('a key put together or chosen inside the call fails', () => {
   }
   // Another function called t, in a file that does not ask for texts, is none of this rule's business.
   assert.deepEqual(textProblems({ [EN]: english(), [VIEW]: `t(key)` }, []), []);
+});
+
+// The texts move in T-256 to T-262: what is no text must not keep a file on TO_MOVE,
+// and must not end up in a dictionary.
+test('drawings, ChordPro directives and marks in a template are no texts', () => {
+  assert.deepEqual(textsOf(`const ICONS = { import: 'M12 3v12m0 0l-4-4M4 17v3h16v-3' };`), []);
+  assert.deepEqual(textsOf('html`<p><code>{sov}</code> <code>{eov}</code></p><input placeholder="XXXX-XXXX-XXXX"><span>A−</span><b>H</b>`'), []);
 });
