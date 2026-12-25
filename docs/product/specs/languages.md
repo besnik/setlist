@@ -10,9 +10,9 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Choosing the language *(M310, planned)*
 
-- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**. A language is offered only when its translation is complete and read by a native speaker.
+- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**. A language is offered only when its translation is complete and read by a native speaker. Given only English is offered, then the *Language* section does not show.
 - Rule: given *Automatic*, then the app takes the first language of the browser's list of preferred languages that it offers (`sk-SK` counts as `sk`); given none is offered, then English. The setting shows which language *Automatic* means now, e.g. "Automatic (Slovenčina)".
-- Rule: given the user chooses a language, then it is saved at once and the Settings screen shows in it at once, at the same scroll position and with the focus on the choice; every screen opened after it, also the one Back returns to, is in the new language. Nothing is reloaded: a live room stays connected and a running sync goes on.
+- Rule: given the user chooses a language, then it is saved at once and the Settings screen shows in it at once, at the same scroll position and with the focus on the choice; every screen opened after it, also the one Back returns to, is in the new language. Nothing is reloaded: a live room stays connected. While a sync runs, the choice is disabled, as *Reset data…* waits for it too.
 - Rule: given the app starts, then its very first picture with any text is already in the chosen language (no flash of English).
 - Rule: the page's `lang` attribute is the language shown, so the browser does not offer to translate the app and hyphenates and reads it correctly.
 - Rule: the setting belongs to the device, as the theme: remembered across restarts and updates, not in exported files, the backup or the sync, and *Reset data…* does not change it. Given the stored value cannot be read or is not an offered language, then *Automatic* is used; given the browser does not allow storage, the choice is kept while the app is open.
@@ -26,14 +26,14 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
   - the sample songs and the sample setlists, their names included (they are data, with the same ids on every device);
   - the AI prompt ([songs.md](songs.md#bringing-songs-in-m011)) and ChordPro directives;
   - names: Setlist, ChordPro, YouTube, Google Drive, and the names of the languages in the *Language* setting;
-  - the names of exported files, the log, and the technical line of the feedback e-mail.
+  - the names of exported files, the log, the description of the page for search engines (`index.html`), and the technical line of the feedback e-mail.
 - Rule: a text may stay in English on purpose where musicians use the English word or the language has no good one (CEO, 2026-12-25). Such a text is named in the language's own list, so it is told apart from a forgotten one.
 - Rule: the guide and *Terms and privacy* open in English until [M311](../../plan/milestones/M311-guide-and-landing-translations.md).
 - Rule: the language changes nothing else: neither the *Chord notation* nor the notation of a new song, nor the order of songs, setlists and tags (accented letters stay with their base letter, [songs.md](songs.md)).
 
 ### Fallback *(M310, planned)*
 
-- Rule: given a text is missing in the chosen language, then the app shows it in English; the rest of the screen stays in the chosen language.
+- Rule: given a text is missing in the chosen language, then the app shows it in English, a count with the English plural rules; the rest of the screen stays in the chosen language.
 - Rule: given the file of the chosen language cannot be loaded, then the whole app starts in English, the log says so, and the choice stays stored for the next start.
 - Rule: all languages are part of the offline copy of the app: a change of language works without a network.
 
@@ -41,7 +41,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 - Rule: a count has the form its language needs: "1 pieseň, 2 piesne, 5 piesní", "1 píseň, 2 písně, 5 písní". This holds for every message with a number, also inside a sentence.
 - Rule: a sentence is translated whole, never put together from translated pieces, so each language can have its own word order.
-- Rule: dates follow the language: "12 December at 18:04", "12. decembra o 18:04", "12. prosince v 18:04"; the time is always in 24 hours. English shows the same dates as today.
+- Rule: dates follow the language: "12 December at 18:04", "12. decembra o 18:04", "12. prosince v 18:04"; the short dates of the song form too ("12 Dec 2026"); the time is always in 24 hours. English shows the same dates as today.
 - Rule: a name the user chose (a nickname, a song, a room) stands in a sentence only where it needs no ending, e.g. in quotes; no sentence guesses the gender of a person ("Kapelník ťa odobral" is avoided).
 
 ### Reserved nicknames *(M310, planned)*
@@ -50,14 +50,14 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Checks *(M310, planned)*
 
-- Rule: a unit test fails, with the name of the key and the language, when in an offered language:
+- Rule: a unit test fails, with the name of the key and the language, when in a language marked complete (a language is marked complete before it is offered; while its translation is being written, only the keys it already has are checked):
   - a key of English is missing and not on the list of texts left in English, or is in both;
   - a text is empty, or the same as in English and not on that list;
   - a key does not exist in English (a leftover);
   - its placeholders (`{name}`) are not those of the English text;
   - a plural form is missing (the forms the browser's rules give for whole numbers from 0 to 200 in that language) or one too many;
   - it holds HTML.
-- Rule: `npm run check` fails when a file of the app has a text for the user outside the dictionaries, when the code asks for a key English does not have, and when a key is used nowhere.
+- Rule: `npm run check` fails when a file of `ui/` or `domain/` has a text for the user outside the dictionaries: letters between the tags of an `html` template or in its `aria-label`, `placeholder`, `title` or `alt`, or a string that reads as a sentence or a label (a capital letter first, or several words). Log lines, messages of thrown errors, the AI prompt and a short list of names (Setlist, ChordPro, …) are left out. It also fails when the code asks for a key English does not have, and when a key is used nowhere.
 
 ## UX and visual design
 
@@ -82,7 +82,7 @@ One word for one thing in the whole app, later also in the guide. Proposal for t
 | chord, chord notation | akord, zápis akordov | akord, zápis akordů |
 | key (of a song) | tónina | tónina |
 | transpose | transponovať | transponovat |
-| verse, chorus | sloha, refrén | sloka, refrén |
+| verse, chorus, intro | sloha, refrén, predohra | sloka, refrén, předehra |
 | tag | štítok | štítek |
 | private note | súkromná poznámka | soukromá poznámka |
 | Band | Kapela | Kapela |
@@ -97,13 +97,14 @@ One word for one thing in the whole app, later also in the guide. Proposal for t
 
 ## Notes for Design / Engineering
 
-- **Files:** `ui/texts.js` (the module: `t(key, values)`; `tParts(key, pieces)` for a sentence with `html` pieces; loading and setting the language; the dates), `ui/texts/languages.js` (the list: code, own name, loader, offered or not), `ui/texts/en.js`, `sk.js`, `cs.js` (keys and values, and the list of texts left in English). `domain/language.js`: which language *Automatic* means (pure: the browser's list and the offered codes in, a code out). The preference in `data/settings-repository.js`.
+- **Files:** `ui/texts.js` (the module: `t(key, values)`; `tParts(key, pieces)` for a sentence with `html` pieces; loading and setting the language; the dates), `ui/texts/languages.js` (the list: code, own name, loader, complete or not, offered or not; a test can pass its own list, so Slovak is tested before it is offered), `ui/texts/en.js`, `sk.js`, `cs.js` (keys and values, and the list of texts left in English). `domain/language.js`: which language *Automatic* means (pure: the browser's list and the offered codes in, a code out). The preference in `data/settings-repository.js`.
 - Views and components may import `ui/texts.js` (rule 9 of the check gets one more allowed import). The current language is the only state it holds; it changes at the start and in Settings.
 - **Keys** are flat, `<area>.<what>` (`setlists.empty.title`), shared words under `common.`. A key is always written out in the code, never put together, so the check can find it.
 - **Placeholders** `{name}`; a plural is `{ one: '{count} song', other: '{count} songs' }`, chosen by `count`. A sentence with two counts ("2 songs and 1 setlist that differ") is built from a sentence with placeholders for two finished counts; where the forms would clash in Slovak, the message becomes a list of lines.
 - **Texts fixed when a module loads** become functions or keys, or they would keep the first language: `domain/room-messages.js`, `MONTHS` of `domain/day-time.js`, the labels of `components/tab-bar.js` and `components/menu.js`, the options of `views/settings-view.js` and `views/song-form-view.js`, `FILE_WORDS` and `GUEST_WORDS` of `components/import-message.js`, `LABELS` of `components/start-block.js`, `DATE` of `views/song-form-view.js`, `END_LABEL` of `play-screen.js`.
-- **Messages of the domain** become codes with values, worded by the UI: `song-fields.js`, `song-tags.js`, `setlists.js`, `room-name.js`, `member-room.js`, `backup-reminder.js`, `songs.js` (the count label). `room-messages.js` and `day-time.js` move to `ui/` whole. `worker/` imports from these files only lengths and checks, no messages.
+- **Messages of the domain** become codes with values, worded by the UI: `song-fields.js`, `song-tags.js`, `setlists.js`, `room-name.js`, `member-room.js`, `backup-reminder.js`, `songs.js` (the count label), `feedback-mail.js` (the subjects and texts of the e-mails). `room-messages.js` and `day-time.js` move to `ui/` whole. `worker/` imports from these files only lengths and checks, no messages.
 - **Text in CSS:** `" · Key: "` of `styles/print.css` moves to an attribute of the element (`attr()`).
+- **Settings after a change of language:** `show()` of `settings-screen.js` scrolls to the top and starts the sync flow anew (`startSyncFlow`), which would forget a running sync; the change renders the screen again without either, and is not possible while `sync.busy()`.
 - A key missing in English is a mistake the check finds; if one gets through, the app logs it and shows the key rather than stopping in the middle of a gig.
 - The fonts hold Latin and Latin Extended (`app/assets/fonts/README.md`), enough for every language of the table below.
 - E2e tests run in English: `locale: 'en-US'` is written in `playwright.config.js`.
