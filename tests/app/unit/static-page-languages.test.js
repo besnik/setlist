@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { TRANSLATIONS, pageAddress } from '../../../app/src/domain/page-address.js';
+import { TRANSLATIONS, homepageAddress, pageAddress } from '../../../app/src/domain/page-address.js';
 import { flag } from '../../../app/src/ui/components/flag.js';
 import { LANGUAGES } from '../../../app/src/ui/texts/languages.js';
 import { pagesOf, textsOf } from '../static-pages.js';
@@ -21,6 +21,16 @@ test('the address of a page is that of its language, English when it is not tran
   assert.equal(pageAddress('terms', 'sk'), 'terms/sk');
   assert.equal(pageAddress('terms', 'en'), 'terms/');
   assert.equal(pageAddress('terms', 'de'), 'terms/');
+});
+
+// Rule (settings.md, About and feedback; landing-page.md, Languages): the homepage is the
+// landing page in the language shown, each language in its own folder (with the final slash,
+// so no redirect).
+test('the address of the homepage is that of its language, English when it is not translated', () => {
+  assert.equal(homepageAddress('en'), 'https://www.halitestudios.workers.dev/setlist/');
+  assert.equal(homepageAddress('sk'), 'https://www.halitestudios.workers.dev/setlist/sk/');
+  assert.equal(homepageAddress('cs'), 'https://www.halitestudios.workers.dev/setlist/cs/');
+  assert.equal(homepageAddress('de'), 'https://www.halitestudios.workers.dev/setlist/');
 });
 
 for (const folder of FOLDERS) {
