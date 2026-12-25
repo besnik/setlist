@@ -55,8 +55,8 @@ export function unreadableChip({ count }, open) {
 export function unreadablePanel({ id, notation }, { chords, key, count, ambiguous, fix }, failed) {
   if (count === 0) return '';
   const items = [...chords, ...(key === null ? [] : [t('unreadable.key', { key })])];
-  const reason = ambiguous ? HINTS[/** @type {'international' | 'german'} */ (notation)]() : t('unreadable.hint.unknown');
-  const hint = fix ? reason : `${reason} ${t('unreadable.fixInEdit')}`;
+  const reason = ambiguous ? HINTS[/** @type {'international' | 'german'} */ (notation)]() : t('unreadable.hint.unknown', { count });
+  const hint = fix ? reason : `${reason} ${t('unreadable.fixInEdit', { count })}`;
   return html`
     <div class="unreadable-panel" id="${UNREADABLE_PANEL_ID}" role="group" aria-label="${t('unreadable.name')}">
       ${failed ? failureMessage(SAVE_FAILURE, 'unreadable-panel__failure') : ''}

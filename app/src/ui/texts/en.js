@@ -165,12 +165,13 @@ export default {
   'unreadable.heading': { one: "{count} chord can't be transposed", other: "{count} chords can't be transposed" },
   // The key of the song in the list of these chords.
   'unreadable.key': 'Key {key}',
-  // Why; H and B are written chords, "B flat" is the note.
+  // Why; H and B are written chords, "B flat" is the note. The notations are named as in `notation.international` and `notation.german`.
   'unreadable.hint.international': 'In International notation H is not a note name.',
   'unreadable.hint.german': 'In German notation B already means B flat.',
-  'unreadable.hint.unknown': "The app doesn't know these chords.",
-  // A sentence of its own after one of the three above; "them" are the chords.
-  'unreadable.fixInEdit': 'Fix them in Edit.',
+  // For any notation, e.g. a chord CΔ7. This text and the next one also show for a single chord: a form may say "this chord" and "it".
+  'unreadable.hint.unknown': { one: "The app doesn't know these chords.", other: "The app doesn't know these chords." },
+  // A sentence of its own after one of the three above; "Edit" is the form of the song, `common.editSong`.
+  'unreadable.fixInEdit': { one: 'Fix them in Edit.', other: 'Fix them in Edit.' },
   'unreadable.switchToInternational': 'Switch to International',
   'unreadable.switchToGerman': 'Switch to German',
 
@@ -191,7 +192,7 @@ export default {
   // {songs} is `common.songs`; the setlist can take no more songs.
   'addToSetlist.full': '{songs} · full',
 
-  // Play mode: the bar at the bottom; `label`, `previous` and `next` are names, not seen.
+  // Play mode: the bar at the bottom; `label` (playing the setlist, not a sound), `previous` and `next` are names, not seen.
   'play.label': 'Play',
   'play.previous': 'Previous song',
   'play.next': 'Next song',
