@@ -1,7 +1,7 @@
 # T-254 — The texts module
 
 - **Description:** The module of the app's texts, the English dictionary, the test of a dictionary and the check of texts outside the dictionaries; the first texts moved.
-- **PR:** PRLINK
+- **PR:** [#384](https://github.com/besnik/setlist/pull/384)
 - **Date:** 2026-12-25
 
 ## Lead runs
