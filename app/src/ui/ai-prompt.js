@@ -32,7 +32,7 @@ export function aiPromptActions(root) {
     if (!status || !copy) return;
     copy.classList.toggle(COPIED_CLASS, result === 'copied');
     status.classList.toggle(ANNOUNCE_CLASS, result === 'copied');
-    status.textContent = result ? COPY_STATUS[result] : '';
+    status.textContent = result ? COPY_STATUS[result]() : '';
     if (result === 'copied') copiedTimer = setTimeout(() => show(''), COPIED_TIME);
   }
 

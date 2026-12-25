@@ -13,6 +13,12 @@ export default {
   'common.back': 'Back',
   'common.cancel': 'Cancel',
   'common.close': 'Close',
+  'common.save': 'Save',
+  'common.delete': 'Delete',
+  // Shows for two seconds in place of the text of a copy button; a screen reader also says it.
+  'common.copied': 'Copied',
+  'common.editSong': 'Edit song',
+  'common.tags': 'Tags',
   'common.songs': { one: '{count} song', other: '{count} songs' },
   'common.setlists': { one: '{count} setlist', other: '{count} setlists' },
   'common.version': 'Version {version}',
@@ -122,6 +128,114 @@ export default {
   'songs.noMatch.text': 'Search looks in titles, artists and tags.',
   'songs.noMatch.clear': 'Clear search',
 
+  // New song and Edit song: the form. The labels of the fields are also the names in
+  // "Filled in: Title, Artist, Key." and the titles of the help windows.
+  'songForm.new': 'New song',
+  'songForm.title': 'Title',
+  'songForm.artist': 'Artist',
+  'songForm.key': 'Key',
+  // An example inside the empty field; Am is a key.
+  'songForm.key.example': 'e.g. Am',
+  'songForm.format': 'Format',
+  'songForm.notation': 'Notation',
+  'songForm.text': 'Text',
+  'songForm.note': 'Private note',
+  'songForm.note.example': 'e.g. capo 3, slower intro',
+  'songForm.note.hint': 'Optional, not sent to a live room, but included when you export or sync the song.',
+  'songForm.source': 'Source',
+  'songForm.source.hint': 'Optional, e.g. the name of a website',
+  'songForm.video': 'Video',
+  'songForm.video.hint': 'Optional, a YouTube link, e.g. https://youtu.be/…',
+  // A small mark below a field the app filled in from the pasted text.
+  'songForm.fromText': 'from text',
+  // The last line of the form: when the song was added and edited (both words speak of the song); the dates are "28 Nov 2026".
+  'songForm.idLine': 'ID {id} · added {added}',
+  'songForm.idLineEdited': 'ID {id} · added {added} · edited {edited}',
+  'songForm.saveFailed': "Could not save the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.",
+  'songForm.deleteFailed': "Could not delete the song. The device's storage is full or not available. Your text is still here — copy it somewhere safe.",
+  'songForm.delete': 'Delete song',
+  'songForm.delete.question': 'Delete “{title}”?',
+  'songForm.delete.text': 'This cannot be undone.',
+  // Cancel with unsaved changes.
+  'songForm.discard.question': 'Discard changes?',
+  'songForm.discard.keep': 'Keep editing',
+  'songForm.discard': 'Discard',
+  // The form opened again after it was left without Save.
+  'songForm.draft.title': 'Unsaved changes',
+  'songForm.draft.edited': 'You left this song with changes that are not saved yet.',
+  'songForm.draft.new': 'You left a new song that is not saved yet.',
+  'songForm.draft.continue': 'Continue editing',
+
+  // The formats of a song's text; the other one is ChordPro.
+  'format.plain': 'Chords over lyrics',
+
+  // The chord notations: the choice with its example, and the name alone in the help.
+  'notation.international.choice': 'International — B, Bb',
+  'notation.german.choice': 'German — H, B',
+  'notation.unknown.choice': 'Not sure — chords shown as written',
+  'notation.international': 'International',
+  'notation.german': 'German',
+  'notation.unknown': 'Not sure',
+
+  // The "?" next to Format and Notation; `name` is the name of the button, {title} the label of the field.
+  'help.name': 'Help: {title}',
+  // {name} is the name of the format, in bold.
+  'help.format.plain': '{name} — a line of chords above each line of lyrics, as on most song websites:',
+  // The chords stand above their syllables: keep them in place when the lyrics change (\n ends a line).
+  'help.format.plain.example': 'G           C        G\nAmazing grace, how sweet',
+  'help.format.chordpro': '{name} — chords in square brackets, right before the syllable they belong to. Chords stay on their syllables when a line wraps on a small screen:',
+  // The same lyrics as in the example above.
+  'help.format.chordpro.example': '[G]Amazing [C]grace, how [G]sweet',
+  // The placeholders are what the user writes in the text: {sov} and {eov} around a verse,
+  // {soc} and {eoc} around a chorus, {comment} is "{c: Capo 2}".
+  'help.format.directives': 'In ChordPro, {sov} and {eov} mark a verse, {soc} and {eoc} the chorus, and {comment} adds a comment.',
+  'help.notation.intro': 'Which letter means which chord in this song:',
+  // {name} is the name of the notation, in bold; {b}, {bb} and {h} are the written chords B, Bb and H.
+  // The B outside the placeholders is the note a semitone below C, "B flat" the one below it.
+  'help.notation.international': '{name} — {b} is B, {bb} is B flat. Used in English songbooks.',
+  'help.notation.german': '{name} — {h} is B, {b} is B flat. Used in Slovak, Czech and German songbooks.',
+  'help.notation.unknown': '{name} — choose this when you do not know. Chords are always shown as written.',
+  'help.notation.why': 'The notation tells the app what {b} means when it transposes the song or shows its chords in the notation chosen in Settings.',
+
+  // The Tags field of the song form. `ofSong` and `suggested` are the names of the two groups of tags, not seen.
+  'tagField.ofSong': 'Tags of this song',
+  'tagField.placeholder': 'Add a tag',
+  'tagField.add': 'Add',
+  'tagField.suggested': 'Suggested tags',
+  'tagField.addTag': 'Add tag {tag}',
+  'tagField.removeTag': 'Remove tag {tag}',
+
+  // The block above the fields of New song: paste a song, and the fields fill in.
+  'startBlock.title': 'Paste a song',
+  'startBlock.text': 'Copy a ChordPro text, then paste it here. The fields fill in by themselves.',
+  'startBlock.paste': 'Paste from clipboard',
+  'startBlock.pasteAgain': 'Paste again',
+  'startBlock.undo': 'Undo paste',
+  'startBlock.byHand': 'or fill in the song by hand',
+  // In place of the paste area once the user typed a text into the Text field.
+  'startBlock.typed': 'Song text in the form.',
+  // {fields} are labels of the form: "Title, Artist, Key".
+  'startBlock.pasted': 'Text pasted. Filled in: {fields}.',
+  'startBlock.pastedNothing': 'Text pasted. Nothing to fill in.',
+  'startBlock.fromFile': 'Text from the file. Filled in: {fields}.',
+  'startBlock.fromFileNothing': 'Text from the file. Nothing to fill in.',
+  'startBlock.clipboardEmpty': 'The clipboard is empty. Copy the song text first.',
+  // {field} is the label of the field, `songForm.text`.
+  'startBlock.clipboardFailed': 'The clipboard was not pasted. Tap again, or paste the text into the {field} field.',
+  'startBlock.replace.question': 'Replace the text?',
+  'startBlock.replace.text': 'The song text you have will be replaced by the pasted one.',
+  'startBlock.replace': 'Replace',
+
+  // The window with the prompt for an AI chat; the prompt itself stays in English.
+  'aiPrompt.open': 'No ChordPro yet? Use the AI prompt',
+  'aiPrompt.title': 'AI prompt',
+  // {button} is the name of the button, `startBlock.paste`.
+  'aiPrompt.text': "Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI's answer and tap {button}.",
+  // The name of the box with the prompt, not seen.
+  'aiPrompt.label': 'Prompt',
+  'aiPrompt.copy': 'Copy to clipboard',
+  'aiPrompt.copyFailed': 'Could not copy. Select the prompt and copy it by hand.',
+
   // Export songs and Export setlists; `export` is the button. The message stands for every export and the backup.
   'export.export': 'Export',
   'export.noSetlists': 'No setlists yet.',
@@ -140,7 +254,6 @@ export default {
   // Followed by the e-mail address on its own line.
   'about.feedback.label': 'A problem, a question or an idea:',
   'about.copy': 'Copy address',
-  'about.copied': 'Copied',
   'about.copyFailed': 'Could not copy. Select the address and copy it.',
   'about.note': 'Free and open source under the MIT license. Your songs stay on this device unless you share or sync them.',
 };

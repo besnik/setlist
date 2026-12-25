@@ -45,6 +45,7 @@ import { songHash } from '../routes.js';
 import { NEW_FORM, draftOf, dropDraft, keepDraft, takeHandedText } from '../song-draft.js';
 import { startSongStart } from '../song-start.js';
 import { startTagEntry } from '../tag-entry.js';
+import { t } from '../texts.js';
 import { DELETE_DIALOG_ID, DISCARD_DIALOG_ID, DRAFT_DIALOG_ID, FIELD_IDS, songFormView } from '../views/song-form-view.js';
 
 /** @typedef {import('../../domain/song-fields.js').SongFields} SongFields */
@@ -85,7 +86,7 @@ export function createSongFormScreen() {
       if (fromFile !== null) dropDraft(form);
       const draft = fromFile === null ? draftOf(form, opened) : null;
       /** @type {import('../views/song-form-view.js').SongFormState} */
-      let state = { heading: song ? 'Edit song' : 'New song', song, fields: draft ?? opened, errors: [], failure: null };
+      let state = { heading: song ? t('common.editSong') : t('songForm.new'), song, fields: draft ?? opened, errors: [], failure: null };
       const tags = startTagEntry(root, state.fields.tags, songs);
       // The form's values now.
       const read = () => readFields(root, tags.read());

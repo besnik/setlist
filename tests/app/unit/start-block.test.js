@@ -46,8 +46,8 @@ test('the block holds the Replace the text? question', () => {
 
 // Rule (Paste from clipboard): the messages when nothing is pasted.
 test('the clipboard messages', () => {
-  assert.equal(CLIPBOARD_STATUS.empty, 'The clipboard is empty. Copy the song text first.');
-  assert.equal(CLIPBOARD_STATUS.failed, 'The clipboard was not pasted. Tap again, or paste the text into the Text field.');
+  assert.equal(CLIPBOARD_STATUS.empty(), 'The clipboard is empty. Copy the song text first.');
+  assert.equal(CLIPBOARD_STATUS.failed(), 'The clipboard was not pasted. Tap again, or paste the text into the Text field.');
 });
 
 // The parts change only with the state of the block and its link.

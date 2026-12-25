@@ -22,7 +22,7 @@ test('the window holds the instruction, the prompt and its buttons', () => {
   const markup = String(aiPromptDialog());
   assert.match(markup, /<dialog class="dialog" id="ai-prompt-dialog" aria-labelledby="ai-prompt-dialog-title">/);
   assert.match(markup, /<h2 class="dialog__title" id="ai-prompt-dialog-title">AI prompt<\/h2>/);
-  assert.match(markup, /Copy this prompt into an AI chat together with a photo, a PDF or the text of a song\. Then copy the AI's answer and tap Paste from clipboard\./);
+  assert.match(markup, /Copy this prompt into an AI chat together with a photo, a PDF or the text of a song\. Then copy the AI&#39;s answer and tap Paste from clipboard\./);
   assert.match(markup, /<textarea class="ai-prompt__text" id="ai-prompt-text" rows="10" readonly/);
   // The prompt is the text area's whole value (the parser drops the first line break).
   const value = /<textarea[^>]*>\n([\s\S]*?)<\/textarea>/.exec(markup)[1];
@@ -43,8 +43,8 @@ test('Close has the focus and Copy to clipboard does not close the window', () =
 });
 
 test('the copy statuses', () => {
-  assert.equal(COPY_STATUS.copied, 'Copied');
-  assert.equal(COPY_STATUS.failed, 'Could not copy. Select the prompt and copy it by hand.');
+  assert.equal(COPY_STATUS.copied(), 'Copied');
+  assert.equal(COPY_STATUS.failed(), 'Could not copy. Select the prompt and copy it by hand.');
 });
 
 // Rule (Start block): the paste area has the link that opens the window; the result
