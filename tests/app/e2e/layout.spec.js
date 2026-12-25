@@ -74,6 +74,29 @@ async function expectWholeLabels(page, scope = page.locator('body')) {
   expect(cut, 'labels wider than their button').toEqual([]);
 }
 
+/** The focus outline of a field or button is not cut by a box around it that scrolls or
+ * hides what overflows; up and down only at the ends of what scrolls (T-271). */
+async function expectWholeFocusOutline(page) {
+  const cut = await page.evaluate(() => {
+    const focused = document.activeElement;
+    if (!focused?.matches(':focus-visible')) return [];
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(focused);
+    if (outlineStyle === 'none') return [];
+    const reach = parseFloat(outlineWidth) + parseFloat(outlineOffset) - 0.5; // half a pixel for rounding: the whole outline is 2 px
+    const box = focused.getBoundingClientRect();
+    const cutBy = [];
+    for (let around = focused.parentElement; around && around !== document.body; around = around.parentElement) {
+      if (getComputedStyle(around).overflowX === 'visible') continue;
+      const edge = around.getBoundingClientRect();
+      const [atTop, atEnd] = [around.scrollTop <= 0, around.scrollTop + around.clientHeight >= around.scrollHeight - 1];
+      if (box.left - reach < edge.left || box.right + reach > edge.right
+        || (atTop && box.top - reach < edge.top) || (atEnd && box.bottom + reach > edge.bottom)) cutBy.push(`${focused.id || focused.textContent.trim()} by ${around.className}`);
+    }
+    return cutBy;
+  });
+  expect(cut, 'focus outlines cut by a box around them').toEqual([]);
+}
+
 /** A screen's top bar, where it has one, stands at the very top of the window (T-244). */
 async function expectBarAtTop(page) {
   const tops = await page.locator('#app > :is(.list-bar, .screen-bar)').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().top));
@@ -87,6 +110,7 @@ async function expectFits(page, scope) {
     await expectBarAtTop(page);
     await expectTargets(page, scope);
     await expectWholeLabels(page, scope);
+    await expectWholeFocusOutline(page);
   }).toPass({ timeout: 3000 });
 }
 
@@ -171,6 +195,10 @@ async function sweep(page) {
     await expect(played.first().locator('.setlist-row__play')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
     await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: t('tabs.label') }));
+    await button(page, t('setlists.new')).click();
+    await expect(page.getByRole('dialog').getByRole('textbox')).toBeFocused();
+    await expectFits(page);
+    await page.keyboard.press('Escape');
   });
 
   await test.step('Band: the Live room card with a led room and a guest setlist (their long names shortened) above the bar, and the three tabs', async () => {
