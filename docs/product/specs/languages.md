@@ -71,12 +71,12 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak words are confirmed too (CEO, 2026-12-25, T-263), except *spevník*, which waits for the CEO's reading of the texts. The Czech ones are a proposal, confirmed in T-268.
+One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak words are confirmed too (CEO, 2026-12-25, T-263). The Czech ones are a proposal, confirmed in T-268.
 
 | English | Slovak | Czech |
 |---|---|---|
 | song, Songs | pieseň, Piesne | píseň, Písně |
-| songbook, library | spevník | zpěvník |
+| songbook, library | knižnica | zpěvník |
 | setlist, Setlists | setlist, Setlisty | setlist, Setlisty |
 | Play, play mode | Hrať, režim hrania | Hrát, režim hraní |
 | chord, chord notation | akord, zápis akordov | akord, zápis akordů |

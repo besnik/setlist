@@ -123,7 +123,7 @@ export default {
   'setlist.back': 'Späť na setlisty',
   'setlist.addSongs': 'Pridať piesne',
   'setlist.empty.title': 'Zatiaľ žiadne piesne',
-  'setlist.empty.text': 'Vyber piesne zo svojho spevníka v poradí, v akom ich hráš.',
+  'setlist.empty.text': 'Vyber piesne zo svojej knižnice v poradí, v akom ich hráš.',
 
   // Edit setlist.
   'setlistEdit.title': 'Upraviť setlist',
@@ -135,7 +135,7 @@ export default {
   'setlistEdit.moveDown': 'Posunúť nižšie',
   'setlistEdit.delete': 'Vymazať setlist',
   'setlistEdit.delete.question': 'Vymazať „{name}“?',
-  'setlistEdit.delete.text': 'Piesne zostanú v tvojom spevníku.',
+  'setlistEdit.delete.text': 'Piesne zostanú v tvojej knižnici.',
 
   // The screen that chooses the songs of a setlist.
   'songPicker.title': 'Vybrať piesne',
