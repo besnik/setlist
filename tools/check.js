@@ -54,8 +54,8 @@
 // 18. SECURITY.md speaks in the third person (docs/product/writing-style.md). It is here and
 //     not in a unit test, because a pull request with only markdown runs only this check.
 // 19. The app's texts for the user live in the dictionaries (app/src/ui/texts/, languages.md):
-//     no text in another file of ui/ or domain/, except the files still to move; no key
-//     unknown to English, and none used nowhere. Details: tools/check-texts.js.
+//     no text in another file of ui/ or domain/; no key unknown to English, and none
+//     used nowhere. Details: tools/check-texts.js.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
