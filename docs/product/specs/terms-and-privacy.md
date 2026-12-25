@@ -3,7 +3,7 @@
 - **Status:** approved
 
 <!-- One short page inside the app (M213): the terms of use and the privacy notice together.
-     Scope and the CEO's decisions: M213. Translations: M311. -->
+     Scope and the CEO's decisions: M213; the languages: M311. -->
 
 ## Purpose
 
@@ -13,7 +13,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ### Where it lives *(M213)*
 
-- Rule: **one** static page of the app, `app/terms/index.html`, titled "Terms and privacy", published with every version of the app (CEO, 2026-12-19: one page, not two). Prod address: `https://setlist.halitestudios.workers.dev/terms/` (`…/terms` and `…/terms/index.html` lead there too); a preview has it at the same path of its address.
+- Rule: **one** static page of the app per language (English: `app/terms/index.html`), titled "Terms and privacy", published with every version of the app (CEO, 2026-12-19: one page, not two). Prod address: `https://setlist.halitestudios.workers.dev/terms/` (`…/terms` and `…/terms/index.html` lead there too); a preview has it at the same path of its address.
 - Rule: the privacy part has its own anchor, `…/terms/#privacy`, so it can be given as the privacy policy address (Google sign-in of sync, [M214](../../plan/milestones/M214-google-production.md)).
 - Rule: it is the same version as the app around it and opens without the app's JavaScript, as the guide ([user-guide.md — Where it lives](user-guide.md#where-it-lives-m211)).
 
@@ -35,14 +35,18 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 - Rule: the prod page has a title, a `<meta name="description">` and a canonical link to its prod address; a preview's page is `noindex` ([environments.md — Search engines](environments.md#search-engines-m103)).
 - Rule: the page has the guide's strict Content Security Policy: only the app's own files, no inline script.
 
-### Language *(M213)*
+### Languages *(M311)*
 
-- Rule: English only for now, `lang="en"` (CEO, 2026-12-19). Slovak and Czech come together in [M311](../../plan/milestones/M311-guide-and-landing-translations.md), at the latest before stage 3, as `terms/sk.html` and `terms/cs.html` (the guide's pattern).
+- Rule: the page is in English (`…/terms/`), Slovak (`terms/sk.html` at `…/terms/sk`) and Czech (`terms/cs.html` at `…/terms/cs`), with the language switch, *Back* and the `hreflang` links by the rules of [user-guide.md — Languages](user-guide.md#languages-m311).
+- Rule: the anchors are the same in every language, so `…/terms/sk#privacy` works too. The address given to Google stays `…/terms/#privacy`.
+- Rule: given the versions differ, then the **English one applies**. Every version says so in one sentence, in its own language (CEO, 2026-12-25).
+- Rule: *Last updated* is the same date in every version, written the way of its language. A change of the text changes all versions in the same pull request.
+- Rule: *Text* below holds the English text only; the translations live in their files. The rules of person and tone hold in every language.
 - Rule: a unit test goes through every page of `app/terms/` *(T-273)* and fails when one has other sections, or in another order, than the English one, or when *Back* is not the app's text in the language of the page.
 
 ### Contents *(M213)*
 
-- Rule: the page holds exactly the text in *Text* below: a title, a muted *Last updated* line, and short sections in plain sentences, no jokes.
+- Rule: the English page holds exactly the text in *Text* below: a title, a muted *Last updated* line, and short sections in plain sentences, no jokes.
 - Rule: person, tone and claims about data follow the [writing style of public texts](../writing-style.md) (CEO, 2026-12-24).
 - Rule: when the app starts to send data somewhere new (as the live room of [M300](../../plan/milestones/M300-live-room.md) did in T-222) or to read personal data from another service (as the e-mail address of the Google account, T-251), the same pull request adds a line to *Privacy* and changes the date.
 
@@ -71,7 +75,7 @@ None.
 > **Terms and privacy**
 > Last updated <date>
 >
-> **What Setlist is.** A free, open-source app for guitarists and musicians. By using it you accept this page. Slovak law applies.
+> **What Setlist is.** A free, open-source app for guitarists and musicians. By using it you accept this page. Slovak law applies. This page is in several languages; if they differ, the English version applies.
 >
 > **No warranty, no liability.** Setlist is provided as it is, without any warranty. To the full extent the law allows, the author of Setlist is not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.
 >
