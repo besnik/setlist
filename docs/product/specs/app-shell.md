@@ -19,7 +19,7 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 ### Language
 
-- Rule: all texts of the app are in English. Song content can be in any language.
+- Rule: all texts of the app are in English. Song content can be in any language. *(Planned, M310: Slovak and Czech, [languages.md](languages.md).)*
 
 ### Theme
 
@@ -109,7 +109,7 @@ Unexpected errors (M101): the boundary, the error dialog and the room of the not
 
 - Accessibility work beyond good defaults: ARIA labels, screen reader support, high-contrast modes (CEO decision — audience is everyday musicians).
 - User accounts, sync between devices, a backend.
-- Translations of the UI (an idea in the inbox).
+- Translations of the UI: [languages.md](languages.md) (M310).
 - Sending errors or logs anywhere, and detecting a bug that throws nothing.
 - Install, offline and updates: see [install-offline.md](install-offline.md).
 

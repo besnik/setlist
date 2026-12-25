@@ -17,6 +17,10 @@ One place for what applies to the whole app rather than to one song or setlist. 
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
 - Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (*Show videos in play mode*, T-095, and *Chord notation*, M010.)
 
+### Language *(M310, planned)*
+
+- Rule: a new first section, **Language**: Automatic (the default), English, Slovenčina, Čeština. All its rules: [languages.md — Choosing the language](languages.md#choosing-the-language-m310-planned).
+
 ### Chord notation *(M010)*
 
 Which letters the musician reads for B and B flat, whatever notation a song was written in. What the setting converts and where: [songs.md — Chord notation](songs.md#chord-notation-m010). Scope and the CEO's agreements: [M010](../../plan/milestones/M010-chord-notation.md).
