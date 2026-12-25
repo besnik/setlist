@@ -84,19 +84,19 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak words are confirmed too (CEO, 2026-12-25, T-263). The Czech ones are a proposal, confirmed in T-268.
+One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak and the Czech words are confirmed too (CEO, 2026-12-25, T-263 and T-268).
 
 | English | Slovak | Czech |
 |---|---|---|
 | song, Songs | pieseň, Piesne | píseň, Písně |
-| songbook, library | knižnica | zpěvník |
+| songbook, library | knižnica | knihovna |
 | setlist, Setlists | setlist, Setlisty | setlist, Setlisty |
 | Play, play mode | Hrať, režim hrania | Hrát, režim hraní |
 | chord, chord notation | akord, zápis akordov | akord, zápis akordů |
 | key (of a song) | tónina | tónina |
 | transpose | transponovať | transponovat |
-| verse, chorus, intro | sloha, refrén, intro | sloka, refrén, předehra |
-| tag | tag | štítek |
+| verse, chorus, intro | sloha, refrén, intro | sloka, refrén, intro |
+| tag | tag | tag |
 | private note | súkromná poznámka | soukromá poznámka |
 | Band | Kapela | Kapela |
 | live room (heading / in a sentence) | Live room / miestnosť | Live room / místnost |
@@ -104,8 +104,11 @@ One word for one thing in the whole app, later also in the guide. *Live room*, *
 | band access key | prístupový kľúč kapely | přístupový klíč kapely |
 | nickname | prezývka | přezdívka |
 | backup | záloha | záloha |
-| sync | sync | synchronizace |
+| sync | sync | sync |
 
+- **The same in every further language** (CEO, 2026-12-25), so nobody has to ask again:
+  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu");
+  - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník").
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 
 ## Notes for Design / Engineering
