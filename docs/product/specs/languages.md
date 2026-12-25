@@ -71,19 +71,19 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the other words are a proposal, confirmed in T-263 (Slovak) and T-268 (Czech).
+One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the Slovak words are confirmed too (CEO, 2026-12-25, T-263). The Czech ones are a proposal, confirmed in T-268.
 
 | English | Slovak | Czech |
 |---|---|---|
 | song, Songs | pieseň, Piesne | píseň, Písně |
-| songbook, library | spevník | zpěvník |
+| songbook, library | knižnica | zpěvník |
 | setlist, Setlists | setlist, Setlisty | setlist, Setlisty |
 | Play, play mode | Hrať, režim hrania | Hrát, režim hraní |
 | chord, chord notation | akord, zápis akordov | akord, zápis akordů |
 | key (of a song) | tónina | tónina |
 | transpose | transponovať | transponovat |
-| verse, chorus, intro | sloha, refrén, predohra | sloka, refrén, předehra |
-| tag | štítok | štítek |
+| verse, chorus, intro | sloha, refrén, intro | sloka, refrén, předehra |
+| tag | tag | štítek |
 | private note | súkromná poznámka | soukromá poznámka |
 | Band | Kapela | Kapela |
 | live room (heading / in a sentence) | Live room / miestnosť | Live room / místnost |
@@ -91,7 +91,7 @@ One word for one thing in the whole app, later also in the guide. *Live room*, *
 | band access key | prístupový kľúč kapely | přístupový klíč kapely |
 | nickname | prezývka | přezdívka |
 | backup | záloha | záloha |
-| sync | synchronizácia | synchronizace |
+| sync | sync | synchronizace |
 
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 
