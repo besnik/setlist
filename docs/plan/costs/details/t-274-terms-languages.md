@@ -1,7 +1,7 @@
 # T-274 — Terms and privacy in Slovak and Czech
 
 - **Description:** Prototype of the language switch in three variants, the translated *Terms and privacy*, the switch, *Back* that does not count it, the page opened in the language of the app.
-- **PR:** [#PR](https://github.com/besnik/setlist/pull/PR)
+- **PR:** [#404](https://github.com/besnik/setlist/pull/404)
 - **Date:** 2026-12-25
 
 ## Lead runs
