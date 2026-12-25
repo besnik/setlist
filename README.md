@@ -67,6 +67,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Live room** — share a setlist with your band through a temporary room: they join with a PIN and their screens follow yours from song to song. Starting a room is by invitation for now.
 - **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, you can read, edit and play them without a connection.
 - **Export and import** — share songs and setlists as files, and back up everything to one file.
+- **In English and Slovak** — the app starts in the language of your browser, and you can change it in Settings. The user guide is in English for now.
 - **Color theme** — light, dark or automatic, and a choice of accent colours.
 - **Sync (optional)** — keep your devices the same through your own Google Drive, with no account in Setlist and no server in between.
 

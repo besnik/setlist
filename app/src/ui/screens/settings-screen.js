@@ -94,11 +94,8 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
 
       const part = (id) => /** @type {HTMLDialogElement} */ (document.getElementById(id));
       const syncCardPlace = part(SYNC_CARD_ID);
-      // No row while only one language is offered.
       const onBusy = (busy) => {
-        const row = /** @type {HTMLButtonElement | null} */ (document.getElementById(LANGUAGE_ROW_ID));
-        if (row === null) return;
-        row.disabled = busy;
+        /** @type {HTMLButtonElement} */ (document.getElementById(LANGUAGE_ROW_ID)).disabled = busy;
         if (busy) answerDialog(part(LANGUAGE_DIALOG_ID), NO_LANGUAGE);
       };
       const sync = startSyncFlow(syncCardPlace, settings.syncState, { onBusy });

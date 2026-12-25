@@ -91,13 +91,14 @@ test('requests are listed in the order they came, and one disappears when its de
   second.close();
 });
 
-test('a nickname used by a member or a request, letter case ignored, or "Leader" is refused', async () => {
+test('a nickname used by a member or a request, letter case ignored, or a word for the leader is refused', async () => {
   const room = await createRoom();
   const leader = await lead(room);
   const eva = await ask(room.pin, 'Eva');
   await eva.next('waiting');
   await refused(await ask(room.pin, 'EVA'), 'nickname-taken');
   await refused(await ask(room.pin, 'leader'), 'nickname-taken');
+  await refused(await ask(room.pin, 'kapelník'), 'nickname-taken');
   const people = await waitingOf(leader, 1);
   leader.send({ type: 'approve', requestId: people.waiting[0].id });
   await eva.next('welcome');

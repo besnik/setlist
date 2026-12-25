@@ -5,6 +5,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { RESERVED_NICKNAMES } from '../../../app/src/domain/nickname.js';
 import english from '../../../app/src/ui/texts/en.js';
 import { LANGUAGES } from '../../../app/src/ui/texts/languages.js';
 import { dictionaryProblems, pluralForms } from '../dictionary.js';
@@ -20,6 +21,13 @@ for (const language of LANGUAGES) {
 test('an offered language is complete, and each code is there once', () => {
   assert.deepEqual(LANGUAGES.filter(({ offered, complete }) => offered && !complete), []);
   assert.equal(new Set(LANGUAGES.map(({ code }) => code)).size, LANGUAGES.length);
+});
+
+// Rule (Reserved nicknames): the room refuses the word for the leader of every offered language.
+test('the word for the leader in every offered language is a reserved nickname', async () => {
+  for (const { code, load } of LANGUAGES.filter(({ offered }) => offered)) {
+    assert.ok(RESERVED_NICKNAMES.includes(String((await load()).default['liveRoom.leader']).toLowerCase()), code);
+  }
 });
 
 const EN = {

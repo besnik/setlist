@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LIMITS } from '../../../worker/src/limits.js';
-import { LEADER_NAME, PING, PONG, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from '../../../worker/src/messages.js';
+import { PING, PONG, errorMessage, nicknameKey, readMessage, readNickname, tooBig } from '../../../worker/src/messages.js';
 
 test('a message is a JSON object with a text type; anything else is no message', () => {
   assert.deepEqual(readMessage('{"type":"join","nickname":"Anna"}'), { type: 'join', nickname: 'Anna' });
@@ -27,8 +27,8 @@ test(`a nickname is one trimmed line of 1–${LIMITS.nicknameLength} characters`
   }
 });
 
-test('"Leader" is taken in every letter case: the members see the leader by that name', () => {
-  for (const name of [LEADER_NAME, 'leader', ' LEADER ']) assert.deepEqual(readNickname(name), { ok: false, code: 'nickname-taken' }, name);
+test('the word for the leader in any language is taken in every letter case', () => {
+  for (const name of ['Leader', 'leader', ' LEADER ', 'Kapelník', 'KAPELNÍK', 'kapelni\u0301k']) assert.deepEqual(readNickname(name), { ok: false, code: 'nickname-taken' }, name);
   // With a zero-width joiner and a soft hyphen it still looks the same.
   assert.deepEqual(readNickname('Lea\u200Dd\u00ADer'), { ok: false, code: 'nickname-taken' });
   assert.equal(readNickname('Leaders').ok, true);
