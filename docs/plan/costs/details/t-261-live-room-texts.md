@@ -1,7 +1,7 @@
 # T-261 — Texts of Band and the live room
 
 - **Description:** The texts of the Band screen, the live room and the band access key moved into the English dictionary.
-- **PR:** PRLINK
+- **PR:** [#391](https://github.com/besnik/setlist/pull/391)
 - **Date:** 2026-12-25
 
 ## Lead runs
