@@ -23,8 +23,8 @@
 //    Base: $CHECK_VERSION_BASE (CI: origin/main on a pull request, HEAD^ on deploy),
 //    else origin/main. Skipped with a note when that base is missing locally.
 // 9. Views and components (app/src/ui/views/, app/src/ui/components/) are pure:
-//    state in, HTML out. They import only ui/html.js, ui/routes.js, other views
-//    and components, and the domain layer, and use no browser globals.
+//    state in, HTML out. They import only ui/html.js, ui/routes.js, ui/texts.js, other
+//    views and components, and the domain layer, and use no browser globals.
 // 10. app/src/main.js only wires the layers together: no state (let), no own
 //    functions, no event listeners, no rendering and no work with the address.
 // 11. No error is silently swallowed in app/, worker/ and tools/: no catch without its
@@ -53,11 +53,16 @@
 //     (released) never changes. Base as in rule 8.
 // 18. SECURITY.md speaks in the third person (docs/product/writing-style.md). It is here and
 //     not in a unit test, because a pull request with only markdown runs only this check.
+// 19. The app's texts for the user live in the dictionaries (app/src/ui/texts/, languages.md):
+//     no text in another file of ui/ or domain/, except the files still to move; no key
+//     unknown to English, and none used nowhere. Details: tools/check-texts.js.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, posix, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { textProblems } from './check-texts.js';
+import { scanCode } from './scan-code.js';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const SOURCE_EXTENSIONS = ['.js', '.css', '.html'];
@@ -255,7 +260,7 @@ export function rawHtmlProblems(path, source) {
 }
 
 const PURE_UI_DIRS = ['app/src/ui/views/', 'app/src/ui/components/'];
-const PURE_UI_IMPORTS = ['app/src/ui/html.js', 'app/src/ui/routes.js', ...PURE_UI_DIRS, DOMAIN_DIR];
+const PURE_UI_IMPORTS = ['app/src/ui/html.js', 'app/src/ui/routes.js', 'app/src/ui/texts.js', ...PURE_UI_DIRS, DOMAIN_DIR];
 const BROWSER_GLOBALS = /\b(?:window|document|location|history|navigator|localStorage|sessionStorage|indexedDB|fetch)\b/g;
 // Calls that find, change or move the focus in a drawn page (M203 review: an element passed in
 // lets a component change the page without any global).
@@ -335,86 +340,7 @@ export function errorHandlingProblems(path, source) {
 
 export const FUNCTION_LIMIT = 200;
 const LONG_MARKER = /^\s*\/\/\s*check:\s*long function\b(?:\s*[—–-]\s*(.*))?$/;
-const REGEX_AFTER_WORD = new Set(['return', 'typeof', 'instanceof', 'in', 'of', 'new', 'delete', 'void', 'throw', 'case', 'do', 'else', 'yield', 'await']);
 const NOT_A_METHOD = new Set(['if', 'for', 'while', 'switch', 'catch', 'with', 'function']);
-
-/**
- * Blanks out comments, strings, template text and regular expressions of
- * JavaScript, keeping line breaks and the code inside template `${…}`, so the
- * braces left are the braces of the code. A small scanner instead of a parser
- * (no dependency): a `/` is a regular expression unless it follows a value.
- * @param {string} source
- * @returns {string} code of the same length and lines
- */
-export function maskCode(source) {
-  const out = source.split(''); // UTF-16 units, so indexes match source
-  const blank = (from, to) => { for (let i = from; i < to; i += 1) if (out[i] !== '\n') out[i] = ' '; };
-  const templates = []; // brace depth at which each open `${` closes
-  let depth = 0;
-  let i = 0;
-
-  // Skips a template literal's text from i (after ` or the } of a `${…}`), up to its end or the next `${`.
-  const templateText = () => {
-    const start = i;
-    while (i < source.length && source[i] !== '`' && !(source[i] === '$' && source[i + 1] === '{')) i += source[i] === '\\' ? 2 : 1;
-    if (source[i] === '`') { i += 1; blank(start, i); return; }
-    i += 2;
-    blank(start, i);
-    templates.push(depth);
-    depth += 1;
-  };
-  const previousWord = () => /(\w+|[^\s\w])?\s*$/.exec(out.slice(Math.max(0, i - 40), i).join(''))?.[1] ?? '';
-
-  while (i < source.length) {
-    const char = source[i];
-    const next = source[i + 1];
-    if (char === '/' && next === '/') {
-      const end = source.indexOf('\n', i);
-      blank(i, end === -1 ? source.length : end);
-      i = end === -1 ? source.length : end;
-    } else if (char === '/' && next === '*') {
-      const end = source.indexOf('*/', i + 2);
-      blank(i, end === -1 ? source.length : end + 2);
-      i = end === -1 ? source.length : end + 2;
-    } else if (char === '"' || char === "'") {
-      const start = i;
-      i += 1;
-      while (i < source.length && source[i] !== char && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1;
-      i += 1;
-      blank(start, i);
-    } else if (char === '`') {
-      i += 1;
-      blank(i - 1, i);
-      templateText();
-    // A / after a name, a number, ) ] or } is a division, so `if (x) /re/.test(y)` is misread (rare): keep such a regex in a constant.
-    } else if (char === '/' && (!/^[\w$)\]}]$/.test(previousWord().slice(-1)) || REGEX_AFTER_WORD.has(previousWord()))) {
-      const start = i;
-      let inClass = false;
-      i += 1;
-      while (i < source.length && source[i] !== '\n' && (inClass || source[i] !== '/')) {
-        if (source[i] === '\\') i += 1;
-        else if (source[i] === '[') inClass = true;
-        else if (source[i] === ']') inClass = false;
-        i += 1;
-      }
-      i += 1;
-      blank(start, i);
-    } else if (char === '{') {
-      depth += 1;
-      i += 1;
-    } else if (char === '}' && templates.at(-1) === depth - 1) {
-      templates.pop();
-      depth -= 1;
-      blank(i, i + 1);
-      i += 1;
-      templateText();
-    } else {
-      if (char === '}') depth -= 1;
-      i += 1;
-    }
-  }
-  return out.join('');
-}
 
 /**
  * Lists the functions of a JavaScript file with their lines: declarations,
@@ -425,7 +351,7 @@ export function maskCode(source) {
  * @returns {{ name: string, line: number, lines: number }[]} line is 1-based
  */
 export function functionsOf(source) {
-  const code = maskCode(source);
+  const code = scanCode(source).code;
   const lineAt = (index) => code.slice(0, index).split('\n').length;
   const opens = [];
   const functions = [];
@@ -972,6 +898,7 @@ function main() {
     return [...(header ? [header] : []), ...references, ...rawHtmlProblems(path, source), ...pureViewProblems(path, source), ...mainProblems(path, source), ...errorHandlingProblems(path, source), ...functionLengthProblems(path, source)];
   });
   problems.push(...offlineListProblems(offlineFilesOf(readFileSync(join(ROOT, WORKER), 'utf8')), appFiles()));
+  problems.push(...textProblems(Object.fromEntries(files.filter((path) => path.startsWith('app/src/')).map((path) => [path, readFileSync(join(ROOT, path), 'utf8')]))));
   problems.push(...statusCheck());
   problems.push(...taskTableCheck());
   problems.push(...headingLinkCheck());

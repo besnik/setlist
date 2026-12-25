@@ -4,6 +4,7 @@
 
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
+import { t } from '../texts.js';
 
 /** The checkbox of the right to switch and the line of how many more wait. */
 export const CAN_SWITCH_ID = 'request-can-switch';
@@ -40,7 +41,7 @@ export function removeMemberDialog({ nickname }) {
     title: `Remove “${nickname}” from the room?`,
     content: html`<p>They leave the room and keep the setlist on their device. They can ask to join again.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Remove', value: 'remove', variant: 'danger' },
     ],
   });
@@ -52,7 +53,7 @@ export function endRoomDialog() {
     title: 'End the room for everybody?',
     content: html`<p>Nobody can follow any more. The setlist stays on everyone’s device.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'End room', value: 'end', variant: 'danger' },
     ],
   });

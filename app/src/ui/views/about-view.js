@@ -8,6 +8,7 @@
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { linkRows } from '../components/link-row.js';
+import { t } from '../texts.js';
 
 /** The class of Copy address while it reads "Copied". */
 export const COPIED_CLASS = 'about-copy--copied';
@@ -19,8 +20,8 @@ const BOOK_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="non
 
 /** The texts of the status after Copy address. */
 export const COPY_STATUS = Object.freeze({
-  copied: 'Copied',
-  failed: 'Could not copy. Select the address and copy it.',
+  copied: () => t('about.copied'),
+  failed: () => t('about.copyFailed'),
 });
 
 /**
@@ -32,33 +33,33 @@ export const COPY_STATUS = Object.freeze({
  */
 export function aboutView({ version, mailto, address, homepage }) {
   const pages = [
-    ['Homepage', homepage],
+    [t('about.homepage'), homepage],
   ].filter(([, href]) => href).map(([label, href]) => ({ label, href }));
   // The terms are a page of the app (M213): the same window, works offline.
-  pages.push({ label: 'Terms and privacy', href: 'terms/', sameWindow: true });
+  pages.push({ label: t('about.terms'), href: 'terms/', sameWindow: true });
   return html`
-    ${backButton('Back')}
+    ${backButton(t('common.back'))}
     <header class="about-card">
       <img class="about-card__icon" src="assets/icons/icon-192.png" alt="" width="72" height="72">
       <h1 class="about-card__name">Setlist</h1>
-      <p class="about-card__pitch">Your songs and setlists, ready for the stage.</p>
-      <p class="about-card__author">Made by Slavomir Hudak · Halite Studios</p>
-      ${version ? html`<p class="about-card__version">Version ${version}</p>` : ''}
+      <p class="about-card__pitch">${t('about.pitch')}</p>
+      <p class="about-card__author">${t('about.author')}</p>
+      ${version ? html`<p class="about-card__version">${t('about.version', { version })}</p>` : ''}
     </header>
-    <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">User guide</span><span class="guide-card__note">New here? Learn how to use Setlist.</span></span><span class="guide-card__go" aria-hidden="true">Open ›</span></a>
+    <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">${t('about.guide.title')}</span><span class="guide-card__note">${t('about.guide.note')}</span></span><span class="guide-card__go" aria-hidden="true">${t('about.guide.open')} ›</span></a>
     <section class="about-section" aria-labelledby="about-links-heading">
-      <h2 class="about-section__heading" id="about-links-heading">Links</h2>
+      <h2 class="about-section__heading" id="about-links-heading">${t('about.links')}</h2>
       <div class="about-section__card">${linkRows(pages)}</div>
     </section>
     <section class="about-section" aria-labelledby="about-feedback-heading">
-      <h2 class="about-section__heading" id="about-feedback-heading">Feedback</h2>
+      <h2 class="about-section__heading" id="about-feedback-heading">${t('about.feedback')}</h2>
       <div class="about-section__card about-contact">
-        <p class="about-contact__label">A problem, a question or an idea:</p>
+        <p class="about-contact__label">${t('about.feedback.label')}</p>
         <p class="about-contact__address"><a href="${mailto}" id="${ABOUT_IDS.address}">${address}</a></p>
-        <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">Copy address</span><span class="about-copy__copied">Copied</span></button>
+        <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">${t('about.copy')}</span><span class="about-copy__copied">${t('about.copied')}</span></button>
         <p class="about-contact__status" id="${ABOUT_IDS.status}" role="status" aria-live="polite"></p>
       </div>
     </section>
-    <p class="about-note">Free and open source under the MIT license. Your songs stay on this device unless you share or sync them.</p>
+    <p class="about-note">${t('about.note')}</p>
   `;
 }

@@ -29,6 +29,7 @@ import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
 import { videoBlock } from '../components/video-block.js';
 import { editSongHash } from '../routes.js';
+import { t } from '../texts.js';
 
 /**
  * @param {import('../../domain/songs.js').Song} song
@@ -95,7 +96,7 @@ export function addToSetlistQuestion(choices) {
       id: ADD_TO_SETLIST_DIALOG_ID,
       title: 'Add to setlist',
       content: html`<p>No setlists yet. Create one on the Setlists screen.</p>`,
-      buttons: [{ label: 'Close', value: 'close' }],
+      buttons: [{ label: t('common.close'), value: 'close' }],
     });
   }
   return dialog({
@@ -105,7 +106,7 @@ export function addToSetlistQuestion(choices) {
       <div id="${ADD_TO_SETLIST_FAILURE_ID}"></div>
       <ul class="dialog-list">${choices.map(setlistChoice)}</ul>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Done', value: 'done', variant: 'accent' },
     ],
   });

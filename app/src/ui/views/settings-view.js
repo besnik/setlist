@@ -19,6 +19,7 @@ import { dialog } from '../components/dialog.js';
 import { liveRoomSection, removeKeyQuestion } from '../components/live-room-section.js';
 import { syncSection } from '../components/sync-section.js';
 import { syncConflictsDialog } from '../components/sync-conflicts.js';
+import { t } from '../texts.js';
 
 /** The ids of the dialogs, so the screen can open them. */
 export const RESET_DIALOG_ID = 'reset-data-dialog';
@@ -79,7 +80,7 @@ const ACCENT_NAMES = {
  */
 export function settingsView({ chordNotation, playVideo, theme, accent, nickname, bandKey, guest, inRoom, sync }) {
   return html`
-    ${backButton('Back')}
+    ${backButton(t('common.back'))}
     <header class="page-header settings-header">
       <div class="page-header__text">
         <h1>Settings</h1>
@@ -206,7 +207,7 @@ export function resetQuestion(guest, inRoom) {
       <p id="${RESET_SYNC_LINE_ID}" hidden>This device will also be disconnected from your cloud. The copy in your cloud stays: connect again and sync to bring it back.</p>
     `,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Reset', value: 'reset', variant: 'danger' },
     ],
   });
@@ -218,7 +219,7 @@ export function resetFailure() {
     id: RESET_FAILURE_DIALOG_ID,
     title: 'Reset data',
     content: html`<p>Could not reset the data. The device's storage is full or not available. Nothing was changed.</p>`,
-    buttons: [{ label: 'Close', value: 'close' }],
+    buttons: [{ label: t('common.close'), value: 'close' }],
   });
 }
 

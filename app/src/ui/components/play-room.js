@@ -13,6 +13,7 @@ import { positionText } from './play-bar.js';
 import { RIGHT_ACTION } from './right-button.js';
 import { END_ROOM_ACTION, LOCK_ACTION, endRoomButton, peopleHead } from './room-controls.js';
 import { CLOSE_ICON } from './stage-button.js';
+import { t } from '../texts.js';
 
 /** @typedef {import('../play-room-link.js').PlayRoom} PlayRoom */
 
@@ -93,7 +94,7 @@ export function roomPanel(panel) {
   return html`<dialog class="dialog room-panel" id="room-panel" aria-labelledby="${ROOM_PANEL_TITLE_ID}">
   <div class="room-panel__head">
     <h2 class="dialog__title room-panel__title" id="${ROOM_PANEL_TITLE_ID}" tabindex="-1" autofocus>${panel.room.name}</h2>
-    <button class="row-button" type="button" value="close" data-dialog-choice data-dialog-safe aria-label="Close" title="Close">${CLOSE_ICON}</button>
+    <button class="row-button" type="button" value="close" data-dialog-choice data-dialog-safe aria-label="${t('common.close')}" title="${t('common.close')}">${CLOSE_ICON}</button>
   </div>
   <div class="dialog__content" id="${ROOM_PANEL_LIVE_ID}">${roomPanelLive(panel)}</div>
 </dialog>`;

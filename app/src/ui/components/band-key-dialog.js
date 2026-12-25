@@ -9,6 +9,7 @@
 import { accessMailto } from '../../domain/feedback-mail.js';
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
+import { t } from '../texts.js';
 
 /** The ids of the dialog and its parts; one such dialog on a screen. */
 export const BAND_KEY_DIALOG_ID = 'band-key-dialog';
@@ -40,6 +41,6 @@ export function bandKeyDialog({ confirm }) {
         </ol>
         <a class="pill-button pill-button--plain-outline band-key__button" href="${accessMailto()}">Request access</a>
       </section>`,
-    buttons: [{ label: 'Cancel', value: 'cancel' }],
+    buttons: [{ label: t('common.cancel'), value: 'cancel' }],
   });
 }

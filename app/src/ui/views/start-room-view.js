@@ -9,6 +9,7 @@ import { backButton } from '../components/back-button.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { warnLine } from '../components/form-lines.js';
 import { roomHash } from '../routes.js';
+import { t } from '../texts.js';
 
 export const ROOM_NAME_ID = 'room-name';
 export const ROOM_NAME_MESSAGE_ID = 'room-name-message';
@@ -26,7 +27,7 @@ export const CREATE_ACTION = 'create-room';
 export function startRoomView({ memberOf, leads, choices, name, message }) {
   if (memberOf !== null) {
     return html`
-      <div class="screen-bar">${backButton('Back')}</div>
+      <div class="screen-bar">${backButton(t('common.back'))}</div>
       <header class="screen-header"><h1>Start a room</h1></header>
       ${warnLine(memberOf === ''
         ? 'This device is asking to join a live room. Cancel it on the Band screen first.'
@@ -34,13 +35,13 @@ export function startRoomView({ memberOf, leads, choices, name, message }) {
   }
   if (leads !== null) {
     return html`
-      <div class="screen-bar">${backButton('Back')}</div>
+      <div class="screen-bar">${backButton(t('common.back'))}</div>
       <header class="screen-header"><h1>Start a room</h1></header>
       ${warnLine(`This device leads the live room “${leads.name}”. End it before you start another one.`)}
       <a class="pill-button pill-button--plain-outline start-room__open" href="${roomHash(leads.pin)}">Open room</a>`;
   }
   return html`
-    <div class="screen-bar">${backButton('Back')}</div>
+    <div class="screen-bar">${backButton(t('common.back'))}</div>
     <header class="screen-header"><h1>Start a room</h1></header>
     ${choices.length === 0
       ? html`<div class="empty-state">

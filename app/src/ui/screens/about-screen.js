@@ -43,7 +43,7 @@ export function createAboutScreen() {
         if (!status || !button) return;
         button.classList.toggle(COPIED_CLASS, result === 'copied');
         status.classList.toggle('about-contact__status--announce', result === 'copied');
-        status.textContent = result ? COPY_STATUS[result] : '';
+        status.textContent = result ? COPY_STATUS[result]() : '';
         if (result === 'copied') copiedTimer = setTimeout(() => showCopyResult(''), COPIED_TIME);
       }
 

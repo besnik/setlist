@@ -14,6 +14,7 @@
 import { dialog } from './components/dialog.js';
 import { closeDialogs, openDialog } from './dialogs.js';
 import { html, render } from './html.js';
+import { t } from './texts.js';
 
 const DIALOG_ID = 'error-notice';
 let shown = false;
@@ -29,7 +30,7 @@ export function showErrorNotice() {
     id: DIALOG_ID,
     title: 'Something went wrong',
     content: html`<p>Reloading the app usually fixes it. Nothing was deleted. Text you typed stays on screen if you close this.</p>`,
-    buttons: [{ label: 'Close', value: 'close' }, { label: 'Reload', value: 'reload', variant: 'accent' }],
+    buttons: [{ label: t('common.close'), value: 'close' }, { label: 'Reload', value: 'reload', variant: 'accent' }],
   }));
   document.body.append(holder);
   const element = /** @type {HTMLDialogElement} */ (holder.querySelector(`#${DIALOG_ID}`));

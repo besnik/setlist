@@ -17,6 +17,7 @@ import { failureMessage } from '../components/failure-message.js';
 import { keyChip } from '../components/key-chip.js';
 import { searchField } from '../components/search-field.js';
 import { tagFilter } from '../components/tag-filter.js';
+import { t } from '../texts.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
 
@@ -47,7 +48,7 @@ export function songPickerView({ setlist, songs, shown, tags = [], checked, nota
     <div id="picker-failure"></div>
     <div id="picker-song-list">${pickerSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
-      { label: 'Cancel', action: 'cancel', variant: 'plain' },
+      { label: t('common.cancel'), action: 'cancel', variant: 'plain' },
       { label: 'Done', action: 'done', variant: 'accent' },
     ])}
   `;

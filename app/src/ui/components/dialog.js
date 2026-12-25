@@ -24,6 +24,7 @@
 // autofocus on the <dialog> itself.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 /**
  * @typedef {object} DialogButton
@@ -77,5 +78,5 @@ function dialogButton({ label, value, variant = 'plain', submit = false, action,
 export const messageDialog = (title, lines) => ({
   title,
   content: html`${lines.map((line) => html`<p>${line}</p>`)}`,
-  buttons: [{ label: 'Close', value: 'close' }],
+  buttons: [{ label: t('common.close'), value: 'close' }],
 });

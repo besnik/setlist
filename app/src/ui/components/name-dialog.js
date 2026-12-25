@@ -10,6 +10,7 @@
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
 import { SAVE_FAILURE, failureMessage } from './failure-message.js';
+import { t } from '../texts.js';
 
 /**
  * The ids of the dialog's parts, for the screen that opens it and fills its messages.
@@ -37,7 +38,7 @@ export function nameDialog({ id, title, confirm }) {
         spellcheck="false" enterkeyhint="done" aria-invalid="false" aria-describedby="${ids.message}" autofocus>
       <div id="${ids.message}"></div>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: confirm.label, value: confirm.value, variant: 'accent', submit: true },
     ],
   });

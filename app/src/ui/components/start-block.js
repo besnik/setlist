@@ -15,6 +15,7 @@
 import { html } from '../html.js';
 import { aiPromptButton, aiPromptDialog } from './ai-prompt-dialog.js';
 import { dialog } from './dialog.js';
+import { t } from '../texts.js';
 
 /**
  * @typedef {object} StartBlockState
@@ -114,7 +115,7 @@ function replaceDialog() {
     title: 'Replace the text?',
     content: html`<p>The song text you have will be replaced by the pasted one.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Replace', value: 'replace', variant: 'danger' },
     ],
   });
