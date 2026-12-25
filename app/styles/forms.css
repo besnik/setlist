@@ -295,8 +295,12 @@
   line-height: var(--text-row-leading);
 }
 
+/* What scrolls also cuts what reaches over its edge, so there is room for the focus outline
+   of a field or button (at most 4 px); the margin takes the room back, nothing moves. */
 .dialog__content {
   min-height: 0;
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
   overflow-y: auto;
 }
 
