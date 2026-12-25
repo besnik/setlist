@@ -43,7 +43,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 - Rule: the names of setlists and rooms in the screenshots (the README's too) are ones a musician would really type — *Friday gig*, *Band rehearsal*, *SK-CZ mix*, *Christmas* — not invented catchy ones (CEO, 2026-12-23).
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
 - Rule: screenshots are served small enough for a phone: WebP, each image at most ~150 kB, a 1× and a 2× size by `srcset`.
-- Rule *(M311)*: the Slovak and the Czech page show the same six screens with the app in their language (CEO, 2026-12-25), in `setlist/images/sk/` and `setlist/images/cs/`, with the names of the setlists, rooms and people in that language and one of its songs from the samples. The README keeps the English ones.
+- Rule *(M311)*: the Slovak and the Czech page show the same six screens with the app in their language (CEO, 2026-12-25), in `setlist/images/sk/` and `setlist/images/cs/`, with the names of the setlists, rooms and people, the tags and the artist *Traditional* in that language, and one of its songs from the samples in the hero. The README keeps the English ones.
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
 ### Languages
