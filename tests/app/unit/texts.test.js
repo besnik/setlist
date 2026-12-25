@@ -57,6 +57,17 @@ test('a language that cannot be loaded, or is unknown, shows English', async () 
   assert.equal(warn.mock.callCount(), 2);
 });
 
+// Rule: of two quick choices the last one wins, also when its texts come first.
+test('of two languages asked for at once the later one is shown', async () => {
+  let arrive = () => {};
+  const slow = { ...LANGUAGES[0], load: () => new Promise((resolve) => { arrive = () => resolve({ default: SK }); }) };
+  const first = setLanguage('sk', [slow]);
+  assert.equal(await setLanguage('en'), 'en');
+  arrive();
+  assert.equal(await first, 'en');
+  assert.equal(t('common.cancel'), 'Cancel');
+});
+
 // A mistake the project check finds must not stop the app in the middle of a gig.
 test('an unknown key shows itself and a missing value its placeholder; both are logged', () => {
   const error = mock.method(console, 'error', () => {});

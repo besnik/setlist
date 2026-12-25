@@ -141,6 +141,9 @@ export default {
   'bandKey.request': 'Požiadať o prístup',
 
   // The Settings screen.
+  'settings.language': 'Jazyk',
+  'settings.language.auto': 'Automatický ({language})',
+  'settings.language.auto.text': 'Podľa jazyka prehliadača.',
   'settings.chords': 'Akordy',
   'settings.notation': 'Zápis akordov',
   'settings.notation.asWritten': 'Ako sú napísané',

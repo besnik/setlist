@@ -19,7 +19,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 ### Language *(M310, planned)*
 
-- Rule: a new first section, **Language**: Automatic (the default), English, Slovenčina, Čeština. All its rules: [languages.md — Choosing the language](languages.md#choosing-the-language-m310-planned).
+- Rule: a new first section, **Language**: Automatic (the default), English, Slovenčina, Čeština; one row that opens the list. The section does not show while only English is offered. All its rules and its look: [languages.md — Choosing the language](languages.md#choosing-the-language-m310-planned).
 
 ### Chord notation *(M010)*
 

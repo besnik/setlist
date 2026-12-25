@@ -179,6 +179,7 @@ app/src/ui/
   tabs.js             the tab bar's action and the keys of Back on its screens (switch tabs by replacing
                       the address), shared by the Songs, Setlists and Band screens
   log.js              the app's log (see "Errors and logging")
+  language.js         the Language setting: the language at the start, a choice (see "Texts and languages")
   texts.js            the texts of the app in the language shown: t, tParts, setLanguage (see "Texts and languages")
   texts/              languages.js, the list of languages, and one dictionary per language (en.js: the source)
   stage.js            what every stage screen (Song view, play mode) does: the A− / A+ actions
@@ -375,8 +376,9 @@ Decision: [ADR P-0017](docs/product/decisions/P-0017-translation-of-the-app.md).
 - **A text with a count** has one text per plural form, `{ one: '{count} song', other: '{count} songs' }`, chosen by `count` with the language's rules (`Intl.PluralRules`). A sentence is one key, never put together from pieces, except a list of complete phrases after a colon (`import.summary`); finished counts may stand in it as one placeholder (`{items}`: "3 songs and 1 setlist"), with the form chosen by their total.
 - **Ask while drawing, not when a module loads:** a constant would keep the language the app started with. A list of options holds functions (`label: () => t('tabs.songs')`) or is a function itself.
 - **Write the key out in the call:** `done ? t('a.b') : t('a.c')`, not `t(done ? …)`, so the check finds unknown and unused keys.
-- **The language shown** is the only state of `ui/texts.js`. `setLanguage(code)` loads its dictionary; when that fails, the app is in English and the log has a warning. A text missing in the language is in English.
-- **`ui/texts/languages.js`** lists the languages: code, own name, loader, `complete` (the unit test wants every key) and `offered` (the user can choose it). A dictionary may also export `keptInEnglish`, the keys left in English on purpose.
+- **The language shown** is the only state of `ui/texts.js`. `setLanguage(code)` loads its dictionary; when that fails, the app is in English and the log has a warning; of two quick calls the later one wins.
+- **The setting** is `ui/language.js`: `startLanguage()` runs first in `main.js`, before anything can show a text, and `chooseLanguage()` from Settings, which then draws itself again; other screens take the new language when they are opened. `domain/language.js` says which language *Automatic* means. Both set the page's `lang`. A text missing in the language is in English.
+- **`ui/texts/languages.js`** lists the languages: code, own name, loader, `complete` (the unit test wants every key) and `offered` (the user can choose it; the section shows from two on). A language also needs its flag in `components/flag.js`. A dictionary may also export `keptInEnglish`, the keys left in English on purpose.
 - **Checks:** `tests/app/unit/dictionaries.test.js` checks every language of the list (missing and leftover keys, empty or untranslated texts, placeholders, plural forms, HTML). `npm run check` (rule 19, `tools/check-texts.js`) fails on a text outside the dictionaries, an unknown or unused key, a key written twice, one not written out and one asked for without importing `t`. The rule reads texts by their look; a string that only looks like one goes to `NOT_TEXTS`.
 
 ## Errors and logging
