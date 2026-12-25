@@ -28,7 +28,7 @@ Not recorded elsewhere (the rest is in P-0017 and the spec):
 
 ## Architecture review
 
-Engineering lead, 2026-12-25: the structure is sound — all texts go through one module, and the list of languages drives the setting, the unit tests and the layout sweep. Fixed in the close PR: a stale condition that could hide a missing *Language* row from the sweep, one button name in the guide, one sentence of `ARCHITECTURE.md`, one tech-debt entry. To tech debt: the document rules out of `tools/check.js`. Cleanup tasks T-272 and T-273 proposed for [M311](M311-guide-and-landing-translations.md).
+Engineering lead, 2026-12-25: the structure is sound — all texts go through one module, and the list of languages drives the setting, the unit tests and the layout sweep. Fixed in the close PR: a stale condition that could hide a missing *Language* row from the sweep, one button name in the guide, one sentence of `ARCHITECTURE.md`, one tech-debt entry. To tech debt: the document rules out of `tools/check.js`. Cleanup tasks T-272 and T-273 in [M311](M311-guide-and-landing-translations.md), approved by the CEO (2026-12-25).
 
 ## Tasks
 
