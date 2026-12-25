@@ -10,10 +10,7 @@
 // WebKit cannot fulfill one), and a small Drive in memory answers the API.
 
 import { test, expect } from '@playwright/test';
-import { offerSlovak } from '../offer-slovak.js';
 import { inStore } from '../stored.js';
-
-test.use({ serviceWorkers: 'block' }); // for offerSlovak
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const ACCOUNT = 'musician@example.com';
@@ -92,7 +89,6 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
   });
 
   const drive = await fakeGoogle(page);
-  await offerSlovak(page);
   await page.goto('./#/settings');
 
   // Rule (Connect): without a cloud the section shows the text and Connect.

@@ -12,14 +12,14 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 - Rule: **Settings** is the last item but one of the More menu on the Songs screen and on the Setlists screen, before **About Setlist** (M101; see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
-- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Language** (M310, planned), **Chords** (M010), **Play mode** (T-095), **Theme** (M101), **Sync** (M104, [sync.md](sync.md#where-sync-is-offered)), **Live room** (M300: the nickname and the band access key, [live-room.md](live-room.md#live-room-in-settings)) and **Data** (the danger action stays last).
+- Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Language** (M310), **Chords** (M010), **Play mode** (T-095), **Theme** (M101), **Sync** (M104, [sync.md](sync.md#where-sync-is-offered)), **Live room** (M300: the nickname and the band access key, [live-room.md](live-room.md#live-room-in-settings)) and **Data** (the danger action stays last).
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
 - Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (*Show videos in play mode*, T-095, and *Chord notation*, M010.)
 
-### Language *(M310, planned)*
+### Language *(M310)*
 
-- Rule: a new first section, **Language**: Automatic (the default), English, Slovenčina, Čeština; one row that opens the list. The section does not show while only English is offered. All its rules and its look: [languages.md — Choosing the language](languages.md#choosing-the-language-m310-planned).
+- Rule: the first section, **Language**: Automatic (the default), English, Slovenčina, Čeština *(planned, T-269)*; one row that opens the list. All its rules and its look: [languages.md — Choosing the language](languages.md#choosing-the-language-m310).
 
 ### Chord notation *(M010)*
 

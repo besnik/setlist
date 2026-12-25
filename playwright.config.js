@@ -14,6 +14,8 @@ export default defineConfig({
     // The app's address: the only place the e2e specs' base path is written (T-129).
     baseURL: `http://localhost:${PORT}/`,
     trace: 'off',
+    // The app follows the browser's language; the specs read the English texts.
+    locale: 'en-US',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },

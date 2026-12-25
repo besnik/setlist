@@ -11,7 +11,7 @@
 // hibernation and the socket's first message says who it is (messages.js):
 //   - `join` with a nickname: a request to join. It lives only in the socket's attachment,
 //     so it is gone when the socket closes. The nickname is refused (`nickname-taken`)
-//     when a member or another request uses it (`nicknameKey`), or it is "Leader".
+//     when a member or another request uses it (`nicknameKey`), or it is a word for the leader ("Leader", "Kapelník").
 //     The device gets `{ "type": "waiting", "name" }` (the room name confirms the room).
 //   - `lead` with the leader token: the leader. It gets `{ "type": "room", "pin", "name",
 //     "endsAt", "song" }` and answers requests with `approve` (with `canSwitch`, the right

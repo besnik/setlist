@@ -27,14 +27,11 @@
 
 import { parseJson } from '../../app/src/domain/library-file.js';
 import { PING, PONG, REFUSED, REPLACED } from '../../app/src/domain/room-protocol.js';
-import { readNickname as nicknameForm, visibleNickname } from '../../app/src/domain/nickname.js';
+import { RESERVED_NICKNAMES, readNickname as nicknameForm, visibleNickname } from '../../app/src/domain/nickname.js';
 import { ERRORS, LIMITS } from './limits.js';
 
 // The heartbeat, the close code and the reason of a replaced socket, shared with the app.
 export { PING, PONG, REFUSED, REPLACED };
-
-/** The name members see for the leader; no member may take it (letter case ignored). */
-export const LEADER_NAME = 'Leader';
 
 /**
  * Whether a message of a client is longer than LIMITS.messageBytes in UTF-8 (a binary
@@ -67,13 +64,13 @@ export function readMessage(data) {
  * characters (UTF-16 code units, as a text field of a browser counts them).
  * @param {unknown} text
  * @returns {{ ok: true, nickname: string } | { ok: false, code: 'bad-request' | 'nickname-taken' }}
- *   `nickname-taken` for the word "Leader", which the members see for the leader
+ *   `nickname-taken` for a word by which the members see the leader (RESERVED_NICKNAMES)
  */
 export function readNickname(text) {
   if (typeof text !== 'string' || !text.isWellFormed()) return { ok: false, code: 'bad-request' };
   const nickname = nicknameForm(text);
   if (nickname === '') return { ok: false, code: 'bad-request' };
-  if (nicknameKey(nickname) === nicknameKey(LEADER_NAME)) return { ok: false, code: 'nickname-taken' };
+  if (RESERVED_NICKNAMES.some((word) => nicknameKey(word) === nicknameKey(nickname))) return { ok: false, code: 'nickname-taken' };
   return { ok: true, nickname };
 }
 

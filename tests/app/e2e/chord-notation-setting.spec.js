@@ -19,14 +19,14 @@ const CHOICES = [
 ];
 const NOTE = 'Songs keep their own notation; only the display changes. Songs with notation Not sure are always shown as written.';
 
-// Rules: the first section, Chords, holds the choice with the three values in order, each
+// Rules: the section Chords holds the choice with the three values in order, each
 // with its text, and the note below; As written is chosen; the choice is saved as soon as a
 // value is chosen (a tap on its text below the label chooses it too) and is kept across a reload.
 test('a choice is saved at once and kept after a reload', async ({ page }) => {
   await page.goto('./#/settings');
 
   await test.step('the section shows the three values, As written chosen', async () => {
-    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Chords', 'Play mode', 'Theme', 'Sync', 'Live room', 'Data']);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Language', 'Chords', 'Play mode', 'Theme', 'Sync', 'Live room', 'Data']);
     await expect(section(page).locator('legend')).toHaveText('Chord notation');
     await expect(rows(page)).toHaveCount(3);
     for (const [index, [label, text]] of CHOICES.entries()) {
