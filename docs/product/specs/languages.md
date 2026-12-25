@@ -1,6 +1,6 @@
 # Languages
 
-- **Status:** draft
+- **Status:** approved
 
 ## Purpose
 
@@ -71,7 +71,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, later also in the guide. Proposal for the CEO; the final words are confirmed in T-263 (Slovak) and T-268 (Czech).
+One word for one thing in the whole app, later also in the guide. *Live room*, *miestnosť* and *kapelník* are decided (CEO, 2026-12-25); the other words are a proposal, confirmed in T-263 (Slovak) and T-268 (Czech).
 
 | English | Slovak | Czech |
 |---|---|---|
@@ -125,9 +125,11 @@ One word for one thing in the whole app, later also in the guide. Proposal for t
 
 ## Open questions
 
-1. **ADR P-0017:** our own small module, and dictionaries as JavaScript files with only keys and values instead of JSON? *Recommendation: yes; JSON would shut out older iPads or need a request before any text shows.*
-2. **Automatic as the default?** Musicians with a Slovak or Czech phone get the translation without choosing. *Recommendation: yes.*
-3. **Informal address** (tykanie)? *Recommendation: yes.*
-4. **"Live room" and "leader":** the heading stays *Live room*, sentences say *miestnosť*; the leader is *kapelník*. *Recommendation: yes; the alternative for the leader is* vedúci.
-5. **Sample songs and setlists stay as they are** in every language? *Recommendation: yes; translated names would make two versions of the same sample in a sync.*
-6. **A new song's notation** starts as German in every language, as today? *Recommendation: yes in M310; ask again with Spanish or for an English-speaking public.*
+None. Decided by the CEO on 2026-12-25, as recommended:
+
+- Our own module and dictionaries as JavaScript files with only keys and values ([P-0017](../decisions/P-0017-translation-of-the-app.md)).
+- *Automatic* (the browser's language) is the default.
+- Informal address (tykanie) in Slovak and Czech.
+- The heading stays *Live room*, sentences say *miestnosť* / *místnost*; the leader is *kapelník*.
+- The sample songs and setlists are not translated.
+- A new song's notation starts as German in every language, as today; to be asked again with Spanish or for an English-speaking public.

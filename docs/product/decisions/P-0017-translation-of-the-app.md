@@ -1,6 +1,6 @@
 # P-0017. Translation of the app
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-25
 - **Decided by:** CEO
 - **Area:** product
@@ -17,20 +17,20 @@ What the app sets: no build step and no runtime dependencies ([P-0004](P-0004-te
 
 **How the texts are translated**
 
-1. **A small module of our own** (recommended): `t(key, values)` over one dictionary per language. The browser already knows the plural forms (`Intl.PluralRules`) and the dates (`Intl.DateTimeFormat`) of every language. About 100 lines to own and test.
+1. **A small module of our own** (chosen): `t(key, values)` over one dictionary per language. The browser already knows the plural forms (`Intl.PluralRules`) and the dates (`Intl.DateTimeFormat`) of every language. About 100 lines to own and test.
 2. **A library** (i18next, FormatJS, Fluent): more features than the app needs (namespaces, nested messages, plugins), a copy of its code to keep in the repository and update, and the first runtime dependency.
 
 **How a dictionary is stored**
 
 | Option | For | Against |
 |---|---|---|
-| a. **A JavaScript module that holds only keys and values**, `export default { 'songs.title': 'Piesne', … }` (recommended) | Loads in every browser we support, in Node tests without any setup, and offline like every other file; comments for the translator are allowed | Not a format of translation services; a later export to JSON is a few lines |
+| a. **A JavaScript module that holds only keys and values**, `export default { 'songs.title': 'Piesne', … }` (chosen) | Loads in every browser we support, in Node tests without any setup, and offline like every other file; comments for the translator are allowed | Not a format of translation services; a later export to JSON is a few lines |
 | b. JSON read with `fetch` | A standard format | No comments; English too arrives only after a request, so a failed one leaves an app without texts; every unit test of a view must load it first |
 | c. JSON read with `import … with { type: 'json' }` | A standard format, loaded like code | Needs Safari 17.2: on a device that ends at iOS 16 (iPhone 8 and X, iPad 5th generation) the app would not start at all; no comments |
 
 ## Decision
 
-Proposed: **option 1 with a**.
+**Option 1 with a** (CEO, 2026-12-25).
 
 - `ui/texts/en.js` is the source and is always loaded. The dictionary of the chosen language is loaded before the first screen.
 - A text missing in the chosen language is shown in English. A dictionary that cannot be loaded means the whole app in English, and a line in the log.

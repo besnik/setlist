@@ -26,6 +26,6 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [landing-page.md](landing-page.md) | The Setlist landing page on the Halite Studios site: sections, copy, screenshots, look, languages, stages of publication (M212) | approved |
 | [terms-and-privacy.md](terms-and-privacy.md) | One page *Terms and privacy* inside the app: address, offline, links, text (M213) | approved |
 | [settings.md](settings.md) | Settings screen, chord notation, play mode, theme and accent colour settings, reset data | approved |
-| [languages.md](languages.md) | Languages of the app (M310): the Language setting, what is translated, fallback, plurals and dates, vocabulary, checks | draft |
+| [languages.md](languages.md) | Languages of the app (M310): the Language setting, what is translated, fallback, plurals and dates, vocabulary, checks | approved |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).
