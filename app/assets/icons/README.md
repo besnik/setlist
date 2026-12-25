@@ -1,12 +1,19 @@
 # Icons
 
-App icon (product spec [install-offline.md](../../../docs/product/specs/install-offline.md#app-icon-and-install), chosen in T-155): a white "S" in Bricolage Grotesque 700 with a soft shadow (black, 18 %), on a diagonal blend of orange from `#ff7a4d` (top left) to `#d23f10` (bottom right), centered, well inside the central 80 % circle (the maskable one has the letter at 90 % of its size).
+App icon (product spec [install-offline.md](../../../docs/product/specs/install-offline.md#app-icon-and-install), chosen in T-280): a guitar pick with a setlist in it, off-white on a diagonal blend of orange from `#ff7a47` (top left) to `#d64213` (bottom right).
 
-| File | Size | Shape | Used by |
-|---|---|---|---|
-| `icon-192.png` | 192 × 192 | rounded corners | browsers, Windows (manifest, `purpose: any`) |
-| `icon-512.png` | 512 × 512 | rounded corners | browsers, Windows (manifest, `purpose: any`) |
-| `icon-maskable-512.png` | 512 × 512 | full bleed square | Android, which cuts its own shape (manifest, `purpose: maskable`) |
-| `apple-touch-icon-180.png` | 180 × 180 | full bleed square | iPhone home screen, which rounds the corners itself (`index.html`) |
+Every file here is made from one of the two sources in [docs/product/design/logo/](../../../docs/product/design/logo/); change the source, then make the files again:
 
-Made by rendering the letter in Chromium (an SVG with the blend and the letter at 66 % of the icon, corner radius 22 % on the rounded ones) and saving a screenshot; the rounded ones have a transparent background.
+| File | Size | Source | Shape | Used by |
+|---|---|---|---|---|
+| `icon-192.png` | 192 × 192 | `logo.png` | rounded corners | browsers, Windows (manifest, `purpose: any`), the About screen |
+| `icon-512.png` | 512 × 512 | `logo.png` | rounded corners | browsers, Windows (manifest, `purpose: any`) |
+| `icon-maskable-512.png` | 512 × 512 | `logo.png` | full bleed square | Android, which cuts its own shape (manifest, `purpose: maskable`) |
+| `apple-touch-icon-180.png` | 180 × 180 | `logo.png` | full bleed square | iPhone home screen, which rounds the corners itself (the HTML pages) |
+| `favicon-48.png` | 48 × 48 | `logo-small.svg` | rounded corners | the browser tab (the HTML pages) |
+
+- `logo.png` (1024 × 1024, full bleed) keeps the whole drawing inside the central 80 % circle, the safe zone of a maskable icon, so one source serves every shape.
+- `logo-small.svg` is the simpler drawing for small sizes: a thicker outline, three lines, no shadow, almost to the edge. It has its rounded corners already.
+
+Made by showing the source in Chromium at the size of the file (corner radius 22 % on the rounded ones) and saving a screenshot with a transparent background.
+Tokens: [design guidelines](../../../docs/product/design/guidelines.md).
