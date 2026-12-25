@@ -196,22 +196,23 @@ test('the terms page opens offline at every form of its address', async ({ conte
 
   const failed = [];
   context.on('requestfailed', (request) => failed.push(request.url()));
-  for (const [form, address] of [
+  for (const [form, address, title = 'Terms and privacy', privacy = 'Privacy'] of [
     ['/terms/', '/terms/'],
     ['/terms', '/terms/'],
     ['/terms/index.html', '/terms/index.html'],
     ['/terms/#privacy', '/terms/#privacy'],
     ['/terms#privacy', '/terms/#privacy'],
     ['/terms?from=about', '/terms/?from=about'],
+    ['/terms/sk', '/terms/sk', 'Podmienky a súkromie', 'Súkromie'],
   ]) {
     await page.goto(`${server.origin}${form}`);
     expect(page.url(), form).toBe(`${server.origin}${address}`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Terms and privacy');
-    await expect(page.getByRole('heading', { name: 'Privacy', level: 2 })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(page.getByRole('heading', { name: privacy, level: 2 })).toBeVisible();
     // The guide's style sheet applied: the sections are cards on the surface.
     await expect(page.locator('.guide-section').first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   }
-  await page.getByRole('link', { name: 'Back', exact: true }).click();
+  await page.getByRole('link', { name: 'Späť', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(failed, 'every file comes from the stored app').toEqual([]);
 });

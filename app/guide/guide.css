@@ -44,6 +44,99 @@
   flex: none;
 }
 
+/* The top of a page in more languages: Back, and the language switch at the other end
+   (T-274, variant B of the prototype): a pill with the language shown, which opens the
+   list of all. <details>, so it works without a script. */
+.guide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.guide-languages {
+  position: relative;
+}
+
+.guide-languages summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4) 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  font-weight: var(--text-row-weight);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.guide-languages summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-languages summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* The arrow down. */
+.guide-languages summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 var(--space-1);
+  border-right: 2px solid var(--color-muted);
+  border-bottom: 2px solid var(--color-muted);
+  transform: rotate(45deg);
+}
+
+.guide-languages ul {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  min-width: 190px;
+  margin: 0;
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+  list-style: none;
+}
+
+.guide-languages li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.guide .guide-languages a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.guide .guide-languages a[aria-current] {
+  font-weight: var(--text-row-weight);
+}
+
+/* The mark of the language shown. */
+.guide-languages a[aria-current]::after {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 12px;
+  margin: -4px var(--space-1) 0 auto;
+  border-right: 2px solid var(--color-accent);
+  border-bottom: 2px solid var(--color-accent);
+  transform: rotate(45deg);
+}
+
 .guide h1 {
   margin-top: var(--space-5);
 }
@@ -215,7 +308,7 @@
   margin: 0;
 }
 
-/* Print (user-guide.md, Look): the text on white paper, without the back link, also in
+/* Print (user-guide.md, Look): the text on white paper, without the top row, also in
    the dark theme. */
 @media print {
   /* As specific as the dark blocks of tokens.css, and later, so these win. */
@@ -229,7 +322,8 @@
     --color-line: #bbbbbb;
   }
 
-  .guide .guide-back {
+  .guide .guide-back,
+  .guide-languages {
     display: none;
   }
 

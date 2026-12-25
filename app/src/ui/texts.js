@@ -73,6 +73,9 @@ export async function setLanguage(code, languages = LANGUAGES) {
   return shown.code;
 }
 
+/** The code of the language shown. */
+export const languageShown = () => shown.code;
+
 /** The text of a key cut at its placeholders, with the values in their places. */
 function partsOf(key, values) {
   const text = formOf(shown, key, values.count) ?? formOf(ENGLISH, key, values.count);

@@ -51,6 +51,16 @@ h1 {
   line-height: var(--text-title-leading);
 }
 
+/* The flag beside the name of a language (ui/components/flag.js): the Language setting and
+   the switch of the static pages. */
+.flag {
+  flex-shrink: 0;
+  width: 24px;
+  height: 16px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--color-line);
+}
+
 /* Inputs inherit the page font; 16 px or larger, so iPhone Safari does not zoom on focus. */
 input,
 button {

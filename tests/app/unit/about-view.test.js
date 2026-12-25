@@ -6,6 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { setLanguage } from '../../../app/src/ui/texts.js';
 import { aboutView } from '../../../app/src/ui/views/about-view.js';
 
 const ABOUT = {
@@ -75,4 +76,11 @@ test('the Terms and privacy row opens the page in the same window', () => {
     assert.ok(html.indexOf('>Links<') < html.indexOf('>Feedback<'));
     assert.ok(html.indexOf('>Feedback<') < html.indexOf('about-note'));
   }
+});
+
+// Rule (user-guide.md, Languages): the pages open in the language the app shows.
+test('in Slovak the Terms and privacy row opens the Slovak page', async (context) => {
+  context.after(() => setLanguage('en'));
+  await setLanguage('sk');
+  assert.match(view(), /<a class="link-row" href="terms\/sk">/);
 });

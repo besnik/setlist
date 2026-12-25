@@ -42,7 +42,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 - Rule: given the versions differ, then the **English one applies**. Every version says so in one sentence, in its own language (CEO, 2026-12-25).
 - Rule: *Last updated* is the same date in every version, written the way of its language. A change of the text changes all versions in the same pull request.
 - Rule: *Text* below holds the English text only; the translations live in their files. The rules of person and tone hold in every language.
-- Rule: a unit test goes through every page of `app/terms/` *(T-273)* and fails when one has other sections, or in another order, than the English one, or when *Back* is not the app's text in the language of the page.
+- Rule: a unit test goes through every page of `app/terms/` *(T-273)* and fails when one has other sections, or in another order, than the English one, another date, or when *Back* or a name in italics is not the app's text in the language of the page.
 
 ### Contents *(M213)*
 
@@ -52,11 +52,11 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ## UX and visual design
 
-The guide's look (chosen from a prototype in T-186): the *Back* pill, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage*. The values live in `app/guide/guide.css` and the About screen's styles.
+The guide's look (chosen from a prototype in T-186): the *Back* pill with the [language switch](user-guide.md#ux-and-visual-design) at the other end of its row *(M311)*, the title, then each section as a heading on the page with its text in a surface card. No new tokens or components. The About entrance is one link row in the existing *Links* card, after *Homepage*. The values live in `app/guide/guide.css` and the About screen's styles.
 
 ## Notes for Design / Engineering
 
-How the page is built and served: [ARCHITECTURE.md](../../../ARCHITECTURE.md) (`app/terms/`, *Pages and their addresses*) and the comment at the top of `app/terms/index.html`.
+How the page is built and served: [ARCHITECTURE.md](../../../ARCHITECTURE.md) (`app/terms/`, *Pages and their addresses*) and the comment at the top of `app/terms/index.html`; the languages and the switch: [Static pages and their languages](../../../ARCHITECTURE.md#static-pages-and-their-languages).
 
 ## Out of scope
 

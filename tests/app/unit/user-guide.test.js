@@ -69,9 +69,9 @@ everyPage('the guide follows the chosen theme like the app', (guide) => {
 
 everyPage('the guide starts with Back, which opens the app without its script and goes back with it', async (guide, { language }) => {
   const main = guide.slice(guide.indexOf('<main'));
-  const back = attribute(main, /^<main class="guide">\s*<a class="guide-back" href="\.\.\/"><svg.*?<\/svg>([^<]*)<\/a>/s);
+  const back = attribute(main, /^<main class="guide">\s*(?:<div class="guide-top">\s*)?<a class="guide-back" href="\.\.\/"><svg.*?<\/svg>([^<]*)<\/a>/s);
   assert.equal(back, (await textsOf(language))['common.back']);
-  assert.match(guide, /<script src="\.\.\/back-link\.js" defer><\/script>/);
+  assert.match(guide, /<script src="\.\.\/page-top\.js" defer><\/script>/);
 });
 
 /** The anchors of the chapters, in the order of the page. */

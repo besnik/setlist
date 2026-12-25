@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.25.19';
+const VERSION = '2026.12.25.20';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -26,6 +26,8 @@ const FILES = [
   'guide/index.html',
   'guide/guide.css',
   'terms/index.html',
+  'terms/sk.html',
+  'terms/cs.html',
   'manifest.webmanifest',
   'src/main.js',
   'src/data/app-version.js',
@@ -67,6 +69,7 @@ const FILES = [
   'src/domain/import-plan.js',
   'src/domain/library-file-records.js',
   'src/domain/library-file.js',
+  'src/domain/page-address.js',
   'src/domain/resume.js',
   'src/domain/nickname.js',
   'src/domain/led-room.js',
@@ -231,7 +234,7 @@ const FILES = [
   'src/ui/swipe.js',
   'src/ui/update-notice.js',
   'src/ui/wake-lock.js',
-  'back-link.js',
+  'page-top.js',
   'theme-start.js',
   'styles/about-screen.css',
   'styles/ai-prompt.css',

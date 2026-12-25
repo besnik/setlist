@@ -188,8 +188,8 @@ export function importProblems(path, source, exists) {
 
 /**
  * Lists the files an HTML or CSS file loads: <script src>, <link href> (except
- * rel=canonical, which loads nothing), src of <img>, <source>, <video>, <audio>,
- * <iframe> and <embed>, CSS url() and @import (in .css files and <style> blocks).
+ * rel=canonical and rel=alternate with hreflang, which load nothing), src of <img>,
+ * <source>, <video>, <audio>, <iframe> and <embed>, CSS url() and @import (in .css files and <style> blocks).
  * Inline data: URLs and fragment-only references are left out.
  * @param {string} path repository-relative path ending in .html or .css
  * @param {string} source file content
@@ -205,6 +205,7 @@ export function assetReferencesOf(path, source) {
     css = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((match) => match[1]).join('\n');
     for (const [tag, name] of html.matchAll(/<(script|link|img|source|video|audio|iframe|embed)\b[^>]*>/gi)) {
       if (/\brel\s*=\s*["']?canonical\b/i.test(tag)) continue;
+      if (/\brel\s*=\s*["']?alternate\b/i.test(tag) && /\bhreflang\s*=/i.test(tag)) continue;
       const attribute = name.toLowerCase() === 'link' ? 'href' : 'src';
       const match = new RegExp(`\\b${attribute}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(tag);
       if (match) references.push(match[1] ?? match[2] ?? match[3]);

@@ -84,7 +84,7 @@ These rules hold for both static pages of the app, the guide and *Terms and priv
 - Rule: each page is in every language the app offers ([languages.md](languages.md)): English, Slovak and Czech. English is the source; a translation says the same, no more and no less.
 - Rule: given the page is opened from the app, then it opens in the language the app shows now (with *Automatic* too). Given that language has no translation of the page yet, then it opens in English.
 - Rule: given the page is opened by its address without a language (`…/guide/`, `…/terms/`), then it is in English, whatever the language of the browser or of the app. Nothing redirects (CEO, 2026-12-25).
-- Rule: the top of the page has a **language switch**: a link for each language the page exists in, under the language's own name (English · Slovenčina · Čeština), the language shown now marked. It works without JavaScript and offline.
+- Rule: the top of the page has a **language switch**: a link for each language the page exists in, under the language's own name (English · Slovenčina · Čeština), the language shown now marked. The links are in a list that opens with one tap on the language shown now; the same tap, a tap outside the list or Escape closes it. It works without JavaScript (closed then only by the same tap) and offline. A page that exists in one language only has no switch.
 - Rule: the switch changes only this page. The language of the app stays as chosen in Settings.
 - Rule: the switch does not count for **← Back**: given the reader changed the language of the page, once or more, then Back leads where it would have led without the change (*Opening and leaving it*). Given the script does not run, Back opens the app, as everywhere. Accepted: after a jump to a chapter, Back first returns to the earlier places on the page, also in the language read before.
 - Rule: a link between the two pages keeps the language: the Slovak guide links `../terms/sk`. Given the other page is not translated yet, it links the English one.
@@ -150,17 +150,16 @@ The layout:
 
 The sizes, spacing and line length live in `app/guide/guide.css`.
 
-- **The language switch** *(M311)*: one line at the top of the page, near *Back*; each link at least 44 px high; it fits a 320 px phone; it is not printed. No flag alone: a flag stands for a country. Its exact place and look are open: 2–3 variants in a prototype in the session of T-274, chosen by the CEO, then written here.
+- **The language switch** *(M311; chosen from a prototype in T-274, CEO, 2026-12-25: variant B)*: on the row of *Back*, at its other end, a pill like *Back* with the flag and the name of the language shown and an arrow down. It opens a card with a row for each language: flag, name, and a tick at the one shown. The flags are those of the *Language* setting ([languages.md](languages.md#ux-and-visual-design)), never alone: a flag stands for a country. Each row at least 44 px high; it fits a 320 px phone; it is not printed.
+  - Rejected: **A — quiet links** beside *Back* (every language in sight and one tap, but on a 320 px phone they fall to a line of their own) and **C — a bar with flags** on a line of its own (pushes the text down; a fourth language does not fit a phone).
 
 ## Notes for Design / Engineering
 
 For M311 (working notes, removed when it closes):
 
-- `ui/texts.js` exports the code of the language shown; one pure function in `domain/` builds the address of a static page from the page and that code, and falls back to the English address for a page not translated yet (`ui/views/about-view.js` has `guide/` and `terms/` written in today). A unit test compares its list of translated pages with the files in `app/guide/` and `app/terms/`.
-- The switch and *Back* (`app/back-link.js`): plain links would add a step to the history, so *Back* would return to the page's other language; and after a switch the referrer is always the app's own host, also when the page was first opened from a search engine. Both must be handled; how is the design choice of T-274. The layout of the switch is in `guide.css`, for both pages. The unit tests of both pages expect *Back* right after `<main>`: a switch placed before it needs that pattern changed.
-- `tools/check.js` (`assetReferencesOf`) skips only `rel=canonical`: the `hreflang` links need the same exception, only for `rel=alternate` with `hreflang`.
+- A translated guide joins `TRANSLATIONS` of `domain/page-address.js`; `static-page-languages.test.js` then names what its pages miss (the switch, the `hreflang` links). How the pages, the switch and *Back* work: [ARCHITECTURE.md](../../../ARCHITECTURE.md#static-pages-and-their-languages).
 - `sw.js`: every new page goes into `FILES`. `terms-page.test.js` checks that; `user-guide.test.js` does not yet and gets the same test. The service worker and the dev server already know `/guide/sk` and `/terms/sk`.
-- `user-guide.test.js` needs `NAMES_OUTSIDE_APP` for `sk` and `cs`. The unit tests of both pages get the switch (all languages of the page, one marked) and the `hreflang` links; the test *the guide links the page* goes through every language (`../terms/sk` in the Slovak guide).
+- `user-guide.test.js` needs `NAMES_OUTSIDE_APP` for `sk` and `cs`.
 - No ADR, no dependency.
 
 The files of the guide and the one rule for every form of a page's address (service worker and dev server) are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates); the preview strip on every page in [ARCHITECTURE.md — Addresses](../../../ARCHITECTURE.md#addresses) (*CI*) and the header of `tools/build.js`.
