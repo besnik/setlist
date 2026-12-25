@@ -7,6 +7,10 @@
 // saved and put on the page as soon as a value is chosen (setTheme, applyTheme): the
 // whole app takes the new colors at once. Accent colour (T-154) the same way
 // (setAccent, applyAccent).
+// Language (M310) opens the dialog with the languages; a choice is saved, the texts are
+// switched (chooseLanguage) and this screen is drawn again in its place: the same scroll
+// position, the focus on the row, the Sync card moved over as it is, so what it waits for
+// goes on. Not possible while a sync runs.
 // The back button and Escape close it: back in the history when it was opened from
 // the Songs or the Setlists screen (that screen then shows its search text and scroll
 // position as they were), else the Songs screen in place of this address, so the app
@@ -39,9 +43,11 @@ import { askBandKey } from '../band-key-flow.js';
 import {
   BAND_KEY_ROW_ID, ENTER_KEY_ACTION, NICKNAME_ACTION, REMOVE_KEY_ACTION, REMOVE_KEY_DIALOG_ID, bandKeyRow,
 } from '../components/live-room-section.js';
-import { closeDialogs, openDialog } from '../dialogs.js';
+import { LANGUAGE_DIALOG_ID, LANGUAGE_ROW_ID, NO_LANGUAGE, OPEN_LANGUAGES_ACTION } from '../components/language-section.js';
+import { answerDialog, closeDialogs, openDialog } from '../dialogs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
+import { chooseLanguage, languageSetting } from '../language.js';
 import { applyAccent, applyTheme } from '../theme.js';
 import { startSyncFlow, syncCard } from '../sync-flow.js';
 import { getGuestSetlist, removeGuestSetlist } from '../../data/guest-setlist-repository.js';
@@ -54,6 +60,22 @@ import {
   ACCENT_ACTION, CHORD_NOTATION_ACTION, PLAY_VIDEO_ACTION, RESET_DIALOG_ID, RESET_FAILURE_DIALOG_ID, RESET_SYNC_LINE_ID, SYNC_CARD_ID, THEME_ACTION, settingsView,
 } from '../views/settings-view.js';
 
+/** Everything the screen shows, as stored now. */
+async function loadSettings() {
+  return {
+    language: await languageSetting(),
+    chordNotation: await getChordNotation(),
+    playVideo: await getPlayVideo(),
+    theme: await getTheme(),
+    accent: await getAccent(),
+    nickname: await getNickname(),
+    bandKey: await getBandKey(),
+    guest: await getGuestSetlist(),
+    inRoom: memberRoomName() !== null,
+    syncState: await getSyncState(),
+  };
+}
+
 /**
  * @param {{ onReset?: () => void }} [options] onReset: called after a saved reset, e.g.
  *   so the list screens forget their search text and scroll position
@@ -61,19 +83,40 @@ import {
  */
 export function createSettingsScreen({ onReset = () => {} } = {}) {
   return {
-    async load() {
-      const syncState = await getSyncState();
-      return { chordNotation: await getChordNotation(), playVideo: await getPlayVideo(), theme: await getTheme(), accent: await getAccent(), nickname: await getNickname(), bandKey: await getBandKey(), guest: await getGuestSetlist(), inRoom: memberRoomName() !== null, syncState };
-    },
+    load: loadSettings,
 
-    show(root, /** @type {Omit<Parameters<typeof settingsView>[0], 'sync'> & { syncState: import('../../data/sync/sync-state.js').SyncState }} */ settings, navigation) {
-      render(root, settingsView({ ...settings, sync: syncCard(settings.syncState) }));
+    show(root, /** @type {Awaited<ReturnType<typeof loadSettings>>} */ settings, navigation) {
+      const draw = (now) => render(root, settingsView({ ...now, sync: syncCard(now.syncState) }));
+      draw(settings);
       window.scrollTo(0, 0);
       let shown = true;
       let resetting = false;
 
       const part = (id) => /** @type {HTMLDialogElement} */ (document.getElementById(id));
-      const sync = startSyncFlow(part(SYNC_CARD_ID), settings.syncState);
+      const syncCardPlace = part(SYNC_CARD_ID);
+      // No row while only one language is offered.
+      const onBusy = (busy) => {
+        const row = /** @type {HTMLButtonElement | null} */ (document.getElementById(LANGUAGE_ROW_ID));
+        if (row === null) return;
+        row.disabled = busy;
+        if (busy) answerDialog(part(LANGUAGE_DIALOG_ID), NO_LANGUAGE);
+      };
+      const sync = startSyncFlow(syncCardPlace, settings.syncState, { onBusy });
+
+      const openLanguages = async (_event, button) => {
+        const choice = await openDialog(part(LANGUAGE_DIALOG_ID), button);
+        if (choice === NO_LANGUAGE || !shown) return;
+        await chooseLanguage(choice);
+        const now = await loadSettings();
+        if (!shown) return;
+        const { scrollY } = window;
+        closeDialogs(root); // one opened meanwhile: its question must not be left waiting
+        draw(now);
+        part(SYNC_CARD_ID).replaceWith(syncCardPlace);
+        sync.redraw();
+        window.scrollTo(0, scrollY);
+        part(LANGUAGE_ROW_ID).focus({ preventScroll: true });
+      };
 
       const reset = async (_event, button) => {
         if (resetting || sync.busy()) return;
@@ -117,7 +160,7 @@ export function createSettingsScreen({ onReset = () => {} } = {}) {
       };
 
       const stops = [
-        delegate(root, 'click', { back: navigation.close, 'reset-data': reset, [ENTER_KEY_ACTION]: enterKey, [REMOVE_KEY_ACTION]: removeKey }),
+        delegate(root, 'click', { back: navigation.close, 'reset-data': reset, [OPEN_LANGUAGES_ACTION]: openLanguages, [ENTER_KEY_ACTION]: enterKey, [REMOVE_KEY_ACTION]: removeKey }),
         delegate(root, 'input', { [NICKNAME_ACTION]: (_event, field) => setNickname(field.value) }),
         delegate(root, 'change', {
           [CHORD_NOTATION_ACTION]: (_event, radio) => setChordNotation(radio.value),

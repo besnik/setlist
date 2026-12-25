@@ -154,7 +154,11 @@ export default {
   'bandKey.help.enter': 'Enter it here once. This device keeps it.',
   'bandKey.request': 'Request access',
 
-  // The Settings screen; its heading is `menu.settings`. Each group of settings has a heading: `chords`, `playMode`, `theme`, `sync`, `liveRoom.title` and `data`.
+  // The Settings screen; its heading is `menu.settings`. Each group of settings has a heading: `language`, `chords`, `playMode`, `theme`, `sync`, `liveRoom.title` and `data`.
+  'settings.language': 'Language',
+  // The value that follows the browser; {language} is the own name of the language it means now, e.g. 'Automatic (Slovenčina)'.
+  'settings.language.auto': 'Automatic ({language})',
+  'settings.language.auto.text': 'The language of your browser.',
   'settings.chords': 'Chords',
   // How the app shows the chords of every song. The other two choices are `notation.international.choice` and `notation.german.choice`.
   'settings.notation': 'Chord notation',

@@ -1,7 +1,8 @@
 // The Settings screen (product spec settings.md, "Settings screen" and "Reset data";
 // UX "Settings screen" and "Reset question and failure message"): the back button,
 // the header "Settings" and the settings grouped in sections, each with a section
-// heading and a card: Chords (M10) with the radio choice Chord notation, Play mode
+// heading and a card: Language (M310, components/language-section.js; not shown while only
+// one language is offered), Chords (M10) with the radio choice Chord notation, Play mode
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
 // choice Theme and below it the round swatches of Accent colour (T-154), Sync (M104, components/sync-section.js), Live room
 // (T-220, components/live-room-section.js), then Data: a short text and
@@ -14,6 +15,7 @@ import { ACCENTS } from '../../domain/accent.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
+import { LANGUAGE_ICON, languageDialog, languageRow } from '../components/language-section.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
 import { liveRoomSection, removeKeyQuestion } from '../components/live-room-section.js';
@@ -80,13 +82,14 @@ const accentNames = () => ({
 
 /**
  * The whole screen.
- * @param {{ chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
+ * @param {{ language: import('../language.js').LanguageSetting, chordNotation: import('../../domain/chord-notation.js').ChordNotation, playVideo: boolean,
  *   theme: import('../../domain/theme.js').Theme, accent: import('../../domain/accent.js').Accent,
  *   nickname: string, bandKey: string, guest: import('../../domain/guest-setlist.js').GuestSetlist | null, inRoom: boolean,
  *   sync: import('../components/sync-section.js').SyncCard }} settings
  *   the device's preferences shown, and the first state of the Sync card
  */
-export function settingsView({ chordNotation, playVideo, theme, accent, nickname, bandKey, guest, inRoom, sync }) {
+export function settingsView({ language, chordNotation, playVideo, theme, accent, nickname, bandKey, guest, inRoom, sync }) {
+  const choosesLanguage = language.languages.length > 1;
   return html`
     ${backButton(t('common.back'))}
     <header class="page-header settings-header">
@@ -94,12 +97,14 @@ export function settingsView({ chordNotation, playVideo, theme, accent, nickname
         <h1>${t('menu.settings')}</h1>
       </div>
     </header>
+    ${choosesLanguage && section('language', t('settings.language'), languageRow(language, headingIdOf('language')), LANGUAGE_ICON)}
     ${section('chords', t('settings.chords'), chordsContent(chordNotation))}
     ${section('play-mode', t('settings.playMode'), playModeContent(playVideo))}
     ${section('theme', t('settings.theme'), themeContent(theme, accent))}
     ${section('sync', t('settings.sync'), syncSection(sync))}
     ${section('live-room', t('liveRoom.title'), liveRoomSection({ nickname, bandKey }))}
     ${section('data', t('settings.data'), dataContent())}
+    ${choosesLanguage && languageDialog(language)}
     ${resetQuestion(guest, inRoom)}
     ${resetFailure()}
     ${bandKeyDialog({ confirm: t('settings.saveKey') })}
@@ -232,17 +237,21 @@ export function resetFailure() {
   });
 }
 
+/** The id of a section's heading. @param {string} id */
+const headingIdOf = (id) => `settings-${id}-heading`;
+
 /**
  * One section: its heading and a card with its content.
  * @param {string} id unique in the page, names the heading
  * @param {string} title the section heading
  * @param {ReturnType<typeof html>} content
+ * @param {ReturnType<typeof html> | ''} [icon] before the title
  */
-function section(id, title, content) {
-  const headingId = `settings-${id}-heading`;
+function section(id, title, content, icon = '') {
+  const headingId = headingIdOf(id);
   return html`
     <section class="settings-section" aria-labelledby="${headingId}">
-      <h2 class="settings-section__heading" id="${headingId}">${title}</h2>
+      <h2 class="settings-section__heading" id="${headingId}">${icon}${title}</h2>
       <div class="settings-section__card" id="settings-${id}">${content}</div>
     </section>
   `;

@@ -5,6 +5,7 @@
 // (settings.md, Play mode; T-095), the chord notation (settings.md, Chord notation; M10),
 // the theme (settings.md, Theme; M101; its key is read by theme-start.js too),
 // the accent colour (settings.md, Accent colour; T-154; its key is read by theme-start.js too),
+// the language (languages.md, Choosing the language; M310),
 // the nickname and the band access key of the live room (live-room.md, Live room in Settings; T-220),
 // the place where a setlist was left in play mode (play-mode.md, "Continue") and the
 // state of the backup reminder (import-export.md, "Backup reminder"; M101); Reset data
@@ -90,6 +91,9 @@ const theme = preference('setlist.theme', (stored) => (isTheme(stored) ? stored 
 
 // The key is read by app/theme-start.js as well (the first picture): keep the two in sync.
 const accent = preference('setlist.accent', (stored) => (isAccent(stored) ? stored : DEFAULT_ACCENT));
+
+// As stored: which languages are offered is known only to ui/language.js, which checks it.
+const languageChoice = preference('setlist.language', (stored) => stored);
 
 const nickname = preference('setlist.nickname', readNickname);
 
@@ -202,6 +206,19 @@ export const getAccent = () => accent.get();
  * @returns {Promise<void>}
  */
 export const setAccent = (value) => accent.set(value);
+
+/**
+ * The stored choice of the language, not checked; null when none is stored.
+ * @returns {Promise<string | null>}
+ */
+export const getLanguageChoice = () => languageChoice.get();
+
+/**
+ * Remembers the choice of the language on the device (in memory only when storage fails).
+ * @param {string} choice 'auto' or the code of a language (domain/language.js)
+ * @returns {Promise<void>}
+ */
+export const setLanguageChoice = (choice) => languageChoice.set(choice);
 
 /**
  * The nickname filled in when joining a live room; '' when none is stored or it is not valid.

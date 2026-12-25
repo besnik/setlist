@@ -61,12 +61,25 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ## UX and visual design
 
-- The *Language* section is the first one in Settings: who cannot read the app's language finds it without scrolling. The prototype also tries a globe icon next to its heading, the same in every language.
-- **The look is decided by a clickable prototype** in the task that builds it (T-265), on the real Settings screen. Candidates:
-  - A. a radio choice as *Theme*, every language a row;
-  - B. one row with the current language that opens a dialog with the list;
-  - C. the system's own drop-down list (`<select>`).
-  A is the most consistent for three languages, but grows with each further one; B and C stay one row high with ten.
+- The *Language* section is the first one in Settings: who cannot read the app's language finds it without scrolling. Its heading has a **globe**, the same in every language, quiet (muted), before the word.
+- **The look** (T-265; chosen by the CEO from a clickable prototype, 2026-12-25): the card holds **one row** with the flag and the name of the language chosen now and an arrow at the end; it opens a **dialog** "Language" with the list. A choice closes the dialog and applies at once; *Close*, Escape and a tap outside change nothing.
+
+```
+ (globe) Language
+┌────────────────────────────┐      ┌────────────────────────────┐
+│ [SK] Automatic          ›  │  ──► │ Language                   │
+│      (Slovenčina)          │      │ ◉ [SK] Automatic (Slovenč.)│
+└────────────────────────────┘      │        The language of your│
+                                    │        browser.            │
+                                    │ ○ [GB] English             │
+                                    │ ○ [SK] Slovenčina          │
+                                    │                     Close  │
+                                    └────────────────────────────┘
+```
+
+- A row of the dialog looks like a radio choice, but is a button (the chosen one `aria-current`, with the focus): with radios, the first press of an arrow key would choose and close.
+- **Flags** (CEO, 2026-12-25): a small drawing beside the name, never alone, because a flag stands for a country and not for a language; not an emoji, which Windows does not show. English has the British one, as its dates are written the British way; *Automatic* has the flag of the language it means now. Asked again before a language of several countries (Spanish, Portuguese) is added.
+- Rejected: every language a row of its own in the card (grows with each language), the system's drop-down list (looks different on every device).
 - Slovak and Czech texts are often longer than English ones. Every screen, dialog and panel passes the layout sweep at 320 px in each offered language: no sideways scroll, no cut label of a button or tab, touch targets of 44 px.
 
 ### Vocabulary
@@ -97,14 +110,14 @@ One word for one thing in the whole app, later also in the guide. *Live room*, *
 
 ## Notes for Design / Engineering
 
-- **Files:** `ui/texts.js` (the module: `t(key, values)`; `tParts(key, pieces)` for a sentence with `html` pieces; loading and setting the language; the dates), `ui/texts/languages.js` (the list: code, own name, loader, complete or not, offered or not; a test can pass its own list, so Slovak is tested before it is offered), `ui/texts/en.js`, `sk.js`, `cs.js` (keys and values, and the list of texts left in English). `domain/language.js`: which language *Automatic* means (pure: the browser's list and the offered codes in, a code out). The preference in `data/settings-repository.js`.
+- **Files:** `ui/texts.js` (the module: `t(key, values)`; `tParts(key, pieces)` for a sentence with `html` pieces; loading and setting the language; the dates), `ui/texts/languages.js` (the list: code, own name, loader, complete or not, offered or not; a test can pass its own list, so Slovak is tested before it is offered), `ui/texts/en.js`, `sk.js`, `cs.js` (keys and values, and the list of texts left in English). `domain/language.js`: which language *Automatic* means (pure: the browser's list and the offered codes in, a code out). `ui/language.js`: the setting, the start and the choice. `components/language-section.js` and `components/flag.js`: the row, the dialog, the flags. The preference in `data/settings-repository.js`. An e2e test offers Slovak with `tests/app/offer-slovak.js`.
 - Views and components may import `ui/texts.js` (rule 9 of the check gets one more allowed import). The current language is the only state it holds; it changes at the start and in Settings.
 - **Keys** are flat, `<area>.<what>` (`setlists.empty.title`), shared words under `common.`. A key is always written out in the code, never put together, so the check can find it.
 - **Placeholders** `{name}`; a plural is `{ one: '{count} song', other: '{count} songs' }`, chosen by `count`. A sentence that counts songs and setlists ("2 songs and 1 setlist that differ") has one placeholder `{items}` for the finished counts and its form is chosen by their total. The summary line of an import is a list of such parts, each a key of its own; no word may agree with these counts in gender or number, so the translation puts them last ("už máš 3 piesne a 1 setlist", "odlišné: 2 piesne"), so the English texts did not have to change (T-260).
 - **Texts fixed when a module loads** become functions or keys, or they would keep the first language: the labels of `components/tab-bar.js` and `components/menu.js`, the options of `views/settings-view.js` and `views/song-form-view.js`, `LABELS` of `components/start-block.js`.
 - **Messages of the domain** are codes with values, worded by the UI, the shared lines in `ui/wording/` (T-255; [ARCHITECTURE.md](../../../ARCHITECTURE.md#texts-and-languages)).
 - **Text in CSS:** a style sheet holds no words; it shows a text from an attribute of the element (`attr()`), as `styles/print.css` does with "Key:" of the song header.
-- **Settings after a change of language:** `show()` of `settings-screen.js` scrolls to the top and starts the sync flow anew (`startSyncFlow`), which would forget a running sync; the change renders the screen again without either, and is not possible while `sync.busy()`.
+- **Settings after a change of language** (T-265): `settings-screen.js` draws the screen again without `show()`, which would scroll to the top and start the sync flow anew; the Sync card is moved over as it is (`redraw` of `sync-flow.js`), so what the flow waits for goes on. The flow tells the screen when it is busy (`onBusy`) and the row is disabled.
 - A key missing in English is a mistake the check finds; if one gets through, the app logs it and shows the key rather than stopping in the middle of a gig.
 - The fonts hold Latin and Latin Extended (`app/assets/fonts/README.md`), enough for every language of the table below.
 - E2e tests run in English: `locale: 'en-US'` is written in `playwright.config.js`.

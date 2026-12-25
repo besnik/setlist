@@ -19,6 +19,7 @@ const shownAs = (/** @type {string} */ code, /** @type {Dictionary} */ texts) =>
 
 const ENGLISH = shownAs('en', english);
 let shown = ENGLISH;
+let lastRequest = 0;
 
 /**
  * The text of a key, its placeholders filled in.
@@ -51,21 +52,24 @@ export const dateText = (date, options) => new Intl.DateTimeFormat(shown.dates, 
 
 /**
  * Shows the app in a language from now on: loads its dictionary, or English when that fails.
- * What is already drawn stays; the caller draws it again.
+ * What is already drawn stays; the caller draws it again. Of two quick calls the later one
+ * wins, also when its dictionary comes first.
  * @param {string} code
  * @param {readonly import('./texts/languages.js').Language[]} [languages] a test passes its own
  * @returns {Promise<string>} the code of the language shown
  */
 export async function setLanguage(code, languages = LANGUAGES) {
+  const request = ++lastRequest;
+  let next = ENGLISH;
   try {
     const language = languages.find((one) => one.code === code);
     if (!language) throw new Error(`No language '${code}'`);
-    shown = shownAs(code, (await language.load()).default);
+    next = shownAs(code, (await language.load()).default);
   } catch (error) {
     // Any failure to load it: the app must start, in English at worst.
     log.warn(`Could not load the texts of '${code}', showing English`, error);
-    shown = ENGLISH;
   }
+  if (request === lastRequest) shown = next;
   return shown.code;
 }
 

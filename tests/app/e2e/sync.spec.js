@@ -10,7 +10,10 @@
 // WebKit cannot fulfill one), and a small Drive in memory answers the API.
 
 import { test, expect } from '@playwright/test';
+import { offerSlovak } from '../offer-slovak.js';
 import { inStore } from '../stored.js';
+
+test.use({ serviceWorkers: 'block' }); // for offerSlovak
 
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const ACCOUNT = 'musician@example.com';
@@ -89,6 +92,7 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
   });
 
   const drive = await fakeGoogle(page);
+  await offerSlovak(page);
   await page.goto('./#/settings');
 
   // Rule (Connect): without a cloud the section shows the text and Connect.
@@ -114,10 +118,25 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
     await button(page, 'Sync now').click();
     await expect(card(page).getByRole('button', { name: 'Syncing…' })).toBeDisabled();
     await expect(button(page, 'Disconnect')).toBeDisabled();
+    await expect(page.locator('#language-row')).toBeDisabled(); // languages.md: no change of the language meanwhile
     await expect.poll(() => typeof drive.hold).toBe('function');
     drive.hold();
     drive.hold = null;
     await expect(line(page)).toHaveText('Synced. Everything was up to date.');
+    await expect(button(page, 'Sync now')).toBeEnabled();
+    await expect(page.locator('#language-row')).toBeEnabled();
+  });
+
+  // languages.md: the Sync card goes on in the new language after a change.
+  await test.step('Sync now works after a change of the language', async () => {
+    const choose = async (name) => {
+      await page.locator('#language-row').click();
+      await page.locator('#language-dialog').getByRole('button', { name, exact: true }).click();
+    };
+    await choose('Slovenčina');
+    await button(page, 'Spustiť sync').click();
+    await expect(line(page)).toHaveText(/^Sync je hotový\./);
+    await choose('English');
     await expect(button(page, 'Sync now')).toBeEnabled();
   });
 

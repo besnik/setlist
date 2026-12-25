@@ -27,6 +27,7 @@ afterEach(() => {
 });
 
 const view = (settings) => String(settingsView({
+  language: { choice: 'auto', automatic: 'en', languages: [{ code: 'en', name: 'English' }] },
   chordNotation: 'as-written', playVideo: false, theme: 'auto', accent: 'orange', guest: null, inRoom: false,
   nickname: '', bandKey: '', sync: { state: 'not-connected', providers: [] }, ...settings,
 }));

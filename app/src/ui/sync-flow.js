@@ -19,6 +19,9 @@
 //
 // - Conflicts: the run asks ui/sync-conflicts.js, in the dialog of the Settings
 //   screen, while the card stays busy behind it.
+// - The Settings screen hears when the card gets busy or free (onBusy): the language cannot
+//   be changed meanwhile. After a change it moves the card into the screen drawn again and
+//   calls `redraw`, so the flow goes on; the message line, in the old language, goes.
 // - A page brought back from the browser's back-forward cache after it left for the
 //   sign-in leaves the busy state (pageshow).
 
@@ -71,12 +74,14 @@ function cardOf(state, syncing) {
 /**
  * Starts the Sync section on its card: its actions, and the answer of a sign-in the
  * app came back with. Returns `stop` (the screen is left; a sync that runs goes on,
- * without a line) and `busy`, whether a sync or a disconnect runs now.
+ * without a line), `busy`, whether a sync or a disconnect runs now, and `redraw`, which
+ * renders the card again in the language shown.
  * @param {HTMLElement} card the section's card, rendered with syncCard
  * @param {import('../data/sync/sync-state.js').SyncState} loaded the state the card was rendered with
- * @returns {{ stop: () => void, busy: () => boolean }}
+ * @param {{ onBusy?: (busy: boolean) => void }} [options] onBusy: called each time the card is rendered
+ * @returns {{ stop: () => void, busy: () => boolean, redraw: () => void }}
  */
-export function startSyncFlow(card, loaded) {
+export function startSyncFlow(card, loaded, { onBusy = () => {} } = {}) {
   let state = loaded;
   let syncing = false;
   let signingIn = false; // the sync left for the sign-in
@@ -90,6 +95,7 @@ export function startSyncFlow(card, loaded) {
     if (!shown) return;
     const hadFocus = card.contains(document.activeElement) || document.activeElement === document.body;
     render(card, syncSection(cardOf(state, syncing)));
+    onBusy(syncing);
     clearTimeout(lineTimer);
     if (message !== null) {
       lineTimer = setTimeout(() => {
@@ -238,6 +244,7 @@ export function startSyncFlow(card, loaded) {
   window.addEventListener('pageshow', onPageShow);
   return {
     busy: () => syncing,
+    redraw: () => show(null),
     stop: () => {
       shown = false;
       clearTimeout(lineTimer);
