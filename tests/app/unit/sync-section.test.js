@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SYNC_MESSAGES, disconnectedMessage, failureMessage, lastSyncText, syncMessage, syncSection, syncedMessage,
+  cancelledMessage, disconnectedMessage, failureMessage, lastSyncText, signInCancelledMessage, signInNotFinishedMessage, syncSection, syncedMessage,
 } from '../../../app/src/ui/components/sync-section.js';
 
 const NOW = new Date(2026, 11, 15, 20, 30);
@@ -80,16 +80,15 @@ test('the line of a failed sync', () => {
 });
 
 test('the other lines', () => {
-  assert.deepEqual(SYNC_MESSAGES.cancelled, { text: 'Sync cancelled. Nothing was changed.', failure: false });
-  assert.deepEqual(SYNC_MESSAGES.signInCancelled, { text: 'Not connected. You cancelled the sign-in.', failure: false });
-  assert.deepEqual(SYNC_MESSAGES.signInNotFinished, { text: 'Sign-in did not finish. Try again.', failure: true });
-  assert.equal(String(syncMessage(SYNC_MESSAGES.cancelled)), 'Sync cancelled. Nothing was changed.');
+  assert.deepEqual(cancelledMessage(), { text: 'Sync cancelled. Nothing was changed.', failure: false });
+  assert.deepEqual(signInCancelledMessage(), { text: 'Not connected. You cancelled the sign-in.', failure: false });
+  assert.deepEqual(signInNotFinishedMessage(), { text: 'Sign-in did not finish. Try again.', failure: true });
 });
 
 // Rule (Disconnect): the line links the provider's page of connected apps, in a new tab.
 test('the line after Disconnect links the provider\'s page', () => {
-  const message = disconnectedMessage({ name: 'Google Drive', accessPage: { text: "your Google account's settings", url: 'https://myaccount.google.com/connections' } });
+  const message = disconnectedMessage({ name: 'Google Drive', accessPage: { account: 'Google', url: 'https://myaccount.google.com/connections' } });
   assert.equal(message.failure, false);
-  assert.equal(String(syncMessage(message)),
+  assert.equal(String(message.text),
     'Disconnected. Your copy in Google Drive stays. To remove the app&#39;s access, open <a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">your Google account&#39;s settings</a>.');
 });

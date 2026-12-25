@@ -19,15 +19,8 @@ const TEXTS_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*'(?:\.\.?\/)+texts\.js'/;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-260 to T-262). It only gets shorter; the last task removes it. */
+/** Files whose texts are not moved yet (M310, T-261 and T-262). It only gets shorter; the last task removes it. */
 export const TO_MOVE = [
-  // T-260: import and sync.
-  'ui/components/import-message.js',
-  'ui/components/sync-conflicts.js',
-  'ui/components/sync-section.js',
-  'ui/library-import.js',
-  'ui/sync-flow.js',
-  'ui/sync-sign-in.js',
   // T-261: Band and the live room.
   'ui/components/band-key-dialog.js',
   'ui/components/guest-setlist.js',
@@ -176,7 +169,7 @@ function isForDevelopers(code, { start, end }) {
     if (')]}'.includes(code[i])) depth += 1;
     else if ('([{'.includes(code[i]) && --depth < 0) {
       if (code[i] === '{') return false;
-      if (code[i] === '(' && /(?:\blog\.\w+|\bnew \w*Error|\bfail)\s*$/.test(code.slice(0, i))) return true;
+      if (code[i] === '(' && /(?:\blog(?:\.\w+|\[[^\]]*\])|\bnew \w*Error|\bfail)\s*$/.test(code.slice(0, i))) return true;
       depth = 0;
     }
   }

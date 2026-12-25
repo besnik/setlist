@@ -2,9 +2,12 @@
 // file", "Conflicts", "Result", "A song text"): every file error code, every song text error code, the conflict question and the
 // lines of the result.
 
-import { test } from 'node:test';
+import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CONFLICT_LINES, GUEST_WORDS, conflictQuestion, fileErrorText, importResultMessage, songTextErrorText } from '../../../app/src/ui/components/import-message.js';
+import { CONFLICT_LINES, conflictQuestion, fileErrorText, guestWords, importResultMessage, songTextErrorText } from '../../../app/src/ui/components/import-message.js';
+import { setLanguage } from '../../../app/src/ui/texts.js';
+
+afterEach(() => setLanguage('en'));
 
 const none = { songs: 0, setlists: 0 };
 const result = (parts) => ({ added: none, replaced: none, already: none, skipped: none, damaged: none, ...parts });
@@ -108,8 +111,26 @@ test('the conflict list shows at most 20 lines, then how many more', () => {
 
 // Rule (live-room.md, Save to my library): the same messages without a word of a file.
 test('Save to my library has its own words', () => {
-  assert.deepEqual(importResultMessage(result({ added: { songs: 2, setlists: 1 } }), GUEST_WORDS), { title: 'Saved to your library', lines: ['Added: 2 songs, 1 setlist.'] });
-  assert.equal(importResultMessage(result({ already: { songs: 2, setlists: 1 } }), GUEST_WORDS).title, 'Already in your library');
+  assert.deepEqual(importResultMessage(result({ added: { songs: 2, setlists: 1 } }), guestWords()), { title: 'Saved to your library', lines: ['Added: 2 songs, 1 setlist.'] });
+  assert.equal(importResultMessage(result({ already: { songs: 2, setlists: 1 } }), guestWords()).title, 'Already in your library');
   const summary = { songs: { new: 1, already: 0, differ: 1 }, setlists: { new: 1, already: 0, differ: 0 } };
-  assert.equal(conflictQuestion({ conflicts: [{ type: 'song', title: 'A', artist: '' }], summary }, GUEST_WORDS).summary, 'In the setlist: 1 new song and 1 new setlist, 1 song that differs.');
+  assert.equal(conflictQuestion({ conflicts: [{ type: 'song', title: 'A', artist: '' }], summary }, guestWords()).summary, 'In the setlist: 1 new song and 1 new setlist, 1 song that differs.');
+});
+
+// Rule (languages.md, "Sentences, numbers and dates"): a language orders the words its own
+// way and picks its own plural forms, also for songs and setlists counted together.
+test('the messages can be worded in a language with three plural forms', async () => {
+  const slovak = {
+    'common.songs': { one: '{count} pieseň', few: '{count} piesne', many: '{count} piesne', other: '{count} piesní' },
+    'common.songsAndSetlists': '{songs} a {setlists}',
+    'import.summary': 'V súbore: {parts}.',
+    'import.newSongs': { one: '{count} nová pieseň', few: '{count} nové piesne', many: '{count} novej piesne', other: '{count} nových piesní' },
+    'import.summary.already': 'už máš {items}',
+    'import.summary.differ': { one: 'líši sa {items}', few: 'líšia sa {items}', many: 'líši sa {items}', other: 'líši sa {items}' },
+    'import.skipped': 'Preskočené, lebo sa líšia: {items}.',
+  };
+  await setLanguage('sk', [{ code: 'sk', name: 'Slovenčina', load: async () => ({ default: slovak }), complete: false, offered: false }]);
+  const { summary: line } = conflictQuestion({ conflicts: [songConflict('A')], summary: summary({ new: 12, already: 3, differ: 1 }, { new: 0, already: 1, differ: 1 }) });
+  assert.equal(line, 'V súbore: 12 nových piesní, už máš 3 piesne a 1 setlist, líšia sa 1 pieseň a 1 setlist.');
+  assert.deepEqual(importResultMessage(result({ skipped: { songs: 5, setlists: 0 } })).lines, ['Preskočené, lebo sa líšia: 5 piesní.']);
 });

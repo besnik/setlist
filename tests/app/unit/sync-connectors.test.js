@@ -14,7 +14,7 @@ test('every registered connector has the contract', () => {
     assert.equal(typeof connector.id, 'string');
     assert.equal(typeof connector.name, 'string');
     assert.ok(connector.origins.length > 0, `${connector.id}: no origin`);
-    assert.equal(typeof connector.accessPage.text, 'string');
+    assert.equal(typeof connector.accessPage.account, 'string');
     assert.match(connector.accessPage.url, /^https:\/\//, `${connector.id}: the access page is not https`);
     for (const method of methods) assert.equal(typeof connector[method], 'function', `${connector.id}: ${method}`);
   }

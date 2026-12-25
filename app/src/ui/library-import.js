@@ -23,9 +23,9 @@ import { t } from './texts.js';
 
 /** The buttons of the conflict question, stacked: the recommended first, the safe one last. */
 const conflictButtons = () => [
-  { label: 'Keep both', value: 'keep-both', variant: /** @type {const} */ ('accent') },
-  { label: 'Replace mine', value: 'replace' },
-  { label: 'Skip', value: 'skip' },
+  { label: t('common.keepBoth'), value: 'keep-both', variant: /** @type {const} */ ('accent') },
+  { label: t('import.conflicts.replace'), value: 'replace' },
+  { label: t('import.conflicts.skip'), value: 'skip' },
   { label: t('common.cancel'), value: 'cancel' },
 ];
 

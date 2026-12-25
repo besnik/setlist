@@ -35,6 +35,7 @@ test('names, code, log lines, errors and comparisons are no texts', () => {
   // A name inside a sentence does not hide the sentence.
   assert.deepEqual(textsOf(`x('About Setlist')`), ['About Setlist']);
   // Only the message itself is left out, not a text in a function given to the call.
+  assert.deepEqual(textsOf(`log[known ? 'warn' : 'error'](\`Sync failed: \${reason}\`, error)`), []);
   assert.deepEqual(textsOf(`log.info(() => { show('Saved'); })`), ['Saved']);
 });
 

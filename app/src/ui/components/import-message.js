@@ -9,14 +9,10 @@
 
 import { FILE_LIMITS } from '../../domain/library-file.js';
 import { SONG_FIELD_LIMITS } from '../../domain/song-fields.js';
+import { t } from '../texts.js';
+import { countTexts, itemsText, setlistLine, songLine } from '../wording/library-items.js';
 
 /** @typedef {{ title: string, lines: string[] }} Message */
-
-/** The title of the messages of a file that cannot be imported, and of a failed save. */
-export const IMPORT_TITLE = 'Import file';
-
-/** The message when the chosen file cannot be read. */
-export const FILE_READ_FAILURE = 'Could not read the file.';
 
 /**
  * What differs between an import of a file and Save to my library of a guest setlist
@@ -24,27 +20,27 @@ export const FILE_READ_FAILURE = 'Could not read the file.';
  * @typedef {object} ImportWords
  * @property {string} title the title when saving fails
  * @property {string} saveFailure
- * @property {string} contents opens the summary line of the conflict question
+ * @property {(parts: string) => string} summary the summary line of the conflict question
  * @property {string} done the result's title when something was added or replaced
  * @property {string} nothing the result's title when nothing was
  */
 
-/** @type {Readonly<ImportWords>} */
-export const FILE_WORDS = Object.freeze({
-  title: IMPORT_TITLE,
-  saveFailure: "Could not import. The device's storage is full or not available. Nothing was changed.",
-  contents: 'In the file',
-  done: 'Import done',
-  nothing: 'Nothing to import',
+/** @returns {ImportWords} */
+export const fileWords = () => ({
+  title: t('menu.importFile'),
+  saveFailure: t('import.saveFailed'),
+  summary: (parts) => t('import.summary', { parts }),
+  done: t('import.done'),
+  nothing: t('import.nothing'),
 });
 
-/** @type {Readonly<ImportWords>} */
-export const GUEST_WORDS = Object.freeze({
-  title: 'Save to my library',
-  saveFailure: "Could not save the setlist. The device's storage is full or not available. Nothing was changed.",
-  contents: 'In the setlist',
-  done: 'Saved to your library',
-  nothing: 'Already in your library',
+/** @returns {ImportWords} */
+export const guestWords = () => ({
+  title: t('guestSetlist.save'),
+  saveFailure: t('guestSetlist.saveFailed'),
+  summary: (parts) => t('guestSetlist.summary', { parts }),
+  done: t('guestSetlist.saved'),
+  nothing: t('guestSetlist.alreadySaved'),
 });
 
 /**
@@ -54,12 +50,12 @@ export const GUEST_WORDS = Object.freeze({
  */
 export function fileErrorText(error) {
   switch (error.code) {
-    case 'too-big': return `The file is too big: ${error.megabytes} MB, at most ${FILE_LIMITS.megabytes} MB.`;
-    case 'not-setlist-file': return 'This is not a Setlist file.';
-    case 'newer-version': return 'This file was made by a newer version of Setlist. Update the app, then import it again.';
-    case 'too-many-songs': return `The file holds too many songs: ${error.count}, at most ${FILE_LIMITS.songs}.`;
-    case 'too-many-setlists': return `The file holds too many setlists: ${error.count}, at most ${FILE_LIMITS.setlists}.`;
-    case 'empty': return 'The file has no songs or setlists.';
+    case 'too-big': return t('import.error.tooBig', { size: error.megabytes, max: FILE_LIMITS.megabytes });
+    case 'not-setlist-file': return t('import.error.notSetlistFile');
+    case 'newer-version': return t('import.error.newerVersion');
+    case 'too-many-songs': return t('import.error.tooManySongs', { count: error.count, max: FILE_LIMITS.songs });
+    case 'too-many-setlists': return t('import.error.tooManySetlists', { count: error.count, max: FILE_LIMITS.setlists });
+    case 'empty': return t('import.error.noItems');
     default: throw new Error(`fileErrorText: unknown error code '${/** @type {{ code: string }} */ (error).code}'.`);
   }
 }
@@ -71,10 +67,10 @@ export function fileErrorText(error) {
  */
 export function songTextErrorText(error) {
   switch (error.code) {
-    case 'not-text': return 'This is not a Setlist file or a song text.';
-    case 'not-utf8': return 'Could not read the song text. Save the file as UTF-8 text, then import it again.';
-    case 'empty': return 'The file is empty.';
-    case 'too-long': return `The song text is too long: ${thousands(error.length)} characters, at most ${thousands(SONG_FIELD_LIMITS.text)}.`;
+    case 'not-text': return t('import.error.notText');
+    case 'not-utf8': return t('import.error.notUtf8');
+    case 'empty': return t('import.error.emptyFile');
+    case 'too-long': return t('import.error.textTooLong', { count: error.length, length: thousands(error.length), max: thousands(SONG_FIELD_LIMITS.text) });
     default: throw new Error(`songTextErrorText: unknown error code '${/** @type {{ code: string }} */ (error).code}'.`);
   }
 }
@@ -82,38 +78,31 @@ export function songTextErrorText(error) {
 // 61200 → "61 200": the thousands apart, as the spec writes long numbers.
 const thousands = (number) => String(number).replace(/\B(?=(\d{3})+$)/g, ' ');
 
-// "1 song", "2 songs"; with a word between: "1 damaged song".
-const count = (number, noun, adjective = '') => `${number} ${adjective && `${adjective} `}${noun}${number === 1 ? '' : 's'}`;
+/** @type {import('../wording/library-items.js').CountWords} */
+const NEW = { songs: (count) => t('import.newSongs', { count }), setlists: (count) => t('import.newSetlists', { count }) };
 
-/**
- * "3 songs, 1 setlist" — only the numbers that are not zero.
- * @param {{ songs: number, setlists: number }} counts
- * @param {string} [adjective] e.g. 'damaged'
- */
-function countsText({ songs, setlists }, adjective) {
-  return [songs > 0 && count(songs, 'song', adjective), setlists > 0 && count(setlists, 'setlist', adjective)]
-    .filter(Boolean).join(', ');
-}
+/** @type {import('../wording/library-items.js').CountWords} */
+const DAMAGED = { songs: (count) => t('import.damagedSongs', { count }), setlists: (count) => t('import.damagedSetlists', { count }) };
+
+// The numbers of a result line: "3 songs, 1 setlist".
+const listText = (counts, words) => countTexts(counts, words).join(', ');
 
 const total = ({ songs, setlists }) => songs + setlists;
 
 /**
  * The result message of a saved import: "Import done", or "Nothing to import" when
- * nothing was added or replaced (or the other words); one line for each number that is not zero.
+ * nothing was added or replaced (or the caller's words); one line for each number that is not zero.
  * @param {import('../../domain/import-plan.js').ImportPlan['result']} result
  * @param {ImportWords} [words]
  * @returns {Message}
  */
-export function importResultMessage({ added, replaced, already, skipped, damaged }, words = FILE_WORDS) {
+export function importResultMessage({ added, replaced, already, skipped, damaged }, words = fileWords()) {
   const lines = [];
-  if (total(added) > 0) lines.push(`Added: ${countsText(added)}.`);
-  if (total(replaced) > 0) lines.push(`Replaced: ${countsText(replaced)}.`);
-  if (total(already) > 0) lines.push(`Already on this device: ${countsText(already)}.`);
-  if (total(skipped) > 0) {
-    const one = total(skipped) === 1;
-    lines.push(`Skipped: ${countsText(skipped)} that ${one ? 'differs' : 'differ'}, ${one ? 'yours was' : 'yours were'} kept.`);
-  }
-  if (total(damaged) > 0) lines.push(`Left out: ${countsText(damaged, 'damaged')}.`);
+  if (total(added) > 0) lines.push(t('import.added', { items: listText(added) }));
+  if (total(replaced) > 0) lines.push(t('import.replaced', { items: listText(replaced) }));
+  if (total(already) > 0) lines.push(t('import.already', { items: listText(already) }));
+  if (total(skipped) > 0) lines.push(t('import.skipped', { count: total(skipped), items: listText(skipped) }));
+  if (total(damaged) > 0) lines.push(t('import.leftOut', { items: listText(damaged, DAMAGED) }));
   const title = total(added) + total(replaced) > 0 ? words.done : words.nothing;
   return { title, lines };
 }
@@ -136,18 +125,16 @@ export const CONFLICT_LINES = 20;
  * @param {ImportWords} [words]
  * @returns {ConflictQuestion}
  */
-export function conflictQuestion({ conflicts, summary }, words = FILE_WORDS) {
+export function conflictQuestion({ conflicts, summary }, words = fileWords()) {
   const anySetlist = conflicts.some((conflict) => conflict.type === 'setlist');
-  const line = (conflict) => (conflict.type === 'song'
-    ? `${conflict.title} — ${conflict.artist || 'Unknown artist'}`
-    : `${conflict.name} (setlist)`);
+  const line = (conflict) => (conflict.type === 'song' ? songLine(conflict) : setlistLine(conflict.name));
   const rest = conflicts.length - CONFLICT_LINES;
   return {
-    title: anySetlist ? 'Some items differ from yours' : 'Some songs differ from yours',
+    title: anySetlist ? t('import.conflicts.titleItems') : t('import.conflicts.titleSongs'),
     summary: summaryLine(summary, words),
-    label: 'These differ from your versions:',
+    label: t('import.conflicts.label'),
     lines: conflicts.slice(0, CONFLICT_LINES).map(line),
-    more: rest > 0 ? `and ${rest} more` : null,
+    more: rest > 0 ? t('import.conflicts.more', { count: rest }) : null,
   };
 }
 
@@ -159,14 +146,12 @@ export function conflictQuestion({ conflicts, summary }, words = FILE_WORDS) {
  * @param {ImportWords} words
  */
 function summaryLine({ songs, setlists }, words) {
-  const both = (songCount, setlistCount, adjective) => [
-    songCount > 0 && count(songCount, 'song', adjective), setlistCount > 0 && count(setlistCount, 'setlist', adjective),
-  ].filter(Boolean).join(' and ');
-  const differ = songs.differ + setlists.differ;
-  const parts = [
-    both(songs.new, setlists.new, 'new'),
-    songs.already + setlists.already > 0 && `${both(songs.already, setlists.already)} you already have`,
-    differ > 0 && `${both(songs.differ, setlists.differ)} that ${differ === 1 ? 'differs' : 'differ'}`,
-  ].filter(Boolean);
-  return `${words.contents}: ${parts.join(', ')}.`;
+  const added = { songs: songs.new, setlists: setlists.new };
+  const already = { songs: songs.already, setlists: setlists.already };
+  const differ = { songs: songs.differ, setlists: setlists.differ };
+  return words.summary([
+    itemsText(added, NEW),
+    total(already) > 0 && t('import.summary.already', { count: total(already), items: itemsText(already) }),
+    total(differ) > 0 && t('import.summary.differ', { count: total(differ), items: itemsText(differ) }),
+  ].filter(Boolean).join(', '));
 }
