@@ -17,6 +17,7 @@ import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { moveButtons, removeButton } from '../components/row-buttons.js';
 import { songCountLabel } from '../../domain/songs.js';
+import { t } from '../texts.js';
 
 /** The ids of the questions' dialogs, so the screen can open them. */
 export const RENAME_DIALOG_ID = 'rename-setlist-dialog';
@@ -95,7 +96,7 @@ export function deleteQuestion(setlist) {
     title: `Delete “${setlist.name}”?`,
     content: html`<p>The songs stay in your library.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Delete', value: 'delete', variant: 'danger' },
     ],
   });

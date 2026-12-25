@@ -7,6 +7,7 @@
 
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
+import { t } from '../texts.js';
 
 /**
  * @param {{ id: string, title: string, content: ReturnType<typeof html> }} help
@@ -16,5 +17,5 @@ import { dialog } from './dialog.js';
 export function helpButton({ id, title, content }) {
   const name = `Help: ${title}`;
   return html`<button class="help-button" type="button" aria-label="${name}" title="${name}" aria-haspopup="dialog" aria-controls="${id}" data-action="open-help"><span class="help-button__circle" aria-hidden="true">?</span></button>
-${dialog({ id, title, content, buttons: [{ label: 'Close', value: 'close' }] })}`;
+${dialog({ id, title, content, buttons: [{ label: t('common.close'), value: 'close' }] })}`;
 }

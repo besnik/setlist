@@ -7,6 +7,7 @@ import { maskKey } from '../../domain/band-key.js';
 import { MAX_NICKNAME_LENGTH } from '../../domain/nickname.js';
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
+import { t } from '../texts.js';
 
 /** The action of the nickname field (its `input` event) and of the key's buttons. */
 export const NICKNAME_ACTION = 'change-nickname';
@@ -50,7 +51,7 @@ export function removeKeyQuestion() {
     title: 'Remove the band access key?',
     content: html`<p>To start a room again, you will need to enter the key again.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Remove', value: 'remove', variant: 'danger' },
     ],
   });

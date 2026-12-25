@@ -17,6 +17,7 @@ import { checkboxRow } from '../components/checkbox-row.js';
 import { failureMessage } from '../components/failure-message.js';
 import { keyChip } from '../components/key-chip.js';
 import { searchField } from '../components/search-field.js';
+import { t } from '../texts.js';
 
 /** @typedef {import('../../domain/songs.js').Song} Song */
 
@@ -42,7 +43,7 @@ export function exportSongsView({ songs, shown, checked, notation = DEFAULT_CHOR
     ${searchField('')}
     <div id="export-song-list">${exportSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
-      { label: 'Cancel', action: 'cancel', variant: 'plain' },
+      { label: t('common.cancel'), action: 'cancel', variant: 'plain' },
       { label: 'Export', action: 'export', variant: 'accent', disabled: checked.size === 0 },
     ])}
   `;

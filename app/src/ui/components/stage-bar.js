@@ -13,6 +13,7 @@
 import { html } from '../html.js';
 import { canGrowFontSize, canShrinkFontSize } from '../../domain/font-size.js';
 import { CLOSE_ICON, COLUMNS_ICON, EDIT_ICON, FULL_SCREEN_ICON, stageButton } from './stage-button.js';
+import { t } from '../texts.js';
 
 /**
  * @param {{ editHash: string | null, fontSize: number, columns: import('../../domain/columns.js').ColumnsChoice, fullScreen?: boolean, room?: ReturnType<typeof html> | string, more?: ReturnType<typeof html> | string }} bar
@@ -23,7 +24,7 @@ import { CLOSE_ICON, COLUMNS_ICON, EDIT_ICON, FULL_SCREEN_ICON, stageButton } fr
 export function stageBar({ editHash, fontSize, columns, fullScreen, room = '', more = '' }) {
   return html`
     <div class="stage-bar">
-      ${stageButton({ name: 'Close', action: 'close-stage', content: CLOSE_ICON, plain: true })}
+      ${stageButton({ name: t('common.close'), action: 'close-stage', content: CLOSE_ICON, plain: true })}
       ${editHash !== null && stageButton({ name: 'Edit song', href: editHash, content: EDIT_ICON, plain: true })}
       ${room}
       <span class="stage-bar__title" aria-hidden="true"></span>

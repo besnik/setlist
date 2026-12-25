@@ -8,6 +8,7 @@ import { html } from '../html.js';
 import { playGuestHash } from '../routes.js';
 import { dialog } from './dialog.js';
 import { PLAY_ICON } from './play-icon.js';
+import { t } from '../texts.js';
 
 /** The actions: leave the room, or take back the request to join. */
 export const LEAVE_ROOM_ACTION = 'leave-room';
@@ -51,7 +52,7 @@ export function memberRoomBlock({ member, guest, continueId }) {
         <div class="band-card__buttons">
           ${member.setlist === 'kept' && guest && playGuestLink({ guest, continueId, member })}
           ${!inside
-            ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${CANCEL_JOIN_ACTION}">Cancel</button>`
+            ? html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${CANCEL_JOIN_ACTION}">${t('common.cancel')}</button>`
             : html`<button class="pill-button pill-button--plain-outline" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}
         </div>
       </div>`;
@@ -64,7 +65,7 @@ export function leaveRoomQuestion({ name }) {
     title: `Leave the room “${name}”?`,
     content: html`<p>The setlist stays on this device.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Leave', value: 'leave', variant: 'danger' },
     ],
   });

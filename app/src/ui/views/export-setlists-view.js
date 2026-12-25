@@ -14,6 +14,7 @@ import { actionBar } from '../components/action-bar.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { failureMessage } from '../components/failure-message.js';
 import { songCountLabel } from '../../domain/songs.js';
+import { t } from '../texts.js';
 
 /**
  * One row: the setlist and the number of its songs that exist.
@@ -34,7 +35,7 @@ export function exportSetlistsView({ rows, checked }) {
     </header>
     ${exportSetlistList(rows, checked)}
     ${actionBar([
-      { label: 'Cancel', action: 'cancel', variant: 'plain' },
+      { label: t('common.cancel'), action: 'cancel', variant: 'plain' },
       { label: 'Export', action: 'export', variant: 'accent', disabled: checked.size === 0 },
     ])}
   `;

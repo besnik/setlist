@@ -24,6 +24,7 @@ import { shiftText } from './transpose-panel.js';
 import { MONTHS, twoDigits } from '../../domain/day-time.js';
 import { splitLines } from '../../domain/songs.js';
 import { sameTags } from '../../domain/song-tags.js';
+import { t } from '../texts.js';
 
 /** The id of the dialog in the Settings screen. */
 export const SYNC_CONFLICTS_ID = 'sync-conflicts-dialog';
@@ -75,7 +76,7 @@ export function summaryContent(conflicts) {
     <h2 class="dialog__title" id="${TITLE_ID}">Changed on both sides</h2>
     <div class="dialog__content"><p>${summaryText(conflicts)}</p></div>
     <div class="dialog__buttons">
-      <button class="pill-button pill-button--plain-outline" type="button" value="cancel" data-dialog-choice data-dialog-safe autofocus>Cancel</button>
+      <button class="pill-button pill-button--plain-outline" type="button" value="cancel" data-dialog-choice data-dialog-safe autofocus>${t('common.cancel')}</button>
       <button class="pill-button pill-button--accent" type="button" data-action="${CONFLICT_ACTIONS.resolve}">Resolve</button>
     </div>
   `;
@@ -194,8 +195,8 @@ export function stepContent(conflicts, index, now) {
       action: CONFLICT_ACTIONS.sameForRest, item: 'rest', checked: false, content: html`<span>Do the same for the remaining ${remaining}</span>`,
     })}</ul>`}
     <div class="sync-conflicts__nav">
-      ${index > 0 && html`<button class="pill-button pill-button--plain" type="button" data-action="${CONFLICT_ACTIONS.back}">Back</button>`}
-      <button class="pill-button pill-button--plain" type="button" value="cancel" data-dialog-choice data-dialog-safe>Cancel</button>
+      ${index > 0 && html`<button class="pill-button pill-button--plain" type="button" data-action="${CONFLICT_ACTIONS.back}">${t('common.back')}</button>`}
+      <button class="pill-button pill-button--plain" type="button" value="cancel" data-dialog-choice data-dialog-safe>${t('common.cancel')}</button>
     </div>
   `;
 }

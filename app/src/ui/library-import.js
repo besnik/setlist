@@ -19,13 +19,14 @@ import { previewImport, saveImport } from '../data/library-repository.js';
 import { messageDialog } from './components/dialog.js';
 import { conflictQuestion, importResultMessage } from './components/import-message.js';
 import { html } from './html.js';
+import { t } from './texts.js';
 
 /** The buttons of the conflict question, stacked: the recommended first, the safe one last. */
-const CONFLICT_BUTTONS = [
+const conflictButtons = () => [
   { label: 'Keep both', value: 'keep-both', variant: /** @type {const} */ ('accent') },
   { label: 'Replace mine', value: 'replace' },
   { label: 'Skip', value: 'skip' },
-  { label: 'Cancel', value: 'cancel' },
+  { label: t('common.cancel'), value: 'cancel' },
 ];
 
 /** @typedef {Omit<Parameters<typeof import('./components/dialog.js').dialog>[0], 'id'>} Question */
@@ -71,5 +72,5 @@ function conflictDialog(plan, words) {
   const content = html`<p>${summary}</p>
 <p class="conflict-list__label">${label}</p>
 <ul class="conflict-list">${lines.map((line) => html`<li>${line}</li>`)}${more && html`<li>${more}</li>`}</ul>`;
-  return { title, content, buttons: CONFLICT_BUTTONS, stacked: true };
+  return { title, content, buttons: conflictButtons(), stacked: true };
 }

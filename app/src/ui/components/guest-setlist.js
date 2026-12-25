@@ -8,6 +8,7 @@ import { dayAndTime } from '../../domain/day-time.js';
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
 import { playGuestLink } from './member-room.js';
+import { t } from '../texts.js';
 
 /** The actions of Save to my library and Remove. */
 export const SAVE_GUEST_ACTION = 'save-guest-setlist';
@@ -38,7 +39,7 @@ export function removeGuestQuestion(guest) {
     title: `Remove “${guest.setlist.name}”?`,
     content: html`<p>The setlist from the room and its songs will be removed from this device. Your library stays as it is.</p>`,
     buttons: [
-      { label: 'Cancel', value: 'cancel' },
+      { label: t('common.cancel'), value: 'cancel' },
       { label: 'Remove', value: 'remove', variant: 'danger' },
     ],
   });

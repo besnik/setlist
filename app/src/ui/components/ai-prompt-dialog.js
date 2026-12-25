@@ -13,6 +13,7 @@
 import { AI_PROMPT } from '../../domain/ai-prompt.js';
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
+import { t } from '../texts.js';
 
 /** The ids of the window and of the parts the screen changes. */
 export const AI_PROMPT_IDS = Object.freeze({
@@ -55,7 +56,7 @@ export function aiPromptDialog() {
 ${AI_PROMPT}</textarea>
       <p class="ai-prompt__status" id="${AI_PROMPT_IDS.status}" role="status" aria-live="polite"></p>`,
     buttons: [
-      { label: 'Close', value: 'close' },
+      { label: t('common.close'), value: 'close' },
       {
         label: html`<span class="ai-prompt__copy-label">Copy to clipboard</span><span class="ai-prompt__copied-label">Copied</span>`,
         action: 'copy-ai-prompt',

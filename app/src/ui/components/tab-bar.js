@@ -7,6 +7,7 @@
 
 import { html } from '../html.js';
 import { BAND_HASH, SETLISTS_HASH, SONGS_HASH } from '../routes.js';
+import { t } from '../texts.js';
 
 /** @typedef {'songs' | 'setlists' | 'band'} Tab */
 
@@ -20,9 +21,9 @@ const BAND_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="non
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.6c2.2.8 3.5 2.8 3.5 5.4"/></svg>`;
 
 const TABS = [
-  { tab: 'songs', label: 'Songs', hash: SONGS_HASH, icon: SONGS_ICON },
-  { tab: 'setlists', label: 'Setlists', hash: SETLISTS_HASH, icon: SETLISTS_ICON },
-  { tab: 'band', label: 'Band', hash: BAND_HASH, icon: BAND_ICON },
+  { tab: 'songs', label: () => t('tabs.songs'), hash: SONGS_HASH, icon: SONGS_ICON },
+  { tab: 'setlists', label: () => t('tabs.setlists'), hash: SETLISTS_HASH, icon: SETLISTS_ICON },
+  { tab: 'band', label: () => t('tabs.band'), hash: BAND_HASH, icon: BAND_ICON },
 ];
 
 /**
@@ -39,14 +40,14 @@ export function tabOnLeft(screen) {
  * @param {Tab} active the tab of the shown screen
  */
 export function tabBar(active) {
-  return html`<nav class="tab-bar" aria-label="Main">
+  return html`<nav class="tab-bar" aria-label="${t('tabs.label')}">
   <div class="tab-bar__tabs">${TABS.map((tab) => tabLink(tab, tab.tab === active))}</div>
 </nav>`;
 }
 
 // Two templates, because a value in a tag can only be a bare attribute name (html.js).
 function tabLink({ label, hash, icon }, current) {
-  const content = html`${icon}<span class="tab-bar__label">${label}</span>`;
+  const content = html`${icon}<span class="tab-bar__label">${label()}</span>`;
   return current
     ? html`<a class="tab-bar__tab" href="${hash}" data-action="switch-tab" aria-current="page">${content}</a>`
     : html`<a class="tab-bar__tab" href="${hash}" data-action="switch-tab">${content}</a>`;

@@ -13,9 +13,10 @@ import {
   assetProblems, assetReferencesOf, errorHandlingProblems, headerProblem, importProblems, importsOf, offlineFilesOf, offlineListProblems,
   mainProblems, pureViewProblems, rawHtmlProblems, stripComments, versionOf, versionProblems,
   adrFileProblems, adrIndexProblems, indexStatusProblems, milestoneProblems, statusOf, tableRows, taskTableProblems,
-  firstPersonProblems, headingAnchors, headingLinkProblems, FUNCTION_LIMIT, functionLengthProblems, functionsOf, maskCode,
+  firstPersonProblems, headingAnchors, headingLinkProblems, FUNCTION_LIMIT, functionLengthProblems, functionsOf,
   stepsOf, storedShape, storedShapeProblems, typedefFields,
 } from '../../tools/check.js';
+import { scanCode } from '../../tools/scan-code.js';
 
 const all = () => true;
 
@@ -209,7 +210,7 @@ test('only the app log writes to the console', () => {
 // the code inside a template's ${…} stays, and lines and positions do not move.
 test('code is masked before braces are counted', () => {
   const source = "a('{', \"}\"); // {\nb(/[}{]\\//g, x / 2); /* { */\nc(`{ ${d({ e: 1 })} }`, '🎸{');";
-  const masked = maskCode(source);
+  const masked = scanCode(source).code;
   assert.equal(masked.length, source.length);
   assert.equal(masked.split('\n').length, 3);
   assert.equal(masked.replace(/[^{}]/g, ''), '{}');

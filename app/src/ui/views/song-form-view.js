@@ -20,6 +20,7 @@ import { failureMessage } from '../components/failure-message.js';
 import { helpButton } from '../components/help-button.js';
 import { startBlock } from '../components/start-block.js';
 import { TAG_FIELD_IDS, tagField } from '../components/tag-field.js';
+import { t } from '../texts.js';
 
 /**
  * @typedef {object} SongFormState
@@ -100,7 +101,7 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
   const markOf = (field) => (start ? start.filled.includes(field) : null);
   return html`
     <div class="form-bar">
-      <button class="pill-button pill-button--plain" type="button" data-action="cancel">Cancel</button>
+      <button class="pill-button pill-button--plain" type="button" data-action="cancel">${t('common.cancel')}</button>
       <h1 class="form-bar__heading">${heading}</h1>
       <button class="pill-button pill-button--accent" type="button" data-action="save">Save</button>
     </div>
@@ -166,7 +167,7 @@ function deleteSong(song) {
       title: `Delete “${song.title}”?`,
       content: html`<p>This cannot be undone.</p>`,
       buttons: [
-        { label: 'Cancel', value: 'cancel' },
+        { label: t('common.cancel'), value: 'cancel' },
         { label: 'Delete', value: 'delete', variant: 'danger' },
       ],
     })}
