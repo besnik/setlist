@@ -1,0 +1,328 @@
+<!doctype html>
+<!-- The user guide in Czech (product spec user-guide.md, M311): the translation of index.html,
+     where the page is explained. Change all languages together; the chapter ids stay the same. -->
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <!-- Content Security Policy: as in index.html (only the app's own files, no inline script;
+         'unsafe-inline' for styles only: the strip of a preview, tools/build.js, has its look
+         in a style attribute). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <!-- As in index.html: keep in sync with --color-bg of styles/tokens.css; theme-start.js
+         applies the theme and accent colour chosen in Settings. -->
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" data-scheme="light">
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" data-scheme="dark">
+    <script src="../theme-start.js"></script>
+    <script src="../page-top.js" defer></script>
+    <title>Příručka k aplikaci Setlist</title>
+    <meta name="description" content="Jak si nainstalovat Setlist, mít písně v bezpečí a připravit se na koncert: příručka k aplikaci pro kytaristy a muzikanty, která funguje i offline.">
+    <link rel="canonical" href="https://setlist.halitestudios.workers.dev/guide/cs">
+    <link rel="alternate" hreflang="en" href="https://setlist.halitestudios.workers.dev/guide/">
+    <link rel="alternate" hreflang="sk" href="https://setlist.halitestudios.workers.dev/guide/sk">
+    <link rel="alternate" hreflang="cs" href="https://setlist.halitestudios.workers.dev/guide/cs">
+    <link rel="alternate" hreflang="x-default" href="https://setlist.halitestudios.workers.dev/guide/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon-180.png">
+    <link rel="stylesheet" href="../styles/fonts.css">
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="guide.css">
+  </head>
+  <body>
+    <main class="guide">
+      <div class="guide-top">
+        <a class="guide-back" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Zpět</a>
+        <details class="guide-languages">
+          <summary aria-label="Jazyk: Čeština"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#fff" d="M0 0h24v8H0z"/><path fill="#d7141a" d="M0 8h24v8H0z"/><path fill="#11457e" d="M0 0l12 8L0 16z"/></svg>Čeština</summary>
+          <ul>
+            <li><a href="./" hreflang="en" lang="en"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="M0 0l24 16M24 0L0 16"/><path stroke="#c8102e" stroke-width="1.3" d="M0 0l24 16M24 0L0 16"/><path stroke="#fff" stroke-width="5.2" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3" d="M12 0v16M0 8h24"/></svg>English</a></li>
+            <li><a href="sk" hreflang="sk" lang="sk"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#fff" d="M0 0h24v5.33H0z"/><path fill="#0b4ea2" d="M0 5.33h24v5.34H0z"/><path fill="#ee1c25" d="M0 10.67h24V16H0z"/><path fill="#ee1c25" stroke="#fff" stroke-width="0.9" d="M4 3.6h7.4v4.6c0 2.4-1.7 3.8-3.7 4.7C5.7 12 4 10.6 4 8.2z"/><path fill="#0b4ea2" d="M5.2 10.7c.5-.9 1.5-1 2.5-.4 1-.6 2-.5 2.5.4-.6.7-1.5 1.2-2.5 1.7-1-.5-1.9-1-2.5-1.7z"/><path stroke="#fff" stroke-width="0.9" d="M7.7 4.7v5.6M6.3 6h2.8M5.8 7.8h3.8"/></svg>Slovenčina</a></li>
+            <li><a href="cs" hreflang="cs" lang="cs" aria-current="page"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#fff" d="M0 0h24v8H0z"/><path fill="#d7141a" d="M0 8h24v8H0z"/><path fill="#11457e" d="M0 0l12 8L0 16z"/></svg>Čeština</a></li>
+          </ul>
+        </details>
+      </div>
+
+      <h1>Příručka k aplikaci Setlist</h1>
+      <p class="guide-lede">Tvoje písně a setlisty, připravené na pódium.</p>
+
+      <nav aria-labelledby="contents">
+        <h2 id="contents" class="guide-contents-title">Obsah</h2>
+        <ol class="guide-contents">
+          <li><a href="#install"><span class="guide-number">1</span>Nainstaluj si Setlist</a></li>
+          <li><a href="#songs"><span class="guide-number">2</span>Písně a setlisty</a></li>
+          <li><a href="#backup"><span class="guide-number">3</span>Měj svoje písně v bezpečí</a></li>
+          <li><a href="#sync"><span class="guide-number">4</span>Sync mezi zařízeními</a></li>
+          <li><a href="#live-room"><span class="guide-number">5</span>Live room</a></li>
+          <li><a href="#keyboard"><span class="guide-number">6</span>Klávesnice a nožní pedál</a></li>
+          <li><a href="#before-a-gig"><span class="guide-number">7</span>Před koncertem</a></li>
+          <li><a href="#help"><span class="guide-number">8</span>Pomoc a zpětná vazba</a></li>
+        </ol>
+      </nav>
+
+      <section aria-labelledby="install">
+        <h2 id="install" class="guide-chapter"><span class="guide-number">1</span>Nainstaluj si Setlist</h2>
+        <div class="guide-section">
+          <p>Setlist běží v prohlížeči, ale nainstalovaný je spokojenější. Otevírá se pak jako každá jiná aplikace, funguje bez signálu a na iPhonu jsou tvoje písně v bezpečí před úklidem Safari.</p>
+
+          <h3>Android</h3>
+          <ol>
+            <li>Otevři Setlist v Chromu.</li>
+            <li>Klepni na menu <strong>⋮</strong> a vyber <em>Nainstalovat a vytvořit zástupce</em>, potom <em>Nainstalovat</em>. Chrome ti to možná nejdřív nabídne sám v banneru.</li>
+            <li>Otevři Setlist z plochy.</li>
+          </ol>
+
+          <h3>iPhone a iPad</h3>
+          <ol>
+            <li>Otevři Setlist v Safari.</li>
+            <li>Klepni na <em>Sdílet</em> a potom na <em>Přidat na plochu</em>.</li>
+            <li>Klepni na <em>Přidat</em>.</li>
+          </ol>
+          <p>Odteď spouštěj Setlist z plochy, ne ze Safari. Každé z nich má vlastní písně, jako dvě různé aplikace.</p>
+
+          <h3>Počítač</h3>
+          <p>Otevři Setlist v prohlížeči Chrome nebo Edge a klikni na ikonu instalace na pravém konci adresního řádku nebo vyber instalaci v menu prohlížeče.</p>
+
+          <h3>Dobré vědět</h3>
+          <p>Na iPhonu může Safari smazat písně webu, který přibližně sedm dní neotevřeš. Nainstalované aplikaci to nehrozí. O důvod víc k instalaci.</p>
+          <p>Setlist mluví anglicky, slovensky a česky a spustí se v jazyce tvého prohlížeče, nebo anglicky, pokud ten jazyk neovládá. Pokud si chceš vybrat, otevři <em>Další možnosti</em>, potom <em>Nastavení</em> a klepni na řádek pod nadpisem <em>Jazyk</em>. Tato příručka je ve stejných jazycích. Jazyk přepneš nahoře na stránce.</p>
+          <p class="guide-warning"><strong>Odstraněním aplikace z plochy se smažou její písně.</strong> Nejdřív si udělej zálohu.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="songs">
+        <h2 id="songs" class="guide-chapter"><span class="guide-number">2</span>Písně a setlisty</h2>
+        <div class="guide-section">
+          <p>Píseň je text s akordy. Setlist jsou písně, které hraješ za jeden večer, v pořadí, v jakém je hraješ.</p>
+
+          <h3>Přidej píseň</h3>
+          <ol>
+            <li>Na obrazovce <em>Písně</em> klepni na <em>Přidat píseň</em> (tlačítko <strong>+</strong>).</li>
+            <li>Pokud máš píseň jako text, klepni na <em>Vložit ze schránky</em>. Pole Název, Interpret a Tónina se vyplní sama a můžeš je změnit. Nebo vyplň formulář ručně.</li>
+            <li>Klepni na <em>Uložit</em>.</li>
+          </ol>
+          <p>Ještě nemáš text? <em>Nemáš ChordPro? Použij prompt pro AI</em> ti dá prompt, který zkopíruješ do chatu s AI spolu s fotkou, PDF nebo textem písně. Odpověď vlož zpátky sem. U polí <em>Formát</em> a <em>Zápis akordů</em> vysvětlí možnosti malé tlačítko <strong>?</strong>, takže tato příručka formulář neopakuje.</p>
+
+          <h3>Jak se píšou akordy</h3>
+          <p>Fungují dva způsoby. Formát <em>Akordy nad textem</em> má řádek akordů nad každým řádkem textu, jako na většině webů s písněmi. <em>ChordPro</em> dává akord do hranatých závorek těsně před slabiku, ke které patří:</p>
+          <p><code>[G]Amazing [C]grace, how [G]sweet</code></p>
+          <p>V ChordPro zůstanou akordy u svých slabik, i když se řádek na malé obrazovce zalomí.</p>
+
+          <h3>Napiš si soukromou poznámku</h3>
+          <p>Capo 3, pomalejší intro, počkat na bubeníka: napiš si to do pole <em>Soukromá poznámka</em> ve formuláři písně. Zobrazí se hned pod interpretem, i v režimu hraní. Dlouhá poznámka je sbalená. Když na ni klepneš, přečteš si zbytek. Do <a href="#live-room">místnosti</a> se poznámka nikdy neposílá, ale je součástí exportu písně, zálohy všeho i syncu mezi zařízeními.</p>
+
+          <h3>Importuj soubor s písní</h3>
+          <p>Na obrazovce <em>Písně</em> klepni na <strong>⋯</strong> (<em>Další možnosti</em>) a vyber <em>Importovat soubor</em>. Text písně (například soubor <code>.cho</code>) se otevře ve formuláři nové písně, takže si ho před uložením můžeš zkontrolovat. Soubor Setlistu (například záloha) přinese všechny písně a setlisty, které obsahuje.</p>
+
+          <h3>Vytvoř setlist a zahraj ho</h3>
+          <ol>
+            <li>Otevři kartu <em>Setlisty</em> a klepni na <em>Nový setlist</em> (tlačítko <strong>+</strong>). Zadej název a klepni na <em>Vytvořit</em>.</li>
+            <li>Klepni na <em>Přidat písně</em>, označ písně ze své knihovny a klepni na <em>Hotovo</em>. Pořadí změníš tužkou (<em>Upravit setlist</em>).</li>
+            <li>Klepni na <em>Hrát</em>. Píseň vyplní obrazovku. Na další přejdeš přejetím prstem, šipkami nebo <a href="#keyboard">nožním pedálem</a>.</li>
+          </ol>
+          <p>V režimu hraní změníš velikost textu tlačítky <em>A−</em> a <em>A+</em> a <em>Celá obrazovka</em> dá písni celý displej. Obrazovka ti uprostřed refrénu nezhasne.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="backup">
+        <h2 id="backup" class="guide-chapter"><span class="guide-number">3</span>Měj svoje písně v bezpečí</h2>
+        <div class="guide-section">
+          <p>Tvoje písně jsou uložené na tomto zařízení, dokud je nesdílíš nebo nezapneš sync (<a href="../terms/cs">Podmínky a soukromí</a>). To je dobrá zpráva. Špatná zpráva: jestli si tvůj telefon zaplave v pivu, písně půjdou ke dnu s ním.</p>
+          <p>Proto si občas udělej zálohu:</p>
+          <ol>
+            <li>Na obrazovce <em>Písně</em> klepni na <strong>⋯</strong> (<em>Další možnosti</em>) a vyber <em>Zálohovat vše</em>.</li>
+            <li>Pošli soubor někam mimo toto zařízení: pošli si ho e-mailem nebo ho ulož do aplikace Soubory či na Google Drive. Na počítači se soubor uloží do složky se staženými soubory.</li>
+          </ol>
+          <p>Trvá to deset sekund a zachrání to koncert. Když po změnách uběhne měsíc bez zálohy, Setlist ti to připomene kartičkou na obrazovce <em>Písně</em>. <em>Teď ne</em> připomínku odloží o týden.</p>
+
+          <h3>Obnov písně ze zálohy</h3>
+          <p>Otevři <em>Další možnosti</em>, vyber <em>Importovat soubor</em> a potom soubor se zálohou. Pokud některá píseň už existuje, Setlist se zeptá, co s ní. <em>Ponechat obě</em> je bezpečná volba.</p>
+
+          <h3>Přesuň se na jiné zařízení</h3>
+          <p>Tentýž soubor se zálohou přesune tvoji knihovnu do nového telefonu nebo na novou adresu aplikace. Na starém zařízení zálohuj, na novém importuj.</p>
+
+          <p class="guide-warning"><strong>Odstraněním aplikace z plochy se smažou její písně.</strong> Nejdřív si udělej zálohu.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="sync">
+        <h2 id="sync" class="guide-chapter"><span class="guide-number">4</span>Sync mezi zařízeními</h2>
+        <div class="guide-section">
+          <p>Díky syncu máš na všech svých zařízeních stejné písně a setlisty, přes svůj vlastní Google Drive. Ukládají se do skryté složky, kterou umí otevřít jen Setlist.</p>
+          <p class="guide-warning"><strong>Sync není záloha.</strong> Píseň, kterou smažeš na jednom zařízení, se smaže i na ostatních. Zálohuj si písně i nadále.</p>
+
+          <h3>Připoj Google Drive</h3>
+          <ol>
+            <li>Otevři <em>Další možnosti</em>, potom <em>Nastavení</em>.</li>
+            <li>V části <em>Sync</em> klepni na <em>Připojit Google Drive</em> a přihlas se.</li>
+            <li>Totéž udělej na svých ostatních zařízeních. Použij stejný účet Google.</li>
+          </ol>
+
+          <h3>Spusť sync</h3>
+          <p>První sync proběhne hned po připojení. Potom se spustí jen tehdy, když na obrazovce <em>Nastavení</em> klepneš na <em>Spustit sync</em>. Když skončí, na obou stranách jsou stejné písně a setlisty. Co se stalo, ti řekne krátká zpráva, například <em>Sync je hotový. Přijaty 3 změny, odesláno: 1.</em> Potřebuješ k tomu připojení k internetu.</p>
+
+          <h3>Když se změnily obě strany</h3>
+          <p>Pokud upravíš tutéž píseň na dvou zařízeních, Setlist se u každé takové písně zeptá, kterou verzi si necháš: <em>Ponechat obě</em>, <em>Ponechat moji</em> nebo <em>Ponechat z cloudu</em>. Dokud se nerozhodneš, nic se nepřepíše.</p>
+
+          <h3>Odpoj Google Drive</h3>
+          <p><em>Odpojit</em> na obrazovce <em>Nastavení</em> zastaví sync na tomto zařízení. Tvoje písně i kopie na Google Drive zůstanou tam, kde jsou.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="live-room">
+        <h2 id="live-room" class="guide-chapter"><span class="guide-number">5</span>Live room</h2>
+        <div class="guide-section">
+          <p>V místnosti hraje kapela spolu jeden setlist, každý ze svého telefonu nebo tabletu. Kapelník přepne píseň a přepne se všem. Už žádné překřikování bubeníka názvem další písně.</p>
+          <p>Všechno začíná na kartě <em>Kapela</em>. Ke vstupu do místnosti a ke sledování potřebuje kapela internet. Účet nepotřebuje nikdo.</p>
+
+          <h3>Spusť místnost</h3>
+          <p>Jeden z vás je kapelník. Jen kapelník potřebuje přístupový klíč kapely: <em>Spustit místnost</em> si ho poprvé vyžádá a <em>Požádat o přístup</em> tam připraví e-mail s žádostí o něj. Pro kapely pozvané vyzkoušet live room je klíč zdarma.</p>
+          <ol>
+            <li>Na kartě <em>Kapela</em> klepni na <em>Spustit místnost</em>. Vyber setlist a klepni na <em>Vytvořit místnost</em>.</li>
+            <li>Řekni kapele PIN nebo ho pošli přes <em>Sdílet odkaz</em>.</li>
+            <li>Když chce někdo vstoupit, klepni na <em>Pustit dovnitř</em>. Pokud má taky přepínat písně, nejdřív označ <em>Může přepínat písně všem</em>.</li>
+            <li>Klepni na <em>Hrát</em>.</li>
+          </ol>
+          <p>V místnosti se hraje setlist v podobě, jakou měl při jejím vytvoření. Pokud setlist později změníš, ukonči místnost a spusť novou.</p>
+
+          <h3>Vstup do místnosti</h3>
+          <ol>
+            <li>Na kartě <em>Kapela</em> klepni na <em>Vstoupit do místnosti</em>.</li>
+            <li>Zadej PIN a přezdívku a klepni na <em>Vstoupit</em>.</li>
+            <li>Počkej, až tě kapelník pustí dovnitř, a potom klepni na <em>Hrát</em>.</li>
+          </ol>
+          <p>Pokud máš Setlist nainstalovaný na iPhonu, otevři ho z plochy a PIN zadej tam. Odkaz se otevře v Safari, které má svoje vlastní písně.</p>
+
+          <h3>Během hraní</h3>
+          <p>Když kapelník přejde na jinou píseň, tvoje obrazovka přejde s ním. Pokud si přepneš jinou píseň jen pro sebe, přestaneš kapelu sledovat a <em>Sledovat</em> tě k ní vrátí. Členové, kteří mohou přepínat písně, je přepínají všem, stejně jako kapelník.</p>
+          <p>Tlačítko <em>Místnost</em> (dvě postavy) ukáže, kdo je v místnosti. Kapelník tam taky pouští lidi dovnitř, vybírá píseň všem a rozhoduje, kdo může přepínat.</p>
+          <p>Pokud vypadne spojení, píseň ti zůstane na obrazovce a písně si můžeš přepínat i bez kapely. Setlist se znovu připojí sám a kapelu dožene.</p>
+
+          <h3>Ukonči nebo opusť místnost</h3>
+          <p><em>Zamknout</em> nepustí dovnitř nikoho dalšího. <em>Ukončit místnost</em> ji ukončí všem, <em>Opustit místnost</em> se týká jen tebe. Místnost skončí sama 24 hodin po vytvoření, i kdyby kapela pořád ještě hrála poslední přídavek.</p>
+
+          <h3>Setlist, který ti zůstane</h3>
+          <p>Setlist z místnosti zůstane na zařízení každého, koho kapelník pustil dovnitř, a dá se hrát offline. Po skončení místnosti ho najdeš na kartě <em>Kapela</em> pod nadpisem <em>Setlist z poslední místnosti</em>. <em>Uložit do knihovny</em> ho přidá k tvým písním a setlistům, <em>Odebrat</em> ho ze zařízení smaže.</p>
+          <p class="guide-warning"><strong>Setlist z další místnosti ho nahradí.</strong> Dokud si ho neuložíš do knihovny, není ani ve tvé záloze.</p>
+          <p>Co místnost posílá na server aplikace a jak dlouho to tam zůstane, se dočteš na stránce <a href="../terms/cs#privacy">Podmínky a soukromí</a>.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="keyboard">
+        <h2 id="keyboard" class="guide-chapter"><span class="guide-number">6</span>Klávesnice a nožní pedál</h2>
+        <div class="guide-section">
+          <p>Nožní pedál s Bluetooth přepíná písně, zatímco tvoje ruce zůstávají na kytaře. Pro Setlist je to malá klávesnice, takže všechno, co tu najdeš, funguje i se skutečnou klávesnicí.</p>
+
+          <h3>Nastav si pedál</h3>
+          <ol>
+            <li>Spáruj pedál s telefonem, tabletem nebo počítačem v nastavení Bluetooth, stejně jako klávesnici.</li>
+            <li>Vyber režim pedálu: <kbd>Page Up</kbd> / <kbd>Page Down</kbd> nebo <kbd>←</kbd> / <kbd>→</kbd>. V režimu hraní a v seznamech fungují oba stejně. I v režimu nahoru / dolů se pohybuješ po seznamech, ale v písni se jím jen posouvá text, po malých krocích.</li>
+            <li>Spusť hraní setlistu a stiskni jednou každé tlačítko.</li>
+          </ol>
+          <p>Pedál musí fungovat jako klávesnice. Režim, který posílá kliknutí myší nebo MIDI, tu nic užitečného neudělá.</p>
+          <p>K zahrání setlistu od začátku do konce stačí dvě tlačítka: jedno na další píseň, druhé na předchozí. Se čtyřmi odehraješ pedálem celý koncert: pokud se dá každému tlačítku vybrat klávesa, nastav jednomu <kbd>B</kbd> pro návrat a jednomu <kbd>Enter</kbd> pro otevření setlistu nebo spuštění písně.</p>
+          <p>Nastavení, které se osvědčilo na pedálu s tlačítky A až D: <strong>A</strong> posílá <kbd>B</kbd> (zpět), <strong>B</strong> posílá <kbd>Page Up</kbd>, <strong>C</strong> posílá <kbd>Page Down</kbd> a <strong>D</strong> posílá <kbd>Enter</kbd>. Některé pedály posílají MIDI, dokud je v aplikaci výrobce nepřepneš na klávesnici.</p>
+
+          <h3>Co dělají klávesy na jednotlivých obrazovkách</h3>
+          <p>V seznamech klávesy posouvají čárkovaný rámeček z řádku na řádek. Ještě tam žádný rámeček není? Ukáže ho první stisknutí klávesy pro posun dopředu nebo zpět.</p>
+          <p>Podržení klávesy se počítá jako jedno stisknutí, takže těžká noha posune setlist jen o jednu píseň. Podržená klávesa se opakuje jen v seznamech.</p>
+
+          <h4 class="guide-view">Písně</h4>
+          <p class="guide-where">Karta se všemi tvými písněmi.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Na kartu <em>Kapela</em></dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Píseň výš</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Píseň níž</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Otevře píseň v rámečku</dd></div>
+          </dl>
+          <p>Hledáš píseň? Piš do vyhledávacího pole a potom stiskni <kbd>↓</kbd> nebo <kbd>Page Down</kbd>: rámeček je na první nalezené písni a dál může pokračovat noha. Pokud tvůj pedál posílá šipky doleva a doprava, nejdřív klepni mimo pole: v poli se jimi posouváš v textu. <kbd>Escape</kbd> jen opustí pole a hledaný text zůstane.</p>
+
+          <h4 class="guide-view">Setlisty</h4>
+          <p class="guide-where">Karta se všemi tvými setlisty.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Na kartu <em>Písně</em></dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Setlist výš</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Setlist níž</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Otevře setlist v rámečku</dd></div>
+          </dl>
+          <p>Aplikace se spouští na kartě <em>Písně</em>, takže k setlistům se dostaneš dvojím stisknutím <kbd>B</kbd>.</p>
+
+          <h4 class="guide-view">Jeden setlist</h4>
+          <p class="guide-where">Písně jednoho setlistu.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Na všechny setlisty</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Píseň výš</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Píseň níž</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Hraje od písně v rámečku</dd></div>
+          </dl>
+          <p>Na všechny setlisty se vrátíš i klávesou <kbd>Escape</kbd>. Po režimu hraní je rámeček na písni, která se hrála naposledy.</p>
+
+          <h4 class="guide-view">Režim hraní</h4>
+          <p class="guide-where">Hraní setlistu, bez kapely nebo v místnosti.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Na setlist</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd></dt><dd>Předchozí píseň</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd></dt><dd>Další píseň</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Posouvá text</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>V místnosti: zpět ke kapele, když je zobrazené <em>Sledovat</em></dd></div>
+          </dl>
+          <p><kbd>B</kbd> funguje i z celé obrazovky. <kbd>Escape</kbd> se taky vrátí na setlist, ale nejdřív vypne celou obrazovku.</p>
+          <p>Pokud vedeš místnost nebo můžeš přepínat písně, klávesy přepínají píseň celé kapele.</p>
+          <p>Pokud spustíš video, klávesy ovládají video. Zpět je dostaneš klepnutím na píseň mimo video.</p>
+
+          <h4 class="guide-view">Píseň</h4>
+          <p class="guide-where">Otevřená z karty <em>Písně</em>. Klávesy tu posouvají text, nikdy nepřejdou na jinou píseň.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zavře píseň</dd></div>
+            <div><dt><kbd>Page Up</kbd></dt><dd>Nahoru o třetinu obrazovky</dd></div>
+            <div><dt><kbd>Page Down</kbd></dt><dd>Dolů o třetinu obrazovky</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>↑</kbd></dt><dd>Nahoru o pár řádků</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>↓</kbd></dt><dd>Dolů o pár řádků</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Na začátek písně</dd></div>
+          </dl>
+          <p><kbd>B</kbd> funguje i z celé obrazovky. <kbd>Escape</kbd> píseň taky zavře, ale nejdřív vypne celou obrazovku.</p>
+
+          <h4 class="guide-view">Kapela</h4>
+          <p class="guide-where">Karta s místnostmi.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Na kartu <em>Setlisty</em></dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Zpět do režimu hraní, když je v rámečku <em>Hrát</em></dd></div>
+          </dl>
+          <p>Do místnosti vstup nebo ji spusť ručně a klepni na <em>Hrát</em>. Když režim hraní zavřeš klávesou <kbd>B</kbd>, v rámečku je <em>Hrát</em>, takže <kbd>Enter</kbd> tě vrátí rovnou zpět.</p>
+
+          <h4 class="guide-view">Místnost, kterou vedeš</h4>
+          <p class="guide-where">Otevřená z karty <em>Kapela</em>.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Na kartu <em>Kapela</em></dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Zpět do režimu hraní, když je v rámečku <em>Hrát</em></dd></div>
+          </dl>
+          <p>Na kartu <em>Kapela</em> se vrátíš i klávesou <kbd>Escape</kbd>.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="before-a-gig">
+        <h2 id="before-a-gig" class="guide-chapter"><span class="guide-number">7</span>Před koncertem</h2>
+        <div class="guide-section">
+          <ul>
+            <li>Otevři setlist na zařízení, ze kterého budeš opravdu hrát. Ne na notebooku doma. Přesně na tom.</li>
+            <li>Projdi si ho: jsou tam všechny písně, ve správném pořadí a ve správné tónině.</li>
+            <li>Zapni režim Letadlo a otevři setlist znovu. Kluby jsou známé skvělou akustikou a nulovým signálem.</li>
+            <li>Nabij zařízení. Vybitý telefon zahraje velmi krátký setlist. Režim hraní nedovolí obrazovce zhasnout, ale baterii ti nedobije.</li>
+            <li>Měj čerstvou zálohu nebo kopii na papíře: píseň vytiskneš přes <em>Vytisknout píseň</em> v jejím menu. Papíru se baterie nikdy nevybije.</li>
+            <li>Zjisti, kde je <em>Celá obrazovka</em> a velikost textu (<em>A−</em>, <em>A+</em>), dřív než zhasnou světla.</li>
+            <li>Hraješ s nožním pedálem? Nabij i ten, zkontroluj, jestli je připojený a ve správném režimu, a vyzkoušej každé tlačítko na svém setlistu. Víc v kapitole <a href="#keyboard">Klávesnice a nožní pedál</a>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="help">
+        <h2 id="help" class="guide-chapter"><span class="guide-number">8</span>Pomoc a zpětná vazba</h2>
+        <div class="guide-section">
+          <p>Problém, otázka nebo nápad? Napiš na <a href="mailto:skippovic@gmail.com?subject=Zp%C4%9Btn%C3%A1%20vazba%20k%20aplikaci%20Setlist">skippovic@gmail.com</a> nebo založ issue na <a href="https://github.com/besnik/setlist/issues" target="_blank" rel="noopener">GitHubu&nbsp;↗</a>.</p>
+          <p>Tip: e-mail z <em>Další možnosti → O aplikaci Setlist</em> už obsahuje verzi aplikace.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
