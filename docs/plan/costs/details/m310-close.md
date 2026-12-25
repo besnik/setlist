@@ -1,7 +1,7 @@
 # M310 close — Slovak and Czech
 
 - **Description:** Close of M310: end-of-milestone architecture review, statuses, compaction of the languages spec and the M310 milestone file, a stale condition of the layout sweep, a button name in the guide.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#401](https://github.com/besnik/setlist/pull/401)
 - **Date:** 2026-12-25
 
 ## Lead runs
