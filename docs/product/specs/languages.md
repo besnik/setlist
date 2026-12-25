@@ -126,10 +126,12 @@ How it is built, the rules for a new text and *How to add a language*: [ARCHITEC
   |---|---|---|---|
   | 1 | German | A large group of guitarists next door; `H` for B is already in the app; two plural forms | The longest words: layout at 320 px |
   | 2 | Polish | A neighbor with a similar language; `H` for B | Plural forms differ from Slovak: 22 takes the form of 2 |
-  | 3 | Spanish | By far the most speakers | Notes are often called Do, Re, Mi: does the app need a third chord notation? Should a new song still start in German notation (also for an English-speaking public)? |
+  | 3 | Spanish | By far the most speakers | Notes are often called Do, Re, Mi: does the app need a third chord notation? Should a new song still start in German notation? |
   | later | Portuguese (Brazil), Hungarian, French, Italian | The fonts are ready | French, Italian and Portuguese: the same question of Do, Re, Mi |
   | no | Ukrainian and others outside the Latin script | — | New fonts, so a bigger offline copy |
 
+  Before the app is offered to an English-speaking public, ask again whether a new song should start in German notation.
+
 ## Open questions
 
-None.
+None. *Automatic* as the default, the informal address, the sample songs staying untranslated, the heading *Live room* (sentences say *miestnosť* / *místnost*, the leader is *kapelník*) and German notation for a new song were decided by the CEO (2026-12-25).

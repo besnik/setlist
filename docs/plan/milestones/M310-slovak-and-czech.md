@@ -1,6 +1,6 @@
 # M310 — The app in Slovak and Czech
 
-- **Status:** done — outline 2026-12-09, analysis and spec PR [#383](https://github.com/besnik/setlist/pull/383) 2026-12-25; T-254–T-269 done the same day. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)).
+- **Status:** done — outline 2026-12-09, analysis and spec PR [#383](https://github.com/besnik/setlist/pull/383) 2026-12-25, approved by the CEO; T-254–T-269 done the same day. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)).
 - **Spec:** [languages.md](../../product/specs/languages.md); the setting in [settings.md](../../product/specs/settings.md#language-m310).
 - **ADR:** [P-0017](../../product/decisions/P-0017-translation-of-the-app.md) — a small module of our own, one dictionary per language (accepted, CEO, 2026-12-25).
 - **Next:** [M311](M311-guide-and-landing-translations.md) soon after: until then the guide is in English and names the buttons in English.
@@ -26,6 +26,10 @@ Not recorded elsewhere (the rest is in P-0017 and the spec):
 - Small tasks, one after another: first all texts moved with no change for the user, then Slovak, then Czech; a language was offered only when complete, so no half-translated app was published (CEO, 2026-12-25).
 - The translations are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague of the CEO for Czech, who had no comments (2026-12-25).
 
+## Architecture review
+
+Engineering lead, 2026-12-25: the structure is sound — all texts go through one module, and the list of languages drives the setting, the unit tests and the layout sweep. Fixed in the close PR: a stale condition that could hide a missing *Language* row from the sweep, one button name in the guide, one sentence of `ARCHITECTURE.md`, one tech-debt entry. To tech debt: the document rules out of `tools/check.js`. Cleanup tasks T-272 and T-273 proposed for [M311](M311-guide-and-landing-translations.md).
+
 ## Tasks
 
 | ID | Task | Difficulty | Spec | Status | PR |
@@ -48,5 +52,5 @@ Not recorded elsewhere (the rest is in P-0017 and the spec):
 | T-266 | The layout with the longer texts: the sweep at 320 px in every translated language, with a check that no label is wider than its box; the bottom bar of a setlist and Edit song fixed | standard — an existing test in one more language | [UX and visual design](../../product/specs/languages.md#ux-and-visual-design) | done | [#396](https://github.com/besnik/setlist/pull/396) |
 | T-267 | Slovak is offered; the words for the leader are one list of reserved nicknames for the app and the server; the guide and the README name the languages | hard — touches the server's check of nicknames | [Reserved nicknames](../../product/specs/languages.md#reserved-nicknames-m310) | done | [#397](https://github.com/besnik/setlist/pull/397) |
 | | **Stage C — Czech** | | | | |
-| T-268 | Czech: the vocabulary, the whole dictionary and the flag; vocabulary approved by the CEO | standard — texts only | [Vocabulary](../../product/specs/languages.md#vocabulary) | done | [#399](https://github.com/besnik/setlist/pull/399) |
+| T-268 | Czech: the vocabulary, the whole dictionary and the flag; vocabulary approved and texts read by the CEO, with no corrections | standard — texts only | [Vocabulary](../../product/specs/languages.md#vocabulary) | done | [#399](https://github.com/besnik/setlist/pull/399) |
 | T-269 | Czech is offered after a Czech native speaker read the texts; the sweep runs in Czech too; the recipe *How to add a language* in `ARCHITECTURE.md` | standard — the pattern of T-266 and T-267 | [Choosing the language](../../product/specs/languages.md#choosing-the-language-m310) | done | [#400](https://github.com/besnik/setlist/pull/400) |

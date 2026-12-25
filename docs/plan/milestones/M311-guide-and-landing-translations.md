@@ -26,6 +26,10 @@ Agreed in chat (CEO, 2026-12-09):
 - Which language does the root of the landing page show by default (English, or Slovak because of the first users)?
 - Is the Czech landing page needed at the start, or does Slovak come first?
 
+## For the analysis
+
+- From the M310 review: `ui/views/about-view.js` has the addresses `guide/` and `terms/` written in, and `ui/texts.js` does not export the language shown. Recommended: export it and build both addresses in one pure function, so the pages need no redirect. The service worker, the dev server and `back-link.js` handle `guide/sk` and `terms/sk` already.
+
 ## Depends on
 
 - [M211](M211-user-guide.md), [M212](M212-landing-page.md) and [M213](M213-terms-and-privacy.md): the English texts are final.
@@ -38,3 +42,10 @@ The translation tasks get IDs when the CEO approves the spec. Cleanup from the M
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | T-189 | **Guide cleanup** (from the M211 review, approved by the CEO 2026-12-19): `tests/app/unit/user-guide.test.js` checks every `guide/*.html` page (not only `index.html`) and that each contains `FEEDBACK_ADDRESS`, the feedback subject and `SOURCE_CODE_URL` of `domain/feedback-mail.js`, so a change of the address cannot leave a guide stale; the chapter card class in `guide/guide.css` is renamed (also in `terms/index.html`, M213 review) so `.guide-card` means only the About entrance. No change of behavior or look | standard — one unit test and a class rename | [user-guide.md — Contents](../../product/specs/user-guide.md#contents-m211) | done | [#381](https://github.com/besnik/setlist/pull/381) |
+
+Cleanup from the M310 architecture review (proposed 2026-12-25, waiting for the CEO):
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-272 | **Texts cleanup:** `npm run check` reports a key written twice in every dictionary, not only in English (`tools/check-texts.js`, a case in its unit test, the rule in the spec and in `ARCHITECTURE.md`); `artistName` moves from `ui/components/artist-name.js` to `ui/wording/`, as it returns plain text. No change of behavior | standard — a small extension of a rule and a file move | [languages.md — Checks](../../product/specs/languages.md#checks-m310) | proposed | |
+| T-273 | **Tests of the static pages ready for translations**, before the first translated page: `user-guide.test.js` takes the word *Back* and the e-mail subject from the dictionary of the page's language; `terms-page.test.js` checks every page of `terms/`; every guide has the chapter anchors of the English one, in the same order; every name in `<em>` of a guide is a text of the app in that language, with a short list of exceptions (names of the browser and the phone) | standard — unit tests only | [user-guide.md — Contents](../../product/specs/user-guide.md#contents-m211) | proposed | |
