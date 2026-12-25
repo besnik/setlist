@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="113.8" y1="113.8" x2="910.2" y2="910.2"><stop offset="0" stop-color="#FF7A47"/><stop offset="1" stop-color="#D64213"/></linearGradient>
+    <filter id="s1" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dy="16" result="b"/><feComponentTransfer in="b" result="a"><feFuncA type="linear" slope="1"/></feComponentTransfer><feComponentTransfer in="a" result="o"><feFuncA type="linear" slope="0.5"/></feComponentTransfer><feFlood flood-color="#A61B00"/><feComposite in2="o" operator="in"/></filter>
+    <filter id="s2" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="24"/><feOffset dy="0" result="b"/><feComponentTransfer in="b" result="a"><feFuncA type="linear" slope="1.4"/></feComponentTransfer><feComponentTransfer in="a" result="o"><feFuncA type="linear" slope="0.65"/></feComponentTransfer><feFlood flood-color="#A61B00"/><feComposite in2="o" operator="in"/></filter>
+    <filter id="s3" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="6"/><feOffset dy="0" result="b"/><feComponentTransfer in="b" result="a"><feFuncA type="linear" slope="1.4"/></feComponentTransfer><feComponentTransfer in="a" result="o"><feFuncA type="linear" slope="0.65"/></feComponentTransfer><feFlood flood-color="#A61B00"/><feComposite in2="o" operator="in"/></filter>
+    <g id="m" fill="#fff9ef" stroke="#fff9ef" stroke-linejoin="round">
+      <path d="M540 77.9C753.6 77.9 904.2 129.2 904.2 287.4C904.2 407.2 867.9 509.7 841.6 567.8C796.8 667.1 688.2 830.7 512 950.7C335.8 830.7 227.2 667.1 182.4 567.8C156.1 509.7 119.8 407.2 119.8 287.4C119.8 129.2 270.4 77.9 484 77.9Z" transform="translate(512 512) scale(0.785) translate(-512 -512)" fill="none" stroke-width="43.3"/>
+      <path d="M352 331.5V370L385 350.7Z" stroke-width="23"/>
+      <g stroke="none">
+        <circle cx="368.1" cy="461.3" r="28.7"/>
+        <circle cx="368.1" cy="572.6" r="28.7"/>
+        <rect x="420" y="329" width="265" height="42.8" rx="21.4"/>
+        <rect x="420" y="439.9" width="265" height="42.8" rx="21.4"/>
+        <rect x="420" y="551.1" width="265" height="42.8" rx="21.4"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#g)"/>
+  <use href="#m" filter="url(#s1)"/>
+  <use href="#m" filter="url(#s2)"/>
+  <use href="#m" filter="url(#s3)"/>
+  <use href="#m"/>
+</svg>
