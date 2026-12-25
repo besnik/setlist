@@ -3,7 +3,8 @@
 - **Status:** approved
 
 <!-- The guide inside the app (M211): where it lives, how it opens offline, what it says, how it is found.
-     The entrance on the About screen: settings.md. Translations: M311. -->
+     The entrance on the About screen: settings.md. The languages of the static pages (this
+     guide and Terms and privacy) are here too, M311. -->
 
 ## Purpose
 
@@ -43,7 +44,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 - Rule: the guide starts with its title "Setlist user guide", one line of what Setlist is, and a **contents** list linking every chapter.
 - Rule: the chapters, in this order:
-  1. **Install Setlist** — on Android (Chrome: *Install app*), on iPhone and iPad (Safari: *Share → Add to Home Screen*), on a computer (Chrome or Edge: the install icon in the address bar). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That removing the app from the home screen deletes its songs. The languages of the app, where to change them, and that the guide is in English for now (T-267; until [M311](../../plan/milestones/M311-guide-and-landing-translations.md)). Nothing about addresses, previews or test versions: they are not for the users of the guide (CEO, 2026-12-19).
+  1. **Install Setlist** — on Android (Chrome: *Install app*), on iPhone and iPad (Safari: *Share → Add to Home Screen*), on a computer (Chrome or Edge: the install icon in the address bar). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That removing the app from the home screen deletes its songs. The languages of the app, where to change them, and that the guide is in the same languages, with the switch at its top (M311; until every translation is there, it says which languages the guide has). Nothing about addresses, previews or test versions: they are not for the users of the guide (CEO, 2026-12-19).
   2. **Songs and setlists** — in a few lines each: add a song (the form, *Paste from clipboard*, the AI prompt), the chord format in one example, import a song file, make a setlist and play it in play mode. Points to *Help* (?) next to the fields for the details, so the guide does not repeat the form.
   3. **Keep your songs safe** — the songs live on this device unless the user shares or syncs them; *Back up everything* and where the file goes; restoring it with *Import*; a link to *Terms and privacy* ([terms-and-privacy.md](terms-and-privacy.md)) next to that line; the backup reminder; that a backup moves the songbook to another device or a new address; that removing the app from the iPhone home screen deletes its songs.
   4. **Sync between devices** — what sync is and is not (not a backup: a delete is synced too); connecting Google Drive in Settings; the first sync right after it and *Sync now*; conflicts in one sentence; disconnecting. No line about Google's test users: the Google project is in *Production* since [M214](../../plan/milestones/M214-google-production.md).
@@ -51,7 +52,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
   6. **Keyboard and foot pedal** — what it says: [keyboard-and-pedal.md](keyboard-and-pedal.md#the-user-guide).
   7. **Before a gig** — a checklist: open the setlist on the device you will play from and go through it; open it once in airplane mode; charge the device and turn off its screen lock or let play mode keep the screen on; keep a fresh backup or a paper copy (*Print*); know where *Full screen* and the font size are; with a foot pedal, charge it, check its connection and mode and try each button on the setlist.
   8. **Help and feedback** — short: one sentence with the contact e-mail (the same address as the About screen) or an issue on GitHub ↗ (`https://github.com/besnik/setlist/issues`), and one tip that the e-mail from *More → About Setlist* already includes the app version (CEO, 2026-12-19).
-- Rule: every chapter is a heading with its own anchor, so a chapter can be linked directly (e.g. `…/guide/#before-a-gig`, later `…/guide/sk#before-a-gig`); the anchors are short English words that stay the same in every language.
+- Rule: every chapter is a heading with its own anchor, so a chapter can be linked directly (e.g. `…/guide/#before-a-gig`, `…/guide/sk#before-a-gig`); the anchors are short English words that stay the same in every language.
 - Rule: the guide names buttons and screens exactly as the app shows them (e.g. *Back up everything*, *Sync now*), in *italics*. It has no screenshots in the first version (text first: screenshots get old with every change of the look; an idea for automatic screenshots is in the [inbox](../../plan/inbox.md)).
 - Rule: the guide describes only what the app does in that version: a chapter for a feature that is not built comes with the feature.
 
@@ -76,19 +77,31 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
   > - Switch on airplane mode and open it again. Venues are famous for great acoustics and zero signal.
   > - Charge the device. A dead phone plays a very short set.
 
-### Languages *(M211)*
+### Languages *(M311)*
 
-- Rule: the first guide is in English, the source language of the app ([app-shell.md](app-shell.md#language)); its page says `lang="en"`.
-- Rule: the guide is built ready for more languages (the translations come in [M311](../../plan/milestones/M311-guide-and-landing-translations.md)):
-  - one file per language in `app/guide/`, named by the language code: `index.html` (English, the default) at `…/guide/`, later `sk.html` at `…/guide/sk` and `cs.html` at `…/guide/cs`; a further language is one more file of the same kind (CEO, 2026-12-19);
+These rules hold for both static pages of the app, the guide and *Terms and privacy* ([terms-and-privacy.md](terms-and-privacy.md)).
+
+- Rule: each page is in every language the app offers ([languages.md](languages.md)): English, Slovak and Czech. English is the source; a translation says the same, no more and no less.
+- Rule: given the page is opened from the app, then it opens in the language the app shows now (with *Automatic* too). Given that language has no translation of the page yet, then it opens in English.
+- Rule: given the page is opened by its address without a language (`…/guide/`, `…/terms/`), then it is in English, whatever the language of the browser or of the app. Nothing redirects (CEO, 2026-12-25).
+- Rule: the top of the page has a **language switch**: a link for each language the page exists in, under the language's own name (English · Slovenčina · Čeština), the language shown now marked. It works without JavaScript and offline.
+- Rule: the switch changes only this page. The language of the app stays as chosen in Settings.
+- Rule: the switch does not count for **← Back**: given the reader changed the language of the page, once or more, then Back leads where it would have led without the change (*Opening and leaving it*). Given the script does not run, Back opens the app, as everywhere. Accepted: after a jump to a chapter, Back first returns to the earlier places on the page, also in the language read before.
+- Rule: a link between the two pages keeps the language: the Slovak guide links `../terms/sk`. Given the other page is not translated yet, it links the English one.
+- Rule: a translation is published only after a native speaker has read it: the CEO for Slovak, a Czech colleague of the CEO for Czech.
+- Rule: the words are those of the app's [vocabulary](languages.md#vocabulary) and the reader is addressed informally ("Ťukni na *Uložiť*"). Names of buttons are the app's in that language; names of the browser and the phone are as Chrome, Edge and Safari show them in that language. The jokes are translated by their sense, not word by word.
+- Rule: a pull request that changes the English text of a page changes its translations too.
+- Rule: the files:
+  - one file per language in `app/guide/`, named by the language code: `index.html` (English, the default) at `…/guide/`, `sk.html` at `…/guide/sk` and `cs.html` at `…/guide/cs`; a further language is one more file of the same kind (CEO, 2026-12-19);
   - each file holds only its text and the markup; the look lives in one shared style sheet, `app/guide/guide.css`, so a translation never copies a style;
-  - all language files sit in the same folder, so they link the app's files by the same relative paths (`../`, `../styles/…`, `guide.css`) and a translation copies no path; the same files work at every address — prod, previews, an own domain later; the only absolute address is the canonical link (see *Search engines*);
+  - all language files sit in the same folder, so they link the app's files by the same relative paths (`../`, `../styles/…`, `guide.css`) and a translation copies no path; the same files work at every address — prod, previews, an own domain later; the only absolute addresses are the canonical and the `hreflang` links (see *Search engines*);
   - the chapter anchors are the same in every language (see *Contents*).
 - Rule: a unit test goes through every page of `app/guide/` *(T-273)* and fails when one has other chapters, or in another order, than the English one, when a name in italics is no text of the app in the language of the page (names of the browser and the phone are on a short list in the test), or when *Back* or the subject of the contact e-mail is not the app's text in that language.
 
 ### Search engines *(M211)*
 
 - Rule: the prod guide can be found by search engines: it has the title "Setlist user guide", a `<meta name="description">` and a `<link rel="canonical">` to `https://setlist.halitestudios.workers.dev/guide/`, and real headings for its chapters.
+- Rule *(M311)*: a page in another language has its own title, description and canonical link (`…/guide/sk`) in that language. Every page that exists in more languages names all of them, itself too, by `<link rel="alternate" hreflang="…">` with absolute prod addresses, and the English one also as `x-default`. The same holds for *Terms and privacy*.
 - Rule: a preview's guide is `noindex`, as every file of a preview ([environments.md — Search engines](environments.md#search-engines-m103)).
 - Rule: the guide is linked from the landing page ([landing-page.md](landing-page.md)); there is no second copy of its text there.
 
@@ -137,13 +150,24 @@ The layout:
 
 The sizes, spacing and line length live in `app/guide/guide.css`.
 
+- **The language switch** *(M311)*: one line at the top of the page, near *Back*; each link at least 44 px high; it fits a 320 px phone; it is not printed. No flag alone: a flag stands for a country. Its exact place and look are open: 2–3 variants in a prototype in the session of T-274, chosen by the CEO, then written here.
+
 ## Notes for Design / Engineering
+
+For M311 (working notes, removed when it closes):
+
+- `ui/texts.js` exports the code of the language shown; one pure function in `domain/` builds the address of a static page from the page and that code, and falls back to the English address for a page not translated yet (`ui/views/about-view.js` has `guide/` and `terms/` written in today). A unit test compares its list of translated pages with the files in `app/guide/` and `app/terms/`.
+- The switch and *Back* (`app/back-link.js`): plain links would add a step to the history, so *Back* would return to the page's other language; and after a switch the referrer is always the app's own host, also when the page was first opened from a search engine. Both must be handled; how is the design choice of T-274. The layout of the switch is in `guide.css`, for both pages. The unit tests of both pages expect *Back* right after `<main>`: a switch placed before it needs that pattern changed.
+- `tools/check.js` (`assetReferencesOf`) skips only `rel=canonical`: the `hreflang` links need the same exception, only for `rel=alternate` with `hreflang`.
+- `sw.js`: every new page goes into `FILES`. `terms-page.test.js` checks that; `user-guide.test.js` does not yet and gets the same test. The service worker and the dev server already know `/guide/sk` and `/terms/sk`.
+- `user-guide.test.js` needs `NAMES_OUTSIDE_APP` for `sk` and `cs`. The unit tests of both pages get the switch (all languages of the page, one marked) and the `hreflang` links; the test *the guide links the page* goes through every language (`../terms/sk` in the Slovak guide).
+- No ADR, no dependency.
 
 The files of the guide and the one rule for every form of a page's address (service worker and dev server) are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates); the preview strip on every page in [ARCHITECTURE.md — Addresses](../../../ARCHITECTURE.md#addresses) (*CI*) and the header of `tools/build.js`.
 
 ## Out of scope
 
-- A guide in Slovak and Czech ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)), a language switch and `hreflang` links (with the translations).
+- A redirect by the browser's language; a language of the guide remembered for the next time; the switch keeping the place on the page (it opens the other language at its top).
 - Screenshots, videos and animated pictures (later, maybe made by Playwright: [inbox](../../plan/inbox.md)).
 - Help inside the screens beyond the existing *Help* (?) next to fields; a "first start" tour.
 - A search box in the guide (the browser's *Find in page* serves).

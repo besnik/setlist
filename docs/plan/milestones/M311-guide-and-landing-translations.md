@@ -1,46 +1,45 @@
 # M311 — Guide and landing page in Slovak and Czech
 
-- **Status:** not started — only the outline is written (CEO, 2026-12-09). The analysis and the tasks are made when the milestone starts.
-- **Spec:** none yet. It is the translation of texts; the guide's spec (if any) gets a language section.
-- **ADR:** none expected.
-- **Order:** **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)), after [M310](M310-slovak-and-czech.md). The guide and the landing page are written in English first ([M211](M211-user-guide.md), [M212](M212-landing-page.md)).
+- **Status:** in-progress
+- **Spec:** [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m311), [terms-and-privacy.md — Languages](../../product/specs/terms-and-privacy.md#languages-m311), [landing-page.md — Languages](../../product/specs/landing-page.md#languages)
+- **ADR:** none.
+- **Order:** **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)), after [M310](M310-slovak-and-czech.md).
 
 ## Goal
 
 The guide, the landing page and the page *Terms and privacy* can be read in Slovak and Czech, so the first users — Slovak and Czech colleagues — meet the app in their own language.
 
-## Outline
+## Decided by the CEO
 
-Agreed in chat (CEO, 2026-12-09):
+2026-12-09 and 2026-12-19:
 
-- **Only text is translated.** English is final first, so nothing is translated twice; the structure was prepared for more languages in M211 and M212 (the `lang` attribute, no hard-coded absolute links, texts apart from the layout).
-- **The landing page:** English stays at the root (`/`); Slovak at `/sk/` and Czech at `/cs/`, with a visible language switch and `hreflang` links for search engines. No automatic redirect by the browser's language (it annoys users and confuses search engines).
-- **The guide in the app:** one file per language in `app/guide/` (`index.html` for English at `…/guide/`, `sk.html` at `…/guide/sk`, `cs.html` at `…/guide/cs`; [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m211)), chosen by the language of the app ([M310](M310-slovak-and-czech.md)); all of them are in the service worker's file list, so they open offline.
-- **The page *Terms and privacy*** ([M213](M213-terms-and-privacy.md)): M213 makes it only in English; the Slovak and the Czech versions are made here, together, at the latest before stage 3 (CEO, 2026-12-19), as `terms/sk.html` and `terms/cs.html` ([terms-and-privacy.md — Language](../../product/specs/terms-and-privacy.md#language-m213)).
-- **The translations** are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague for Czech (an action for the CEO).
-- **A check:** the language files of the guide have the same headings, and every page has its `lang` and its `hreflang` pair.
-- **Three copies of the text must be kept in step.** A change of the English text of the guide or the landing page afterwards means a change of the two translations; keep both short.
+- Only text is translated; the structure was prepared in M211–M213. One file per language.
+- The translations are drafted by an agent and read by native speakers: the CEO for Slovak, a Czech colleague for Czech.
 
-## Questions for the analysis
+2026-12-25:
 
-- Which language does the root of the landing page show by default (English, or Slovak because of the first users)?
-- Is the Czech landing page needed at the start, or does Slovak come first?
-- In which language does the guide open, and how does the reader change it (CEO, 2026-12-25)? The same answer for *Terms and privacy*. From the app it follows the app's language (outline above), and with *Automatic* so the browser's. Open is a guide opened without the app (a link, a search engine, the landing page):
-  - (a) `…/guide/` is English, with a visible switch English · Slovenčina · Čeština on every page; the Slovak and the Czech landing page link their own guide. No redirect, as on the landing page (the GM's recommendation);
-  - (b) `…/guide/` opens by the language chosen in the app, else by the browser, with the same switch; it needs a script with a redirect, and a link to the English guide must then say so.
+- Slovak and Czech are both made in this milestone; neither is postponed.
+- A guide, *Terms and privacy* or landing page opened by its plain address is in English, with a visible switch and no redirect. The Slovak and the Czech landing page link their own guide. Rejected: a redirect by the app's or the browser's language (it needs a script, annoys who wants another language and confuses search engines).
+- The landing page keeps English at `/setlist/`; the others are at `/setlist/sk/` and `/setlist/cs/`. (The outline of 2026-12-09 said `/`, `/sk/` and `/cs/`: from before the site had one folder per project.)
+- The Slovak and the Czech landing page get screenshots of the app in their language.
+- Given the versions of *Terms and privacy* differ, the English one applies.
 
-## For the analysis
-
-- From the M310 review: `ui/views/about-view.js` has the addresses `guide/` and `terms/` written in, and `ui/texts.js` does not export the language shown. Recommended: export it and build both addresses in one pure function, so the pages need no redirect. The service worker, the dev server and `back-link.js` handle `guide/sk` and `terms/sk` already.
-
-## Depends on
-
-- [M211](M211-user-guide.md), [M212](M212-landing-page.md) and [M213](M213-terms-and-privacy.md): the English texts are final.
-- [M310](M310-slovak-and-czech.md): the language of the app chooses the guide.
+The studio home page of Halite Studios stays in English.
 
 ## Tasks
 
-The translation tasks get IDs when the CEO approves the spec. Cleanup from the M211 architecture review:
+In this order. T-274 first: the others use its switch and its addresses. T-275 and T-276 can swap. T-277 is merged only after T-274, T-275 and T-276 are on prod, because it links their pages; T-278 and T-279 follow it. Each translation is read by its native speaker before its pull request is merged, in a private table beside the English text, as in M310.
+
+| ID | Task | Difficulty | Spec | Status | PR |
+|---|---|---|---|---|---|
+| T-274 | **Terms and privacy in Slovak and Czech, and the languages of the static pages:** `terms/sk.html` and `terms/cs.html`; the sentence that the English version applies and the new date in all three; the language switch — prototype first (2–3 variants); *Back* not counting the switch (`back-link.js`); the app opens the page in the language shown (the code from `ui/texts.js`, one pure function for the address); `hreflang` links and their exception in `tools/check.js`; the offline list; unit tests; `ARCHITECTURE.md` (the terms pages, the switch, the address function, and the translated pages in *How to add a language*) | hard — a new mechanism that the other tasks use, offline files, an open design choice (*Back* and the look) | [terms-and-privacy.md — Languages](../../product/specs/terms-and-privacy.md#languages-m311), [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m311) | approved | |
+| T-275 | **The guide in Slovak:** `guide/sk.html`, opened from the app in Slovak, linking the Slovak *Terms and privacy*; the switch and the `hreflang` links on the English guide; the names of the Slovak Chrome, Edge and Safari checked on their help pages; the test of the offline list; the sentences in the English guide and the README that say the guide is in English for now | standard — a text in the pattern of T-274 | [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m311) | approved | |
+| T-276 | **The guide in Czech:** `guide/cs.html`, the same; the guides and the README say that the guide is in all languages of the app | standard — the pattern of T-275 | [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m311) | approved | |
+| T-277 | **The landing page in Slovak and Czech** (repository `halite-studios`): `setlist/sk/` and `setlist/cs/`, the switch, the `hreflang` links, the links to the guide and the terms in the language of the page; the question *Which languages?* on all three. The English screenshots until T-278 | standard — a copied page with other texts; the look of the switch comes from T-274 | [landing-page.md — Languages](../../product/specs/landing-page.md#languages) | approved | |
+| T-278 | **Screenshots of the landing page in Slovak and Czech** (repository `halite-studios`): six screens per language, in the frame and the sizes of the English ones; the room screens need the local server | standard — images only | [landing-page.md — Screenshots](../../product/specs/landing-page.md#screenshots) | approved | |
+| T-279 | **Homepage in the app's language:** the *Homepage* row of the About screen opens the landing page in the language shown, by the function of T-274; after T-277 is published | standard — one address | [settings.md — About and feedback](../../product/specs/settings.md#about-and-feedback-m101) | approved | |
+
+Cleanup from the M211 architecture review:
 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|

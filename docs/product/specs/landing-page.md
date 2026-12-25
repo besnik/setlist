@@ -14,14 +14,14 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 ### Address and place
 
 - Rule: the page is `setlist/index.html` of the repository `besnik/halite-studios`, published at `https://www.halitestudios.workers.dev/setlist/` (`…/setlist` leads there too, by Cloudflare's static assets). A pull request's preview has it at the same path of the preview's address.
-- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only link to another page of this site is the header link to the studio home page (`../`).
+- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only links to other pages of this site are the header link to the studio home page and the language switch.
 - Rule: the page is edited only in `halite-studios`; this repository holds only its spec. Nothing is copied or synced between the two repositories by a script. A Setlist session adds `halite-studios` to the session and opens the pull request there.
 
 ### Sections
 
 The page is one column of these sections, in this order. Their texts are in *Copy* below.
 
-1. **Header** — the Setlist icon and the name "Setlist", and on the right a small link *Halite Studios* to the studio home page.
+1. **Header** — the Setlist icon and the name "Setlist", and on the right a small link *Halite Studios* to the studio home page. The language switch *(M311)* is here too.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://setlist.halitestudios.workers.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://setlist.halitestudios.workers.dev/guide/` in the same tab.
    - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).
@@ -31,7 +31,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 5. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
    - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
 6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
-7. **Questions** (FAQ) — five to seven short answers, at least: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
+7. **Questions** (FAQ) — eight short answers: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
 9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
@@ -43,17 +43,22 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 - Rule: the names of setlists and rooms in the screenshots (the README's too) are ones a musician would really type — *Friday gig*, *Band rehearsal*, *SK-CZ mix*, *Christmas* — not invented catchy ones (CEO, 2026-12-23).
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
 - Rule: screenshots are served small enough for a phone: WebP, each image at most ~150 kB, a 1× and a 2× size by `srcset`.
+- Rule *(M311)*: the Slovak and the Czech page show the same six screens with the app in their language (CEO, 2026-12-25), in `setlist/images/sk/` and `setlist/images/cs/`, with the names of the setlists, rooms and people in that language and one of its songs from the samples. The README keeps the English ones.
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
-### Language
+### Languages
 
-- Rule: the page is in English (`<html lang="en">`); Slovak and Czech come in [M311](../../plan/milestones/M311-guide-and-landing-translations.md) as their own pages next to it (`setlist/sk/`, `setlist/cs/`, by the `halite-studios` rules).
+- Rule *(M311)*: the page is in English at `…/setlist/`, in Slovak at `…/setlist/sk/` (`setlist/sk/index.html`) and in Czech at `…/setlist/cs/`. The address without a language stays English and nothing redirects; a post for a Slovak or Czech group links its own page directly (CEO, 2026-12-25).
+- Rule *(M311)*: every page has a **language switch** in the header: a link for each language under its own name (English · Slovenčina · Čeština), the one shown now marked.
+- Rule *(M311)*: a translated page has the same sections in the same order, its own `lang`, title, description and canonical link. Every page names all three by `<link rel="alternate" hreflang="…">` with absolute addresses, and the English one also as `x-default`.
+- Rule *(M311)*: the words are those of the app's [vocabulary](languages.md#vocabulary), the reader is addressed informally, and a native speaker reads the page before it is published. *Copy* below holds the English text only; the translations live in their files, and a change of the English copy changes them in the same pull request.
+- Rule *(M311)*: the studio home page stays in English.
 - Rule: every text of the page is in its HTML — none in CSS (`content:`) or in images — so a translation copies the HTML file and changes only texts; the styles, fonts and images are shared and linked by relative paths.
-- Rule: the buttons lead to the app and the guide without a language in the address; the app picks its own language ([M310](../../plan/milestones/M310-slovak-and-czech.md)).
+- Rule *(M311)*: the links to the guide and to *Terms and privacy* lead to the language of the page (`…/guide/sk`, `…/guide/sk#install`, `…/terms/sk`). *Open the app* has no language in its address: the app picks its own ([languages.md](languages.md#choosing-the-language-m310)).
 
 ### Search and sharing
 
-- Rule: the page has the title "Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://www.halitestudios.workers.dev/setlist/` (the only absolute address of the site's own pages; it changes with an own domain).
+- Rule: the page has the title "Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://www.halitestudios.workers.dev/setlist/` (with the `hreflang` links the only absolute addresses of the site's own pages; they change with an own domain).
 - Rule: headings are real headings (`h1` the headline, `h2` each section), so search engines and screen readers read the structure.
 - Search ranking is not a goal of the first version; there is no copy of the guide on the page.
 
@@ -69,8 +74,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
-- **Stage 2 (friends) — now:** all sections above in English, the status line "free and ready to use", e-mail as the feedback channel.
-- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages (M311). A social channel, if the CEO opens one, is added to *Author* then.
+- **Stage 2 (friends):** all sections above in English, the status line "free and ready to use", e-mail as the feedback channel.
+- **Stage 3 (SK/CZ community):** the page needs, in addition, the Slovak and Czech pages ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). A social channel, if the CEO opens one, is added to *Author* then.
 - **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
 
 ## UX and visual design
@@ -89,6 +94,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 
 - On a phone the page is one column; the hero screenshot is below the status line.
 - On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the studio link line up with the hero.
+- *The language switch* (M311): the look chosen for the guide in T-274, fitted to this header; the links are at least 44 px high and the header fits a 320 px phone.
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
@@ -181,6 +187,7 @@ Heading (`h2`): Questions
 - **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
 - **Do I need an account?** No. There are no accounts in Setlist, not even for a live room. Only the optional sync uses your own Google account.
 - **Which devices?** Any phone, tablet or computer with a modern browser. Install it on Android, iPhone / iPad or a computer for its own icon and window. On iPhone, add it to the home screen so Safari does not clear your songs.
+- **Which languages?** The app, its guide and this page are in English, Slovak and Czech. The app starts in the language of your browser, and you can change it in Settings.
 - **Which song formats?** Chords over lyrics, or ChordPro. Chords are highlighted either way.
 - **How do I get my songs in?** Type them, or paste a ChordPro text and the form fills itself in. For a photo or PDF, the app has an AI prompt you can use in any AI chat. Details are in the guide.
 
@@ -200,7 +207,7 @@ Ideas or a problem? [Write to me](https://setlist.halitestudios.workers.dev/guid
 
 ## Out of scope
 
-- Translations (M311), an own domain (inbox).
+- An own domain (inbox); a translated studio home page.
 - A theme switch, an accent colour choice, animation, a video or a demo embedded in the page.
 - Analytics, a newsletter, a contact form, a social channel.
 - A copy of the user guide or of the release history.

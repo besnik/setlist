@@ -4,7 +4,7 @@
 
 ## Purpose
 
-A Slovak or Czech musician uses the whole app in their own language. English is the source of all texts and the fallback. Scope and the CEO's agreements: [M310](../../plan/milestones/M310-slovak-and-czech.md); how it is built: [ADR P-0017](../decisions/P-0017-translation-of-the-app.md). The guide, the landing page and *Terms and privacy* are translated in [M311](../../plan/milestones/M311-guide-and-landing-translations.md).
+A Slovak or Czech musician uses the whole app in their own language. English is the source of all texts and the fallback. Scope and the CEO's agreements: [M310](../../plan/milestones/M310-slovak-and-czech.md); how it is built: [ADR P-0017](../decisions/P-0017-translation-of-the-app.md). The guide and *Terms and privacy* follow the same languages: [user-guide.md — Languages](user-guide.md#languages-m311); the landing page: [landing-page.md — Languages](landing-page.md#languages).
 
 ## Behavior
 
@@ -28,7 +28,8 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
   - names: Setlist, ChordPro, YouTube, Google Drive, and the names of the languages in the *Language* setting;
   - the names of exported files, the log, the description of the page for search engines (`index.html`), and the technical line of the feedback e-mail.
 - Rule: a text may stay in English on purpose where musicians use the English word or the language has no good one (CEO, 2026-12-25). Such a text is named in the language's own list, so it is told apart from a forgotten one.
-- Rule: the guide and *Terms and privacy* open in English until [M311](../../plan/milestones/M311-guide-and-landing-translations.md).
+- Rule *(M311)*: the guide and *Terms and privacy* open in the language the app shows; one not translated yet opens in English ([user-guide.md — Languages](user-guide.md#languages-m311)).
+- Rule *(M311)*: the *Homepage* row of the About screen opens the landing page in the language the app shows.
 - Rule: the language changes nothing else: neither the *Chord notation* nor the notation of a new song (it starts as German in every language), nor the order of songs, setlists and tags (accented letters stay with their base letter, [songs.md](songs.md)).
 
 ### Fallback *(M310)*
@@ -86,7 +87,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, later also in the guide. Confirmed by the CEO (2026-12-25).
+One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Confirmed by the CEO (2026-12-25).
 
 | English | Slovak | Czech |
 |---|---|---|
@@ -119,7 +120,7 @@ How it is built, the rules for a new text and *How to add a language*: [ARCHITEC
 
 ## Out of scope
 
-- The guide, the landing page and *Terms and privacy* (M311); translating songs; a language per song; right-to-left languages.
+- Translating songs; a language per song; right-to-left languages.
 - Help from volunteers through a translation service; the texts are drafted by an agent and read by a native speaker.
 - **Further languages.** Adding one is cheap ([recipe](../../../ARCHITECTURE.md#how-to-add-a-language)). The order recommended by the analysis, each only when it has a native reader who plays and people who asked for it:
 
