@@ -13,7 +13,7 @@ import { followMemberRoom, leaveMemberRoom, switchMemberRoom } from '../data/roo
  * @property {string | null} pin only for the leader
  * @property {boolean} leads this device leads it
  * @property {'connecting' | 'online' | 'offline'} connection
- * @property {string | null} ended why it ended for this device, a code of domain/room-messages.js; null while it lives
+ * @property {string | null} ended why it ended for this device, a code of ui/wording/room-messages.js; null while it lives
  * @property {number | null} song its current song, a position in the setlist from 0; null: not known yet
  * @property {boolean} canSwitch this device may switch the song for everybody
  * @property {boolean} locked nobody else can ask to join; only for the leader
