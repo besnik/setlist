@@ -15,7 +15,7 @@ import { t } from '../texts.js';
  *   name ("Help: <title>"); content: the explanation and its examples
  */
 export function helpButton({ id, title, content }) {
-  const name = `Help: ${title}`;
+  const name = t('help.name', { title });
   return html`<button class="help-button" type="button" aria-label="${name}" title="${name}" aria-haspopup="dialog" aria-controls="${id}" data-action="open-help"><span class="help-button__circle" aria-hidden="true">?</span></button>
 ${dialog({ id, title, content, buttons: [{ label: t('common.close'), value: 'close' }] })}`;
 }

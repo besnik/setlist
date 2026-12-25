@@ -35,16 +35,23 @@ export const START_BLOCK_IDS = Object.freeze({
 });
 
 /** The status after a text typed by hand into the empty Text field. */
-export const TYPED_STATUS = 'Song text in the form.';
+export const typedStatus = () => t('startBlock.typed');
 
 /** The statuses of Paste from clipboard when nothing is pasted (calm, not errors). */
 export const CLIPBOARD_STATUS = Object.freeze({
-  empty: 'The clipboard is empty. Copy the song text first.',
-  failed: 'The clipboard was not pasted. Tap again, or paste the text into the Text field.',
+  empty: () => t('startBlock.clipboardEmpty'),
+  failed: () => t('startBlock.clipboardFailed'),
 });
 
 // The labels of the fields autofill fills (domain/song-autofill.js), as in the form.
-const LABELS = Object.freeze({ title: 'Title', artist: 'Artist', key: 'Key', format: 'Format', notation: 'Notation', source: 'Source' });
+const LABELS = Object.freeze({
+  title: () => t('songForm.title'),
+  artist: () => t('songForm.artist'),
+  key: () => t('songForm.key'),
+  format: () => t('songForm.format'),
+  notation: () => t('songForm.notation'),
+  source: () => t('songForm.source'),
+});
 
 /**
  * The status after a paste that ran autofill, or after a song text from Import file
@@ -54,10 +61,9 @@ const LABELS = Object.freeze({ title: 'Title', artist: 'Artist', key: 'Key', for
  * @returns {string}
  */
 export function autofillStatus(changed, from = 'paste') {
-  const start = from === 'file' ? 'Text from the file.' : 'Text pasted.';
-  return changed.length === 0
-    ? `${start} Nothing to fill in.`
-    : `${start} Filled in: ${changed.map((field) => LABELS[field]).join(', ')}.`;
+  if (changed.length === 0) return from === 'file' ? t('startBlock.fromFileNothing') : t('startBlock.pastedNothing');
+  const fields = changed.map((field) => LABELS[field]()).join(', ');
+  return from === 'file' ? t('startBlock.fromFile', { fields }) : t('startBlock.pasted', { fields });
 }
 
 /**
@@ -112,11 +118,11 @@ export function partsKey({ text, undo }) {
 function replaceDialog() {
   return dialog({
     id: START_BLOCK_IDS.replace,
-    title: 'Replace the text?',
-    content: html`<p>The song text you have will be replaced by the pasted one.</p>`,
+    title: t('startBlock.replace.question'),
+    content: html`<p>${t('startBlock.replace.text')}</p>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Replace', value: 'replace', variant: 'danger' },
+      { label: t('startBlock.replace'), value: 'replace', variant: 'danger' },
     ],
   });
 }
@@ -129,19 +135,19 @@ export function startBlockParts({ text, undo }) {
   if (showsPasteArea(text)) {
     return {
       head: html`
-        <h2 class="start-block__heading">Paste a song</h2>
-        <p class="start-block__text">Copy a ChordPro text, then paste it here. The fields fill in by themselves.</p>
-        <button class="pill-button pill-button--accent start-block__paste" type="button" data-action="paste-clipboard">Paste from clipboard</button>
+        <h2 class="start-block__heading">${t('startBlock.title')}</h2>
+        <p class="start-block__text">${t('startBlock.text')}</p>
+        <button class="pill-button pill-button--accent start-block__paste" type="button" data-action="paste-clipboard">${t('startBlock.paste')}</button>
       `,
       tail: aiPromptButton(),
-      foot: html`<p class="start-block__by-hand">or fill in the song by hand</p>`,
+      foot: html`<p class="start-block__by-hand">${t('startBlock.byHand')}</p>`,
     };
   }
   return {
     head: '',
     tail: undo
-      ? html`<button class="start-block__link" type="button" data-action="undo-paste">Undo paste</button>`
-      : html`<button class="start-block__link" type="button" data-action="paste-clipboard" aria-haspopup="dialog" aria-controls="${START_BLOCK_IDS.replace}">Paste again</button>`,
+      ? html`<button class="start-block__link" type="button" data-action="undo-paste">${t('startBlock.undo')}</button>`
+      : html`<button class="start-block__link" type="button" data-action="paste-clipboard" aria-haspopup="dialog" aria-controls="${START_BLOCK_IDS.replace}">${t('startBlock.pasteAgain')}</button>`,
     foot: '',
   };
 }

@@ -8,6 +8,7 @@
 // `tag-add` (the Add button) and `tag-suggest` (a suggestion, data-item = the tag).
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {import('../../domain/song-fields.js').InputError} InputError */
@@ -39,16 +40,16 @@ export function tagField({ tags, text, error, suggestions }) {
   const { field, input, chips, suggestions: suggestionsId } = TAG_FIELD_IDS;
   return html`
     <div class="song-form__field song-form__field--tags" id="${field}">
-      <label class="field-label" for="${input}">Tags</label>
-      <ul class="tag-field__chips" id="${chips}" aria-label="Tags of this song" ${tags.length === 0 && 'hidden'}>${tagChips(tags)}</ul>
+      <label class="field-label" for="${input}">${t('common.tags')}</label>
+      <ul class="tag-field__chips" id="${chips}" aria-label="${t('tagField.ofSong')}" ${tags.length === 0 && 'hidden'}>${tagChips(tags)}</ul>
       <div class="tag-field__row">
         <input class="text-field tag-field__input" id="${input}" type="text" autocomplete="off" autocapitalize="off"
-          autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Add a tag" value="${text}"
+          autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${t('tagField.placeholder')}" value="${text}"
           aria-invalid="${error ? 'true' : 'false'}" aria-describedby="${error ? TAG_FIELD_IDS.message : ''}">
-        <button class="pill-button pill-button--accent-outline tag-field__add" type="button" data-action="tag-add">Add</button>
+        <button class="pill-button pill-button--accent-outline tag-field__add" type="button" data-action="tag-add">${t('tagField.add')}</button>
       </div>
       <div id="${TAG_FIELD_IDS.messageSlot}">${tagMessage(error)}</div>
-      <div class="tag-field__suggestions" id="${suggestionsId}" role="group" aria-label="Suggested tags" ${suggestions.length === 0 && 'hidden'}>${tagSuggestions(suggestions)}</div>
+      <div class="tag-field__suggestions" id="${suggestionsId}" role="group" aria-label="${t('tagField.suggested')}" ${suggestions.length === 0 && 'hidden'}>${tagSuggestions(suggestions)}</div>
     </div>
   `;
 }
@@ -59,7 +60,7 @@ export function tagField({ tags, text, error, suggestions }) {
  */
 export function tagChips(tags) {
   return html`${tags.map((tag) => html`<li class="tag-field__chip"><span class="tag-field__name">${tag}</span><button class="tag-field__remove" type="button"
-    data-action="tag-remove" data-item="${tag}" aria-label="Remove tag ${tag}" title="Remove tag ${tag}"><span aria-hidden="true">×</span></button></li>`)}`;
+    data-action="tag-remove" data-item="${tag}" aria-label="${t('tagField.removeTag', { tag })}" title="${t('tagField.removeTag', { tag })}"><span aria-hidden="true">×</span></button></li>`)}`;
 }
 
 /**
@@ -68,7 +69,7 @@ export function tagChips(tags) {
  */
 export function tagSuggestions(suggestions) {
   return html`${suggestions.map((tag) => html`<button class="tag-pill tag-pill--dashed tag-field__suggestion" type="button"
-    data-action="tag-suggest" data-item="${tag}" aria-label="Add tag ${tag}"><span class="tag-field__plus" aria-hidden="true">+</span><span class="tag-field__name">${tag}</span></button>`)}`;
+    data-action="tag-suggest" data-item="${tag}" aria-label="${t('tagField.addTag', { tag })}"><span class="tag-field__plus" aria-hidden="true">+</span><span class="tag-field__name">${tag}</span></button>`)}`;
 }
 
 /**

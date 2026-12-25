@@ -24,8 +24,8 @@ export const AI_PROMPT_IDS = Object.freeze({
 
 /** The texts of the status after Copy to clipboard. */
 export const COPY_STATUS = Object.freeze({
-  copied: 'Copied',
-  failed: 'Could not copy. Select the prompt and copy it by hand.',
+  copied: () => t('common.copied'),
+  failed: () => t('aiPrompt.copyFailed'),
 });
 
 /** The class of Copy to clipboard while it reads "Copied". */
@@ -38,7 +38,7 @@ export const ANNOUNCE_CLASS = 'ai-prompt__status--announce';
  * The link-styled button of the paste area that opens the window.
  */
 export function aiPromptButton() {
-  return html`<button class="start-block__link start-block__ai-prompt" type="button" data-action="open-ai-prompt" aria-haspopup="dialog" aria-controls="${AI_PROMPT_IDS.dialog}">No ChordPro yet? Use the AI prompt</button>`;
+  return html`<button class="start-block__link start-block__ai-prompt" type="button" data-action="open-ai-prompt" aria-haspopup="dialog" aria-controls="${AI_PROMPT_IDS.dialog}">${t('aiPrompt.open')}</button>`;
 }
 
 /**
@@ -48,17 +48,17 @@ export function aiPromptButton() {
 export function aiPromptDialog() {
   return dialog({
     id: AI_PROMPT_IDS.dialog,
-    title: 'AI prompt',
+    title: t('aiPrompt.title'),
     content: html`
-      <p>Copy this prompt into an AI chat together with a photo, a PDF or the text of a song. Then copy the AI's answer and tap Paste from clipboard.</p>
-      <textarea class="ai-prompt__text" id="${AI_PROMPT_IDS.prompt}" rows="10" readonly aria-label="Prompt"
+      <p>${t('aiPrompt.text')}</p>
+      <textarea class="ai-prompt__text" id="${AI_PROMPT_IDS.prompt}" rows="10" readonly aria-label="${t('aiPrompt.label')}"
         autocapitalize="off" autocorrect="off" spellcheck="false">
 ${AI_PROMPT}</textarea>
       <p class="ai-prompt__status" id="${AI_PROMPT_IDS.status}" role="status" aria-live="polite"></p>`,
     buttons: [
       { label: t('common.close'), value: 'close' },
       {
-        label: html`<span class="ai-prompt__copy-label">Copy to clipboard</span><span class="ai-prompt__copied-label">Copied</span>`,
+        label: html`<span class="ai-prompt__copy-label">${t('aiPrompt.copy')}</span><span class="ai-prompt__copied-label">${t('common.copied')}</span>`,
         action: 'copy-ai-prompt',
         variant: 'accent',
         className: 'ai-prompt__copy',

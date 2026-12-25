@@ -44,7 +44,7 @@ export function clipboardPasteAction(root, { stopped, paste, notRead }) {
       const read = await readClipboard();
       if (stopped()) return;
       if (read === null || showsPasteArea(read)) {
-        notRead(read === null ? CLIPBOARD_STATUS.failed : CLIPBOARD_STATUS.empty);
+        notRead(read === null ? CLIPBOARD_STATUS.failed() : CLIPBOARD_STATUS.empty());
         return;
       }
       paste(read);

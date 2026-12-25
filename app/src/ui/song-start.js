@@ -27,7 +27,7 @@
 
 import { aiPromptActions } from './ai-prompt.js';
 import { autofill, pasteIsWholeText } from '../domain/song-autofill.js';
-import { START_BLOCK_IDS, TYPED_STATUS, autofillStatus, blockClass, partsKey, showsPasteArea, startBlockParts } from './components/start-block.js';
+import { START_BLOCK_IDS, autofillStatus, blockClass, partsKey, showsPasteArea, startBlockParts, typedStatus } from './components/start-block.js';
 import { FIELD_IDS } from './views/song-form-view.js';
 import { clipboardPasteAction } from './clipboard-paste.js';
 import { markFilledFields } from './from-text-marks.js';
@@ -67,7 +67,7 @@ export function startSongStart(root, readFields, opensWith = '') {
   /** @type {Set<keyof SongFields>} fields changed by hand since the form opened */
   const byHand = new Set();
   let text = opensWith; // the Text field's value the block last showed
-  let status = showsPasteArea(text) ? '' : TYPED_STATUS;
+  let status = showsPasteArea(text) ? '' : typedStatus();
   /** @type {{ fields: SongFields, filled: Set<AutofillField>, status: string } | null} */
   let beforePaste = null; // the form just before the last paste, while Undo paste is offered
   /** @type {{ value: string, start: number, end: number } | null} */
@@ -108,7 +108,7 @@ export function startSongStart(root, readFields, opensWith = '') {
     }
     beforePaste = null;
     if (showsPasteArea(target.value)) status = '';
-    else if (showsPasteArea(text)) status = TYPED_STATUS;
+    else if (showsPasteArea(text)) status = typedStatus();
     update();
   }
 

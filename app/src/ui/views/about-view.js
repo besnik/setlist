@@ -20,7 +20,7 @@ const BOOK_ICON = html`<svg width="24" height="24" viewBox="0 0 24 24" fill="non
 
 /** The texts of the status after Copy address. */
 export const COPY_STATUS = Object.freeze({
-  copied: () => t('about.copied'),
+  copied: () => t('common.copied'),
   failed: () => t('about.copyFailed'),
 });
 
@@ -56,7 +56,7 @@ export function aboutView({ version, mailto, address, homepage }) {
       <div class="about-section__card about-contact">
         <p class="about-contact__label">${t('about.feedback.label')}</p>
         <p class="about-contact__address"><a href="${mailto}" id="${ABOUT_IDS.address}">${address}</a></p>
-        <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">${t('about.copy')}</span><span class="about-copy__copied">${t('about.copied')}</span></button>
+        <button class="pill-button pill-button--plain about-copy" type="button" data-action="copy-address"><span class="about-copy__label">${t('about.copy')}</span><span class="about-copy__copied">${t('common.copied')}</span></button>
         <p class="about-contact__status" id="${ABOUT_IDS.status}" role="status" aria-live="polite"></p>
       </div>
     </section>
