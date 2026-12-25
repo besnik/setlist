@@ -1,6 +1,6 @@
 # M310 — The app in Slovak and Czech
 
-- **Status:** in progress — outline 2026-12-09, analysis and spec 2026-12-25. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)).
+- **Status:** in progress — outline 2026-12-09, analysis and spec PR [#383](https://github.com/besnik/setlist/pull/383) 2026-12-25. **Phase 3** (the Facebook group; [roadmap](../roadmap.md#phases)).
 - **Spec:** [languages.md](../../product/specs/languages.md); the setting in [settings.md](../../product/specs/settings.md#language-m310-planned).
 - **ADR:** [P-0017](../../product/decisions/P-0017-translation-of-the-app.md) — a small module of our own, one dictionary per language (proposed, the CEO decides with the spec PR).
 - **Next:** [M311](M311-guide-and-landing-translations.md) soon after: until then the guide is in English and names the buttons in English.

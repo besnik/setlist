@@ -1,7 +1,7 @@
 # M310 spec — Slovak and Czech
 
 - **Description:** Analysis and spec of the translation of the app, ADR P-0017, tasks T-254–T-269.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#383](https://github.com/besnik/setlist/pull/383)
 - **Date:** 2026-12-25
 
 ## Lead runs
