@@ -22,7 +22,7 @@ import { followLedRoom } from '../../data/room/led-room-connections.js';
 import { leaveMemberRoom } from '../../data/room/member-room-connection.js';
 import { dialog } from '../components/dialog.js';
 import { REMOVE_GUEST_ACTION, SAVE_GUEST_ACTION, removeGuestQuestion } from '../components/guest-setlist.js';
-import { GUEST_WORDS } from '../components/import-message.js';
+import { guestWords } from '../components/import-message.js';
 import { CANCEL_JOIN_ACTION, LEAVE_ROOM_ACTION, leaveRoomQuestion } from '../components/member-room.js';
 import { closeDialogs } from '../dialogs.js';
 import { delegate } from '../events.js';
@@ -121,7 +121,7 @@ export function createBandScreen() {
         const { setlist, songs } = mine.guest;
         const askHere = async (question) => (isShown ? ask(dialog({ id: 'save-guest-setlist-dialog', ...question }), button) : null);
         try {
-          await saveToLibrary({ songs, setlists: [setlist], damaged: { songs: 0, setlists: 0 } }, { words: GUEST_WORDS, ask: askHere });
+          await saveToLibrary({ songs, setlists: [setlist], damaged: { songs: 0, setlists: 0 } }, { words: guestWords(), ask: askHere });
         } finally {
           saving = false;
         }

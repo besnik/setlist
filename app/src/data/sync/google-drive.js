@@ -42,7 +42,7 @@ const ORIGINS = Object.freeze(['https://setlist.halitestudios.workers.dev', 'htt
 
 // Where the user removes the app's access (Disconnect does not revoke the token:
 // Google's revoke endpoint has no CORS).
-const ACCESS_PAGE = Object.freeze({ text: "your Google account's settings", url: 'https://myaccount.google.com/connections' });
+const ACCESS_PAGE = Object.freeze({ account: 'Google', url: 'https://myaccount.google.com/connections' });
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 const API = 'https://www.googleapis.com/drive/v3';

@@ -22,6 +22,7 @@ import { keyChip } from './key-chip.js';
 import { checkboxRow } from './checkbox-row.js';
 import { shiftText } from './transpose-panel.js';
 import { versionTime } from '../wording/day-time.js';
+import { itemsText, setlistLine, songLine } from '../wording/library-items.js';
 import { splitLines } from '../../domain/songs.js';
 import { sameTags } from '../../domain/song-tags.js';
 import { t } from '../texts.js';
@@ -41,17 +42,15 @@ const TITLE_ID = `${SYNC_CONFLICTS_ID}-title`;
 
 /** The three choices of a step, in order: the recommended first. */
 const CHOICES = [
-  { value: 'keep-both', label: 'Keep both', variant: 'accent' },
-  { value: 'keep-mine', label: 'Keep mine', variant: 'plain-outline' },
-  { value: 'keep-cloud', label: "Keep the cloud's", variant: 'plain-outline' },
+  { value: 'keep-both', label: () => t('common.keepBoth'), variant: 'accent' },
+  { value: 'keep-mine', label: () => t('syncConflicts.keepMine'), variant: 'plain-outline' },
+  { value: 'keep-cloud', label: () => t('syncConflicts.keepCloud'), variant: 'plain-outline' },
 ];
 
 /** The empty dialog, in the page before a sync asks. */
 export function syncConflictsDialog() {
   return html`<dialog class="dialog sync-conflicts" id="${SYNC_CONFLICTS_ID}" aria-labelledby="${TITLE_ID}"></dialog>`;
 }
-
-const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
 /**
  * The summary text: "3 songs and 1 setlist were changed on this device and in your
@@ -61,10 +60,7 @@ const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
  */
 export function summaryText(conflicts) {
   const songs = conflicts.filter((conflict) => conflict.kind === 'song').length;
-  const setlists = conflicts.length - songs;
-  const parts = [songs > 0 && plural(songs, 'song', 'songs'), setlists > 0 && plural(setlists, 'setlist', 'setlists')].filter(Boolean);
-  const verb = conflicts.length === 1 ? 'was' : 'were';
-  return `${parts.join(' and ')} ${verb} changed on this device and in your cloud since the last sync. Decide for each which version to keep.`;
+  return t('syncConflicts.summary', { count: conflicts.length, items: itemsText({ songs, setlists: conflicts.length - songs }) });
 }
 
 /**
@@ -73,11 +69,11 @@ export function summaryText(conflicts) {
  */
 export function summaryContent(conflicts) {
   return html`
-    <h2 class="dialog__title" id="${TITLE_ID}">Changed on both sides</h2>
+    <h2 class="dialog__title" id="${TITLE_ID}">${t('syncConflicts.title')}</h2>
     <div class="dialog__content"><p>${summaryText(conflicts)}</p></div>
     <div class="dialog__buttons">
       <button class="pill-button pill-button--plain-outline" type="button" value="cancel" data-dialog-choice data-dialog-safe autofocus>${t('common.cancel')}</button>
-      <button class="pill-button pill-button--accent" type="button" data-action="${CONFLICT_ACTIONS.resolve}">Resolve</button>
+      <button class="pill-button pill-button--accent" type="button" data-action="${CONFLICT_ACTIONS.resolve}">${t('syncConflicts.resolve')}</button>
     </div>
   `;
 }
@@ -89,8 +85,7 @@ export function summaryContent(conflicts) {
  * @returns {string}
  */
 export function conflictTitle(conflict) {
-  if (conflict.kind === 'setlist') return `${conflict.mine.name} (setlist)`;
-  return `${conflict.mine.title} — ${conflict.mine.artist || 'Unknown artist'}`;
+  return conflict.kind === 'setlist' ? setlistLine(conflict.mine.name) : songLine(conflict.mine);
 }
 
 /**
@@ -115,12 +110,12 @@ export function versionDetails(version, kind, now) {
   const time = versionTime(version.updatedAt, now);
   if (kind === 'setlist') {
     const setlist = /** @type {import('../../domain/setlists.js').Setlist} */ (version);
-    return html`${time} · ${setlist.name} · ${plural(setlist.songIds.length, 'song', 'songs')}`;
+    return html`${time} · ${setlist.name} · ${t('common.songs', { count: setlist.songIds.length })}`;
   }
   const song = /** @type {import('../../domain/songs.js').Song} */ (version);
   const shift = song.transpose ? ` (${shiftText(song.transpose)})` : '';
   const key = song.key ? html` · ${keyChip(song.key)}${shift}` : (shift && html` ·${shift}`);
-  return html`${time}${key} · ${plural(lineCount(song.text), 'line', 'lines')}`;
+  return html`${time}${key} · ${t('syncConflicts.lines', { count: lineCount(song.text) })}`;
 }
 
 /**
@@ -130,7 +125,7 @@ export function versionDetails(version, kind, now) {
  * @returns {string}
  */
 export function tagsLine(song) {
-  return song.tags?.length ? `Tags: ${song.tags.join(', ')}` : 'No tags';
+  return song.tags?.length ? t('syncConflicts.tags', { tags: song.tags.join(', ') }) : t('syncConflicts.noTags');
 }
 
 /**
@@ -140,7 +135,7 @@ export function tagsLine(song) {
  * @returns {string}
  */
 export function noteLine(song) {
-  return song.privateNote ? `Private note: ${song.privateNote}` : 'No private note';
+  return song.privateNote ? t('syncConflicts.note', { note: song.privateNote }) : t('syncConflicts.noNote');
 }
 
 /**
@@ -162,19 +157,19 @@ export function stepContent(conflicts, index, now) {
       ${showNote && html`<p class="sync-version__details sync-version__note">${noteLine(record)}</p>`}
     </div>`;
   return html`
-    <p class="sync-conflicts__counter">${index + 1} of ${conflicts.length}</p>
+    <p class="sync-conflicts__counter">${t('syncConflicts.counter', { number: index + 1, all: conflicts.length })}</p>
     <h2 class="dialog__title" id="${TITLE_ID}" tabindex="-1" autofocus>${conflictTitle(conflict)}</h2>
     <div class="dialog__content">
-      ${version('This device', conflict.mine)}
-      ${version('Your cloud', conflict.cloud)}
+      ${version(t('syncConflicts.thisDevice'), conflict.mine)}
+      ${version(t('syncConflicts.yourCloud'), conflict.cloud)}
     </div>
     <div class="dialog__buttons">
       ${CHOICES.map(({ value, label, variant }) => html`
-        <button class="pill-button pill-button--${variant}" type="button" data-action="${CONFLICT_ACTIONS.choose}" data-choice="${value}">${label}</button>
+        <button class="pill-button pill-button--${variant}" type="button" data-action="${CONFLICT_ACTIONS.choose}" data-choice="${value}">${label()}</button>
       `)}
     </div>
     ${remaining > 0 && html`<ul class="dialog-list sync-conflicts__same">${checkboxRow({
-      action: CONFLICT_ACTIONS.sameForRest, item: 'rest', checked: false, content: html`<span>Do the same for the remaining ${remaining}</span>`,
+      action: CONFLICT_ACTIONS.sameForRest, item: 'rest', checked: false, content: html`<span>${t('syncConflicts.sameForRest', { count: remaining })}</span>`,
     })}</ul>`}
     <div class="sync-conflicts__nav">
       ${index > 0 && html`<button class="pill-button pill-button--plain" type="button" data-action="${CONFLICT_ACTIONS.back}">${t('common.back')}</button>`}

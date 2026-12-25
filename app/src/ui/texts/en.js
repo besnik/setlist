@@ -29,6 +29,12 @@ export default {
   'common.fullScreen': 'Full screen',
   'common.songs': { one: '{count} song', other: '{count} songs' },
   'common.setlists': { one: '{count} setlist', other: '{count} setlists' },
+  // Songs and setlists counted together: {songs} and {setlists} are finished counts, "3 songs" and "1 setlist".
+  'common.songsAndSetlists': '{songs} and {setlists}',
+  // A setlist in a list that also has songs; {name} is its name.
+  'common.setlistLine': '{name} (setlist)',
+  // The choice to keep both versions of what differs (an import, a sync).
+  'common.keepBoth': 'Keep both',
   'common.version': 'Version {version}',
   'common.unknownArtist': 'Unknown artist',
   // How many songs or setlists are checked in a list, for both: write "Selected: 2" where the word would need a gender; plural forms are allowed.
@@ -350,6 +356,120 @@ export default {
   'export.export': 'Export',
   'export.noSetlists': 'No setlists yet.',
   'export.readFailed': "Could not read your songs. The device's storage is not available.",
+
+  // Import file: why a file cannot be imported. The title of the message is `menu.importFile`.
+  'import.error.notRead': 'Could not read the file.',
+  'import.error.tooBig': 'The file is too big: {size} MB, at most {max} MB.',
+  'import.error.notSetlistFile': 'This is not a Setlist file.',
+  'import.error.newerVersion': 'This file was made by a newer version of Setlist. Update the app, then import it again.',
+  'import.error.tooManySongs': 'The file holds too many songs: {count}, at most {max}.',
+  'import.error.tooManySetlists': 'The file holds too many setlists: {count}, at most {max}.',
+  'import.error.noItems': 'The file has no songs or setlists.',
+  'import.error.notText': 'This is not a Setlist file or a song text.',
+  'import.error.notUtf8': 'Could not read the song text. Save the file as UTF-8 text, then import it again.',
+  'import.error.emptyFile': 'The file is empty.',
+  // {length} is the count written as "61 200"; it is always more than {max}, "50 000".
+  'import.error.textTooLong': { one: 'The song text is too long: {length} character, at most {max}.', other: 'The song text is too long: {length} characters, at most {max}.' },
+  'import.saveFailed': "Could not import. The device's storage is full or not available. Nothing was changed.",
+  // The question when songs or setlists of the file differ from those on the device; the second title when a setlist is among them.
+  'import.conflicts.titleSongs': 'Some songs differ from yours',
+  'import.conflicts.titleItems': 'Some items differ from yours',
+  'import.conflicts.label': 'These differ from your versions:',
+  // The last line of a long list; plural forms are allowed.
+  'import.conflicts.more': 'and {count} more',
+  // "Mine" is my version of each song and setlist that differs, one or more.
+  'import.conflicts.replace': 'Replace mine',
+  'import.conflicts.skip': 'Skip',
+  // The line above that list: "In the file: 12 new songs and 1 new setlist, 3 songs you already have, 2 songs that differ."
+  // {parts} are up to three texts with commas between them: new, already, differ. {items} is "3 songs", "1 setlist"
+  // or "3 songs and 1 setlist", and the form is chosen by all of them together (2 songs and 3 setlists: the form of 5).
+  // So no word may agree with {items} in gender or number: put {items} last, "you already have {items}", "different: {items}".
+  'import.summary': 'In the file: {parts}.',
+  'import.newSongs': { one: '{count} new song', other: '{count} new songs' },
+  'import.newSetlists': { one: '{count} new setlist', other: '{count} new setlists' },
+  'import.summary.already': '{items} you already have',
+  'import.summary.differ': { one: '{items} that differs', other: '{items} that differ' },
+  // The result, one line each; {items} is "12 songs", "1 setlist" or "12 songs, 1 setlist".
+  'import.done': 'Import done',
+  'import.nothing': 'Nothing to import',
+  'import.added': 'Added: {items}.',
+  'import.replaced': 'Replaced: {items}.',
+  'import.already': 'Already on this device: {items}.',
+  // The form is chosen by all the items together, so no word may agree with {items} in gender or number: "Skipped as different: {items}. Your versions stay."
+  'import.skipped': { one: 'Skipped: {items} that differs, yours was kept.', other: 'Skipped: {items} that differ, yours were kept.' },
+  // Here {items} is made of the two texts below.
+  'import.leftOut': 'Left out: {items}.',
+  'import.damagedSongs': { one: '{count} damaged song', other: '{count} damaged songs' },
+  'import.damagedSetlists': { one: '{count} damaged setlist', other: '{count} damaged setlists' },
+
+  // The setlist a leader sent, saved to the user's songs: the title of the message, then the same question and result as an import.
+  'guestSetlist.save': 'Save to my library',
+  'guestSetlist.saveFailed': "Could not save the setlist. The device's storage is full or not available. Nothing was changed.",
+  // {parts} as in `import.summary`.
+  'guestSetlist.summary': 'In the setlist: {parts}.',
+  'guestSetlist.saved': 'Saved to your library',
+  'guestSetlist.alreadySaved': 'Already in your library',
+
+  // The Sync section of Settings; {cloud} is the name of the provider, "Google Drive".
+  // On a test address of the app; {address} is the right one.
+  'sync.preview': 'Sync works only in the app at {address}.',
+  'sync.intro': 'Keep your songs and setlists the same on all your devices. They are stored in a hidden folder of your own {cloud}.',
+  // The same when there are more providers to choose from.
+  'sync.introAnyCloud': 'Keep your songs and setlists the same on all your devices. They are stored in a hidden folder of your own cloud.',
+  'sync.connect': 'Connect {cloud}',
+  'sync.never': 'Not synced yet',
+  // {when} is `time.todayAt` or `time.dateAt`.
+  'sync.last': 'Last synced {when}',
+  'sync.now': 'Sync now',
+  // On the same button while it works.
+  'sync.syncing': 'Syncing…',
+  'sync.disconnect': 'Disconnect',
+  // How a sync ended. {count} changes came to this device, {sent} went to the cloud; either may be 0. {sent} does not choose a form: write it without a noun, "sent: {sent}".
+  'sync.synced': { one: 'Synced. {count} change received, {sent} sent.', other: 'Synced. {count} changes received, {sent} sent.' },
+  'sync.upToDate': 'Synced. Everything was up to date.',
+  'sync.cancelled': 'Sync cancelled. Nothing was changed.',
+  'sync.signInCancelled': 'Not connected. You cancelled the sign-in.',
+  'sync.signInNotFinished': 'Sign-in did not finish. Try again.',
+  // {link} is the next text, a link.
+  'sync.disconnected': "Disconnected. Your copy in {cloud} stays. To remove the app's access, open {link}.",
+  // {account} is the name of the company, "Google".
+  'sync.accountSettings': "your {account} account's settings",
+  'sync.failed.offline': 'You are offline. Connect to the internet and try again.',
+  'sync.failed.denied': '{cloud} refused access. Connect again.',
+  'sync.failed.cloudFull': 'Your {cloud} is full. Nothing was sent.',
+  'sync.failed.tooBig': 'Your library is too big to sync. Nothing was sent.',
+  'sync.failed.busy': 'Another device was syncing at the same time. Try again.',
+  'sync.failed.changedMeanwhile': 'Another device synced meanwhile. Sync again.',
+  'sync.failed.storage': "Could not save on this device. The device's storage is full or not available. Nothing was changed.",
+  'sync.failed.newerVersion': 'Update the app on this device, then sync again.',
+  'sync.failed.damaged': 'The copy in {cloud} cannot be read. Nothing was changed.',
+  'sync.failed.unavailable': '{cloud} is not available now. Try again later.',
+
+  // The question of a sync about what was changed on the device and in the cloud, then one step for each song or setlist.
+  'syncConflicts.title': 'Changed on both sides',
+  // {items} is "3 songs", "1 setlist" or "3 songs and 1 setlist"; the form is chosen by all of them together, so no word may agree with {items} in gender or number: "Changes on this device and in your cloud since the last sync: {items}."
+  'syncConflicts.summary': {
+    one: '{items} was changed on this device and in your cloud since the last sync. Decide for each which version to keep.',
+    other: '{items} were changed on this device and in your cloud since the last sync. Decide for each which version to keep.',
+  },
+  'syncConflicts.resolve': 'Resolve',
+  // The step: the second of 4.
+  'syncConflicts.counter': '{number} of {all}',
+  // The two versions, each a heading with its details below.
+  'syncConflicts.thisDevice': 'This device',
+  'syncConflicts.yourCloud': 'Your cloud',
+  // The length of a song's text.
+  'syncConflicts.lines': { one: '{count} line', other: '{count} lines' },
+  'syncConflicts.tags': 'Tags: {tags}',
+  'syncConflicts.noTags': 'No tags',
+  'syncConflicts.note': 'Private note: {note}',
+  'syncConflicts.noNote': 'No private note',
+  // "Mine" is the version on this device, of one song or setlist (of more with the checkbox below).
+  'syncConflicts.keepMine': 'Keep mine',
+  // The version in the cloud.
+  'syncConflicts.keepCloud': "Keep the cloud's",
+  // A checkbox; {count} are the songs and setlists after this one; plural forms are allowed.
+  'syncConflicts.sameForRest': 'Do the same for the remaining {count}',
 
   // The About screen.
   'about.pitch': 'Your songs and setlists, ready for the stage.',

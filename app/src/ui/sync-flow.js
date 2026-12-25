@@ -29,12 +29,13 @@ import { getSyncState, saveConnection } from '../data/sync/sync-state.js';
 import { forgetSyncBase } from '../data/library-repository.js';
 import { STORAGE_FAILURES } from '../data/database.js';
 import { delegate } from './events.js';
-import { render } from './html.js';
+import { html, render } from './html.js';
 import { log } from './log.js';
 import { takeSyncSignIn } from './sync-sign-in.js';
 import { askSyncConflicts } from './sync-conflicts.js';
 import {
-  SYNC_ACTIONS, SYNC_MESSAGES, SYNC_MESSAGE_CLASS, disconnectedMessage, failureMessage, syncMessage, syncSection, syncedMessage,
+  SYNC_ACTIONS, SYNC_MESSAGE_CLASS, cancelledMessage, disconnectedMessage, failureMessage, signInCancelledMessage,
+  signInNotFinishedMessage, syncSection, syncedMessage,
 } from './components/sync-section.js';
 
 /**
@@ -95,7 +96,7 @@ export function startSyncFlow(card, loaded) {
         const line = card.querySelector(`.${SYNC_MESSAGE_CLASS}`);
         if (line === null) return;
         line.classList.toggle(`${SYNC_MESSAGE_CLASS}--failure`, message.failure);
-        render(line, syncMessage(message));
+        render(line, html`${message.text}`);
       });
     }
     if (focus && hadFocus) /** @type {HTMLElement | null} */ (card.querySelector('button:not(:disabled)'))?.focus({ preventScroll: true });
@@ -134,7 +135,7 @@ export function startSyncFlow(card, loaded) {
   // The line of a run that ended; refused access disconnects.
   const messageOf = async (/** @type {import('../data/sync/sync-run.js').SyncOutcome} */ outcome, connector) => {
     if (outcome.status === 'synced') return syncedMessage(outcome.received, outcome.sent);
-    if (outcome.status !== 'failed') return SYNC_MESSAGES.cancelled;
+    if (outcome.status !== 'failed') return cancelledMessage();
     logFailure(outcome);
     if (outcome.reason === 'denied' && !(await disconnectedOrLogged())) return failureMessage('storage', connector.name);
     return failureMessage(outcome.reason, connector.name);
@@ -194,7 +195,7 @@ export function startSyncFlow(card, loaded) {
       const code = syncErrorCode(error);
       log[code === null ? 'error' : 'warn'](`Could not connect ${connector.name}`, error);
       const notFinished = code === 'sign-in-needed' || code === 'sign-in-cancelled' || code === 'remote-changed';
-      show(notFinished ? SYNC_MESSAGES.signInNotFinished : failureMessage(code ?? 'unavailable', connector.name));
+      show(notFinished ? signInNotFinishedMessage() : failureMessage(code ?? 'unavailable', connector.name));
       return;
     }
     state = await getSyncState();
@@ -209,8 +210,8 @@ export function startSyncFlow(card, loaded) {
     const connector = connectorOf(answer.provider);
     if (connector === null) return;
     const connectedHere = state.provider === connector.id;
-    if (answer.result === 'cancelled') show(connectedHere ? SYNC_MESSAGES.cancelled : SYNC_MESSAGES.signInCancelled);
-    else if (answer.result === 'not-finished' || (state.provider !== null && !connectedHere)) show(SYNC_MESSAGES.signInNotFinished);
+    if (answer.result === 'cancelled') show(connectedHere ? cancelledMessage() : signInCancelledMessage());
+    else if (answer.result === 'not-finished' || (state.provider !== null && !connectedHere)) show(signInNotFinishedMessage());
     else if (connectedHere) await runSync(connector);
     else await finishConnect(connector);
   };
@@ -223,7 +224,7 @@ export function startSyncFlow(card, loaded) {
   continueSignIn().catch((error) => {
     log.error('Could not continue the sign-in', error);
     syncing = false;
-    show(SYNC_MESSAGES.signInNotFinished);
+    show(signInNotFinishedMessage());
   });
   // Back from the sign-in page with the browser's Back: the page comes from the
   // back-forward cache as it was left, busy.

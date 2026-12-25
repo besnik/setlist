@@ -23,7 +23,8 @@ import { saveToLibrary } from './library-import.js';
 import { askInLibrary, showMessage } from './library-message.js';
 import { NEW_SONG_HASH } from './routes.js';
 import { handText } from './song-draft.js';
-import { FILE_READ_FAILURE, FILE_WORDS, IMPORT_TITLE, fileErrorText, songTextErrorText } from './components/import-message.js';
+import { t } from './texts.js';
+import { fileErrorText, fileWords, songTextErrorText } from './components/import-message.js';
 
 /**
  * Import file: choose, read and check a file; a song text goes to the New song form;
@@ -36,18 +37,18 @@ export async function importFile(button, navigation) {
   if (!chosen) return;
   const sizeError = fileSizeError(chosen.size);
   if (sizeError) {
-    await showMessage(IMPORT_TITLE, [fileErrorText(sizeError)], button);
+    await showMessage(t('menu.importFile'), [fileErrorText(sizeError)], button);
     return;
   }
   const file = await readFileText(chosen);
   if (file === null) {
-    await showMessage(IMPORT_TITLE, [FILE_READ_FAILURE], button);
+    await showMessage(t('menu.importFile'), [t('import.error.notRead')], button);
     return;
   }
   if (importKind(chosen.name, file.text) === 'song-text') {
     const error = songTextError(file);
     if (error) {
-      await showMessage(IMPORT_TITLE, [songTextErrorText(error)], button);
+      await showMessage(t('menu.importFile'), [songTextErrorText(error)], button);
       return;
     }
     if (!button.isConnected) return; // the screen was left while the file was read
@@ -57,11 +58,11 @@ export async function importFile(button, navigation) {
   }
   const read = readLibraryFile(file.text);
   if (!read.ok) {
-    await showMessage(IMPORT_TITLE, [fileErrorText(read.error)], button);
+    await showMessage(t('menu.importFile'), [fileErrorText(read.error)], button);
     return;
   }
 
-  const changed = await saveToLibrary(read.file, { words: FILE_WORDS, ask: (question) => askInLibrary(question, button) });
+  const changed = await saveToLibrary(read.file, { words: fileWords(), ask: (question) => askInLibrary(question, button) });
   // The screen loads again in place (the same address), with the new songs and
   // setlists — unless it is gone already (the More button left the page with it).
   // The new More button gets the focus, as the old one had it.
