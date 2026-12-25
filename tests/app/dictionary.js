@@ -2,6 +2,8 @@
 // tests/app/unit/dictionaries.test.js on every language of the app: what is wrong in it
 // against the English one, each problem with the language and the key.
 
+import { keysOf } from '../../tools/check-texts.js';
+
 /** @typedef {import('../../app/src/ui/texts/languages.js').Dictionary} Dictionary */
 
 const placeholdersOf = (text) => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map(([, name]) => name))].sort().join(', ');
@@ -28,6 +30,18 @@ export function dictionaryProblems({ code, complete }, texts, keptInEnglish, eng
     ...[...new Set([...Object.keys(texts), ...keptInEnglish])].filter((key) => !(key in english)).map((key) => problem(key, 'is not a key of English. Remove it.')),
     ...Object.keys(texts).filter((key) => key in english).flatMap((key) => textProblems(code, texts[key], english[key]).map((what) => problem(key, what))),
   ];
+}
+
+/**
+ * The keys a dictionary file has twice. Read from its text: an import keeps only the last of the two.
+ * @param {string} code
+ * @param {string} source the text of the file
+ * @returns {string[]}
+ */
+export function repeatedKeys(code, source) {
+  const keys = keysOf(source);
+  const repeated = new Set(keys.filter((key, index) => keys.indexOf(key) !== index));
+  return [...repeated].map((key) => `${code}: '${key}' is there twice; the last one hides the others. Remove or rename one.`);
 }
 
 /** What is wrong with one text; the English one against itself is checked for everything but being the same. */

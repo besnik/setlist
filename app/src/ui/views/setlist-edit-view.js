@@ -10,7 +10,7 @@
 // (editHeaderLine, editSongList, editFailure).
 
 import { html } from '../html.js';
-import { artistName } from '../components/artist-name.js';
+import { artistName } from '../wording/artist-name.js';
 import { backButton } from '../components/back-button.js';
 import { dialog } from '../components/dialog.js';
 import { failureMessage } from '../components/failure-message.js';

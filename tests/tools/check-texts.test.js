@@ -50,11 +50,10 @@ test('a text outside the dictionaries fails, in ui/ and domain/ only', () => {
   assert.deepEqual(textProblems(sources).map((problem) => problem.split(' ')[0]), [`${VIEW}:1:`, `${DOMAIN}:1:`]);
 });
 
-test('an unknown key, an unused one and one written twice fail', () => {
+test('an unknown key and an unused one fail', () => {
   const used = `${IMPORT}x(t('a.one'), tParts(\n  'a.two', { one }));`;
   assert.deepEqual(textProblems({ [EN]: english('a.one', 'a.two'), [VIEW]: used }), []);
-  const [twice, unknown, unused] = textProblems({ [EN]: english('a.one', 'a.one', 'a.old'), [VIEW]: used });
-  assert.match(twice, /has the key 'a\.one' twice/);
+  const [unknown, unused] = textProblems({ [EN]: english('a.one', 'a.old'), [VIEW]: used });
   assert.match(unknown, /x-view\.js:2: asks for the text 'a\.two'/);
   assert.match(unused, /the key 'a\.old' is used nowhere/);
 });

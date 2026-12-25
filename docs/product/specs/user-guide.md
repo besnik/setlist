@@ -84,6 +84,7 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
   - each file holds only its text and the markup; the look lives in one shared style sheet, `app/guide/guide.css`, so a translation never copies a style;
   - all language files sit in the same folder, so they link the app's files by the same relative paths (`../`, `../styles/…`, `guide.css`) and a translation copies no path; the same files work at every address — prod, previews, an own domain later; the only absolute address is the canonical link (see *Search engines*);
   - the chapter anchors are the same in every language (see *Contents*).
+- Rule: a unit test goes through every page of `app/guide/` *(T-273)* and fails when one has other chapters, or in another order, than the English one, when a name in italics is no text of the app in the language of the page (names of the browser and the phone are on a short list in the test), or when *Back* or the subject of the contact e-mail is not the app's text in that language.
 
 ### Search engines *(M211)*
 

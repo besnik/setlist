@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.25.18';
+const VERSION = '2026.12.25.19';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -138,6 +138,7 @@ const FILES = [
   'src/ui/texts/en.js',
   'src/ui/texts/languages.js',
   'src/ui/texts/sk.js',
+  'src/ui/wording/artist-name.js',
   'src/ui/wording/day-time.js',
   'src/ui/wording/field-errors.js',
   'src/ui/wording/library-items.js',
@@ -150,7 +151,6 @@ const FILES = [
   'src/ui/components/flag.js',
   'src/ui/components/language-section.js',
   'src/ui/components/ai-prompt-dialog.js',
-  'src/ui/components/artist-name.js',
   'src/ui/components/back-button.js',
   'src/ui/components/checkbox-row.js',
   'src/ui/components/chordpro-sheet.js',

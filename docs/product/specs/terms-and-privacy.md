@@ -38,6 +38,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 ### Language *(M213)*
 
 - Rule: English only for now, `lang="en"` (CEO, 2026-12-19). Slovak and Czech come together in [M311](../../plan/milestones/M311-guide-and-landing-translations.md), at the latest before stage 3, as `terms/sk.html` and `terms/cs.html` (the guide's pattern).
+- Rule: a unit test goes through every page of `app/terms/` *(T-273)* and fails when one has other sections, or in another order, than the English one, or when *Back* is not the app's text in the language of the page.
 
 ### Contents *(M213)*
 
