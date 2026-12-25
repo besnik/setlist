@@ -1,5 +1,5 @@
 // The layout sweep (docs/harness/testing.md, "Which kind of test"): every screen,
-// dialog and panel once on a 320 px phone in every translated language, and the centered
+// dialog and panel once on a 320 px phone in every offered language, and the centered
 // column on a wide screen.
 // Rules (product specs, Screen sizes and the screens' UX self-checks): the page never
 // scrolls sideways, touch targets are at least 44 px, no label of a button or tab is cut,
@@ -12,7 +12,6 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { LANGUAGES } from '../../../app/src/ui/texts/languages.js';
 import { setLanguage, t } from '../../../app/src/ui/texts.js';
-import { offerSlovak } from '../offer-slovak.js';
 import { inStore } from '../stored.js';
 import { expectNear, PIXEL_TOLERANCE } from '../pixels.js';
 
@@ -424,15 +423,13 @@ async function sweep(page) {
   });
 }
 
-// One test per translated language (complete, so also before it is offered): the longer
-// texts are what a narrow phone may not hold.
-for (const { code, name, offered } of LANGUAGES.filter(({ complete }) => complete)) {
+// One test per offered language: the longer texts are what a narrow phone may not hold.
+for (const { code, name } of LANGUAGES.filter(({ offered }) => offered)) {
   test.describe(name, () => {
-    // Automatic takes the browser's language. A blocked service worker: for offerSlovak.
-    test.use({ locale: code, serviceWorkers: offered ? 'allow' : 'block' });
+    // Automatic takes the browser's language.
+    test.use({ locale: code });
 
     test(`every screen fits a 320 px phone in ${name}`, async ({ page }) => {
-      if (!offered) await offerSlovak(page);
       await setLanguage(code);
       await sweep(page);
     });

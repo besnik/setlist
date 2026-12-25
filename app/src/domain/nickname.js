@@ -1,11 +1,19 @@
 // The nickname of the device's user in live rooms (live-room.md, *Live room in Settings*
 // and *Join a room*): its longest length, its one form and what of it can be seen. The server checks a nickname
-// again when somebody asks to join (worker/src/messages.js) and takes the length from here. Pure.
+// again when somebody asks to join (worker/src/messages.js) and takes the length and the reserved words from here. Pure.
 
 import { cleanLine } from './song-fields.js';
 
 /** The longest nickname, in UTF-16 code units, as a text field counts them. */
 export const MAX_NICKNAME_LENGTH = 24;
+
+/**
+ * The word for the leader in every offered language (the key 'liveRoom.leader' of its
+ * dictionary): each member sees the leader by the one of their own language, so no member
+ * may take any of them (languages.md, *Reserved nicknames*). In lower case: they are only
+ * compared, letter case ignored.
+ */
+export const RESERVED_NICKNAMES = Object.freeze(['leader', 'kapelník']);
 
 // Characters that show nothing: the ones Unicode tells a font to leave out (joiners, the
 // soft hyphen, variation selectors), control and format characters. The Hangul fillers and

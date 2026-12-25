@@ -1,8 +1,7 @@
 // The Settings screen (product spec settings.md, "Settings screen" and "Reset data";
 // UX "Settings screen" and "Reset question and failure message"): the back button,
 // the header "Settings" and the settings grouped in sections, each with a section
-// heading and a card: Language (M310, components/language-section.js; not shown while only
-// one language is offered), Chords (M10) with the radio choice Chord notation, Play mode
+// heading and a card: Language (M310, components/language-section.js), Chords (M10) with the radio choice Chord notation, Play mode
 // (T-095) with the checkbox row Show videos in play mode, Theme (M101) with the radio
 // choice Theme and below it the round swatches of Accent colour (T-154), Sync (M104, components/sync-section.js), Live room
 // (T-220, components/live-room-section.js), then Data: a short text and
@@ -89,7 +88,6 @@ const accentNames = () => ({
  *   the device's preferences shown, and the first state of the Sync card
  */
 export function settingsView({ language, chordNotation, playVideo, theme, accent, nickname, bandKey, guest, inRoom, sync }) {
-  const choosesLanguage = language.languages.length > 1;
   return html`
     ${backButton(t('common.back'))}
     <header class="page-header settings-header">
@@ -97,14 +95,14 @@ export function settingsView({ language, chordNotation, playVideo, theme, accent
         <h1>${t('menu.settings')}</h1>
       </div>
     </header>
-    ${choosesLanguage && section('language', t('settings.language'), languageRow(language, headingIdOf('language')), LANGUAGE_ICON)}
+    ${section('language', t('settings.language'), languageRow(language, headingIdOf('language')), LANGUAGE_ICON)}
     ${section('chords', t('settings.chords'), chordsContent(chordNotation))}
     ${section('play-mode', t('settings.playMode'), playModeContent(playVideo))}
     ${section('theme', t('settings.theme'), themeContent(theme, accent))}
     ${section('sync', t('settings.sync'), syncSection(sync))}
     ${section('live-room', t('liveRoom.title'), liveRoomSection({ nickname, bandKey }))}
     ${section('data', t('settings.data'), dataContent())}
-    ${choosesLanguage && languageDialog(language)}
+    ${languageDialog(language)}
     ${resetQuestion(guest, inRoom)}
     ${resetFailure()}
     ${bandKeyDialog({ confirm: t('settings.saveKey') })}

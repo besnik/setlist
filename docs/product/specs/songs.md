@@ -427,7 +427,7 @@ The musician's own songbook: type in or paste a song, save it, edit it, delete i
 - Rule: given an edit address of a song that does not exist (e.g. deleted), then the Songs screen shows and the address becomes the Songs screen address, as for an unknown song.
 - Rule: the bottom of the edit form shows a muted line with the short id and the dates, e.g. `ID 3f2a91 · added 28 Nov 2026 · edited 2 Dec 2026`:
   - The short id is the first six characters of the id; an id that was not made at random (the sample songs) is shown whole, e.g. `ID sample-amazing-grace`.
-  - Dates are in English *(planned, M310: in the language of the app, [languages.md](languages.md#sentences-numbers-and-dates-m310-planned))*, day, short month and year, in the device's time zone. "· edited …" is left out while the song was never edited after it was added.
+  - Dates are in the language of the app ([languages.md](languages.md#sentences-numbers-and-dates-m310)), day, short month and year, in the device's time zone. "· edited …" is left out while the song was never edited after it was added.
   - Only the edit form shows this line: not the add form, not the Song view (it keeps only the source line), not the song list.
 
 **Delete**
