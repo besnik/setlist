@@ -1,7 +1,7 @@
 # T-275 — The guide in Slovak
 
 - **Description:** The user guide translated to Slovak, the language switch on both guides, the current name of Chrome's install item.
-- **PR:** #PR
+- **PR:** [#405](https://github.com/besnik/setlist/pull/405)
 - **Date:** 2026-12-25
 
 ## Lead runs
