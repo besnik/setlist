@@ -150,16 +150,12 @@ The layout:
 
 The sizes, spacing and line length live in `app/guide/guide.css`.
 
-- **The language switch** *(M311; chosen from a prototype in T-274, CEO, 2026-12-25: variant B)*: on the row of *Back*, at its other end, a pill like *Back* with the flag and the name of the language shown and an arrow down. It opens a card with a row for each language: flag, name, and a tick at the one shown. The flags are those of the *Language* setting ([languages.md](languages.md#ux-and-visual-design)), never alone: a flag stands for a country. Each row at least 44 px high; it fits a 320 px phone; it is not printed.
-  - Rejected: **A — quiet links** beside *Back* (every language in sight and one tap, but on a 320 px phone they fall to a line of their own) and **C — a bar with flags** on a line of its own (pushes the text down; a fourth language does not fit a phone).
+- **The language switch** *(M311; CEO, 2026-12-25, from a prototype)*: on the row of *Back*, at its other end, a pill like *Back* with the flag and the name of the language shown and an arrow down. It opens a card with a row for each language: flag, name, and a tick at the one shown. The flags are those of the *Language* setting ([languages.md](languages.md#ux-and-visual-design)), never alone: a flag stands for a country. Each row at least 44 px high; it fits a 320 px phone; it is not printed.
+  - Not plain links beside *Back* (on a 320 px phone they fall to a line of their own) and not a bar with flags on a line of its own (it pushes the text down, and a fourth language does not fit a phone).
 
 ## Notes for Design / Engineering
 
-For M311 (working notes, removed when it closes):
-
-- A translated guide joins `TRANSLATIONS` of `domain/page-address.js`; `static-page-languages.test.js` then names what its pages miss (the switch, the `hreflang` links). How the pages, the switch and *Back* work: [ARCHITECTURE.md](../../../ARCHITECTURE.md#static-pages-and-their-languages).
-- `sw.js`: every new page goes into `FILES`. `terms-page.test.js` and `user-guide.test.js` check that. The service worker and the dev server already know `/guide/sk` and `/terms/sk`.
-- No ADR, no dependency.
+How the pages in more languages, the switch and *Back* work, and what a further language needs: [ARCHITECTURE.md — Static pages and their languages](../../../ARCHITECTURE.md#static-pages-and-their-languages).
 
 The files of the guide and the one rule for every form of a page's address (service worker and dev server) are described in [ARCHITECTURE.md](../../../ARCHITECTURE.md#offline-and-updates); the preview strip on every page in [ARCHITECTURE.md — Addresses](../../../ARCHITECTURE.md#addresses) (*CI*) and the header of `tools/build.js`.
 

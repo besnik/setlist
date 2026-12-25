@@ -14,7 +14,7 @@ Renumbered on 2026-12-09 (old names stay in commits, pull requests and the [cost
 |---|---|---|
 | **1 — Me** | The CEO's own use: English interface, sync through Google Drive, tech debt paid early | The CEO uses the app on gigs and across their devices |
 | **2 — Friends** | A few friends, solo players; English is enough, the app says it is a test version | Friends use it without data loss and without help |
-| **3 — Facebook group** | The Slovak and Czech community; Slovak and Czech interface, the own domain, band features when demand shows | — |
+| **3 — Facebook group** | The Slovak and Czech community; Slovak and Czech interface, band features when demand shows | — |
 | **4 — Future** | Paid features: whatever costs money per user (accounts, lasting bands, attachments, history of changes). No milestones yet; ideas go to the [inbox](inbox.md) | — |
 
 Rule for phase 4: what costs the owner money per user goes to a paid plan; what costs nothing (for example another cloud connector) stays free.
@@ -63,13 +63,13 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 
 ### Phase 3 — Facebook group
 
-The own domain comes before this phase at the latest ([inbox](inbox.md)); prod is on `setlist.halitestudios.workers.dev` since [M103](milestones/M103-deploy-and-environments.md). More cloud providers for sync come only if people ask.
+The own domain does not hold this phase back: it waits until the financing of the app is solved (CEO, 2026-12-25; [inbox](inbox.md)). Prod is on `setlist.halitestudios.workers.dev` since [M103](milestones/M103-deploy-and-environments.md). More cloud providers for sync come only if people ask.
 
 | Milestone | Goal | Status |
 |---|---|---|
 | [M300 — Live room](milestones/M300-live-room.md) | A band shares a setlist through a temporary room with a PIN, without accounts, the leader approves who joins, and the followers move along when the leader switches songs; rooms only for bands invited by the CEO (band access keys); a small server of ours on Durable Objects | done |
 | [M310 — The app in Slovak and Czech](milestones/M310-slovak-and-czech.md) | The whole app in Slovak and Czech (English stays the source and the fallback); a *Language* choice in Settings; all texts first moved into one place; done last, before the app is shared with people | done |
-| [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | in-progress |
+| [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | done |
 
 ### Phase 4 — Future
 
