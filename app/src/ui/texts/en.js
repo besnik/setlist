@@ -17,7 +17,7 @@ export default {
   'common.setlists': { one: '{count} setlist', other: '{count} setlists' },
   'common.version': 'Version {version}',
   'common.unknownArtist': 'Unknown artist',
-  // How many songs or setlists are checked in a list, for both: "Selected: 2" is fine too.
+  // How many songs or setlists are checked in a list, for both: write "Selected: 2" where the word would need a gender; plural forms are allowed.
   'common.selected': '{count} selected',
   // A list to choose songs from (Export songs, Choose songs): the songbook is empty; no song matches the search.
   'common.noSongs': 'No songs yet.',
@@ -83,6 +83,7 @@ export default {
   'mail.bandKey.body': 'Band name: \nContact person: \nE-mail or phone: \n',
 
   // The bar at the bottom of the Songs, Setlists and Band screens; `label` is its name, not seen.
+  // `tabs.songs` is also the heading of the Songs screen.
   'tabs.label': 'Main',
   'tabs.songs': 'Songs',
   'tabs.setlists': 'Setlists',

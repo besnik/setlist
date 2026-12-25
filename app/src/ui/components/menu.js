@@ -14,8 +14,9 @@ import { t } from '../texts.js';
 /**
  * @typedef {'import' | 'export' | 'backup' | 'settings' | 'info' | 'print' | 'full-screen' | 'live'} MenuIcon
  * @typedef {{ label: () => string, value: string, icon: MenuIcon, dividerBefore?: boolean }} MenuItem
- *   label: a function, so the item is in the language shown when the menu is drawn; icon: the picture before the label (ICONS); dividerBefore: a line above the item,
- *   between the groups of a menu
+ *   label: a function, so it is in the language shown when the menu is drawn; icon: the
+ *   picture before the label (ICONS); dividerBefore: a line above the item, between the
+ *   groups of a menu
  */
 
 /** The ids of the More menu and of the place for its messages. */
