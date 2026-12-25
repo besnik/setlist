@@ -11,7 +11,7 @@
 // address). The browser's Back needs no code.
 
 import { appVersion } from '../../data/app-version.js';
-import { FEEDBACK_ADDRESS,feedbackMailto } from '../../domain/feedback-mail.js';
+import { FEEDBACK_ADDRESS, feedbackMailto } from '../../domain/feedback-mail.js';
 import { COPIED_TIME, writeClipboard } from '../clipboard.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';

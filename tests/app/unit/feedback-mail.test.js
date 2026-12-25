@@ -6,7 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FEEDBACK_ADDRESS,SOURCE_CODE_URL, feedbackMailto, mailto } from '../../../app/src/domain/feedback-mail.js';
+import { FEEDBACK_ADDRESS, SOURCE_CODE_URL, feedbackMailto, mailto } from '../../../app/src/domain/feedback-mail.js';
 
 /** Reads a mailto address back: the address, the subject and the body. */
 function readMailto(mailto) {
