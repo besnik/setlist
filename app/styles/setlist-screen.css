@@ -9,7 +9,13 @@
 }
 
 /* Add songs and Play: links styled as pills with their icon; Play, on the right thumb's
-   side, takes more of the width. */
+   side, takes more of the width, but never so much that a longer label is cut. The
+   smaller padding is seen only at 320 px, where Continue needs the room. */
+.setlist-bar .pill-button {
+  min-width: max-content;
+  padding: 0 var(--space-3);
+}
+
 .setlist-bar .setlist-bar__play {
   flex: 1.6;
 }

@@ -80,7 +80,7 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 - A row of the dialog looks like a radio choice, but is a button (the chosen one `aria-current`, with the focus): with radios, the first press of an arrow key would choose and close.
 - **Flags** (CEO, 2026-12-25): a small drawing beside the name, never alone, because a flag stands for a country and not for a language; not an emoji, which Windows does not show. English has the British one, as its dates are written the British way; *Automatic* has the flag of the language it means now. Asked again before a language of several countries (Spanish, Portuguese) is added.
 - Rejected: every language a row of its own in the card (grows with each language), the system's drop-down list (looks different on every device).
-- Slovak and Czech texts are often longer than English ones. Every screen, dialog and panel passes the layout sweep at 320 px in each offered language: no sideways scroll, no cut label of a button or tab, touch targets of 44 px.
+- Slovak and Czech texts are often longer than English ones. Every screen, dialog and panel passes the layout sweep at 320 px in each offered language: no sideways scroll, no cut label of a button or tab, touch targets of 44 px. Where a text does not fit, a shorter word comes first, then the style: the button *Add songs* in the bottom bar of a setlist is only "Pridať" in Slovak, because "Pridať piesne" does not fit beside "Pokračovať" (T-266).
 
 ### Vocabulary
 

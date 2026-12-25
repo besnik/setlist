@@ -53,7 +53,7 @@ The PR names the count and the reasons under *How it was verified* (`open-pr` sk
 
 ### Screen sizes
 
-- **One layout sweep** (`tests/app/e2e/layout.spec.js`) opens every screen at 320 px and on a wide screen and checks that nothing overflows and the touch targets are large enough.
+- **One layout sweep** (`tests/app/e2e/layout.spec.js`) opens every screen at 320 px in every translated language, and on a wide screen, and checks that nothing overflows, no label of a button is cut and the touch targets are large enough. It names the texts by their keys (`t('common.play')`), so a new language joins it once its dictionary is marked complete.
 - A screen's own e2e test does not repeat a size check, and an e2e test does not check exact design pixels (a CSS value is not a behavior). A new screen is added to the sweep.
 
 ### Merged checks
