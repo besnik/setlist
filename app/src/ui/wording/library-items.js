@@ -2,7 +2,7 @@
 // import (import-export.md) and the conflicts of a sync (sync.md), which speak of both.
 // Plain text in the language shown; the caller escapes it.
 
-import { artistName } from '../components/artist-name.js';
+import { artistName } from './artist-name.js';
 import { t } from '../texts.js';
 
 /** "Hallelujah — Leonard Cohen", with "Unknown artist" when it is empty. */

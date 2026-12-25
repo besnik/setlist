@@ -8,7 +8,7 @@
 
 import { html } from '../html.js';
 import { songHash } from '../routes.js';
-import { artistName } from './artist-name.js';
+import { artistName } from '../wording/artist-name.js';
 import { keyChip } from './key-chip.js';
 import { DEFAULT_CHORD_NOTATION, shownKey } from '../../domain/chord-notation.js';
 import { EMPTY_QUERY, matchRange } from '../../domain/song-search.js';

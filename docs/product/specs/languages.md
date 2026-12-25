@@ -56,8 +56,9 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
   - a key does not exist in English (a leftover);
   - its placeholders (`{name}`) are not those of the English text;
   - a plural form is missing (the forms the browser's rules give for whole numbers from 0 to 200 in that language) or one too many;
-  - it holds HTML.
-- Rule: `npm run check` fails when a file of `ui/` or `domain/` has a text for the user outside the dictionaries: letters between the tags of an `html` template or in its `aria-label`, `placeholder`, `title` or `alt`, or a string that reads as a sentence or a label (a capital letter first, or several words, also a number and a word), or a plural made in the code (`count === 1 ? 'song' : 'songs'`). Log lines, messages of thrown errors, values that are only compared, the AI prompt and a short list of names (Setlist, ChordPro, …) are left out. It also fails when the code asks for a key English does not have, when a file asks for a key without importing the function, when a key is put together in the code, when a key is used nowhere, and when English has a key twice.
+  - it holds HTML;
+  - a key is written twice in its file, English too (the second would hide the first) *(T-272)*.
+- Rule: `npm run check` fails when a file of `ui/` or `domain/` has a text for the user outside the dictionaries: letters between the tags of an `html` template or in its `aria-label`, `placeholder`, `title` or `alt`, or a string that reads as a sentence or a label (a capital letter first, or several words, also a number and a word), or a plural made in the code (`count === 1 ? 'song' : 'songs'`). Log lines, messages of thrown errors, values that are only compared, the AI prompt and a short list of names (Setlist, ChordPro, …) are left out. It also fails when the code asks for a key English does not have, when a file asks for a key without importing the function, when a key is put together in the code, and when a key is used nowhere.
 
 ## UX and visual design
 

@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { artistName } from '../../../app/src/ui/components/artist-name.js';
+import { artistName } from '../../../app/src/ui/wording/artist-name.js';
 
 test('the artist is shown as given, "Unknown artist" when empty', () => {
   assert.equal(artistName('Nirvana'), 'Nirvana');

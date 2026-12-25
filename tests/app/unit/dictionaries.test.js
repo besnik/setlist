@@ -1,19 +1,21 @@
 // The dictionaries of the app (product spec languages.md, "Checks" and "Choosing the
 // language"): every language of the list is checked against English, a new one without any
-// change here. The check itself (tests/app/dictionary.js) is tried on small made-up
+// change here, and a key written twice in its file is found. The check itself (tests/app/dictionary.js) is tried on small made-up
 // dictionaries of languages with two, three and four plural forms.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { RESERVED_NICKNAMES } from '../../../app/src/domain/nickname.js';
 import english from '../../../app/src/ui/texts/en.js';
 import { LANGUAGES } from '../../../app/src/ui/texts/languages.js';
-import { dictionaryProblems, pluralForms } from '../dictionary.js';
+import { dictionaryProblems, pluralForms, repeatedKeys } from '../dictionary.js';
 
 for (const language of LANGUAGES) {
   test(`the dictionary ${language.code} is right`, async () => {
     const { default: texts, keptInEnglish = [] } = await language.load();
-    assert.deepEqual(dictionaryProblems(language, texts, keptInEnglish, english), []);
+    const source = readFileSync(new URL(`../../../app/src/ui/texts/${language.code}.js`, import.meta.url), 'utf8');
+    assert.deepEqual([...dictionaryProblems(language, texts, keptInEnglish, english), ...repeatedKeys(language.code, source)], []);
   });
 }
 
@@ -60,6 +62,15 @@ test('a missing key, one left over and one both translated and kept in English a
   assert.match(slovak({ 'x.live': 'Živá miestnosť' })[0], /'x\.live' is translated and also on the list/);
   assert.match(slovak({ 'x.old': 'Staré' })[0], /'x\.old' is not a key of English/);
   assert.match(slovak({}, { kept: [...KEPT, 'x.gone'] })[0], /'x\.gone' is not a key of English/);
+});
+
+test('a key written twice is reported once, a plural form or a text that repeats is not', () => {
+  const file = (...lines) => `export const keptInEnglish = ['x.live'];\nexport default {\n${lines.join('\n')}\n};`;
+  const songs = "'x.songs': { one: 'x.hello', other: 'x.hello' },";
+  assert.deepEqual(repeatedKeys('sk', file("'x.hello': 'Ahoj',", songs, "'x.bye': 'Ahoj',")), []);
+  const problems = repeatedKeys('sk', file("'x.hello': 'Ahoj',", songs, "'x.hello': 'Čau',", "'x.hello': 'Nazdar',"));
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /^sk: 'x\.hello' is there twice/);
 });
 
 test('an empty text, the English text, other placeholders and HTML are reported', () => {

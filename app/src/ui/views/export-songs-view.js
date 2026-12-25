@@ -12,7 +12,7 @@
 import { html } from '../html.js';
 import { DEFAULT_CHORD_NOTATION, shownKey } from '../../domain/chord-notation.js';
 import { actionBar } from '../components/action-bar.js';
-import { artistName } from '../components/artist-name.js';
+import { artistName } from '../wording/artist-name.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { failureMessage } from '../components/failure-message.js';
 import { keyChip } from '../components/key-chip.js';

@@ -20,7 +20,7 @@
 // Private note (songs.md, T-232): below the artist row and its panels (components/song-note.js).
 
 import { html } from '../html.js';
-import { artistName } from './artist-name.js';
+import { artistName } from '../wording/artist-name.js';
 import { chordproSheet } from './chordpro-sheet.js';
 import { transposeChip } from './key-chip.js';
 import { plainSheet } from './plain-sheet.js';

@@ -5,10 +5,10 @@
 //   tags of an `html` template or in its aria-label, placeholder, title or alt, or a string
 //   that reads as a sentence or a label (a capital letter first, or several words). Left
 //   out: log lines, messages of thrown errors, comparisons, the AI prompt and NOT_TEXTS.
-// - A key is written out in the call, t('area.what'), is in en.js once, and is used; the
-//   file that asks for it imports the function.
+// - A key is written out in the call, t('area.what'), is in en.js, and is used; the file
+//   that asks for it imports the function.
 //
-// The dictionaries themselves are checked by tests/app/unit/dictionaries.test.js.
+// The dictionaries themselves, also a key written twice, are checked by tests/app/unit/dictionaries.test.js.
 
 import { scanCode } from './scan-code.js';
 
@@ -50,12 +50,11 @@ export function textProblems(sources) {
   ];
 }
 
-/** The keys: written once in English, written out where they are asked for, known and used. */
+/** The keys: written out where they are asked for, known and used. */
 function keyProblems(sources) {
-  const keys = keysOf(sources[ENGLISH]);
-  const known = new Set(keys);
+  const known = new Set(keysOf(sources[ENGLISH]));
   const used = new Set();
-  const problems = keys.filter((key, index) => keys.indexOf(key) !== index).map((key) => `${ENGLISH}: has the key '${key}' twice; the second hides the first. Remove or rename one.`);
+  const problems = [];
   for (const [path, source] of Object.entries(sources)) {
     const imported = (TEXTS_IMPORT.exec(source)?.[1] ?? '').split(',').map((name) => name.trim());
     for (const { name, line, key } of keyCalls(source)) {
@@ -75,8 +74,13 @@ function keyProblems(sources) {
   return [...problems, ...[...known].filter((key) => !used.has(key)).map((key) => `${ENGLISH}: the key '${key}' is used nowhere. Remove it from every dictionary, or use it.`)];
 }
 
-/** The keys of a dictionary file in their order: its quoted names before a colon. */
-function keysOf(source) {
+/**
+ * The keys of a dictionary file in their order, one written twice also twice: its quoted
+ * names before a colon.
+ * @param {string} source
+ * @returns {string[]}
+ */
+export function keysOf(source) {
   const { code, strings } = scanCode(source);
   return strings.filter(({ end }) => /^\s*:/.test(code.slice(end))).map(({ text }) => text);
 }
