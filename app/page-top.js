@@ -53,13 +53,15 @@
     location.replace(link.href);
   });
 
-  // The open list closes like a menu: with a tap outside it and with Escape.
-  document.addEventListener('click', (event) => {
+  // The open list closes like a menu: with a tap outside it and with Escape. On the whole
+  // page and not with `click`: Safari on iPhone sends no click for a tap on plain text, and
+  // gives a tapped summary no focus.
+  document.addEventListener('pointerdown', (event) => {
     if (switcher && !switcher.contains(event.target)) switcher.open = false;
   });
-  switcher?.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !switcher.open) return;
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !switcher?.open) return;
+    if (switcher.contains(document.activeElement)) switcher.querySelector('summary').focus();
     switcher.open = false;
-    switcher.querySelector('summary').focus();
   });
 })();

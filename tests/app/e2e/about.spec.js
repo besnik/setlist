@@ -156,6 +156,9 @@ test('the Terms and privacy row opens the page in the same window', async ({ pag
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.keyboard.press('Escape');
     await expect(page.getByRole('link', { name: 'English' })).toBeHidden();
+    await page.locator('.guide-languages summary').click();
+    await page.getByRole('heading', { level: 1 }).click({ position: { x: 5, y: 5 } }); // left of the open list
+    await expect(page.getByRole('link', { name: 'English' })).toBeHidden();
     await page.getByRole('link', { name: 'Zpět', exact: true }).click();
     await expect(page).toHaveURL(/#\/about$/);
     await expect(heading(page)).toBeVisible();

@@ -137,14 +137,6 @@
   transform: rotate(45deg);
 }
 
-.guide-languages .flag {
-  flex: none;
-  width: 24px;
-  height: 16px;
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--color-line);
-}
-
 .guide h1 {
   margin-top: var(--space-5);
 }
