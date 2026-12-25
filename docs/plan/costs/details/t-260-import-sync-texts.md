@@ -1,7 +1,7 @@
 # T-260 — Texts of import and sync
 
 - **Description:** The texts of the import and the sync, with their conflicts, moved into the English dictionary.
-- **PR:** PRLINK
+- **PR:** [#390](https://github.com/besnik/setlist/pull/390)
 - **Date:** 2026-12-25
 
 ## Lead runs
