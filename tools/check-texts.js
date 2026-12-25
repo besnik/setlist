@@ -16,17 +16,8 @@ const ENGLISH = `${TEXTS_DIR}en.js`;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-256 to T-262). It only gets shorter; the last task removes it. */
+/** Files whose texts are not moved yet (M310, T-257 to T-262). It only gets shorter; the last task removes it. */
 export const TO_MOVE = [
-  // T-256: the Songs screen, the More menus, search, backup and export.
-  'ui/components/artist-name.js',
-  'ui/components/menu.js',
-  'ui/components/search-field.js',
-  'ui/components/tag-filter.js',
-  'ui/library-actions.js',
-  'ui/views/export-setlists-view.js',
-  'ui/views/export-songs-view.js',
-  'ui/views/songs-view.js',
   // T-257: the song form.
   'ui/components/ai-prompt-dialog.js',
   'ui/components/help-button.js',
@@ -61,7 +52,6 @@ export const TO_MOVE = [
   'ui/components/sync-conflicts.js',
   'ui/components/sync-section.js',
   'ui/library-import.js',
-  'ui/library-message.js',
   'ui/sync-flow.js',
   'ui/sync-sign-in.js',
   // T-261: Band and the live room.

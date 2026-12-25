@@ -8,7 +8,7 @@ import { setLanguage, t, tParts } from '../../../app/src/ui/texts.js';
 
 const SK = {
   'common.cancel': 'Zrušiť',
-  'about.version': { one: '{count} verzia', few: '{count} verzie', other: '{count} verzií' },
+  'common.version': { one: '{count} verzia', few: '{count} verzie', other: '{count} verzií' },
   'about.copy': '{b} a {a}',
 };
 const LANGUAGES = [
@@ -23,7 +23,7 @@ afterEach(async () => {
 
 test('a text has its placeholders filled in, in the order of the language', async () => {
   assert.equal(t('common.cancel'), 'Cancel');
-  assert.equal(t('about.version', { version: '2026.12.25' }), 'Version 2026.12.25');
+  assert.equal(t('common.version', { version: '2026.12.25' }), 'Version 2026.12.25');
   await setLanguage('sk', LANGUAGES);
   // A value is put in as it is, also when it looks like a placeholder.
   assert.equal(t('about.copy', { a: '{b} $&', b: 0 }), '0 a {b} $&');
@@ -31,7 +31,7 @@ test('a text has its placeholders filled in, in the order of the language', asyn
 
 test('a count has the plural form of the language', async () => {
   assert.equal(await setLanguage('sk', LANGUAGES), 'sk');
-  assert.deepEqual([0, 1, 2, 4, 5, 22].map((count) => t('about.version', { count })), ['0 verzií', '1 verzia', '2 verzie', '4 verzie', '5 verzií', '22 verzií']);
+  assert.deepEqual([0, 1, 2, 4, 5, 22].map((count) => t('common.version', { count })), ['0 verzií', '1 verzia', '2 verzie', '4 verzie', '5 verzií', '22 verzií']);
 });
 
 // Security: a user's name in a sentence never becomes markup.
@@ -61,6 +61,6 @@ test('a language that cannot be loaded, or is unknown, shows English', async () 
 test('an unknown key shows itself and a missing value its placeholder; both are logged', () => {
   const error = mock.method(console, 'error', () => {});
   assert.equal(t('no.such.key'), 'no.such.key');
-  assert.equal(t('about.version'), 'Version {version}');
+  assert.equal(t('common.version'), 'Version {version}');
   assert.equal(error.mock.callCount(), 2);
 });

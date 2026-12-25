@@ -29,13 +29,13 @@ export function exportSetlistsView({ rows, checked }) {
   return html`
     <div id="export-setlists-failure"></div>
     <header class="export-setlists-header">
-      <h1>Export setlists</h1>
+      <h1>${t('menu.exportSetlists')}</h1>
       <p class="export-setlists-header__count" id="export-setlists-count">${exportSetlistsCount(checked.size)}</p>
     </header>
     ${exportSetlistList(rows, checked)}
     ${actionBar([
       { label: t('common.cancel'), action: 'cancel', variant: 'plain' },
-      { label: 'Export', action: 'export', variant: 'accent', disabled: checked.size === 0 },
+      { label: t('export.export'), action: 'export', variant: 'accent', disabled: checked.size === 0 },
     ])}
   `;
 }
@@ -45,7 +45,7 @@ export function exportSetlistsView({ rows, checked }) {
  * @param {number} count
  */
 export function exportSetlistsCount(count) {
-  return `${count} selected`;
+  return t('common.selected', { count });
 }
 
 /**
@@ -54,7 +54,7 @@ export function exportSetlistsCount(count) {
  * @param {Set<string>} checked
  */
 function exportSetlistList(rows, checked) {
-  if (rows.length === 0) return html`<p class="empty-state">No setlists yet.</p>`;
+  if (rows.length === 0) return html`<p class="empty-state">${t('export.noSetlists')}</p>`;
   return html`<ul class="export-setlist-list card-list">${rows.map(({ setlist, songCount }) => checkboxRow({
     action: 'toggle',
     item: setlist.id,

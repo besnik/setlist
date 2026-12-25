@@ -30,7 +30,7 @@ import { sortSongs } from '../../domain/songs.js';
 import { delegate, onKeys } from '../events.js';
 import { sendFile } from '../files.js';
 import { render } from '../html.js';
-import { READ_FAILURE } from '../library-message.js';
+import { t } from '../texts.js';
 import { exportSetlistsCount, exportSetlistsFailure, exportSetlistsView } from '../views/export-setlists-view.js';
 
 /** @typedef {import('../views/export-setlists-view.js').ExportSetlistRow} ExportSetlistRow */
@@ -81,7 +81,7 @@ export function createExportSetlistsScreen() {
             library = await readLibrary();
           } catch (failure) {
             if (!STORAGE_FAILURES.has(failure?.name)) throw failure;
-            if (shown) showFailure(READ_FAILURE);
+            if (shown) showFailure(t('export.readFailed'));
             return;
           }
           if (!shown) return; // closed meanwhile: nothing is sent

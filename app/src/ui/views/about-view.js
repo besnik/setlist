@@ -44,7 +44,7 @@ export function aboutView({ version, mailto, address, homepage }) {
       <h1 class="about-card__name">Setlist</h1>
       <p class="about-card__pitch">${t('about.pitch')}</p>
       <p class="about-card__author">${t('about.author')}</p>
-      ${version ? html`<p class="about-card__version">${t('about.version', { version })}</p>` : ''}
+      ${version ? html`<p class="about-card__version">${t('common.version', { version })}</p>` : ''}
     </header>
     <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">${t('about.guide.title')}</span><span class="guide-card__note">${t('about.guide.note')}</span></span><span class="guide-card__go" aria-hidden="true">${t('about.guide.open')} ›</span></a>
     <section class="about-section" aria-labelledby="about-links-heading">

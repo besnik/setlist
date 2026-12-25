@@ -12,7 +12,7 @@ import { focusTarget } from '../../../app/src/ui/menu.js';
 const ATTACK = '"><img src=x onerror=alert(1)>';
 
 test('a menu is a named dialog with one menu item per item, the first focused', () => {
-  const markup = String(menu({ id: 'm', label: 'More', items: [{ label: 'One', value: 'one', icon: 'export' }, { label: 'Two', value: 'two', icon: 'print' }] }));
+  const markup = String(menu({ id: 'm', label: 'More', items: [{ label: () => 'One', value: 'one', icon: 'export' }, { label: () => 'Two', value: 'two', icon: 'print' }] }));
   assert.match(markup, /^<dialog class="menu" id="m" aria-label="More">/);
   assert.match(markup, /<div class="menu__items" role="menu" aria-label="More">/);
   assert.deepEqual(markup.match(/<button[^>]*>/g), [
@@ -23,7 +23,7 @@ test('a menu is a named dialog with one menu item per item, the first focused', 
 });
 
 test('a menu escapes its texts', () => {
-  const markup = String(menu({ id: 'm', label: ATTACK, items: [{ label: ATTACK, value: ATTACK, icon: 'info' }] }));
+  const markup = String(menu({ id: 'm', label: ATTACK, items: [{ label: () => ATTACK, value: ATTACK, icon: 'info' }] }));
   assert.doesNotMatch(markup, /<img/);
 });
 
