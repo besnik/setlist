@@ -23,7 +23,7 @@ import { checkboxRow } from '../components/checkbox-row.js';
 import { dialog } from '../components/dialog.js';
 import { fullScreenCorner } from '../components/full-screen-toggle.js';
 import { SONG_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
-import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
+import { failureMessage } from '../components/failure-message.js';
 import { stageBar } from '../components/stage-bar.js';
 import { stageSong } from '../components/stage-song.js';
 import { videoBlock } from '../components/video-block.js';
@@ -135,6 +135,6 @@ function setlistChoice({ setlist, songCount, member }) {
  */
 export function addToSetlistFailure(failed) {
   return failed
-    ? failureMessage(SAVE_FAILURE, 'add-to-setlist__failure')
+    ? failureMessage(t('common.saveFailed'), 'add-to-setlist__failure')
     : html``;
 }

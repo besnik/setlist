@@ -39,7 +39,7 @@ export function songPickerView({ setlist, songs, shown, tags = [], checked, nota
   return html`
     <div class="list-bar">
       <header class="picker-header">
-        <h1>Choose songs</h1>
+        <h1>${t('songPicker.title')}</h1>
         <p class="picker-header__line" id="picker-header-line">${pickerHeaderLine(setlist, checked.size)}</p>
       </header>
       ${searchField('')}
@@ -49,7 +49,7 @@ export function songPickerView({ setlist, songs, shown, tags = [], checked, nota
     <div id="picker-song-list">${pickerSongList(songs, shown, checked, notation)}</div>
     ${actionBar([
       { label: t('common.cancel'), action: 'cancel', variant: 'plain' },
-      { label: 'Done', action: 'done', variant: 'accent' },
+      { label: t('common.done'), action: 'done', variant: 'accent' },
     ])}
   `;
 }
@@ -61,7 +61,7 @@ export function songPickerView({ setlist, songs, shown, tags = [], checked, nota
  * @param {number} count
  */
 export function pickerHeaderLine(setlist, count) {
-  return html`<span class="picker-header__name">${setlist.name}</span><span class="picker-header__count"> · ${count} selected</span>`;
+  return html`<span class="picker-header__name">${setlist.name}</span><span class="picker-header__count"> · ${t('common.selected', { count })}</span>`;
 }
 
 /**
@@ -74,8 +74,8 @@ export function pickerHeaderLine(setlist, count) {
  * @param {import('../../domain/chord-notation.js').ChordNotation} [notation] the Chord notation setting of the key chips; As written when not given
  */
 export function pickerSongList(songs, shown, checked, notation = DEFAULT_CHORD_NOTATION) {
-  if (songs.length === 0) return html`<p class="empty-state">No songs yet.</p>`;
-  if (shown.length === 0) return html`<p class="empty-state">No songs found.</p>`;
+  if (songs.length === 0) return html`<p class="empty-state">${t('common.noSongs')}</p>`;
+  if (shown.length === 0) return html`<p class="empty-state">${t('common.noSongsFound')}</p>`;
   return html`<ul class="song-list card-list">${shown.map((song) => checkboxRow({
     action: 'toggle',
     item: song.id,

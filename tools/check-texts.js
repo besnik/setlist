@@ -5,7 +5,8 @@
 //   tags of an `html` template or in its aria-label, placeholder, title or alt, or a string
 //   that reads as a sentence or a label (a capital letter first, or several words). Left
 //   out: log lines, messages of thrown errors, comparisons, the AI prompt and NOT_TEXTS.
-// - A key is written out in the call, t('area.what'), is in en.js once, and is used.
+// - A key is written out in the call, t('area.what'), is in en.js once, and is used; the
+//   file that asks for it imports the function.
 //
 // The dictionaries themselves are checked by tests/app/unit/dictionaries.test.js.
 
@@ -13,19 +14,13 @@ import { scanCode } from './scan-code.js';
 
 const TEXTS_DIR = 'app/src/ui/texts/';
 const ENGLISH = `${TEXTS_DIR}en.js`;
+const TEXTS_MODULE = 'app/src/ui/texts.js';
+const TEXTS_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*'(?:\.\.?\/)+texts\.js'/;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-259 to T-262). It only gets shorter; the last task removes it. */
+/** Files whose texts are not moved yet (M310, T-260 to T-262). It only gets shorter; the last task removes it. */
 export const TO_MOVE = [
-  // T-259: setlists.
-  'ui/components/failure-message.js',
-  'ui/components/name-dialog.js',
-  'ui/components/row-buttons.js',
-  'ui/views/setlist-edit-view.js',
-  'ui/views/setlist-view.js',
-  'ui/views/setlists-view.js',
-  'ui/views/song-picker-view.js',
   // T-260: import and sync.
   'ui/components/import-message.js',
   'ui/components/sync-conflicts.js',
@@ -101,7 +96,16 @@ function keyProblems(sources) {
   const used = new Set();
   const problems = keys.filter((key, index) => keys.indexOf(key) !== index).map((key) => `${ENGLISH}: has the key '${key}' twice; the second hides the first. Remove or rename one.`);
   for (const [path, source] of Object.entries(sources)) {
-    for (const { line, key } of keyCalls(source)) {
+    const imported = (TEXTS_IMPORT.exec(source)?.[1] ?? '').split(',').map((name) => name.trim());
+    for (const { name, line, key } of keyCalls(source)) {
+      if (!imported.includes(name)) {
+        // Another function called t is none of this rule's business; only a known key is.
+        if (known.has(key) && path !== TEXTS_MODULE) {
+          problems.push(`${path}:${line}: asks for the text '${key}' without importing ${name}. Import it from app/src/ui/texts.js.`);
+          used.add(key);
+        }
+        continue;
+      }
       if (key === null) problems.push(`${path}:${line}: asks for a text without a key written out. Write t('area.what'), with a choice around the calls (done ? t('a.b') : t('a.c')), so this check can find the key.`);
       else if (!known.has(key)) problems.push(`${path}:${line}: asks for the text '${key}', which ${ENGLISH} does not have. Fix the key or add the text.`);
       used.add(key);
@@ -116,15 +120,14 @@ function keysOf(source) {
   return strings.filter(({ end }) => /^\s*:/.test(code.slice(end))).map(({ text }) => text);
 }
 
-/** The calls of t and tParts in a file that imports them; key: null when it is not one plain string. */
+/** The calls of functions named t and tParts in a file; key: null when it is not one plain string. */
 function keyCalls(source) {
-  if (!/\bfrom\s*'(?:\.\.?\/)+texts\.js'/.test(source)) return [];
   const { code, strings } = scanCode(source);
-  return [...code.matchAll(/(?<![\w$.])(?:t|tParts)\(/g)].map((call) => {
+  return [...code.matchAll(/(?<![\w$.])(t|tParts)\(/g)].map((call) => {
     const open = call.index + call[0].length;
     const start = open + source.slice(open).search(/\S/);
     const key = strings.find((string) => string.start === start);
-    return { line: lineAt(source, call.index), key: key && /^\s*[,)]/.test(code.slice(key.end)) ? key.text : null };
+    return { name: call[1], line: lineAt(source, call.index), key: key && /^\s*[,)]/.test(code.slice(key.end)) ? key.text : null };
   });
 }
 

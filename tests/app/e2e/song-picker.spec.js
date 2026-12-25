@@ -1,9 +1,9 @@
 // Song picker (product spec setlists.md: Choose songs; UX "Song picker screen"): Add
 // songs on the Setlist screen opens it; the heading with the count, all songs with the
-// setlist's checked, a tap anywhere on a row, the search, and Done saving the selection;
-// Cancel closing it without saving. The rest is in unit tests: the order rules, the
-// limit of 500 and "nothing changed" (setlists.test.js), the empty states and the
-// failure message (song-picker-view.test.js).
+// setlist's checked, a tap anywhere on a row, the search, and Done saving the selection
+// or saying that it could not; Cancel closing it without saving. The rest is in unit
+// tests: the order rules, the limit of 500 and "nothing changed" (setlists.test.js), the
+// empty states and the look of the failure message (song-picker-view.test.js).
 
 import { test, expect } from '@playwright/test';
 import { inStore } from '../stored.js';
@@ -114,6 +114,20 @@ test('Add songs opens the picker with all songs and the setlist\'s songs checked
     await page.getByRole('link', { name: 'Add songs', exact: true }).click();
     await expect(search(page)).toHaveValue('');
     await expect(rows(page)).toHaveCount(11);
+  });
+
+  await test.step('a Done that cannot be saved shows the message and keeps the picker', async () => {
+    await page.evaluate(() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = () => { throw new DOMException('The quota has been exceeded.', 'QuotaExceededError'); };
+      window.freeStorage = () => { IDBObjectStore.prototype.put = put; };
+    });
+    await boxOf(page, 'Tichá noc').check();
+    await done(page).click();
+    await expect(page.getByRole('alert')).toHaveText("Could not save the change. The device's storage is full or not available.");
+    await expect(pickerHeading(page)).toBeVisible();
+    await expect(boxOf(page, 'Tichá noc')).toBeChecked();
+    await page.evaluate(() => window.freeStorage());
   });
 
   await test.step('Done saves the selection and shows the setlist', async () => {

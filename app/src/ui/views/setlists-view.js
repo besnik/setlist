@@ -35,11 +35,11 @@ export function setlistsView({ rows }) {
     <div class="list-bar">
       <header class="page-header page-header--inline">
         <div class="page-header__text">
-          <h1>Setlists</h1>
+          <h1>${t('tabs.setlists')}</h1>
           <p class="page-header__count">${t('common.setlists', { count: rows.length })}</p>
         </div>
         <div class="page-header__actions">
-          <button class="add-button" type="button" data-action="new-setlist" aria-label="New setlist" title="New setlist"
+          <button class="add-button" type="button" data-action="new-setlist" aria-label="${t('setlists.new')}" title="${t('setlists.new')}"
             aria-haspopup="dialog" aria-controls="${NEW_SETLIST_DIALOG_ID}">${PLUS_ICON}</button>
           ${moreButton()}
         </div>
@@ -47,7 +47,7 @@ export function setlistsView({ rows }) {
     </div>
     ${moreMenu(SETLISTS_MENU_ITEMS)}
     <div id="setlist-list">${setlistList(rows)}</div>
-    ${nameDialog({ id: NEW_SETLIST_DIALOG_ID, title: 'New setlist', confirm: { label: 'Create', value: 'create' } })}
+    ${nameDialog({ id: NEW_SETLIST_DIALOG_ID, title: t('setlists.new'), confirm: { label: t('setlists.create'), value: 'create' } })}
     ${tabBar('setlists')}
   `;
 }
@@ -60,11 +60,11 @@ export function setlistList(rows) {
   if (rows.length === 0) {
     return html`<div class="empty-state empty-state--actions">
       ${LIST_ICON}
-      <p class="empty-state__title">No setlists yet</p>
-      <p class="empty-state__text">A setlist holds the songs of one gig, in the order you play them.</p>
+      <p class="empty-state__title">${t('setlists.empty.title')}</p>
+      <p class="empty-state__text">${t('setlists.empty.text')}</p>
       <div class="empty-state__buttons">
         <button class="pill-button pill-button--accent" type="button" data-action="new-setlist"
-          aria-haspopup="dialog" aria-controls="${NEW_SETLIST_DIALOG_ID}">New setlist</button>
+          aria-haspopup="dialog" aria-controls="${NEW_SETLIST_DIALOG_ID}">${t('setlists.new')}</button>
       </div>
     </div>`;
   }
@@ -77,7 +77,7 @@ const LIST_ICON = html`<svg class="empty-state__icon" width="40" height="40" vie
 
 /** @param {SetlistRow} row */
 function setlistRow({ setlist, songCount, playId = null, continued = false }) {
-  const play = `${continued ? 'Continue' : 'Play'} ${setlist.name}`;
+  const play = continued ? t('setlists.continueSetlist', { name: setlist.name }) : t('setlists.playSetlist', { name: setlist.name });
   return html`
     <li class="setlist-row">
       <a class="setlist-row__open" href="${setlistHash(setlist.id)}">

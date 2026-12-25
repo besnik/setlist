@@ -9,7 +9,7 @@
 
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
-import { SAVE_FAILURE, failureMessage } from './failure-message.js';
+import { failureMessage } from './failure-message.js';
 import { t } from '../texts.js';
 
 /**
@@ -33,7 +33,7 @@ export function nameDialog({ id, title, confirm }) {
     focusContent: true,
     content: html`
       <div id="${ids.failure}"></div>
-      <label class="field-label" for="${ids.field}">Name</label>
+      <label class="field-label" for="${ids.field}">${t('setlists.name')}</label>
       <input class="text-field" id="${ids.field}" type="text" autocomplete="off" autocapitalize="off" autocorrect="off"
         spellcheck="false" enterkeyhint="done" aria-invalid="false" aria-describedby="${ids.message}" autofocus>
       <div id="${ids.message}"></div>`,
@@ -58,6 +58,6 @@ export function nameMessage(message) {
  */
 export function nameFailure(failed) {
   return failed
-    ? failureMessage(SAVE_FAILURE, 'name-dialog__failure')
+    ? failureMessage(t('common.saveFailed'), 'name-dialog__failure')
     : html``;
 }

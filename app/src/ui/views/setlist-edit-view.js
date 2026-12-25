@@ -13,7 +13,7 @@ import { html } from '../html.js';
 import { artistName } from '../components/artist-name.js';
 import { backButton } from '../components/back-button.js';
 import { dialog } from '../components/dialog.js';
-import { SAVE_FAILURE, failureMessage } from '../components/failure-message.js';
+import { failureMessage } from '../components/failure-message.js';
 import { nameDialog } from '../components/name-dialog.js';
 import { moveButtons, removeButton } from '../components/row-buttons.js';
 import { t } from '../texts.js';
@@ -40,9 +40,9 @@ const PENCIL_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="n
 export function setlistEditView({ setlist, songs, failed }) {
   return html`
     <div class="screen-bar">
-      ${backButton('Back to setlist')}
-      <h1 class="screen-bar__title">Edit setlist</h1>
-      <button class="round-button" type="button" data-action="rename" aria-label="Rename setlist" title="Rename setlist"
+      ${backButton(t('setlistEdit.back'))}
+      <h1 class="screen-bar__title">${t('setlistEdit.title')}</h1>
+      <button class="round-button" type="button" data-action="rename" aria-label="${t('setlistEdit.rename')}" title="${t('setlistEdit.rename')}"
         aria-haspopup="dialog" aria-controls="${RENAME_DIALOG_ID}">${PENCIL_ICON}</button>
     </div>
     <div id="edit-failure">${editFailure(failed)}</div>
@@ -50,9 +50,9 @@ export function setlistEditView({ setlist, songs, failed }) {
     <div id="edit-song-list">${editSongList(songs)}</div>
     <div class="edit-actions">
       <button class="pill-button pill-button--danger-outline" type="button" data-action="delete-setlist"
-        aria-haspopup="dialog" aria-controls="${DELETE_SETLIST_DIALOG_ID}">Delete setlist</button>
+        aria-haspopup="dialog" aria-controls="${DELETE_SETLIST_DIALOG_ID}">${t('setlistEdit.delete')}</button>
     </div>
-    ${nameDialog({ id: RENAME_DIALOG_ID, title: 'Rename setlist', confirm: { label: 'Save', value: 'save' } })}
+    ${nameDialog({ id: RENAME_DIALOG_ID, title: t('setlistEdit.rename'), confirm: { label: t('common.save'), value: 'save' } })}
     <div id="delete-setlist-question">${deleteQuestion(setlist)}</div>
   `;
 }
@@ -71,7 +71,7 @@ export function editHeaderLine(setlist, songs) {
  * @param {import('../../domain/songs.js').Song[]} songs
  */
 export function editSongList(songs) {
-  if (songs.length === 0) return html`<p class="empty-state">No songs in this setlist.</p>`;
+  if (songs.length === 0) return html`<p class="empty-state">${t('setlistEdit.noSongs')}</p>`;
   return html`<ol class="song-list card-list" data-digits="${String(songs.length).length}">${songs.map((song, index) => editRow(song, index, songs.length))}</ol>`;
 }
 
@@ -81,7 +81,7 @@ export function editSongList(songs) {
  */
 export function editFailure(failed) {
   return failed
-    ? failureMessage(SAVE_FAILURE, 'edit-failure')
+    ? failureMessage(t('common.saveFailed'), 'edit-failure')
     : html``;
 }
 
@@ -92,11 +92,11 @@ export function editFailure(failed) {
 export function deleteQuestion(setlist) {
   return dialog({
     id: DELETE_SETLIST_DIALOG_ID,
-    title: `Delete “${setlist.name}”?`,
-    content: html`<p>The songs stay in your library.</p>`,
+    title: t('setlistEdit.delete.question', { name: setlist.name }),
+    content: html`<p>${t('setlistEdit.delete.text')}</p>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Delete', value: 'delete', variant: 'danger' },
+      { label: t('common.delete'), value: 'delete', variant: 'danger' },
     ],
   });
 }
