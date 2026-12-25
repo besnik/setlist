@@ -106,6 +106,9 @@ One word for one thing in the whole app, later also in the guide. *Live room*, *
 | backup | záloha | záloha |
 | sync | sync | sync |
 
+- **The same in every further language** (CEO, 2026-12-25), so nobody has to ask again:
+  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu");
+  - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník").
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 
 ## Notes for Design / Engineering
