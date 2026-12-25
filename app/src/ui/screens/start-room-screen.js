@@ -12,7 +12,7 @@ import { getBandKey } from '../../data/settings-repository.js';
 import { listLedRooms, saveLedRoom } from '../../data/led-rooms-repository.js';
 import { memberRoomName } from '../../data/room/member-room-connection.js';
 import { createRoom } from '../../data/room/room-client.js';
-import { roomLine } from '../../domain/room-messages.js';
+import { roomLine } from '../wording/room-messages.js';
 import { cleanRoomName, roomNameError, roomNameOf } from '../../domain/room-name.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { askBandKey } from '../band-key-flow.js';
@@ -27,6 +27,7 @@ import {
   CHOOSE_ACTION, CREATE_ACTION, CREATE_MESSAGE_ID, ROOM_NAME_ACTION, ROOM_NAME_ID, ROOM_NAME_MESSAGE_ID,
   startRoomView,
 } from '../views/start-room-view.js';
+import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {import('../../data/room/room-packing.js').RoomSetlist} RoomSetlist */
 /** @typedef {{ leads: import('../../domain/led-room.js').LedRoom | null, choices: RoomSetlist[] }} StartRoomData
@@ -74,7 +75,7 @@ export function createStartRoomScreen() {
         if (creating) return;
         const name = cleanRoomName(field.value);
         const error = roomNameError(name);
-        sayName(error);
+        sayName(fieldErrorText(error));
         if (error !== null) return field.focus();
         say(offline());
         if (!navigator.onLine) return;

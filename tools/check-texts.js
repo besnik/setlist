@@ -16,18 +16,8 @@ const ENGLISH = `${TEXTS_DIR}en.js`;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-255 to T-262). It only gets shorter; the last task removes it. */
+/** Files whose texts are not moved yet (M310, T-256 to T-262). It only gets shorter; the last task removes it. */
 export const TO_MOVE = [
-  // T-255: the domain.
-  'domain/backup-reminder.js',
-  'domain/day-time.js',
-  'domain/feedback-mail.js',
-  'domain/member-room.js',
-  'domain/room-messages.js',
-  'domain/room-name.js',
-  'domain/setlists.js',
-  'domain/song-fields.js',
-  'domain/songs.js',
   // T-256: the Songs screen, the More menus, search, backup and export.
   'ui/components/artist-name.js',
   'ui/components/menu.js',
@@ -107,6 +97,7 @@ const NOT_TEXTS = new Set(['Enter', 'Escape', 'NFD', 'not all', 'a, button', 'in
   'A−', 'A+', // the buttons of the text size
   'R:', // the mark of a chorus in a song's text (domain/chordpro.js)
   'room …', // the id of a room's place in play mode (domain/led-room.js)
+  '\\n\\nSetlist … · …', // the version and the browser in the feedback e-mail, for the author (domain/feedback-mail.js)
   'raw text', // a state of the template reader (ui/html.js)
 ]);
 

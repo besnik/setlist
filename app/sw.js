@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.25';
+const VERSION = '2026.12.25.2';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -59,7 +59,6 @@ const FILES = [
   'src/domain/chordpro.js',
   'src/domain/columns.js',
   'src/domain/chords.js',
-  'src/domain/day-time.js',
   'src/domain/export-file-names.js',
   'src/domain/feedback-mail.js',
   'src/domain/font-size.js',
@@ -72,7 +71,6 @@ const FILES = [
   'src/domain/nickname.js',
   'src/domain/led-room.js',
   'src/domain/member-room.js',
-  'src/domain/room-messages.js',
   'src/domain/room-name.js',
   'src/domain/room-protocol.js',
   'src/domain/room-song.js',
@@ -136,6 +134,9 @@ const FILES = [
   'src/ui/texts.js',
   'src/ui/texts/en.js',
   'src/ui/texts/languages.js',
+  'src/ui/wording/day-time.js',
+  'src/ui/wording/field-errors.js',
+  'src/ui/wording/room-messages.js',
   'src/ui/theme.js',
   'src/ui/transpose.js',
   'src/ui/unreadable.js',

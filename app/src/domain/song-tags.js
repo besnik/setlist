@@ -145,31 +145,31 @@ export function suggestTags(text, songs, tags) {
  * The song form adds a typed tag (songs.md, "Tags in the song form"): cleaned, in the
  * songbook's spelling (spellingOf), in its sorted place. A tag the song already has
  * (the same tag) or an empty one changes nothing; a tag that would break a limit (an
- * 11th tag, more than 30 characters) is not added and its message says why
- * (tagsError of song-fields.js). An empty message means the input may be emptied.
+ * 11th tag, more than 30 characters) is not added and the error says why
+ * (tagsError of song-fields.js). No error means the input may be emptied.
  * @param {readonly string[]} tags the song's tags in the form
  * @param {string} text as typed
  * @param {readonly import('./songs.js').Song[]} songs the songbook
- * @returns {{ tags: string[], message: string }}
+ * @returns {{ tags: string[], error: import('./song-fields.js').InputError | null }}
  */
 export function addTag(tags, text, songs) {
   const cleaned = cleanTag(text);
   const key = tagKey(cleaned);
-  if (cleaned === '' || tags.some((tag) => tagKey(tag) === key)) return { tags: [...tags], message: '' };
+  if (cleaned === '' || tags.some((tag) => tagKey(tag) === key)) return { tags: [...tags], error: null };
   const added = [...tags, spellingOf(cleaned, songs)];
-  const message = tagsError(added);
-  return message === '' ? { tags: sortTags(added), message } : { tags: [...tags], message };
+  const error = tagsError(added);
+  return { tags: error === null ? sortTags(added) : [...tags], error };
 }
 
 /**
  * The song form takes a typed text with commas (songs.md, "Tags in the song form"): each
  * part before a comma is added as by addTag; the first part that is not taken stays in
- * the input with the rest (without a comma that ends the text), and its message says
+ * the input with the rest (without a comma that ends the text), and its error says
  * why. Without a comma nothing is added and the text stays as typed.
  * @param {readonly string[]} tags the song's tags in the form
  * @param {string} value the input as typed
  * @param {readonly import('./songs.js').Song[]} songs the songbook
- * @returns {{ tags: string[], text: string, message: string }}
+ * @returns {{ tags: string[], text: string, error: import('./song-fields.js').InputError | null }}
  */
 export function addTypedTags(tags, value, songs) {
   const parts = value.split(',');
@@ -178,10 +178,10 @@ export function addTypedTags(tags, value, songs) {
   for (let index = 0; index < parts.length; index += 1) {
     const result = addTag(current, parts[index], songs);
     current = result.tags;
-    if (result.message !== '') {
+    if (result.error !== null) {
       text = [...parts.slice(index), text].join(',').replace(/,$/u, '');
-      return { tags: current, text, message: result.message };
+      return { tags: current, text, error: result.error };
     }
   }
-  return { tags: current, text, message: '' };
+  return { tags: current, text, error: null };
 }

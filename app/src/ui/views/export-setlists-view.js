@@ -13,7 +13,6 @@ import { html } from '../html.js';
 import { actionBar } from '../components/action-bar.js';
 import { checkboxRow } from '../components/checkbox-row.js';
 import { failureMessage } from '../components/failure-message.js';
-import { songCountLabel } from '../../domain/songs.js';
 import { t } from '../texts.js';
 
 /**
@@ -63,7 +62,7 @@ function exportSetlistList(rows, checked) {
     content: html`
       <div class="checkbox-row__text">
         <div class="checkbox-row__name">${setlist.name}</div>
-        <div class="checkbox-row__count">${songCountLabel(songCount)}</div>
+        <div class="checkbox-row__count">${t('common.songs', { count: songCount })}</div>
       </div>
     `,
   }))}</ul>`;

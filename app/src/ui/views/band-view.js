@@ -7,7 +7,7 @@
 // a room asks for the band access key when none is kept (components/band-key-dialog.js,
 // T-220). A pure view: state in, HTML out.
 
-import { roomLine } from '../../domain/room-messages.js';
+import { roomLine } from '../wording/room-messages.js';
 import { html } from '../html.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { warnLine } from '../components/form-lines.js';

@@ -1,12 +1,12 @@
 // Setlists in the domain (product spec setlists.md): the name rules, the check of a
-// record read from storage, the order of the Setlists screen, the count labels and
+// record read from storage, the order of the Setlists screen and
 // the operations on a setlist's songs, the play queue and the song play mode shows
 // after a delete (domain/setlists.js).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs, setlistCountLabel,
+  SETLIST_LIMITS, applySelection, cleanSetlistName, moveSong, removeSong, sameSongs,
   setlistExport, setlistIsFull, setlistsExport, setlistNameErrors, setlistSongs, setlistSongsError, songAfterDelete, sortSetlists, validateSetlist, withSongMembership,
 } from '../../../app/src/domain/setlists.js';
 import { SAMPLE_SETLISTS } from '../../../app/src/data/sample-setlists.js';
@@ -27,18 +27,18 @@ test('cleanSetlistName trims and turns tabs and line breaks into spaces', () => 
 // Rules (Name): required; at most 100 characters, with the field's number in the message.
 test('setlistNameErrors asks for a name and refuses one that is too long', () => {
   assert.deepEqual(setlistNameErrors('Friday gig'), []);
-  assert.deepEqual(setlistNameErrors(''), ['Enter a name.']);
-  assert.deepEqual(setlistNameErrors('   '), ['Enter a name.']);
+  assert.deepEqual(setlistNameErrors(''), [{ code: 'name-missing' }]);
+  assert.deepEqual(setlistNameErrors('   '), [{ code: 'name-missing' }]);
   assert.deepEqual(setlistNameErrors('x'.repeat(100)), []);
-  assert.deepEqual(setlistNameErrors('x'.repeat(130)), ['Too long: 130 characters, at most 100.']);
-  assert.deepEqual(setlistNameErrors('🎸'.repeat(51)), ['Too long: 102 characters, at most 100.']);
+  assert.deepEqual(setlistNameErrors('x'.repeat(130)), [{ code: 'too-long', length: 130, max: 100 }]);
+  assert.deepEqual(setlistNameErrors('🎸'.repeat(51)), [{ code: 'too-long', length: 102, max: 100 }]);
 });
 
 // Rule (Choose songs): at most 500 songs, with the number in the message.
 test('setlistSongsError refuses more than 500 songs', () => {
   assert.equal(SETLIST_LIMITS.songs, 500);
   assert.equal(setlistSongsError(500), null);
-  assert.equal(setlistSongsError(530), 'Too many songs: 530, at most 500.');
+  assert.deepEqual(setlistSongsError(530), { code: 'too-many-songs', count: 530, max: 500 });
 });
 
 // Rule (Saved on the device): a valid record becomes a Setlist with only its fields, as a copy.
@@ -102,13 +102,6 @@ test('sortSetlists puts the last changed first, then by name and id', () => {
   ];
   assert.deepEqual(sortSetlists(setlists).map((setlist) => setlist.id), ['n', 'c1', 'c2', 'z', 'o']);
   assert.equal(setlists[0].id, 'o');
-});
-
-// Rule (Setlists screen): "1 setlist", "2 setlists", "0 setlists".
-test('setlistCountLabel uses the singular for one', () => {
-  assert.equal(setlistCountLabel(0), '0 setlists');
-  assert.equal(setlistCountLabel(1), '1 setlist');
-  assert.equal(setlistCountLabel(2), '2 setlists');
 });
 
 // Rule (Saved on the device): a song that does not exist is left out of the list.

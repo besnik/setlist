@@ -144,7 +144,7 @@ test('views and components are pure', () => {
     `import { html } from '../html.js';`,
     `import { songHash } from '../routes.js';`,
     `import { keyChip } from '../components/key-chip.js';`,
-    `import { songCountLabel } from '../../domain/songs.js';`,
+    `import { sortSongs } from '../../domain/songs.js';`,
     `/** @param {import('../../domain/songs.js').Song} song */`,
     `// never touch document here`,
   ].join('\n')), []);

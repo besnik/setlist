@@ -6,7 +6,6 @@
 
 import { PIN_LENGTH } from '../../domain/member-room.js';
 import { MAX_NICKNAME_LENGTH } from '../../domain/nickname.js';
-import { songCountLabel } from '../../domain/songs.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { CANCEL_JOIN_ACTION, memberDot, memberStateText, playGuestLink } from '../components/member-room.js';
@@ -71,7 +70,7 @@ export function joinedPart({ member, guest, continueId }) {
         ? html`${memberDot(member)}${state}`
         : 'You are in'}</h2>
       ${waiting && html`<p class="room-card__text">You asked to join as ${member.nickname}.</p>`}
-      ${!waiting && ready && html`<p class="room-card__text">${guest.setlist.name}, ${songCountLabel(guest.songs.length)}. The setlist is on this device and plays offline too.</p>`}
+      ${!waiting && ready && html`<p class="room-card__text">${guest.setlist.name}, ${t('common.songs', { count: guest.songs.length })}. The setlist is on this device and plays offline too.</p>`}
       ${!waiting && (!ready || member.online !== true) && html`<p class="room-card__text">${state}</p>`}
       ${waiting && html`<button class="pill-button pill-button--plain-outline room-card__button" type="button" data-action="${CANCEL_JOIN_ACTION}">${t('common.cancel')}</button>`}
       ${ready && !waiting && playGuestLink({ guest, continueId, member }, 'pill-button--accent room-card__button')}

@@ -21,6 +21,8 @@ import { helpButton } from '../components/help-button.js';
 import { startBlock } from '../components/start-block.js';
 import { TAG_FIELD_IDS, tagField } from '../components/tag-field.js';
 import { t } from '../texts.js';
+import { shortDate } from '../wording/day-time.js';
+import { fieldErrorText } from '../wording/field-errors.js';
 
 /**
  * @typedef {object} SongFormState
@@ -96,7 +98,8 @@ const NOTATION_HELP = html`
 
 /** @param {SongFormState} state */
 export function songFormView({ heading, song, fields, errors, failure, start = null, tags = null }) {
-  const messageOf = (field) => errors.find((error) => error.field === field)?.message;
+  const errorOf = (field) => errors.find((error) => error.field === field);
+  const messageOf = (field) => fieldErrorText(errorOf(field));
   // The add form marks the fields filled from a pasted text; the edit form has no marks.
   const markOf = (field) => (start ? start.filled.includes(field) : null);
   return html`
@@ -111,7 +114,7 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
       ${lineField({ field: 'title', label: 'Title', value: fields.title, message: messageOf('title'), mark: markOf('title') })}
       ${lineField({ field: 'artist', label: 'Artist', value: fields.artist, message: messageOf('artist'), mark: markOf('artist') })}
       ${lineField({ field: 'key', label: 'Key', value: fields.key, message: messageOf('key'), mark: markOf('key'), asWritten: true, placeholder: 'e.g. Am' })}
-      ${tagField({ ...(tags ?? { tags: fields.tags, text: '', suggestions: [] }), message: messageOf('tags') ?? tags?.message ?? '' })}
+      ${tagField({ ...(tags ?? { tags: fields.tags, text: '', suggestions: [] }), error: errorOf('tags') ?? tags?.error ?? null })}
       ${radioField({ field: 'format', label: 'Format', choices: FORMATS, value: fields.format, message: messageOf('format'), mark: markOf('format'), help: FORMAT_HELP })}
       ${radioField({ field: 'notation', label: 'Notation', choices: NOTATION_CHOICES, value: fields.notation, message: messageOf('notation'), mark: markOf('notation'), help: NOTATION_HELP })}
       ${textField({ value: fields.text, message: messageOf('text') })}
@@ -177,8 +180,6 @@ function deleteSong(song) {
 // A random id (crypto.randomUUID()); other ids (the sample songs) are shown whole.
 const RANDOM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-
 /**
  * The muted line at the end of the edit form, e.g. `ID 3f2a91 · added 28 Nov 2026 ·
  * edited 2 Dec 2026`: the first six characters of a random id, dates in the device's
@@ -188,8 +189,8 @@ const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', 
  */
 export function idLine({ id, createdAt, updatedAt }) {
   const shortId = RANDOM_ID.test(id) ? id.slice(0, 6) : id;
-  const parts = [`ID ${shortId}`, `added ${DATE.format(new Date(createdAt))}`];
-  if (updatedAt !== createdAt) parts.push(`edited ${DATE.format(new Date(updatedAt))}`);
+  const parts = [`ID ${shortId}`, `added ${shortDate(createdAt)}`];
+  if (updatedAt !== createdAt) parts.push(`edited ${shortDate(updatedAt)}`);
   return parts.join(' · ');
 }
 

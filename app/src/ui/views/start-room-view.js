@@ -2,7 +2,6 @@
 // the setlists with songs to choose one from, and Create room in the bottom bar with the
 // line that says why no room was created. A pure view: state in, HTML out.
 
-import { songCountLabel } from '../../domain/songs.js';
 import { MAX_ROOM_NAME_LENGTH } from '../../domain/room-name.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
@@ -71,6 +70,6 @@ export function startRoomView({ memberOf, leads, choices, name, message }) {
 function choice({ setlist, songs }, index) {
   return html`<li><label class="checkbox-row">
     <input class="checkbox-row__box" type="radio" name="setlist" value="${setlist.id}" data-action="${CHOOSE_ACTION}" ${index === 0 && 'checked'}>
-    <span class="checkbox-row__text"><span class="checkbox-row__name">${setlist.name}</span><span class="checkbox-row__count">${songCountLabel(songs.length)}</span></span>
+    <span class="checkbox-row__text"><span class="checkbox-row__name">${setlist.name}</span><span class="checkbox-row__count">${t('common.songs', { count: songs.length })}</span></span>
   </label></li>`;
 }

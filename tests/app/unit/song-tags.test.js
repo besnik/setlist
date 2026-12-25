@@ -95,15 +95,15 @@ test('the form suggests the songbook tags that contain the text, or the most use
 // gets its message.
 test('the form adds a typed tag within the limits', () => {
   const songs = [song('1', ['Folk', 'Slovak']), song('2', ['Folk'])];
-  assert.deepEqual(addTag(['Slovak'], '  folk ', songs), { tags: ['Folk', 'Slovak'], message: '' });
-  assert.deepEqual(addTag(['b'], ' slow   dance ', songs), { tags: ['b', 'slow dance'], message: '' });
-  assert.deepEqual(addTag(['Folk'], 'FOLK', songs), { tags: ['Folk'], message: '' });
-  assert.deepEqual(addTag(['Folk'], '  ', songs), { tags: ['Folk'], message: '' });
-  assert.deepEqual(addTag([], 'x'.repeat(30), []), { tags: ['x'.repeat(30)], message: '' });
-  assert.deepEqual(addTag([], 'x'.repeat(31), []), { tags: [], message: 'Too long: 31 characters, at most 30.' });
+  assert.deepEqual(addTag(['Slovak'], '  folk ', songs), { tags: ['Folk', 'Slovak'], error: null });
+  assert.deepEqual(addTag(['b'], ' slow   dance ', songs), { tags: ['b', 'slow dance'], error: null });
+  assert.deepEqual(addTag(['Folk'], 'FOLK', songs), { tags: ['Folk'], error: null });
+  assert.deepEqual(addTag(['Folk'], '  ', songs), { tags: ['Folk'], error: null });
+  assert.deepEqual(addTag([], 'x'.repeat(30), []), { tags: ['x'.repeat(30)], error: null });
+  assert.deepEqual(addTag([], 'x'.repeat(31), []), { tags: [], error: { code: 'too-long', length: 31, max: 30 } });
   const ten = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
-  assert.deepEqual(addTag(ten, 'k', []), { tags: ten, message: 'At most 10 tags.' });
-  assert.deepEqual(addTag(ten, 'A', []), { tags: ten, message: '' });
+  assert.deepEqual(addTag(ten, 'k', []), { tags: ten, error: { code: 'too-many-tags', max: 10 } });
+  assert.deepEqual(addTag(ten, 'A', []), { tags: ten, error: null });
 });
 
 // Rules (Tags in the song form): a typed comma adds each part before it as Add does; the
@@ -111,10 +111,10 @@ test('the form adds a typed tag within the limits', () => {
 // text, and its message shows; a text without a comma stays as typed.
 test('the form adds the tags before a typed comma', () => {
   const songs = [song('1', ['Folk'])];
-  assert.deepEqual(addTypedTags(['b'], 'folk,ballad,', songs), { tags: ['b', 'ballad', 'Folk'], text: '', message: '' });
-  assert.deepEqual(addTypedTags([], 'a, ,a,sl', []), { tags: ['a'], text: 'sl', message: '' });
-  assert.deepEqual(addTypedTags([], 'slow', []), { tags: [], text: 'slow', message: '' });
+  assert.deepEqual(addTypedTags(['b'], 'folk,ballad,', songs), { tags: ['b', 'ballad', 'Folk'], text: '', error: null });
+  assert.deepEqual(addTypedTags([], 'a, ,a,sl', []), { tags: ['a'], text: 'sl', error: null });
+  assert.deepEqual(addTypedTags([], 'slow', []), { tags: [], text: 'slow', error: null });
   const nine = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'];
-  assert.deepEqual(addTypedTags(nine, 'j,k,l,', []), { tags: [...nine, 'j'], text: 'k,l', message: 'At most 10 tags.' });
-  assert.deepEqual(addTypedTags([], `${'x'.repeat(31)},ok`, []), { tags: [], text: `${'x'.repeat(31)},ok`, message: 'Too long: 31 characters, at most 30.' });
+  assert.deepEqual(addTypedTags(nine, 'j,k,l,', []), { tags: [...nine, 'j'], text: 'k,l', error: { code: 'too-many-tags', max: 10 } });
+  assert.deepEqual(addTypedTags([], `${'x'.repeat(31)},ok`, []), { tags: [], text: `${'x'.repeat(31)},ok`, error: { code: 'too-long', length: 31, max: 30 } });
 });

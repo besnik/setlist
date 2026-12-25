@@ -10,7 +10,7 @@ import { askToJoin, leaveMemberRoom } from '../../data/room/member-room-connecti
 import { getNickname } from '../../data/settings-repository.js';
 import { PIN_LENGTH, nicknameError, pinDigits, pinError } from '../../domain/member-room.js';
 import { readNickname } from '../../domain/nickname.js';
-import { roomLine } from '../../domain/room-messages.js';
+import { roomLine } from '../wording/room-messages.js';
 import { CANCEL_JOIN_ACTION } from '../components/member-room.js';
 import { fieldMessage, warnLine } from '../components/form-lines.js';
 import { delegate, onKeys } from '../events.js';
@@ -21,6 +21,7 @@ import {
   JOIN_ACTION, JOIN_BUTTON_ID, JOIN_MESSAGE_ID, JOIN_PLACE_ID, JOIN_STEP_ID, NICKNAME_ACTION, NICKNAME_ID,
   NICKNAME_MESSAGE_ID, PIN_ACTION, PIN_ID, PIN_MESSAGE_ID, joinForm, joinView, joinedPart,
 } from '../views/join-view.js';
+import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {{ leads: boolean, pin: string, nickname: string, kept: import('../guest-room.js').KeptGuest }} JoinData */
 
@@ -110,7 +111,7 @@ export function createJoinScreen() {
         if (asking) return;
         const name = readNickname(nickname);
         const errors = [[PIN_ID, PIN_MESSAGE_ID, pinError(pin)], [NICKNAME_ID, NICKNAME_MESSAGE_ID, nicknameError(name)]];
-        errors.forEach(([id, messageId, error]) => sayField(id, messageId, error));
+        errors.forEach(([id, messageId, error]) => sayField(id, messageId, fieldErrorText(error)));
         sayNetwork();
         const wrong = errors.find(([, , error]) => error !== null);
         if (wrong) field(wrong[0]).focus();

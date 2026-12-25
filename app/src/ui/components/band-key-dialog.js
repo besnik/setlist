@@ -6,7 +6,7 @@
 // how to get a key; Cancel is the safe choice; Enter in the field chooses the confirm
 // button. ui/band-key-flow.js opens it. Pure: HTML out.
 
-import { accessMailto } from '../../domain/feedback-mail.js';
+import { mailto } from '../../domain/feedback-mail.js';
 import { html } from '../html.js';
 import { dialog } from './dialog.js';
 import { t } from '../texts.js';
@@ -39,7 +39,7 @@ export function bandKeyDialog({ confirm }) {
           <li>You get one key for your band.</li>
           <li>Enter it here once. This device keeps it.</li>
         </ol>
-        <a class="pill-button pill-button--plain-outline band-key__button" href="${accessMailto()}">Request access</a>
+        <a class="pill-button pill-button--plain-outline band-key__button" href="${mailto(t('mail.bandKey.subject'), t('mail.bandKey.body'))}">Request access</a>
       </section>`,
     buttons: [{ label: t('common.cancel'), value: 'cancel' }],
   });

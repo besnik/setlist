@@ -14,8 +14,7 @@ import { SETLISTS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js
 import { nameDialog } from '../components/name-dialog.js';
 import { tabBar } from '../components/tab-bar.js';
 import { playSetlistHash, setlistHash } from '../routes.js';
-import { setlistCountLabel } from '../../domain/setlists.js';
-import { songCountLabel } from '../../domain/songs.js';
+import { t } from '../texts.js';
 
 /** The id of the New setlist question's dialog, so the screen can open it. */
 export const NEW_SETLIST_DIALOG_ID = 'new-setlist-dialog';
@@ -37,7 +36,7 @@ export function setlistsView({ rows }) {
       <header class="page-header page-header--inline">
         <div class="page-header__text">
           <h1>Setlists</h1>
-          <p class="page-header__count">${setlistCountLabel(rows.length)}</p>
+          <p class="page-header__count">${t('common.setlists', { count: rows.length })}</p>
         </div>
         <div class="page-header__actions">
           <button class="add-button" type="button" data-action="new-setlist" aria-label="New setlist" title="New setlist"
@@ -83,7 +82,7 @@ function setlistRow({ setlist, songCount, playId = null, continued = false }) {
     <li class="setlist-row">
       <a class="setlist-row__open" href="${setlistHash(setlist.id)}">
         <div class="setlist-row__name">${setlist.name}</div>
-        <div class="setlist-row__count">${songCountLabel(songCount)}</div>
+        <div class="setlist-row__count">${t('common.songs', { count: songCount })}</div>
       </a>
       ${playId === null
         ? ''

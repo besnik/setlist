@@ -1,5 +1,5 @@
 // The backup reminder (product spec import-export.md, "Backup reminder (M101)"): when
-// the Songs screen reminds the user to back up, and what it says. Pure rules, no
+// the Songs screen reminds the user to back up. Pure rules, no
 // storage (the state is kept by data/settings-repository.js): reading the stored
 // state, how a change, a backup and Not now change it, and whether the reminder is due.
 //
@@ -94,17 +94,6 @@ export function backupReminder({ lastBackupAt, changedAt, snoozedAt }, now) {
   if (now < reference || wholeDays(reference, now) < BACKUP_REMINDER_DAYS) return { due: false, days };
   const snoozed = snoozedAt !== null && snoozedAt <= now && wholeDays(snoozedAt, now) < BACKUP_SNOOZE_DAYS;
   return { due: !snoozed, days };
-}
-
-/**
- * The reminder's title: "Last backup: 42 days ago", "Last backup: 1 day ago" or
- * "No backup yet".
- * @param {number | null} days whole days since the last backup; null when none
- * @returns {string}
- */
-export function backupReminderTitle(days) {
-  if (days === null) return 'No backup yet';
-  return `Last backup: ${days} ${days === 1 ? 'day' : 'days'} ago`;
 }
 
 // Whole days (of 24 hours) from `from` to `to`.

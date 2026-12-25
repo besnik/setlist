@@ -1,12 +1,12 @@
 // The room this device is in as a member (product spec live-room.md, *Join a room*; T-223):
-// its record, the words of the form, the markup of the Join screen, and the one connection
+// its record, the check of the form, the markup of the Join screen, and the one connection
 // the screens share (data/room/member-room-connection.js) with a fake socket. IndexedDB is
 // missing here, as where a browser refuses it, so an arrived setlist cannot be kept; that
 // it is kept is in tests/app/e2e/join-room.spec.js.
 
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PIN_LENGTH, nicknameError, pinDigits, pinError, validateMemberRoom } from '../../../app/src/domain/member-room.js';
+import { nicknameError, pinDigits, pinError, validateMemberRoom } from '../../../app/src/domain/member-room.js';
 import { getMemberRoom, saveMemberRoom } from '../../../app/src/data/member-room-repository.js';
 import { askToJoin, followMemberRoom, leaveMemberRoom, memberRoomName, switchMemberRoom } from '../../../app/src/data/room/member-room-connection.js';
 import { joinForm, joinedPart } from '../../../app/src/ui/views/join-view.js';
@@ -80,9 +80,9 @@ test('a record is a room only with every part of it, and only for the life of a 
 test('the PIN is its digits as typed or pasted; both fields are needed', () => {
   assert.equal(pinDigits('48 21'), '4821');
   assert.equal(pinDigits('PIN 48215'), '4821');
-  assert.equal(pinError('482'), `Enter the ${PIN_LENGTH} digits of the PIN.`);
+  assert.deepEqual(pinError('482'), { code: 'pin-incomplete' });
   assert.equal(pinError('4821'), null);
-  assert.equal(nicknameError(''), 'Enter a nickname.');
+  assert.deepEqual(nicknameError(''), { code: 'nickname-missing' });
   assert.equal(nicknameError('Anna'), null);
 });
 

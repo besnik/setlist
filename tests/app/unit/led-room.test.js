@@ -6,9 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isOver, validateLedRoom } from '../../../app/src/domain/led-room.js';
 import { cleanRoomName, roomNameError, roomNameOf } from '../../../app/src/domain/room-name.js';
-import { inviteText, roomLine } from '../../../app/src/domain/room-messages.js';
+import { inviteText, roomLine } from '../../../app/src/ui/wording/room-messages.js';
 import { ROOM_ERROR_CODES } from '../../../app/src/data/room/room-error.js';
-import { dayAndTime } from '../../../app/src/domain/day-time.js';
 
 const TIME = '2026-12-22T18:04:00.000Z';
 const times = { createdAt: TIME, updatedAt: TIME };
@@ -37,8 +36,8 @@ test('a room is over at its end', () => {
 test('the room name is one line of at most 40 characters', () => {
   assert.equal(cleanRoomName('  Friday\ngig '), 'Friday gig');
   assert.equal(roomNameError('Friday gig'), null);
-  assert.equal(roomNameError(''), 'Enter a name.');
-  assert.equal(roomNameError('x'.repeat(41)), 'Too long: 41 characters, at most 40.');
+  assert.deepEqual(roomNameError(''), { code: 'name-missing' });
+  assert.deepEqual(roomNameError('x'.repeat(41)), { code: 'too-long', length: 41, max: 40 });
 });
 
 test('the filled-in name is the setlist name, cut between whole characters', () => {
@@ -57,12 +56,4 @@ test('every refusal has a line; an unknown one says live rooms are not available
 
 test('the invitation holds the name, the link and the PIN, never the leader token', () => {
   assert.equal(inviteText(ROOM, 'https://example.com/#/join/4821'), 'Join our live room “Friday gig” in Setlist.\nPIN 4821 (in the app: Band → Join a room)\nNo app? https://example.com/#/join/4821');
-});
-
-test('the end of a room is said as today, tomorrow or a date', () => {
-  const now = new Date(2026, 11, 31, 18, 4);
-  const at = (...parts) => dayAndTime(new Date(...parts).toISOString(), now);
-  assert.equal(at(2026, 11, 31, 23, 0), 'today at 23:00');
-  assert.equal(at(2027, 0, 1, 18, 4), 'tomorrow at 18:04');
-  assert.equal(at(2027, 0, 2, 18, 4), '2 January 2027 at 18:04');
 });

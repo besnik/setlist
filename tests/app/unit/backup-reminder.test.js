@@ -1,6 +1,6 @@
 // The backup reminder's rule (product spec import-export.md, "Backup reminder (M101)";
 // domain/backup-reminder.js): when it is due, the 30-day edge, a missing backup, a
-// clock before the reference time, Not now for 7 days, the stored state and the title.
+// clock before the reference time, Not now for 7 days, and the stored state.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,7 +8,6 @@ import {
   NO_BACKUP_STATE,
   afterBackup,
   backupReminder,
-  backupReminderTitle,
   readBackupState,
   withChange,
   withSnooze,
@@ -78,11 +77,4 @@ test('the stored state is read safely', () => {
   assert.deepEqual(readBackupState('7'), NO_BACKUP_STATE);
   assert.deepEqual(readBackupState(JSON.stringify({ lastBackupAt: T0, changedAt: 'x', snoozedAt: null })), state({ lastBackupAt: T0 }));
   assert.deepEqual(readBackupState(JSON.stringify(state({ changedAt: T0, snoozedAt: T0 + DAY }))), state({ changedAt: T0, snoozedAt: T0 + DAY }));
-});
-
-// Rule: the title says how long ago the last backup was, or that there is none.
-test('the title', () => {
-  assert.equal(backupReminderTitle(42), 'Last backup: 42 days ago');
-  assert.equal(backupReminderTitle(1), 'Last backup: 1 day ago');
-  assert.equal(backupReminderTitle(null), 'No backup yet');
 });

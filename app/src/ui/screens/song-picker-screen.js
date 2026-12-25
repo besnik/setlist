@@ -31,6 +31,7 @@ import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { markTagOn } from '../tag-chips.js';
 import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
+import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {import('../../domain/setlists.js').Setlist} Setlist */
 /** @typedef {import('../../domain/songs.js').Song} Song */
@@ -93,7 +94,7 @@ export function createSongPickerScreen() {
         const songIds = applySelection(stored, [...checked]);
         const tooMany = setlistSongsError(songIds.length);
         if (tooMany) {
-          showFailure(tooMany);
+          showFailure(fieldErrorText(tooMany));
           return;
         }
         if (sameSongs(songIds, stored)) {

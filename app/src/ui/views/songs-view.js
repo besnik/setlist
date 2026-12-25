@@ -12,6 +12,7 @@
 
 import { html } from '../html.js';
 import { NEW_SONG_HASH } from '../routes.js';
+import { t } from '../texts.js';
 import { searchField } from '../components/search-field.js';
 import { songRow } from '../components/song-row.js';
 import { PLUS_ICON } from '../components/plus-icon.js';
@@ -19,9 +20,7 @@ import { EMPTY_QUERY, isFiltered } from '../../domain/song-search.js';
 import { tagFilter } from '../components/tag-filter.js';
 import { SONGS_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { tabBar } from '../components/tab-bar.js';
-import { songCountLabel } from '../../domain/songs.js';
 import { DEFAULT_CHORD_NOTATION } from '../../domain/chord-notation.js';
-import { backupReminderTitle } from '../../domain/backup-reminder.js';
 
 /** The place of the backup reminder in the screen (emptied when it goes away). */
 export const BACKUP_REMINDER_ID = 'backup-reminder';
@@ -65,7 +64,7 @@ export function songsView({ songs, shown, query, tags = [], version, notation = 
  */
 export function backupReminder(days) {
   return html`<section class="reminder-card" aria-label="Backup reminder">
-      <p class="reminder-card__title">${backupReminderTitle(days)}</p>
+      <p class="reminder-card__title">${days === null ? t('backup.none') : t('backup.last', { count: days })}</p>
       <p class="reminder-card__text">Back up to keep a copy of your songs off this device.</p>
       <div class="reminder-card__buttons">
         <button class="pill-button pill-button--plain reminder-card__later" type="button" data-action="backup-later">Not now</button>
@@ -90,7 +89,7 @@ export function versionLine(version) {
  * @param {import('../../domain/song-search.js').SongQuery} query
  */
 export function songCount(songs, shown, query) {
-  return isFiltered(query) ? `${shown.length} of ${songs.length}` : songCountLabel(songs.length);
+  return isFiltered(query) ? `${shown.length} of ${songs.length}` : t('common.songs', { count: songs.length });
 }
 
 // The empty songbook's icon: a music note, 40 px, the tab icon's lines (guidelines, Empty state).
