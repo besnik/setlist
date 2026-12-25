@@ -10,8 +10,8 @@ export const MAX_NICKNAME_LENGTH = 24;
 /**
  * The word for the leader in every offered language (the key 'liveRoom.leader' of its
  * dictionary): each member sees the leader by the one of their own language, so no member
- * may take any of them (languages.md, *Reserved nicknames*). In lower case: they are only
- * compared, letter case ignored.
+ * may take any of them (languages.md, *Reserved nicknames*). Slovak and Czech have the same
+ * word. In lower case: they are only compared, letter case ignored.
  */
 export const RESERVED_NICKNAMES = Object.freeze(['leader', 'kapelník']);
 

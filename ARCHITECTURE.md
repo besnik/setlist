@@ -378,8 +378,24 @@ Decision: [ADR P-0017](docs/product/decisions/P-0017-translation-of-the-app.md).
 - **Write the key out in the call:** `done ? t('a.b') : t('a.c')`, not `t(done ? …)`, so the check finds unknown and unused keys.
 - **The language shown** is the only state of `ui/texts.js`. `setLanguage(code)` loads its dictionary; when that fails, the app is in English and the log has a warning; of two quick calls the later one wins. A text missing in the language is in English.
 - **The setting** is `ui/language.js`: `startLanguage()` runs first in `main.js`, before anything can show a text, and `chooseLanguage()` from Settings, which then draws itself again; other screens take the new language when they are opened. `domain/language.js` says which language *Automatic* means. `startLanguage` and `chooseLanguage` set the page's `lang`.
-- **`ui/texts/languages.js`** lists the languages: code, own name, loader, `complete` (the unit test wants every key) and `offered` (the user can choose it, and the layout sweep runs in it). A language also needs its flag in `components/flag.js` and, once offered, its word for the leader in `RESERVED_NICKNAMES` of `domain/nickname.js`. A dictionary may also export `keptInEnglish`, the keys left in English on purpose.
+- **`ui/texts/languages.js`** lists the languages: code, own name, loader, `complete` (the unit test wants every key) and `offered` (the user can choose it, and the layout sweep runs in it). A dictionary may also export `keptInEnglish`, the keys left in English on purpose.
 - **Checks:** `tests/app/unit/dictionaries.test.js` checks every language of the list (missing and leftover keys, empty or untranslated texts, placeholders, plural forms, HTML). `npm run check` (rule 19, `tools/check-texts.js`) fails on a text outside the dictionaries, an unknown or unused key, a key written twice, one not written out and one asked for without importing `t`. The rule reads texts by their look; a string that only looks like one goes to `NOT_TEXTS`.
+
+### How to add a language
+
+Which language and when is the CEO's decision, and it needs a native reader who plays ([further languages](docs/product/specs/languages.md#out-of-scope)). Two pull requests, so that a text nobody has read is never offered:
+
+1. **The translation, not offered yet.**
+   - The words: a column in the [vocabulary](docs/product/specs/languages.md#vocabulary), with the words that are the same in every language.
+   - The dictionary `ui/texts/<code>.js`: the keys of `en.js` with the plural forms of the language, and `keptInEnglish`.
+   - Its row in `ui/texts/languages.js` with `complete: true, offered: false`, its flag in `components/flag.js`, the new file in the offline list of `sw.js`.
+   - `npm run test:unit` and `npm run check` name what is missing.
+2. **The language is offered**, once the native speaker has read the texts.
+   - `offered: true` in its row, and its word for the leader in `RESERVED_NICKNAMES` of `domain/nickname.js` when it is not there yet (a unit test fails without it).
+   - The layout sweep now runs in the language too: `npx playwright test layout`. Where a text does not fit, a shorter word comes first, then the style.
+   - The texts that name the languages: the README, the guide (`guide/index.html`) and the specs `languages.md`, `settings.md` and `app-shell.md`.
+
+Nothing else changes: *Automatic*, the *Language* dialog, the plural rules and the dates follow the list and the code of the language.
 
 ## Errors and logging
 
