@@ -4,7 +4,7 @@
 
 /** The languages each page is translated to, besides English (a unit test compares them with the files). */
 export const TRANSLATIONS = Object.freeze({
-  guide: /** @type {readonly string[]} */ ([]),
+  guide: /** @type {readonly string[]} */ (['sk']),
   terms: /** @type {readonly string[]} */ (['sk', 'cs']),
 });
 

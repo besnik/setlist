@@ -6,6 +6,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { FEEDBACK_ADDRESS, SOURCE_CODE_URL } from '../../../app/src/domain/feedback-mail.js';
 import { pagesOf, readPage, textsOf } from '../static-pages.js';
@@ -13,12 +14,14 @@ import { pagesOf, readPage, textsOf } from '../static-pages.js';
 const PAGES = pagesOf('guide');
 const ENGLISH = readPage('guide/index.html');
 const app = readPage('index.html');
+const worker = readFileSync(new URL('../../../app/sw.js', import.meta.url), 'utf8');
 
 // The names in <em> that are in no dictionary: what the app writes the same in every language,
 // and the names of the browser and the phone, by the language of the guide.
 const SAME_EVERYWHERE = ['ChordPro', 'A−', 'A+'];
 const NAMES_OUTSIDE_APP = {
-  en: ['Install app', 'Share', 'Add to Home Screen', 'Install Setlist'],
+  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Install Setlist'],
+  sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu'],
 };
 
 /** One test for each page of the guide: `check` gets the page's HTML and the page. */
@@ -116,4 +119,8 @@ everyPage('the guide opens no link of the page in a new tab without saying so', 
   for (const [link] of guide.matchAll(/<a\b[^>]*target="_blank"[^>]*>.*?<\/a>/gs)) {
     assert.match(link, /↗/, `${link}: a link to another website says so with ↗`);
   }
+});
+
+everyPage('the service worker stores the page', (_, { path }) => {
+  assert.ok(worker.includes(`\n  '${path}',\n`), path);
 });
