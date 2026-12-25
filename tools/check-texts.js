@@ -19,26 +19,8 @@ const TEXTS_IMPORT = /\bimport\s*\{([^}]*)\}\s*from\s*'(?:\.\.?\/)+texts\.js'/;
 const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
-/** Files whose texts are not moved yet (M310, T-261 and T-262). It only gets shorter; the last task removes it. */
+/** Files whose texts are not moved yet (M310, T-262). It only gets shorter; the last task removes it. */
 export const TO_MOVE = [
-  // T-261: Band and the live room.
-  'ui/components/band-key-dialog.js',
-  'ui/components/guest-setlist.js',
-  'ui/components/led-rooms.js',
-  'ui/components/live-room-section.js',
-  'ui/components/member-room.js',
-  'ui/components/person-row.js',
-  'ui/components/play-room.js',
-  'ui/components/right-button.js',
-  'ui/components/room-controls.js',
-  'ui/components/room-dialogs.js',
-  'ui/play-room-link.js',
-  'ui/screens/join-screen.js',
-  'ui/screens/start-room-screen.js',
-  'ui/views/band-view.js',
-  'ui/views/join-view.js',
-  'ui/views/room-view.js',
-  'ui/views/start-room-view.js',
   // T-262: Settings and the notices.
   'ui/error-notice.js',
   'ui/update-notice.js',

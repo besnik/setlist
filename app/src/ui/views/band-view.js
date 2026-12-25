@@ -15,6 +15,7 @@ import { guestSetlistCard } from '../components/guest-setlist.js';
 import { ledRoomBlocks } from '../components/led-rooms.js';
 import { isInRoom, memberRoomBlock } from '../components/member-room.js';
 import { tabBar } from '../components/tab-bar.js';
+import { t } from '../texts.js';
 
 /** The places rendered again by themselves: how a room ended, the rooms with the buttons, the
  *  offline line, the guest setlist's card, and a question. */
@@ -47,19 +48,19 @@ export function bandView({ online, now, ...card }) {
     <div class="list-bar">
       <header class="page-header page-header--inline">
         <div class="page-header__text">
-          <h1>Band</h1>
+          <h1>${t('tabs.band')}</h1>
         </div>
       </header>
     </div>
     <section class="band-card" aria-labelledby="live-room-heading">
-      <h2 class="band-card__heading" id="live-room-heading">${LIVE_ICON}Live room</h2>
+      <h2 class="band-card__heading" id="live-room-heading">${LIVE_ICON}${t('liveRoom.title')}</h2>
       <div class="band-card__ended" id="${BAND_ENDED_ID}" role="status">${endedLine(card.member)}</div>
       <div id="${BAND_ROOMS_ID}">${bandRooms(card)}</div>
       <div id="${BAND_OFFLINE_ID}" role="status">${offlineLine({ online, ...card })}</div>
     </section>
     <div id="${BAND_GUEST_ID}">${bandGuest({ now, ...card })}</div>
     <div id="${BAND_QUESTION_ID}"></div>
-    ${bandKeyDialog({ confirm: 'Continue' })}
+    ${bandKeyDialog({ confirm: t('common.continue') })}
     ${tabBar('band')}
   `;
 }
@@ -77,10 +78,10 @@ export function bandRooms({ rooms, member, guest, continueId }) {
   const leads = leadsRoom(rooms);
   return html`
       ${ledRoomBlocks(rooms)}
-      ${!leads && html`<p class="band-card__text">Play one setlist together. When the leader changes the song, everyone follows.</p>`}
+      ${!leads && html`<p class="band-card__text">${t('band.intro')}</p>`}
       ${!leads && html`<div class="band-card__buttons">
-        <button class="pill-button pill-button--accent" type="button" data-action="${JOIN_ROOM_ACTION}">Join a room</button>
-        <button class="pill-button pill-button--plain-outline" type="button" data-action="${START_ROOM_ACTION}">Start a room</button>
+        <button class="pill-button pill-button--accent" type="button" data-action="${JOIN_ROOM_ACTION}">${t('liveRoom.join')}</button>
+        <button class="pill-button pill-button--plain-outline" type="button" data-action="${START_ROOM_ACTION}">${t('liveRoom.start')}</button>
       </div>`}`;
 }
 

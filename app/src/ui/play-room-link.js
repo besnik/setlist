@@ -5,6 +5,7 @@
 
 import { answerRequest, endLedRoom, followLedRoom, sendToLedRoom, switchLedRoom } from '../data/room/led-room-connections.js';
 import { followMemberRoom, leaveMemberRoom, switchMemberRoom } from '../data/room/member-room-connection.js';
+import { t } from './texts.js';
 
 /**
  * A room as play mode knows it.
@@ -38,7 +39,7 @@ import { followMemberRoom, leaveMemberRoom, switchMemberRoom } from '../data/roo
 /** @callback FollowPlayRoom @param {(now: PlayRoom | null, refusal?: string) => void} onChange @returns {PlayRoomLink} */
 
 const nothing = () => {};
-const leaderIs = (online, you) => ({ nickname: 'Leader', online, you });
+const leaderIs = (online, you) => ({ nickname: t('liveRoom.leader'), online, you });
 
 /**
  * The room this device leads.

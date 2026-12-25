@@ -21,6 +21,7 @@ import {
   JOIN_ACTION, JOIN_BUTTON_ID, JOIN_MESSAGE_ID, JOIN_PLACE_ID, JOIN_STEP_ID, NICKNAME_ACTION, NICKNAME_ID,
   NICKNAME_MESSAGE_ID, PIN_ACTION, PIN_ID, PIN_MESSAGE_ID, joinForm, joinView, joinedPart,
 } from '../views/join-view.js';
+import { t } from '../texts.js';
 import { fieldErrorText } from '../wording/field-errors.js';
 
 /** @typedef {{ leads: boolean, pin: string, nickname: string, kept: import('../guest-room.js').KeptGuest }} JoinData */
@@ -73,7 +74,7 @@ export function createJoinScreen() {
         if (before !== 'form') render(place, joinForm({ leads, pin, nickname }));
         if (leads) return;
         asking = member?.status === 'asking';
-        part(JOIN_BUTTON_ID).textContent = asking ? 'Joining…' : 'Join';
+        part(JOIN_BUTTON_ID).textContent = asking ? t('joinRoom.joining') : t('joinRoom.join');
         if (member?.status === 'ended' && news) {
           say(roomLine(member.code));
           part(REFUSED_FIELD[member.code] ?? JOIN_BUTTON_ID).focus();

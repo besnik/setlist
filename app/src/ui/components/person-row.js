@@ -5,6 +5,7 @@
 
 import { html } from '../html.js';
 import { rightButton } from './right-button.js';
+import { t } from '../texts.js';
 
 /**
  * While this device is offline the row shows who was in, as last known, and nothing can be changed.
@@ -15,8 +16,8 @@ import { rightButton } from './right-button.js';
  */
 export const personRow = ({ id, nickname, online, you, canSwitch }, connected, action) => html`<li class="member-row">
     <div class="member-row__text">
-      <div class="member-row__name">${nickname}${you && ' (you)'}</div>
-      ${connected && html`<div class="member-row__state"><span class="online-dot" data-online="${String(online)}"></span>${online ? 'Online' : 'Offline'}</div>`}
+      <div class="member-row__name">${you ? t('liveRoom.you', { nickname }) : nickname}</div>
+      ${connected && html`<div class="member-row__state"><span class="online-dot" data-online="${String(online)}"></span>${online ? t('liveRoom.online') : t('liveRoom.offline')}</div>`}
     </div>
     ${id !== undefined && rightButton({ id, nickname, canSwitch }, connected)}
     ${action}

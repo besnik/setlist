@@ -4,6 +4,7 @@
 // not disabled, so a short loss never takes the focus from them. Pure: state in, HTML out.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 export const LOCK_ACTION = 'lock-room';
 export const END_ROOM_ACTION = 'end-room';
@@ -19,8 +20,8 @@ export const lockIcon = (size) => html`<svg width="${size}" height="${size}" vie
  */
 export const peopleHead = (heading, { locked, connected }) => html`<div class="room-people-head">${heading}
     <button class="tag-pill room-lock" type="button" data-action="${LOCK_ACTION}" aria-pressed="${String(locked)}"
-      aria-label="Lock room" aria-disabled="${String(!connected)}">${lockIcon(16)}${locked ? 'Locked' : 'Lock'}</button>
+      aria-label="${t('liveRoom.lockRoom')}" aria-disabled="${String(!connected)}">${lockIcon(16)}${locked ? t('liveRoom.locked') : t('liveRoom.lock')}</button>
   </div>`;
 
 /** @param {{ connected: boolean }} room */
-export const endRoomButton = ({ connected }) => html`<button class="pill-button pill-button--danger-outline room-end-button" type="button" data-action="${END_ROOM_ACTION}" aria-haspopup="dialog" aria-disabled="${String(!connected)}">End room</button>`;
+export const endRoomButton = ({ connected }) => html`<button class="pill-button pill-button--danger-outline room-end-button" type="button" data-action="${END_ROOM_ACTION}" aria-haspopup="dialog" aria-disabled="${String(!connected)}">${t('liveRoom.end')}</button>`;

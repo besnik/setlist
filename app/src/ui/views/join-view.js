@@ -23,35 +23,32 @@ export const JOIN_ACTION = 'join';
 export const PIN_ACTION = 'type-pin';
 export const NICKNAME_ACTION = 'type-nickname';
 
-/** The line of a device that leads a live room: it cannot be a member of another. */
-const LEADS = 'This device leads a live room, so it cannot join another one.';
-
 /** The whole screen, its place still empty. */
 export function joinView() {
   return html`
-    <div class="screen-bar">${backButton('Back to Band')}</div>
+    <div class="screen-bar">${backButton(t('liveRoom.backToBand'))}</div>
     <div id="${JOIN_PLACE_ID}"></div>
   `;
 }
 
 /** @param {{ leads: boolean, pin: string, nickname: string }} form */
 export function joinForm({ leads, pin, nickname }) {
-  const header = html`<header class="screen-header"><h1>Join a room</h1></header>`;
-  if (leads) return html`${header}<p class="warn-line">${LEADS}</p>`;
+  const header = html`<header class="screen-header"><h1>${t('liveRoom.join')}</h1></header>`;
+  if (leads) return html`${header}<p class="warn-line">${t('joinRoom.leads')}</p>`;
   return html`${header}
     <form class="join-form" data-action="${JOIN_ACTION}" novalidate>
-      <label class="field-label" for="${PIN_ID}">PIN</label>
+      <label class="field-label" for="${PIN_ID}">${t('liveRoom.pin')}</label>
       <input class="text-field join-form__pin" id="${PIN_ID}" type="text" inputmode="numeric" value="${pin}" placeholder="${'0'.repeat(PIN_LENGTH)}" autocomplete="off"
         enterkeyhint="next" data-action="${PIN_ACTION}" aria-invalid="false" aria-describedby="${PIN_MESSAGE_ID} join-pin-hint">
       <div id="${PIN_MESSAGE_ID}" role="status"></div>
-      <p class="start-room__hint" id="join-pin-hint">The leader of the room tells you the PIN.</p>
-      <label class="field-label join-form__next" for="${NICKNAME_ID}">Nickname</label>
+      <p class="start-room__hint" id="join-pin-hint">${t('joinRoom.pin.hint')}</p>
+      <label class="field-label join-form__next" for="${NICKNAME_ID}">${t('liveRoom.nickname')}</label>
       <input class="text-field" id="${NICKNAME_ID}" type="text" value="${nickname}" maxlength="${MAX_NICKNAME_LENGTH}" autocomplete="off"
         autocorrect="off" spellcheck="false" enterkeyhint="go" data-action="${NICKNAME_ACTION}" aria-invalid="false" aria-describedby="${NICKNAME_MESSAGE_ID} join-nickname-hint">
       <div id="${NICKNAME_MESSAGE_ID}" role="status"></div>
-      <p class="start-room__hint" id="join-nickname-hint">The band sees this name.</p>
+      <p class="start-room__hint" id="join-nickname-hint">${t('joinRoom.nickname.hint')}</p>
       <div class="join-form__message" id="${JOIN_MESSAGE_ID}" role="status"></div>
-      <button class="pill-button pill-button--accent room-card__button" id="${JOIN_BUTTON_ID}" type="submit">Join</button>
+      <button class="pill-button pill-button--accent room-card__button" id="${JOIN_BUTTON_ID}" type="submit">${t('joinRoom.join')}</button>
     </form>`;
 }
 
@@ -68,9 +65,9 @@ export function joinedPart({ member, guest, continueId }) {
     <section class="room-card" aria-labelledby="${JOIN_STEP_ID}">
       <h2 class="room-card__heading join-step" id="${JOIN_STEP_ID}" tabindex="-1">${waiting
         ? html`${memberDot(member)}${state}`
-        : 'You are in'}</h2>
-      ${waiting && html`<p class="room-card__text">You asked to join as ${member.nickname}.</p>`}
-      ${!waiting && ready && html`<p class="room-card__text">${guest.setlist.name}, ${t('common.songs', { count: guest.songs.length })}. The setlist is on this device and plays offline too.</p>`}
+        : t('joinRoom.in')}</h2>
+      ${waiting && html`<p class="room-card__text">${t('joinRoom.askedAs', { nickname: member.nickname })}</p>`}
+      ${!waiting && ready && html`<p class="room-card__text">${t('joinRoom.setlistReady', { name: guest.setlist.name, songs: t('common.songs', { count: guest.songs.length }) })}</p>`}
       ${!waiting && (!ready || member.online !== true) && html`<p class="room-card__text">${state}</p>`}
       ${waiting && html`<button class="pill-button pill-button--plain-outline room-card__button" type="button" data-action="${CANCEL_JOIN_ACTION}">${t('common.cancel')}</button>`}
       ${ready && !waiting && playGuestLink({ guest, continueId, member }, 'pill-button--accent room-card__button')}

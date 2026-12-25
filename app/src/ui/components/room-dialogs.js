@@ -11,7 +11,7 @@ export const CAN_SWITCH_ID = 'request-can-switch';
 export const MORE_WAITING_ID = 'request-more-waiting';
 
 /** @param {number} more how many others wait */
-export const moreWaiting = (more) => (more > 0 ? html`${more} more waiting` : html``);
+export const moreWaiting = (more) => (more > 0 ? html`${t('roomQuestion.moreWaiting', { count: more })}` : html``);
 
 /**
  * Let in, Reject or Later (the safe choice: the request keeps waiting).
@@ -21,15 +21,15 @@ export const moreWaiting = (more) => (more > 0 ? html`${more} more waiting` : ht
 export function requestDialog({ nickname }, more) {
   return dialog({
     id: 'request-dialog',
-    title: `${nickname} wants to join`,
+    title: t('liveRoom.wantsToJoin', { nickname }),
     stacked: true,
     content: html`
       <p class="request__more" id="${MORE_WAITING_ID}">${moreWaiting(more)}</p>
-      <label class="radio-choice request__right"><input type="checkbox" id="${CAN_SWITCH_ID}">Can switch songs for everyone</label>`,
+      <label class="radio-choice request__right"><input type="checkbox" id="${CAN_SWITCH_ID}">${t('roomQuestion.canSwitch')}</label>`,
     buttons: [
-      { label: 'Let in', value: 'let-in', variant: 'accent' },
-      { label: 'Reject', value: 'reject', variant: 'plain-outline' },
-      { label: 'Later', value: 'later' },
+      { label: t('liveRoom.letIn'), value: 'let-in', variant: 'accent' },
+      { label: t('liveRoom.reject'), value: 'reject', variant: 'plain-outline' },
+      { label: t('roomQuestion.later'), value: 'later' },
     ],
   });
 }
@@ -38,11 +38,11 @@ export function requestDialog({ nickname }, more) {
 export function removeMemberDialog({ nickname }) {
   return dialog({
     id: 'remove-member-dialog',
-    title: `Remove “${nickname}” from the room?`,
-    content: html`<p>They leave the room and keep the setlist on their device. They can ask to join again.</p>`,
+    title: t('roomQuestion.remove', { nickname }),
+    content: html`<p>${t('roomQuestion.remove.text')}</p>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'Remove', value: 'remove', variant: 'danger' },
+      { label: t('common.remove'), value: 'remove', variant: 'danger' },
     ],
   });
 }
@@ -50,11 +50,11 @@ export function removeMemberDialog({ nickname }) {
 export function endRoomDialog() {
   return dialog({
     id: 'end-room-dialog',
-    title: 'End the room for everybody?',
-    content: html`<p>Nobody can follow any more. The setlist stays on everyone’s device.</p>`,
+    title: t('roomQuestion.end'),
+    content: html`<p>${t('roomQuestion.end.text')}</p>`,
     buttons: [
       { label: t('common.cancel'), value: 'cancel' },
-      { label: 'End room', value: 'end', variant: 'danger' },
+      { label: t('liveRoom.end'), value: 'end', variant: 'danger' },
     ],
   });
 }

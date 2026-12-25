@@ -27,43 +27,43 @@ export function startRoomView({ memberOf, leads, choices, name, message }) {
   if (memberOf !== null) {
     return html`
       <div class="screen-bar">${backButton(t('common.back'))}</div>
-      <header class="screen-header"><h1>Start a room</h1></header>
+      <header class="screen-header"><h1>${t('liveRoom.start')}</h1></header>
       ${warnLine(memberOf === ''
-        ? 'This device is asking to join a live room. Cancel it on the Band screen first.'
-        : `This device is in the live room “${memberOf}”. Leave it on the Band screen first.`)}`;
+        ? t('startRoom.asking', { screen: t('tabs.band') })
+        : t('startRoom.inRoom', { room: memberOf, screen: t('tabs.band') }))}`;
   }
   if (leads !== null) {
     return html`
       <div class="screen-bar">${backButton(t('common.back'))}</div>
-      <header class="screen-header"><h1>Start a room</h1></header>
-      ${warnLine(`This device leads the live room “${leads.name}”. End it before you start another one.`)}
-      <a class="pill-button pill-button--plain-outline start-room__open" href="${roomHash(leads.pin)}">Open room</a>`;
+      <header class="screen-header"><h1>${t('liveRoom.start')}</h1></header>
+      ${warnLine(t('startRoom.leads', { room: leads.name }))}
+      <a class="pill-button pill-button--plain-outline start-room__open" href="${roomHash(leads.pin)}">${t('liveRoom.open')}</a>`;
   }
   return html`
     <div class="screen-bar">${backButton(t('common.back'))}</div>
-    <header class="screen-header"><h1>Start a room</h1></header>
+    <header class="screen-header"><h1>${t('liveRoom.start')}</h1></header>
     ${choices.length === 0
       ? html`<div class="empty-state">
-          <p class="empty-state__title">No setlist with songs</p>
-          <p class="empty-state__text">A room plays one setlist. Add songs to a setlist first.</p>
+          <p class="empty-state__title">${t('startRoom.empty.title')}</p>
+          <p class="empty-state__text">${t('startRoom.empty.text')}</p>
         </div>`
       : html`
-        <label class="field-label" for="${ROOM_NAME_ID}">Room name</label>
+        <label class="field-label" for="${ROOM_NAME_ID}">${t('startRoom.name')}</label>
         <input class="text-field" id="${ROOM_NAME_ID}" type="text" value="${name}" maxlength="${MAX_ROOM_NAME_LENGTH}" autocomplete="off"
           enterkeyhint="done" data-action="${ROOM_NAME_ACTION}" aria-invalid="false" aria-describedby="${ROOM_NAME_MESSAGE_ID} room-name-hint">
         <div id="${ROOM_NAME_MESSAGE_ID}" role="status"></div>
-        <p class="start-room__hint" id="room-name-hint">Everyone who enters the PIN sees this name.</p>
+        <p class="start-room__hint" id="room-name-hint">${t('startRoom.name.hint')}</p>
         <fieldset class="start-room__setlists">
-          <legend class="field-label">Setlist</legend>
+          <legend class="field-label">${t('startRoom.setlist')}</legend>
           <ul class="card-list start-room__list">${choices.map(choice)}</ul>
         </fieldset>
         <div class="action-bar">
           <div class="start-room__message" id="${CREATE_MESSAGE_ID}" role="status">${warnLine(message)}</div>
           <div class="action-bar__buttons">
-            <button class="pill-button pill-button--accent" type="button" data-action="${CREATE_ACTION}">Create room</button>
+            <button class="pill-button pill-button--accent" type="button" data-action="${CREATE_ACTION}">${t('startRoom.create')}</button>
           </div>
         </div>`}
-    ${bandKeyDialog({ confirm: 'Continue' })}
+    ${bandKeyDialog({ confirm: t('common.continue') })}
   `;
 }
 

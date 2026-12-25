@@ -16,30 +16,27 @@ export const BAND_KEY_DIALOG_ID = 'band-key-dialog';
 export const BAND_KEY_FIELD_ID = 'band-key-field';
 export const BAND_KEY_MESSAGE_ID = 'band-key-message';
 
-/** The line for every key that cannot be used, never saying why (CEO, 2026-12-22). */
-export const INVALID_KEY = 'Invalid key.';
-
 /** @param {{ confirm: string }} options confirm: the label of the button that keeps the key */
 export function bandKeyDialog({ confirm }) {
   return dialog({
     id: BAND_KEY_DIALOG_ID,
-    title: 'Band access key',
+    title: t('bandKey.title'),
     stacked: true,
     content: html`
-      <p class="band-key__text">Starting a room needs a band access key. Joining a room does not.</p>
-      <label class="field-label" for="${BAND_KEY_FIELD_ID}">Band access key</label>
+      <p class="band-key__text">${t('bandKey.text')}</p>
+      <label class="field-label" for="${BAND_KEY_FIELD_ID}">${t('bandKey.title')}</label>
       <input class="text-field band-key__field" id="${BAND_KEY_FIELD_ID}" type="text" autocomplete="off" autocapitalize="characters"
         autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="XXXX-XXXX-XXXX" aria-invalid="false" aria-describedby="${BAND_KEY_MESSAGE_ID}">
       <div id="${BAND_KEY_MESSAGE_ID}" role="status"></div>
       <button class="pill-button pill-button--accent band-key__button" type="button" value="save" data-dialog-choice data-dialog-submit>${confirm}</button>
       <section class="band-key__help" aria-labelledby="band-key-help-heading">
-        <h3 class="band-key__heading" id="band-key-help-heading">No key yet?</h3>
+        <h3 class="band-key__heading" id="band-key-help-heading">${t('bandKey.help.title')}</h3>
         <ol class="band-key__steps">
-          <li>Ask for a key by e-mail. It is free for bands invited to try live rooms.</li>
-          <li>You get one key for your band.</li>
-          <li>Enter it here once. This device keeps it.</li>
+          <li>${t('bandKey.help.ask')}</li>
+          <li>${t('bandKey.help.get')}</li>
+          <li>${t('bandKey.help.enter')}</li>
         </ol>
-        <a class="pill-button pill-button--plain-outline band-key__button" href="${mailto(t('mail.bandKey.subject'), t('mail.bandKey.body'))}">Request access</a>
+        <a class="pill-button pill-button--plain-outline band-key__button" href="${mailto(t('mail.bandKey.subject'), t('mail.bandKey.body'))}">${t('bandKey.request')}</a>
       </section>`,
     buttons: [{ label: t('common.cancel'), value: 'cancel' }],
   });

@@ -47,9 +47,9 @@ const roomIcon = (crossed) => html`<svg width="24" height="24" viewBox="0 0 24 2
 export function playRoomState({ connection, leads, canSwitch }, following) {
   const line = connectionLine(connection);
   if (line !== null) return line;
-  if (leads) return 'Leading';
-  if (canSwitch) return 'Can switch';
-  return following ? 'Following' : 'On your own';
+  if (leads) return t('playRoom.leading');
+  if (canSwitch) return t('playRoom.canSwitch');
+  return following ? t('playRoom.following') : t('playRoom.onYourOwn');
 }
 
 /**
@@ -60,25 +60,25 @@ export function playRoomState({ connection, leads, canSwitch }, following) {
  */
 export function roomButton(room, following, place) {
   const { connection, waiting } = room;
-  const label = ['Room', playRoomState(room, following), ...(waiting.length > 0 ? [waitingText(waiting)] : [])].join(', ');
-  return html`<button class="stage-button room-button" type="button" data-action="${OPEN_ROOM_ACTION}" data-item="${place}" aria-haspopup="dialog" aria-label="${label}" title="Room">${roomIcon(connection === 'offline')}${waiting.length > 0
+  const label = [t('playRoom.room'), playRoomState(room, following), ...(waiting.length > 0 ? [waitingText(waiting)] : [])].join(', ');
+  return html`<button class="stage-button room-button" type="button" data-action="${OPEN_ROOM_ACTION}" data-item="${place}" aria-haspopup="dialog" aria-label="${label}" title="${t('playRoom.room')}">${roomIcon(connection === 'offline')}${waiting.length > 0
     ? html`<span class="room-button__count">${waiting.length}</span>`
     : connection === 'online' && html`<span class="online-dot room-button__dot" data-online="true"></span>`}</button>`;
 }
 
 /** The way back to the room's current song. @param {{ song: number, total: number }} at */
-export const followPill = ({ song, total }) => html`<button class="pill-button pill-button--accent room-follow" type="button" data-action="${FOLLOW_ACTION}">Follow · ${positionText({ index: song, total })}</button>`;
+export const followPill = ({ song, total }) => html`<button class="pill-button pill-button--accent room-follow" type="button" data-action="${FOLLOW_ACTION}">${t('playRoom.follow', { position: positionText({ index: song, total }) })}</button>`;
 
 /** @param {{ ended: string, leads: boolean }} room */
 function endText({ ended, leads }) {
   // The room does not know the device any more: it ended, or removed it, meanwhile.
-  if (ended === 'room-not-found') return leads ? roomLine('room-ended') : 'You are no longer in the room.';
+  if (ended === 'room-not-found') return leads ? roomLine('room-ended') : t('playRoom.noLongerIn');
   return roomLine(ended);
 }
 
 /** That the room ended for this device; it stays until it is closed. @param {{ ended: string, leads: boolean }} room */
-export const roomEndLine = (room) => html`<div class="room-end"><p class="room-end__text"><strong>${endText(room)}</strong> You now switch songs only for yourself.</p>
-  <button class="row-button" type="button" data-action="${CLOSE_END_ACTION}" aria-label="Close message" title="Close message">${CLOSE_ICON}</button></div>`;
+export const roomEndLine = (room) => html`<div class="room-end"><p class="room-end__text"><strong>${endText(room)}</strong> ${t('playRoom.onlyForYourself')}</p>
+  <button class="row-button" type="button" data-action="${CLOSE_END_ACTION}" aria-label="${t('playRoom.closeMessage')}" title="${t('playRoom.closeMessage')}">${CLOSE_ICON}</button></div>`;
 
 /**
  * What the panel shows.
@@ -103,9 +103,10 @@ export function roomPanel(panel) {
 /** @param {RoomPanel} panel */
 export function roomPanelLive({ room, following, songs, refusal }) {
   const online = room.connection === 'online';
-  const heading = html`<h3 class="room-panel__heading">In the room</h3>`;
+  const state = [playRoomState(room, following), room.pin && t('liveRoom.pinOf', { pin: room.pin }), room.locked && t('liveRoom.locked')].filter(Boolean).join(' · ');
+  const heading = html`<h3 class="room-panel__heading">${t('liveRoom.people')}</h3>`;
   return html`
-    <p class="room-panel__state"><span class="online-dot" data-online="${String(online)}"></span>${playRoomState(room, following)}${room.pin && ` · PIN ${room.pin}`}${room.locked && ' · Locked'}</p>
+    <p class="room-panel__state"><span class="online-dot" data-online="${String(online)}"></span>${state}</p>
     ${refusal && html`<p class="warn-line" role="status">${roomLine(refusal)}</p>`}
     ${room.waiting.map(request)}
     ${online && room.song !== null && songPart(room, songs)}
@@ -113,15 +114,15 @@ export function roomPanelLive({ room, following, songs, refusal }) {
     <ul class="member-list">${room.people.map((person) => personRow(person, online))}</ul>
     ${room.leads
       ? endRoomButton({ connected: online })
-      : html`<button class="pill-button pill-button--plain-outline room-panel__leave" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">Leave room</button>`}`;
+      : html`<button class="pill-button pill-button--plain-outline room-panel__leave" type="button" data-action="${LEAVE_ROOM_ACTION}" aria-haspopup="dialog">${t('liveRoom.leave')}</button>`}`;
 }
 
 /** @param {{ id: string, nickname: string }} request */
 const request = ({ id, nickname }) => html`<div class="room-panel__request">
-      <p class="room-panel__asks">${nickname} wants to join</p>
+      <p class="room-panel__asks">${t('liveRoom.wantsToJoin', { nickname })}</p>
       <div class="room-panel__answers">
-        <button class="pill-button pill-button--plain-outline" type="button" data-action="${REJECT_ACTION}" data-item="${id}" aria-label="Reject ${nickname}">Reject</button>
-        <button class="pill-button pill-button--accent" type="button" data-action="${LET_IN_ACTION}" data-item="${id}" aria-label="Let in ${nickname}">Let in</button>
+        <button class="pill-button pill-button--plain-outline" type="button" data-action="${REJECT_ACTION}" data-item="${id}" aria-label="${t('playRoom.rejectName', { nickname })}">${t('liveRoom.reject')}</button>
+        <button class="pill-button pill-button--accent" type="button" data-action="${LET_IN_ACTION}" data-item="${id}" aria-label="${t('playRoom.letInName', { nickname })}">${t('liveRoom.letIn')}</button>
       </div>
     </div>`;
 
@@ -129,9 +130,9 @@ const request = ({ id, nickname }) => html`<div class="room-panel__request">
 function songPart({ canSwitch, song }, songs) {
   const text = (index) => html`<span class="room-song__number">${index + 1}</span><span class="room-song__title">${songs[index].title}</span>`;
   if (!canSwitch) {
-    return songs[song] && html`<h3 class="room-panel__heading">Song of the room</h3>
+    return songs[song] && html`<h3 class="room-panel__heading">${t('playRoom.songOfRoom')}</h3>
     <p class="room-song room-song--now">${text(song)}</p>`;
   }
-  return html`<h3 class="room-panel__heading">Switch the song for everyone</h3>
-    <ol class="room-songs">${songs.map((_song, index) => html`<li><button class="room-song ${index === song && 'room-song--now'}" type="button" data-action="${SWITCH_SONG_ACTION}" data-item="${index}" aria-current="${String(index === song)}">${text(index)}${index === song && html`<span class="room-song__now">now</span>`}</button></li>`)}</ol>`;
+  return html`<h3 class="room-panel__heading">${t('playRoom.switchSong')}</h3>
+    <ol class="room-songs">${songs.map((_song, index) => html`<li><button class="room-song ${index === song && 'room-song--now'}" type="button" data-action="${SWITCH_SONG_ACTION}" data-item="${index}" aria-current="${String(index === song)}">${text(index)}${index === song && html`<span class="room-song__now">${t('playRoom.now')}</span>`}</button></li>`)}</ol>`;
 }
