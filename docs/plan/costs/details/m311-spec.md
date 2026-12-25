@@ -1,7 +1,7 @@
 # M311 spec — Guide and landing page in Slovak and Czech
 
 - **Description:** Review of the milestone outline, spec of the translated static pages and landing page, tasks T-274–T-279.
-- **PR:** PRLINK
+- **PR:** [#403](https://github.com/besnik/setlist/pull/403)
 - **Date:** 2026-12-25
 
 ## Lead runs
