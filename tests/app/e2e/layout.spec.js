@@ -1,14 +1,20 @@
 // The layout sweep (docs/harness/testing.md, "Which kind of test"): every screen,
-// dialog and panel once on a 320 px phone, and the centered column on a wide screen.
+// dialog and panel once on a 320 px phone in every translated language, and the centered
+// column on a wide screen.
 // Rules (product specs, Screen sizes and the screens' UX self-checks): the page never
-// scrolls sideways, touch targets are at least 44 px, a long name is shortened with an
-// ellipsis where a screen shortens it, and the last row scrolls above a fixed bar.
-// A screen's own e2e tests do not repeat these checks; a new screen is added here.
+// scrolls sideways, touch targets are at least 44 px, no label of a button or tab is cut,
+// a long name is shortened with an ellipsis where a screen shortens it, and the last row
+// scrolls above a fixed bar.
+// A screen's own e2e tests do not repeat these checks; a new screen is added here, its
+// texts by their keys in the dictionary (`t`), so the sweep reads it in each language.
 
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { LANGUAGES } from '../../../app/src/ui/texts/languages.js';
+import { setLanguage, t } from '../../../app/src/ui/texts.js';
+import { offerSlovak } from '../offer-slovak.js';
 import { inStore } from '../stored.js';
-import { expectNear } from '../pixels.js';
+import { expectNear, PIXEL_TOLERANCE } from '../pixels.js';
 
 const TIME = '2026-12-01T10:00:00.000Z';
 const times = { createdAt: TIME, updatedAt: TIME };
@@ -30,7 +36,7 @@ const SAMPLE_SONGS = [...SAMPLE_IDS, 'sample-tancuj-tancuj-vykrucaj', 'sample-ti
 
 const field = (page, label) => page.getByLabel(label, { exact: true });
 const button = (page, name) => page.getByRole('button', { name, exact: true });
-const moreButton = (page) => button(page, 'More');
+const moreButton = (page) => button(page, t('menu.more'));
 const isShortened = (locator) => locator.evaluate((element) => element.scrollWidth > element.clientWidth);
 const height = async (locator) => (await locator.boundingBox()).height;
 
@@ -56,18 +62,31 @@ async function expectTargets(page, scope = page.locator('body')) {
   expect(small, 'touch targets smaller than 44 px or outside the window').toEqual([]);
 }
 
+/** No label of a button, link or tab (in `scope`, or the whole page) is wider than its box.
+ * A name the user wrote may end with an ellipsis (the steps check where), a menu item not. */
+async function expectWholeLabels(page, scope = page.locator('body')) {
+  const cut = await scope.locator('button, a[href], [role="menuitem"]').evaluateAll((elements, tolerance) => elements
+    .flatMap((element) => [element, ...element.querySelectorAll('*')])
+    // An inline element has no width of its own (0); its parent is checked.
+    .filter((element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + tolerance
+      && (getComputedStyle(element).textOverflow !== 'ellipsis' || element.closest('[role="menuitem"]')))
+    .map((element) => `${element.textContent.trim()}: ${element.scrollWidth} in ${element.clientWidth}`), PIXEL_TOLERANCE);
+  expect(cut, 'labels wider than their button').toEqual([]);
+}
+
 /** A screen's top bar, where it has one, stands at the very top of the window (T-244). */
 async function expectBarAtTop(page) {
   const tops = await page.locator('#app > :is(.list-bar, .screen-bar)').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().top));
   for (const top of tops) expectNear(top, 0, 'the top of the screen\'s bar');
 }
 
-/** The screen fits: no sideways scroll, its bar at the top, every target 44 px and inside the window (retried while the screen settles). */
+/** The screen fits: no sideways scroll, its bar at the top, every target 44 px and inside the window, no label cut (retried while the screen settles). */
 async function expectFits(page, scope) {
   await expect(async () => {
     await expectNoSidewaysScroll(page);
     await expectBarAtTop(page);
     await expectTargets(page, scope);
+    await expectWholeLabels(page, scope);
   }).toPass({ timeout: 3000 });
 }
 
@@ -106,11 +125,12 @@ async function contractExample() {
   return /## Example\s+```\n([\s\S]*?)```/.exec(contract)[1];
 }
 
-test('every screen fits a 320 px phone', async ({ page }) => {
+/** Opens every screen, dialog and panel in the language `t` speaks now. */
+async function sweep(page) {
   await fakeClipboard(page);
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('./');
-  await expect(page.getByText('11 songs')).toBeVisible();
+  await expect(page.getByText(t('common.songs', { count: 11 }))).toBeVisible();
   await inStore(page, 'setlists', 'put', SETLISTS);
   await inStore(page, 'songs', 'put', SONGS);
   // A room this device leads; the room's server is not here, so the leader stays offline.
@@ -133,10 +153,10 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expect.poll(() => height(title), 'one line').toBeLessThan(30);
     await expectFits(page);
     await moreButton(page).click();
-    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: t('menu.settings') })).toBeVisible();
     await expectFits(page);
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('menuitem', { name: 'Settings' })).toBeHidden();
+    await expect(page.getByRole('menuitem', { name: t('menu.settings') })).toBeHidden();
   });
 
   await test.step('Setlists and the tab bar: long names shortened, the last row above the bar', async () => {
@@ -150,62 +170,62 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectShortened(played.filter({ hasText: LONG_NAME.slice(0, 20) }).locator('.setlist-row__name'));
     await expect(played.first().locator('.setlist-row__play')).toBeInViewport({ ratio: 1 });
     await expectFits(page);
-    await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: 'Main' }));
+    await expectLastAboveBar(page, rows, page.getByRole('navigation', { name: t('tabs.label') }));
   });
 
   await test.step('Band: the Live room card with a led room and a guest setlist (their long names shortened) above the bar, and the three tabs', async () => {
     await page.goto('./#/band');
-    await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: t('liveRoom.title') })).toBeVisible();
     await expect(page.locator('.tab-bar__tab')).toHaveCount(3);
     await expect(page.locator('.band-room__name')).toHaveCount(2);
     for (const name of await page.locator('.band-room__name').all()) await expectShortened(name);
     await expectFits(page);
-    await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
+    await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: t('tabs.label') }));
   });
 
   await test.step('In no room: the offline line; Join a room: the form with its longest line; the room after it', async () => {
     await page.goto('./#/join');
-    await expect(page.getByText('This device leads a live room')).toBeVisible();
+    await expect(page.getByText(t('joinRoom.leads'))).toBeVisible();
     await inStore(page, 'rooms', 'clear');
     await page.goto('./#/band');
     await page.context().setOffline(true);
-    await expect(page.getByRole('status').getByText('You are offline.')).toBeVisible();
+    await expect(page.getByRole('status').getByText(t('room.offline'))).toBeVisible();
     await expectFits(page);
-    await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: 'Main' }));
+    await expectLastAboveBar(page, page.locator('.band-card'), page.getByRole('navigation', { name: t('tabs.label') }));
     await page.context().setOffline(false);
-    await expect(page.getByText('You are offline.')).toBeHidden();
+    await expect(page.getByText(t('room.offline'))).toBeHidden();
     await page.goto('./#/join');
-    await page.getByRole('button', { name: 'Join', exact: true }).click();
-    await expect(page.getByText('Enter a nickname.')).toBeVisible();
+    await page.getByRole('button', { name: t('joinRoom.join'), exact: true }).click();
+    await expect(page.getByText(t('error.nicknameMissing'))).toBeVisible();
     await expectFits(page);
-    await expect(page.getByRole('button', { name: 'Join', exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: t('joinRoom.join'), exact: true })).toBeInViewport({ ratio: 1 });
     await inStore(page, 'rooms', 'put', [LED_ROOM]);
     // In a room: its long name on the Band card.
     await page.evaluate(() => localStorage.setItem('setlist.memberRoom', JSON.stringify({ pin: '5000', name: 'W'.repeat(40), memberId: 'm1', secret: 'test-secret', joinedAt: new Date().toISOString() })));
     await inStore(page, 'guest', 'put', [{ ...GUEST, receivedAt: new Date().toISOString() }]);
     await page.goto('./#/band');
-    await expect(page.getByRole('button', { name: 'Leave room' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Play', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: t('liveRoom.leave') })).toBeVisible();
+    await expect(page.getByRole('link', { name: t('common.play'), exact: true })).toBeVisible();
     await expectFits(page);
     await page.goto('./#/join');
-    await expect(page.getByRole('heading', { name: 'You are in' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: t('joinRoom.in') })).toBeVisible();
     await expectFits(page);
-    await page.getByRole('button', { name: 'Back to Band' }).click();
-    await page.getByRole('button', { name: 'Leave room' }).click();
+    await page.getByRole('button', { name: t('liveRoom.backToBand') }).click();
+    await page.getByRole('button', { name: t('liveRoom.leave') }).click();
     await expectFits(page);
-    await page.getByRole('button', { name: 'Leave', exact: true }).click();
+    await page.getByRole('button', { name: t('memberRoom.leave'), exact: true }).click();
   });
 
   await test.step('Start a room: the last setlist above the bar with its line; the room of the leader', async () => {
     await page.goto('./#/start-room');
-    await expect(page.getByText('This device leads the live room')).toBeVisible();
+    await expect(page.getByText(t('startRoom.leads', { room: LED_ROOM.name }))).toBeVisible();
     await expectFits(page);
     await inStore(page, 'rooms', 'clear');
     await page.goto('./#/band');
     await page.goto('./#/start-room');
     await expect(page.getByRole('radio')).toHaveCount(3);
     await page.context().setOffline(true);
-    await expect(page.getByText('You are offline.')).toBeVisible();
+    await expect(page.getByText(t('room.offline'))).toBeVisible();
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('.start-room__list li'), page.locator('.action-bar'));
     await page.context().setOffline(false);
@@ -216,17 +236,17 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   });
 
   await test.step('Play mode of a room: the Room button in the bar and in full screen; the room panel with a long name', async () => {
-    await page.getByRole('link', { name: 'Play', exact: true }).click();
+    await page.getByRole('link', { name: t('common.play'), exact: true }).click();
     const room = page.locator('[data-action="open-room-panel"]:visible');
     await expect(room).toBeInViewport({ ratio: 1 });
-    await expect(page.getByRole('button', { name: 'Larger text' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: t('stage.largerText') })).toBeInViewport({ ratio: 1 });
     await expectFits(page);
     await room.click();
-    await expect(page.getByText('In the room', { exact: true })).toBeVisible();
-    await expect(page.getByRole('dialog').getByRole('button', { name: 'Close' })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(t('liveRoom.people'), { exact: true })).toBeVisible();
+    await expect(page.getByRole('dialog').getByRole('button', { name: t('common.close') })).toBeInViewport({ ratio: 1 });
     await expectFits(page);
     await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Full screen' }).click();
+    await page.getByRole('button', { name: t('common.fullScreen') }).click();
     await expect(room).toBeInViewport({ ratio: 1 });
     await expectFits(page);
     await page.keyboard.press('Escape');
@@ -240,6 +260,17 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectShortened(heading, false);
     await expectFits(page);
     await expectLastAboveBar(page, page.locator('.song-row'), page.locator('.setlist-bar'));
+  });
+
+  await test.step('Setlist left in the middle: Continue, the longer label, beside Add songs', async () => {
+    await page.evaluate((songId) => localStorage.setItem('setlist.resume', JSON.stringify([{ setlistId: 'sample-setlist', songId, at: Date.now() }])), SAMPLE_IDS[2]);
+    await page.goto('./#/setlist/sample-setlist');
+    const next = page.getByRole('link', { name: t('common.continue'), exact: true });
+    await expect(next).toBeVisible();
+    await expectFits(page);
+    // Both buttons stay in the column: Continue ends where the list above it ends.
+    const right = async (locator) => { const box = await locator.boundingBox(); return box.x + box.width; };
+    expectNear(await right(next), await right(page.locator('.song-list')), 'the right edge of Continue');
   });
 
   await test.step('Edit setlist: the name wraps, the count shown', async () => {
@@ -273,8 +304,8 @@ test('every screen fits a 320 px phone', async ({ page }) => {
 
   await test.step('Add to setlist: the question with a long name shortened', async () => {
     await page.goto('./#/song/sample-greensleeves');
-    await button(page, 'Add to setlist').click();
-    const question = page.getByRole('dialog', { name: 'Add to setlist' });
+    await button(page, t('addToSetlist.title')).click();
+    const question = page.getByRole('dialog', { name: t('addToSetlist.title') });
     await expect(question).toBeVisible();
     await expectShortened(question.locator('.checkbox-row__name').filter({ hasText: 'Very long' }).first());
     await expectFits(page, question);
@@ -285,7 +316,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await test.step('Transpose panel: the result on one line', async () => {
     await page.goto('./#/song/minor');
     await page.locator('[data-action="toggle-transpose"]').click();
-    const panel = page.getByRole('group', { name: 'Transpose' });
+    const panel = page.getByRole('group', { name: t('transpose.title') });
     await expect(panel).toContainText('Ebm → F#m');
     await expect.poll(() => height(panel.locator('.transpose-panel__keys')), 'the result on one line').toBeLessThan(30);
     await expectFits(page);
@@ -294,7 +325,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
   await test.step("Chords that can't be transposed: the open panel", async () => {
     await page.goto('./#/song/ambiguous');
     await page.locator('[data-action="toggle-unreadable"]').click();
-    await expect(page.getByRole('group', { name: "Chords that can't be transposed" })).toBeVisible();
+    await expect(page.getByRole('group', { name: t('unreadable.name') })).toBeVisible();
     await expectFits(page);
   });
 
@@ -306,12 +337,19 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     await expectLastAboveBar(page, page.locator('#play-song > *'), page.locator('.play-bar'));
   });
 
-  await test.step('Settings: the Chords section', async () => {
+  await test.step('Settings: the Chords section; the dialog of the languages', async () => {
     await page.goto('./#/settings');
-    await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: t('menu.settings') })).toBeVisible();
     const cut = await page.locator('.settings-choice__label').evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).length);
     expect(cut, 'labels cut off').toBe(0);
     await expectFits(page);
+    // The Language section shows only where more languages than English are offered.
+    if (await page.locator('#language-row').count() === 0) return;
+    await page.locator('#language-row').click();
+    const languages = page.getByRole('dialog', { name: t('settings.language') });
+    await expect(languages).toBeVisible();
+    await expectFits(page, languages);
+    await languages.getByRole('button', { name: t('common.close') }).click();
   });
 
   await test.step('Export songs: the last row above the bar', async () => {
@@ -332,7 +370,7 @@ test('every screen fits a 320 px phone', async ({ page }) => {
 
   await test.step('Song view at the largest text (32 px): every sample song wraps', async () => {
     await page.goto(`./#/song/${SAMPLE_IDS[0]}`);
-    for (let step = 0; step < 8; step += 1) await button(page, 'Larger text').click();
+    for (let step = 0; step < 8; step += 1) await button(page, t('stage.largerText')).click();
     await expect(page.locator('.song-sheet')).toHaveCSS('font-size', '32px');
     for (const id of SAMPLE_SONGS) {
       await page.goto(`./#/song/${id}`);
@@ -341,43 +379,65 @@ test('every screen fits a 320 px phone', async ({ page }) => {
     }
   });
 
+  await test.step('Edit song: the heading of the form is whole', async () => {
+    await page.goto(`./#/song/${SAMPLE_IDS[0]}/edit`);
+    await expect(page.locator('.form-bar__heading')).toBeVisible();
+    await expectShortened(page.locator('.form-bar__heading'), false);
+    await expectFits(page);
+  });
+
   // Last: the form has unsaved changes, so leaving it would ask first.
   await test.step('New song: the start block, the AI prompt, a long line and a long title', async () => {
     await page.goto('./#/new');
-    await expect(page.getByRole('heading', { name: 'New song' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: t('songForm.new') })).toBeVisible();
     await expectFits(page);
 
     // Tags (T-178): the suggestions, then 10 tags with a 30-character one and wide letters wrap.
-    const tags = page.getByRole('textbox', { name: 'Tags' });
+    const tags = page.getByRole('textbox', { name: t('common.tags') });
     await tags.click();
-    await expect(page.getByRole('group', { name: 'Suggested tags' })).toBeVisible();
+    await expect(page.getByRole('group', { name: t('tagField.suggested') })).toBeVisible();
     await expectFits(page);
     await tags.fill(`Slovak & Czech folk dance song,${'W'.repeat(30)},a,b,c,d,e,f,g,h,`);
     await expect(page.locator('.tag-field__chip')).toHaveCount(10);
     await expectFits(page);
 
-    await button(page, 'No ChordPro yet? Use the AI prompt').click();
-    const promptWindow = page.getByRole('dialog', { name: 'AI prompt' });
-    const prompt = promptWindow.getByRole('textbox', { name: 'Prompt' });
+    await button(page, t('aiPrompt.open')).click();
+    const promptWindow = page.getByRole('dialog', { name: t('aiPrompt.title') });
+    const prompt = promptWindow.getByRole('textbox', { name: t('aiPrompt.label') });
     expect(await prompt.evaluate((element) => ({ sideways: element.scrollWidth > element.clientWidth, scrolls: element.scrollHeight > element.clientHeight })))
       .toEqual({ sideways: false, scrolls: true });
     await expectFits(page, promptWindow);
-    await promptWindow.getByRole('button', { name: 'Close' }).click();
+    await promptWindow.getByRole('button', { name: t('common.close') }).click();
 
-    await paste(page, 'Text', await contractExample());
-    await expect(button(page, 'Undo paste')).toBeVisible();
+    await paste(page, t('songForm.text'), await contractExample());
+    await expect(button(page, t('startBlock.undo'))).toBeVisible();
     await expectFits(page);
 
-    await field(page, 'Text').fill(`${'G   C   D   '.repeat(20)}\nla`);
-    await field(page, 'Title').fill('x'.repeat(300));
-    await expect(button(page, 'Paste again')).toBeVisible();
-    expect(await field(page, 'Text').evaluate((element) => element.scrollWidth > element.clientWidth), 'a long line scrolls inside the field').toBe(true);
+    await field(page, t('songForm.text')).fill(`${'G   C   D   '.repeat(20)}\nla`);
+    await field(page, t('songForm.title')).fill('x'.repeat(300));
+    await expect(button(page, t('startBlock.pasteAgain'))).toBeVisible();
+    expect(await field(page, t('songForm.text')).evaluate((element) => element.scrollWidth > element.clientWidth), 'a long line scrolls inside the field').toBe(true);
     await expectFits(page);
-    await button(page, 'Save').click();
-    await expect(page.getByText('Too long: 300 characters, at most 200.')).toBeVisible();
+    await button(page, t('common.save')).click();
+    await expect(page.getByText(t('error.tooLong', { count: 300, max: 200 }))).toBeVisible();
     await expectFits(page);
   });
-});
+}
+
+// One test per translated language (complete, so also before it is offered): the longer
+// texts are what a narrow phone may not hold.
+for (const { code, name, offered } of LANGUAGES.filter(({ complete }) => complete)) {
+  test.describe(name, () => {
+    // Automatic takes the browser's language. A blocked service worker: for offerSlovak.
+    test.use({ locale: code, serviceWorkers: offered ? 'allow' : 'block' });
+
+    test(`every screen fits a 320 px phone in ${name}`, async ({ page }) => {
+      if (!offered) await offerSlovak(page);
+      await setLanguage(code);
+      await sweep(page);
+    });
+  });
+}
 
 // Rule (Screen sizes): on wide screens the content stays in one centered 720 px column.
 test('a wide screen shows one centered column', async ({ page }) => {

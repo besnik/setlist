@@ -313,6 +313,7 @@ export default {
   // The Setlist screen.
   'setlist.back': 'Späť na setlisty',
   'setlist.addSongs': 'Pridať piesne',
+  'setlist.bar.addSongs': 'Pridať',
   'setlist.empty.title': 'Zatiaľ žiadne piesne',
   'setlist.empty.text': 'Vyber piesne zo svojej knižnice v poradí, v akom ich hráš.',
 

@@ -371,6 +371,8 @@ export default {
   // The Setlist screen; `back` is the name of the arrow button, not seen.
   'setlist.back': 'Back to setlists',
   'setlist.addSongs': 'Add songs',
+  // The same button in the bottom bar, beside Play or Continue: at most about 10 letters.
+  'setlist.bar.addSongs': 'Add songs',
   'setlist.empty.title': 'No songs yet',
   'setlist.empty.text': 'Choose songs from your songbook, in the order you play them.',
 

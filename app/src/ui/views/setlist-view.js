@@ -50,7 +50,7 @@ export function setlistView({ setlist, songs, continueId = null, notation = DEFA
       : html`<ol class="song-list card-list" data-digits="${String(songs.length).length}">${songs.map((song, index) => songRow(song, { position: index + 1, href: playSetlistHash(setlist.id, song.id), marked: song.id === continueId }, notation))}</ol>
         <div class="action-bar setlist-bar">
           <div class="action-bar__buttons">
-            <a class="pill-button pill-button--plain-outline" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}${t('setlist.addSongs')}</a>
+            <a class="pill-button pill-button--plain-outline" href="${chooseSongsHash(setlist.id)}">${PLUS_ICON}${t('setlist.bar.addSongs')}</a>
             <a class="pill-button pill-button--accent setlist-bar__play" href="${playSetlistHash(setlist.id, continueId ?? songs[0].id)}">${PLAY_ICON}${continueId ? t('common.continue') : t('common.play')}</a>
           </div>
         </div>`}
