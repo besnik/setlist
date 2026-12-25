@@ -2,10 +2,10 @@
 // M101): the back button, the card (the app icon, the name as the heading, one line
 // the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
-// the status below), Links (the homepage, when it exists, and Terms and privacy) and the short text on the
+// the status below), Links (the homepage and Terms and privacy) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
 
-import { pageAddress } from '../../domain/page-address.js';
+import { homepageAddress, pageAddress } from '../../domain/page-address.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { linkRows } from '../components/link-row.js';
@@ -27,17 +27,17 @@ export const COPY_STATUS = Object.freeze({
 
 /**
  * The whole screen.
- * @param {{ version: string | null, mailto: string, address: string, homepage: string }} about
+ * @param {{ version: string | null, mailto: string, address: string }} about
  *   version: the app version, null when not known (not shown); mailto: the address's
  *   link with the prefilled e-mail (domain/feedback-mail.js); address: the contact
- *   address; homepage: the page's URL, '' while it does not exist (not shown)
+ *   address
  */
-export function aboutView({ version, mailto, address, homepage }) {
+export function aboutView({ version, mailto, address }) {
+  // Both in the language shown. The terms are a page of the app (M213): the same window, works offline.
   const pages = [
-    [t('about.homepage'), homepage],
-  ].filter(([, href]) => href).map(([label, href]) => ({ label, href }));
-  // The terms are a page of the app (M213): the same window, works offline, in the language shown.
-  pages.push({ label: t('about.terms'), href: pageAddress('terms', languageShown()), sameWindow: true });
+    { label: t('about.homepage'), href: homepageAddress(languageShown()) },
+    { label: t('about.terms'), href: pageAddress('terms', languageShown()), sameWindow: true },
+  ];
   return html`
     ${backButton(t('common.back'))}
     <header class="about-card">

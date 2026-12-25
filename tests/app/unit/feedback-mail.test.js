@@ -1,12 +1,12 @@
 // Feedback by e-mail (product spec settings.md, "About and feedback", M101): the
 // mailto address of the contact address — the contact address, the subject, and a body
 // with an empty line for the user's text and one line with the version and the
-// browser ("unknown" for what is not known), all URL-encoded; the pages not shown
-// until they exist.
+// browser ("unknown" for what is not known), all URL-encoded; the
+// address of the source code.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FEEDBACK_ADDRESS, HOMEPAGE_URL, SOURCE_CODE_URL, feedbackMailto, mailto } from '../../../app/src/domain/feedback-mail.js';
+import { FEEDBACK_ADDRESS, SOURCE_CODE_URL, feedbackMailto, mailto } from '../../../app/src/domain/feedback-mail.js';
 
 /** Reads a mailto address back: the address, the subject and the body. */
 function readMailto(mailto) {
@@ -15,11 +15,9 @@ function readMailto(mailto) {
   return { address: url.pathname, subject: url.searchParams.get('subject'), body: url.searchParams.get('body') };
 }
 
-// Rules: the contact address; the homepage is the Setlist landing page; the source code
-// address stays for the guide.
-test('the contact address is the real address; the pages are the landing page and the repository', () => {
+// Rules: the contact address; the source code address stays for the guide.
+test('the contact address is the real address; the source code is the repository', () => {
   assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
-  assert.equal(HOMEPAGE_URL, 'https://www.halitestudios.workers.dev/setlist/');
   assert.equal(SOURCE_CODE_URL, 'https://github.com/besnik/setlist');
 });
 

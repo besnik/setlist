@@ -114,7 +114,7 @@ main.js  →  ui  →  data  →  domain
   - the header of a ChordPro text and the autofill of the New song form (`song-header.js`: the fields of the header and the detected format; `song-autofill.js`: which fields a pasted text fills — empty ones and those autofill filled before, never one changed by hand)
   - the live room's protocol (`room-protocol.js`: the version, headers, heartbeat and close code that the app and the server share — `worker/` imports them from here — and `readRoomMessage`, the check of every message of a room) and the room's current song while this device's switches are on their way (`room-song.js`)
   - the band access key (`band-key.js`: its characters, its one form, how it is typed and masked) and the nickname (`nickname.js`: its length, the reserved words for the leader, one form and what of it can be seen), both shared with `worker/`
-  - feedback by e-mail (`feedback-mail.js`: the contact address — a placeholder until the CEO decides — the URLs of the homepage (empty until the page exists) and the source code, and the mailto address of the contact address with the version and the browser; About screen, settings.md, M101; the request for a band access key; the subjects and texts come in from `ui/`)
+  - feedback by e-mail (`feedback-mail.js`: the contact address — a placeholder until the CEO decides — the URL of the source code, and the mailto address of the contact address with the version and the browser; About screen, settings.md, M101; the request for a band access key; the subjects and texts come in from `ui/`)
   - the AI prompt (`ai-prompt.js`: the prompt of the New song form, word for word the one of the contract [ChordPro for Setlist](docs/product/chordpro-contract.md); a unit test compares them)
   - a YouTube link (`youtube.js`: the video id from a link, the embed and watch addresses)
   - chords the app cannot read (`unreadable-chords.js`: a song's unreadable chords, an ambiguous key, whether the other notation fixes them)
@@ -396,6 +396,7 @@ Which language and when is the CEO's decision, and it needs a native reader who 
    - `offered: true` in its row, and its word for the leader in `RESERVED_NICKNAMES` of `domain/nickname.js` when it is not there yet (a unit test fails without it).
    - The layout sweep now runs in the language too: `npx playwright test layout`. Where a text does not fit, a shorter word comes first, then the style.
    - The static pages, once a native speaker has read them: `terms/<code>.html` and `guide/<code>.html`, each in `TRANSLATIONS` of `domain/page-address.js` and in the offline list of `sw.js`; the switch and the `hreflang` links on every page of the folder (the unit tests name what is missing). Until then the app opens the English page.
+   - The landing page (repository `halite-studios`): `setlist/<code>/`, and its language under `homepage` in `TRANSLATIONS` once the page is published; no test names it when it is missing.
    - The texts that name the languages: the README, the guide (`guide/index.html`) and the specs `languages.md`, `settings.md` and `app-shell.md`.
 
 Nothing else changes: *Automatic*, the *Language* dialog, the plural rules and the dates follow the list and the code of the language.
@@ -404,7 +405,7 @@ Nothing else changes: *Automatic*, the *Language* dialog, the plural rules and t
 
 Spec: [user-guide.md — Languages](docs/product/specs/user-guide.md#languages-m311). The guide and *Terms and privacy* are plain HTML outside the dictionaries, one file per language in one folder: `index.html` is English, `<code>.html` another language.
 
-- **The address:** `pageAddress(page, language)` of `domain/page-address.js` gives the address of a page in a language, English when it is not translated; the About screen asks with `languageShown()` of `ui/texts.js`. Its list `TRANSLATIONS` is compared with the files by `tests/app/unit/static-page-languages.test.js`.
+- **The address:** `pageAddress(page, language)` of `domain/page-address.js` gives the address of a page in a language, English when it is not translated; the About screen asks with `languageShown()` of `ui/texts.js`. Its list `TRANSLATIONS` is compared with the files by `tests/app/unit/static-page-languages.test.js`. `homepageAddress(language)` beside it does the same for the landing page (repository `halite-studios`, one folder per language); its languages in the list are kept by hand.
 - **The switch** is a `<details>` with plain links, written out in every page, so it works without a script. The same test compares it, with its names and flags, with `ui/texts/languages.js` and `components/flag.js`, and checks the `hreflang` links.
 - **`app/page-top.js`** makes *Back* go back in the history when the page was opened from the app or the landing page (by the referrer), and keeps the switch out of it: the other language takes the place of the page in the history (`location.replace`). The referrer of the new page is then the old one, so the script hands over where the reader came from in `sessionStorage` (`setlist.openedFrom:<folder>`, this tab only). Without the script or the storage *Back* opens the app.
 

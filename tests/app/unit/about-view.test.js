@@ -1,7 +1,7 @@
 // About screen view (product spec settings.md, "About and feedback"; UX "About
 // screen", M101): the card with the name and the version (none when not known), the
 // guide card, Feedback (the line, the address as a mailto link, Copy address), the Links
-// section only with the pages that exist (opening in a new tab), and the note; no tab
+// section (the homepage in a new tab, the terms in the same window), and the note; no tab
 // bar, no More button.
 
 import { test } from 'node:test';
@@ -13,7 +13,6 @@ const ABOUT = {
   version: '2026.12.11',
   mailto: 'mailto:skippovic@gmail.com?subject=Setlist%20feedback',
   address: 'skippovic@gmail.com',
-  homepage: '',
 };
 const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));
 
@@ -37,15 +36,14 @@ test('an unknown version is not shown', () => {
   assert.doesNotMatch(view({ version: null }), /about-card__version|Version/);
 });
 
-// Rule: the Homepage link shows only when its page exists, opens in a new tab, and there
-// is no link to the source code; with no homepage, no Links section.
+// Rule: the Homepage row opens the landing page in a new tab, and there is no link to the
+// source code.
 test('the Links section shows the homepage in a new tab and no source code', () => {
-  assert.doesNotMatch(view(), /Homepage|Source code/);
-  const one = view({ homepage: 'https://example.org/setlist/' });
-  assert.match(one, /<h2[^>]*>Links<\/h2>/);
-  assert.match(one, /<a class="link-row" href="https:\/\/example\.org\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage/s);
-  assert.doesNotMatch(one, /internet connection/);
-  assert.doesNotMatch(one, /Source code|github/i);
+  const html = view();
+  assert.match(html, /<h2[^>]*>Links<\/h2>/);
+  assert.match(html, /<a class="link-row" href="https:\/\/www\.halitestudios\.workers\.dev\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage/s);
+  assert.doesNotMatch(html, /internet connection/);
+  assert.doesNotMatch(html, /Source code|github/i);
 });
 
 // Rule (M211): the guide card sits between the card of the app and Feedback; it opens the
@@ -61,26 +59,25 @@ test('the User guide card opens the guide in the same window', () => {
   assert.doesNotMatch(html, /Help and feedback/);
 });
 
-// Rule (M213): the Terms and privacy row is always there, after Homepage, opens the page
-// in the same window, with the same icon as Homepage.
+// Rule (M213): the Terms and privacy row comes after Homepage and opens the page in the
+// same window, with the same icon as Homepage.
 test('the Terms and privacy row opens the page in the same window', () => {
-  for (const homepage of ['', 'https://example.org/setlist/']) {
-    const html = view({ homepage });
-    assert.match(html, /<h2[^>]*>Links<\/h2>/);
-    const row = html.match(/<a class="link-row" href="terms\/">.*?<\/a>/s)?.[0] ?? '';
-    assert.match(row, /Terms and privacy/);
-    assert.doesNotMatch(row, /target=|rel=|internet/);
-    assert.match(row, /link-row__icon/);
-    if (homepage) assert.ok(html.indexOf('Homepage') < html.indexOf('Terms and privacy'));
-    // CEO, 2026-12-19: Feedback is the last section, after Links.
-    assert.ok(html.indexOf('>Links<') < html.indexOf('>Feedback<'));
-    assert.ok(html.indexOf('>Feedback<') < html.indexOf('about-note'));
-  }
+  const html = view();
+  const row = html.match(/<a class="link-row" href="terms\/">.*?<\/a>/s)?.[0] ?? '';
+  assert.match(row, /Terms and privacy/);
+  assert.doesNotMatch(row, /target=|rel=|internet/);
+  assert.match(row, /link-row__icon/);
+  assert.ok(html.indexOf('Homepage') < html.indexOf('Terms and privacy'));
+  // CEO, 2026-12-19: Feedback is the last section, after Links.
+  assert.ok(html.indexOf('>Links<') < html.indexOf('>Feedback<'));
+  assert.ok(html.indexOf('>Feedback<') < html.indexOf('about-note'));
 });
 
-// Rule (user-guide.md, Languages): the pages open in the language the app shows.
-test('in Slovak the Terms and privacy row opens the Slovak page', async (context) => {
+// Rules (user-guide.md, Languages; settings.md, About and feedback): the pages open in the
+// language the app shows.
+test('in Slovak the Homepage and Terms and privacy rows open the Slovak pages', async (context) => {
   context.after(() => setLanguage('en'));
   await setLanguage('sk');
+  assert.match(view(), /<a class="link-row" href="https:\/\/www\.halitestudios\.workers\.dev\/setlist\/sk\/" target="_blank"/);
   assert.match(view(), /<a class="link-row" href="terms\/sk">/);
 });

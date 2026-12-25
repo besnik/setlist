@@ -11,7 +11,7 @@
 // address). The browser's Back needs no code.
 
 import { appVersion } from '../../data/app-version.js';
-import { FEEDBACK_ADDRESS, HOMEPAGE_URL, feedbackMailto } from '../../domain/feedback-mail.js';
+import { FEEDBACK_ADDRESS, feedbackMailto } from '../../domain/feedback-mail.js';
 import { COPIED_TIME, writeClipboard } from '../clipboard.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
@@ -30,7 +30,6 @@ export function createAboutScreen() {
         version,
         mailto: feedbackMailto({ subject: t('mail.feedback.subject'), version, userAgent: navigator.userAgent }),
         address: FEEDBACK_ADDRESS,
-        homepage: HOMEPAGE_URL,
       }));
       window.scrollTo(0, 0);
       /** @type {ReturnType<typeof setTimeout> | undefined} */
