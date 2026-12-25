@@ -18,6 +18,11 @@ export default {
   'common.done': 'Done',
   // Shows for two seconds in place of the text of a copy button; a screen reader also says it.
   'common.copied': 'Copied',
+  // Play starts a setlist, Continue goes on at the song it was left at. Continue is also the button of a window that goes on with what was started.
+  'common.play': 'Play',
+  'common.continue': 'Continue',
+  // A change (a transposition, a new name, the songs of a setlist) was not saved.
+  'common.saveFailed': "Could not save the change. The device's storage is full or not available.",
   'common.editSong': 'Edit song',
   'common.tags': 'Tags',
   // The item of the menu and the button of the Song view and play mode.
@@ -92,7 +97,7 @@ export default {
   'mail.bandKey.body': 'Band name: \nContact person: \nE-mail or phone: \n',
 
   // The bar at the bottom of the Songs, Setlists and Band screens; `label` is its name, not seen.
-  // `tabs.songs` is also the heading of the Songs screen.
+  // `tabs.songs` and `tabs.setlists` are also the headings of their screens.
   'tabs.label': 'Main',
   'tabs.songs': 'Songs',
   'tabs.setlists': 'Setlists',
@@ -129,6 +134,37 @@ export default {
   'songs.noMatch.titleInTag': 'No songs match “{text}” in “{tag}”',
   'songs.noMatch.text': 'Search looks in titles, artists and tags.',
   'songs.noMatch.clear': 'Clear search',
+
+  // The Setlists screen. `new` is the button and the title of its window with the field `name`, which also shows when a setlist is renamed; `create` is the button that saves.
+  'setlists.new': 'New setlist',
+  'setlists.create': 'Create',
+  'setlists.name': 'Name',
+  'setlists.empty.title': 'No setlists yet',
+  'setlists.empty.text': 'A setlist holds the songs of one gig, in the order you play them.',
+  // The names of the play button of a setlist, not seen; {name} is the name of the setlist.
+  'setlists.playSetlist': 'Play {name}',
+  'setlists.continueSetlist': 'Continue {name}',
+
+  // The Setlist screen; `back` is the name of the arrow button, not seen.
+  'setlist.back': 'Back to setlists',
+  'setlist.addSongs': 'Add songs',
+  'setlist.empty.title': 'No songs yet',
+  'setlist.empty.text': 'Choose songs from your songbook, in the order you play them.',
+
+  // Edit setlist; `title` is also the name of the button that opens it. `back`, `remove`, `moveUp` and `moveDown` (one song of the list) are names of buttons, not seen.
+  'setlistEdit.title': 'Edit setlist',
+  'setlistEdit.back': 'Back to setlist',
+  'setlistEdit.rename': 'Rename setlist',
+  'setlistEdit.noSongs': 'No songs in this setlist.',
+  'setlistEdit.remove': 'Remove from setlist',
+  'setlistEdit.moveUp': 'Move up',
+  'setlistEdit.moveDown': 'Move down',
+  'setlistEdit.delete': 'Delete setlist',
+  'setlistEdit.delete.question': 'Delete “{name}”?',
+  'setlistEdit.delete.text': 'The songs stay in your library.',
+
+  // The screen that chooses the songs of a setlist.
+  'songPicker.title': 'Choose songs',
 
   // The bar at the top of the Song view and play mode: names of buttons, not seen; `textSize` names the two buttons A− and A+.
   'stage.columns': 'Columns',

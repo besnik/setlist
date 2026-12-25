@@ -74,6 +74,10 @@ test('a key put together or chosen inside the call fails', () => {
   assert.deepEqual(textProblems({ [EN]: english(), [VIEW]: `t(key)` }, []), []);
 });
 
+test('a key asked for without the import fails', () => {
+  assert.match(textProblems({ [EN]: english('songs.one'), [VIEW]: `show(t('songs.one', { one }))` }, []).join('\n'), /'songs\.one' without importing/);
+});
+
 // The texts move in T-256 to T-262: what is no text must not keep a file on TO_MOVE,
 // and must not end up in a dictionary.
 test('drawings, ChordPro directives and marks in a template are no texts', () => {

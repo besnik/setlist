@@ -7,6 +7,7 @@
 // Pure: the song and its place in, HTML out.
 
 import { html } from '../html.js';
+import { t } from '../texts.js';
 
 // The icons: 20 px, 2 px stroke in the button's text color.
 const UP_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor"
@@ -21,7 +22,7 @@ const REMOVE_ICON = html`<svg width="20" height="20" viewBox="0 0 20 20" fill="n
  * @param {{ songId: string }} row songId: the song of the row
  */
 export function removeButton({ songId }) {
-  return html`<button class="row-button row-button--remove" type="button" data-action="remove" data-song="${songId}" aria-label="Remove from setlist" title="Remove from setlist">${REMOVE_ICON}</button>`;
+  return html`<button class="row-button row-button--remove" type="button" data-action="remove" data-song="${songId}" aria-label="${t('setlistEdit.remove')}" title="${t('setlistEdit.remove')}">${REMOVE_ICON}</button>`;
 }
 
 /**
@@ -33,8 +34,8 @@ export function removeButton({ songId }) {
 export function moveButtons({ songId, first, last }) {
   return html`
     <div class="move-buttons">
-      <button class="row-button" type="button" data-action="move-up" data-song="${songId}" aria-label="Move up" title="Move up" ${first && 'disabled'}>${UP_ICON}</button>
-      <button class="row-button" type="button" data-action="move-down" data-song="${songId}" aria-label="Move down" title="Move down" ${last && 'disabled'}>${DOWN_ICON}</button>
+      <button class="row-button" type="button" data-action="move-up" data-song="${songId}" aria-label="${t('setlistEdit.moveUp')}" title="${t('setlistEdit.moveUp')}" ${first && 'disabled'}>${UP_ICON}</button>
+      <button class="row-button" type="button" data-action="move-down" data-song="${songId}" aria-label="${t('setlistEdit.moveDown')}" title="${t('setlistEdit.moveDown')}" ${last && 'disabled'}>${DOWN_ICON}</button>
     </div>
   `;
 }

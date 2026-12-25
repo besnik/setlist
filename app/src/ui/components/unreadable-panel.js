@@ -8,7 +8,7 @@
 
 import { html } from '../html.js';
 import { editSongHash } from '../routes.js';
-import { SAVE_FAILURE, failureMessage } from './failure-message.js';
+import { failureMessage } from './failure-message.js';
 import { t } from '../texts.js';
 
 /** The id of the panel (the warning chip controls it). */
@@ -59,7 +59,7 @@ export function unreadablePanel({ id, notation }, { chords, key, count, ambiguou
   const hint = fix ? reason : `${reason} ${t('unreadable.fixInEdit', { count })}`;
   return html`
     <div class="unreadable-panel" id="${UNREADABLE_PANEL_ID}" role="group" aria-label="${t('unreadable.name')}">
-      ${failed ? failureMessage(SAVE_FAILURE, 'unreadable-panel__failure') : ''}
+      ${failed ? failureMessage(t('common.saveFailed'), 'unreadable-panel__failure') : ''}
       <h2 class="unreadable-panel__heading">${t('unreadable.heading', { count })}</h2>
       <ul class="unreadable-panel__list">${items.map((item) => html`<li class="unreadable-panel__item">${item}</li>`)}</ul>
       <p class="unreadable-panel__hint">${hint}</p>

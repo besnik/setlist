@@ -19,7 +19,6 @@
 // so a Cancel never ends in a save. An unknown setlist shows the Setlists screen.
 
 import { STORAGE_FAILURES } from '../../data/database.js';
-import { SAVE_FAILURE } from '../components/failure-message.js';
 import { getSetlist, setSetlistSongs } from '../../data/setlist-repository.js';
 import { getChordNotation } from '../../data/settings-repository.js';
 import { listSongs } from '../../data/song-repository.js';
@@ -30,6 +29,7 @@ import { sortSongs } from '../../domain/songs.js';
 import { delegate, onKeys } from '../events.js';
 import { render } from '../html.js';
 import { markTagOn } from '../tag-chips.js';
+import { t } from '../texts.js';
 import { pickerFailure, pickerHeaderLine, pickerSongList, songPickerView } from '../views/song-picker-view.js';
 import { fieldErrorText } from '../wording/field-errors.js';
 
@@ -107,7 +107,7 @@ export function createSongPickerScreen() {
           saved = await setSetlistSongs(setlist.id, songIds);
         } catch (error) {
           if (!STORAGE_FAILURES.has(error?.name)) throw error;
-          if (shown) showFailure(SAVE_FAILURE);
+          if (shown) showFailure(t('common.saveFailed'));
           return;
         } finally {
           saving = false;

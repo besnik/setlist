@@ -8,7 +8,7 @@
 
 import { html } from '../html.js';
 import { canTranspose, isReadableKey } from '../../domain/transpose.js';
-import { SAVE_FAILURE, failureMessage } from './failure-message.js';
+import { failureMessage } from './failure-message.js';
 import { t } from '../texts.js';
 
 /** The id of the panel (the key chip controls it). */
@@ -50,7 +50,7 @@ export function transposePanel(song, failed, display) {
       : html`<div class="transpose-panel__keys"><span class="transpose-panel__to">${key}</span></div>`;
   return html`
     <div class="transpose-panel" id="${TRANSPOSE_PANEL_ID}" role="group" aria-label="${t('transpose.title')}">
-      ${failed ? failureMessage(SAVE_FAILURE, 'transpose-panel__failure') : ''}
+      ${failed ? failureMessage(t('common.saveFailed'), 'transpose-panel__failure') : ''}
       <div class="transpose-panel__row">
         <button class="transpose-panel__step" type="button" data-action="transpose-down" title="${t('transpose.down')}" aria-label="${t('transpose.down')}">−1</button>
         <div class="transpose-panel__result" aria-live="polite">

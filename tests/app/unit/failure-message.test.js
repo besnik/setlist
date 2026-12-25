@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SAVE_FAILURE, failureMessage } from '../../../app/src/ui/components/failure-message.js';
+import { failureMessage } from '../../../app/src/ui/components/failure-message.js';
 import { nameFailure } from '../../../app/src/ui/components/name-dialog.js';
 import { editFailure } from '../../../app/src/ui/views/setlist-edit-view.js';
 import { addToSetlistFailure } from '../../../app/src/ui/views/song-view.js';
@@ -14,7 +14,6 @@ test('the message is an alert with its place class and escaped text', () => {
 });
 
 test('every failed change shows the same text, nothing when it did not fail', () => {
-  assert.equal(SAVE_FAILURE, "Could not save the change. The device's storage is full or not available.");
   const text = "Could not save the change. The device&#39;s storage is full or not available.";
   assert.equal(String(nameFailure(true)), `<p class="failure-message name-dialog__failure" role="alert">${text}</p>`);
   assert.equal(String(editFailure(true)), `<p class="failure-message edit-failure" role="alert">${text}</p>`);
