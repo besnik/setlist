@@ -78,7 +78,7 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
 
 ### Languages *(M211)*
 
-- Rule: the first guide is in English, the default language of the app ([app-shell.md](app-shell.md#language)); its page says `lang="en"`.
+- Rule: the first guide is in English, the source language of the app ([app-shell.md](app-shell.md#language)); its page says `lang="en"`.
 - Rule: the guide is built ready for more languages (the translations come in [M311](../../plan/milestones/M311-guide-and-landing-translations.md)):
   - one file per language in `app/guide/`, named by the language code: `index.html` (English, the default) at `…/guide/`, later `sk.html` at `…/guide/sk` and `cs.html` at `…/guide/cs`; a further language is one more file of the same kind (CEO, 2026-12-19);
   - each file holds only its text and the markup; the look lives in one shared style sheet, `app/guide/guide.css`, so a translation never copies a style;
