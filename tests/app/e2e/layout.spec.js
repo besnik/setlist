@@ -370,8 +370,6 @@ async function sweep(page) {
     const cut = await page.locator('.settings-choice__label').evaluateAll((labels) => labels.filter((label) => label.scrollWidth > label.clientWidth).length);
     expect(cut, 'labels cut off').toBe(0);
     await expectFits(page);
-    // The Language section shows only where more languages than English are offered.
-    if (await page.locator('#language-row').count() === 0) return;
     await page.locator('#language-row').click();
     const languages = page.getByRole('dialog', { name: t('settings.language') });
     await expect(languages).toBeVisible();
