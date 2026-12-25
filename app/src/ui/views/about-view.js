@@ -5,10 +5,11 @@
 // the status below), Links (the homepage, when it exists, and Terms and privacy) and the short text on the
 // license and privacy. No tab bar, no More button. A pure view: state in, HTML out.
 
+import { pageAddress } from '../../domain/page-address.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { linkRows } from '../components/link-row.js';
-import { t } from '../texts.js';
+import { languageShown, t } from '../texts.js';
 
 /** The class of Copy address while it reads "Copied". */
 export const COPIED_CLASS = 'about-copy--copied';
@@ -35,8 +36,8 @@ export function aboutView({ version, mailto, address, homepage }) {
   const pages = [
     [t('about.homepage'), homepage],
   ].filter(([, href]) => href).map(([label, href]) => ({ label, href }));
-  // The terms are a page of the app (M213): the same window, works offline.
-  pages.push({ label: t('about.terms'), href: 'terms/', sameWindow: true });
+  // The terms are a page of the app (M213): the same window, works offline, in the language shown.
+  pages.push({ label: t('about.terms'), href: pageAddress('terms', languageShown()), sameWindow: true });
   return html`
     ${backButton(t('common.back'))}
     <header class="about-card">
@@ -46,7 +47,7 @@ export function aboutView({ version, mailto, address, homepage }) {
       <p class="about-card__author">${t('about.author')}</p>
       ${version ? html`<p class="about-card__version">${t('common.version', { version })}</p>` : ''}
     </header>
-    <a class="guide-card" href="guide/"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">${t('about.guide.title')}</span><span class="guide-card__note">${t('about.guide.note')}</span></span><span class="guide-card__go" aria-hidden="true">${t('about.guide.open')} ›</span></a>
+    <a class="guide-card" href="${pageAddress('guide', languageShown())}"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">${t('about.guide.title')}</span><span class="guide-card__note">${t('about.guide.note')}</span></span><span class="guide-card__go" aria-hidden="true">${t('about.guide.open')} ›</span></a>
     <section class="about-section" aria-labelledby="about-links-heading">
       <h2 class="about-section__heading" id="about-links-heading">${t('about.links')}</h2>
       <div class="about-section__card">${linkRows(pages)}</div>

@@ -20,8 +20,8 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
   index.html
   sw.js               service worker: offline use and updates (outside the layers)
   theme-start.js      the chosen theme and accent colour before the first picture (outside the layers, see "Theme")
-  back-link.js        the Back link of the guide and terms pages: back in the history when opened from the app
-                      or the landing page, else the link's href ../ (outside the layers, like theme-start.js)
+  page-top.js         the top of the guide and terms pages: the Back link and the language switch
+                      (outside the layers, like theme-start.js; see "Static pages and their languages")
   src/
     domain/           pure logic: no DOM, no storage, no browser APIs
     data/             storage and seed data — the only code that touches storage
@@ -32,10 +32,11 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
   manifest.webmanifest  web app manifest (install; its id, scope and start_url are permanent)
   guide/              the user guide (user-guide.md): static pages, one per language (index.html in
                       English), their shared layout guide.css; they load the app's tokens, fonts, base
-                      styles, theme-start.js and back-link.js by relative paths (../) and read in full
+                      styles, theme-start.js and page-top.js by relative paths (../) and read in full
                       without them
-  terms/              the page Terms and privacy (terms-and-privacy.md): one static page (index.html)
-                      in the guide's pattern; its look is the guide's guide.css, no copy
+  terms/              the page Terms and privacy (terms-and-privacy.md): static pages, one per
+                      language (index.html in English, sk.html, cs.html), in the guide's pattern; their
+                      look is the guide's guide.css, no copy
 tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
 tests/app/fixtures/   test data shared by the e2e tests and for trying the app by hand (Setlist files to import); `songs-in-the-wild/` is the corpus of anonymised song texts of M202, read by a unit test
@@ -394,9 +395,18 @@ Which language and when is the CEO's decision, and it needs a native reader who 
 2. **The language is offered**, once the native speaker has read the texts.
    - `offered: true` in its row, and its word for the leader in `RESERVED_NICKNAMES` of `domain/nickname.js` when it is not there yet (a unit test fails without it).
    - The layout sweep now runs in the language too: `npx playwright test layout`. Where a text does not fit, a shorter word comes first, then the style.
+   - The static pages, once a native speaker has read them: `terms/<code>.html` and `guide/<code>.html`, each in `TRANSLATIONS` of `domain/page-address.js` and in the offline list of `sw.js`; the switch and the `hreflang` links on every page of the folder (the unit tests name what is missing). Until then the app opens the English page.
    - The texts that name the languages: the README, the guide (`guide/index.html`) and the specs `languages.md`, `settings.md` and `app-shell.md`.
 
 Nothing else changes: *Automatic*, the *Language* dialog, the plural rules and the dates follow the list and the code of the language.
+
+### Static pages and their languages
+
+Spec: [user-guide.md — Languages](docs/product/specs/user-guide.md#languages-m311). The guide and *Terms and privacy* are plain HTML outside the dictionaries, one file per language in one folder: `index.html` is English, `<code>.html` another language.
+
+- **The address:** `pageAddress(page, language)` of `domain/page-address.js` gives the address of a page in a language, English when it is not translated; the About screen asks with `languageShown()` of `ui/texts.js`. Its list `TRANSLATIONS` is compared with the files by `tests/app/unit/static-page-languages.test.js`.
+- **The switch** is a `<details>` with plain links, written out in every page, so it works without a script. The same test compares it, with its names and flags, with `ui/texts/languages.js` and `components/flag.js`, and checks the `hreflang` links.
+- **`app/page-top.js`** makes *Back* go back in the history when the page was opened from the app or the landing page (by the referrer), and keeps the switch out of it: the other language takes the place of the page in the history (`location.replace`). The referrer of the new page is then the old one, so the script hands over where the reader came from in `sessionStorage` (`setlist.openedFrom:<folder>`, this tab only). Without the script or the storage *Back* opens the app.
 
 ## Errors and logging
 
@@ -415,7 +425,7 @@ Spec: [install-offline.md](docs/product/specs/install-offline.md).
 
 - `app/sw.js` is a standalone classic script at the root of `app/`, outside the layers: it imports nothing and nothing imports it. `data/app-version.js` registers it (`./sw.js`, scope: the folder of the app — `/`) and asks it for the version shown on the About screen (`ui/screens/about-screen.js` asks each time it loads; M101) and below the song list of the Songs screen (`main.js` passes it to `songsScreen.setVersion`; M103, T-134).
 - It holds the **offline file list** (every published file of the app except `sw.js` and documentation) and the **version** (`VERSION`, format `YYYY.MM.DD`, `.2`, `.3` for more releases on one day), which names the cache.
-- **Pages and their addresses:** every `.html` file of the offline list is a page (the app's `index.html`, the guide's pages in `guide/`, `terms/index.html`). The worker finds a page at every form of its address by one rule, the rule of the host (Cloudflare's static assets), in `pageOf`: a path ending in `/` is `index.html` of that folder, a path without an extension is that `.html` file or else `index.html` of that folder, a path with `.html` is the file itself; the query is ignored. A folder's page asked without its slash (`/guide`) is first redirected to the slash (`/guide/`), as the host does, so the page's relative links resolve inside its folder. The dev server (`tools/serve.js`) follows the same rule, except when a page and a folder share a name (see [tech-debt](docs/plan/tech-debt.md)). A new page or language needs no change of the worker.
+- **Pages and their addresses:** every `.html` file of the offline list is a page (the app's `index.html`, the guide's pages in `guide/`, the pages in `terms/`). The worker finds a page at every form of its address by one rule, the rule of the host (Cloudflare's static assets), in `pageOf`: a path ending in `/` is `index.html` of that folder, a path without an extension is that `.html` file or else `index.html` of that folder, a path with `.html` is the file itself; the query is ignored. A folder's page asked without its slash (`/guide`) is first redirected to the slash (`/guide/`), as the host does, so the page's relative links resolve inside its folder. The dev server (`tools/serve.js`) follows the same rule, except when a page and a folder share a name (see [tech-debt](docs/plan/tech-debt.md)). A new page or language needs no change of the worker.
 - On install it downloads every file past the HTTP cache and stores them only when all arrived; one failure fails the install, so the app keeps its current version. It answers the app's requests from its own version's cache (cache-first); requests to other sites (the Drive API of sync) it leaves to the browser, so they never come from a cache. On activate it removes older caches.
 - A new version is used from the next start: the browser activates the new worker only when no page of the app is open (no `skipWaiting`, no forced reload).
 - Cloudflare serves `sw.js` and every other file with `cache-control: public, max-age=0, must-revalidate` (checked 2026-12-13), so browsers revalidate the worker on every check; nothing is set for it. Check this again on another host or an own domain.

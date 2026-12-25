@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { pageAddress } from '../../../app/src/domain/page-address.js';
 import { pagesOf, readPage, textsOf } from '../static-pages.js';
 
 const PAGES = pagesOf('terms');
@@ -49,9 +50,9 @@ everyPage('the page has the same Content-Security-Policy and theme head as the g
 });
 
 everyPage('the page starts with Back and has the sections of the English one, no contact', async (terms, { language }) => {
-  const back = attribute(terms.slice(terms.indexOf('<main')), /^<main class="guide">\s*<a class="guide-back" href="\.\.\/"><svg.*?<\/svg>([^<]*)<\/a>/s);
+  const back = attribute(terms.slice(terms.indexOf('<main')), /^<main class="guide">\s*(?:<div class="guide-top">\s*)?<a class="guide-back" href="\.\.\/"><svg.*?<\/svg>([^<]*)<\/a>/s);
   assert.equal(back, (await textsOf(language))['common.back']);
-  assert.match(terms, /<script src="\.\.\/back-link\.js" defer><\/script>/);
+  assert.match(terms, /<script src="\.\.\/page-top\.js" defer><\/script>/);
   assert.deepEqual(sectionsOf(terms), sectionsOf(ENGLISH));
   // Plain rules only (CEO, 2026-12-19): no author line and no contact; those are elsewhere.
   assert.doesNotMatch(terms, /mailto:|Contact|Hudak|hobby/);
@@ -75,9 +76,30 @@ everyPage('a link to another website opens in a new tab and says so with ↗', (
   }
 });
 
-test('the guide links the page', () => {
-  assert.match(guide, /<a href="\.\.\/terms\/">Terms and privacy<\/a>/);
+// Rule (Contents): the names of buttons are those of the app in the language of the page.
+everyPage('every name in italics is a text of the app in the language of the page', async (terms, { language }) => {
+  const shown = Object.values(await textsOf(language));
+  const names = [...terms.matchAll(/<em>(.*?)<\/em>/gs)].map((match) => match[1]);
+  assert.ok(names.length > 0);
+  for (const name of names) assert.ok(shown.includes(name), name);
 });
+
+// Rule (Languages): one date for every version, written the way of its language.
+everyPage('Last updated is the date of the English page', (terms, { language }) => {
+  const line = (html) => attribute(html, /<p class="guide-lede">([^<]+)<\/p>/) ?? '';
+  const english = /^Last updated (\d+ \w+ \d{4})$/.exec(line(ENGLISH))?.[1];
+  assert.ok(english, 'the date of the English page');
+  const written = new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${english} UTC`));
+  assert.ok(line(terms).endsWith(` ${written}`), `${line(terms)}: ${written}`);
+});
+
+// Rule (user-guide.md, Languages): a link between the two pages keeps the language.
+for (const { path, html, language } of pagesOf('guide')) {
+  test(`${path} links the page in its language`, async () => {
+    const link = `<a href="../${pageAddress('terms', language)}">${(await textsOf(language))['about.terms']}</a>`;
+    assert.ok(html.includes(link), link);
+  });
+}
 
 everyPage('the service worker stores the page', (_, { path }) => {
   assert.ok(worker.includes(`\n  '${path}',\n`), path);

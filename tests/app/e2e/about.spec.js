@@ -137,6 +137,35 @@ test('the Terms and privacy row opens the page in the same window', async ({ pag
   await page.getByRole('link', { name: 'Back', exact: true }).click();
   await expect(page).toHaveURL(/#\/about$/);
   await expect(heading(page)).toBeVisible();
+
+  // Rules (user-guide.md, Languages, T-274): the switch opens the page in another language
+  // and does not count for Back, however the page was opened.
+  const switchTo = async (/** @type {string} */ language, /** @type {string} */ title) => {
+    await page.locator('.guide-languages summary').click();
+    await page.getByRole('link', { name: language }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+  };
+  await test.step('after two changes of the language Back returns to the About screen', async () => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await row.click();
+    await switchTo('Slovenčina', 'Podmienky a súkromie');
+    await expect(page).toHaveURL(/\/terms\/sk$/);
+    await switchTo('Čeština', 'Podmínky a soukromí');
+    await page.locator('.guide-languages summary').click();
+    await expect(page.getByRole('link', { name: 'English' })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('link', { name: 'English' })).toBeHidden();
+    await page.getByRole('link', { name: 'Zpět', exact: true }).click();
+    await expect(page).toHaveURL(/#\/about$/);
+    await expect(heading(page)).toBeVisible();
+  });
+  await test.step('opened from a search engine, Back opens the app also after a change', async () => {
+    await page.goto('terms/', { referer: 'https://www.example.com/' });
+    await switchTo('Slovenčina', 'Podmienky a súkromie');
+    await page.getByRole('link', { name: 'Späť', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
+  });
 });
 
 // Rules (user-guide.md and terms-and-privacy.md, T-199): Back goes back in the history
