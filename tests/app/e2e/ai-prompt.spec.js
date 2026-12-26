@@ -86,5 +86,6 @@ test('Copy to clipboard writes the real clipboard', async ({ page, context, brow
   await link(page).click();
   await copyButton(page).click();
   await expect(copyButton(page)).toHaveAccessibleName('Copied');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(AI_PROMPT);
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replaceAll('\r\n', '\n')).toBe(AI_PROMPT); // the clipboard of Windows holds CRLF line ends
 });
