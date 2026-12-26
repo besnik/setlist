@@ -18,10 +18,6 @@ export const LANGUAGE_DIALOG_ID = 'language-dialog';
 /** What the dialog resolves with when no language was chosen. */
 export const NO_LANGUAGE = 'close';
 
-/** The icon of the section's heading: a globe, the same in every language. */
-export const LANGUAGE_ICON = html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.8 6 3.8 9s-.8 6-3.8 9c-3-3-3.8-6-3.8-9s.8-6 3.8-9z"/></svg>`;
-
 const OPENS_ICON = html`<svg class="language-row__icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
 

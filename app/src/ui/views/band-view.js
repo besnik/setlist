@@ -15,6 +15,7 @@ import { guestSetlistCard } from '../components/guest-setlist.js';
 import { ledRoomBlocks } from '../components/led-rooms.js';
 import { isInRoom, memberRoomBlock } from '../components/member-room.js';
 import { tabBar } from '../components/tab-bar.js';
+import { LIVE_SIGNAL_PATH } from '../components/live-signal.js';
 import { t } from '../texts.js';
 
 /** The places rendered again by themselves: how a room ended, the rooms with the buttons, the
@@ -27,7 +28,7 @@ export const BAND_QUESTION_ID = 'band-question';
 
 // The card's icon: a live signal, 22 px (live-room.md, UX and visual design).
 const LIVE_ICON = html`<svg class="band-card__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8 16a5.7 5.7 0 0 1 0-8M16 8a5.7 5.7 0 0 1 0 8M5 19a9.9 9.9 0 0 1 0-14M19 5a9.9 9.9 0 0 1 0 14"/></svg>`;
+  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${LIVE_SIGNAL_PATH}"/></svg>`;
 
 /** The actions of the card's two buttons. */
 export const JOIN_ROOM_ACTION = 'join-room';

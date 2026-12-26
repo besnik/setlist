@@ -16,7 +16,7 @@
 // Change on every release: the browser installs a new worker only when this file
 // changes, and the cache name keeps versions apart. Format: date of the change,
 // YYYY.MM.DD (.2, .3 for more releases on one day).
-const VERSION = '2026.12.25.25';
+const VERSION = '2026.12.26';
 const CACHE = `setlist-${VERSION}`;
 
 // Every published file of the app except this worker and documentation (README,
@@ -173,6 +173,8 @@ const FILES = [
   'src/ui/band-key-flow.js',
   'src/ui/components/band-key-dialog.js',
   'src/ui/components/live-room-section.js',
+  'src/ui/components/live-signal.js',
+  'src/ui/components/settings-icons.js',
   'src/ui/components/name-dialog.js',
   'src/ui/components/plain-sheet.js',
   'src/ui/components/play-bar.js',
