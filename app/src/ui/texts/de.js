@@ -450,7 +450,7 @@ export default {
   // The block above the fields of New song.
   'startBlock.title': 'Song einfügen',
   'startBlock.text': 'Kopiere einen Text im Format ChordPro und füge ihn hier ein. Die Felder füllen sich von selbst aus.',
-  'startBlock.paste': 'Aus Zwischenablage einfügen',
+  'startBlock.paste': 'Zwischenablage einfügen',
   'startBlock.pasteAgain': 'Erneut einfügen',
   'startBlock.undo': 'Rückgängig',
   'startBlock.byHand': 'oder fülle den Song von Hand aus',

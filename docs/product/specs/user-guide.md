@@ -81,7 +81,7 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
 
 These rules hold for both static pages of the app, the guide and *Terms and privacy* ([terms-and-privacy.md](terms-and-privacy.md)).
 
-- Rule: each page is in every language the app offers ([languages.md](languages.md)): English, Slovak and Czech. English is the source; a translation says the same, no more and no less.
+- Rule: each page is in every language the app offers ([languages.md](languages.md)): English, Slovak and Czech; German is planned ([M312](../../plan/milestones/M312-german.md)), and until then the pages open in English there and the guide says so. English is the source; a translation says the same, no more and no less.
 - Rule: given the page is opened from the app, then it opens in the language the app shows now (with *Automatic* too). Given that language has no translation of the page yet, then it opens in English.
 - Rule: given the page is opened by its address without a language (`…/guide/`, `…/terms/`), then it is in English, whatever the language of the browser or of the app. Nothing redirects (CEO, 2026-12-25).
 - Rule: the top of the page has a **language switch**: a link for each language the page exists in, under the language's own name (English · Slovenčina · Čeština), the language shown now marked. The links are in a list that opens with one tap on the language shown now; the same tap, a tap outside the list or Escape closes it. It works without JavaScript (closed then only by the same tap) and offline. A page that exists in one language only has no switch.

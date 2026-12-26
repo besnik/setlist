@@ -20,7 +20,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 
 ### Language *(M310)*
 
-- Rule: the first section, **Language**: Automatic (the default), English, Slovenčina, Čeština; one row that opens the list. All its rules and its look: [languages.md — Choosing the language](languages.md#choosing-the-language-m310).
+- Rule: the first section, **Language**: Automatic (the default), English, Slovenčina, Čeština, Deutsch; one row that opens the list. All its rules and its look: [languages.md — Choosing the language](languages.md#choosing-the-language-m310).
 
 ### Chord notation *(M010)*
 

@@ -4,19 +4,19 @@
 
 ## Purpose
 
-A Slovak or Czech musician uses the whole app in their own language. English is the source of all texts and the fallback. Scope and the CEO's agreements: [M310](../../plan/milestones/M310-slovak-and-czech.md); how it is built: [ADR P-0017](../decisions/P-0017-translation-of-the-app.md). The guide and *Terms and privacy* follow the same languages: [user-guide.md — Languages](user-guide.md#languages-m311); the landing page: [landing-page.md — Languages](landing-page.md#languages).
+A Slovak, Czech or German-speaking musician uses the whole app in their own language. English is the source of all texts and the fallback. Scope and the CEO's agreements: [M310](../../plan/milestones/M310-slovak-and-czech.md); how it is built: [ADR P-0017](../decisions/P-0017-translation-of-the-app.md). The guide and *Terms and privacy* follow the same languages: [user-guide.md — Languages](user-guide.md#languages-m311); the landing page: [landing-page.md — Languages](landing-page.md#languages).
 
 ## Behavior
 
 ### Choosing the language *(M310)*
 
-- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**. A language is offered only when its translation is complete and read by a native speaker.
+- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**, **Deutsch**. A language is offered only when its translation is complete and read by a native speaker.
 - Rule: given *Automatic*, then the app takes the first language of the browser's list of preferred languages that it offers (`sk-SK` counts as `sk`); given none is offered, then English. The setting shows which language *Automatic* means now, e.g. "Automatic (Slovenčina)".
 - Rule: given the user chooses a language, then it is saved at once and the Settings screen shows in it at once, at the same scroll position and with the focus on the choice; every screen opened after it, also the one Back returns to, is in the new language. Nothing is reloaded: a live room stays connected. While a sync runs, the choice is disabled, as *Reset data…* waits for it too.
 - Rule: given the app starts, then its very first picture with any text is already in the chosen language (no flash of English).
 - Rule: the page's `lang` attribute is the language shown, so the browser does not offer to translate the app and hyphenates and reads it correctly.
 - Rule: the setting belongs to the device, as the theme: remembered across restarts and updates, not in exported files, the backup or the sync, and *Reset data…* does not change it. Given the stored value cannot be read or is not an offered language, then *Automatic* is used; given the browser does not allow storage, the choice is kept while the app is open.
-- Rule: a musician who already uses the app with a Slovak or Czech browser gets the translation with the update, without choosing anything.
+- Rule: a musician who already uses the app with a Slovak, Czech or German browser gets the translation with the update, without choosing anything.
 
 ### What is translated *(M310)*
 
@@ -47,11 +47,11 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Reserved nicknames *(M310)*
 
-- Rule: the word for the leader of a live room in every offered language is a reserved nickname on the server ([live-room.md](live-room.md)), whatever the language of the person who asks to join: "Leader" and "Kapelník" (the same word in Slovak and Czech). They are one list in `domain/nickname.js` (`RESERVED_NICKNAMES`), read by the server; a unit test fails when the word of an offered language is not on it.
+- Rule: the word for the leader of a live room in every offered language is a reserved nickname on the server ([live-room.md](live-room.md)), whatever the language of the person who asks to join: "Leader", "Kapelník" (the same word in Slovak and Czech) and "Bandleader". They are one list in `domain/nickname.js` (`RESERVED_NICKNAMES`), read by the server; a unit test fails when the word of an offered language is not on it.
 
 ### German *(M312)*
 
-Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are done, the app is in English, Slovak and Czech. All rules above hold for German too. In addition:
+Scope: [M312](../../plan/milestones/M312-german.md); the static pages in German are still planned there. All rules above hold for German too. In addition:
 
 - Rule: there is one German for all countries, under the name **Deutsch**, with the flag of Germany; `de-DE`, `de-AT` and `de-CH` all count as `de`. It is written with `ß`, by the spelling of Germany and Austria.
 - Rule: the reader is addressed with "du" ("Wähle Songs aus"), buttons are in the infinitive ("Speichern", "Abbrechen").
@@ -87,6 +87,7 @@ Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are don
                                     │ ○ [GB] English             │
                                     │ ○ [SK] Slovenčina          │
                                     │ ○ [CZ] Čeština             │
+                                    │ ○ [DE] Deutsch             │
                                     │                     Close  │
                                     └────────────────────────────┘
 ```
@@ -94,7 +95,7 @@ Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are don
 - A row of the dialog looks like a radio choice, but is a button (the chosen one `aria-current`, with the focus): with radios, the first press of an arrow key would choose and close.
 - **Flags** (CEO, 2026-12-25): a small drawing beside the name, never alone, because a flag stands for a country and not for a language; not an emoji, which Windows does not show. English has the British one, as its dates are written the British way; *Automatic* has the flag of the language it means now. Asked again before a language of several countries (Spanish, Portuguese) is added. The look of the row, the dialog and the flags lives in `components/language-section.js`, `components/flag.js`, `styles/settings-screen.css` and, for the flag, `styles/base.css`.
 - Not a row for every language in the card (it grows with each language) and not the system's drop-down list (it looks different on every device).
-- Slovak and Czech texts are often longer than English ones. Every screen, dialog and panel passes the layout sweep at 320 px in each offered language: no sideways scroll, no cut label of a button or tab, touch targets of 44 px. Where a text does not fit, a shorter word comes first, then the style: the button *Add songs* in the bottom bar of a setlist is only "Pridať" in Slovak, because "Pridať piesne" does not fit beside "Pokračovať".
+- Slovak, Czech and German texts are often longer than English ones. Every screen, dialog and panel passes the layout sweep at 320 px in each offered language: no sideways scroll, no cut label of a button or tab, touch targets of 44 px. Where a text does not fit, a shorter word comes first, then the style: the button *Add songs* in the bottom bar of a setlist is only "Pridať" in Slovak, because "Pridať piesne" does not fit beside "Pokračovať"; the heading of the song form moves below its buttons where it does not fit between them ([songs.md](songs.md#manage-songs-m005)).
 
 ### Vocabulary
 

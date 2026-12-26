@@ -11,10 +11,10 @@ const EMPTY = { title: '', artist: '', key: '', tags: [], privateNote: '', forma
 const form = (state = {}) => String(songFormView({ heading: 'New song', song: null, fields: EMPTY, errors: [], failure: null, ...state }));
 const ATTACK = '"><img src=x onerror=alert(1)>';
 
-// Rule (Song form): the fields in the order of the spec, with Cancel, the heading and Save.
+// Rule (Song form): the fields in the order of the spec, with Cancel, Save and the heading.
 test('the add form shows its bar and the fields in order', () => {
   const markup = form();
-  assert.match(markup, /data-action="cancel">Cancel<\/button>\s*<h1 class="form-bar__heading">New song<\/h1>\s*<button[^>]*data-action="save">Save<\/button>/);
+  assert.match(markup, /data-action="cancel">Cancel<\/button>\s*<button[^>]*data-action="save">Save<\/button>\s*<h1 class="form-bar__heading">New song<\/h1>/);
   const labels = [...markup.matchAll(/class="field-label"[^>]*>([^<]+)</g)].map((match) => match[1]);
   assert.deepEqual(labels, ['Title', 'Artist', 'Key', 'Tags', 'Format', 'Notation', 'Text', 'Private note', 'Source', 'Video']);
   assert.doesNotMatch(markup, /failure-message|field-message|aria-invalid="true"/);

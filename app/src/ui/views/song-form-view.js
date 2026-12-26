@@ -106,8 +106,8 @@ export function songFormView({ heading, song, fields, errors, failure, start = n
   return html`
     <div class="form-bar">
       <button class="pill-button pill-button--plain" type="button" data-action="cancel">${t('common.cancel')}</button>
-      <h1 class="form-bar__heading">${heading}</h1>
       <button class="pill-button pill-button--accent" type="button" data-action="save">${t('common.save')}</button>
+      <h1 class="form-bar__heading">${heading}</h1>
     </div>
     ${failure && failureMessage(FAILURES[failure](), 'song-form__failure')}
     <div class="song-form">
