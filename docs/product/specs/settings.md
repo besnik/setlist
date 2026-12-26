@@ -13,6 +13,7 @@ One place for what applies to the whole app rather than to one song or setlist. 
 - Rule: **Settings** is the last item but one of the More menu on the Songs screen and on the Setlists screen, before **About Setlist** (M101; see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the Settings screen. The Setlist screen and the Song view have no Settings item: their menus act on one setlist or one song.
 - Rule: the Settings screen has its own address, `#/settings`. Given that address is opened or reloaded, then the Settings screen shows.
 - Rule: the heading reads "Settings". Below it the settings are grouped in sections, each with a section heading. The sections, in this order: **Language** (M310), **Chords** (M010), **Play mode** (T-095), **Theme** (M101), **Sync** (M104, [sync.md](sync.md#where-sync-is-offered)), **Live room** (M300: the nickname and the band access key, [live-room.md](live-room.md#live-room-in-settings)) and **Data** (the danger action stays last).
+- Rule: the heading of every section has an icon before its words *(T-270)*, so a section is found at a glance. The icon is decoration: a screen reader reads only the words.
 - Rule: a back button sits at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen the Settings screen was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were). Given the Settings screen was opened by its address (a reload, a link, a typed address), then the back button shows the Songs screen; the app never leaves to the previous website.
 - Rule: the Settings screen has no tab bar (as the Edit setlist screen; it is not one of the two list screens).
 - Rule: a setting is saved as soon as it is changed; the screen has no Save or Cancel. (*Show videos in play mode*, T-095, and *Chord notation*, M010.)
@@ -126,7 +127,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ └──┘                           │
 │ Settings                       │  page header (title only, no count line)
 │                                │
-│ Chords                         │  section heading (M010)
+│ (icon) Chords                  │  section heading (M010)
 │ ┌────────────────────────────┐ │
 │ │ Chord notation             │ │  group label (legend): row, ink
 │ │ ◉ As written               │ │  radio choice (guidelines), each row
@@ -146,7 +147,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │ always shown as written.   │ │
 │ └────────────────────────────┘ │
 │                                │
-│ Play mode                      │  section heading (T-095)
+│ (icon) Play mode               │  section heading (T-095)
 │ ┌────────────────────────────┐ │
 │ │ ☐ Show videos in play mode │ │  checkbox row (guidelines), whole row toggles
 │ │   Songs with a YouTube     │ │  text: small, muted, aligned with the label
@@ -155,7 +156,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │   in the Song view.        │ │
 │ └────────────────────────────┘ │
 │                                │
-│ Theme                          │  section heading (M101)
+│ (icon) Theme                   │  section heading (M101)
 │ ┌────────────────────────────┐ │
 │ │ Theme                      │ │  group label (legend), radio choice as
 │ │ ◉ Automatic                │ │  Chord notation; text below each label:
@@ -175,7 +176,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 │ │ Grph Ocean Frst Snst Berry │ │  a pair's swatch split on the diagonal
 │ └────────────────────────────┘ │
 │                                │
-│ Data                           │  section heading (an existing text step)
+│ (icon) Data                    │  section heading (an existing text step)
 │ ┌────────────────────────────┐ │
 │ │ Delete all songs and       │ │  section card (surface, card radius)
 │ │ setlists on this device    │ │  text: body, muted
@@ -190,6 +191,7 @@ The Settings screen is a browse screen ([guidelines](../design/guidelines.md#pri
 
 - **Back button and header:** as on the Edit setlist screen. No More button, no tab bar.
 - **Sections:** each section is a heading and a card below it; a later section follows with the same gap as the first one has from the header.
+- **Section icons** (T-270; chosen by the CEO on the real screen, 2026-12-26): a line icon before the words of each heading, 20 px, 2 px stroke, muted, the same in both themes. Language a globe, Chords a guitar pick (as in the app icon), Play mode the triangle of Play, Theme a palette (the section also has the accent colour), Sync two arrows in a circle, Live room the live signal of the Live room card, Data a storage cylinder. Rejected: a chord diagram (not readable at this size), a music note (it means the Songs tab) and an archive box (it means Backup in the menu).
 - **Show videos in play mode** (T-095): the checkbox row of the guidelines as it is inside a dialog (no row background, also when checked; no side padding inside the card); the label in `row` (wraps, never cut off), the text below it in `small` muted, both starting after the checkbox. The whole row (at least `--touch-min` high) toggles it.
 - **Theme** (M101): the same radio choice and the same rows as Chord notation, with its own section heading; no sample of the colors beside it (the whole screen is the sample).
 - **Accent colour** (T-154): a `fieldset` with the legend "Accent colour" (`row`, ink) below the Theme choice, then the swatch choice of the guidelines (five to a row in a phone's card). Each item is a radio with its name: the native radio is unseen and covers the item, so the whole item (at least `--touch-min` high) is the target and the keyboard moves through it as through any radio. The swatch is a circle with a faint inner line; a colour of its own is one colour, a pair is split on the diagonal (deep top left, light bottom right); the swatch is the same in both themes. The name below it is in the chip size, muted; the chosen item's name in ink, bolder, and its swatch ringed in ink with a gap of the surface; keyboard focus is the accent ring around the swatch. Chosen by the CEO from the prototype (2026-12-16): a compact grid of circles instead of a radio row per colour, as ten rows would make the section long. Rejected in the prototype: Green (too close to Teal and the weakest contrast in the light theme), Amber and Yellow (too little contrast on white, and they read as a warning).
