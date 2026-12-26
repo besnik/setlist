@@ -28,7 +28,7 @@ test(`a nickname is one trimmed line of 1–${LIMITS.nicknameLength} characters`
 });
 
 test('the word for the leader in any language is taken in every letter case', () => {
-  for (const name of ['Leader', 'leader', ' LEADER ', 'Kapelník', 'KAPELNÍK', 'kapelni\u0301k']) assert.deepEqual(readNickname(name), { ok: false, code: 'nickname-taken' }, name);
+  for (const name of ['Leader', 'leader', ' LEADER ', 'Kapelník', 'KAPELNÍK', 'Bandleader', 'kapelni\u0301k']) assert.deepEqual(readNickname(name), { ok: false, code: 'nickname-taken' }, name);
   // With a zero-width joiner and a soft hyphen it still looks the same.
   assert.deepEqual(readNickname('Lea\u200Dd\u00ADer'), { ok: false, code: 'nickname-taken' });
   assert.equal(readNickname('Leaders').ok, true);

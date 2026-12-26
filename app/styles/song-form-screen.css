@@ -12,32 +12,40 @@
 }
 
 /* Form bar: sticky, so Save stays one tap away while the page scrolls and while the
-   phone keyboard is open. Cancel left, Save right, the heading centered between them. */
+   phone keyboard is open. Cancel left, Save right, the heading centered between them.
+   The buttons float, so that a heading with no room between them (German on a phone)
+   takes a line of its own below them, whole. */
 .form-bar {
   position: sticky;
   top: var(--notice-height, 0px); /* below the notice bar when it shows */
   /* Above the fields: a focused field's outline would otherwise draw over the bar. */
   z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-1); /* small, so a longer heading (Slovak) is whole at 320 px */
+  display: flow-root;
   padding: var(--space-2) 0;
   border-bottom: 1px solid var(--color-line);
   background: var(--color-bg);
 }
 
+.form-bar [data-action="cancel"] {
+  float: left;
+  margin-right: var(--space-1); /* small, so a longer heading (Slovak) is whole at 320 px */
+}
+
+.form-bar [data-action="save"] {
+  float: right;
+  margin-left: var(--space-1);
+}
+
 .form-bar__heading {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
+  display: flow-root;
+  min-width: max-content; /* less room than that beside the buttons: below them */
+  padding-top: calc((var(--touch-min) - 1em * var(--text-row-leading)) / 2); /* in the middle of the buttons' height */
   font-family: var(--font-body);
   font-size: var(--text-row-size);
   font-weight: var(--text-row-weight);
   line-height: var(--text-row-leading);
   text-align: center;
   white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow-wrap: normal;
 }
 
 .song-form__failure {

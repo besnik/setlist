@@ -13,7 +13,7 @@ export const MAX_NICKNAME_LENGTH = 24;
  * may take any of them (languages.md, *Reserved nicknames*). Slovak and Czech have the same
  * word. In lower case: they are only compared, letter case ignored.
  */
-export const RESERVED_NICKNAMES = Object.freeze(['leader', 'kapelník']);
+export const RESERVED_NICKNAMES = Object.freeze(['leader', 'kapelník', 'bandleader']);
 
 // Characters that show nothing: the ones Unicode tells a font to leave out (joiners, the
 // soft hyphen, variation selectors), control and format characters. The Hangul fillers and
