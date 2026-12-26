@@ -7,7 +7,7 @@
 
 ## Parts at a glance
 
-The server is the code of the Cloudflare Worker `setlist`, the same Worker that serves the app (`wrangler.jsonc`, folder `worker/`). Static files keep priority: the code runs only for an address that is no file of the app.
+The server is the code of the Cloudflare Worker `setlist`, the same Worker that serves the app (`wrangler.jsonc`, folder `worker/`). Static files keep priority: the code runs only for an address that is no file of the app, and for `sw.js`, to count the openings of the app ([usage-statistics.md](specs/usage-statistics.md)), which is no part of the live room.
 
 | Part | What it is | How many | Where it keeps data |
 |---|---|---|---|

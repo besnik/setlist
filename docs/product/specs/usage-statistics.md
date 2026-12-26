@@ -19,7 +19,7 @@ The author sees roughly how much Setlist is used, from which countries and on wh
 | App | the app's own server (the Worker `setlist`) | openings, country, kind of device, system, browser |
 | Live room | the app's server, since M300 | rooms, members, songs switched, refusals ([live-room.md](live-room.md#privacy)) |
 
-### Openings of the app *(planned, T-292)*
+### Openings of the app *(T-292)*
 
 An opening is one check of the browser for a new version: it asks the server for `sw.js` when the app is opened. What the app does does not change.
 
@@ -56,28 +56,15 @@ What the number means: a visit is a page view that came from another website or 
 
 - Rule: the text of [Terms and privacy](terms-and-privacy.md) says what is counted before or at the moment the counting starts, in all four languages.
 
-With T-292, the line about hosting becomes the first line below, the second is new, and the sentence "and keeps logs of requests for up to 7 days" leaves the line about the live room:
-
-> - The app is hosted by Cloudflare ↗, which receives the usual data of any web request (such as your IP address). It keeps logs of requests to Setlist's server for up to 7 days.
-> - When you open the app with a network, Setlist's server counts the opening, with the country, the kind of device, the system and the browser. It stores no IP address and no identifier with it. The author uses these counts only to see how much the app is used; they are deleted after three months.
-
-With T-293, one more line:
+The lines about hosting and about the openings of the app are in its *Text* part since T-292. With T-293, one more line:
 
 > - The Setlist page on the Halite Studios website counts visits with Cloudflare Web Analytics: the page, the country, the device, the system, the browser and the website you came from. It uses no cookies. The app does not contain this tool.
 
 ## Notes for Design / Engineering
 
-- **Both T-292 and T-293** change the privacy text: the *Text* part of [terms-and-privacy.md](terms-and-privacy.md#text), the four pages of `app/terms/` with their *Last updated*, and `VERSION` in `sw.js`.
-- **T-292.** `wrangler.jsonc`: `assets.binding` (`ASSETS`), `assets.run_worker_first: ["/sw.js"]`, and `analytics_engine_datasets` at the top level only. A preview inherits no binding, so it has no dataset: that is how it counts nothing. Check that a preview does get `ASSETS`, or list it under `previews`: without it `sw.js` would fail there.
-- New modules in `worker/src/`: `app-opening.js` (serves `sw.js` through `ASSETS` and writes the data point) and `device.js` (pure: from the `User-Agent` to device, system and browser). `router.js` gets one route. Nothing of the live room changes.
-- The country comes from `request.cf.country`. `writeDataPoint` is not awaited; it stands in its own `try`.
-- Cloudflare's documentation warns that `_headers` may not apply to answers of a Worker's code: check on the preview and on prod that `sw.js` keeps its 304 and `nosniff`, `frame-ancestors` and, on a preview, `noindex`.
-- The runtime tests have no real static files: they use a stub `ASSETS` and check that its answer is passed on unchanged, also when the writing throws.
-- A preview counts nothing, so the counting is tried only after the merge: open prod on a computer and on an iPhone and read the openings by SQL (this also confirms that Safari sends `Service-Worker: script`). A test with `curl` must send the header.
-- These requests now appear in Workers Logs with their address and headers (7 days), hence the changed line about hosting.
-- Requests for `sw.js` now count towards the free 100,000 requests a day, shared with the live room.
-- Today `ARCHITECTURE.md` (*Static files keep priority*), [environments.md](environments.md#publishing-prod-m103), `docs/product/live-room-server.md` and the comments of `wrangler.jsonc`, `worker/src/index.js` and `router.js` say that the code runs only for an address that is no file: T-292 corrects them all, and adds the dataset to `ARCHITECTURE.md`.
-- **T-293.** The site in Web Analytics is for `www.halitestudios.workers.dev`; Cloudflare's documentation does not say whether a `workers.dev` address is accepted, so this is tried first. Look at what the script sends; if it also sends load times, the privacy text names them. The token in the snippet is public, not a secret. Previews of the page may send visits too: the report filters by the prod address.
+- **T-292** is built: `worker/src/app-opening.js` and `device.js`; how it fits: [ARCHITECTURE.md](../../../ARCHITECTURE.md#the-server), *Openings of the app*. A preview counts nothing, so the counting is tried only after the merge: open prod on a computer and on an iPhone and read the openings by SQL (this also confirms that Safari sends `Service-Worker: script`). A test with `curl` must send the header.
+- **T-293** changes the *Text* part of [terms-and-privacy.md](terms-and-privacy.md#text), the four pages of `app/terms/` with their *Last updated*, and `VERSION` in `sw.js`.
+- The site in Web Analytics is for `www.halitestudios.workers.dev`; Cloudflare's documentation does not say whether a `workers.dev` address is accepted, so this is tried first. Look at what the script sends; if it also sends load times, the privacy text names them. The token in the snippet is public, not a secret. Previews of the page may send visits too: the report filters by the prod address.
 - **T-294.** Read through the Cloudflare connector: Analytics Engine by its SQL API (sum `_sample_interval`, do not count rows), Web Analytics by GraphQL (`rumPageloadEventsAdaptiveGroups`). Tried on 2026-12-26: both answer, still empty. Live rooms need the admin token of the skill `live-room-admin`.
 
 ## Out of scope

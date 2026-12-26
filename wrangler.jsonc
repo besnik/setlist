@@ -1,8 +1,8 @@
 // Cloudflare Worker `setlist` (environments.md, M103; ADR P-0013, P-0016): it serves
 // the folder that tools/build.js assembles in _site/, and its code (worker/, the
 // server of the live room) answers every address that is no file of that folder,
-// the API under /api/. Static files keep priority: the code never runs for a file of
-// the app. `wrangler deploy` publishes the Worker's production (deploy.yml, main
+// the API under /api/. Static files keep priority: the code runs for one file of the app
+// only, sw.js, to count the openings of the app (T-292). `wrangler deploy` publishes the Worker's production (deploy.yml, main
 // only); `wrangler preview` publishes the preview of a pull request (ci.yml). The
 // account and the token come from the CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN
 // secrets, never from here.
@@ -11,8 +11,15 @@
   "main": "worker/src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./_site"
+    "directory": "./_site",
+    "binding": "ASSETS",
+    "run_worker_first": ["/sw.js"]
   },
+  // The openings of the app (app-opening.js; ADR P-0018). Only production has the dataset:
+  // a preview inherits no binding, so it counts nothing.
+  "analytics_engine_datasets": [
+    { "binding": "OPENINGS", "dataset": "setlist_app_openings" }
+  ],
   // The Durable Objects of the live room (lobby.js, room.js), with SQLite storage. A new class
   // gets a new migration tag; a tag that was deployed is never changed.
   "durable_objects": {
@@ -32,7 +39,7 @@
     { "name": "ADMIN_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
   ],
   // Workers Logs (7 days): one log per call of the code and its own console lines;
-  // static files are served without the code and are not logged.
+  // static files are served without the code and are not logged, except sw.js.
   "observability": {
     "enabled": true
   },

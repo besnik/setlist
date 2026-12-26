@@ -43,7 +43,7 @@ tests/app/fixtures/   test data shared by the e2e tests and for trying the app b
 tests/worker/unit/    unit tests of the server (node --test)
 tests/worker/runtime/ tests of the server in Cloudflare's runtime (node --test with Miniflare)
 tests/tools/          tests of the development tools
-worker/               the server of the live room (M300, ADR P-0016): plain JavaScript modules of the
+worker/               the server of the live room and the count of the app's openings (M300, ADR P-0016): plain JavaScript modules of the
                       Worker `setlist`, no build, no runtime dependency; it may import the app's pure
                       domain layer and the runtime's `cloudflare:` modules. See "The server"
   src/index.js        the Worker's entry: exports only the handler and the Durable Object
@@ -72,10 +72,12 @@ worker/               the server of the live room (M300, ADR P-0016): plain Java
   src/admin.js        the admin area /api/admin/<domain>/: the rate limit, the one check of the
                       admin token, one log line per call
   src/admin-room.js   the admin area's domain `room`: keys, live rooms, statistics
+  src/app-opening.js  serves the app's `sw.js` and counts each opening of the app (P-0018)
+  src/device.js       the kind of device, system and browser of a `User-Agent` (pure)
 tools/                development tools for the whole repository (dev server, check — `check.js`, with the rule of the texts in `check-texts.js` and the scanner of JavaScript in `scan-code.js` — and its snapshot of the stored shape `stored-shape.json`, build of the published folder)
 docs/                 knowledge base (not deployed)
 package.json          development commands and dependencies only
-wrangler.jsonc        the Cloudflare Worker `setlist`: it serves the folder tools/build.js assembles in _site/ (git-ignored), and its code worker/src/index.js answers every address that is no file there
+wrangler.jsonc        the Cloudflare Worker `setlist`: it serves the folder tools/build.js assembles in _site/ (git-ignored), and its code worker/src/index.js answers every address that is no file there, and `sw.js`
 ```
 
 Future parts get their own folder when they are needed. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `homepageAddress` of `domain/page-address.js`.
@@ -500,9 +502,10 @@ Long functions are hard to change and hide duplicated code (golden principle 13,
 
 ## The server
 
-The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.md), [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)). Its workflows, the app's API and WebSocket messages, the error codes, the limits and the data model of the Durable Objects are in one place, the server reference [live-room-server.md](docs/product/live-room-server.md); this section holds only the rules of the code.
+The Worker's code is the live room's server and, apart from it, the count of the app's openings (*Openings of the app* below). The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.md), [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)). Its workflows, the app's API and WebSocket messages, the error codes, the limits and the data model of the Durable Objects are in one place, the server reference [live-room-server.md](docs/product/live-room-server.md); this section holds only the rules of the code.
 
-- **Static files keep priority.** The Worker `setlist` serves the app's files itself; its code runs only for an address that is no file (`wrangler.jsonc`: `main` with `assets`, no `run_worker_first`). The router answers `/api/…` with JSON (never cached) and anything else with a plain 404, as before the code existed. The app's service worker passes `/api/` calls to the network: they are in no cache.
+- **Static files keep priority.** The Worker `setlist` serves the app's files itself; its code runs only for an address that is no file, and for one file, `sw.js` (`wrangler.jsonc`: `main` with `assets`, `run_worker_first`). The router answers `/api/…` with JSON (never cached) and anything else with a plain 404, as before the code existed. The app's service worker passes `/api/` calls to the network: they are in no cache.
+- **Openings of the app** (spec [usage-statistics.md](docs/product/specs/usage-statistics.md), [ADR P-0018](docs/product/decisions/P-0018-usage-statistics.md)), apart from the live room: a browser asks for `sw.js` whenever the app is opened with a network, so `app-opening.js` counts that request and passes on the answer of the static files (the binding `ASSETS`) unchanged, with its 304 and the headers of `_headers`. A failed count is only logged: updates of the app depend on this file. One opening is one row of the Analytics Engine dataset `setlist_app_openings` (binding `OPENINGS`, kept three months): `blob1` country, `blob2` device, `blob3` system, `blob4` browser; a query sums `_sample_interval` instead of counting rows. A preview has no `OPENINGS`, so it counts nothing.
 - **Addresses:** the app's API `/api/room/…` (`health`, `create`, `socket`) and the admin area `/api/admin/<domain>/…` (`admin.js`: the rate limit of the address, then the admin token, then the domain; a new domain is one entry of its `DOMAINS` and never checks the token itself — today `room`, `admin-room.js`); each address with its headers, body and answers is in the [server reference](docs/product/live-room-server.md#the-apps-api). No token or secret is ever in an address: a WebSocket says who it is in its first message.
 - **Protocol version:** every other call of the app's API sends `x-protocol: <n>` (the WebSocket sends it as `v` in its address: a browser sets no header on a WebSocket). Missing, not a whole number or older than `MIN_PROTOCOL` → 426 with the code `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the WebSocket messages change; `MIN_PROTOCOL` only when the server stops serving an older app.
 - **Errors:** `{ "error": { "code": "…" } }` (`answers.js`); an unexpected error is logged and answered 500 `unavailable`. One place of the codes and the limits: T-202 (`limits.js`).
@@ -523,7 +526,7 @@ Each part of the app, its technology and how to run its tests (golden principle 
 | Part | Technology | Tests | Command |
 |---|---|---|---|
 | `app/` | HTML, CSS, JavaScript (ES modules) | `tests/app/unit` (`node --test`), `tests/app/e2e` (Playwright: Chromium; WebKit in CI) | `npm run test:unit`, `npm run test:e2e` |
-| `worker/` | JavaScript modules on Cloudflare Workers (the live room's server) | `tests/worker/unit` (`node --test`, Node's own `Request` and `Response`: pure modules), `tests/worker/runtime` (`node --test` with Miniflare: the Worker and its Durable Objects in Cloudflare's runtime, started by `tests/worker/server.js` with the settings of `wrangler.jsonc` and the modules of `worker/src` and `app/src/domain`; [P-0016](docs/product/decisions/P-0016-live-room-server.md)) | `npm run test:unit`, `npm run test:worker` |
+| `worker/` | JavaScript modules on Cloudflare Workers (the live room's server, the count of openings) | `tests/worker/unit` (`node --test`, Node's own `Request` and `Response`: pure modules), `tests/worker/runtime` (`node --test` with Miniflare: the Worker and its Durable Objects in Cloudflare's runtime, started by `tests/worker/server.js` with the settings of `wrangler.jsonc` and the modules of `worker/src` and `app/src/domain`; [P-0016](docs/product/decisions/P-0016-live-room-server.md)) | `npm run test:unit`, `npm run test:worker` |
 | `tools/` | Node.js scripts (development only) | `tests/tools` (`node --test`) | `npm run test:unit` |
 | **All** | | | `npm test` |
 

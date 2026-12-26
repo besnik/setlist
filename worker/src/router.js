@@ -1,6 +1,7 @@
 // The router of the server's `/api/` (live-room.md, ADR P-0016): which code answers
 // which address, the protocol version and the JSON answers. worker/src/index.js, the
-// Worker's entry, hands it every call that is no static file of the app.
+// Worker's entry, hands it every call that is no static file of the app, and the app's
+// `sw.js`, which counts an opening of the app (app-opening.js, T-292).
 //
 // Addresses: the app's API `/api/room/…` (`health`, `create`, `socket`); the admin area
 // `/api/admin/<domain>/…` (admin.js, T-212), which needs no protocol: the app never
@@ -12,6 +13,7 @@
 
 import { PROTOCOL, PROTOCOL_HEADER } from '../../app/src/domain/room-protocol.js';
 import { ADMIN_PREFIX, admin } from './admin.js';
+import { SERVICE_WORKER_PATH, serveServiceWorker } from './app-opening.js';
 import { createRoom } from './create-room.js';
 import { joinRoom } from './join-room.js';
 import { error, json } from './answers.js';
@@ -85,11 +87,13 @@ function room(request, path, env) {
  * Answers one call of the server.
  * @param {Request} request
  * @param {object} env the Worker's bindings (`LOBBY` and `ROOM`, the namespaces of the Durable Objects;
- *   `ADMIN_LIMIT` and the secret `ADMIN_TOKEN` of the admin area)
+ *   `ADMIN_LIMIT` and the secret `ADMIN_TOKEN` of the admin area; `ASSETS`, the app's files, and
+ *   `OPENINGS`, the dataset of the app's openings)
  * @returns {Response | Promise<Response>}
  */
 export function route(request, env) {
   const { pathname } = new URL(request.url);
+  if (pathname === SERVICE_WORKER_PATH) return serveServiceWorker(request, env);
   if (pathname.startsWith('/api/room/')) return room(request, pathname.slice('/api/room/'.length), env);
   if (pathname.startsWith(ADMIN_PREFIX)) return admin(request, pathname.slice(ADMIN_PREFIX.length), env);
   if (pathname === '/api' || pathname.startsWith('/api/')) return error('not-found');
@@ -97,7 +101,7 @@ export function route(request, env) {
 }
 
 /**
- * The Worker's handler (index.js): every call that is no static file of the app. An
+ * The Worker's handler (index.js): every call that is no static file of the app, and `sw.js`. An
  * unexpected error is logged and answered `unavailable`.
  * @param {Request} request
  * @param {object} env the Worker's bindings
