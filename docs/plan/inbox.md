@@ -5,7 +5,9 @@ Raw ideas go here — one line each, no filtering. The GM or Product lead turns 
 - Skill `implement-task` — approved task → branch → build → the check command and tests → QA review → PR (with the first code).
 - Skill `cleanup` — a step-by-step procedure for the milestone-end [architecture review](../harness/operating-model.md#reviews): find deviations from golden principles, spaghetti code and tech debt, open small cleanup PRs. Write it after the first milestone-end review shows what it needs.
 - Quality grades per area — later.
-- Further languages of the app after Slovak and Czech (CEO, 2026-12-25): German, Polish and Spanish first; the analysis and the order are in [languages.md — Out of scope](../product/specs/languages.md#out-of-scope). Each needs a native reader who plays, and a decision whether the guide and the landing page follow.
+- Lowercase minor chords of German songbooks (from the M312 analysis, 2026-12-26): many write `a` for A minor and `fis` for F sharp minor; the app reads them as lyrics ([songs.md](../product/specs/songs.md#chord-notation-m010)), because `a` or `es` is also a word. Ask the native reader of [M312](milestones/M312-german.md) how often they meet it.
+- A German sample song (from the M312 analysis, 2026-12-26), e.g. *Stille Nacht*, free of copyright: Slovak and Czech have theirs, but the samples are the same on every device, so it would show to everybody.
+- Further languages of the app after Slovak, Czech and German ([M312](milestones/M312-german.md)) (CEO, 2026-12-25): Polish and Spanish first; the analysis and the order are in [languages.md — Out of scope](../product/specs/languages.md#out-of-scope). Each needs a native reader who plays, and a decision whether the guide and the landing page follow.
 - Linter and formatter for the code (a new development dependency — CEO decision).
 - User guide screenshots generated automatically by Playwright, so they stay current.
 - Signpost page at the root of the website (links to the app and the guide).
