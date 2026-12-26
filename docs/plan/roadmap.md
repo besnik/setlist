@@ -70,7 +70,7 @@ The own domain does not hold this phase back: it waits until the financing of th
 | [M300 — Live room](milestones/M300-live-room.md) | A band shares a setlist through a temporary room with a PIN, without accounts, the leader approves who joins, and the followers move along when the leader switches songs; rooms only for bands invited by the CEO (band access keys); a small server of ours on Durable Objects | done |
 | [M310 — The app in Slovak and Czech](milestones/M310-slovak-and-czech.md) | The whole app in Slovak and Czech (English stays the source and the fallback); a *Language* choice in Settings; all texts first moved into one place; done last, before the app is shared with people | done |
 | [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | done |
-| [M312 — Setlist in German](milestones/M312-german.md) | The app, the guide, *Terms and privacy* and the landing page in German, by the recipe of M310 and M311; `ß` in the search and German names of song parts in chord lines | in-progress |
+| [M312 — Setlist in German](milestones/M312-german.md) | The app, the guide, *Terms and privacy* and the landing page in German, by the recipe of M310 and M311; `ß` in the search and German names of song parts in chord lines | done |
 
 ### Phase 4 — Future
 

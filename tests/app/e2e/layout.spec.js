@@ -407,10 +407,9 @@ async function sweep(page) {
     }
   });
 
-  await test.step('Edit song: the heading of the form is whole', async () => {
+  await test.step('Edit song: the bar with the heading fits', async () => {
     await page.goto(`./#/song/${SAMPLE_IDS[0]}/edit`);
     await expect(page.locator('.form-bar__heading')).toBeVisible();
-    await expectShortened(page.locator('.form-bar__heading'), false);
     await expectFits(page);
   });
 

@@ -35,7 +35,7 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
                       styles, theme-start.js and page-top.js by relative paths (../) and read in full
                       without them
   terms/              the page Terms and privacy (terms-and-privacy.md): static pages, one per
-                      language (index.html in English, sk.html, cs.html, de.html), in the guide's pattern; their
+                      language (index.html in English, <code>.html another language), in the guide's pattern; their
                       look is the guide's guide.css, no copy
 tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)
@@ -386,21 +386,25 @@ Decision: [ADR P-0017](docs/product/decisions/P-0017-translation-of-the-app.md).
 
 ### How to add a language
 
-Which language and when is the CEO's decision, and it needs a native reader who plays ([further languages](docs/product/specs/languages.md#out-of-scope)). Two pull requests, so that a text nobody has read is never offered:
+Which language and when is the CEO's decision, and it needs a native reader who plays ([further languages](docs/product/specs/languages.md#out-of-scope)). At least two pull requests for the app, so that a text nobody has read is not offered (German is the one exception, by the CEO's decision), then one for each static page:
 
-1. **The translation, not offered yet.**
+1. **The analysis: what the language has that the others do not**, tried on the code of `main` (example: the table in the spec pull request of M312, #418). What the app does not handle is a task of its own, with unit tests.
+   - Letters: in the fonts, in the order of songs and in the search (`foldText` of `domain/song-search.js` strips accents only, so a letter such as `ł` needs a mapping).
+   - Songs: the names of song parts at the start of a chord line (`LABEL` in `domain/chords.js`) and the way chords are written.
+   - Plural forms, dates, the length of words, the country of the flag.
+2. **The translation, not offered yet.**
    - The words: a column in the [vocabulary](docs/product/specs/languages.md#vocabulary), with the words that are the same in every language.
    - The dictionary `ui/texts/<code>.js`: the keys of `en.js` with the plural forms of the language, and `keptInEnglish`.
    - Its row in `ui/texts/languages.js` with `complete: true, offered: false`, its flag in `components/flag.js`, the new file in the offline list of `sw.js`.
    - `npm run test:unit` and `npm run check` name what is missing.
-2. **The language is offered**, once the native speaker has read the texts.
+3. **The language is offered**, once the native speaker has read the texts.
    - `offered: true` in its row, and its word for the leader in `RESERVED_NICKNAMES` of `domain/nickname.js` when it is not there yet (a unit test fails without it).
-   - The layout sweep now runs in the language too: `npx playwright test layout`. Where a text does not fit, a shorter word comes first, then the style.
-   - The static pages, once a native speaker has read them: `terms/<code>.html` and `guide/<code>.html`, each in `TRANSLATIONS` of `domain/page-address.js` and in the offline list of `sw.js`; the switch and the `hreflang` links on every page of the folder (the unit tests name what is missing). Until then the app opens the English page.
-   - The landing page (repository `halite-studios`): `setlist/<code>/`, the switch and the `hreflang` links on every page there, and its language under `homepage` in `TRANSLATIONS` once the page is published; no test names it when it is missing.
-   - The texts that name the languages: the README, every page of the guide (`guide/*.html`), the question *Which languages?* on every landing page and the specs `languages.md`, `settings.md`, `app-shell.md`, `user-guide.md`, `terms-and-privacy.md` and `landing-page.md`.
+   - The layout sweep now runs in the language too: `npx playwright test layout`. Where a text does not fit, a shorter word comes first, then the style. The sweep does not see a word broken in the middle without a hyphen: look at screenshots at 320 px, of each static page too.
+   - The static pages, once a native speaker has read them: `terms/<code>.html` and `guide/<code>.html`, each in `TRANSLATIONS` of `domain/page-address.js` and in the offline list of `sw.js`; the switch and the `hreflang` links on every page of the folder (the unit tests name what is missing). Until then the app opens the English page. The terms come first, as the guide links them. A name of the browser or the phone in the guide goes to `NAMES_OUTSIDE_APP` in `user-guide.test.js`; a text too long for a picture is made smaller in `guide.css`.
+   - The landing page (repository `halite-studios`), after the guide and the terms it links are on prod: `setlist/<code>/`, six screenshots of the app in the language in `setlist/images/<code>/`, the switch and the `hreflang` links on every page there, and its language under `homepage` in `TRANSLATIONS` once the page is published; no test names it when it is missing.
+   - The texts that name the languages: the README, every page of the guide (`guide/*.html`), the question *Which languages?* on every landing page and the specs `languages.md`, `settings.md`, `app-shell.md`, `live-room.md` (the reserved words), `user-guide.md`, `terms-and-privacy.md` and `landing-page.md`.
 
-Nothing else changes: *Automatic*, the *Language* dialog, the plural rules and the dates follow the list and the code of the language.
+Nothing else changes in the code: *Automatic*, the *Language* dialog, the plural rules and the dates follow the list and the code of the language.
 
 ### Static pages and their languages
 

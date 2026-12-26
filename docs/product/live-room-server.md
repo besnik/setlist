@@ -43,7 +43,7 @@ The leader's app opens the room's WebSocket (`GET /api/room/socket?v=1&pin=<PIN>
 
 1. A member's app opens the room's WebSocket with the PIN. The Worker asks the Lobby for the live room with that PIN (`findRoom`): a PIN of no live room → `room-not-found`, and counted as a wrong PIN of the address (past 5 a minute → `too-many-tries`). A PIN of a live room is never counted, so a band on one Wi-Fi joins freely.
 2. The room accepts the socket. At most 10 sockets may be open that have not said who they are; one more refuses the oldest of them (`room-full`). Its first message is `join` with a nickname.
-3. An older waiting request with the same `device` id is dropped first: the device asks again after its connection died, which the room may not know yet. Then the room checks, in this order: the room is locked → `room-locked`; 12 members or 10 waiting requests → `room-full`; the nickname 1–24 characters, at least one of them visible (`bad-request`), not a word for the leader ("Leader", "Kapelník": `RESERVED_NICKNAMES` of `app/src/domain/nickname.js`) and not used by a member or another request, letter case and invisible characters ignored (`nickname-taken`).
+3. An older waiting request with the same `device` id is dropped first: the device asks again after its connection died, which the room may not know yet. Then the room checks, in this order: the room is locked → `room-locked`; 12 members or 10 waiting requests → `room-full`; the nickname 1–24 characters, at least one of them visible (`bad-request`), not a word for the leader in an offered language (`RESERVED_NICKNAMES` of `app/src/domain/nickname.js`) and not used by a member or another request, letter case and invisible characters ignored (`nickname-taken`).
 4. The device gets `waiting` with the room name; the leader's `people` lists the request. **The request lives only in the socket**: when the socket closes, the request is gone.
 5. The leader sends `approve` (with or without the right to switch) or `reject`.
    - `approve`: the room keeps the member (table `members`), counts `members_joined`, and the device gets `welcome` with its **member id and secret — given once**, then the setlist as one binary message. Everyone in gets `people`. In a full room the request is sent away with `room-full` and the leader gets the same error.
@@ -191,7 +191,7 @@ One table in the code (`ERRORS` of `limits.js`); the app maps each code to its o
 | `room-full` | 409 | 12 members, 10 waiting requests or more than 10 sockets that have not said who they are |
 | `rejected` | 403 | the leader did not let the device in |
 | `removed` | 403 | the leader removed the member |
-| `nickname-taken` | 409 | a member or a request has the nickname, or it is a word for the leader ("Leader", "Kapelník") |
+| `nickname-taken` | 409 | a member or a request has the nickname, or it is a word for the leader (`RESERVED_NICKNAMES`) |
 | `key-invalid` | 403 | the band access key is missing, not valid or revoked |
 | `key-rooms-limit` | 429 | the key already leads 3 live rooms |
 | `key-daily-limit` | 429 | the key created 10 rooms today (UTC) |
