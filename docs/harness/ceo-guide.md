@@ -197,6 +197,24 @@ What is counted and what is not: the [spec](../product/specs/usage-statistics.md
 
 The vertical lines in the chart are deployments, not openings (*Chart settings* → *Show deployment markers* hides them). The number of openings is in the legend; a single day is only a small point.
 
+**Visits of the landing page on the same page:** add a panel the same way. Visits per day (*Bar Chart* or *Timeseries*):
+
+```sql
+SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, COUNT(*) AS visits
+FROM events.rumPageloadEvents
+WHERE requestHost = 'www.halitestudios.workers.dev' AND refererHost != 'www.halitestudios.workers.dev' AND bot = 0
+GROUP BY day ORDER BY day LIMIT 100
+```
+
+The websites that visitors came from (*Top List*); for the country, device, system or browser write `clientCountryCode`, `deviceType`, `userAgentOs` or `userAgentBrowser` instead of the whole `CASE … END`:
+
+```sql
+SELECT CASE WHEN refererHost = '' THEN 'direct' ELSE refererHost END AS source, COUNT(*) AS visits
+FROM events.rumPageloadEvents
+WHERE requestHost = 'www.halitestudios.workers.dev' AND refererHost != 'www.halitestudios.workers.dev' AND bot = 0
+GROUP BY source ORDER BY visits DESC LIMIT 20
+```
+
 The other charts in *Metrics* count all requests to the server, not openings of the app.
 
 **Reading the numbers:** openings and visits are not people, and your own are in them.
