@@ -49,10 +49,10 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Languages
 
-- Rule *(M311)*: the page is in English at `…/setlist/`, in Slovak at `…/setlist/sk/` (`setlist/sk/index.html`) in Czech at `…/setlist/cs/` and in German *(M312)* at `…/setlist/de/`. The address without a language stays English and nothing redirects; a post for a group in another language links its own page directly (CEO, 2026-12-25).
+- Rule *(M311)*: the page is in English at `…/setlist/`, in Slovak at `…/setlist/sk/` (`setlist/sk/index.html`), in Czech at `…/setlist/cs/` and in German *(M312)* at `…/setlist/de/`. The address without a language stays English and nothing redirects; a post for a group in another language links its own page directly (CEO, 2026-12-25).
 - Rule *(M311)*: every page has a **language switch** in the header: a link for each language under its own name (English · Slovenčina · Čeština · Deutsch), the one shown now marked.
 - Rule *(M311)*: a translated page has the same sections in the same order, its own `lang`, title, description and canonical link. Every page names all of them by `<link rel="alternate" hreflang="…">` with absolute addresses, and the English one also as `x-default`.
-- Rule *(M311)*: the words are those of the app's [vocabulary](languages.md#vocabulary), the reader is addressed informally, and a native speaker reads the page before it is published. *Copy* below holds the English text only; the translations live in their files, and a change of the English copy changes them in the same pull request.
+- Rule *(M311)*: the words are those of the app's [vocabulary](languages.md#vocabulary), the reader is addressed informally, and a native speaker reads the page before it is published (German is the exception of [languages.md](languages.md#choosing-the-language-m310)). *Copy* below holds the English text only; the translations live in their files, and a change of the English copy changes them in the same pull request.
 - Rule *(M311)*: the studio home page stays in English.
 - Rule: every text of the page is in its HTML — none in CSS (`content:`) or in images — so a translation copies the HTML file and changes only texts; the styles, fonts and images are shared and linked by relative paths.
 - Rule *(M311)*: the links to the guide and to *Terms and privacy* lead to the language of the page (`…/guide/sk`, `…/guide/sk#install`, `…/terms/sk`). *Open the app* has no language in its address: the app picks its own ([languages.md](languages.md#choosing-the-language-m310)).

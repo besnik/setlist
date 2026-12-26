@@ -10,7 +10,7 @@ A Slovak, Czech or German-speaking musician uses the whole app in their own lang
 
 ### Choosing the language *(M310)*
 
-- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**, **Deutsch**. A language is offered only when its translation is complete and read by a native speaker.
+- Rule: Settings has the setting **Language** with these values: **Automatic** (the default), then every offered language under its own name, whatever the app's language is: **English**, **Slovenčina**, **Čeština**, **Deutsch**. A language is offered only when its translation is complete and read by a native speaker. The one exception is German: the app offers it, and the guide, *Terms and privacy* and the landing page are published in it, before a native speaker has read the texts (CEO, 2026-12-26).
 - Rule: given *Automatic*, then the app takes the first language of the browser's list of preferred languages that it offers (`sk-SK` counts as `sk`); given none is offered, then English. The setting shows which language *Automatic* means now, e.g. "Automatic (Slovenčina)".
 - Rule: given the user chooses a language, then it is saved at once and the Settings screen shows in it at once, at the same scroll position and with the focus on the choice; every screen opened after it, also the one Back returns to, is in the new language. Nothing is reloaded: a live room stays connected. While a sync runs, the choice is disabled, as *Reset data…* waits for it too.
 - Rule: given the app starts, then its very first picture with any text is already in the chosen language (no flash of English).
@@ -99,7 +99,7 @@ Scope: [M312](../../plan/milestones/M312-german.md). All rules above hold for Ge
 
 ### Vocabulary
 
-One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Confirmed by the CEO: Slovak and Czech (2026-12-25), German (2026-12-26); the native reader of [M312](../../plan/milestones/M312-german.md) may still advise a change of a German word.
+One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Confirmed by the CEO: Slovak and Czech (2026-12-25), German (2026-12-26); a native reader of German may still advise a change of a word.
 
 | English | Slovak | Czech | German *(M312)* |
 |---|---|---|---|
@@ -138,9 +138,8 @@ How it is built, the rules for a new text and *How to add a language*: [ARCHITEC
 
   | Order | Language | Why | What to look at |
   |---|---|---|---|
-  | 1 | German | Offered: [M312](../../plan/milestones/M312-german.md) | [German](#german-m312) |
-  | 2 | Polish | A neighbor with a similar language; `H` for B | Plural forms differ from Slovak: 22 takes the form of 2 |
-  | 3 | Spanish | By far the most speakers | Notes are often called Do, Re, Mi: does the app need a third chord notation? Should a new song still start in German notation? |
+  | 1 | Polish | A neighbor with a similar language; `H` for B | Plural forms differ from Slovak: 22 takes the form of 2; `ł` in the search; names of song parts in chord lines |
+  | 2 | Spanish | By far the most speakers | Notes are often called Do, Re, Mi: does the app need a third chord notation? Should a new song still start in German notation? Names of song parts in chord lines |
   | later | Portuguese (Brazil), Hungarian, French, Italian | The fonts are ready | French, Italian and Portuguese: the same question of Do, Re, Mi |
   | no | Ukrainian and others outside the Latin script | — | New fonts, so a bigger offline copy |
 

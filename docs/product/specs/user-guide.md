@@ -65,7 +65,7 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
 - Rule: every step, warning and name of a button or screen is plain and exact, with no joke in it or around it — e.g. *Removing the app from the home screen deletes its songs.* The guide is read before a gig, often in a hurry.
 - Rule: at most one light remark per paragraph, never inside a list of steps that the user follows in order; a checklist item may end with one short remark after its plain instruction.
 - Rule: the humour comes from a musician's life (the drummer, the battery, no signal in the club, a beer on the phone) and never laughs at the user.
-- Rule: no puns, idioms or slang that do not translate: every remark must work in Slovak and Czech too ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)).
+- Rule: no puns, idioms or slang that do not translate: every remark must work in every language of the app.
 - Rule: short sentences, contractions are fine (*you'll*, *don't*).
 - Example (the agreed sample):
 
@@ -88,7 +88,7 @@ These rules hold for both static pages of the app, the guide and *Terms and priv
 - Rule: the switch changes only this page. The language of the app stays as chosen in Settings.
 - Rule: the switch does not count for **← Back**: given the reader changed the language of the page, once or more, then Back leads where it would have led without the change (*Opening and leaving it*). Given the script does not run, Back opens the app, as everywhere. Accepted: after a jump to a chapter, Back first returns to the earlier places on the page, also in the language read before.
 - Rule: a link between the two pages keeps the language: the Slovak guide links `../terms/sk`. Given the other page is not translated yet, it links the English one.
-- Rule: a translation is published only after a native speaker has read it: the CEO for Slovak, a Czech colleague of the CEO for Czech, a native reader found by the CEO for German.
+- Rule: a translation is published only after a native speaker has read it: the CEO for Slovak, a Czech colleague of the CEO for Czech. German is the exception of [languages.md](languages.md#choosing-the-language-m310).
 - Rule: the words are those of the app's [vocabulary](languages.md#vocabulary) and the reader is addressed informally ("Ťukni na *Uložiť*"). Names of buttons are the app's in that language; names of the browser and the phone are as Chrome, Edge and Safari show them in that language. The jokes are translated by their sense, not word by word.
 - Rule: a pull request that changes the English text of a page changes its translations too.
 - Rule: the files:
@@ -178,4 +178,4 @@ The files of the guide and the one rule for every form of a page's address (serv
 None. Besides the tone of voice and the chapters above, the CEO decided the entrance and the address on 2026-12-19:
 
 - **Entrance:** a **User guide card** right below the card of the app on the About screen, opening offline in the same window; no row in Settings (the milestone outline had Settings). Rejected: an item in the More menu.
-- **Address and files:** one folder `app/guide/`, one file per language named by its code — `…/guide/` (English), `…/guide/sk`, `…/guide/cs`. Rejected: files at the root of the app (`guide.sk.html` at `…/guide.sk`: the root fills up with every language) and a subfolder per language (`…/guide/sk/`: English would sit one level higher, so the relative paths would differ per language).
+- **Address and files:** one folder `app/guide/`, one file per language named by its code — `…/guide/` (English), `…/guide/<code>` (another language). Rejected: files at the root of the app (`guide.sk.html` at `…/guide.sk`: the root fills up with every language) and a subfolder per language (`…/guide/sk/`: English would sit one level higher, so the relative paths would differ per language).

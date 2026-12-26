@@ -17,10 +17,11 @@ const nameOf = (code) => LANGUAGES.find((one) => one.code === code)?.name;
 /** The pages of a folder in the order of the languages of the app. */
 const orderedPagesOf = (folder) => pagesOf(folder).sort((one, other) => ORDER.indexOf(one.language) - ORDER.indexOf(other.language));
 
+// `xx` is a code no language has, so a new language of the app never breaks these two tests.
 test('the address of a page is that of its language, English when it is not translated', () => {
   assert.equal(pageAddress('terms', 'sk'), 'terms/sk');
   assert.equal(pageAddress('terms', 'en'), 'terms/');
-  assert.equal(pageAddress('terms', 'pl'), 'terms/');
+  assert.equal(pageAddress('terms', 'xx'), 'terms/');
 });
 
 // Rule (settings.md, About and feedback; landing-page.md, Languages): the homepage is the
@@ -31,7 +32,7 @@ test('the address of the homepage is that of its language, English when it is no
   assert.equal(homepageAddress('sk'), 'https://www.halitestudios.workers.dev/setlist/sk/');
   assert.equal(homepageAddress('cs'), 'https://www.halitestudios.workers.dev/setlist/cs/');
   assert.equal(homepageAddress('de'), 'https://www.halitestudios.workers.dev/setlist/de/');
-  assert.equal(homepageAddress('pl'), 'https://www.halitestudios.workers.dev/setlist/');
+  assert.equal(homepageAddress('xx'), 'https://www.halitestudios.workers.dev/setlist/');
 });
 
 for (const folder of FOLDERS) {
