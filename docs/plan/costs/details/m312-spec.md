@@ -1,7 +1,7 @@
 # M312 spec — Setlist in German
 
 - **Description:** Analysis of what German needs in the app, spec of the German rules and vocabulary, tasks T-285–T-291.
-- **PR:** PRLINK
+- **PR:** [#418](https://github.com/besnik/setlist/pull/418)
 - **Date:** 2026-12-26
 
 ## Lead runs
