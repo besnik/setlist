@@ -43,7 +43,7 @@ tests/app/fixtures/   test data shared by the e2e tests and for trying the app b
 tests/worker/unit/    unit tests of the server (node --test)
 tests/worker/runtime/ tests of the server in Cloudflare's runtime (node --test with Miniflare)
 tests/tools/          tests of the development tools
-worker/               the server of the live room (M300, ADR P-0016): plain JavaScript modules of the
+worker/               the server of the live room and the count of the app's openings (M300, ADR P-0016): plain JavaScript modules of the
                       Worker `setlist`, no build, no runtime dependency; it may import the app's pure
                       domain layer and the runtime's `cloudflare:` modules. See "The server"
   src/index.js        the Worker's entry: exports only the handler and the Durable Object
@@ -502,7 +502,7 @@ Long functions are hard to change and hide duplicated code (golden principle 13,
 
 ## The server
 
-The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.md), [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)). Its workflows, the app's API and WebSocket messages, the error codes, the limits and the data model of the Durable Objects are in one place, the server reference [live-room-server.md](docs/product/live-room-server.md); this section holds only the rules of the code.
+The Worker's code is the live room's server and, apart from it, the count of the app's openings (*Openings of the app* below). The live room's server (M300; spec [live-room.md](docs/product/specs/live-room.md), [ADR P-0016](docs/product/decisions/P-0016-live-room-server.md)). Its workflows, the app's API and WebSocket messages, the error codes, the limits and the data model of the Durable Objects are in one place, the server reference [live-room-server.md](docs/product/live-room-server.md); this section holds only the rules of the code.
 
 - **Static files keep priority.** The Worker `setlist` serves the app's files itself; its code runs only for an address that is no file, and for one file, `sw.js` (`wrangler.jsonc`: `main` with `assets`, `run_worker_first`). The router answers `/api/…` with JSON (never cached) and anything else with a plain 404, as before the code existed. The app's service worker passes `/api/` calls to the network: they are in no cache.
 - **Openings of the app** (spec [usage-statistics.md](docs/product/specs/usage-statistics.md), [ADR P-0018](docs/product/decisions/P-0018-usage-statistics.md)), apart from the live room: a browser asks for `sw.js` whenever the app is opened with a network, so `app-opening.js` counts that request and passes on the answer of the static files (the binding `ASSETS`) unchanged, with its 304 and the headers of `_headers`. A failed count is only logged: updates of the app depend on this file. One opening is one row of the Analytics Engine dataset `setlist_app_openings` (binding `OPENINGS`, kept three months): `blob1` country, `blob2` device, `blob3` system, `blob4` browser; a query sums `_sample_interval` instead of counting rows. A preview has no `OPENINGS`, so it counts nothing.

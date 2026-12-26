@@ -1,5 +1,5 @@
-// The entry of the Worker `setlist` (live-room.md, ADR P-0016): the server of the
-// live room. Static files keep priority: Cloudflare serves every file of the app
+// The entry of the Worker `setlist`: the server of the live room (live-room.md, ADR P-0016)
+// and the count of the openings of the app (usage-statistics.md, ADR P-0018). Static files keep priority: Cloudflare serves every file of the app
 // itself and calls this code only for an address that is no file, and for `sw.js`
 // (T-292, app-opening.js); the router (router.js) answers them, `/api/…` too, and gives
 // 404 to anything else.
