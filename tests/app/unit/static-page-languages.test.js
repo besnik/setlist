@@ -30,7 +30,8 @@ test('the address of the homepage is that of its language, English when it is no
   assert.equal(homepageAddress('en'), 'https://www.halitestudios.workers.dev/setlist/');
   assert.equal(homepageAddress('sk'), 'https://www.halitestudios.workers.dev/setlist/sk/');
   assert.equal(homepageAddress('cs'), 'https://www.halitestudios.workers.dev/setlist/cs/');
-  assert.equal(homepageAddress('de'), 'https://www.halitestudios.workers.dev/setlist/');
+  assert.equal(homepageAddress('de'), 'https://www.halitestudios.workers.dev/setlist/de/');
+  assert.equal(homepageAddress('pl'), 'https://www.halitestudios.workers.dev/setlist/');
 });
 
 for (const folder of FOLDERS) {
