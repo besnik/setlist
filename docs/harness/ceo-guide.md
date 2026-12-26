@@ -35,6 +35,7 @@ You can write in Slovak; these are example openers.
 | Milestone finished (all its PRs merged) | "Uzavri M<ID>." (e.g. "Uzavri M101.") (skill `close-milestone`) |
 | Try a pull request before merging | In a **local** session in the `setlist` folder: "Ukáž mi PR <číslo>." (skill `preview-pr`) |
 | Live room: a band's key, live rooms, statistics | "Vytvor kľúč pre kapelu.", "Zruš kľúč K-008.", "Ktoré miestnosti sú živé?" … (skill `live-room-admin`; [Live room](#live-room)) |
+| How much Setlist is used | "Ukáž štatistiky." (last 30 days), "Ukáž štatistiky za 7 dní.", "Odkiaľ prichádzajú návštevy?", "Ukáž grafy." (a private page) — skill `usage-stats`; it needs the Cloudflare connector, and live rooms are in it only in the environment *setlist-admin*. Visits of the landing page alone: Cloudflare, *Web Analytics* — exact for the last 7 days, older ones and longer periods are estimates |
 | Change to how we work, or feedback that should become a rule | "Uprav harness: …" (skill `update-harness`) |
 
 You do not have to name a skill or a path: the GM routes every request (bug, improvement or milestone — [which path](../plan/README.md#which-path)), says the path in one line in its first reply and goes on; redirect it if you want another. A clear, specific instruction is done right away, still with a task row and the spec updated. For anything unclear or bigger, the GM first sends a short plan and waits for your OK.
@@ -53,6 +54,7 @@ Skills are step-by-step procedures the GM follows. You can name one in chat to m
 | `open-pr` | Opening a pull request (the GM uses it on its own) |
 | `preview-pr` | Trying a pull request on your computer before merging it (in a local session) |
 | `live-room-admin` | Running the live room server: band access keys, live rooms, statistics, the register of bands |
+| `usage-stats` | How much Setlist is used: openings of the app, visits of the landing page and their sources, live rooms; in chat or as a private page with charts |
 
 Built-in Claude Code commands you can also ask for: `/code-review` (find bugs in changes), `/security-review`, `/simplify`.
 

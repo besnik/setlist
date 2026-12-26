@@ -42,14 +42,15 @@ What the number means: **openings, not people**. Not counted: an opening without
 - Rule: given the script is blocked or fails, then the page looks and works as before.
 - Rule: the app, the guide and *Terms and privacy* never load this script or another one from a third party: they share an address with the user's songs and the sign-in to Google Drive.
 
-What the number means: a visit is a page view that came from another website or directly, not a person. Ad blockers hide a part of the visits.
+What the number means: a visit is a page view that came from another website or directly, not a person. Ad blockers hide a part of the visits. Cloudflare keeps exact visits for 7 days and then about a tenth of them, from which it estimates the rest: with few visits, older numbers are only a rough estimate.
 
-### Looking at the numbers *(planned, T-294)*
+### Looking at the numbers *(T-294)*
 
 - Rule: the landing page has a ready dashboard with charts in Cloudflare (*Web Analytics*).
 - Rule: given the CEO asks in chat for the statistics (e.g. "ukáž štatistiky"), then the agent shows, for the last 30 days or the period asked for: visits of the landing page with their sources, openings of the app per day, by country, device, system and browser, and the live rooms if it can read them.
 - Rule: given the CEO asks for charts, then the agent makes one private page with them. It is made from the numbers of that moment and does not refresh itself.
 - Rule: every report says that openings are not people, and names what it could not read.
+- Rule: visits that Cloudflare marks as automated are shown apart, not among the visits; days that are only an estimate are named.
 - Rule: the statistics are never written into the repository.
 
 ### Privacy text
@@ -62,7 +63,7 @@ The lines are in its *Text* part: hosting and the openings of the app (T-292), t
 
 - **T-292** is built: `worker/src/app-opening.js` and `device.js`; how it fits: [ARCHITECTURE.md](../../../ARCHITECTURE.md#the-server), *Openings of the app*. A preview counts nothing, so the counting is tried only after the merge: open prod on a computer and on an iPhone and read the openings by SQL (this also confirms that Safari sends `Service-Worker: script`). A test with `curl` must send the header.
 - **T-293** is built: one script tag at the end of the four pages in `halite-studios`. Web Analytics has the site `www.halitestudios.workers.dev` (added by the CEO on 2026-12-26); the token in the tag is public, not a secret. Tried in a browser on 2026-12-26: the script stores nothing (no cookie, no storage) and sends the page's address and load times. A preview of the page may send visits too: a report filters by the prod address.
-- **T-294.** Read through the Cloudflare connector: Analytics Engine by its SQL API (sum `_sample_interval`, do not count rows), Web Analytics by GraphQL (`rumPageloadEventsAdaptiveGroups`). Tried on 2026-12-26: both answer, still empty. Live rooms need the admin token of the skill `live-room-admin`.
+- **T-294** is built: the skill [`usage-stats`](../../../.claude/skills/usage-stats/SKILL.md) holds the queries. Found on 2026-12-26: one query of the visits over more than a week reads a sample and multiplies it, so the skill reads day by day.
 
 ## Out of scope
 
