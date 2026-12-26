@@ -47,9 +47,12 @@ test('the notice shows when another tab upgrades the data, and Reload reloads', 
   await expect(errorMessage(page)).toHaveCount(0);
   // The screen below stays as it was, moved down below the bar: its buttons are not covered.
   await expect(page.getByText('11 songs')).toBeVisible();
-  const bar = await notice(page).boundingBox();
-  const add = await page.getByRole('link', { name: 'Add song' }).boundingBox();
-  expect(add.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  // Retried: the screen moves down a moment after the bar shows, once its height is measured.
+  await expect(async () => {
+    const bar = await notice(page).boundingBox();
+    const add = await page.getByRole('link', { name: 'Add song' }).boundingBox();
+    expect(add.y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  }).toPass({ timeout: 3000 });
 
   await page.evaluate(() => { window.beforeReload = true; });
   await notice(page).getByRole('button', { name: 'Reload' }).click();

@@ -177,6 +177,8 @@ test('move up and move down save at once and keep the focus', async ({ page }) =
     const songIds = await inStore(page, 'songs', 'getAllKeys');
     await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds, ...times }]);
     await page.goto('./#/setlist/long/edit');
+    // The setlist's own line first: the Songs screen, still shown for a moment, has 11 rows too.
+    await expect(headerLine(page).locator('p')).toHaveText(['Long', '11 songs']);
     await expect(rows(page)).toHaveCount(11);
 
     // Rows 4 and 5 in the middle of the window, so a click does not scroll to reach them.

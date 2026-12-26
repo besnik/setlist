@@ -331,6 +331,7 @@ async function sweep(page) {
 
   await test.step('Add to setlist: the question with a long name shortened', async () => {
     await page.goto('./#/song/sample-greensleeves');
+    await expect(page.locator('.song-header h1')).toHaveText('Greensleeves');
     await button(page, t('addToSetlist.title')).click();
     const question = page.getByRole('dialog', { name: t('addToSetlist.title') });
     await expect(question).toBeVisible();
@@ -342,6 +343,7 @@ async function sweep(page) {
 
   await test.step('Transpose panel: the result on one line', async () => {
     await page.goto('./#/song/minor');
+    await expect(page.locator('.song-header h1')).toHaveText('Song minor');
     await page.locator('[data-action="toggle-transpose"]').click();
     const panel = page.getByRole('group', { name: t('transpose.title') });
     await expect(panel).toContainText('Ebm → F#m');
@@ -351,6 +353,7 @@ async function sweep(page) {
 
   await test.step("Chords that can't be transposed: the open panel", async () => {
     await page.goto('./#/song/ambiguous');
+    await expect(page.locator('.song-header h1')).toHaveText('Song ambiguous');
     await page.locator('[data-action="toggle-unreadable"]').click();
     await expect(page.getByRole('group', { name: t('unreadable.name') })).toBeVisible();
     await expectFits(page);

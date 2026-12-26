@@ -47,6 +47,7 @@ test('using every screen causes no violation', async ({ page }) => {
   await downloading;
   // The Setlists screen and its More menu.
   await page.getByRole('link', { name: 'Setlists' }).click();
+  await expect(page.getByRole('heading', { name: 'Setlists', exact: true })).toBeVisible();
   // Export setlists: its screen, one setlist checked, the file downloaded, the Setlists screen again.
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Export setlists' }).click();
@@ -54,25 +55,29 @@ test('using every screen causes no violation', async ({ page }) => {
   const exporting = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   await exporting;
-  await expect(page.getByRole('heading', { name: 'Setlists' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Setlists', exact: true })).toBeVisible();
   // Import file: a chosen file is read and saved, and the result message shows.
   const choosing = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Import file' }).click();
   const times = { createdAt: '2026-11-01T08:00:00.000Z', updatedAt: '2026-11-01T08:00:00.000Z' };
-  const file = { app: 'setlist', jsonVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [] };
+  const file = { app: 'setlist', jsonVersion: 1, songs: [{ id: 'csp-song', title: 'From a file', artist: '', key: '', text: 'la', ...times }], setlists: [{ id: 'csp-setlist', name: 'From a file', songIds: ['csp-song'], ...times }] };
   await (await choosing).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
+  // The screen is drawn again after the message closes: its new row says that it was.
+  await expect(page.locator('.setlist-row', { hasText: 'From a file' })).toBeVisible();
   // The same song with other words: the conflict question (stacked buttons), Keep both.
   const again = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Import file' }).click();
   file.songs[0].text = 'other words';
+  file.setlists = [{ id: 'csp-other', name: 'With other words', songIds: ['csp-song'], ...times }];
   await (await again).setFiles({ name: 'songs.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await page.getByRole('dialog', { name: 'Some songs differ from yours' }).getByRole('button', { name: 'Keep both' }).click();
   await page.getByRole('dialog', { name: 'Import done' }).getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('.setlist-row', { hasText: 'With other words' })).toBeVisible();
   // A setlist (the key chips and positions), and Export setlist from its More menu.
-  await page.locator('.setlist-row').first().click();
+  await page.locator('.setlist-row', { hasText: 'Campfire evening' }).click();
   await expect(page.locator('.song-row__position').first()).toBeVisible();
   const setlistFile = page.waitForEvent('download');
   await page.getByRole('button', { name: 'More' }).click();

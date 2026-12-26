@@ -93,6 +93,7 @@ test('the rows keep the key chip and room for a three-digit position', async ({ 
   await inStore(page, 'songs', 'put', songs);
   await inStore(page, 'setlists', 'put', [{ id: 'long', name: 'Long', songIds: songs.map((song) => song.id), ...times }]);
   await page.goto('./#/setlist/long');
+  await expect(page.getByRole('heading', { name: 'Long', exact: true })).toBeVisible(); // not the rows of the Songs screen
   await page.evaluate(() => document.fonts.ready);
 
   const first = songRows(page).first();
