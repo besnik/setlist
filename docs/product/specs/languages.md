@@ -57,7 +57,7 @@ Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are don
 - Rule: the reader is addressed with "du" ("Wähle Songs aus"), buttons are in the infinitive ("Speichern", "Abbrechen").
 - Rule: a sentence avoids the gender of a person by its wording; no forms with a star, a colon or a slash ("Musiker*innen").
 - Rule: quotes are „ and “.
-- Rule: a long compound word that does not fit is replaced by a shorter word, as in the other languages. A word broken in the middle without a hyphen counts as one that does not fit.
+- Rule: a long compound word that does not fit is replaced by a shorter word, as in the other languages. A word broken in the middle without a hyphen counts as one that does not fit; the layout sweep does not see it, so it is checked by eye on screenshots at 320 px.
 - Rule: `ß` counts as `ss` in the search and in tags, and German names of song parts start a chord line; both in every language of the app ([songs.md](songs.md)).
 
 ### Checks *(M310)*
@@ -121,7 +121,7 @@ One word for one thing in the whole app, in the guide, in *Terms and privacy* an
 | sync | sync | sync | Sync |
 
 - **The same in every further language** (CEO, 2026-12-25), so nobody has to ask again:
-  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu"). Exception, proposed for German *(M312)*: *tag* is "Schlagwort", because the German word "Tag" means *day* ("Tag entfernen" reads as *remove the day*);
+  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu"). Exception, proposed for German *(M312)*, the CEO decides in T-286: *tag* is "Schlagwort", because the German word "Tag" means *day* ("Tag entfernen" reads as *remove the day*);
   - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník").
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 
