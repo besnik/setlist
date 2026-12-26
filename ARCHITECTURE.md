@@ -35,7 +35,7 @@ app/                  the PWA — published at / on Cloudflare Workers and in de
                       styles, theme-start.js and page-top.js by relative paths (../) and read in full
                       without them
   terms/              the page Terms and privacy (terms-and-privacy.md): static pages, one per
-                      language (index.html in English, sk.html, cs.html), in the guide's pattern; their
+                      language (index.html in English, sk.html, cs.html, de.html), in the guide's pattern; their
                       look is the guide's guide.css, no copy
 tests/app/unit/       unit tests (domain logic, pure ui modules)
 tests/app/e2e/        end-to-end tests (browser)

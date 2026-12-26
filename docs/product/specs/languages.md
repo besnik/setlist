@@ -138,7 +138,7 @@ How it is built, the rules for a new text and *How to add a language*: [ARCHITEC
 
   | Order | Language | Why | What to look at |
   |---|---|---|---|
-  | 1 | German | Planned: [M312](../../plan/milestones/M312-german.md) | [German](#german-m312) |
+  | 1 | German | Offered: [M312](../../plan/milestones/M312-german.md) | [German](#german-m312) |
   | 2 | Polish | A neighbor with a similar language; `H` for B | Plural forms differ from Slovak: 22 takes the form of 2 |
   | 3 | Spanish | By far the most speakers | Notes are often called Do, Re, Mi: does the app need a third chord notation? Should a new song still start in German notation? |
   | later | Portuguese (Brazil), Hungarian, French, Italian | The fonts are ready | French, Italian and Portuguese: the same question of Do, Re, Mi |
