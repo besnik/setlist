@@ -1,7 +1,7 @@
 # T-288 — Terms and privacy in German
 
 - **Description:** *Terms and privacy* translated to German, added to the language switch of every version and to the offline list.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#422](https://github.com/besnik/setlist/pull/422)
 - **Date:** 2026-12-26
 
 ## Lead runs
