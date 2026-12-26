@@ -5,7 +5,8 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PROTOCOL, PROTOCOL_HEADER } from '../../../worker/src/router.js';
-import { startServer } from '../server.js';
+import { SERVICE_WORKER_PATH } from '../../../worker/src/app-opening.js';
+import { readWranglerConfig, startServer } from '../server.js';
 
 let server;
 before(async () => { server = await startServer(); });
@@ -24,8 +25,15 @@ test('an unknown address of the API is a JSON 404 in the runtime too', async () 
   assert.deepEqual(await response.json(), { error: { code: 'not-found' } });
 });
 
-test('a preview has the same Durable Object bindings as production (it inherits none)', async () => {
-  const { readWranglerConfig } = await import('../server.js');
+test('a preview has the same Durable Object bindings as production (it inherits none)', () => {
   const config = readWranglerConfig();
   assert.deepEqual(config.previews?.durable_objects?.bindings, config.durable_objects.bindings);
+});
+
+test('only sw.js of the app goes through the code, and only production counts openings (T-292)', () => {
+  const config = readWranglerConfig();
+  assert.deepEqual(config.assets.run_worker_first, [SERVICE_WORKER_PATH]);
+  assert.equal(config.assets.binding, 'ASSETS');
+  assert.equal(config.analytics_engine_datasets[0].binding, 'OPENINGS');
+  assert.equal(config.previews.analytics_engine_datasets, undefined);
 });

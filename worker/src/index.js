@@ -1,7 +1,8 @@
 // The entry of the Worker `setlist` (live-room.md, ADR P-0016): the server of the
 // live room. Static files keep priority: Cloudflare serves every file of the app
-// itself and calls this code only for an address that is no file; the router
-// (router.js) answers `/api/…` and gives 404 to anything else.
+// itself and calls this code only for an address that is no file, and for `sw.js`
+// (T-292, app-opening.js); the router (router.js) answers them, `/api/…` too, and gives
+// 404 to anything else.
 //
 // The runtime takes every export of this module as a handler or a class of the Worker
 // (a Durable Object): it exports nothing else, or the Worker fails to start. The
