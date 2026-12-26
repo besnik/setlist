@@ -6,8 +6,8 @@
 //   spaces inside it becomes one space. song-fields.js checks the limits (10 tags of 30
 //   characters) and uses songTags for a stored or imported list; the two modules import
 //   each other's functions only, never a value at load time.
-// - Two tags are the same tag when equal ignoring letter case and accents (foldText of
-//   the search). A song keeps its own spelling; where the app lists the songbook's tags,
+// - Two tags are the same tag when equal ignoring letter case and accents, `ß` being
+//   `ss` (foldText of the search). A song keeps its own spelling; where the app lists the songbook's tags,
 //   a tag shows once, in the spelling the most songs use.
 
 import { cleanLine, tagsError } from './song-fields.js';
@@ -38,7 +38,7 @@ export function cleanTag(tag) {
 
 /**
  * The key of a tag: two tags with the same key are the same tag (letter case and
- * accents ignored: 'Folk' and 'folk', 'ľudovky' and 'ludovky').
+ * accents ignored: 'Folk' and 'folk', 'ľudovky' and 'ludovky', 'Spaß' and 'Spass').
  * @param {string} tag a cleaned tag
  * @returns {string}
  */

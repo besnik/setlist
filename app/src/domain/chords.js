@@ -22,7 +22,7 @@ const BAR_MARK = new RegExp(`^(?:\\||\\|\\||\\|:|:\\||%|/|-|${REPEAT}|\\(${REPEA
 
 // A label at the start of a chord line (M202): a number and a dot, or a name of a
 // section, optionally with a number, ending with `:`, `.:` or `.`.
-const LABEL = /^(?:\d+\.|(?:R|Ref|Refr|Refrén|Refrain|Chorus|Verse|Sloka|Intro|Outro|Solo|Bridge|Mezihra|Medzihra|Předehra|Predohra|Dohra|Coda|Interlude|Instr)\d*(?:\.:|:|\.))$/iu;
+const LABEL = /^(?:\d+\.|(?:R|Ref|Refr|Refrén|Refrain|Chorus|Verse|Sloka|Intro|Outro|Solo|Bridge|Mezihra|Medzihra|Předehra|Predohra|Dohra|Coda|Interlude|Instr|Strophe|Str|Vers|Kehrvers|Vorspiel|Zwischenspiel|Überleitung|Nachspiel)\d*(?:\.:|:|\.))$/iu;
 
 /**
  * The words of a line, separated by spaces, tabs and Unicode spaces.

@@ -183,6 +183,16 @@ test('case D: a song with the same name and other content is a conflict with the
   assert.deepEqual(kept.writes.songs, [{ ...file, title: 'ticha noc (2)' }]);
 });
 
+// Case D (M312): `ß` counts as `ss` in the name of a song and of a setlist.
+test('a name with ß is the same name as with ss', () => {
+  const file = song('s1', { title: 'Strasse', text: 'G\nnew' });
+  const device = { songs: [deviceSong('d1', { title: 'Straße' })], setlists: [deviceSetlist('l1', [], { name: 'Spaß' })] };
+  const kept = plan({ songs: [file], setlists: [setlist('l2', ['s1'], { name: 'Spass' })] }, device, 'keep-both');
+  assert.deepEqual(kept.conflicts, [{ type: 'song', title: 'Strasse', artist: file.artist }]);
+  assert.deepEqual(kept.writes.songs.map((s) => s.title), ['Strasse (2)']);
+  assert.deepEqual(kept.writes.setlists.map((l) => l.name), ['Spass (2)']);
+});
+
 // Songs of the file with each other: the same content as an earlier one counts as that song.
 test('a song of the file with the same content as an earlier one is not added twice', () => {
   const result = plan({
