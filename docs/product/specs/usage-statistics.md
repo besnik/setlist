@@ -33,7 +33,7 @@ An opening is one check of the browser for a new version: it asks the server for
 - Rule: given the free daily limit of the server is used up, then the installed app still opens and works; only its update waits.
 - Rule: single openings are kept for three months (the limit of the storage), then they are gone.
 
-What the number means: **openings, not people**. Not counted: an opening without a network, and a return to an app that was still running. Counted too: the author's own openings, and probably an opening of the guide or the terms on a device that already has the app. An iPad often says that it is a Mac, so tablets are undercounted. A browser inside another app (e.g. Facebook) is counted as Chrome or Safari.
+What the number means: **openings, not people**. Not counted: an opening without a network, and a return to an app that was still running. Counted too: the author's own openings, and probably an opening of the guide or the terms on a device that already has the app. An iPad often says that it is a Mac, so tablets are undercounted. A browser inside another app (e.g. Facebook), when counted, shows as Chrome or Safari.
 
 ### Visits of the landing page *(T-293)*
 

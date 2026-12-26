@@ -17,7 +17,7 @@ Write "Ukáž štatistiky." in a session on this repository, or look in Cloudfla
 Not recorded elsewhere (the rest is in the spec and the ADR):
 
 - Counting openings is enough for now; the number of people is not needed (CEO, 2026-12-26).
-- Closed without an opening seen from an iPhone and without a visit of the landing page by a person; both are in the [inbox](../inbox.md) (2026-12-26).
+- Closed without an opening seen from an iPhone and without a visit of the landing page by a person; both are in the [inbox](../inbox.md) (GM, 2026-12-26).
 
 ## Architecture review
 
