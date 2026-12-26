@@ -105,3 +105,5 @@ Ideas and feedback are welcome: write to skippovic@gmail.com or see [CONTRIBUTIN
 ## License
 
 [MIT](LICENSE) © 2026 Slavomir Hudak
+
+The Setlist logo and app icon are not under the MIT license: © 2026 Slavomir Hudak, all rights reserved. If you publish your own version of the app, use your own name, logo and icon.
