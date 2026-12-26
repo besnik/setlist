@@ -51,7 +51,7 @@ A Slovak, Czech or German-speaking musician uses the whole app in their own lang
 
 ### German *(M312)*
 
-Scope: [M312](../../plan/milestones/M312-german.md); the landing page in German is still planned there. All rules above hold for German too. In addition:
+Scope: [M312](../../plan/milestones/M312-german.md). All rules above hold for German too. In addition:
 
 - Rule: there is one German for all countries, under the name **Deutsch**, with the flag of Germany; `de-DE`, `de-AT` and `de-CH` all count as `de`. It is written with `ß`, by the spelling of Germany and Austria.
 - Rule: the reader is addressed with "du" ("Wähle Songs aus"), buttons are in the infinitive ("Speichern", "Abbrechen").

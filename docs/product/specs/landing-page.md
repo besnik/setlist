@@ -14,14 +14,14 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 ### Address and place
 
 - Rule: the page is `setlist/index.html` of the repository `besnik/halite-studios`, published at `https://www.halitestudios.workers.dev/setlist/` (`…/setlist` leads there too, by Cloudflare's static assets). A pull request's preview has it at the same path of the preview's address.
-- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only links to other pages of this site are the header link to the studio home page and the language switch.
+- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only links to other pages of this site are the footer link to the studio home page and the language switch.
 - Rule: the page is edited only in `halite-studios`; this repository holds only its spec. Nothing is copied or synced between the two repositories by a script. A Setlist session adds `halite-studios` to the session and opens the pull request there.
 
 ### Sections
 
 The page is one column of these sections, in this order. Their texts are in *Copy* below.
 
-1. **Header** — the Setlist icon and the name "Setlist", and on the right a small link *Halite Studios* to the studio home page. The language switch *(M311)* is here too.
+1. **Header** — the Setlist icon and the name "Setlist", and on the right the language switch *(M311)*.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://setlist.halitestudios.workers.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://setlist.halitestudios.workers.dev/guide/` in the same tab.
    - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).
@@ -34,7 +34,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 7. **Questions** (FAQ) — eight short answers: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
-9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19).
+9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page.
    - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
 
 ### Screenshots
@@ -49,9 +49,9 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Languages
 
-- Rule *(M311)*: the page is in English at `…/setlist/`, in Slovak at `…/setlist/sk/` (`setlist/sk/index.html`) and in Czech at `…/setlist/cs/`. The address without a language stays English and nothing redirects; a post for a Slovak or Czech group links its own page directly (CEO, 2026-12-25).
-- Rule *(M311)*: every page has a **language switch** in the header: a link for each language under its own name (English · Slovenčina · Čeština), the one shown now marked.
-- Rule *(M311)*: a translated page has the same sections in the same order, its own `lang`, title, description and canonical link. Every page names all three by `<link rel="alternate" hreflang="…">` with absolute addresses, and the English one also as `x-default`.
+- Rule *(M311)*: the page is in English at `…/setlist/`, in Slovak at `…/setlist/sk/` (`setlist/sk/index.html`) in Czech at `…/setlist/cs/` and in German *(M312)* at `…/setlist/de/`. The address without a language stays English and nothing redirects; a post for a group in another language links its own page directly (CEO, 2026-12-25).
+- Rule *(M311)*: every page has a **language switch** in the header: a link for each language under its own name (English · Slovenčina · Čeština · Deutsch), the one shown now marked.
+- Rule *(M311)*: a translated page has the same sections in the same order, its own `lang`, title, description and canonical link. Every page names all of them by `<link rel="alternate" hreflang="…">` with absolute addresses, and the English one also as `x-default`.
 - Rule *(M311)*: the words are those of the app's [vocabulary](languages.md#vocabulary), the reader is addressed informally, and a native speaker reads the page before it is published. *Copy* below holds the English text only; the translations live in their files, and a change of the English copy changes them in the same pull request.
 - Rule *(M311)*: the studio home page stays in English.
 - Rule: every text of the page is in its HTML — none in CSS (`content:`) or in images — so a translation copies the HTML file and changes only texts; the styles, fonts and images are shared and linked by relative paths.
@@ -94,8 +94,8 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 **Layout — B, split hero (CEO, 2026-12-19, from a prototype of three variants in T-194):**
 
 - On a phone the page is one column; the hero screenshot is below the status line.
-- On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the studio link line up with the hero.
-- *The language switch* (M311): the look of [the guide's switch](user-guide.md#ux-and-visual-design), fitted to this header, at its right end after the studio link; the links are at least 44 px high. Below 480 px the closed switch shows the flag alone, so the header fits a 320 px phone. It has no script, so it closes only by a second tap on it.
+- On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the language switch line up with the hero.
+- *The language switch* (M311): the look of [the guide's switch](user-guide.md#ux-and-visual-design), fitted to this header, at its right end; the links are at least 44 px high. Below 480 px the closed switch shows the flag alone, so the header fits a 320 px phone. It has no script, so it closes only by a second tap on it.
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
@@ -118,7 +118,6 @@ The exact sizes, breakpoints and copied token values live in `setlist/landing.cs
 
 - Icon alt text: empty (decorative; the name stands next to it).
 - Name: Setlist
-- Link on the right: Halite Studios
 
 ### Hero
 
@@ -188,7 +187,7 @@ Heading (`h2`): Questions
 - **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
 - **Do I need an account?** No. There are no accounts in Setlist, not even for a live room. Only the optional sync uses your own Google account.
 - **Which devices?** Any phone, tablet or computer with a modern browser. Install it on Android, iPhone / iPad or a computer for its own icon and window. On iPhone, add it to the home screen so Safari does not clear your songs.
-- **Which languages?** The app, its guide and this page are in English, Slovak and Czech. The app starts in the language of your browser, and you can change it in Settings.
+- **Which languages?** The app, its guide and this page are in English, Slovak, Czech and German. The app starts in the language of your browser, and you can change it in Settings.
 - **Which song formats?** Chords over lyrics, or ChordPro. Chords are highlighted either way.
 - **How do I get my songs in?** Type them, or paste a ChordPro text and the form fills itself in. For a photo or PDF, the app has an AI prompt you can use in any AI chat. Details are in the guide.
 
@@ -204,7 +203,7 @@ Ideas or a problem? [Write to me](https://setlist.halitestudios.workers.dev/guid
 
 ### Footer
 
-- © 2026 Slavomir Hudak · Halite Studios — nothing else.
+- © 2026 Slavomir Hudak · [Halite Studios](https://www.halitestudios.workers.dev/) — nothing else.
 
 ## Out of scope
 
