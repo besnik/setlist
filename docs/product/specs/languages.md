@@ -49,6 +49,17 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 - Rule: the word for the leader of a live room in every offered language is a reserved nickname on the server ([live-room.md](live-room.md)), whatever the language of the person who asks to join: "Leader" and "Kapelník" (the same word in Slovak and Czech). They are one list in `domain/nickname.js` (`RESERVED_NICKNAMES`), read by the server; a unit test fails when the word of an offered language is not on it.
 
+### German *(M312)*
+
+Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are done, the app is in English, Slovak and Czech. All rules above hold for German too. In addition:
+
+- Rule: there is one German for all countries, under the name **Deutsch**, with the flag of Germany; `de-DE`, `de-AT` and `de-CH` all count as `de`. It is written with `ß`, by the spelling of Germany and Austria.
+- Rule: the reader is addressed with "du" ("Wähle Songs aus"), buttons are in the infinitive ("Speichern", "Abbrechen").
+- Rule: a sentence avoids the gender of a person by its wording; no forms with a star, a colon or a slash ("Musiker*innen").
+- Rule: quotes are „ and “.
+- Rule: a long compound word that does not fit is replaced by a shorter word, as in the other languages. A word broken in the middle without a hyphen counts as one that does not fit; the layout sweep does not see it, so it is checked by eye on screenshots at 320 px.
+- Rule: `ß` counts as `ss` in the search and in tags, and German names of song parts start a chord line; both in every language of the app ([songs.md](songs.md)).
+
 ### Checks *(M310)*
 
 - Rule: a unit test fails, with the name of the key and the language, when in a language marked complete (a language is marked complete before it is offered; while its translation is being written, only the keys it already has are checked):
@@ -87,30 +98,30 @@ A Slovak or Czech musician uses the whole app in their own language. English is 
 
 ### Vocabulary
 
-One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Confirmed by the CEO (2026-12-25).
+One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Slovak and Czech confirmed by the CEO (2026-12-25); the German column is a proposal, confirmed in T-286 before the texts are written.
 
-| English | Slovak | Czech |
-|---|---|---|
-| song, Songs | pieseň, Piesne | píseň, Písně |
-| songbook, library | knižnica | knihovna |
-| setlist, Setlists | setlist, Setlisty | setlist, Setlisty |
-| Play, play mode | Hrať, režim hrania | Hrát, režim hraní |
-| chord, chord notation | akord, zápis akordov | akord, zápis akordů |
-| key (of a song) | tónina | tónina |
-| transpose | transponovať | transponovat |
-| verse, chorus, intro | sloha, refrén, intro | sloka, refrén, intro |
-| tag | tag | tag |
-| private note | súkromná poznámka | soukromá poznámka |
-| Band | Kapela | Kapela |
-| live room (heading / in a sentence) | Live room / miestnosť | Live room / místnost |
-| leader, member | kapelník, člen | kapelník, člen |
-| band access key | prístupový kľúč kapely | přístupový klíč kapely |
-| nickname | prezývka | přezdívka |
-| backup | záloha | záloha |
-| sync | sync | sync |
+| English | Slovak | Czech | German *(M312, proposed)* |
+|---|---|---|---|
+| song, Songs | pieseň, Piesne | píseň, Písně | Song, Songs |
+| songbook, library | knižnica | knihovna | Bibliothek |
+| setlist, Setlists | setlist, Setlisty | setlist, Setlisty | Setlist, Setlists |
+| Play, play mode | Hrať, režim hrania | Hrát, režim hraní | Spielen, Spielmodus |
+| chord, chord notation | akord, zápis akordov | akord, zápis akordů | Akkord, Akkordschreibweise |
+| key (of a song) | tónina | tónina | Tonart |
+| transpose | transponovať | transponovat | transponieren |
+| verse, chorus, intro | sloha, refrén, intro | sloka, refrén, intro | Strophe, Refrain, Intro |
+| tag | tag | tag | Tag, Tags |
+| private note | súkromná poznámka | soukromá poznámka | private Notiz |
+| Band | Kapela | Kapela | Band |
+| live room (heading / in a sentence) | Live room / miestnosť | Live room / místnost | Live room / Raum |
+| leader, member | kapelník, člen | kapelník, člen | Bandleader, Mitglied |
+| band access key | prístupový kľúč kapely | přístupový klíč kapely | Zugangsschlüssel der Band |
+| nickname | prezývka | přezdívka | Spitzname |
+| backup | záloha | záloha | Backup |
+| sync | sync | sync | Sync |
 
 - **The same in every further language** (CEO, 2026-12-25), so nobody has to ask again:
-  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu");
+  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu"). German too (CEO, 2026-12-26): "Tag, Tags", although "Tag" also means *day*; everybody understands it;
   - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník").
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 
@@ -126,7 +137,7 @@ How it is built, the rules for a new text and *How to add a language*: [ARCHITEC
 
   | Order | Language | Why | What to look at |
   |---|---|---|---|
-  | 1 | German | A large group of guitarists next door; `H` for B is already in the app; two plural forms | The longest words: layout at 320 px |
+  | 1 | German | Planned: [M312](../../plan/milestones/M312-german.md) | [German](#german-m312) |
   | 2 | Polish | A neighbor with a similar language; `H` for B | Plural forms differ from Slovak: 22 takes the form of 2 |
   | 3 | Spanish | By far the most speakers | Notes are often called Do, Re, Mi: does the app need a third chord notation? Should a new song still start in German notation? |
   | later | Portuguese (Brazil), Hungarian, French, Italian | The fonts are ready | French, Italian and Portuguese: the same question of Do, Re, Mi |
