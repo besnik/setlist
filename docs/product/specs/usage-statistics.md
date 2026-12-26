@@ -33,12 +33,12 @@ An opening is one check of the browser for a new version: it asks the server for
 - Rule: given the free daily limit of the server is used up, then the installed app still opens and works; only its update waits.
 - Rule: single openings are kept for three months (the limit of the storage), then they are gone.
 
-What the number means: **openings, not people**. Not counted: an opening without a network, and a return to an app that was still running. Counted too: the author's own openings, and probably an opening of the guide or the terms on a device that already has the app. An iPad often says that it is a Mac, so tablets are undercounted.
+What the number means: **openings, not people**. Not counted: an opening without a network, and a return to an app that was still running. Counted too: the author's own openings, and probably an opening of the guide or the terms on a device that already has the app. An iPad often says that it is a Mac, so tablets are undercounted. A browser inside another app (e.g. Facebook) is counted as Chrome or Safari.
 
 ### Visits of the landing page *(T-293)*
 
 - Rule: the four Setlist pages (`/setlist/` and its `sk`, `cs` and `de` pages) load the script of Cloudflare Web Analytics. The studio home page does not.
-- Rule: the script stores no cookie and nothing else in the browser, so the page has no consent banner. This is checked in a browser before the page is published; if it is not true, the script is not published.
+- Rule: the script stores no cookie and nothing else in the browser, so the page has no consent banner. This is checked in a browser before a change of the script or of the tool is published; if it is not true, the script is not published.
 - Rule: given the script is blocked or fails, then the page looks and works as before.
 - Rule: the app, the guide and *Terms and privacy* never load this script or another one from a third party: they share an address with the user's songs and the sign-in to Google Drive.
 
@@ -46,7 +46,7 @@ What the number means: a visit is a page view that came from another website or 
 
 ### Looking at the numbers *(T-294)*
 
-- Rule: the landing page has a ready dashboard with charts in Cloudflare (*Web Analytics*).
+- Rule: the landing page has a ready dashboard with charts in Cloudflare (*Web Analytics*); the CEO can add charts of the openings and the visits in Cloudflare with the queries of the [CEO guide](../../harness/ceo-guide.md#usage-statistics).
 - Rule: given the CEO asks in chat for the statistics (e.g. "ukáž štatistiky"), then the agent shows, for the last 30 days or the period asked for: visits of the landing page with their sources, openings of the app per day, by country, device, system and browser, and the live rooms if it can read them.
 - Rule: given the CEO asks for charts, then the agent makes one private page with them. It is made from the numbers of that moment and does not refresh itself.
 - Rule: every report says that openings are not people, and names what it could not read.
@@ -61,9 +61,9 @@ The lines are in its *Text* part: hosting and the openings of the app (T-292), t
 
 ## Notes for Design / Engineering
 
-- **T-292** is built: `worker/src/app-opening.js` and `device.js`; how it fits: [ARCHITECTURE.md](../../../ARCHITECTURE.md#the-server), *Openings of the app*. A preview counts nothing, so the counting is tried only after the merge: open prod on a computer and on an iPhone and read the openings by SQL (this also confirms that Safari sends `Service-Worker: script`). A test with `curl` must send the header.
-- **T-293** is built: one script tag at the end of the four pages in `halite-studios`. Web Analytics has the site `www.halitestudios.workers.dev` (added by the CEO on 2026-12-26); the token in the tag is public, not a secret. Tried in a browser on 2026-12-26: the script stores nothing (no cookie, no storage) and sends the page's address and load times. A preview of the page may send visits too: a report filters by the prod address.
-- **T-294** is built: the skill [`usage-stats`](../../../.claude/skills/usage-stats/SKILL.md) holds the queries. Found on 2026-12-26: one query of the visits over more than a week reads a sample and multiplies it, so the skill reads day by day.
+- Openings: [ARCHITECTURE.md](../../../ARCHITECTURE.md#the-server), *Openings of the app*. The queries and what to know about the numbers: the skill [`usage-stats`](../../../.claude/skills/usage-stats/SKILL.md). Charts in Cloudflare: the [CEO guide](../../harness/ceo-guide.md#usage-statistics).
+- The landing page has one script tag at the end of each of its four pages in `halite-studios`; the token in it is public, not a secret. A preview of the page may send visits too, so a query filters by the prod address.
+- A preview of the app counts nothing, so a change of the counting is tried on prod after the merge. A test with `curl` must send the header `Service-Worker: script`.
 
 ## Out of scope
 
