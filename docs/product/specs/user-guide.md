@@ -81,7 +81,7 @@ The guide talks like a friend from the band: clear first, with a dry joke now an
 
 These rules hold for both static pages of the app, the guide and *Terms and privacy* ([terms-and-privacy.md](terms-and-privacy.md)).
 
-- Rule: each page is in every language the app offers ([languages.md](languages.md)): English, Slovak, Czech and German. The guide in German is still planned ([M312](../../plan/milestones/M312-german.md), T-289); until then it opens in English there and says so. English is the source; a translation says the same, no more and no less.
+- Rule: each page is in every language the app offers ([languages.md](languages.md)): English, Slovak, Czech and German. English is the source; a translation says the same, no more and no less.
 - Rule: given the page is opened from the app, then it opens in the language the app shows now (with *Automatic* too). Given that language has no translation of the page yet, then it opens in English.
 - Rule: given the page is opened by its address without a language (`…/guide/`, `…/terms/`), then it is in English, whatever the language of the browser or of the app. Nothing redirects (CEO, 2026-12-25).
 - Rule: the top of the page has a **language switch**: a link for each language the page exists in, under the language's own name (English · Slovenčina · Čeština · Deutsch), the language shown now marked. The links are in a list that opens with one tap on the language shown now; the same tap, a tap outside the list or Escape closes it. It works without JavaScript (closed then only by the same tap) and offline. A page that exists in one language only has no switch.
@@ -92,7 +92,7 @@ These rules hold for both static pages of the app, the guide and *Terms and priv
 - Rule: the words are those of the app's [vocabulary](languages.md#vocabulary) and the reader is addressed informally ("Ťukni na *Uložiť*"). Names of buttons are the app's in that language; names of the browser and the phone are as Chrome, Edge and Safari show them in that language. The jokes are translated by their sense, not word by word.
 - Rule: a pull request that changes the English text of a page changes its translations too.
 - Rule: the files:
-  - one file per language in `app/guide/`, named by the language code: `index.html` (English, the default) at `…/guide/`, `sk.html` at `…/guide/sk` and `cs.html` at `…/guide/cs`; a further language is one more file of the same kind (CEO, 2026-12-19);
+  - one file per language in `app/guide/`, named by the language code: `index.html` (English, the default) at `…/guide/`, `sk.html` at `…/guide/sk`, `cs.html` at `…/guide/cs` and `de.html` at `…/guide/de`; a further language is one more file of the same kind (CEO, 2026-12-19);
   - each file holds only its text and the markup; the look lives in one shared style sheet, `app/guide/guide.css`, so a translation never copies a style;
   - all language files sit in the same folder, so they link the app's files by the same relative paths (`../`, `../styles/…`, `guide.css`) and a translation copies no path; the same files work at every address — prod, previews, an own domain later; the only absolute addresses are the canonical and the `hreflang` links (see *Search engines*);
   - the chapter anchors are the same in every language (see *Contents*).

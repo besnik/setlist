@@ -1,0 +1,375 @@
+<!doctype html>
+<!-- The user guide in German (product spec user-guide.md, M312): the translation of index.html,
+     where the page is explained. Change all languages together; the chapter ids stay the same. -->
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <!-- Content Security Policy: as in index.html (only the app's own files, no inline script;
+         'unsafe-inline' for styles only: the strip of a preview, tools/build.js, has its look
+         in a style attribute). -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <!-- As in index.html: keep in sync with --color-bg of styles/tokens.css; theme-start.js
+         applies the theme and accent colour chosen in Settings. -->
+    <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)" data-scheme="light">
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" data-scheme="dark">
+    <script src="../theme-start.js"></script>
+    <script src="../page-top.js" defer></script>
+    <title>Setlist – die Anleitung</title>
+    <meta name="description" content="So installierst du Setlist, sicherst deine Songs und bereitest dich auf den Auftritt vor: die Anleitung für alle, die Gitarre spielen oder Musik machen.">
+    <link rel="canonical" href="https://setlist.halitestudios.workers.dev/guide/de">
+    <link rel="alternate" hreflang="en" href="https://setlist.halitestudios.workers.dev/guide/">
+    <link rel="alternate" hreflang="sk" href="https://setlist.halitestudios.workers.dev/guide/sk">
+    <link rel="alternate" hreflang="cs" href="https://setlist.halitestudios.workers.dev/guide/cs">
+    <link rel="alternate" hreflang="de" href="https://setlist.halitestudios.workers.dev/guide/de">
+    <link rel="alternate" hreflang="x-default" href="https://setlist.halitestudios.workers.dev/guide/">
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="icon" href="../assets/icons/favicon-48.png" sizes="48x48">
+    <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon-180.png">
+    <link rel="stylesheet" href="../styles/fonts.css">
+    <link rel="stylesheet" href="../styles/tokens.css">
+    <link rel="stylesheet" href="../styles/base.css">
+    <link rel="stylesheet" href="guide.css">
+  </head>
+  <body>
+    <main class="guide">
+      <div class="guide-top">
+        <a class="guide-back" href="../"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Zurück</a>
+        <details class="guide-languages">
+          <summary aria-label="Sprache: Deutsch"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#000" d="M0 0h24v5.33H0z"/><path fill="#d00" d="M0 5.33h24v5.34H0z"/><path fill="#ffce00" d="M0 10.67h24V16H0z"/></svg>Deutsch</summary>
+          <ul>
+            <li><a href="./" hreflang="en" lang="en"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#012169" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.2" d="M0 0l24 16M24 0L0 16"/><path stroke="#c8102e" stroke-width="1.3" d="M0 0l24 16M24 0L0 16"/><path stroke="#fff" stroke-width="5.2" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3" d="M12 0v16M0 8h24"/></svg>English</a></li>
+            <li><a href="sk" hreflang="sk" lang="sk"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#fff" d="M0 0h24v5.33H0z"/><path fill="#0b4ea2" d="M0 5.33h24v5.34H0z"/><path fill="#ee1c25" d="M0 10.67h24V16H0z"/><path fill="#ee1c25" stroke="#fff" stroke-width="0.9" d="M4 3.6h7.4v4.6c0 2.4-1.7 3.8-3.7 4.7C5.7 12 4 10.6 4 8.2z"/><path fill="#0b4ea2" d="M5.2 10.7c.5-.9 1.5-1 2.5-.4 1-.6 2-.5 2.5.4-.6.7-1.5 1.2-2.5 1.7-1-.5-1.9-1-2.5-1.7z"/><path stroke="#fff" stroke-width="0.9" d="M7.7 4.7v5.6M6.3 6h2.8M5.8 7.8h3.8"/></svg>Slovenčina</a></li>
+            <li><a href="cs" hreflang="cs" lang="cs"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#fff" d="M0 0h24v8H0z"/><path fill="#d7141a" d="M0 8h24v8H0z"/><path fill="#11457e" d="M0 0l12 8L0 16z"/></svg>Čeština</a></li>
+            <li><a href="de" hreflang="de" lang="de" aria-current="page"><svg class="flag" viewBox="0 0 24 16" fill="none" aria-hidden="true"><path fill="#000" d="M0 0h24v5.33H0z"/><path fill="#d00" d="M0 5.33h24v5.34H0z"/><path fill="#ffce00" d="M0 10.67h24V16H0z"/></svg>Deutsch</a></li>
+          </ul>
+        </details>
+      </div>
+
+      <h1>Setlist – die Anleitung</h1>
+      <p class="guide-lede">Deine Songs und Setlists, bereit für die Bühne.</p>
+
+      <nav aria-labelledby="contents">
+        <h2 id="contents" class="guide-contents-title">Inhalt</h2>
+        <ol class="guide-contents">
+          <li><a href="#install"><span class="guide-number">1</span>Setlist installieren</a></li>
+          <li><a href="#songs"><span class="guide-number">2</span>Songs und Setlists</a></li>
+          <li><a href="#backup"><span class="guide-number">3</span>Deine Songs sichern</a></li>
+          <li><a href="#sync"><span class="guide-number">4</span>Sync zwischen Geräten</a></li>
+          <li><a href="#live-room"><span class="guide-number">5</span>Live room</a></li>
+          <li><a href="#keyboard"><span class="guide-number">6</span>Tastatur und Fußpedal</a></li>
+          <li><a href="#before-a-gig"><span class="guide-number">7</span>Vor dem Auftritt</a></li>
+          <li><a href="#help"><span class="guide-number">8</span>Hilfe und Feedback</a></li>
+        </ol>
+      </nav>
+
+      <section aria-labelledby="install">
+        <h2 id="install" class="guide-chapter"><span class="guide-number">1</span>Setlist installieren</h2>
+        <div class="guide-section">
+          <p>Setlist läuft im Browser, fühlt sich installiert aber wohler. Dann öffnet es sich wie jede andere App, funktioniert ohne Netz, und auf dem iPhone sind deine Songs vor dem Aufräumen durch Safari sicher.</p>
+
+          <h3>Android</h3>
+          <p>Öffne Setlist in Chrome. Vielleicht bietet es dir die Installation gleich in einem Banner an. Wenn nicht:</p>
+          <ol class="guide-steps" role="list">
+            <li>
+              <p>Tippe auf das Menü <strong>⋮</strong> neben der Adresse.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><path class="pic-window" d="M50 180V24a14 14 0 0 1 14-14h152a14 14 0 0 1 14 14v156"/><path class="pic-bar" d="M50 60V24a14 14 0 0 1 14-14h152a14 14 0 0 1 14 14v36z"/><rect class="pic-field" x="62" y="22" width="122" height="26" rx="13"/><text class="pic-muted" x="76" y="39">setlist…</text><circle class="pic-ring" cx="207" cy="35" r="15"/><path class="pic-dots" d="M207 29v0M207 35v0M207 41v0"/><path class="pic-lines" d="M68 88h70M68 110h60M68 132h76"/><path class="pic-arrow" d="M168 100L195 58M192 74L195 58L181 66"/></svg>
+            </li>
+            <li>
+              <p>Wähle <em>Installieren und Verknüpfung erstellen</em>.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><rect class="pic-window" x="14" y="12" width="252" height="146" rx="14"/><path class="pic-lines" d="M32 36h90M32 60h120M32 136h100"/><rect class="pic-ring" x="22" y="79" width="236" height="36" rx="10"/><text class="pic-text" x="34" y="102">Installieren und Verknüpfung erstellen</text><path class="pic-arrow" d="M214 152L192 122M193 138L192 122L207 129"/></svg>
+            </li>
+            <li>
+              <p>Tippe auf <em>Installieren</em>.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><rect class="pic-window" x="24" y="16" width="232" height="138" rx="16"/><image href="../assets/icons/icon-192.png" x="42" y="34" width="44" height="44"/><text class="pic-title" x="98" y="61">Setlist</text><rect class="pic-button" x="132" y="104" width="108" height="34" rx="17"/><text class="pic-button-label" x="186" y="126">Installieren</text><path class="pic-arrow" d="M84 150L122 126M106 127L122 126L115 141"/></svg>
+            </li>
+          </ol>
+          <p>Öffne Setlist danach vom Startbildschirm aus.</p>
+
+          <h3>iPhone und iPad</h3>
+          <p>Öffne Setlist in Safari.</p>
+          <ol class="guide-steps" role="list">
+            <li>
+              <p>Tippe auf das Menü neben der Adresse und dann auf <em>Teilen</em>. Wenn du das Teilen-Symbol direkt in der Leiste siehst, tippe darauf.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><path class="pic-window" d="M40 0v146a14 14 0 0 0 14 14h172a14 14 0 0 0 14-14V0"/><path class="pic-lines" d="M58 20h80M58 40h60"/><rect class="pic-bar" x="50" y="122" width="180" height="30" rx="15"/><text class="pic-muted" x="140" y="141" text-anchor="middle">setlist…</text><rect class="pic-sheet" x="56" y="60" width="140" height="54" rx="12"/><rect class="pic-ring" x="62" y="67" width="128" height="40" rx="10"/><path class="pic-icon" d="M79 86h-4v11h14v-11h-4M82 92v-13M78 83l4-4 4 4"/><text class="pic-text" x="102" y="92">Teilen</text><path class="pic-arrow" d="M228 46L198 74M202 58L198 74L214 71"/></svg>
+            </li>
+            <li>
+              <p>Wähle <em>Zu Home-Bildschirm hinzufügen</em>. Nicht zu sehen? Scrolle nach unten oder lass dir mehr anzeigen.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><rect class="pic-window" x="14" y="12" width="252" height="146" rx="14"/><path class="pic-lines" d="M32 36h110M32 60h84M32 136h100"/><rect class="pic-ring" x="22" y="79" width="236" height="36" rx="10"/><text class="pic-text" x="34" y="102">Zu Home-Bildschirm hinzufügen</text><rect class="pic-icon" x="224" y="88" width="18" height="18" rx="4"/><path class="pic-icon" d="M233 92v10M228 97h10"/><path class="pic-arrow" d="M214 152L192 122M193 138L192 122L207 129"/></svg>
+            </li>
+            <li>
+              <p>Lass <em>Als Web-App öffnen</em> eingeschaltet, falls du es siehst, und tippe auf <em>Hinzufügen</em>.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><rect class="pic-window" x="10" y="12" width="260" height="146" rx="14"/><rect class="pic-button" x="178" y="22" width="80" height="30" rx="15"/><text class="pic-button-label" x="218" y="42">Hinzufügen</text><image href="../assets/icons/icon-192.png" x="24" y="64" width="36" height="36"/><text class="pic-title" x="72" y="87">Setlist</text><path class="pic-rule" d="M24 112h232"/><text class="pic-text pic-small" x="24" y="139">Als Web-App öffnen</text><rect class="pic-on" x="220" y="123" width="38" height="22" rx="11"/><circle class="pic-knob" cx="247" cy="134" r="8"/><path class="pic-arrow" d="M128 58L168 40M152 38L168 40L158 53"/></svg>
+            </li>
+          </ol>
+          <p>Auf dem iPad ist das Teilen-Symbol oben neben der Adresse. Der Rest ist gleich.</p>
+          <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><path class="pic-window" d="M14 180V24a14 14 0 0 1 14-14h224a14 14 0 0 1 14 14v156"/><path class="pic-bar" d="M14 60V24a14 14 0 0 1 14-14h224a14 14 0 0 1 14 14v36z"/><rect class="pic-field" x="68" y="22" width="130" height="26" rx="13"/><text class="pic-muted" x="82" y="39">setlist…</text><circle class="pic-ring" cx="235" cy="35" r="17"/><path class="pic-icon" d="M232 33h-4v11h14v-11h-4M235 39v-13M231 30l4-4 4 4"/><path class="pic-lines" d="M34 88h110M34 110h140M34 132h90"/><path class="pic-arrow" d="M196 104L223 60M220 76L223 60L209 68"/></svg>
+          <p>Starte Setlist ab jetzt vom Home-Bildschirm, nicht aus Safari. Beide haben ihre eigenen Songs, wie zwei verschiedene Apps.</p>
+
+          <h3>Computer</h3>
+          <p>Öffne Setlist in Chrome oder Edge.</p>
+          <ol class="guide-steps" role="list">
+            <li>
+              <p>Klicke auf das Installationssymbol am rechten Ende der Adressleiste.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><path class="pic-window" d="M10 180V26a12 12 0 0 1 12-12h236a12 12 0 0 1 12 12v154"/><path class="pic-bar" d="M10 66V26a12 12 0 0 1 12-12h236a12 12 0 0 1 12 12v40z"/><rect class="pic-field" x="24" y="26" width="206" height="28" rx="14"/><text class="pic-muted" x="38" y="44">setlist…</text><circle class="pic-ring" cx="210" cy="40" r="17"/><path class="pic-icon" d="M209 32h-8v12h18v-4M205 48h10M215 30v9M211 35l4 4 4-4"/><path class="pic-dots" d="M250 34v0M250 40v0M250 46v0"/><path class="pic-lines" d="M30 94h100M30 116h130M30 138h90"/><path class="pic-arrow" d="M172 108L198 65M195 81L198 65L184 73"/></svg>
+            </li>
+            <li>
+              <p>Bestätige im Fenster, das sich öffnet: Klicke auf <em>Weiter</em> oder <em>Installieren</em>, je nachdem, was dein Browser zeigt, bis Setlist installiert ist.</p>
+              <svg class="guide-picture" viewBox="0 0 280 170" aria-hidden="true"><rect class="pic-window" x="20" y="14" width="240" height="142" rx="16"/><image href="../assets/icons/icon-192.png" x="38" y="34" width="44" height="44"/><text class="pic-title" x="94" y="53">Setlist</text><text class="pic-muted" x="94" y="72">setlist.halitestudios…</text><rect class="pic-button" x="74" y="106" width="108" height="32" rx="16"/><text class="pic-button-label" x="128" y="127">Installieren</text><rect class="pic-bar" x="190" y="106" width="54" height="32" rx="16"/><path class="pic-arrow" d="M32 148L66 128M50 128L66 128L58 142"/></svg>
+            </li>
+          </ol>
+          <p>Kein Symbol da? Wähle die Installation im Menü des Browsers.</p>
+
+          <h3>Updates</h3>
+          <p>Setlist aktualisiert sich selbst. Wenn du es mit Internetverbindung öffnest, lädt es die neue Version im Hintergrund herunter, ohne dich zu stören. Du bekommst sie beim nächsten Start der App.</p>
+          <p>Immer noch die alte Version? Setlist behält eine Kopie von sich auf deinem Gerät (einen Cache), damit es ohne Netz läuft. Die alte Kopie nutzt es, bis du die App überall schließt. Die Seite neu zu laden reicht nicht.</p>
+          <ol>
+            <li>Öffne Setlist mit Internetverbindung und gib ihm einen Moment zum Herunterladen.</li>
+            <li>Schließe alle Browser-Tabs mit Setlist und die installierte App. Schließe sie auf dem Handy auch in der Liste der zuletzt verwendeten Apps.</li>
+            <li>Öffne Setlist wieder.</li>
+          </ol>
+          <p>Deine Songs bleiben, wo sie sind. Welche Version du hast, siehst du unter <em>Mehr → Über Setlist</em>.</p>
+
+          <h3>Gut zu wissen</h3>
+          <p>Auf dem iPhone kann Safari die Songs einer Website löschen, die du etwa sieben Tage lang nicht geöffnet hast. Einer installierten App passiert das nicht. Ein Grund mehr für die Installation.</p>
+          <p>Setlist spricht Englisch, Slowakisch, Tschechisch und Deutsch und startet in der Sprache deines Browsers, oder auf Englisch, wenn es diese Sprache nicht kann. Um selbst zu wählen, öffne <em>Mehr</em>, dann <em>Einstellungen</em>, und tippe auf die Zeile unter <em>Sprache</em>. Diese Anleitung gibt es in denselben Sprachen. Die Sprache wechselst du oben auf der Seite.</p>
+          <p class="guide-warning"><strong>Wenn du die App vom Home-Bildschirm entfernst, werden ihre Songs gelöscht.</strong> Mach vorher ein Backup.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="songs">
+        <h2 id="songs" class="guide-chapter"><span class="guide-number">2</span>Songs und Setlists</h2>
+        <div class="guide-section">
+          <p>Ein Song ist ein Text mit Akkorden. Eine Setlist sind die Songs, die du an einem Abend spielst, in der Reihenfolge, in der du sie spielst.</p>
+
+          <h3>Song hinzufügen</h3>
+          <ol>
+            <li>Tippe auf dem Bildschirm <em>Songs</em> auf <em>Song hinzufügen</em> (der Button <strong>+</strong>).</li>
+            <li>Tippe auf <em>Zwischenablage einfügen</em>, wenn du den Song als Text hast. Titel, Interpret und Tonart füllen sich von selbst aus, und du kannst sie ändern. Oder fülle das Formular von Hand aus.</li>
+            <li>Tippe auf <em>Speichern</em>.</li>
+          </ol>
+          <p>Noch kein Text? <em>Noch kein ChordPro? Nutze den KI-Prompt</em> gibt dir einen Prompt, den du in einen KI-Chat kopierst, zusammen mit einem Foto, einem PDF oder dem Text eines Songs. Füge die Antwort wieder hier ein. Neben <em>Format</em> und <em>Schreibweise</em> erklärt ein kleiner Button <strong>?</strong> die Auswahl, deshalb wiederholt diese Anleitung das Formular nicht.</p>
+
+          <h3>Wie Akkorde geschrieben werden</h3>
+          <p>Zwei Arten funktionieren. <em>Akkorde über dem Text</em> setzt eine Zeile mit Akkorden über jede Textzeile, wie auf den meisten Websites mit Songs. <em>ChordPro</em> setzt den Akkord in eckigen Klammern direkt vor die Silbe, zu der er gehört:</p>
+          <p><code>[G]Amazing [C]grace, how [G]sweet</code></p>
+          <p>Mit ChordPro bleiben die Akkorde bei ihren Silben, auch wenn eine Zeile auf einem kleinen Bildschirm umbricht.</p>
+
+          <h3>Schreib dir eine private Notiz</h3>
+          <p>Kapo 3, langsameres Intro, aufs Schlagzeug warten: Schreib es im Songformular in das Feld <em>Private Notiz</em>. Sie steht direkt unter dem Interpreten, auch im Spielmodus. Eine lange Notiz ist eingeklappt; tippe darauf, um den Rest zu lesen. An einen <a href="#live-room">Raum (Live room)</a> wird die Notiz nie gesendet, aber sie ist dabei, wenn du den Song exportierst, alles sicherst oder deine Geräte synchronisierst.</p>
+
+          <h3>Songdatei importieren</h3>
+          <p>Tippe auf dem Bildschirm <em>Songs</em> auf <strong>⋯</strong> (<em>Mehr</em>) und wähle <em>Datei importieren</em>. Ein Songtext (zum Beispiel eine <code>.cho</code>-Datei) öffnet sich im Formular für einen neuen Song, damit du ihn vor dem Speichern prüfen kannst. Eine Setlist-Datei (zum Beispiel ein Backup) bringt alle Songs und Setlists mit, die sie enthält.</p>
+
+          <h3>Setlist erstellen und spielen</h3>
+          <ol>
+            <li>Öffne den Tab <em>Setlists</em> und tippe auf <em>Neue Setlist</em> (der Button <strong>+</strong>). Gib ihr einen Namen und tippe auf <em>Erstellen</em>.</li>
+            <li>Tippe auf <em>Songs hinzufügen</em>, hake die Songs aus deiner Bibliothek an und tippe auf <em>Fertig</em>. Mit dem Stift (<em>Setlist bearbeiten</em>) änderst du die Reihenfolge.</li>
+            <li>Tippe auf <em>Spielen</em>. Der Song füllt den Bildschirm. Wische oder tippe auf die Pfeile, um zum nächsten zu kommen, oder nimm ein <a href="#keyboard">Fußpedal</a>.</li>
+          </ol>
+          <p>Im Spielmodus ändern <em>A−</em> und <em>A+</em> die Textgröße, und <em>Vollbild</em> gibt dem Song das ganze Display. Der Bildschirm geht nicht mitten im Refrain aus.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="backup">
+        <h2 id="backup" class="guide-chapter"><span class="guide-number">3</span>Deine Songs sichern</h2>
+        <div class="guide-section">
+          <p>Deine Songs sind auf diesem Gerät, solange du sie nicht teilst oder synchronisierst (<a href="../terms/de">Bedingungen und Datenschutz</a>). Das ist die gute Nachricht. Die schlechte: Wenn dein Handy im Bier baden geht, gehen deine Songs mit unter.</p>
+          <p>Mach also ab und zu ein Backup:</p>
+          <ol>
+            <li>Tippe auf dem Bildschirm <em>Songs</em> auf <strong>⋯</strong> (<em>Mehr</em>) und wähle <em>Alles sichern</em>.</li>
+            <li>Schick die Datei an einen Ort außerhalb dieses Geräts: Maile sie dir selbst oder speichere sie in Dateien oder in Google Drive. Auf dem Computer landet die Datei im Ordner Downloads.</li>
+          </ol>
+          <p>Das dauert zehn Sekunden und rettet einen Auftritt. Nach einem Monat mit Änderungen, aber ohne Backup erinnert dich Setlist mit einer Karte auf dem Bildschirm <em>Songs</em>. <em>Nicht jetzt</em> verschiebt das um eine Woche.</p>
+
+          <h3>Backup wiederherstellen</h3>
+          <p>Öffne <em>Mehr</em>, wähle <em>Datei importieren</em> und dann die Backup-Datei. Wenn es einen Song schon gibt, fragt Setlist, was es tun soll, und <em>Beide behalten</em> ist die sichere Wahl.</p>
+
+          <h3>Auf ein anderes Gerät umziehen</h3>
+          <p>Mit derselben Backup-Datei zieht deine Bibliothek auf ein neues Handy um oder an eine neue Adresse der App. Sichere auf dem alten Gerät, importiere auf dem neuen.</p>
+
+          <p class="guide-warning"><strong>Wenn du die App vom Home-Bildschirm entfernst, werden ihre Songs gelöscht.</strong> Mach vorher ein Backup.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="sync">
+        <h2 id="sync" class="guide-chapter"><span class="guide-number">4</span>Sync zwischen Geräten</h2>
+        <div class="guide-section">
+          <p>Sync hält deine Songs und Setlists auf allen deinen Geräten gleich, über dein eigenes Google Drive. Sie werden in einem versteckten Ordner gespeichert, den nur Setlist öffnen kann.</p>
+          <p class="guide-warning"><strong>Sync ist kein Backup.</strong> Ein Song, den du auf einem Gerät löschst, wird auch auf den anderen gelöscht. Mach weiterhin Backups.</p>
+
+          <h3>Google Drive verbinden</h3>
+          <ol>
+            <li>Öffne <em>Mehr</em>, dann <em>Einstellungen</em>.</li>
+            <li>Tippe im Abschnitt <em>Sync</em> auf <em>Google Drive verbinden</em> und melde dich an.</li>
+            <li>Mach dasselbe auf deinen anderen Geräten. Nimm dasselbe Google-Konto.</li>
+          </ol>
+
+          <h3>Jetzt synchronisieren</h3>
+          <p>Der erste Sync läuft gleich nach dem Verbinden. Danach läuft er nur, wenn du in den <em>Einstellungen</em> auf <em>Jetzt synchronisieren</em> tippst. Anschließend haben beide Seiten dieselben Songs und Setlists. Eine Zeile sagt dir, was passiert ist, zum Beispiel <em>Synchronisiert. 3 Änderungen empfangen, 1 gesendet.</em> Du brauchst dafür eine Internetverbindung.</p>
+
+          <h3>Wenn sich beide Seiten geändert haben</h3>
+          <p>Wenn du denselben Song auf zwei Geräten bearbeitet hast, fragt dich Setlist Song für Song, welche Version du behalten willst: <em>Beide behalten</em>, <em>Meine behalten</em> oder <em>Aus der Cloud behalten</em>. Nichts wird überschrieben, bevor du entscheidest.</p>
+
+          <h3>Verbindung trennen</h3>
+          <p><em>Trennen</em> in den <em>Einstellungen</em> beendet den Sync auf diesem Gerät. Deine Songs und die Kopie in Google Drive bleiben, wo sie sind.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="live-room">
+        <h2 id="live-room" class="guide-chapter"><span class="guide-number">5</span>Live room</h2>
+        <div class="guide-section">
+          <p>In einem Raum spielt die Band gemeinsam eine Setlist, alle auf dem eigenen Handy oder Tablet. Eine Person leitet den Raum und wechselt den Song, alle anderen folgen. Niemand muss mehr den Namen des nächsten Songs über das Schlagzeug hinwegbrüllen.</p>
+          <p>Alles beginnt auf dem Tab <em>Band</em>. Zum Beitreten und zum Folgen braucht die Band Internet. Ein Konto braucht niemand.</p>
+
+          <h3>Raum starten</h3>
+          <p>Eine Person aus der Band leitet den Raum. Nur sie braucht einen Zugangsschlüssel der Band: <em>Raum starten</em> fragt beim ersten Mal danach, und <em>Zugang anfragen</em> bereitet dort eine E-Mail vor, mit der du um einen Schlüssel bittest. Der Schlüssel ist kostenlos für Bands, die zum Testen der Räume eingeladen sind.</p>
+          <ol>
+            <li>Tippe auf dem Tab <em>Band</em> auf <em>Raum starten</em>. Wähle eine Setlist und tippe auf <em>Raum erstellen</em>.</li>
+            <li>Sag der Band die PIN oder schick sie mit <em>Link teilen</em>.</li>
+            <li>Wenn jemand beitreten möchte, tippe auf <em>Einlassen</em>. Hake vorher <em>Darf Songs für alle wechseln</em> an, wenn diese Person auch den Song wechseln darf.</li>
+            <li>Tippe auf <em>Spielen</em>.</li>
+          </ol>
+          <p>Der Raum spielt die Setlist so, wie sie beim Erstellen des Raums war. Wenn du die Setlist später änderst, beende den Raum und starte einen neuen.</p>
+
+          <h3>Raum beitreten</h3>
+          <ol>
+            <li>Tippe auf dem Tab <em>Band</em> auf <em>Raum beitreten</em>.</li>
+            <li>Gib die PIN und einen Spitznamen ein und tippe auf <em>Beitreten</em>.</li>
+            <li>Warte, bis du eingelassen wirst, und tippe dann auf <em>Spielen</em>.</li>
+          </ol>
+          <p>Wenn du Setlist auf einem iPhone installiert hast, öffne es vom Home-Bildschirm und gib die PIN dort ein. Ein Link öffnet sich in Safari, das seine eigenen Songs hat.</p>
+
+          <h3>Während ihr spielt</h3>
+          <p>Wenn die Person, die den Raum leitet, zu einem anderen Song wechselt, wechselt auch dein Bildschirm. Wenn du selbst zu einem anderen Song gehst, folgst du nicht mehr, und <em>Folgen</em> bringt dich zurück zur Band. Mitglieder, die Songs wechseln dürfen, wechseln sie für alle, genau wie die Person, die den Raum leitet.</p>
+          <p>Der Button <em>Raum</em> (zwei Personen) zeigt, wer im Raum ist. Wer den Raum leitet, lässt dort auch Leute ein, wählt einen Song für alle und entscheidet, wer wechseln darf.</p>
+          <p>Wenn die Verbindung abbricht, bleibt der Song auf deinem Bildschirm, und du kannst selbst Songs wechseln. Setlist verbindet sich von allein wieder und holt die Band ein.</p>
+
+          <h3>Beenden oder verlassen</h3>
+          <p><em>Sperren</em> lässt niemand Neues mehr herein. <em>Raum beenden</em> beendet den Raum für alle, und mit <em>Raum verlassen</em> gehst nur du. Ein Raum endet von selbst 24 Stunden nach dem Erstellen, auch wenn die Band noch bei der letzten Zugabe ist.</p>
+
+          <h3>Die Setlist, die dir bleibt</h3>
+          <p>Die Setlist aus dem Raum bleibt auf den Geräten aller, die eingelassen wurden, und lässt sich offline spielen. Nach dem Raum findest du sie auf dem Tab <em>Band</em> unter <em>Setlist aus deinem letzten Raum</em>. <em>In meiner Bibliothek speichern</em> fügt sie deinen eigenen Songs und Setlists hinzu, und <em>Entfernen</em> löscht sie vom Gerät.</p>
+          <p class="guide-warning"><strong>Die Setlist aus deinem nächsten Raum ersetzt sie.</strong> Sie ist auch nicht in deinem Backup, bis du sie in deiner Bibliothek speicherst.</p>
+          <p>Was ein Raum an den Server der App sendet und wie lange es dort bleibt, steht unter <a href="../terms/de#privacy">Bedingungen und Datenschutz</a>.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="keyboard">
+        <h2 id="keyboard" class="guide-chapter"><span class="guide-number">6</span>Tastatur und Fußpedal</h2>
+        <div class="guide-section">
+          <p>Ein Bluetooth-Fußpedal blättert durch die Songs, während deine Hände an der Gitarre bleiben. Für Setlist ist es eine kleine Tastatur, also funktioniert alles hier auch mit einer echten.</p>
+
+          <h3>Pedal einrichten</h3>
+          <ol>
+            <li>Koppele das Pedal wie eine Tastatur in den Bluetooth-Einstellungen mit deinem Handy, Tablet oder Computer.</li>
+            <li>Wähle den Modus des Pedals: <kbd>Page Up</kbd> / <kbd>Page Down</kbd> (auf deutschen Tastaturen <kbd>Bild ↑</kbd> / <kbd>Bild ↓</kbd>) oder <kbd>←</kbd> / <kbd>→</kbd>. Im Spielmodus und in den Listen funktionieren beide gleich. Der Modus mit den Pfeilen nach oben und unten bewegt sich auch durch die Listen, aber in einem Song scrollt er nur den Text, in kleinen Schritten.</li>
+            <li>Spiele eine Setlist und drücke jeden Taster einmal.</li>
+          </ol>
+          <p>Das Pedal muss als Tastatur arbeiten. Ein Modus, der Mausklicks oder MIDI sendet, bewirkt hier nichts Brauchbares.</p>
+          <p>Zwei Taster reichen, um eine Setlist von Anfang bis Ende zu spielen: einer für den nächsten Song, einer für den vorherigen. Mit vier steuert das Pedal den ganzen Auftritt: Wenn du bei deinem Pedal die Taste für jeden Taster wählen kannst, leg <kbd>B</kbd> auf einen, um zurückzugehen, und <kbd>Enter</kbd> auf einen anderen, um eine Setlist zu öffnen oder einen Song zu starten.</p>
+          <p>Eine Belegung, die auf einem Pedal mit den Tastern A bis D gut funktioniert: <strong>A</strong> sendet <kbd>B</kbd> (zurück), <strong>B</strong> sendet <kbd>Page Up</kbd>, <strong>C</strong> sendet <kbd>Page Down</kbd> und <strong>D</strong> sendet <kbd>Enter</kbd>. Manche Pedale senden MIDI, bis du sie in der App des Herstellers auf Tastatur umstellst.</p>
+
+          <h3>Was die Tasten auf jedem Bildschirm tun</h3>
+          <p>In den Listen bewegen die Tasten einen gestrichelten Rahmen von Zeile zu Zeile. Noch kein Rahmen? Der erste Druck auf eine Taste für vor oder zurück zeigt ihn.</p>
+          <p>Eine gehaltene Taste zählt als ein Druck, ein schwerer Fuß überspringt also nur einen Song. Nur in den Listen läuft eine gehaltene Taste weiter.</p>
+
+          <h4 class="guide-view">Songs</h4>
+          <p class="guide-where">Der Tab mit allen deinen Songs.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zum Tab <em>Band</em></dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Song darüber</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Song darunter</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Öffnet den Song im Rahmen</dd></div>
+          </dl>
+          <p>Du suchst einen Song? Tippe in das Suchfeld und drücke dann <kbd>↓</kbd> oder <kbd>Page Down</kbd>: Der Rahmen steht auf dem ersten gefundenen Song, und dein Fuß kann übernehmen. Wenn dein Pedal Pfeile nach links und rechts sendet, tippe zuerst neben das Feld: Im Feld bewegen sie sich im Text. <kbd>Escape</kbd> verlässt nur das Feld, deine Suche bleibt.</p>
+
+          <h4 class="guide-view">Setlists</h4>
+          <p class="guide-where">Der Tab mit allen deinen Setlists.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zum Tab <em>Songs</em></dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Setlist darüber</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Setlist darunter</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Öffnet die Setlist im Rahmen</dd></div>
+          </dl>
+          <p>Die App startet auf dem Tab <em>Songs</em>, drücke also zweimal <kbd>B</kbd>, um zu deinen Setlists zu kommen.</p>
+
+          <h4 class="guide-view">Eine Setlist</h4>
+          <p class="guide-where">Die Songs einer Setlist.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zu allen Setlists</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd> <kbd>↑</kbd></dt><dd>Song darüber</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd> <kbd>↓</kbd></dt><dd>Song darunter</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Spielt ab dem Song im Rahmen</dd></div>
+          </dl>
+          <p>Auch <kbd>Escape</kbd> führt zurück zu allen Setlists. Nach dem Spielmodus steht der Rahmen auf dem Song, den du gerade gespielt hast.</p>
+
+          <h4 class="guide-view">Spielmodus</h4>
+          <p class="guide-where">Eine Setlist spielen, allein oder in einem Raum.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zur Setlist</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>Page Up</kbd></dt><dd>Vorheriger Song</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>Page Down</kbd></dt><dd>Nächster Song</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Text scrollen</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>In einem Raum: zurück zur Band, wenn <em>Folgen</em> zu sehen ist</dd></div>
+          </dl>
+          <p><kbd>B</kbd> funktioniert auch im Vollbild. <kbd>Escape</kbd> führt ebenfalls zurück zur Setlist, schaltet aber zuerst das Vollbild aus.</p>
+          <p>Wenn du den Raum leitest oder Songs wechseln darfst, bewegen die Tasten die ganze Band.</p>
+          <p>Wenn du ein Video gestartet hast, steuern die Tasten das Video. Tippe außerhalb des Videos auf den Song, um sie zurückzubekommen.</p>
+
+          <h4 class="guide-view">Ein Song</h4>
+          <p class="guide-where">Aus <em>Songs</em> geöffnet. Hier bewegen die Tasten den Text und wechseln nie zu einem anderen Song.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Schließt den Song</dd></div>
+            <div><dt><kbd>Page Up</kbd></dt><dd>Ein Drittel des Bildschirms nach oben</dd></div>
+            <div><dt><kbd>Page Down</kbd></dt><dd>Ein Drittel des Bildschirms nach unten</dd></div>
+            <div><dt><kbd>←</kbd> <kbd>↑</kbd></dt><dd>Ein paar Zeilen nach oben</dd></div>
+            <div><dt><kbd>→</kbd> <kbd>↓</kbd></dt><dd>Ein paar Zeilen nach unten</dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Zum Anfang des Songs</dd></div>
+          </dl>
+          <p><kbd>B</kbd> funktioniert auch im Vollbild. <kbd>Escape</kbd> schließt den Song ebenfalls, schaltet aber zuerst das Vollbild aus.</p>
+
+          <h4 class="guide-view">Band</h4>
+          <p class="guide-where">Der Tab mit den Räumen.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zum Tab <em>Setlists</em></dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Zurück in den Spielmodus, wenn <em>Spielen</em> eingerahmt ist</dd></div>
+          </dl>
+          <p>Starte den Raum oder tritt ihm von Hand bei und tippe auf <em>Spielen</em>. Schließe den Spielmodus mit <kbd>B</kbd>, und <em>Spielen</em> ist eingerahmt, sodass dich <kbd>Enter</kbd> gleich wieder zurückbringt.</p>
+
+          <h4 class="guide-view">Ein Raum, den du leitest</h4>
+          <p class="guide-where">Aus <em>Band</em> geöffnet.</p>
+          <dl class="guide-keys">
+            <div><dt><kbd>B</kbd> <kbd>Backspace</kbd></dt><dd>Zum Tab <em>Band</em></dd></div>
+            <div><dt><kbd>Enter</kbd></dt><dd>Zurück in den Spielmodus, wenn <em>Spielen</em> eingerahmt ist</dd></div>
+          </dl>
+          <p>Auch <kbd>Escape</kbd> führt zurück zum Tab <em>Band</em>.</p>
+        </div>
+      </section>
+
+      <section aria-labelledby="before-a-gig">
+        <h2 id="before-a-gig" class="guide-chapter"><span class="guide-number">7</span>Vor dem Auftritt</h2>
+        <div class="guide-section">
+          <ul>
+            <li>Öffne die Setlist auf dem Gerät, von dem du wirklich spielst. Nicht auf dem Laptop zu Hause. Auf genau diesem.</li>
+            <li>Geh sie durch: Alle Songs sind da, in der richtigen Reihenfolge und in der richtigen Tonart.</li>
+            <li>Schalte den Flugmodus ein und öffne sie noch einmal. Clubs sind berühmt für tolle Akustik und null Empfang.</li>
+            <li>Lade das Gerät auf. Ein leeres Handy spielt ein sehr kurzes Set. Der Spielmodus hält den Bildschirm wach, aber nicht den Akku voll.</li>
+            <li>Halte ein frisches Backup oder eine Kopie auf Papier bereit: <em>Song drucken</em> im Menü eines Songs druckt ihn. Papier hat nie einen leeren Akku.</li>
+            <li>Merk dir, wo <em>Vollbild</em> und die Textgröße (<em>A−</em>, <em>A+</em>) sind, bevor das Licht ausgeht.</li>
+            <li>Spielst du mit Fußpedal? Lade es auch auf, prüfe, ob es verbunden und im richtigen Modus ist, und probiere jeden Taster an deiner Setlist aus. Siehe <a href="#keyboard">Tastatur und Fußpedal</a>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section aria-labelledby="help">
+        <h2 id="help" class="guide-chapter"><span class="guide-number">8</span>Hilfe und Feedback</h2>
+        <div class="guide-section">
+          <p>Ein Problem, eine Frage oder eine Idee? Schreib an <a href="mailto:skippovic@gmail.com?subject=Feedback%20zu%20Setlist">skippovic@gmail.com</a> oder eröffne ein Issue auf <a href="https://github.com/besnik/setlist/issues" target="_blank" rel="noopener">GitHub&nbsp;↗</a>.</p>
+          <p>Tipp: Die E-Mail aus <em>Mehr → Über Setlist</em> enthält schon die Version der App.</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
