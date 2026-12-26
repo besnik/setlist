@@ -46,3 +46,4 @@ Decisions of the other area: [harness-decisions.md](../../harness/decisions/harn
 | [P-0015](../../product/decisions/P-0015-data-versions-and-their-names.md) | Three data versions and their names (`dbVersion`, `jsonVersion`, `syncVersion`) | accepted |
 | [P-0016](../../product/decisions/P-0016-live-room-server.md) | A server of ours for the live room (Durable Objects in the Worker `setlist`) | accepted |
 | [P-0017](../../product/decisions/P-0017-translation-of-the-app.md) | Translation of the app (own module, one dictionary per language) | accepted |
+| [P-0018](../../product/decisions/P-0018-usage-statistics.md) | Usage statistics (Cloudflare Web Analytics on the landing page, the app's openings counted by the server) | accepted |
