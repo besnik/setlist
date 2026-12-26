@@ -27,5 +27,6 @@ The **source of truth for what Setlist does.** One file per functional area, des
 | [terms-and-privacy.md](terms-and-privacy.md) | One page *Terms and privacy* inside the app: address, offline, links, text (M213) | approved |
 | [settings.md](settings.md) | Settings screen, chord notation, play mode, theme and accent colour settings, reset data | approved |
 | [languages.md](languages.md) | Languages of the app (M310): the Language setting, what is translated, fallback, plurals and dates, vocabulary, checks | approved |
+| [usage-statistics.md](usage-statistics.md) | Usage statistics (M313): openings of the app, visits of the landing page, looking at the numbers, privacy text | draft |
 
 Statuses: `draft` (being written) · `approved` (CEO agreed) · `implemented` (matches the app).

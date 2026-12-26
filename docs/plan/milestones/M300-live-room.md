@@ -29,7 +29,7 @@ Not recorded elsewhere (the rest is in P-0016 and the spec):
 - One server reference as the single place for the workflows, the API and the tables; every server task updates it in the same PR (CEO, 2026-12-20).
 - Two jobs in the UI kept apart: switching songs (the room's control) and showing the chords of the song being played (CEO, 2026-12-20).
 - Every screen of stage C decided by a clickable prototype with 2–3 variants (CEO, 2026-12-20).
-- The statistics count rooms and members per key, not distinct people; the users of the whole app are a separate topic ([inbox](../inbox.md), *Usage statistics*) (CEO, 2026-12-20).
+- The statistics count rooms and members per key, not distinct people; the users of the whole app are a separate topic ([M313](M313-usage-statistics.md)) (CEO, 2026-12-20).
 
 ## Tasks
 
