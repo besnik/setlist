@@ -20,9 +20,9 @@ const worker = readFileSync(new URL('../../../app/sw.js', import.meta.url), 'utf
 // and the names of the browser and the phone, by the language of the guide.
 const SAME_EVERYWHERE = ['ChordPro', 'A−', 'A+'];
 const NAMES_OUTSIDE_APP = {
-  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Install Setlist'],
-  sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu'],
-  cs: ['Nainstalovat a vytvořit zástupce', 'Nainstalovat', 'Sdílet', 'Přidat na plochu'],
+  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Open as Web App', 'Install Setlist'],
+  sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu', 'Otvoriť ako webovú apku'],
+  cs: ['Nainstalovat a vytvořit zástupce', 'Nainstalovat', 'Sdílet', 'Přidat na plochu', 'Otevřít jako webovou aplikaci'],
 };
 
 /** One test for each page of the guide: `check` gets the page's HTML and the page. */
@@ -94,6 +94,18 @@ everyPage('every contents link leads to a chapter heading of the page, in order'
 // Rule (Contents): the anchors stay the same in every language, so a link to a chapter works in each.
 everyPage('the guide has the chapters of the English one, in the same order', (guide) => {
   assert.deepEqual(chaptersOf(guide), chaptersOf(ENGLISH));
+});
+
+// Rule (Look): a picture is the same drawing in every language; only its text is translated.
+everyPage('the pictures are those of the English guide, with the names from the steps', (guide) => {
+  const pictures = (html) => html.match(/<svg class="guide-picture"[\s\S]*?<\/svg>/g) ?? [];
+  const drawing = (picture) => picture.replace(/(<text[^>]*>)[^<]*/g, '$1');
+  assert.ok(pictures(guide).length > 0);
+  assert.deepEqual(pictures(guide).map(drawing), pictures(ENGLISH).map(drawing));
+  const names = new Set([...guide.matchAll(/<em>(.*?)<\/em>/g)].map((match) => match[1]));
+  for (const [, text] of pictures(guide).join('').matchAll(/<text[^>]*>([^<]*)/g)) {
+    assert.ok(names.has(text) || /^setlist/i.test(text), `${text}: a name in a picture is written in its step too`);
+  }
 });
 
 // Rule (Contents): the guide names buttons and screens exactly as the app shows them.

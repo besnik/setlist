@@ -44,7 +44,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 - Rule: the guide starts with its title "Setlist user guide", one line of what Setlist is, and a **contents** list linking every chapter.
 - Rule: the chapters, in this order:
-  1. **Install Setlist** — on Android (Chrome: *Install and create shortcut*, then *Install*), on iPhone and iPad (Safari: *Share → Add to Home Screen*), on a computer (Chrome or Edge: the install icon in the address bar). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That removing the app from the home screen deletes its songs. The languages of the app, where to change them, and that the guide is in the same languages, with the switch at its top (M311). Nothing about addresses, previews or test versions: they are not for the users of the guide (CEO, 2026-12-19).
+  1. **Install Setlist** — on Android (Chrome: *Install and create shortcut*, then *Install*), on iPhone and iPad (Safari: *Share → Add to Home Screen*, with *Open as Web App* left on; *Share* is in the menu next to the address or right in the bar), on a computer (Chrome or Edge: the install icon in the address bar). Every step has a picture (*UX and visual design*, T-281). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That removing the app from the home screen deletes its songs. The languages of the app, where to change them, and that the guide is in the same languages, with the switch at its top (M311). Nothing about addresses, previews or test versions: they are not for the users of the guide (CEO, 2026-12-19).
   2. **Songs and setlists** — in a few lines each: add a song (the form, *Paste from clipboard*, the AI prompt), the chord format in one example, import a song file, make a setlist and play it in play mode. Points to *Help* (?) next to the fields for the details, so the guide does not repeat the form.
   3. **Keep your songs safe** — the songs live on this device unless the user shares or syncs them; *Back up everything* and where the file goes; restoring it with *Import*; a link to *Terms and privacy* ([terms-and-privacy.md](terms-and-privacy.md)) next to that line; the backup reminder; that a backup moves the songbook to another device or a new address; that removing the app from the iPhone home screen deletes its songs.
   4. **Sync between devices** — what sync is and is not (not a backup: a delete is synced too); connecting Google Drive in Settings; the first sync right after it and *Sync now*; conflicts in one sentence; disconnecting. No line about Google's test users: the Google project is in *Production* since [M214](../../plan/milestones/M214-google-production.md).
@@ -53,7 +53,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
   7. **Before a gig** — a checklist: open the setlist on the device you will play from and go through it; open it once in airplane mode; charge the device and turn off its screen lock or let play mode keep the screen on; keep a fresh backup or a paper copy (*Print*); know where *Full screen* and the font size are; with a foot pedal, charge it, check its connection and mode and try each button on the setlist.
   8. **Help and feedback** — short: one sentence with the contact e-mail (the same address as the About screen) or an issue on GitHub ↗ (`https://github.com/besnik/setlist/issues`), and one tip that the e-mail from *More → About Setlist* already includes the app version (CEO, 2026-12-19).
 - Rule: every chapter is a heading with its own anchor, so a chapter can be linked directly (e.g. `…/guide/#before-a-gig`, `…/guide/sk#before-a-gig`); the anchors are short English words that stay the same in every language.
-- Rule: the guide names buttons and screens exactly as the app shows them (e.g. *Back up everything*, *Sync now*), in *italics*. It has no screenshots in the first version (text first: screenshots get old with every change of the look; an idea for automatic screenshots is in the [inbox](../../plan/inbox.md)).
+- Rule: the guide names buttons and screens exactly as the app shows them (e.g. *Back up everything*, *Sync now*), in *italics*. It has no screenshots (they get old with every change of the look; an idea for automatic screenshots is in the [inbox](../../plan/inbox.md)); the steps of *Install Setlist* have drawn pictures *(T-281)*.
 - Rule: the guide describes only what the app does in that version: a chapter for a feature that is not built comes with the feature.
 
 ### Tone of voice *(M211)*
@@ -118,6 +118,10 @@ The look was **chosen from a prototype** in the session of T-186 (CEO, 2026-12-1
 - **The contents** are a surface card of link rows, as the cards of the Settings and About screens: each row the chapter's number (mono, in the colour of chords), its name (row text) and a chevron; rows divided by a line.
 - **Every chapter** is its heading on the page (display font, heading size, the number before it) and its text in a surface card below it; subheadings inside the card in row text.
 - **A warning** (e.g. *Removing the app from the home screen deletes its songs.*) is a plain line in bold on the page background inside the card, with an accent line on its start; no joke in it.
+- **The pictures of the install steps** *(T-281; CEO, 2026-12-26, from a prototype)* are simplified drawings, not screenshots: each shows one step, with a ring or the accent button on the thing to tap and an arrow to it, in the accent colour. Two steps side by side where they fit, else below each other, each picture under its text.
+  - Rule: they follow the theme and the accent colour, and are in the language of the page: the same drawing in every language, only its text is translated.
+  - Rule: a name in a picture is the real one of the browser or the phone and is written in the step too; a button whose name is not certain is drawn without a name (the confirmation on a computer). So the step reads in full without the picture, and a screen reader skips it.
+  - Rejected: real screenshots with arrows drawn over them (one language and one theme for all readers, old after a change of the browser).
 - **Back** is a pill on the surface colour with a back chevron, in the flow at the top.
 
 Rejected:
@@ -162,7 +166,7 @@ The files of the guide and the one rule for every form of a page's address (serv
 ## Out of scope
 
 - A redirect by the browser's language; a language of the guide remembered for the next time; the switch keeping the place on the page (it opens the other language at its top).
-- Screenshots, videos and animated pictures (later, maybe made by Playwright: [inbox](../../plan/inbox.md)).
+- Screenshots, videos and animated pictures; pictures in the other chapters (later, maybe made by Playwright: [inbox](../../plan/inbox.md)).
 - Help inside the screens beyond the existing *Help* (?) next to fields; a "first start" tour.
 - A search box in the guide (the browser's *Find in page* serves).
 - A version line, a changelog or "what's new".

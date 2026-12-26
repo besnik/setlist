@@ -308,6 +308,133 @@
   margin: 0;
 }
 
+/* Steps with a picture (user-guide.md, Look): side by side where two fit, else below each
+   other. The text and the picture are two shared rows, so the pictures of a row line up. */
+.guide-section .guide-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--space-2) var(--space-5);
+  max-width: none;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.guide-section .guide-steps li {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  margin: 0 0 var(--space-3);
+  counter-increment: step;
+}
+
+.guide-section .guide-steps p {
+  margin: 0;
+}
+
+.guide-steps p::before {
+  content: counter(step) ". ";
+  font-weight: var(--text-row-weight);
+}
+
+.guide-picture {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  margin-top: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-size: 14px; /* in the units of the drawing (280 wide), as all sizes below */
+}
+
+.guide-picture text {
+  fill: currentColor;
+}
+
+.guide-picture .pic-small {
+  font-size: 13px;
+}
+
+.guide-picture .pic-title {
+  font-size: 16px;
+  font-weight: var(--text-row-weight);
+}
+
+.guide-picture .pic-muted {
+  fill: var(--color-muted);
+  font-size: 13px;
+}
+
+.guide-picture .pic-button-label {
+  fill: var(--color-on-accent);
+  font-weight: var(--text-row-weight);
+  text-anchor: middle;
+}
+
+.pic-window,
+.pic-sheet {
+  fill: var(--color-surface);
+  stroke: var(--color-line);
+}
+
+.pic-bar {
+  fill: var(--color-line);
+}
+
+.pic-field,
+.pic-knob {
+  fill: var(--color-surface);
+}
+
+.pic-button,
+.pic-on {
+  fill: var(--color-accent-fill);
+}
+
+.pic-ring {
+  fill: var(--color-tint);
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
+}
+
+.pic-icon,
+.pic-dots,
+.pic-lines,
+.pic-rule,
+.pic-button-line,
+.pic-arrow {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pic-dots {
+  stroke-width: 4;
+}
+
+.pic-lines,
+.pic-rule {
+  stroke: var(--color-line);
+}
+
+.pic-lines {
+  stroke-width: 8;
+}
+
+.pic-button-line {
+  stroke: var(--color-on-accent);
+  stroke-width: 6;
+}
+
+.pic-arrow {
+  stroke: var(--color-accent);
+  stroke-width: 4.5;
+}
+
 /* Print (user-guide.md, Look): the text on white paper, without the top row, also in
    the dark theme. */
 @media print {
@@ -320,6 +447,7 @@
     --color-ink: #000000;
     --color-muted: #333333;
     --color-line: #bbbbbb;
+    --color-tint: #ffffff;
   }
 
   .guide .guide-back,
@@ -345,7 +473,9 @@
     break-after: avoid;
   }
 
-  .guide-keys {
+  .guide-keys,
+  .guide-steps li,
+  .guide-picture {
     break-inside: avoid;
   }
 }
