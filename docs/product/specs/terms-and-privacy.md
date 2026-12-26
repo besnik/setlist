@@ -3,7 +3,7 @@
 - **Status:** approved
 
 <!-- One short page inside the app (M213): the terms of use and the privacy notice together.
-     Scope and the CEO's decisions: M213; the languages: M311. -->
+     Scope and the CEO's decisions: M213; the languages: M311, German: M312. -->
 
 ## Purpose
 
@@ -37,7 +37,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ### Languages *(M311)*
 
-- Rule: the page is in English (`…/terms/`), Slovak (`terms/sk.html` at `…/terms/sk`) and Czech (`terms/cs.html` at `…/terms/cs`), with the language switch, *Back* and the `hreflang` links by the rules of [user-guide.md — Languages](user-guide.md#languages-m311).
+- Rule: the page is in English (`…/terms/`), Slovak (`terms/sk.html` at `…/terms/sk`), Czech (`terms/cs.html` at `…/terms/cs`) and, since M312, German (`terms/de.html` at `…/terms/de`), with the language switch, *Back* and the `hreflang` links by the rules of [user-guide.md — Languages](user-guide.md#languages-m311).
 - Rule: the anchors are the same in every language, so `…/terms/sk#privacy` works too. The address given to Google stays `…/terms/#privacy`.
 - Rule: given the versions differ, then the **English one applies**. Every version says so in one sentence, in its own language (CEO, 2026-12-25).
 - Rule: *Last updated* is the same date in every version, written the way of its language. A change of the text changes all versions in the same pull request.

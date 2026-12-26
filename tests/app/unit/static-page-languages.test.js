@@ -20,7 +20,7 @@ const orderedPagesOf = (folder) => pagesOf(folder).sort((one, other) => ORDER.in
 test('the address of a page is that of its language, English when it is not translated', () => {
   assert.equal(pageAddress('terms', 'sk'), 'terms/sk');
   assert.equal(pageAddress('terms', 'en'), 'terms/');
-  assert.equal(pageAddress('terms', 'de'), 'terms/');
+  assert.equal(pageAddress('terms', 'pl'), 'terms/');
 });
 
 // Rule (settings.md, About and feedback; landing-page.md, Languages): the homepage is the
