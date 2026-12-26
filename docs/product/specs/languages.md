@@ -110,7 +110,7 @@ One word for one thing in the whole app, in the guide, in *Terms and privacy* an
 | key (of a song) | tónina | tónina | Tonart |
 | transpose | transponovať | transponovat | transponieren |
 | verse, chorus, intro | sloha, refrén, intro | sloka, refrén, intro | Strophe, Refrain, Intro |
-| tag | tag | tag | Schlagwort |
+| tag | tag | tag | Tag, Tags |
 | private note | súkromná poznámka | soukromá poznámka | private Notiz |
 | Band | Kapela | Kapela | Band |
 | live room (heading / in a sentence) | Live room / miestnosť | Live room / místnost | Live room / Raum |
@@ -121,7 +121,7 @@ One word for one thing in the whole app, in the guide, in *Terms and privacy* an
 | sync | sync | sync | Sync |
 
 - **The same in every further language** (CEO, 2026-12-25), so nobody has to ask again:
-  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu"). Exception, proposed for German *(M312)*, the CEO decides in T-286: *tag* is "Schlagwort", because the German word "Tag" means *day* ("Tag entfernen" reads as *remove the day*);
+  - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu"). German too (CEO, 2026-12-26): "Tag, Tags", although "Tag" also means *day*; everybody understands it;
   - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník").
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 

@@ -29,7 +29,7 @@ What German has that Slovak and Czech do not, tried on the code of `main`:
 | Plural forms, dates | two forms, as in English; "12. Dezember um 18:04", "12. Dez. 2026" from the browser | nothing |
 | Names of exported files | `ä`, `ß` stay, as other letters with accents | nothing |
 | Long words | compound words are longer than in Slovak | the sweep at 320 px and a look at each screen in T-287 |
-| The word *Tag* | in German it means *day* ("Tag entfernen") | another word, see [Vocabulary](../../product/specs/languages.md#vocabulary) |
+| The word *Tag* | in German it also means *day* | it stays *Tag* (CEO, 2026-12-26) |
 | Country | one German for Germany, Austria and Switzerland; `de-AT` and `de-CH` count as `de` already | the German flag, T-286 |
 
 ## Scope
@@ -38,10 +38,16 @@ What German has that Slovak and Czech do not, tried on the code of `main`:
 - German text in songs: `ß` in the search and the tags, German names of song parts in chord lines.
 - Not in this milestone: lowercase minor chords (`a`, `fis`) and a German sample song (both in the [inbox](../inbox.md)); a Swiss or Austrian variant; the studio home page.
 
+## Decided by the CEO
+
+2026-12-26:
+
+- *Tag* stays the word for a tag in German, as in the other languages; everybody understands it. Rejected: "Schlagwort".
+- German law (an *Impressum*, a legal check of the liability text) is not dealt with: Setlist is a hobby project. *Terms and privacy* is only translated.
+
 ## Before it can be finished
 
 - **A native reader who plays** (action of the CEO). T-285 and T-286 can be built without one; T-287 and every task after it is merged only after the texts were read.
-- **German law for a public page** (question for the CEO, before T-288): whether a German page of a free hobby app needs an *Impressum*, and whether the text on liability holds there. An agent only translates the text and cannot answer this.
 
 ## Tasks
 
@@ -50,7 +56,7 @@ In this order. T-285 and T-286 are independent. T-290 is merged after T-288 and 
 | ID | Task | Difficulty | Spec | Status | PR |
 |---|---|---|---|---|---|
 | T-285 | **German text in songs:** `ß` counts as `ss` in the search, the underlined match, the tags and the same name in import and sync, which all use `foldText` of `domain/song-search.js`; the German names of song parts are labels of chord lines (`LABEL` in `domain/chords.js`). Unit tests for both, one of them in the import plan; light QA, as stored tags are read by the rule (a song with both `Spaß` and `Spass` keeps the first); the `ß` leaves its line in `tech-debt.md` | standard — two existing rules extended | [Search](../../product/specs/songs.md#search), [Song view](../../product/specs/songs.md#song-view-m003), [Song tags](../../product/specs/songs.md#song-tags-m203) | approved | |
-| T-286 | **The app in German, not offered yet:** the vocabulary first, confirmed by the CEO (the native reader advises), also the exception for *tag*; then the whole dictionary `ui/texts/de.js`, its row in `languages.js`, the flag, the offline list | standard — texts only, the pattern of T-268 | [German](../../product/specs/languages.md#german-m312), [Vocabulary](../../product/specs/languages.md#vocabulary) | approved | |
+| T-286 | **The app in German, not offered yet:** the vocabulary first, confirmed by the CEO (the native reader advises); then the whole dictionary `ui/texts/de.js`, its row in `languages.js`, the flag, the offline list | standard — texts only, the pattern of T-268 | [German](../../product/specs/languages.md#german-m312), [Vocabulary](../../product/specs/languages.md#vocabulary) | approved | |
 | T-287 | **German is offered**, after the native speaker read the texts: the layout sweep in German at 320 px and its fixes, and screenshots of the screens looked at for words broken without a hyphen, which the sweep does not see; the word for the leader among the reserved nicknames, the README, the guides and the specs name the languages, `live-room.md` too (the reserved words); the guide and `user-guide.md` say that the static pages are not in German yet | standard — the pattern of T-269; the longest words so far | [German](../../product/specs/languages.md#german-m312), [Reserved nicknames](../../product/specs/languages.md#reserved-nicknames-m310) | approved | |
 | T-288 | **Terms and privacy in German:** `terms/de.html`, the switch and the `hreflang` links on every version, the offline list, `TRANSLATIONS`; the unit test of the addresses uses `de` as the language without a page and takes another one (`pl`); the page looked at at 320 px | standard — a text in the pattern of T-274 | [terms-and-privacy.md — Languages](../../product/specs/terms-and-privacy.md#languages-m311) | approved | |
 | T-289 | **The guide in German**, after T-288, whose page it links: `guide/de.html`, the same; the words in its pictures; the names in the German Chrome, Edge and Safari checked on their help pages; the guides, the README and `user-guide.md` say again that the pages are in all languages of the app, with the German reader named; the page looked at at 320 px | standard — the pattern of T-276 | [user-guide.md — Languages](../../product/specs/user-guide.md#languages-m311) | approved | |
