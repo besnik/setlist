@@ -65,8 +65,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Privacy and technology
 
-- Rule: plain HTML and CSS, no JavaScript — the page has nothing that needs it.
-- Rule: no analytics, cookies, third-party scripts or fonts; the page makes no request outside `www.halitestudios.workers.dev` until the visitor follows a link. If analytics ever come, the privacy notice ([M213](../../plan/milestones/M213-terms-and-privacy.md)) changes with them. *(Planned, T-293: Cloudflare Web Analytics becomes the one exception to this rule and to the one above, [usage-statistics.md](usage-statistics.md#visits-of-the-landing-page-planned-t-293).)*
+- Rule: plain HTML and CSS, no JavaScript of its own — the page has nothing that needs it.
+- Rule: no cookies, no third-party fonts and no third-party script but one: Cloudflare Web Analytics counts the visits *(T-293, [usage-statistics.md](usage-statistics.md#visits-of-the-landing-page-t-293))*. Without it the page makes no request outside `www.halitestudios.workers.dev` until the visitor follows a link. What it collects is in [Terms and privacy](terms-and-privacy.md#text), and the two change together.
 - Rule: the page works without a service worker and is not offline (it is a website, not the app).
 - Rule: the fonts are published with their OFL licence files next to them; the site's own licence (all rights reserved) covers the page and the screenshots, not the fonts.
 - No ADR, no dependency and no change of the app come with the page; the app only links it (About → *Homepage*, [settings.md](settings.md#about-and-feedback-m101)) and so does the README.
