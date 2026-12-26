@@ -35,7 +35,7 @@ An opening is one check of the browser for a new version: it asks the server for
 
 What the number means: **openings, not people**. Not counted: an opening without a network, and a return to an app that was still running. Counted too: the author's own openings, and probably an opening of the guide or the terms on a device that already has the app. An iPad often says that it is a Mac, so tablets are undercounted.
 
-### Visits of the landing page *(planned, T-293)*
+### Visits of the landing page *(T-293)*
 
 - Rule: the four Setlist pages (`/setlist/` and its `sk`, `cs` and `de` pages) load the script of Cloudflare Web Analytics. The studio home page does not.
 - Rule: the script stores no cookie and nothing else in the browser, so the page has no consent banner. This is checked in a browser before the page is published; if it is not true, the script is not published.
@@ -56,15 +56,12 @@ What the number means: a visit is a page view that came from another website or 
 
 - Rule: the text of [Terms and privacy](terms-and-privacy.md) says what is counted before or at the moment the counting starts, in all four languages.
 
-The lines about hosting and about the openings of the app are in its *Text* part since T-292. With T-293, one more line:
-
-> - The Setlist page on the Halite Studios website counts visits with Cloudflare Web Analytics: the page, the country, the device, the system, the browser and the website you came from. It uses no cookies. The app does not contain this tool.
+The lines are in its *Text* part: hosting and the openings of the app (T-292), the visits of the landing page (T-293).
 
 ## Notes for Design / Engineering
 
 - **T-292** is built: `worker/src/app-opening.js` and `device.js`; how it fits: [ARCHITECTURE.md](../../../ARCHITECTURE.md#the-server), *Openings of the app*. A preview counts nothing, so the counting is tried only after the merge: open prod on a computer and on an iPhone and read the openings by SQL (this also confirms that Safari sends `Service-Worker: script`). A test with `curl` must send the header.
-- **T-293** changes the *Text* part of [terms-and-privacy.md](terms-and-privacy.md#text), the four pages of `app/terms/` with their *Last updated*, and `VERSION` in `sw.js`.
-- The site in Web Analytics is for `www.halitestudios.workers.dev`; Cloudflare's documentation does not say whether a `workers.dev` address is accepted, so this is tried first. Look at what the script sends; if it also sends load times, the privacy text names them. The token in the snippet is public, not a secret. Previews of the page may send visits too: the report filters by the prod address.
+- **T-293** is built: one script tag at the end of the four pages in `halite-studios`. Web Analytics has the site `www.halitestudios.workers.dev` (added by the CEO on 2026-12-26); the token in the tag is public, not a secret. Tried in a browser on 2026-12-26: the script stores nothing (no cookie, no storage) and sends the page's address and load times. A preview of the page may send visits too: a report filters by the prod address.
 - **T-294.** Read through the Cloudflare connector: Analytics Engine by its SQL API (sum `_sample_interval`, do not count rows), Web Analytics by GraphQL (`rumPageloadEventsAdaptiveGroups`). Tried on 2026-12-26: both answer, still empty. Live rooms need the admin token of the skill `live-room-admin`.
 
 ## Out of scope
