@@ -1,7 +1,7 @@
 # M313 close — Usage statistics
 
 - **Description:** Close of M313: end-of-milestone architecture review, statuses, compaction of the usage statistics spec and the M313 milestone file.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#433](https://github.com/besnik/setlist/pull/433)
 - **Date:** 2026-12-26
 
 ## Lead runs
