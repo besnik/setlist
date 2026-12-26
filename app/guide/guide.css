@@ -373,6 +373,11 @@
   text-anchor: middle;
 }
 
+/* The German names are too long for the drawing at its usual size. */
+.guide-picture:lang(de) :is(.pic-text, .pic-button-label) {
+  font-size: 12px;
+}
+
 .pic-window,
 .pic-sheet {
   fill: var(--color-surface);

@@ -9,7 +9,7 @@ export const HOMEPAGE_URL = 'https://www.halitestudios.workers.dev/setlist/';
 
 /** The languages each page is translated to, besides English (a unit test compares the app's own pages with the files; the homepage lives in the repository halite-studios). */
 export const TRANSLATIONS = Object.freeze({
-  guide: /** @type {readonly string[]} */ (['sk', 'cs']),
+  guide: /** @type {readonly string[]} */ (['sk', 'cs', 'de']),
   terms: /** @type {readonly string[]} */ (['sk', 'cs', 'de']),
   homepage: /** @type {readonly string[]} */ (['sk', 'cs']),
 });
