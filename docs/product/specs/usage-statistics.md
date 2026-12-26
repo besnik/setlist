@@ -1,6 +1,6 @@
 # Usage statistics
 
-- **Status:** draft
+- **Status:** approved
 
 <!-- How the author sees whether anybody uses Setlist (M313): openings of the app, visits of the landing page, live rooms.
      The live room's own counts: live-room.md, Privacy. Decision: ADR P-0018. -->

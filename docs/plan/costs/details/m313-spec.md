@@ -1,7 +1,7 @@
 # M313 spec — Usage statistics
 
 - **Description:** Spec of the usage statistics, ADR P-0018, tasks T-292–T-294.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#427](https://github.com/besnik/setlist/pull/427)
 - **Date:** 2026-12-26
 
 ## Lead runs
