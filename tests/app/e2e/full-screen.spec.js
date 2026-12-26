@@ -167,6 +167,7 @@ test('the Song view has its own full screen, from the More menu', async ({ page 
 
   await test.step('the corner toggle turns it off, remembered after a reload', async () => {
     await page.goto('./#/song/sample-greensleeves');
+    await expect(title(page)).toHaveText('Greensleeves'); // not the More button of the Songs screen
     await more(page).click();
     await page.getByRole('menuitem', { name: 'Full screen' }).click();
     await expectSongFull(page, true);

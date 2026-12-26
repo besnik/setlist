@@ -51,6 +51,14 @@ Every review checks this — light and full QA, and the GM's structure questions
 
 The PR names the count and the reasons under *How it was verified* (`open-pr` skill).
 
+### Wait for the new screen
+
+After a change of address (`page.goto('./#/…')`, a tapped link, Back) the old screen stays on the page until the data of the new one are loaded. A check that the old screen passes too is no wait: the test then taps or measures the old screen and fails now and then, mostly on WebKit in CI.
+
+- First wait for something **only the new screen has**: its heading, the song's title, the setlist's name. Not a count of rows, a *More* button or a key chip that both screens have.
+- Read the address with a retrying assertion (`toHaveURL`, `expect.poll`), not once with `page.evaluate`, unless the test has already waited for the new screen.
+- To reproduce such a failure, put a delay before `screen.load` in `app/src/ui/router.js` of a scratch copy; never commit it.
+
 ### Screen sizes
 
 - **One layout sweep** (`tests/app/e2e/layout.spec.js`) opens every screen at 320 px in every offered language, and on a wide screen, and checks that nothing overflows, no label of a button is cut and the touch targets are large enough. It names the texts by their keys (`t('common.play')`), so a new language joins it once it is offered.

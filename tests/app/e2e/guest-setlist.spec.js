@@ -97,10 +97,12 @@ test('a guest setlist is played offline, stays out of the library, is replaced a
     await page.getByRole('button', { name: 'Next song' }).click();
     await expect(title).toHaveText('<img src=x>');
     await page.getByRole('button', { name: 'Close' }).click();
+    await expect(resume).toHaveAttribute('href', '#/play/guest/two');
     await receive('Club', roomSetlist('Saturday', [FRIDAY.songs[0], FRIDAY.songs[2]]));
     await page.goto('./#/play/guest/two');
-    await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
-    expect(await page.evaluate(() => location.hash)).toBe('#/band');
+    await expect(page).toHaveURL(/#\/band$/);
+    // Play, not Continue: the Band screen drawn again, not the one shown before.
+    await expect(play).toHaveAttribute('href', '#/play/guest/sample-amazing-grace');
   });
 
   await test.step('Remove asks first; then its address shows the Band screen', async () => {
@@ -115,7 +117,7 @@ test('a guest setlist is played offline, stays out of the library, is replaced a
     await expect(play).toHaveCount(0);
     expect(await inStore(page, 'guest', 'getAll')).toEqual([]);
     await page.goto('./#/play/guest/two');
+    await expect(page).toHaveURL(/#\/band$/);
     await expect(page.getByRole('heading', { name: 'Live room' })).toBeVisible();
-    expect(await page.evaluate(() => location.hash)).toBe('#/band');
   });
 });

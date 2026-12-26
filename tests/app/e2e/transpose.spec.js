@@ -86,6 +86,7 @@ test('the key chip opens and closes the transpose panel', async ({ page }) => {
   // Escape outside the panel closes the Song view as before.
   await page.keyboard.press('Escape');
   await expect(page).not.toHaveURL(/#\/song\/plain$/);
+  await expect(page.getByRole('heading', { name: 'Songs', exact: true })).toBeVisible();
 
   // −1 / +1 move one semitone and every chord follows, keeping its column; the chip and the
   // result show "<original> → <new>"; past ±11 the transposition is 0 again (unit-tested).
