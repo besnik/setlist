@@ -20,9 +20,9 @@ const worker = readFileSync(new URL('../../../app/sw.js', import.meta.url), 'utf
 // and the names of the browser and the phone, by the language of the guide.
 const SAME_EVERYWHERE = ['ChordPro', 'A−', 'A+'];
 const NAMES_OUTSIDE_APP = {
-  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Open as Web App', 'Install Setlist'],
-  sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu', 'Otvoriť ako webovú apku'],
-  cs: ['Nainstalovat a vytvořit zástupce', 'Nainstalovat', 'Sdílet', 'Přidat na plochu', 'Otevřít jako webovou aplikaci'],
+  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Open as Web App', 'Next', 'Install Setlist'],
+  sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu', 'Otvoriť ako webovú apku', 'Ďalej'],
+  cs: ['Nainstalovat a vytvořit zástupce', 'Nainstalovat', 'Sdílet', 'Přidat na plochu', 'Otevřít jako webovou aplikaci', 'Další'],
 };
 
 /** One test for each page of the guide: `check` gets the page's HTML and the page. */

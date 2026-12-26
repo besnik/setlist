@@ -403,7 +403,6 @@
 .pic-dots,
 .pic-lines,
 .pic-rule,
-.pic-button-line,
 .pic-arrow {
   fill: none;
   stroke: currentColor;
@@ -423,11 +422,6 @@
 
 .pic-lines {
   stroke-width: 8;
-}
-
-.pic-button-line {
-  stroke: var(--color-on-accent);
-  stroke-width: 6;
 }
 
 .pic-arrow {
