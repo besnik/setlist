@@ -55,7 +55,7 @@ Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are don
 
 - Rule: there is one German for all countries, under the name **Deutsch**, with the flag of Germany; `de-DE`, `de-AT` and `de-CH` all count as `de`. It is written with `ß`, by the spelling of Germany and Austria.
 - Rule: the reader is addressed with "du" ("Wähle Songs aus"), buttons are in the infinitive ("Speichern", "Abbrechen").
-- Rule: a sentence avoids the gender of a person by its wording; no forms with a star, a colon or a slash ("Musiker*innen").
+- Rule: a sentence avoids the gender of a person by its wording; no forms with a star, a colon or a slash ("Musiker*innen"). So *Bandleader* stands only as the label of the leader; a sentence speaks of the person who leads the room ("die Person, die den Raum leitet") or goes without them.
 - Rule: quotes are „ and “.
 - Rule: a long compound word that does not fit is replaced by a shorter word, as in the other languages. A word broken in the middle without a hyphen counts as one that does not fit; the layout sweep does not see it, so it is checked by eye on screenshots at 320 px.
 - Rule: `ß` counts as `ss` in the search and in tags, and German names of song parts start a chord line; both in every language of the app ([songs.md](songs.md)).
@@ -98,9 +98,9 @@ Planned in [M312](../../plan/milestones/M312-german.md); until its tasks are don
 
 ### Vocabulary
 
-One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Slovak and Czech confirmed by the CEO (2026-12-25); the German column is a proposal, confirmed in T-286 before the texts are written.
+One word for one thing in the whole app, in the guide, in *Terms and privacy* and on the landing page. Confirmed by the CEO: Slovak and Czech (2026-12-25), German (2026-12-26); the native reader of [M312](../../plan/milestones/M312-german.md) may still advise a change of a German word.
 
-| English | Slovak | Czech | German *(M312, proposed)* |
+| English | Slovak | Czech | German *(M312)* |
 |---|---|---|---|
 | song, Songs | pieseň, Piesne | píseň, Písně | Song, Songs |
 | songbook, library | knižnica | knihovna | Bibliothek |
@@ -114,7 +114,7 @@ One word for one thing in the whole app, in the guide, in *Terms and privacy* an
 | private note | súkromná poznámka | soukromá poznámka | private Notiz |
 | Band | Kapela | Kapela | Band |
 | live room (heading / in a sentence) | Live room / miestnosť | Live room / místnost | Live room / Raum |
-| leader, member | kapelník, člen | kapelník, člen | Bandleader, Mitglied |
+| leader, member | kapelník, člen | kapelník, člen | Bandleader (only as a label, see [German](#german-m312)), Mitglied |
 | band access key | prístupový kľúč kapely | přístupový klíč kapely | Zugangsschlüssel der Band |
 | nickname | prezývka | přezdívka | Spitzname |
 | backup | záloha | záloha | Backup |
