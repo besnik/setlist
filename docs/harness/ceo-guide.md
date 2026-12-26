@@ -177,7 +177,7 @@ What is counted and what is not: the [spec](../product/specs/usage-statistics.md
 **A panel with the openings of the app** (once, then it stays):
 
 1. In **Metrics** of the Worker `setlist` choose **Edit** → **Add panel** → **Build panel** and switch from *Builder* to **SQL**.
-2. Replace the whole text with a query. It holds no period: *Metrics* adds the one chosen on the page, and a query with its own ends with an error. Openings per day:
+2. Replace the whole text with a query. It holds no period: *Metrics* adds the one chosen on the page, and a query with its own ends with an error. Openings per day, *Chart type* **Bar Chart** or **Timeseries**:
 
    ```sql
    SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, COUNT(*) AS openings
@@ -185,7 +185,7 @@ What is counted and what is not: the [spec](../product/specs/usage-statistics.md
    GROUP BY day ORDER BY day LIMIT 100
    ```
 
-   Openings by country; for the device, system or browser write `blob2`, `blob3` or `blob4` instead of `blob1`:
+   Openings by country, *Chart type* **Horizontal Bar** or **Top List** (*Bar Chart* and *Timeseries* need a time and end with an error); for the device, system or browser write `blob2`, `blob3` or `blob4` instead of `blob1`:
 
    ```sql
    SELECT blob1 AS country, COUNT(*) AS openings
