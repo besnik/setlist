@@ -78,7 +78,7 @@ async () => {
 
 **Live rooms:** `check` and `stats` of the skill [`live-room-admin`](../live-room-admin/SKILL.md#calls), with its rules. A 401 is normal outside the environment with the admin token: do not try to fix it, say that live rooms can be read only in *setlist-admin*.
 
-Without the Cloudflare connector, say so: visits are in the Cloudflare dashboard (*Web Analytics*), openings cannot be read without it.
+Without the Cloudflare connector, say so: send the CEO to the dashboard, step by step in [Usage statistics](../../../docs/harness/ceo-guide.md#usage-statistics) of the CEO guide.
 
 ## Report in chat
 
