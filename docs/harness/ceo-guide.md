@@ -35,7 +35,7 @@ You can write in Slovak; these are example openers.
 | Milestone finished (all its PRs merged) | "Uzavri M<ID>." (e.g. "Uzavri M101.") (skill `close-milestone`) |
 | Try a pull request before merging | In a **local** session in the `setlist` folder: "Ukáž mi PR <číslo>." (skill `preview-pr`) |
 | Live room: a band's key, live rooms, statistics | "Vytvor kľúč pre kapelu.", "Zruš kľúč K-008.", "Ktoré miestnosti sú živé?" … (skill `live-room-admin`; [Live room](#live-room)) |
-| How much Setlist is used | "Ukáž štatistiky." (last 30 days), "Ukáž štatistiky za 7 dní.", "Odkiaľ prichádzajú návštevy?", "Ukáž grafy." (a private page) — skill `usage-stats`; it needs the Cloudflare connector, and live rooms are in it only in the environment *setlist-admin*. Visits of the landing page alone: Cloudflare, *Web Analytics* — exact for the last 7 days, older ones and longer periods are estimates |
+| How much Setlist is used | "Ukáž štatistiky." … (skill `usage-stats`; [Usage statistics](#usage-statistics), also where to look in Cloudflare) |
 | Change to how we work, or feedback that should become a rule | "Uprav harness: …" (skill `update-harness`) |
 
 You do not have to name a skill or a path: the GM routes every request (bug, improvement or milestone — [which path](../plan/README.md#which-path)), says the path in one line in its first reply and goes on; redirect it if you want another. A clear, specific instruction is done right away, still with a task row and the spec updated. For anything unclear or bigger, the GM first sends a short plan and waits for your OK.
@@ -158,6 +158,48 @@ Sleduj PR #<číslo> a zapracuj moje komentáre.
 An automatic check (a hook in `.claude/settings.json`) stops agents from editing or committing outside a proper topic branch, from using wrong branch names or commit messages, and from pushing to `main`. It needs `python3` on the machine where Claude Code runs.
 
 Agents can push branches but cannot delete branches or force-push. A leftover branch you delete yourself at https://github.com/besnik/setlist/branches.
+
+## Usage statistics
+
+What is counted and what is not: the [spec](../product/specs/usage-statistics.md). Counting started on 2026-12-26.
+
+| You want to see | In Cloudflare | Through the AI |
+|---|---|---|
+| **Visits of the landing page**: how many, from which country, device, browser and website | [Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) → `www.halitestudios.workers.dev` | "Odkiaľ prichádzajú návštevy?" |
+| **Openings of the app**: how many, from which country, device, system and browser | [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) → `setlist` → **Metrics**, after you add a panel (below) | "Koľkokrát sa otvorila appka?" |
+| **Live rooms**: rooms, members, songs switched | *Data Studio*, [step by step with queries](../product/live-room-server.md#looking-at-the-data-data-studio); only read | "Ukáž štatistiky live room za 7 dní." in the environment *setlist-admin* |
+| **Everything together** | — | "Ukáž štatistiky." (last 30 days), "Ukáž štatistiky za 7 dní.", "Ukáž grafy." (a private page) |
+
+**Through the AI:** write it in a new session on `setlist`. It needs the Cloudflare connector (claude.ai, *Settings → Connectors*). Live rooms are in the report only in the environment *setlist-admin*; elsewhere the agent says that it cannot read them.
+
+**Web Analytics:** it opens with the last 24 hours; change the period above the chart. Keep it to **7 days**: a longer period is only an estimate and is far off with few visits. *Add filter* → *Exclude Bots* → *Yes* hides automated visits.
+
+**A panel with the openings of the app** (once, then it stays):
+
+1. In **Metrics** of the Worker `setlist` choose **Edit** → **Add panel** → **Build panel** and the SQL query.
+2. Paste a query. Openings per day:
+
+   ```sql
+   SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, COUNT(*) AS openings
+   FROM events.analyticsEngine.setlist_app_openings
+   WHERE timestamp >= NOW() - INTERVAL '30' DAY
+   GROUP BY day ORDER BY day LIMIT 100
+   ```
+
+   Openings by country; for the device, system or browser write `blob2`, `blob3` or `blob4` instead of `blob1`:
+
+   ```sql
+   SELECT blob1 AS country, COUNT(*) AS openings
+   FROM events.analyticsEngine.setlist_app_openings
+   WHERE timestamp >= NOW() - INTERVAL '30' DAY
+   GROUP BY country ORDER BY openings DESC LIMIT 20
+   ```
+
+3. **Save** the dashboard, e.g. as *Setlist openings*.
+
+The other charts in *Metrics* count all requests to the server, not openings of the app.
+
+**Reading the numbers:** openings and visits are not people, and your own are in them.
 
 ## Live room
 
