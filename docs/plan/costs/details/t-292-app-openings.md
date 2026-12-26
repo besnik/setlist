@@ -1,7 +1,7 @@
 # T-292 — Openings of the app
 
 - **Description:** The server counts openings of the app from requests for `sw.js`; privacy text in four languages.
-- **PR:** [#PRNUM](https://github.com/besnik/setlist/pull/PRNUM)
+- **PR:** [#428](https://github.com/besnik/setlist/pull/428)
 - **Date:** 2026-12-26
 
 ## Lead runs
