@@ -19,11 +19,13 @@ test('a tag is cleaned as a one-line field with one space between its words', ()
   assert.equal(cleanTag(' \t '), '');
 });
 
-// Rule (What a tag is): two tags are the same tag ignoring letter case and accents.
+// Rule (What a tag is): two tags are the same tag ignoring letter case and accents;
+// `ß` counts as `ss` (M312).
 test('the same tag ignores letter case and accents', () => {
   assert.equal(tagKey('Folk'), tagKey('folk'));
   assert.equal(tagKey('FOLK'), tagKey('folk'));
   assert.equal(tagKey('ľudovky'), tagKey('ludovky'));
+  assert.equal(tagKey('Spaß'), tagKey('Spass'));
   assert.notEqual(tagKey('folk'), tagKey('folks'));
 });
 
@@ -34,6 +36,7 @@ test('a song keeps its tags cleaned, once each and sorted', () => {
   assert.deepEqual(sortTags(['slow', 'Christmas', 'čaj', 'Cab', 'folk']), ['Cab', 'čaj', 'Christmas', 'folk', 'slow']);
   assert.deepEqual(songTags(['folk', ' Folk ', 'FOLK', '', '  ', 'Christmas']), ['Christmas', 'folk']);
   assert.deepEqual(songTags(['ľudovky', 'ludovky']), ['ľudovky']);
+  assert.deepEqual(songTags(['Spaß', 'Spass']), ['Spaß']);
   assert.deepEqual(songTags([]), []);
   const input = ['b', 'a'];
   songTags(input);

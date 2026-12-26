@@ -95,6 +95,15 @@ test('a label at the start of a chord line', () => {
   lyricLines(['Note: A', 'Sing: E', 'G R: C', 'Intro:', 'R: |', '1. x2', 'Intro: N.C.', 'Verse 2 G', 'Verse G', 'R:G C', 'R G C', '1 G C', 'R: G R:']);
 });
 
+// Rule (M312): German names of song parts are labels by the same rule.
+test('a German label at the start of a chord line', () => {
+  chordLines([
+    'Strophe: C G', 'Str. C G', 'Vers: Am', 'Kehrvers: G', 'Vorspiel: C G', 'Zwischenspiel: C G', 'Überleitung: Es B', 'Nachspiel: D',
+    'STR2.: C', 'überleitung: G', 'Strophe1: G',
+  ]);
+  lyricLines(['Strophe:', 'Strophe C G', 'Strophe 2: C', 'Vorspiel: |', 'Spiel: C', 'Verso: C']);
+});
+
 // Rule (M202): accepted false positive.
 test('a lyric line 1. A is a chord line', () => {
   chordLines(['1. A']);

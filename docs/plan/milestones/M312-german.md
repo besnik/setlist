@@ -1,6 +1,6 @@
 # M312 — Setlist in German
 
-- **Status:** not started — analysis and spec PR [#418](https://github.com/besnik/setlist/pull/418) 2026-12-26.
+- **Status:** in-progress — analysis and spec PR [#418](https://github.com/besnik/setlist/pull/418) 2026-12-26, approved by the CEO.
 - **Spec:** [languages.md — German](../../product/specs/languages.md#german-m312) and its [vocabulary](../../product/specs/languages.md#vocabulary); [songs.md — Search](../../product/specs/songs.md#search), [Song view](../../product/specs/songs.md#song-view-m003) (*Chord lines*) and [Song tags](../../product/specs/songs.md#song-tags-m203)
 - **ADR:** none; [P-0017](../../product/decisions/P-0017-translation-of-the-app.md) holds for every further language.
 - **Order:** **Phase 3** ([roadmap](../roadmap.md#phases)), after [M311](M311-guide-and-landing-translations.md).

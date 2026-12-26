@@ -26,12 +26,13 @@ export function toggleTag(query, key) {
 }
 
 /**
- * Lowercases the text and removes accents ('Pieseň' → 'piesen'), for matching.
+ * Lowercases the text, removes accents ('Pieseň' → 'piesen') and writes the German `ß`
+ * as `ss` ('Straße' → 'strasse'), for matching.
  * @param {string} text
  * @returns {string}
  */
 export function foldText(text) {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ß', 'ss');
 }
 
 /**
@@ -86,8 +87,9 @@ export function searchSongs(songs, query) {
 /**
  * Where the query's text first matches in `text`, by the rule of the search (ignoring
  * letter case, accents and spaces around the text), as indexes into `text` itself, so
- * a view can mark that part (songs.md, Search, T-150). Accents are folded one
- * character at a time, so the indexes stay those of the original text.
+ * a view can mark that part (songs.md, Search, T-150). The text is folded one
+ * character at a time, so the indexes stay those of the original text; a match that
+ * ends or starts in the middle of a `ß` (`ss`) takes the whole letter.
  * @param {string} text a title or an artist
  * @param {SongQuery} query
  * @returns {{ start: number, end: number } | null} end is exclusive; null when the
