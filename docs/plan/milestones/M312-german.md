@@ -23,7 +23,8 @@ On prod (`https://setlist.halitestudios.workers.dev/`): More → **Settings** �
 Not recorded elsewhere (the rest is in the specs):
 
 - German is published although no native speaker has read the texts, and the milestone is closed so (CEO, 2026-12-26). The plan was to merge T-287 and the tasks after it only after the reading; the reading is in the [inbox](../inbox.md), and its corrections will be a change of their own.
-- *Play mode* is "Spielmodus", though it also means a mode of a computer game: it goes with the button "Spielen" (CEO, 2026-12-26; rejected: "Bühnenmodus"). For *tag* the rejected word is "Schlagwort".
+- *Play mode* is "Spielmodus", though it also means a mode of a computer game: it goes with the button "Spielen" (CEO, 2026-12-26; rejected: "Bühnenmodus").
+- *Tag* stays the word for a tag in German, as in the other languages (CEO, 2026-12-26; rejected: "Schlagwort").
 - German law (an *Impressum*, a legal check of the liability text) is not dealt with: Setlist is a hobby project. *Terms and privacy* is only translated (CEO, 2026-12-26).
 - Accepted, rare: a line of lyrics with nothing but `Es`, `Des` or `As` is read as chords (analysis, 2026-12-26).
 
