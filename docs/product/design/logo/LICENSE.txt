@@ -1,0 +1,5 @@
+Copyright (c) 2026 Slavomir Hudak. All rights reserved.
+
+The Setlist logo and app icon are not covered by the MIT License of this
+repository. This applies to the files in this folder and to every image made
+from them, such as the icons in app/assets/icons/.
