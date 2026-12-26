@@ -11,7 +11,7 @@ export const HOMEPAGE_URL = 'https://www.halitestudios.workers.dev/setlist/';
 export const TRANSLATIONS = Object.freeze({
   guide: /** @type {readonly string[]} */ (['sk', 'cs', 'de']),
   terms: /** @type {readonly string[]} */ (['sk', 'cs', 'de']),
-  homepage: /** @type {readonly string[]} */ (['sk', 'cs']),
+  homepage: /** @type {readonly string[]} */ (['sk', 'cs', 'de']),
 });
 
 /**
