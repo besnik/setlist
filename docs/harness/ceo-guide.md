@@ -176,13 +176,12 @@ What is counted and what is not: the [spec](../product/specs/usage-statistics.md
 
 **A panel with the openings of the app** (once, then it stays):
 
-1. In **Metrics** of the Worker `setlist` choose **Edit** → **Add panel** → **Build panel** and the SQL query.
-2. Paste a query. Openings per day:
+1. In **Metrics** of the Worker `setlist` choose **Edit** → **Add panel** → **Build panel** and switch from *Builder* to **SQL**.
+2. Replace the whole text with a query. It holds no period: *Metrics* adds the one chosen on the page, and a query with its own ends with an error. Openings per day:
 
    ```sql
    SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, COUNT(*) AS openings
    FROM events.analyticsEngine.setlist_app_openings
-   WHERE timestamp >= NOW() - INTERVAL '30' DAY
    GROUP BY day ORDER BY day LIMIT 100
    ```
 
@@ -191,11 +190,12 @@ What is counted and what is not: the [spec](../product/specs/usage-statistics.md
    ```sql
    SELECT blob1 AS country, COUNT(*) AS openings
    FROM events.analyticsEngine.setlist_app_openings
-   WHERE timestamp >= NOW() - INTERVAL '30' DAY
    GROUP BY country ORDER BY openings DESC LIMIT 20
    ```
 
-3. **Save** the dashboard, e.g. as *Setlist openings*.
+3. **Add** the panel, then **Save** the dashboard, e.g. as *Setlist openings*.
+
+The vertical lines in the chart are deployments, not openings (*Chart settings* → *Show deployment markers* hides them). The number of openings is in the legend; a single day is only a small point.
 
 The other charts in *Metrics* count all requests to the server, not openings of the app.
 
