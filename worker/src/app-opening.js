@@ -9,6 +9,8 @@
 // The dataset `setlist_app_openings` (Analytics Engine, kept three months), one row per
 // opening: the time (Cloudflare's), blob1 the country, blob2 the kind of device, blob3 the
 // system, blob4 the browser. Never an address, the `User-Agent` itself or an identifier.
+// The skill `usage-stats` and the CEO guide read the columns by their number: never
+// reorder them, add a new one at the end.
 
 import { deviceOf } from './device.js';
 
