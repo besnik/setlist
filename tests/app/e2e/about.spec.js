@@ -94,7 +94,7 @@ test('About Setlist in the More menu opens the About screen and closes back', as
     await narrow.goto('./#/about');
     await expect(narrow.getByText('Your songs and setlists, ready for the stage.')).toBeVisible();
     await expect(narrow.getByText('Made by Slavomir Hudak · Halite Studios')).toBeVisible();
-    await expect(narrow.getByText('A problem, a question or an idea:')).toBeVisible();
+    await expect(narrow.getByText(/^If something is missing or not working, write to me\./)).toBeVisible();
     const href = new URL(await narrow.getByRole('link', { name: 'contact@halitestudios.dev' }).getAttribute('href'));
     const userAgent = await narrow.evaluate(() => navigator.userAgent);
     expect(href.protocol).toBe('mailto:');
@@ -105,7 +105,7 @@ test('About Setlist in the More menu opens the About screen and closes back', as
     await expect(homepage).toHaveAttribute('href', 'https://halitestudios.dev/playsetlist/');
     await expect(homepage).toHaveAttribute('target', '_blank');
     await expect(narrow.getByRole('link', { name: /Source code/ })).toHaveCount(0);
-    await expect(narrow.getByText('Free and open source under the MIT license.')).toBeVisible();
+    await expect(narrow.getByText('Break a leg!')).toBeVisible();
     expect(await narrow.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });
 });

@@ -24,10 +24,10 @@ test('the screen shows the card, Feedback and the note', () => {
   assert.match(html, /<p class="about-card__author">Made by Slavomir Hudak · Halite Studios<\/p>/);
   assert.match(html, /<p class="about-card__version">Version 2026\.12\.11<\/p>/);
   assert.match(html, /<h2[^>]*>Feedback<\/h2>/);
-  assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:contact@halitestudios\.dev\?subject=Setlist%20feedback" id="about-address">contact@halitestudios\.dev<\/a>/);
+  assert.match(html, /If something is missing or not working, write to me\.[^<]*<\/p>\s*<p class="about-contact__address"><a href="mailto:contact@halitestudios\.dev\?subject=Setlist%20feedback" id="about-address">contact@halitestudios\.dev<\/a>/);
   assert.doesNotMatch(html, /Or write to|Send feedback/);
   assert.match(html, /data-action="copy-address"><span class="about-copy__label">Copy address/);
-  assert.match(html, /Free and open source under the MIT license\. Your songs stay on this device unless you share or sync them\./);
+  assert.match(html, /Play it wrong twice, it(?:'|&#39;)s jazz :-\)<br>Break a leg!<\/p>/);
   assert.doesNotMatch(html, /tab-bar|open-more/);
 });
 

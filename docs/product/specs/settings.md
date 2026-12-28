@@ -78,8 +78,8 @@ A place for who makes Setlist, which version this is and how to write to the aut
   - a **card**: the app icon, the full name "Play Setlist" (the screen's heading, *Play* in the orange of the logo with every accent colour, T-298; [which name where](../writing-style.md#the-name-of-the-app)), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
   - the **User guide card** *(M211; CEO, 2026-12-19)*, right below the card of the app: an accent-framed link with a book icon, the title "User guide", the line "New here? Learn how to use Setlist." and "Open ›" at its end (the whole card is the target);
   - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://halitestudios.dev/playsetlist/`, M212), then the row **Terms and privacy** *(M213)*; there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only);
-  - **Feedback** (a section heading and a card; "Help and feedback" until M211), the last section *(CEO, 2026-12-19: after Links)*: the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
-  - a short muted text: "Free and open source under the MIT license. Your songs stay on this device unless you share or sync them."
+  - **Feedback** (a section heading and a card; "Help and feedback" until M211), the last section *(CEO, 2026-12-19: after Links)*: the line "If something is missing or not working, write to me. Just have a question, or something isn't clear? Don't hesitate to get in touch." *(T-299)*, below it the contact address as a link, and the button **Copy address**;
+  - a short muted **message to musicians** *(T-299; CEO, 2026-12-28)* in two lines: "Play it wrong once, it's a mistake. Play it wrong twice, it's jazz :-)" and "Break a leg!". It is not a translation: each language has a joke and a wish before a gig that musicians say in it (Slovak "Nech ti to dnes hrá!", Czech "Zlom vaz!", German "Toi, toi, toi!"). The license, the price and where the songs are stored are not repeated here: the landing page, *Terms and privacy* and the user guide say them
 - Rule: the version is shown here and as a small muted line below the song list of the Songs screen ([install-offline.md](install-offline.md#updates)).
 - Rule: the **address link** opens a new e-mail to the contact address in the user's mail app (`mailto:`) with the subject "Setlist feedback". The body starts with an empty line for the user's text, followed by one line with the app version and the browser's name and version (the browser's own user agent text, as the browser reports it; given the version or the user agent is not known, the word "unknown" in its place). The e-mail holds no songs, setlists or other data, and the user sees and can change the whole text before sending. One address, not a row per kind of message (CEO, 2026-12-11: one author, one address; the line and the address are one block, without a separate *Send feedback* row).
 - Rule: **Copy address** copies the address. The button reads "Copied" for 2 s (as *Copy to clipboard* of the AI prompt, [songs.md](songs.md#bringing-songs-in-m011)); given the clipboard refuses, then a line below shows "Could not copy. Select the address and copy it." and the address is selected, to copy by hand.
@@ -235,18 +235,18 @@ Chosen by the CEO from a prototype (2026-12-11): the **business card** layout. R
 │                                │
 │ Feedback                       │  last section
 │ ┌────────────────────────────┐ │
-│ │ A problem, a question or   │ │
-│ │ an idea:                   │ │
+│ │ If something is missing or │ │
+│ │ not working, write to me...│ │
 │ │ feedback@example.com       │ │  mailto link, accent;
 │ │ ┌──────────────┐           │ │  wraps anywhere
 │ │ │ Copy address │           │ │  plain pill
 │ │ └──────────────┘           │ │
 │ └────────────────────────────┘ │
 │                                │
-│  Free and open source under    │  muted, centered
-│  the MIT license. Your songs   │
-│  stay on this device unless    │
-│  you share or sync them.       │
+│  Play it wrong once, it's a    │  muted, centered
+│  mistake. Play it wrong twice, │
+│  it's jazz :-)                 │
+│  Break a leg!                  │
 └────────────────────────────────┘
 ```
 
