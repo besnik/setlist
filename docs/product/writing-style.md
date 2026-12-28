@@ -9,6 +9,19 @@ For every text a user or visitor reads outside the app's screens: *Terms and pri
 | README, landing page: features, privacy, questions | no author; the reader is "you" | friendly, short | "with no server in between" | "no server of mine" |
 | [User guide](specs/user-guide.md) | the reader is "you"; never speaks for the author | a friend from the band, exact in every step | "Tap *Save*." | "I recommend a backup." |
 
+## The name of the app
+
+The app has a full name, **Play Setlist**, and a short one, **Setlist** (CEO, 2026-12-28). *Setlist* alone is a common word that is hard to find among similar apps, and the address and the profiles read *playsetlist*; the short name is easier in long sentences.
+
+| Name | Where |
+|---|---|
+| **Play Setlist** | where the app introduces itself: the logo, the page titles, the heading of the About screen and of the user guide, the name when installing, the invitation to a live room, the first sentence of the landing page, of *Terms and privacy* and of the README, the profiles on social networks, the Google sign-in of sync |
+| **Setlist** | everywhere else a person reads about it: sentences, menus, messages, the label under the icon |
+| `setlist` | technical names, never changed for the public name: the repository, the database, the stored keys, the files |
+
+- Always two words with a capital P and S; *playsetlist* only in addresses and profile names.
+- The two colours (*Play* orange, *Setlist* in the text colour) belong to the logo and the name standing alone, never to a sentence.
+
 ## Rules
 
 - **Legal and security texts never say "I/me/my" or "we/us/our".** "I" is too personal, and "we" suggests a company; Setlist is a hobby app of a private person. Write "the author of Setlist" at the first mention, then "the author", or leave the person out. (Checked by machine: `SECURITY.md` by the project's check, *Terms and privacy* by a unit test.)

@@ -20,7 +20,7 @@ const worker = readFileSync(new URL('../../../app/sw.js', import.meta.url), 'utf
 // and the names of the browser and the phone, by the language of the guide.
 const SAME_EVERYWHERE = ['ChordPro', 'A−', 'A+'];
 const NAMES_OUTSIDE_APP = {
-  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Open as Web App', 'Next', 'Install Setlist'],
+  en: ['Install and create shortcut', 'Install', 'Share', 'Add to Home Screen', 'Open as Web App', 'Next', 'Install Play Setlist'],
   sk: ['Inštalovať a vytvoriť odkaz', 'Inštalovať', 'Zdieľať', 'Pridať na plochu', 'Otvoriť ako webovú apku', 'Ďalej'],
   cs: ['Nainstalovat a vytvořit zástupce', 'Nainstalovat', 'Sdílet', 'Přidat na plochu', 'Otevřít jako webovou aplikaci', 'Další'],
   de: ['Installieren und Verknüpfung erstellen', 'Installieren', 'Teilen', 'Zu Home-Bildschirm hinzufügen', 'Als Web-App öffnen'],
@@ -35,12 +35,12 @@ const attribute = (html, pattern) => pattern.exec(html)?.[1];
 const csp = (html) => attribute(html, /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/);
 
 test('the English guide is there, with its title', () => {
-  assert.match(ENGLISH, /<title>Setlist user guide<\/title>/);
+  assert.match(ENGLISH, /<title>Play Setlist user guide<\/title>/);
 });
 
 everyPage('the guide says its language and has a title, a description and the canonical address', (guide, { language, canonical }) => {
   assert.ok(guide.includes(`<html lang="${language}">`), `lang="${language}"`);
-  assert.match(guide, /<title>[^<]*Setlist[^<]*<\/title>/);
+  assert.match(guide, /<title>[^<]*Play Setlist[^<]*<\/title>/);
   const description = attribute(guide, /<meta name="description" content="([^"]+)">/);
   assert.ok(description && description.length > 20 && description.length <= 160, 'a description of up to 160 characters');
   assert.ok(guide.includes(`<link rel="canonical" href="${canonical}">`), 'the canonical address');
@@ -105,7 +105,7 @@ everyPage('the pictures are those of the English guide, with the names from the 
   assert.deepEqual(pictures(guide).map(drawing), pictures(ENGLISH).map(drawing));
   const names = new Set([...guide.matchAll(/<em>(.*?)<\/em>/g)].map((match) => match[1]));
   for (const [, text] of pictures(guide).join('').matchAll(/<text[^>]*>([^<]*)/g)) {
-    assert.ok(names.has(text) || /^setlist/i.test(text), `${text}: a name in a picture is written in its step too`);
+    assert.ok(names.has(text) || /^(?:play ?)?setlist/i.test(text), `${text}: a name in a picture is written in its step too`);
   }
 });
 

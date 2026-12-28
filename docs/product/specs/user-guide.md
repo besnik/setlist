@@ -42,7 +42,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 
 ### Contents *(M211)*
 
-- Rule: the guide starts with its title "Setlist user guide", one line of what Setlist is, and a **contents** list linking every chapter.
+- Rule: the guide starts with its title "Play Setlist user guide" (the name never breaks into two lines), one line of what Setlist is, and a **contents** list linking every chapter.
 - Rule: the chapters, in this order:
   1. **Install Setlist** — on Android (Chrome: *Install and create shortcut*, then *Install*), on iPhone and iPad (Safari: *Share → Add to Home Screen*, with *Open as Web App* left on; *Share* is in the menu next to the address or right in the bar), on a computer (Chrome or Edge: the install icon in the address bar, then *Next* or *Install* in the window that opens: Chrome asks *Next* first, Edge goes straight to *Install*, and the text names no browser for it). Every step has a picture (*UX and visual design*, T-281). Why to install: it opens like an app, works offline, and on iPhone keeps the songs safe from Safari's clean-up after about seven days ([install-offline.md](install-offline.md#good-to-know-affects-m005-and-m008)). That updates come by themselves, and what to do when the old version stays (T-282): open the app with a connection, close all its tabs and the installed app, open it again; a reload is not enough ([install-offline.md — Updates](install-offline.md#updates)); that the version is shown in *More → About Setlist*. That removing the app from the home screen deletes its songs. The languages of the app, where to change them, and that the guide is in the same languages, with the switch at its top (M311). Nothing about addresses, previews or test versions: they are not for the users of the guide (CEO, 2026-12-19).
   2. **Songs and setlists** — in a few lines each: add a song (the form, *Paste from clipboard*, the AI prompt), the chord format in one example, import a song file, make a setlist and play it in play mode. Points to *Help* (?) next to the fields for the details, so the guide does not repeat the form.
@@ -100,7 +100,7 @@ These rules hold for both static pages of the app, the guide and *Terms and priv
 
 ### Search engines *(M211)*
 
-- Rule: the prod guide can be found by search engines: it has the title "Setlist user guide", a `<meta name="description">` and a `<link rel="canonical">` to `https://playsetlist.halitestudios.dev/guide/`, and real headings for its chapters.
+- Rule: the prod guide can be found by search engines: it has the title "Play Setlist user guide", a `<meta name="description">` and a `<link rel="canonical">` to `https://playsetlist.halitestudios.dev/guide/`, and real headings for its chapters.
 - Rule *(M311)*: a page in another language has its own title, description and canonical link (`…/guide/sk`) in that language. Every page that exists in more languages names all of them, itself too, by `<link rel="alternate" hreflang="…">` with absolute prod addresses, and the English one also as `x-default`. The same holds for *Terms and privacy*.
 - Rule: a preview's guide is `noindex`, as every file of a preview ([environments.md — Search engines](environments.md#search-engines-m103)).
 - Rule: the guide is linked from the landing page ([landing-page.md](landing-page.md)); there is no second copy of its text there.
@@ -135,7 +135,7 @@ The layout:
 ┌────────────────────────────────┐
 │ ← Back                         │  link at the top, in the flow (scrolls away)
 │                                │
-│ Setlist user guide             │  h1
+│ Play Setlist user guide        │  h1
 │ Your songs and setlists,       │  muted, one line of what Setlist is
 │ ready for the stage.           │
 │                                │

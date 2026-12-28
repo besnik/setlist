@@ -31,6 +31,11 @@
   margin: var(--space-3) 0 0;
 }
 
+/* The first word of the name in the orange of the logo, whatever accent colour is chosen. */
+.about-card__play {
+  color: var(--color-brand);
+}
+
 .about-card__pitch {
   margin: var(--space-1) 0 0;
   color: var(--color-muted);

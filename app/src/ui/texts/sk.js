@@ -102,7 +102,7 @@ export default {
   'room.unavailable': 'Miestnosti teraz nie sú dostupné. Skús to neskôr.',
   'room.connecting': 'Pripája sa…',
   'room.reconnecting': 'Offline. Znova sa pripája…',
-  'room.invite': 'Vstúp do našej miestnosti „{name}“ v aplikácii Setlist.\nPIN {pin} (v aplikácii: Kapela → Vstúpiť do miestnosti)\nNemáš aplikáciu? {link}',
+  'room.invite': 'Vstúp do našej miestnosti „{name}“ v aplikácii Play Setlist.\nPIN {pin} (v aplikácii: Kapela → Vstúpiť do miestnosti)\nNemáš aplikáciu? {link}',
 
   // Words of the live room shared by its screens.
   'liveRoom.join': 'Vstúpiť do miestnosti',

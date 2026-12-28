@@ -29,6 +29,7 @@ const NOT_TEXTS = new Set(['Enter', 'Escape', 'NFD', 'not all', 'a, button', 'in
   'R:', // the mark of a chorus in a song's text (domain/chordpro.js)
   'room …', // the id of a room's place in play mode (domain/led-room.js)
   '\\n\\nSetlist … · …', // the version and the browser in the feedback e-mail, for the author (domain/feedback-mail.js)
+  'Play', // the first word of the name Play Setlist, in its own colour (ui/views/about-view.js)
   'raw text', // a state of the template reader (ui/html.js)
 ]);
 

@@ -48,6 +48,7 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M005); darker than the accent in light, so white text reads |
 | `--color-accent-fill-end` | `#c2410c` | `#ff7a4d` | The end of the fill's diagonal blend (`--color-accent-fill-gradient`, painted over the fill); the fill itself for a colour of its own, the pair's other colour for a pair (T-154) |
 | `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M005) |
+| `--color-brand` | `#e8501f` | `#ff7a4d` | *Play* in the full name Play Setlist, as in the logo; the same with every accent colour; large bold text only (T-297) |
 | `--color-warn` | `#a15c07` | `#f5b83d` | Warnings that are not errors: the warning chip and the ring of an unreadable chord (from T-101) |
 | `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord, of the open warning chip (from T-101) and of the warning line |
 | `--color-online` | `#2e9e5b` | `#4cc47c` | The dot of who is online in a live room, always beside the word (from T-222) |

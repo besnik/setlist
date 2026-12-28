@@ -14,8 +14,8 @@ Setlist is a Progressive Web App: it can be installed like an app on the phone, 
 
 - Rule: given Chrome on Android, when the user opens the app, then the browser offers to install it (its install banner or *Install and create shortcut* in the menu).
 - Rule: given Safari on iPhone, when the user taps *Share → Add to Home Screen*, then the home screen gets the icon and the name "Setlist".
-- Rule: given Chrome or Edge on Windows, when the user opens the app, then the browser offers to install it (icon in the address bar or *Install Setlist* in the menu).
-- Rule: the installed app has the name "Setlist" and the Setlist icon, opens in its own window without the browser's address bar, and starts on the Songs screen.
+- Rule: given Chrome or Edge on Windows, when the user opens the app, then the browser offers to install it (icon in the address bar or *Install Play Setlist* in the menu).
+- Rule: the installed app has the full name "Play Setlist", the short name "Setlist" (the label under its icon on a phone; [which name where](../writing-style.md#the-name-of-the-app)) and the Setlist icon, opens in its own window without the browser's address bar, and starts on the Songs screen.
 - Rule: the app has no install button of its own; installing is done through the browser.
 - Rule: the installed app follows the system light or dark theme like the browser tab.
 - Rule: the app can be used in portrait and landscape; the orientation is not locked.
@@ -62,7 +62,7 @@ Tokens: [design guidelines](../design/guidelines.md).
 - The icon (drawn by the CEO, T-280, 2026-12-25; it replaces the white "S" of T-155): the outline of a guitar pick with a setlist in it — three lines, a play triangle before the first one and dots before the others — off-white with a soft shadow, on a diagonal blend of orange from light (top left) to deep (bottom right), close to the blend of the filled accent buttons. Rejected: a round blend, a neon glow, other colours. The icon stays orange whatever accent colour is chosen in Settings.
 - One drawing for every device: it stays inside the central safe zone, so Android can cut the icon into a circle, a squircle or a rounded square without cutting the pick. There is a rounded icon for browsers and Windows, a full-bleed *maskable* one for Android and a full-bleed one for the iPhone home screen (which rounds the corners itself).
 - Rule: the browser tab of the app, the user guide and *Terms and privacy* shows a **small logo** — the same pick with a thicker outline and three plain lines, almost to the edge — because the full drawing cannot be read at 16 px.
-- Name and short name: "Setlist".
+- Name: "Play Setlist"; short name, also the name on the iPhone home screen: "Setlist", short enough for the label under the icon ([which name where](../writing-style.md#the-name-of-the-app), T-297).
 - Splash screen and window background (Android) are dark — a short dark splash is harmless in daylight and never blinds on a dark stage. The window bar follows the theme. On Windows in light mode the window may show the dark background for a moment while starting — accepted.
 - iPhone: status bar in the default style, content below it (no `viewport-fit=cover`).
 

@@ -14,7 +14,7 @@ What surrounds every screen: where the app lives, how it starts, how it adapts t
 
 - Rule: the app opens at the root of its address, `https://playsetlist.halitestudios.dev/`, and shows the Songs screen; previews of pull requests open at addresses of their own ([environments.md](environments.md#addresses-m103)).
 - Rule: the old address `https://besnik.github.io/setlist/` is no longer published ([environments.md](environments.md#publishing-prod-m103)).
-- Rule: the browser tab and the page title read "Setlist" (also in a preview: it is marked by its strip, [environments.md](environments.md#a-preview-is-marked-m103)).
+- Rule: the browser tab and the page title read "Play Setlist" ([the full name](../writing-style.md#the-name-of-the-app); also in a preview: it is marked by its strip, [environments.md](environments.md#a-preview-is-marked-m103)).
 - Rule: the app loads nothing from other websites (fonts and all assets come with the app).
 
 ### Language

@@ -9,7 +9,7 @@ test('the app opens and shows the song list', async ({ page }) => {
 
   await page.goto('./');
 
-  await expect(page).toHaveTitle('Setlist');
+  await expect(page).toHaveTitle('Play Setlist');
   await expect(page.getByRole('heading', { name: 'Songs' })).toBeVisible();
   expect(errors).toEqual([]);
 });

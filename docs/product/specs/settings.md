@@ -75,7 +75,7 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule: **About Setlist** is the last item of the More menu on the Songs screen and on the Setlists screen, after Settings (see [import-export.md — The More menu](import-export.md#the-more-menu)). Choosing it opens the About screen, address `#/about`, as a new history entry. Given that address is opened or reloaded, then the About screen shows. The Setlist screen and the Song view have no About item. The Settings screen has no About row (CEO, 2026-12-11: About is a menu item, not hidden in Settings).
 - Rule: the About screen has a back button at the top left (name "Back"). The back button, Escape, the browser's Back button and the Android back gesture lead to the screen it was opened from (the Songs or the Setlists screen, with its search text and scroll position as they were), as for the Settings screen. Given it was opened by its address, then the back button shows the Songs screen. It has no tab bar and no More button.
 - Rule: the screen shows, from the top:
-  - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
+  - a **card**: the app icon, the full name "Play Setlist" (the screen's heading, *Play* in the orange of the logo with every accent colour, T-297; [which name where](../writing-style.md#the-name-of-the-app)), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
   - the **User guide card** *(M211; CEO, 2026-12-19)*, right below the card of the app: an accent-framed link with a book icon, the title "User guide", the line "New here? Learn how to use Setlist." and "Open ›" at its end (the whole card is the target);
   - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://halitestudios.dev/playsetlist/`, M212), then the row **Terms and privacy** *(M213)*; there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only);
   - **Feedback** (a section heading and a card; "Help and feedback" until M211), the last section *(CEO, 2026-12-19: after Links)*: the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
@@ -213,7 +213,7 @@ Chosen by the CEO from a prototype (2026-12-11): the **business card** layout. R
 │ │          ┌────┐            │ │  card, centered:
 │ │          │icon│            │ │  app icon
 │ │          └────┘            │ │
-│ │          Setlist           │ │  h1
+│ │        Play Setlist        │ │  h1
 │ │ Your songs and setlists,   │ │  muted
 │ │   ready for the stage.     │ │
 │ │     ┌──────────────────┐   │ │

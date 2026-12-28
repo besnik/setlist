@@ -1,5 +1,5 @@
 // The About screen (product spec settings.md, "About and feedback"; UX "About screen",
-// M101): the back button, the card (the app icon, the name as the heading, one line
+// M101): the back button, the card (the app icon, the full name in the two colours of the logo as the heading, one line
 // the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
 // the status below), Links (the homepage and Terms and privacy) and the short text on the
@@ -42,7 +42,7 @@ export function aboutView({ version, mailto, address }) {
     ${backButton(t('common.back'))}
     <header class="about-card">
       <img class="about-card__icon" src="assets/icons/icon-192.png" alt="" width="72" height="72">
-      <h1 class="about-card__name">Setlist</h1>
+      <h1 class="about-card__name"><span class="about-card__play">Play</span> Setlist</h1>
       <p class="about-card__pitch">${t('about.pitch')}</p>
       <p class="about-card__author">${t('about.author')}</p>
       ${version ? html`<p class="about-card__version">${t('common.version', { version })}</p>` : ''}

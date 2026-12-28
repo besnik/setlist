@@ -25,7 +25,7 @@ A Slovak, Czech or German-speaking musician uses the whole app in their own lang
   - what the user wrote: songs, setlists, tags, notes, names;
   - the sample songs and the sample setlists, their names included (they are data, with the same ids on every device);
   - the AI prompt ([songs.md](songs.md#bringing-songs-in-m011)) and ChordPro directives;
-  - names: Setlist, ChordPro, YouTube, Google Drive, and the names of the languages in the *Language* setting;
+  - names: Play Setlist and Setlist, ChordPro, YouTube, Google Drive, and the names of the languages in the *Language* setting;
   - the names of exported files, the log, the description of the page for search engines (`index.html`), and the technical line of the feedback e-mail.
 - Rule: a text may stay in English on purpose where musicians use the English word or the language has no good one (CEO, 2026-12-25). Such a text is named in the language's own list, so it is told apart from a forgotten one.
 - Rule *(M311)*: the guide and *Terms and privacy* open in the language the app shows; one not translated yet opens in English ([user-guide.md — Languages](user-guide.md#languages-m311)).
