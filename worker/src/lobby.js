@@ -94,6 +94,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { AddressTries } from './address-tries.js';
 import { LABEL_PATTERN } from './band-key.js';
+import { dayOf } from './day.js';
 import { LIMITS } from './limits.js';
 import { PIN_PATTERN, randomPin } from './pin.js';
 
@@ -138,13 +139,6 @@ const REPORT_COLUMNS = Object.freeze({
   refusedRoomFull: 'refused_room_full',
   refusedMessages: 'refused_messages',
 });
-
-/**
- * The day of a moment in UTC.
- * @param {number} time milliseconds since 1970
- * @returns {string} `YYYY-MM-DD`
- */
-const dayOf = (time) => new Date(time).toISOString().slice(0, 10);
 
 /** The name of a count in the admin API: `rooms_created` → `roomsCreated`. */
 const countName = (column) => column.replace(/_(\w)/g, (_, letter) => letter.toUpperCase());

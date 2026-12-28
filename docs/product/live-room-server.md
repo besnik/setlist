@@ -122,7 +122,7 @@ Creates a room ([workflow](#create-a-room)).
 201 { "pin": "4821", "name": "Friday at the Anchor", "endsAt": "2026-12-22T19:30:00.000Z", "leaderToken": "<43 characters>" }
 ```
 
-- **Errors:** `key-invalid`, `too-many-tries`, `too-big`, `bad-request`, `busy`, `key-rooms-limit`, `key-daily-limit`, `update`, `method`.
+- **Errors:** `key-invalid`, `key-expired`, `too-many-tries`, `too-big`, `bad-request`, `busy`, `key-rooms-limit`, `key-daily-limit`, `update`, `method`.
 
 ### `GET /api/room/socket?v=1&pin=<PIN>`
 

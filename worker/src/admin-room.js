@@ -24,6 +24,7 @@
 import { error, json } from './answers.js';
 import { LABEL_PATTERN, hashKey, randomKey } from './band-key.js';
 import { LOBBY_NAME } from './create-room.js';
+import { dayOf } from './day.js';
 import { LIMITS } from './limits.js';
 
 /** A time of the Lobby (milliseconds) as the admin API shows it: ISO 8601 in UTC. */
@@ -38,15 +39,12 @@ const DEFAULT_STATS_DAYS = 30;
 /** The `until` of a key without an end. */
 const NEVER = 'never';
 
-/** A day in UTC as `YYYY-MM-DD`. @param {Date} date */
-const dayOf = (date) => date.toISOString().slice(0, 10);
-
 /** The last day of a new key when the call does not say: LIMITS.keyMonths from today (UTC). */
 function defaultUntil() {
   const date = new Date();
   // A day the month does not have (31 November) runs over into the next one: harmless here.
   date.setUTCMonth(date.getUTCMonth() + LIMITS.keyMonths);
-  return dayOf(date);
+  return dayOf(date.getTime());
 }
 
 /**
@@ -59,7 +57,7 @@ function readUntil(text) {
   if (text === null || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return { ok: false };
   const date = new Date(`${text}T00:00:00Z`);
   // 2027-02-30 is no date, or (in some engines) becomes 2 March: both are refused.
-  if (Number.isNaN(date.getTime()) || dayOf(date) !== text || text < dayOf(new Date())) return { ok: false };
+  if (Number.isNaN(date.getTime()) || dayOf(date.getTime()) !== text || text < dayOf(Date.now())) return { ok: false };
   return { ok: true, validUntil: text };
 }
 
