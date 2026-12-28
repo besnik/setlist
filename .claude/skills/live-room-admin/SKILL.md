@@ -19,7 +19,7 @@ Runs the production server's admin API. This is **operation, not development**: 
 ## Calls
 
 ```bash
-ADMIN=https://setlist.halitestudios.workers.dev/api/admin
+ADMIN=https://playsetlist.halitestudios.dev/api/admin
 call() { curl -sS --max-time 30 -w '\nHTTP %{http_code}\n' "$@"; }
 
 call "$ADMIN/check"                                  # the token works

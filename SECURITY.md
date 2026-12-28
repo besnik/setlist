@@ -17,7 +17,7 @@ You will get a reply as soon as possible and be kept informed about the fix.
   - **Sync** stores them in a hidden folder of your own Google Drive; the app talks to Google directly, with no server in between.
   - **A live room** sends the setlist with its songs, without your private notes, through the app's server (a Cloudflare Worker in [worker/](worker/)). The server deletes the room when it ends, at most 24 hours after it started; the limits and rules are in the [live room spec](docs/product/specs/live-room.md#security).
 
-  What is sent and kept is described in [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/#privacy).
+  What is sent and kept is described in [Terms and privacy](https://playsetlist.halitestudios.dev/terms/#privacy).
 - **What you type is shown as text, never run.** Every value is escaped before it reaches the page, and a Content Security Policy lets only the app's own scripts run (details: [ARCHITECTURE.md](ARCHITECTURE.md#security)).
 - **No secrets in the repository** — no passwords, tokens, API keys, private keys, certificates, `.env` files, connection strings or personal data, in code, config, tests, docs or examples. Use obvious placeholders (e.g. `YOUR_API_KEY`). Files that typically hold secrets are listed in `.gitignore`.
 - **Few dependencies** — every dependency is a deliberate decision, which keeps the attack surface small.

@@ -10,7 +10,7 @@ The guide, the landing page and the page *Terms and privacy* can be read in Slov
 
 ## Try it
 
-On prod (`https://setlist.halitestudios.workers.dev/`), with the app in Slovak: More → **About Setlist** → *User guide*, *Terms and privacy* and *Homepage* open in Slovak. The switch at the top of each page changes its language, and *Back* in the guide still leads to the About screen. The landing page for a Slovak or Czech post: `https://www.halitestudios.workers.dev/setlist/sk/` and `…/setlist/cs/`.
+On prod (`https://playsetlist.halitestudios.dev/`), with the app in Slovak: More → **About Setlist** → *User guide*, *Terms and privacy* and *Homepage* open in Slovak. The switch at the top of each page changes its language, and *Back* in the guide still leads to the About screen. The landing page for a Slovak or Czech post: `https://halitestudios.dev/playsetlist/sk/` and `…/playsetlist/cs/`.
 
 ## Scope
 

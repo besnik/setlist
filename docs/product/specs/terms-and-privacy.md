@@ -13,7 +13,7 @@ A user can read in a minute what Setlist is, that it comes with no warranty and 
 
 ### Where it lives *(M213)*
 
-- Rule: **one** static page of the app per language (English: `app/terms/index.html`), titled "Terms and privacy", published with every version of the app (CEO, 2026-12-19: one page, not two). Prod address: `https://setlist.halitestudios.workers.dev/terms/` (`…/terms` and `…/terms/index.html` lead there too); a preview has it at the same path of its address.
+- Rule: **one** static page of the app per language (English: `app/terms/index.html`), titled "Terms and privacy", published with every version of the app (CEO, 2026-12-19: one page, not two). Prod address: `https://playsetlist.halitestudios.dev/terms/` (`…/terms` and `…/terms/index.html` lead there too); a preview has it at the same path of its address.
 - Rule: the privacy part has its own anchor, `…/terms/#privacy`, so it can be given as the privacy policy address (Google sign-in of sync, [M214](../../plan/milestones/M214-google-production.md)).
 - Rule: it is the same version as the app around it and opens without the app's JavaScript, as the guide ([user-guide.md — Where it lives](user-guide.md#where-it-lives-m211)).
 

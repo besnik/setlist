@@ -37,7 +37,7 @@ What the number means: **openings, not people**. Not counted: an opening without
 
 ### Visits of the landing page *(T-293)*
 
-- Rule: the four Setlist pages (`/setlist/` and its `sk`, `cs` and `de` pages) load the script of Cloudflare Web Analytics. The studio home page does not.
+- Rule: the four Setlist pages (`/playsetlist/` and its `sk`, `cs` and `de` pages) load the script of Cloudflare Web Analytics. The studio home page does not.
 - Rule: the script stores no cookie and nothing else in the browser, so the page has no consent banner. This is checked in a browser before a change of the script or of the tool is published; if it is not true, the script is not published.
 - Rule: given the script is blocked or fails, then the page looks and works as before.
 - Rule: the app, the guide and *Terms and privacy* never load this script or another one from a third party: they share an address with the user's songs and the sign-in to Google Drive.

@@ -10,7 +10,7 @@ A German-speaking musician uses Setlist in German as a Slovak or Czech one does 
 
 ## Try it
 
-On prod (`https://setlist.halitestudios.workers.dev/`): More → **Settings** → *Language* → **Deutsch**. In *About* the guide, *Terms and privacy* and *Homepage* open in German. A song named *Straße* is found by `strasse`, and in a song the line `Strophe: C G` is highlighted and transposed as chords. The landing page for a German post: `https://www.halitestudios.workers.dev/setlist/de/`.
+On prod (`https://playsetlist.halitestudios.dev/`): More → **Settings** → *Language* → **Deutsch**. In *About* the guide, *Terms and privacy* and *Homepage* open in German. A song named *Straße* is found by `strasse`, and in a song the line `Strophe: C G` is highlighted and transposed as chords. The landing page for a German post: `https://halitestudios.dev/playsetlist/de/`.
 
 ## Scope
 

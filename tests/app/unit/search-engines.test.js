@@ -16,5 +16,5 @@ test('index.html has a description', () => {
 });
 
 test('index.html names the official address as canonical', () => {
-  assert.match(html, /<link rel="canonical" href="https:\/\/setlist\.halitestudios\.workers\.dev\/">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/playsetlist\.halitestudios\.dev\/">/);
 });

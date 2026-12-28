@@ -5,7 +5,7 @@
 // Pure logic, no browser APIs.
 
 /** The homepage in English: the Setlist landing page (M212). */
-export const HOMEPAGE_URL = 'https://www.halitestudios.workers.dev/setlist/';
+export const HOMEPAGE_URL = 'https://halitestudios.dev/playsetlist/';
 
 /** The languages each page is translated to, besides English (a unit test compares the app's own pages with the files; the homepage lives in the repository halite-studios). */
 export const TRANSLATIONS = Object.freeze({

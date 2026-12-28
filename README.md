@@ -5,7 +5,7 @@
 **Setlist and songbook app for guitarists and musicians.**
 Add your songs, create setlists and start your gig — even offline.
 
-> **Status:** ready to use — I keep adding to it. **[Visit the Setlist website](https://www.halitestudios.workers.dev/setlist/)**
+> **Status:** ready to use — I keep adding to it. **[Visit the Setlist website](https://halitestudios.dev/playsetlist/)**
 
 ## Showcase
 
@@ -62,7 +62,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 - **Bring songs in** — paste a ChordPro text and the form fills itself in. A ready-made AI prompt helps you turn a photo or a PDF of a song into such a text in any AI chat.
 - **Setlists** — build setlists for gigs, rehearsals or jam sessions and put the songs in order.
 - **Play mode** — one song full screen, the next one a tap or swipe away. Leave it and *Continue* exactly where you were.
-- **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, turns the songs, goes back to the setlist and starts another song. [Which key does what](https://setlist.halitestudios.workers.dev/guide/#keyboard).
+- **Hands-free with a foot pedal** — a Bluetooth pedal that sends keys, or any keyboard, turns the songs, goes back to the setlist and starts another song. [Which key does what](https://playsetlist.halitestudios.dev/guide/#keyboard).
 - **Readable on stage** — adjustable font size, columns on wide screens, full screen and printing a song. The screen stays on while you read.
 - **Live room** — share a setlist with your band through a temporary room: they join with a PIN and their screens follow yours from song to song. Starting a room is by invitation for now.
 - **Offline first** — your songs and setlists are stored on your own device, and once the app is loaded, you can read, edit and play them without a connection.
@@ -75,7 +75,7 @@ I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are
 
 Setlist is a Progressive Web App (PWA), so there is nothing to download from a store. You can use it either way:
 
-- **In the browser** — open **[setlist.halitestudios.workers.dev](https://setlist.halitestudios.workers.dev/)** on any phone, tablet or computer and start.
+- **In the browser** — open **[playsetlist.halitestudios.dev](https://playsetlist.halitestudios.dev/)** on any phone, tablet or computer and start.
 - **Installed like an app** — it then opens in its own window, with its own icon, and works offline.
   - **Android (Chrome):** menu → *Install app*.
   - **iPhone / iPad (Safari):** *Share* → *Add to Home Screen*.
@@ -95,12 +95,12 @@ Open the app once with a connection so it can store itself; after that it starts
 - **Your songs live on this device**, in this browser, unless you share or sync them. Back them up: **⋯ → Back up everything** on the Songs screen saves all songs and setlists to one file — keep a recent copy somewhere else.
 - **On iPhone**, Safari and the app added to the home screen keep separate songs. Safari may delete the data of a website that is not added to the home screen after about seven days without use — add Setlist to the home screen to keep your songs.
 - **Sync** is not a backup: a deleted song is deleted on every device. Keep making backups.
-- **A live room** needs an internet connection. Its setlist, with the songs, goes through the app's server and is deleted there when the room ends, after 24 hours at the latest. Everyone you let in keeps a copy on their device. More in [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/#privacy).
+- **A live room** needs an internet connection. Its setlist, with the songs, goes through the app's server and is deleted there when the room ends, after 24 hours at the latest. Everyone you let in keeps a copy on their device. More in [Terms and privacy](https://playsetlist.halitestudios.dev/terms/#privacy).
 - **Videos:** a song can link a YouTube video. Nothing is loaded until you tap *Play video*; then the player comes from YouTube. Videos need an internet connection.
 
 ## Contributing
 
-Ideas and feedback are welcome: write to skippovic@gmail.com or see [CONTRIBUTING.md](CONTRIBUTING.md).
+Ideas and feedback are welcome: write to contact@halitestudios.dev or see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

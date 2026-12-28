@@ -17,7 +17,7 @@ function readMailto(mailto) {
 
 // Rules: the contact address; the source code address stays for the guide.
 test('the contact address is the real address; the source code is the repository', () => {
-  assert.equal(FEEDBACK_ADDRESS, 'skippovic@gmail.com');
+  assert.equal(FEEDBACK_ADDRESS, 'contact@halitestudios.dev');
   assert.equal(SOURCE_CODE_URL, 'https://github.com/besnik/setlist');
 });
 
@@ -26,7 +26,7 @@ test('the contact address is the real address; the source code is the repository
 test('the e-mail goes to the address with the subject, the version and the browser', () => {
   const mail = readMailto(feedbackMailto({ subject: 'Setlist feedback', version: '2026.12.11', userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1' }));
   assert.deepEqual(mail, {
-    address: 'skippovic@gmail.com',
+    address: 'contact@halitestudios.dev',
     subject: 'Setlist feedback',
     body: '\n\nSetlist 2026.12.11 · Mozilla/5.0 (iPhone; CPU iPhone OS 18_0) Safari/604.1',
   });
@@ -41,7 +41,7 @@ test('an unknown version or browser reads unknown', () => {
 // cannot end the subject or the body early, and spaces are %20 (a "+" would show in some mail apps).
 test('every part is URL-encoded', () => {
   const address = feedbackMailto({ subject: 'Setlist feedback', version: '1', userAgent: 'A&b=c?d#e+f g' });
-  assert.match(address, /^mailto:skippovic@gmail\.com\?subject=Setlist%20feedback&body=[^&?#+ ]*$/);
+  assert.match(address, /^mailto:contact@halitestudios\.dev\?subject=Setlist%20feedback&body=[^&?#+ ]*$/);
   assert.equal(readMailto(address).body, '\n\nSetlist 1 · A&b=c?d#e+f g');
 });
 

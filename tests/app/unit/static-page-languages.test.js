@@ -28,11 +28,11 @@ test('the address of a page is that of its language, English when it is not tran
 // landing page in the language shown, each language in its own folder (with the final slash,
 // so no redirect).
 test('the address of the homepage is that of its language, English when it is not translated', () => {
-  assert.equal(homepageAddress('en'), 'https://www.halitestudios.workers.dev/setlist/');
-  assert.equal(homepageAddress('sk'), 'https://www.halitestudios.workers.dev/setlist/sk/');
-  assert.equal(homepageAddress('cs'), 'https://www.halitestudios.workers.dev/setlist/cs/');
-  assert.equal(homepageAddress('de'), 'https://www.halitestudios.workers.dev/setlist/de/');
-  assert.equal(homepageAddress('xx'), 'https://www.halitestudios.workers.dev/setlist/');
+  assert.equal(homepageAddress('en'), 'https://halitestudios.dev/playsetlist/');
+  assert.equal(homepageAddress('sk'), 'https://halitestudios.dev/playsetlist/sk/');
+  assert.equal(homepageAddress('cs'), 'https://halitestudios.dev/playsetlist/cs/');
+  assert.equal(homepageAddress('de'), 'https://halitestudios.dev/playsetlist/de/');
+  assert.equal(homepageAddress('xx'), 'https://halitestudios.dev/playsetlist/');
 });
 
 for (const folder of FOLDERS) {

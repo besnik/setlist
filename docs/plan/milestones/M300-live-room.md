@@ -10,7 +10,7 @@ A band shares a setlist and plays it together: the leader creates a temporary ro
 
 ## Try it
 
-A room needs a band access key: ask for one in a session of the environment with the admin token ("Vytvor kľúč pre kapelu."; [CEO guide](../../harness/ceo-guide.md#live-room)). Then on prod (`https://setlist.halitestudios.workers.dev/`): Band → **Start a room** on one device, open the link of **Share link** on another, let it in, tap *Play* on both and move to the next song. Lock and end the room; the setlist stays on the second device.
+A room needs a band access key: ask for one in a session of the environment with the admin token ("Vytvor kľúč pre kapelu."; [CEO guide](../../harness/ceo-guide.md#live-room)). Then on prod (`https://playsetlist.halitestudios.dev/`): Band → **Start a room** on one device, open the link of **Share link** on another, let it in, tap *Play* on both and move to the next song. Lock and end the room; the setlist stays on the second device.
 
 ## Scope
 

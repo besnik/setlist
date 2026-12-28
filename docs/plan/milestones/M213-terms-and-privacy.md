@@ -10,7 +10,7 @@ Before the app is shown to the public, users can read on one short page what the
 
 ## Try it
 
-In the app, *More → About Setlist → Terms and privacy* opens `https://setlist.halitestudios.workers.dev/terms/` in the same window, also offline; `…/terms/#privacy` is the privacy part (the address for Google in [M214](M214-google-production.md)). The guide links it in *Keep your songs safe*, the landing page in the answer *Where are my songs stored?*.
+In the app, *More → About Setlist → Terms and privacy* opens `https://playsetlist.halitestudios.dev/terms/` in the same window, also offline; `…/terms/#privacy` is the privacy part (the address for Google in [M214](M214-google-production.md)). The guide links it in *Keep your songs safe*, the landing page in the answer *Where are my songs stored?*.
 
 ## Key decisions
 

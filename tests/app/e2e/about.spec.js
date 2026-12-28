@@ -88,14 +88,14 @@ test('About Setlist in the More menu opens the About screen and closes back', as
     await expect(narrow.getByText('Your songs and setlists, ready for the stage.')).toBeVisible();
     await expect(narrow.getByText('Made by Slavomir Hudak · Halite Studios')).toBeVisible();
     await expect(narrow.getByText('A problem, a question or an idea:')).toBeVisible();
-    const href = new URL(await narrow.getByRole('link', { name: 'skippovic@gmail.com' }).getAttribute('href'));
+    const href = new URL(await narrow.getByRole('link', { name: 'contact@halitestudios.dev' }).getAttribute('href'));
     const userAgent = await narrow.evaluate(() => navigator.userAgent);
     expect(href.protocol).toBe('mailto:');
-    expect(href.pathname).toBe('skippovic@gmail.com');
+    expect(href.pathname).toBe('contact@halitestudios.dev');
     expect(href.searchParams.get('subject')).toBe('Setlist feedback');
     expect(href.searchParams.get('body')).toBe(`\n\nSetlist unknown · ${userAgent}`); // the dev server has no worker, so no version
     const homepage = narrow.getByRole('link', { name: /Homepage/ });
-    await expect(homepage).toHaveAttribute('href', 'https://www.halitestudios.workers.dev/setlist/');
+    await expect(homepage).toHaveAttribute('href', 'https://halitestudios.dev/playsetlist/');
     await expect(homepage).toHaveAttribute('target', '_blank');
     await expect(narrow.getByRole('link', { name: /Source code/ })).toHaveCount(0);
     await expect(narrow.getByText('Free and open source under the MIT license.')).toBeVisible();
@@ -178,7 +178,7 @@ for (const path of ['guide/', 'terms/']) {
   test(`Back of ${path} returns to where the page was opened from`, async ({ page }) => {
     await page.goto('./#/about');
     await expect(heading(page)).toBeVisible();
-    await page.goto(path, { referer: 'https://www.halitestudios.workers.dev/setlist/' });
+    await page.goto(path, { referer: 'https://halitestudios.dev/playsetlist/' });
     await page.getByRole('link', { name: 'Back', exact: true }).click();
     // The address is awaited with a retrying assertion: Back is history.back(), and a
     // one-shot read of location.hash could run on the guide page itself before the
@@ -208,7 +208,7 @@ test('Copy address copies the address and reads Copied for 2 seconds', async ({ 
   const before = await copyButton(page).boundingBox();
   await copyButton(page).click();
   await expect(copyButton(page)).toHaveAccessibleName('Copied');
-  expect(await page.evaluate(() => window.copied)).toBe('skippovic@gmail.com');
+  expect(await page.evaluate(() => window.copied)).toBe('contact@halitestudios.dev');
   await expect(status(page)).toHaveText('Copied');
   expect((await copyButton(page).boundingBox()).width).toBe(before.width);
   await page.clock.runFor(1900);
@@ -222,6 +222,6 @@ test('Copy address copies the address and reads Copied for 2 seconds', async ({ 
     await copyButton(page).click();
     await expect(status(page)).toHaveText('Could not copy. Select the address and copy it.');
     await expect(copyButton(page)).toHaveAccessibleName('Copy address');
-    expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('skippovic@gmail.com');
+    expect(await page.evaluate(() => window.getSelection()?.toString().trim())).toBe('contact@halitestudios.dev');
   });
 });

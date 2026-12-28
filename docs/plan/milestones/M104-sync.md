@@ -10,7 +10,7 @@ The songs and setlists of one musician are the same on all of their devices (lap
 
 ## Try it
 
-On prod (`https://setlist.halitestudios.workers.dev/`, not on a preview): Settings → *Sync* → **Connect Google Drive** on two devices, change a song on one, tap **Sync now** on both. Change the same song on both before syncing to see the conflict steps. The Google project is in *Testing*: only the test users added by the CEO can sign in.
+On prod (`https://playsetlist.halitestudios.dev/`, not on a preview): Settings → *Sync* → **Connect Google Drive** on two devices, change a song on one, tap **Sync now** on both. Change the same song on both before syncing to see the conflict steps. The Google project is in *Testing*: only the test users added by the CEO can sign in.
 
 ## Scope
 

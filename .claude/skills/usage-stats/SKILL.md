@@ -24,7 +24,7 @@ The period is the last 30 days, today included, or what the CEO asks for (1–90
 ```js
 async () => {
   const days = 30; // 1–90, today included
-  const host = 'www.halitestudios.workers.dev';
+  const host = 'halitestudios.dev';
   const DAY = 864e5;
   const iso = (time) => new Date(time).toISOString().slice(0, 19) + 'Z';
   const sqlTime = (time) => iso(time).slice(0, 19).replace('T', ' ');
@@ -86,7 +86,7 @@ In Slovak, short, tables only where they help:
 
 1. **First the answer:** openings, visits and live rooms in the period, in one or two sentences, with the change against the time before when there is enough data.
 2. **App:** openings per day (only days above zero; by weeks for more than 30 days), then country, device, system and browser.
-3. **Landing page:** visits per day, sources, languages (the page: `/setlist/` is English, `/setlist/sk/` Slovak…), country, device, system and browser. An empty source is "priamo alebo neznáme".
+3. **Landing page:** visits per day, sources, languages (the page: `/playsetlist/` is English, `/playsetlist/sk/` Slovak…), country, device, system and browser. An empty source is "priamo alebo neznáme".
 4. **Live rooms:** rooms, members, songs switched.
 5. **What to know about the numbers**, only what applies:
    - Openings are not people: one person opens the app many times. The CEO's own openings are in them; openings without a network are not.
@@ -95,7 +95,7 @@ In Slovak, short, tables only where they help:
    - `bots` are automated visits that Cloudflare recognized. They are not in the visits.
    - The app cannot tell bots: openings by system `Linux` with browser `other` are most likely tests by agents. Name them apart from the rest.
    - A day is a UTC day: it starts at 1:00 in Slovakia, in summer at 2:00.
-   - Counting started on 2026-12-26; there is nothing before.
+   - Counting started on 2026-12-26, on the landing page's address of today on 2026-12-28; there is nothing before.
 
 Do not draw conclusions from a few openings: say that it is too little to tell.
 

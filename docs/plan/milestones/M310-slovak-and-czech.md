@@ -11,7 +11,7 @@ A Slovak or Czech musician uses the whole app in their own language: the screens
 
 ## Try it
 
-On prod (`https://setlist.halitestudios.workers.dev/`), with a Slovak or Czech browser, the app is in that language at once. Settings → **Language** → choose another one: the screen changes at once, nothing is reloaded, and the choice stays after a restart.
+On prod (`https://playsetlist.halitestudios.dev/`), with a Slovak or Czech browser, the app is in that language at once. Settings → **Language** → choose another one: the screen changes at once, nothing is reloaded, and the choice stays after a restart.
 
 ## Scope
 
