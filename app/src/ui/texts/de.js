@@ -111,7 +111,7 @@ export default {
   'room.unavailable': 'Räume sind gerade nicht verfügbar. Versuche es später noch einmal.',
   'room.connecting': 'Verbinden…',
   'room.reconnecting': 'Offline. Wird neu verbunden…',
-  'room.invite': 'Komm in unseren Raum „{name}“ in Setlist.\nPIN {pin} (in der App: Band → Raum beitreten)\nNoch keine App? {link}',
+  'room.invite': 'Komm in unseren Raum „{name}“ in Play Setlist.\nPIN {pin} (in der App: Band → Raum beitreten)\nNoch keine App? {link}',
 
   // Words of the live room shared by its screens.
   'liveRoom.join': 'Raum beitreten',

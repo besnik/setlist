@@ -35,7 +35,7 @@ test('serves the app at the root of the address', async () => {
   const page = await fetch(`${base}/`);
   assert.equal(page.status, 200);
   assert.match(page.headers.get('content-type'), /^text\/html/);
-  assert.match(await page.text(), /<title>Setlist<\/title>/);
+  assert.match(await page.text(), /<title>Play Setlist<\/title>/);
   const script = await fetch(`${base}/src/main.js`);
   assert.match(script.headers.get('content-type'), /^text\/javascript/);
   const folder = await fetch(`${base}/src`, { redirect: 'manual' });
@@ -51,7 +51,7 @@ test('serves a page at every form of its address', async () => {
   for (const path of ['/guide/', '/guide/index.html', '/guide/?from=about']) {
     const page = await fetch(`${base}${path}`);
     assert.equal(page.status, 200, path);
-    assert.match(await page.text(), /<title>Setlist user guide<\/title>/, path);
+    assert.match(await page.text(), /<title>Play Setlist user guide<\/title>/, path);
   }
   const folder = await fetch(`${base}/guide`, { redirect: 'manual' });
   assert.equal(folder.status, 302);

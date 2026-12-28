@@ -24,13 +24,13 @@ const everyPage = (name, check) => {
 };
 
 test('the English page is there, with its title and the heading of the privacy part', () => {
-  assert.match(ENGLISH, /<title>Terms and privacy · Setlist<\/title>/);
+  assert.match(ENGLISH, /<title>Terms and privacy · Play Setlist<\/title>/);
   assert.match(ENGLISH, /<h2 id="privacy" class="guide-chapter">Privacy<\/h2>/);
 });
 
 everyPage('the page says its language and has a title, a description and the canonical address', (terms, { language, canonical }) => {
   assert.ok(terms.includes(`<html lang="${language}">`), `lang="${language}"`);
-  assert.match(terms, /<title>[^<]+ · Setlist<\/title>/);
+  assert.match(terms, /<title>[^<]+ · Play Setlist<\/title>/);
   const description = attribute(terms, /<meta name="description" content="([^"]+)">/);
   assert.ok(description && description.length > 20 && description.length <= 160, 'a description of up to 160 characters');
   assert.ok(terms.includes(`<link rel="canonical" href="${canonical}">`), 'the canonical address');

@@ -19,7 +19,7 @@ const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));
 test('the screen shows the card, Feedback and the note', () => {
   const html = view();
   assert.match(html, /data-action="back" aria-label="Back"/);
-  assert.match(html, /<h1 class="about-card__name">Setlist<\/h1>/);
+  assert.match(html, /<h1 class="about-card__name"><span class="about-card__play">Play<\/span> Setlist<\/h1>/);
   assert.match(html, /Your songs and setlists, ready for the stage\./);
   assert.match(html, /<p class="about-card__author">Made by Slavomir Hudak · Halite Studios<\/p>/);
   assert.match(html, /<p class="about-card__version">Version 2026\.12\.11<\/p>/);

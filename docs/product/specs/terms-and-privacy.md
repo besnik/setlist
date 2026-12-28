@@ -75,7 +75,7 @@ None.
 > **Terms and privacy**
 > Last updated <date>
 >
-> **What Setlist is.** A free, open-source app for guitarists and musicians. By using it you accept this page. Slovak law applies. This page is in several languages; if they differ, the English version applies.
+> **What Play Setlist is.** Play Setlist, or Setlist for short, is a free, open-source app for guitarists and musicians. By using it you accept this page. Slovak law applies. This page is in several languages; if they differ, the English version applies.
 >
 > **No warranty, no liability.** Setlist is provided as it is, without any warranty. To the full extent the law allows, the author of Setlist is not liable for any damage caused by using it or by not being able to use it — lost songs, a failed gig or anything else. It may change or stop at any time.
 >

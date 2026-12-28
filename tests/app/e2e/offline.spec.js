@@ -153,7 +153,7 @@ test('a failed update keeps the current version', async ({ context, page, server
 });
 
 /** Checks that the page is the guide with its look and fonts, and the title of the given version. */
-async function expectGuide(page, title = 'Setlist user guide') {
+async function expectGuide(page, title = 'Play Setlist user guide') {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   await expect(page.getByRole('link', { name: 'Back', exact: true })).toBeVisible();
   // guide.css applied: the contents are a card on the surface, not a bare list.
@@ -237,7 +237,7 @@ test('the user guide keeps the running version until the next start', async ({ c
   const restarted = await restart(context, server);
   await expectVersion(restarted, '2099.01.01');
   await restarted.goto(`${server.origin}/guide/`);
-  await expectGuide(restarted, 'Setlist user guide 2099.01.01');
+  await expectGuide(restarted, 'Play Setlist user guide 2099.01.01');
 });
 
 // Rule (Development): the dev server runs the app without a worker, so a reload shows
@@ -248,6 +248,6 @@ test('the dev server runs without a service worker', async ({ page }) => {
   expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
   await expect(page.locator('.version-line')).toHaveCount(0);
   await page.goto('./#/about');
-  await expect(page.getByRole('heading', { name: 'Setlist', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Play Setlist', level: 1 })).toBeVisible();
   await expect(page.locator('.about-card__version')).toHaveCount(0);
 });

@@ -21,7 +21,7 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 
 The page is one column of these sections, in this order. Their texts are in *Copy* below.
 
-1. **Header** — the Setlist icon and the name "Setlist", and on the right the language switch *(M311)*.
+1. **Header** — the Setlist icon and the full name "Play Setlist" in the two colours of the logo ([which name where](../writing-style.md#the-name-of-the-app), T-298), and on the right the language switch *(M311)*.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://playsetlist.halitestudios.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://playsetlist.halitestudios.dev/guide/` in the same tab.
    - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).
@@ -60,7 +60,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Search and sharing
 
-- Rule: the page has the title "Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://halitestudios.dev/playsetlist/` (with the `hreflang` links the only absolute addresses of the site's own pages).
+- Rule: the page has the title "Play Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://halitestudios.dev/playsetlist/` (with the `hreflang` links the only absolute addresses of the site's own pages).
 - Rule: headings are real headings (`h1` the headline, `h2` each section), so search engines and screen readers read the structure.
 - Search ranking is not a goal of the first version; there is no copy of the guide on the page.
 
@@ -112,18 +112,18 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 
 ### Title and description
 
-- `<title>`: Setlist — setlist and songbook app for guitarists and musicians
+- `<title>`: Play Setlist — setlist and songbook app for guitarists and musicians
 - `<meta name="description">`: Setlist and songbook app for guitarists and musicians. Add your songs, create setlists and start your gig — even offline.
 
 ### Header
 
 - Icon alt text: empty (decorative; the name stands next to it).
-- Name: Setlist
+- Name: Play Setlist (*Play* in `--color-accent`)
 
 ### Hero
 
 - Headline (`h1`): Your songs and setlists, ready for the gig
-- Line: Setlist is a simple songbook app for guitarists and musicians. Add your songs, build a setlist and play it on stage — even offline.
+- Line: Play Setlist is a simple songbook app for guitarists and musicians. Add your songs, build a setlist and play it on stage — even offline.
 - Buttons: **Open the app** · Read the guide
 - Status line: Free and ready to use — I keep adding to it.
 - Screenshot *song*, alt: A song with lyrics and highlighted chords

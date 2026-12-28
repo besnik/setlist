@@ -97,7 +97,7 @@ export default {
   'room.reconnecting': 'Offline. Connecting again…',
   // Share link: the message the leader sends to the band, three lines (\n ends a line).
   // "Band" and "Join a room" are the names of the tab and of the button.
-  'room.invite': 'Join our live room “{name}” in Setlist.\nPIN {pin} (in the app: Band → Join a room)\nNo app? {link}',
+  'room.invite': 'Join our live room “{name}” in Play Setlist.\nPIN {pin} (in the app: Band → Join a room)\nNo app? {link}',
 
   // Words of the live room shared by its screens: Band, Join a room, Start a room, the leader's room, the room in play mode, Settings.
   // The heading of the card on the Band screen.

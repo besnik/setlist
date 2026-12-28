@@ -25,6 +25,8 @@
   --color-accent-fill: var(--light-fill);
   --color-accent-fill-end: var(--light-fill-end);
   --color-on-accent: #ffffff;
+  /* The orange of the logo and of "Play" in the name; the same with every accent colour. */
+  --color-brand: #e8501f;
   /* Filled accent buttons: a soft diagonal blend of a pair's two colours; one colour
      for an accent of one colour (its end is its fill). */
   --color-accent-fill-gradient: linear-gradient(135deg, var(--color-accent-fill), var(--color-accent-fill-end));
@@ -135,6 +137,7 @@
   --color-accent-fill: var(--dark-fill);
   --color-accent-fill-end: var(--dark-fill-end);
   --color-on-accent: #0e1013;
+  --color-brand: #ff7a4d;
   --color-warn: #f5b83d;
   --color-warn-tint: #2a2210;
   --color-online: #4cc47c;
@@ -156,6 +159,7 @@
     --color-accent-fill: var(--dark-fill);
     --color-accent-fill-end: var(--dark-fill-end);
     --color-on-accent: #0e1013;
+    --color-brand: #ff7a4d;
     --color-warn: #f5b83d;
     --color-warn-tint: #2a2210;
     --color-online: #4cc47c;

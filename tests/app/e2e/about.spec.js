@@ -14,7 +14,7 @@ import { test, expect } from '@playwright/test';
 const hash = (page) => page.evaluate(() => location.hash);
 const entryIndex = (page) => page.evaluate(() => history.state?.index);
 // Exact: the guide's own heading "Setlist user guide" must not count as the About screen.
-const heading = (page) => page.getByRole('heading', { name: 'Setlist', level: 1, exact: true });
+const heading = (page) => page.getByRole('heading', { name: 'Play Setlist', level: 1, exact: true });
 const backButton = (page) => page.getByRole('button', { name: 'Back', exact: true });
 const copyButton = (page) => page.locator('[data-action="copy-address"]');
 const status = (page) => page.getByRole('status');
@@ -119,7 +119,7 @@ test('the User guide card opens the guide in the same window and Back returns to
   await expect(row).not.toHaveAttribute('target', /.*/);
   const pagesBefore = page.context().pages().length;
   await row.click();
-  await expect(page.getByRole('heading', { name: 'Setlist user guide', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Play Setlist user guide', level: 1 })).toBeVisible();
   expect(page.context().pages().length).toBe(pagesBefore);
   await page.goBack();
   await expect(heading(page)).toBeVisible();

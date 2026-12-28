@@ -55,5 +55,5 @@ test('every refusal has a line; an unknown one says live rooms are not available
 });
 
 test('the invitation holds the name, the link and the PIN, never the leader token', () => {
-  assert.equal(inviteText(ROOM, 'https://example.com/#/join/4821'), 'Join our live room “Friday gig” in Setlist.\nPIN 4821 (in the app: Band → Join a room)\nNo app? https://example.com/#/join/4821');
+  assert.equal(inviteText(ROOM, 'https://example.com/#/join/4821'), 'Join our live room “Friday gig” in Play Setlist.\nPIN 4821 (in the app: Band → Join a room)\nNo app? https://example.com/#/join/4821');
 });

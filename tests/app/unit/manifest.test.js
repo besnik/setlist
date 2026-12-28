@@ -31,7 +31,7 @@ test('the manifest has the permanent id, scope and start address', () => {
 // Rules (Install): the installed app is called "Setlist", opens in its own window,
 // starts with a dark splash and has no theme_color (the meta tags follow the theme).
 test('the manifest names the app and opens it in its own window', () => {
-  assert.equal(manifest.name, 'Setlist');
+  assert.equal(manifest.name, 'Play Setlist');
   assert.equal(manifest.short_name, 'Setlist');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.background_color, '#0e1013');

@@ -103,7 +103,7 @@ export default {
   'room.unavailable': 'Místnosti teď nejsou dostupné. Zkus to později.',
   'room.connecting': 'Připojuje se…',
   'room.reconnecting': 'Offline. Znovu se připojuje…',
-  'room.invite': 'Vstup do naší místnosti „{name}“ v aplikaci Setlist.\nPIN {pin} (v aplikaci: Kapela → Vstoupit do místnosti)\nNemáš aplikaci? {link}',
+  'room.invite': 'Vstup do naší místnosti „{name}“ v aplikaci Play Setlist.\nPIN {pin} (v aplikaci: Kapela → Vstoupit do místnosti)\nNemáš aplikaci? {link}',
 
   // Words of the live room shared by its screens.
   'liveRoom.join': 'Vstoupit do místnosti',

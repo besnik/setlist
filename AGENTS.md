@@ -5,7 +5,7 @@ This file is a **map**: keep it short and follow the links for details.
 
 ## Project
 
-**Setlist** — a minimalist, offline-first PWA for guitarists and musicians to manage songs and setlists and play gigs from them.
+**Setlist** (full name *Play Setlist*: [which name where](docs/product/writing-style.md#the-name-of-the-app)) — a minimalist, offline-first PWA for guitarists and musicians to manage songs and setlists and play gigs from them.
 Hobby project of the owner, planned to become open source (MIT). Product pitch: [README.md](README.md).
 
 ## Who you are

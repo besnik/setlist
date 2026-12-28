@@ -1,8 +1,8 @@
-# Setlist
+# Play Setlist
 
 <!-- Before changing this text, read docs/product/writing-style.md. -->
 
-**Setlist and songbook app for guitarists and musicians.**
+**Play Setlist is a songbook and setlist app for guitarists and musicians.**
 Add your songs, create setlists and start your gig — even offline.
 
 > **Status:** ready to use — I keep adding to it. **[Visit the Setlist website](https://halitestudios.dev/playsetlist/)**
@@ -79,7 +79,7 @@ Setlist is a Progressive Web App (PWA), so there is nothing to download from a s
 - **Installed like an app** — it then opens in its own window, with its own icon, and works offline.
   - **Android (Chrome):** menu → *Install app*.
   - **iPhone / iPad (Safari):** *Share* → *Add to Home Screen*.
-  - **Windows, macOS, Linux (Chrome or Edge):** the install icon in the address bar, or menu → *Install Setlist*.
+  - **Windows, macOS, Linux (Chrome or Edge):** the install icon in the address bar, or menu → *Install Play Setlist*.
 
 Open the app once with a connection so it can store itself; after that it starts without one. A few sample songs and a sample setlist are there for you to try.
 
