@@ -1,5 +1,5 @@
-// The Band screen (product spec live-room.md, Band tab, M300): the page header, the Live
-// room card and, below it, the card of the guest setlist (components/guest-setlist.js). The
+// The Band screen (product spec live-room.md, Band tab, M300): the page header with the
+// More button (Settings and About Setlist, T-297), the Live room card and, below it, the card of the guest setlist (components/guest-setlist.js). The
 // Live room card says how a room ended, then shows the rooms this device leads
 // (components/led-rooms.js, T-222) or the room it is in as a member
 // (components/member-room.js, T-223); in no room, a line of what a live room is with Join a
@@ -12,6 +12,7 @@ import { html } from '../html.js';
 import { bandKeyDialog } from '../components/band-key-dialog.js';
 import { warnLine } from '../components/form-lines.js';
 import { guestSetlistCard } from '../components/guest-setlist.js';
+import { BAND_MENU_ITEMS, moreButton, moreMenu } from '../components/menu.js';
 import { ledRoomBlocks } from '../components/led-rooms.js';
 import { isInRoom, memberRoomBlock } from '../components/member-room.js';
 import { tabBar } from '../components/tab-bar.js';
@@ -51,6 +52,7 @@ export function bandView({ online, now, ...card }) {
         <div class="page-header__text">
           <h1>${t('tabs.band')}</h1>
         </div>
+        <div class="page-header__actions">${moreButton()}</div>
       </header>
     </div>
     <section class="band-card" aria-labelledby="live-room-heading">
@@ -62,6 +64,7 @@ export function bandView({ online, now, ...card }) {
     <div id="${BAND_GUEST_ID}">${bandGuest({ now, ...card })}</div>
     <div id="${BAND_QUESTION_ID}"></div>
     ${bandKeyDialog({ confirm: t('common.continue') })}
+    ${moreMenu(BAND_MENU_ITEMS)}
     ${tabBar('band')}
   `;
 }

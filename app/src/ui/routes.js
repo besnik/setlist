@@ -159,8 +159,8 @@ const CLOSE = {
   join: { backFrom: ['band'], to: () => BAND_HASH },
   'export-songs': { backFrom: ['songs'], to: () => '' },
   'export-setlists': { backFrom: ['setlists'], to: () => SETLISTS_HASH },
-  settings: { backFrom: ['songs', 'setlists'], to: () => SONGS_HASH },
-  about: { backFrom: ['songs', 'setlists'], to: () => SONGS_HASH },
+  settings: { backFrom: ['songs', 'setlists', 'band'], to: () => SONGS_HASH },
+  about: { backFrom: ['songs', 'setlists', 'band'], to: () => SONGS_HASH },
 };
 
 /**

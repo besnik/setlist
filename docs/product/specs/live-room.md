@@ -21,6 +21,7 @@ A band plays one setlist together from their own phones and tablets. The leader 
 
 - Rule: **Band** is the third tab at the bottom, after Songs and Setlists, with the address `#/band`. The tab bar rules of [setlists.md — Navigation](setlists.md#navigation-m006) hold for all three tabs (switching replaces the address; each screen keeps its scroll position while the app is open; the tab bar only on these three screens).
 - Rule: the Band screen is the home of the band features; it holds cards: **Live room** and, below it, the setlist kept from the last room. No "coming soon" cards.
+- Rule: the header of the Band screen has the More button, as the Songs and the Setlists screen, with **Settings** and **About Setlist** ([import-export.md](import-export.md#the-more-menu); CEO, 2026-12-28, T-297). A live room goes on while they are open, and their back button leads back to the Band screen.
 - Rule: the Live room card shows one of these states:
   - **nothing yet** — a line of what a live room is, and the buttons **Join a room** and **Start a room**;
   - **rooms you lead** — for each live room this device leads (one: a device is in one room at a time): the room name, the PIN, the number of members let in with "· Locked" while it is locked, who wants to join ("Zuzka wants to join", "3 people want to join") with *Play* (play mode at the room's current song) and *Open room* (the leader's room screen, where requests are answered). Neither *Join a room* nor *Start a room* is shown: a device is in one room at a time and ends it first;
@@ -240,7 +241,7 @@ The CEO chose the look of every part from clickable prototypes with 2–3 varian
 
 The accent fill marks the button most people need next; the others are plain outline, and what removes or ends something never looks like the main button.
 
-- **Band tab and the Live room card:** one surface card with a live-signal icon at its heading, the line what a live room is, then *Join a room* (accent, first: most of a band only joins) and *Start a room*. The tab has an icon of two people; the header has no Add and no More button.
+- **Band tab and the Live room card:** one surface card with a live-signal icon at its heading, the line what a live room is, then *Join a room* (accent, first: most of a band only joins) and *Start a room*. The tab has an icon of two people; the header has the More button at the right (T-297) and no Add button.
   - A room is a block of the card: the name, the state in small muted text with a dot, a leader's PIN at the right, then its buttons with *Play* in the accent. Who wants to join, the offline line and how a room ended are warning lines.
   - After the room the guest setlist is a second card with the same look: *Play* and *Save to my library* side by side, *Remove* a quiet text button below them.
   - Rejected: large rows with an explanation (too much room), a PIN field right on the card (the nickname needs a second step anyway), the guest setlist as a block of the first card, *Save* or *Remove* in a More menu (saving is hidden) or as equal buttons (*Remove* right beside *Play*).

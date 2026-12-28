@@ -1,5 +1,5 @@
 // The Settings screen (product spec settings.md, "Settings screen" and "Reset data"):
-// opened from the More menu of the Songs and the Setlists screen. It loads the device's
+// opened from the More menu of the Songs, the Setlists and the Band screen. It loads the device's
 // preferences it shows. Chord notation (Chords, M10) is saved as soon as a value is
 // chosen (setChordNotation); every screen shown after it reads it (T-088). Show videos
 // in play mode (Play mode, T-095) is saved as soon as the box is changed
@@ -12,7 +12,7 @@
 // position, the focus on the row, the Sync card moved over as it is, so what it waits for
 // goes on. Not possible while a sync runs.
 // The back button and Escape close it: back in the history when it was opened from
-// the Songs or the Setlists screen (that screen then shows its search text and scroll
+// the Songs, the Setlists or the Band screen (that screen then shows its search text and scroll
 // position as they were), else the Songs screen in place of this address, so the app
 // never leaves to the previous website. The browser's Back needs no code.
 //

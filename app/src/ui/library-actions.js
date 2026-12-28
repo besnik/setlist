@@ -1,7 +1,7 @@
 // The flows of import and export (product spec import-export.md; ARCHITECTURE.md,
 // "Import and export"): what the items of the More menus do, step by step. Each
-// screen with a More button registers the actions for its items: the Songs and
-// Setlists screens the same ones (like ui/tabs.js; each menu shows only its own
+// screen with a More button registers the actions for its items: the Songs,
+// Setlists and Band screens the same ones (like ui/tabs.js; each menu shows only its own
 // items), the Setlist screen and the Song view their own. The flows only connect
 // the steps — the data (data/library-repository.js), the file (domain/library-file.js,
 // domain/export-file-names.js) and the device (ui/files.js); they hold no rules of
@@ -48,7 +48,7 @@ import { t } from './texts.js';
 /** @typedef {(button: HTMLElement) => Promise<unknown> | void} ItemAction what a menu item does; `button` is the More button */
 
 /**
- * The delegated click action of the More button of the Songs and Setlists screens,
+ * The delegated click action of the More button of the Songs, Setlists and Band screens,
  * for the screen's `delegate(root, 'click', …)`.
  * @param {import('./router.js').Navigation} navigation the screen's; an import shows
  *   the screen again through it

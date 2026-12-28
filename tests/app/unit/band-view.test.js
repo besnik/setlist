@@ -17,7 +17,8 @@ test('the Live room card has its line, Join a room and Start a room', () => {
   assert.match(markup, /<h1>Band<\/h1>/);
   assert.match(markup, /<h2 [^>]*>[\s\S]*Live room<\/h2>/);
   assert.match(markup, /Play one setlist together\. When the leader changes the song, everyone follows\./);
-  assert.deepEqual([...markup.split('<dialog')[0].matchAll(/<button [^>]*>([^<]*)</g)].map((m) => m[1]), ['Join a room', 'Start a room']);
+  assert.match(markup, /<header[\s\S]*data-action="open-more"[\s\S]*<\/header>/);
+  assert.deepEqual([...markup.split('</header>')[1].split('<dialog')[0].matchAll(/<button [^>]*>([^<]*)</g)].map((m) => m[1]), ['Join a room', 'Start a room']);
   assert.doesNotMatch(markup, /You are offline/);
 });
 

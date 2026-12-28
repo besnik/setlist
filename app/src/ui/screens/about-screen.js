@@ -1,5 +1,5 @@
 // The About screen (product spec settings.md, "About and feedback", M101): opened by
-// About Setlist in the More menu of the Songs and the Setlists screen. It asks the
+// About Setlist in the More menu of the Songs, the Setlists and the Band screen. It asks the
 // service worker for the app version each time it loads (data/app-version.js) and
 // builds the address's mailto link with the version and the browser's user agent
 // (domain/feedback-mail.js); it sends and stores nothing. Copy address writes the
@@ -7,7 +7,7 @@
 // screen reader hears it; when the clipboard refuses, the status shows the failure
 // message and the address is selected, to copy by hand.
 // The back button and Escape close it where routes.js says (as the Settings screen:
-// back to the Songs or the Setlists screen, else the Songs screen in place of this
+// back to the Songs, the Setlists or the Band screen, else the Songs screen in place of this
 // address). The browser's Back needs no code.
 
 import { appVersion } from '../../data/app-version.js';
