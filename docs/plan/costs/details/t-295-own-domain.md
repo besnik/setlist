@@ -1,7 +1,7 @@
 # T-295 — Own domain
 
 - **Description:** The app, the landing page and the contact address on the own domain `halitestudios.dev`; the production address on `workers.dev` switched off.
-- **PR:** PR_LINK
+- **PR:** [#434](https://github.com/besnik/setlist/pull/434)
 - **Date:** 2026-12-28
 
 ## Lead runs
