@@ -33,7 +33,7 @@ You can write in Slovak; these are example openers.
 | Technical decision needed | "Priprav ADR na …" (skill `new-adr`) |
 | Idea for later | "Zapíš do inboxu: …" |
 | Milestone finished (all its PRs merged) | "Uzavri M<ID>." (e.g. "Uzavri M101.") (skill `close-milestone`) |
-| Try a pull request before merging | In a **local** session in the `setlist` folder: "Ukáž mi PR <číslo>." (skill `preview-pr`) |
+| Try a pull request before merging | "Ukáž mi PR <číslo>." (skill `preview-pr`): in a cloud session you get the link to its published preview, in a **local** session in the `setlist` folder the app runs on your computer |
 | Live room: a band's key, live rooms, statistics | "Vytvor kľúč pre kapelu.", "Zruš kľúč K-008.", "Ktoré miestnosti sú živé?" … (skill `live-room-admin`; [Live room](#live-room)) |
 | How much Setlist is used | "Ukáž štatistiky." … (skill `usage-stats`; [Usage statistics](#usage-statistics), also where to look in Cloudflare) |
 | Change to how we work, or feedback that should become a rule | "Uprav harness: …" (skill `update-harness`) |
@@ -52,7 +52,7 @@ Skills are step-by-step procedures the GM follows. You can name one in chat to m
 | `close-milestone` | Closing a milestone: architecture review, statuses, open tasks moved on, planning notes compacted |
 | `fix-bug` | A bug in the app: triage, failing test, fix, a row in `improvements.md` |
 | `open-pr` | Opening a pull request (the GM uses it on its own) |
-| `preview-pr` | Trying a pull request on your computer before merging it (in a local session) |
+| `preview-pr` | Trying a pull request before merging it: a link to its preview (cloud session) or the app on your computer (local session) |
 | `live-room-admin` | Running the live room server: band access keys, live rooms, statistics, the register of bands |
 | `usage-stats` | How much Setlist is used: openings of the app, visits of the landing page and their sources, live rooms; in chat or as a private page with charts |
 
@@ -86,6 +86,8 @@ Needs [Node.js](https://nodejs.org) 22 or newer. In the repository folder, once:
 | `npm run check` | Checks the project rules |
 
 ## Previewing a pull request on your computer
+
+Usually the published [preview of the pull request](#trying-the-app-on-your-phone) is enough. Run it on your computer when there is none, e.g. because its tests failed.
 
 Run a **local** Claude Code session (desktop app or terminal on your computer, not the cloud) in the `setlist` folder and write:
 
