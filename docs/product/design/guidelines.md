@@ -357,11 +357,11 @@ Used by play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)), 
 
 ## Components (M008)
 
-Used by the Songs and Setlists screens, the Setlist screen and the Song view ([import-export.md](../specs/import-export.md#ux-and-visual-design)).
+Used by the Songs, Setlists and Band screens, the Setlist screen and the Song view ([import-export.md](../specs/import-export.md#ux-and-visual-design)).
 
 ### More button
 
-- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) — on a stage screen last in the stage top bar (the Song view, T-151) — and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); no item ends with "…" (CEO, 2026-12-15).
+- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) — on a stage screen last in the stage top bar (the Song view, T-151) — and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); the Band screen's holds only Settings and About Setlist (T-297); no item ends with "…" (CEO, 2026-12-15).
 - Round, 44 × 44 px, `--color-surface`, three dots drawn as an inline SVG (20 px, `--color-ink`); name "More" as a tooltip. On the list screens right-most in the page header, the Add button `--space-2` to its left; in the stage top bar 56 × 56 px, as a stage button; elsewhere `--space-3` from the heading, which wraps beside it. States as the plain pill.
 
 ### Menu

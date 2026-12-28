@@ -249,9 +249,11 @@ test('a screen closes back to where it was opened from, or by its address to its
     [{ screen: 'export-setlists' }, null, at(SETLISTS_HASH)],
     [{ screen: 'settings' }, 'songs', BACK],
     [{ screen: 'settings' }, 'setlists', BACK],
+    [{ screen: 'settings' }, 'band', BACK],
     [{ screen: 'settings' }, null, at(SONGS_HASH)],
     [{ screen: 'about' }, 'songs', BACK],
     [{ screen: 'about' }, 'setlists', BACK],
+    [{ screen: 'about' }, 'band', BACK],
     [{ screen: 'about' }, null, at(SONGS_HASH)],
     [{ screen: 'songs' }, null, at('')], // no close: the Songs screen
   ];
@@ -270,6 +272,7 @@ test('a screen whose setlist is gone, or Settings after a reset, leaves for the 
     // Reset: back only to the Songs screen, which loads the fresh data.
     [{ screen: 'settings' }, 'songs', BACK],
     [{ screen: 'settings' }, 'setlists', at(SONGS_HASH)],
+    [{ screen: 'settings' }, 'band', at(SONGS_HASH)],
     [{ screen: 'settings' }, null, at(SONGS_HASH)],
   ];
   for (const [route, from, target] of cases) {
