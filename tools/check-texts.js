@@ -20,7 +20,7 @@ const CHECKED = /^app\/src\/(ui|domain)\/.*\.js$/;
 const AI_PROMPT = 'app/src/domain/ai-prompt.js';
 
 /** Names that are the same in every language; the rest of the text around them still counts. */
-const NAMES = /\b(?:Setlist|ChordPro|YouTube|Google Drive)\b/g;
+const NAMES = /\b(?:Setlist|ChordPro|YouTube|Instagram|Facebook|Google Drive)\b/g;
 
 /** Strings that read as texts but are values: keys, selectors, media queries, ids. A `${…}` in a template reads as `…`. */
 const NOT_TEXTS = new Set(['Enter', 'Escape', 'NFD', 'not all', 'a, button', 'input, textarea, select',

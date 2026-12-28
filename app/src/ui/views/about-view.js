@@ -1,6 +1,6 @@
 // The About screen (product spec settings.md, "About and feedback"; UX "About screen",
 // M101): the back button, the card (the app icon, the full name in the two colours of the logo as the heading, one line
-// the author line "Made by Slavomir Hudak · Halite Studios" and the version, when known), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
+// the author line "Made by Slavomir Hudak · Halite Studios" the version, when known, and the links to the profiles on social networks, T-301), the guide card (the link to the user guide, M211), Feedback (one line, the address as a mailto
 // link with the prefilled e-mail, and Copy address with its two texts in one cell and
 // the status below), Links (the homepage and Terms and privacy) and a personal
 // message to musicians (T-299). No tab bar, no More button. A pure view: state in, HTML out.
@@ -9,6 +9,7 @@ import { homepageAddress, pageAddress } from '../../domain/page-address.js';
 import { html } from '../html.js';
 import { backButton } from '../components/back-button.js';
 import { linkRows } from '../components/link-row.js';
+import { socialLinks } from '../components/social-links.js';
 import { languageShown, t } from '../texts.js';
 
 /** The class of Copy address while it reads "Copied". */
@@ -46,6 +47,7 @@ export function aboutView({ version, mailto, address }) {
       <p class="about-card__pitch">${t('about.pitch')}</p>
       <p class="about-card__author">${t('about.author')}</p>
       ${version ? html`<p class="about-card__version">${t('common.version', { version })}</p>` : ''}
+      ${socialLinks()}
     </header>
     <a class="guide-card" href="${pageAddress('guide', languageShown())}"><span class="guide-card__icon">${BOOK_ICON}</span><span class="guide-card__text"><span class="guide-card__label">${t('about.guide.title')}</span><span class="guide-card__note">${t('about.guide.note')}</span></span><span class="guide-card__go" aria-hidden="true">${t('about.guide.open')} ›</span></a>
     <section class="about-section" aria-labelledby="about-links-heading">

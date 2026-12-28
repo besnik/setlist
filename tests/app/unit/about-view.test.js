@@ -81,3 +81,19 @@ test('in Slovak the Homepage and Terms and privacy rows open the Slovak pages', 
   assert.match(view(), /<a class="link-row" href="https:\/\/halitestudios\.dev\/playsetlist\/sk\/" target="_blank"/);
   assert.match(view(), /<a class="link-row" href="terms\/sk">/);
 });
+
+// Rule (T-301): the card ends with the profiles on social networks, each an icon link that
+// opens in a new tab and has a name in the language shown; also when the version is not known.
+test('the card links the three profiles on social networks', async (context) => {
+  context.after(() => setLanguage('en'));
+  const links = (html) => [...html.matchAll(/<a class="social-link" href="([^"]+)" target="_blank" rel="noopener noreferrer" aria-label="([^"]+)" title="\2">/g)].map((match) => match.slice(1));
+  const html = view({ version: null });
+  assert.deepEqual(links(html), [
+    ['https://www.youtube.com/@playsetlist', 'Play Setlist on YouTube'],
+    ['https://www.instagram.com/playsetlist', 'Play Setlist on Instagram'],
+    ['https://www.facebook.com/playsetlist', 'Play Setlist on Facebook'],
+  ]);
+  assert.ok(html.indexOf('social-links') < html.indexOf('</header>'));
+  await setLanguage('sk');
+  assert.deepEqual(links(view()).map(([, name]) => name), ['Play Setlist na YouTube', 'Play Setlist na Instagram', 'Play Setlist na Facebook']);
+});
