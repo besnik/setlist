@@ -602,9 +602,9 @@ export default {
   'about.homepage': 'Domovská stránka',
   'about.terms': 'Podmínky a soukromí',
   'about.feedback': 'Zpětná vazba',
-  'about.feedback.label': 'Jestli ti něco chybí, napiš mi.',
+  'about.feedback.label': 'Jestli ti něco chybí nebo nefunguje, napiš mi. Neboj se ozvat, ani když máš jen otázku nebo ti něco není jasné.',
   'about.copy': 'Zkopírovat adresu',
   'about.copyFailed': 'Nepodařilo se zkopírovat. Označ adresu a zkopíruj ji.',
-  'about.note': 'Když se spleteš, zahraj to ještě jednou. Bude to vypadat jako záměr :-)',
-  'about.wish': 'Ať ti to dnes hraje!',
+  'about.note': 'Jednou špatně je chyba. Dvakrát špatně je aranžmá :-)',
+  'about.wish': 'Zlom vaz!',
 };

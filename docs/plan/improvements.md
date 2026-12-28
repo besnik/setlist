@@ -14,7 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
-| T-299 | change | **A personal message at the end of the About screen** (CEO, 2026-12-28): the text on the license and on where the songs are stored repeated the landing page, *Terms and privacy* and the user guide; a joke and a wish for musicians replace it. The line above the contact address is personal too: "Missing something? Write to me." In the four languages. No prototype: only texts change | standard — texts of one screen | [About and feedback](../product/specs/settings.md#about-and-feedback-m101) | M314 | in-progress | — |
+| T-299 | change | **A personal message at the end of the About screen** (CEO, 2026-12-28): the text on the license and on where the songs are stored repeated the landing page, *Terms and privacy* and the user guide; a joke and a wish for musicians replace it. The text above the contact address is personal too and invites also a mere question. In the four languages, the message in each with its own joke and wish instead of a translation. No prototype: only texts change | standard — texts of one screen | [About and feedback](../product/specs/settings.md#about-and-feedback-m101) | M314 | in-progress | — |
 
 ## Closed
 

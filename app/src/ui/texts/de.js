@@ -588,9 +588,9 @@ export default {
   'about.guide.note': 'Neu hier? Lerne Setlist kennen.',
   'about.guide.open': 'Öffnen',
   'about.terms': 'Bedingungen und Datenschutz',
-  'about.feedback.label': 'Fehlt dir etwas? Schreib mir.',
+  'about.feedback.label': 'Wenn dir etwas fehlt oder etwas nicht funktioniert, schreib mir. Du hast nur eine Frage, oder etwas ist unklar? Melde dich gern.',
   'about.copy': 'Adresse kopieren',
   'about.copyFailed': 'Kopieren nicht möglich. Markiere die Adresse und kopiere sie.',
-  'about.note': 'Wenn du dich verspielst, spiel es noch einmal. Dann wirkt es wie Absicht :-)',
-  'about.wish': 'Viel Spaß heute beim Spielen!',
+  'about.note': 'Einmal falsch ist ein Fehler. Zweimal falsch ist Jazz :-)',
+  'about.wish': 'Toi, toi, toi!',
 };

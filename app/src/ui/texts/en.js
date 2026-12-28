@@ -713,9 +713,9 @@ export default {
   'about.terms': 'Terms and privacy',
   'about.feedback': 'Feedback',
   // Followed by the e-mail address on its own line.
-  'about.feedback.label': 'Missing something? Write to me.',
+  'about.feedback.label': 'If something is missing or not working, write to me. Just have a question, or something isn\'t clear? Don\'t hesitate to get in touch.',
   'about.copy': 'Copy address',
   'about.copyFailed': 'Could not copy. Select the address and copy it.',
-  'about.note': 'If you slip up, play it again. It will look like you meant it :-)',
-  'about.wish': 'Enjoy playing today!',
+  'about.note': 'Play it wrong once, it\'s a mistake. Play it wrong twice, it\'s jazz :-)',
+  'about.wish': 'Break a leg!',
 };
