@@ -34,7 +34,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 7. **Questions** (FAQ) — eight short answers: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
-9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page.
+9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page. From 2027 the year reads "2026–<current year>" (CEO, 2026-12-28, T-296).
+   - Rule: a small script of the page's own folder writes the range from the visitor's date; without JavaScript the footer stays "© 2026". The studio home page has its own copy, so the two pages do not depend on each other (CEO, 2026-12-28).
    - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://playsetlist.halitestudios.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
 
 ### Screenshots
@@ -203,7 +204,7 @@ Ideas or a problem? [Write to me](https://playsetlist.halitestudios.dev/guide/#h
 
 ### Footer
 
-- © 2026 Slavomir Hudak · [Halite Studios](https://halitestudios.dev/) — nothing else.
+- © 2026 Slavomir Hudak · [Halite Studios](https://halitestudios.dev/) — nothing else. From 2027: © 2026–<current year>.
 
 ## Out of scope
 
