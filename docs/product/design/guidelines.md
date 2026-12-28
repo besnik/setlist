@@ -48,7 +48,7 @@ Provisional — taken from the prototype. The CEO decided to keep them through t
 | `--color-accent-fill` | `#c2410c` | `#ff7a4d` | Background of filled accent buttons: Save, Add (from M005); darker than the accent in light, so white text reads |
 | `--color-accent-fill-end` | `#c2410c` | `#ff7a4d` | The end of the fill's diagonal blend (`--color-accent-fill-gradient`, painted over the fill); the fill itself for a colour of its own, the pair's other colour for a pair (T-154) |
 | `--color-on-accent` | `#ffffff` | `#0e1013` | Text and icons on filled accent and danger buttons (from M005) |
-| `--color-brand` | `#e8501f` | `#ff7a4d` | *Play* in the full name Play Setlist, as in the logo; the same with every accent colour; large bold text only (T-297) |
+| `--color-brand` | `#e8501f` | `#ff7a4d` | *Play* in the full name Play Setlist, as in the logo; the same with every accent colour; large bold text only (T-298) |
 | `--color-warn` | `#a15c07` | `#f5b83d` | Warnings that are not errors: the warning chip and the ring of an unreadable chord (from T-101) |
 | `--color-warn-tint` | `#fdf3d8` | `#2a2210` | Background of an unreadable chord, of the open warning chip (from T-101) and of the warning line |
 | `--color-online` | `#2e9e5b` | `#4cc47c` | The dot of who is online in a live room, always beside the word (from T-222) |
@@ -358,11 +358,11 @@ Used by play mode ([play-mode.md](../specs/play-mode.md#ux-and-visual-design)), 
 
 ## Components (M008)
 
-Used by the Songs and Setlists screens, the Setlist screen and the Song view ([import-export.md](../specs/import-export.md#ux-and-visual-design)).
+Used by the Songs, Setlists and Band screens, the Setlist screen and the Song view ([import-export.md](../specs/import-export.md#ux-and-visual-design)).
 
 ### More button
 
-- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) — on a stage screen last in the stage top bar (the Song view, T-151) — and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); no item ends with "…" (CEO, 2026-12-15).
+- One pattern: the More button sits at the right of a screen's heading (top-aligned with its first line) — on a stage screen last in the stage top bar (the Song view, T-151) — and its menu holds the actions for what the screen shows — the songbook on the list screens, the setlist, the song. Every export is an item named *Export …*, the backup of the whole songbook *Back up everything* (Songs screen only); the Band screen's holds only Settings and About Setlist (T-297); no item ends with "…" (CEO, 2026-12-15).
 - Round, 44 × 44 px, `--color-surface`, three dots drawn as an inline SVG (20 px, `--color-ink`); name "More" as a tooltip. On the list screens right-most in the page header, the Add button `--space-2` to its left; in the stage top bar 56 × 56 px, as a stage button; elsewhere `--space-3` from the heading, which wraps beside it. States as the plain pill.
 
 ### Menu

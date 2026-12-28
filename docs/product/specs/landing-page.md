@@ -21,7 +21,7 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 
 The page is one column of these sections, in this order. Their texts are in *Copy* below.
 
-1. **Header** — the Setlist icon and the full name "Play Setlist" in the two colours of the logo ([which name where](../writing-style.md#the-name-of-the-app), T-297), and on the right the language switch *(M311)*.
+1. **Header** — the Setlist icon and the full name "Play Setlist" in the two colours of the logo ([which name where](../writing-style.md#the-name-of-the-app), T-298), and on the right the language switch *(M311)*.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://playsetlist.halitestudios.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://playsetlist.halitestudios.dev/guide/` in the same tab.
    - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).

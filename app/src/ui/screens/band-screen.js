@@ -15,6 +15,7 @@
 // Keys (keyboard-and-pedal.md, *Live room*): after play mode closed by a key, its Play is
 // marked, and stays so when the room ends and Play moves to the guest setlist's card. Back
 // goes to the tab on the left (ui/tabs.js).
+// The More menu opens Settings and About Setlist (ui/library-actions.js, T-297).
 
 import { removeGuestSetlist } from '../../data/guest-setlist-repository.js';
 import { listLedRooms } from '../../data/led-rooms-repository.js';
@@ -31,6 +32,7 @@ import { render } from '../html.js';
 import { focusKeeper, renderKeepingFocus } from '../keep-focus.js';
 import { onCommands } from '../keys.js';
 import { ledRoomContinueId } from '../led-room-place.js';
+import { moreMenuActions } from '../library-actions.js';
 import { saveToLibrary } from '../library-import.js';
 import { markPlayedLink } from '../list-keys.js';
 import { askLive } from '../live-question.js';
@@ -136,6 +138,7 @@ export function createBandScreen() {
       const stopKeys = onCommands(document, tabCommands(navigation));
       const stop = delegate(root, 'click', {
         ...tabActions(navigation),
+        ...moreMenuActions(navigation),
         [JOIN_ROOM_ACTION]: join,
         [START_ROOM_ACTION]: start,
         [CANCEL_JOIN_ACTION]: leaveMemberRoom,

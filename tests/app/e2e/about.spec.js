@@ -41,7 +41,7 @@ async function openAbout(page) {
   await expect(heading(page)).toBeVisible();
 }
 
-// Rules: About Setlist opens the screen as a new history entry from both list screens;
+// Rules: About Setlist opens the screen as a new history entry from the three tab screens;
 // the back button, Escape and Back lead to the screen it was opened from, its search
 // text kept; no tab bar, no More button; the screen's content (last step).
 test('About Setlist in the More menu opens the About screen and closes back', async ({ page }) => {
@@ -67,6 +67,13 @@ test('About Setlist in the More menu opens the About screen and closes back', as
   await backButton(page).click();
   await expect(page.getByRole('heading', { name: 'Setlists', exact: true })).toBeVisible();
   expect(await hash(page)).toBe('#/setlists');
+
+  await page.getByRole('link', { name: 'Band' }).click();
+  await expect(page.getByRole('heading', { name: 'Band', exact: true })).toBeVisible();
+  await openAbout(page);
+  await backButton(page).click();
+  await expect(page.getByRole('heading', { name: 'Band', exact: true })).toBeVisible();
+  expect(await hash(page)).toBe('#/band');
 
   await test.step('opened by its address (and reloaded), the back button shows the Songs screen', async () => {
     const opened = await page.context().newPage(); // a new tab: no screen of the app before it

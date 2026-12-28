@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SONGS_MENU_ITEMS, SETLISTS_MENU_ITEMS, MORE_MENU_ID, SONG_MENU_ITEMS, menu, moreButton, moreMenu, setlistMenuItems,
+  BAND_MENU_ITEMS, SONGS_MENU_ITEMS, SETLISTS_MENU_ITEMS, MORE_MENU_ID, SONG_MENU_ITEMS, menu, moreButton, moreMenu, setlistMenuItems,
 } from '../../../app/src/ui/components/menu.js';
 import { focusTarget } from '../../../app/src/ui/menu.js';
 
@@ -48,6 +48,11 @@ test('the More menu of the Setlists screen offers Export setlists and no backup'
   assert.deepEqual(itemsOf(String(moreMenu(SETLISTS_MENU_ITEMS))), [
     ['import-file', 'Import file'], ['export-setlists', 'Export setlists'], ['settings', 'Settings'], ['about', 'About Setlist'],
   ]);
+});
+
+// Rule (import-export.md, The More menu; T-297): the Band screen offers only the app's own screens.
+test('the More menu of the Band screen offers Settings and About Setlist', () => {
+  assert.deepEqual(itemsOf(String(moreMenu(BAND_MENU_ITEMS))), [['settings', 'Settings'], ['about', 'About Setlist']]);
 });
 
 const SETLIST_MENU_ITEMS = setlistMenuItems({ hasSongs: true });
@@ -106,6 +111,7 @@ test('Songs and Setlists menus have a divider before Settings; the one-group men
   assert.equal(dividersOf(SETLISTS_MENU_ITEMS), 1);
   assert.match(String(moreMenu(SONGS_MENU_ITEMS)), /role="separator"><\/div><button[^>]*value="settings"/);
   assert.match(String(moreMenu(SETLISTS_MENU_ITEMS)), /role="separator"><\/div><button[^>]*value="settings"/);
+  assert.equal(dividersOf(BAND_MENU_ITEMS), 0);
   assert.equal(dividersOf(SETLIST_MENU_ITEMS), 0);
   assert.equal(dividersOf(SONG_MENU_ITEMS), 0);
 });

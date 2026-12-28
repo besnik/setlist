@@ -4,7 +4,8 @@
 // value is what the menu resolves with). The More menu is opened by the round More
 // button (⋯) at the right of a screen's heading; each screen gives its own items: the
 // songbook's on the Songs and Setlists screens (each exports what it lists; import on
-// both, the backup on the Songs screen only; Settings and About Setlist last on both), the setlist's on the Setlist screen,
+// both, the backup on the Songs screen only; Settings and About Setlist last on both), only Settings and About Setlist on the
+// Band screen, the setlist's on the Setlist screen,
 // the song's in the Song view. Next to it is an empty place for the messages of its
 // items (ui/library-message.js renders a dialog there). One More menu per screen. Pure: the items in, HTML out.
 
@@ -24,22 +25,29 @@ import { t } from '../texts.js';
 export const MORE_MENU_ID = 'more-menu';
 export const LIBRARY_MESSAGE_ID = 'library-message';
 
+/** The app's own screens, last in the More menu of every screen with the tab bar. */
+const SETTINGS_ITEM = /** @type {const} */ ({ label: () => t('menu.settings'), value: 'settings', icon: 'settings' });
+const ABOUT_ITEM = /** @type {const} */ ({ label: () => t('menu.about'), value: 'about', icon: 'info' });
+
 /** The items of the More menu of the Songs screen, in their order. @type {readonly MenuItem[]} */
 export const SONGS_MENU_ITEMS = Object.freeze([
   { label: () => t('menu.importFile'), value: 'import-file', icon: 'import' },
   { label: () => t('menu.exportSongs'), value: 'export-songs', icon: 'export' },
   { label: () => t('menu.backUp'), value: 'back-up', icon: 'backup' },
-  { label: () => t('menu.settings'), value: 'settings', icon: 'settings', dividerBefore: true },
-  { label: () => t('menu.about'), value: 'about', icon: 'info' },
+  { ...SETTINGS_ITEM, dividerBefore: true },
+  ABOUT_ITEM,
 ]);
 
 /** The items of the More menu of the Setlists screen, in their order. @type {readonly MenuItem[]} */
 export const SETLISTS_MENU_ITEMS = Object.freeze([
   { label: () => t('menu.importFile'), value: 'import-file', icon: 'import' },
   { label: () => t('menu.exportSetlists'), value: 'export-setlists', icon: 'export' },
-  { label: () => t('menu.settings'), value: 'settings', icon: 'settings', dividerBefore: true },
-  { label: () => t('menu.about'), value: 'about', icon: 'info' },
+  { ...SETTINGS_ITEM, dividerBefore: true },
+  ABOUT_ITEM,
 ]);
+
+/** The items of the More menu of the Band screen, in their order. @type {readonly MenuItem[]} */
+export const BAND_MENU_ITEMS = Object.freeze([SETTINGS_ITEM, ABOUT_ITEM]);
 
 /**
  * The items of the More menu of the Setlist screen: Start live room for a setlist with
