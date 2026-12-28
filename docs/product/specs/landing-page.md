@@ -78,7 +78,7 @@ The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the 
 
 - **Stage 2 (friends):** all sections above, the status line "free and ready to use", e-mail as the feedback channel.
 - **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). A social channel, if the CEO opens one, is added to *Author* then.
-- **Stage 4:** nothing planned yet. The own domain, planned for this stage, came earlier ([M314](../../plan/milestones/M314-own-domain.md)).
+- **Stage 4:** nothing planned yet.
 
 ## UX and visual design
 

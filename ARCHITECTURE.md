@@ -80,7 +80,7 @@ package.json          development commands and dependencies only
 wrangler.jsonc        the Cloudflare Worker `setlist`: it serves the folder tools/build.js assembles in _site/ (git-ignored), and its code worker/src/index.js answers every address that is no file there, and `sw.js`
 ```
 
-Future parts get their own folder when they are needed. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `setlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `homepageAddress` of `domain/page-address.js`.
+Future parts get their own folder when they are needed. Folders are not created in advance. The user guide is not a part of its own: it is a folder of static pages inside the app, `app/guide/` (see "Offline and updates"); the page *Terms and privacy*, `app/terms/`, follows the same pattern. The landing page is not in this repository: it is the folder `playsetlist/` of the public repository `besnik/halite-studios` (the Halite Studios website, plain HTML and CSS, deployed on its own by that repository's workflows); this repository holds only its spec ([landing-page.md](docs/product/specs/landing-page.md)), and the app links it by `homepageAddress` of `domain/page-address.js`.
 
 ## Layers of the app
 
@@ -494,6 +494,7 @@ Static HTML cannot read a shared value, so the address is written in more places
 
 - **The app moves:** the canonical and `hreflang` links of `app/index.html`, `app/guide/` and `app/terms/`; `ORIGINS` in `data/sync/google-drive.js` and the Google project; the literals in `tests/`; the workflows, the README, `SECURITY.md`, the docs and the skill `live-room-admin`, and the network secret of its environment (find them by the old address); the links of `halite-studios` to the app.
 - **The landing page moves:** `HOMEPAGE_URL` in `domain/page-address.js` **and** the host in `fromSetlist` of `app/page-top.js` (it is the bare domain; `tests/app/unit/static-page-languages.test.js` compares the two; without it *Back* on the guide and the terms opens the app instead of the landing page); the canonical and `hreflang` links in `halite-studios`; the README, the specs, the CEO guide, the skill `usage-stats` and the literals in `tests/` (find them by the old address).
+- **The contact address changes:** `FEEDBACK_ADDRESS` in `domain/feedback-mail.js`; the four pages of `app/guide/` (`tests/app/unit/user-guide.test.js` compares them); the README, the settings spec, the CEO guide and the literals in `tests/`; the support e-mail and developer contact of the Google project; the forwarding in Cloudflare (*Email Routing*).
 
 ## Function length
 

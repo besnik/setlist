@@ -72,7 +72,7 @@ Prod is on the own domain, `playsetlist.halitestudios.dev`, since [M314](milesto
 | [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | done |
 | [M312 — Setlist in German](milestones/M312-german.md) | The app, the guide, *Terms and privacy* and the landing page in German, by the recipe of M310 and M311; `ß` in the search and German names of song parts in chord lines | done |
 | [M313 — Usage statistics](milestones/M313-usage-statistics.md) | The CEO sees how much the app is opened, from which countries and on which devices, and where the visitors of the landing page come from; free, without cookies; before the app is shared in the Facebook group | done |
-| [M314 — Own domain](milestones/M314-own-domain.md) | The app, the landing page and the contact e-mail on the own domain `halitestudios.dev`, before people install the app | in-progress |
+| [M314 — Own domain](milestones/M314-own-domain.md) | The app, the landing page and the contact e-mail on the own domain `halitestudios.dev`, before people install the app | done |
 
 ### Phase 4 — Future
 

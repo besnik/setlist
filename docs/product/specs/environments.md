@@ -14,7 +14,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 ### Addresses *(M103)*
 
 - Rule: the prod app is at `https://playsetlist.halitestudios.dev/` — the root of the address, not a folder ([app-shell.md](app-shell.md#start-and-address)); it is the official address (see [Search engines](#search-engines-m103)).
-- Rule *(M314)*: the own domain is the only address of prod. The earlier one on `workers.dev` is switched off, with no redirect: nobody but the CEO used the app there (CEO, 2026-12-28). Why the domain is attached outside the repository: [ARCHITECTURE.md](../../../ARCHITECTURE.md#addresses).
+- Rule *(M314)*: the own domain is the only address of prod. Its address on `workers.dev` is switched off, with no redirect (CEO, 2026-12-28). Why the domain is attached outside the repository: [ARCHITECTURE.md](../../../ARCHITECTURE.md#addresses).
 - Rule: the preview of a pull request opens at its own `workers.dev` address made from the pull request's number, e.g. `https://pr-212-setlist.halitestudios.workers.dev/` for pull request #212 (the form is Cloudflare's: `<preview name>-<worker>.<subdomain>.workers.dev`; only the number, never the branch name, short and readable — the CEO, 2026-12-13). The address stays the same for every new push to the pull request.
 - Rule: every address is a separate app on the device. Given songs, setlists or settings saved in one, then no other sees them; each has its own offline copy and, when installed, its own icon on the home screen.
 - Rule: every app follows [Install and offline](install-offline.md) — install, offline use and updates work the same at each address.
