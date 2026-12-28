@@ -83,7 +83,7 @@ test('the Sync section connects, syncs and disconnects', async ({ page, context 
   await test.step('at another address the section shows where sync works', async () => {
     const preview = await context.newPage();
     await preview.goto('http://127.0.0.1:4173/#/settings');
-    await expect(card(preview)).toHaveText('Sync works only in the app at https://setlist.halitestudios.workers.dev.');
+    await expect(card(preview)).toHaveText('Sync works only in the app at https://playsetlist.halitestudios.dev.');
     await expect(card(preview).getByRole('button')).toHaveCount(0);
     await preview.close();
   });

@@ -57,13 +57,13 @@ Rule for phase 4: what costs the owner money per user goes to a paid plan; what 
 | [M204 — Tech debt cleanup](milestones/M204-tech-debt.md) | Pay back the debt found by the M203 architecture review (the tag code) and the debts that grew, before the content milestones; no change of behavior | done |
 | [M210 — Sample content](milestones/M210-sample-content.md) | The sample songs grow from 7 to 11 (6 English, 3 Slovak, 2 Czech; no copyright limits) and the sample setlist becomes two, so a friend finds songs in their language at the first start | done |
 | [M211 — User guide](milestones/M211-user-guide.md) | A guide inside the app (English first, ready for Slovak and Czech in M311), available offline and released with the app | done |
-| [M212 — Landing page](milestones/M212-landing-page.md) | A marketing page for Setlist on the Halite Studios website (its own public repository `halite-studios`, a Cloudflare Worker at `www.halitestudios.workers.dev`), with the buttons *Open the app* and *Guide* | done |
+| [M212 — Landing page](milestones/M212-landing-page.md) | A marketing page for Setlist on the Halite Studios website (its own public repository `halite-studios`, a Cloudflare Worker, today at `halitestudios.dev`), with the buttons *Open the app* and *Guide* | done |
 | [M213 — Terms of use and privacy](milestones/M213-terms-and-privacy.md) | One short page *Terms and privacy* in English (Slovak and Czech in M311), linked from the app and the landing page, before the app goes public: no warranty and no liability (to the extent the law allows), the user's songs are their responsibility, the data stays on the device | done |
 | [M214 — Google sign-in in Production](milestones/M214-google-production.md) | The Google project of sync moves from *Testing* to *In production* (without brand verification, which needs the own domain), so friends connect Google Drive without a test-user list or a weekly new consent | done |
 
 ### Phase 3 — Facebook group
 
-The own domain does not hold this phase back: it waits until the financing of the app is solved (CEO, 2026-12-25; [inbox](inbox.md)). Prod is on `setlist.halitestudios.workers.dev` since [M103](milestones/M103-deploy-and-environments.md). More cloud providers for sync come only if people ask.
+Prod is on the own domain, `playsetlist.halitestudios.dev`, since [M314](milestones/M314-own-domain.md). More cloud providers for sync come only if people ask.
 
 | Milestone | Goal | Status |
 |---|---|---|
@@ -72,6 +72,7 @@ The own domain does not hold this phase back: it waits until the financing of th
 | [M311 — Guide and landing page in Slovak and Czech](milestones/M311-guide-and-landing-translations.md) | The guide, the landing page and the terms and privacy page (M213) translated into Slovak and Czech, with a language switch; done last, before the app is shared with people | done |
 | [M312 — Setlist in German](milestones/M312-german.md) | The app, the guide, *Terms and privacy* and the landing page in German, by the recipe of M310 and M311; `ß` in the search and German names of song parts in chord lines | done |
 | [M313 — Usage statistics](milestones/M313-usage-statistics.md) | The CEO sees how much the app is opened, from which countries and on which devices, and where the visitors of the landing page come from; free, without cookies; before the app is shared in the Facebook group | done |
+| [M314 — Own domain](milestones/M314-own-domain.md) | The app, the landing page and the contact e-mail on the own domain `halitestudios.dev`, before people install the app | in-progress |
 
 ### Phase 4 — Future
 

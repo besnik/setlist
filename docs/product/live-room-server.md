@@ -98,7 +98,7 @@ Counts only, per UTC day and key label, never a room name, nickname, setlist or 
 
 ## The app's API
 
-All addresses are on the app's own origin (e.g. `https://setlist.halitestudios.workers.dev`). Every answer is JSON, never cached. Every error is `{ "error": { "code": "…" } }` with the status of its code ([Error codes](#error-codes)); an unexpected error is logged and answered 500 `unavailable`. Any other address under `/api/` is 404 `not-found`; a wrong method is 405 `method`.
+All addresses are on the app's own origin (e.g. `https://playsetlist.halitestudios.dev`). Every answer is JSON, never cached. Every error is `{ "error": { "code": "…" } }` with the status of its code ([Error codes](#error-codes)); an unexpected error is logged and answered 500 `unavailable`. Any other address under `/api/` is 404 `not-found`; a wrong method is 405 `method`.
 
 **Protocol version:** today `1` (`PROTOCOL` in `app/src/domain/room-protocol.js`, `MIN_PROTOCOL` in `router.js`). Every call except the health check sends it: in the header `x-protocol`, or for the WebSocket as `v` in its address (a browser cannot set a header on a WebSocket). Missing, not a whole number or older than `MIN_PROTOCOL` → 426 `update` (the app asks for an update); newer than `PROTOCOL` → 400 `unavailable`. `PROTOCOL` is raised when the API or the messages change.
 
@@ -254,7 +254,7 @@ One value in two places, both entered by the CEO, never in chat. A leaked or los
 
 1. **Make it:** a password manager's generator, 48 letters and digits, no spaces or other characters (the server needs at least 32 characters). Keep it in the password manager.
 2. **Cloudflare:** dashboard → **Workers & Pages** → `setlist` → **Settings** → **Variables and Secrets** → **Add** → type **Secret**, name `ADMIN_TOKEN`, the value → **Deploy**. Later releases from `main` keep it.
-3. **Claude Code:** the settings of a cloud environment → **Network secrets** → add: host `setlist.halitestudios.workers.dev`, header `Authorization`, prefix `Bearer`, the same value. The network adds it to every request to that host from **every session of that environment**, so use an environment of its own (e.g. *setlist-admin*), not the one for development: then no other session can touch production's keys and rooms. Saving the secret also allows the host there.
+3. **Claude Code:** the settings of a cloud environment → **Network secrets** → add: host `playsetlist.halitestudios.dev`, header `Authorization`, prefix `Bearer`, the same value. The network adds it to every request to that host from **every session of that environment**, so use an environment of its own (e.g. *setlist-admin*), not the one for development: then no other session can touch production's keys and rooms. Saving the secret also allows the host there.
 4. **Try it:** in a session of that environment write "Skontroluj admin token live room." (skill `live-room-admin`, the call below).
 
 A preview does not get this token (a preview inherits no secret), so its admin area is closed.

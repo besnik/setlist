@@ -38,7 +38,7 @@ const CLIENT_ID = '243379092621-5mgfdj2dpk0baaqva2cei7vsujmnp6c2.apps.googleuser
 // The addresses of the app the client is registered for: prod first (named by the
 // Sync section elsewhere), then the dev server (npm start) and the e2e tests'
 // server, where Google is faked. Each is also a redirect address: `<origin>/`.
-const ORIGINS = Object.freeze(['https://setlist.halitestudios.workers.dev', 'http://localhost:8080', 'http://localhost:4173']);
+const ORIGINS = Object.freeze(['https://playsetlist.halitestudios.dev', 'http://localhost:8080', 'http://localhost:4173']);
 
 // Where the user removes the app's access (Disconnect does not revoke the token:
 // Google's revoke endpoint has no CORS).

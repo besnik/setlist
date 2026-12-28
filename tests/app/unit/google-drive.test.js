@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { MAX_UPLOAD_BYTES, createGoogleDrive } from '../../../app/src/data/sync/google-drive.js';
 import { CONNECTORS, findConnector, syncErrorCode } from '../../../app/src/data/sync/connectors.js';
 
-const ORIGIN = 'https://setlist.halitestudios.workers.dev';
+const ORIGIN = 'https://playsetlist.halitestudios.dev';
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const NOW = Date.parse('2026-12-14T18:04:00.000Z');
 

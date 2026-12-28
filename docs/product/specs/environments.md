@@ -13,7 +13,8 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 ### Addresses *(M103)*
 
-- Rule: the prod app is at `https://setlist.halitestudios.workers.dev/` — the root of the address, not a folder ([app-shell.md](app-shell.md#start-and-address)); it is the official address (see [Search engines](#search-engines-m103)).
+- Rule: the prod app is at `https://playsetlist.halitestudios.dev/` — the root of the address, not a folder ([app-shell.md](app-shell.md#start-and-address)); it is the official address (see [Search engines](#search-engines-m103)).
+- Rule *(M314)*: the own domain is the only address of prod. The earlier one on `workers.dev` is switched off, with no redirect: nobody but the CEO used the app there (CEO, 2026-12-28). Why the domain is attached outside the repository: [ARCHITECTURE.md](../../../ARCHITECTURE.md#addresses).
 - Rule: the preview of a pull request opens at its own `workers.dev` address made from the pull request's number, e.g. `https://pr-212-setlist.halitestudios.workers.dev/` for pull request #212 (the form is Cloudflare's: `<preview name>-<worker>.<subdomain>.workers.dev`; only the number, never the branch name, short and readable — the CEO, 2026-12-13). The address stays the same for every new push to the pull request.
 - Rule: every address is a separate app on the device. Given songs, setlists or settings saved in one, then no other sees them; each has its own offline copy and, when installed, its own icon on the home screen.
 - Rule: every app follows [Install and offline](install-offline.md) — install, offline use and updates work the same at each address.
@@ -31,7 +32,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 
 ### Publishing prod *(M103)*
 
-- Rule: given a change is merged to `main`, when the check and all tests pass, then the deploy workflow publishes it to `setlist.halitestudios.workers.dev` (as an update, by the rules of [Updates](install-offline.md#updates)).
+- Rule: given a change is merged to `main`, when the check and all tests pass, then the deploy workflow publishes it to `playsetlist.halitestudios.dev` (as an update, by the rules of [Updates](install-offline.md#updates)).
 - Rule: given the check or a test fails after a merge, then nothing is published.
 - Rule: only `main` is published as prod: a manual start of the deploy from another branch publishes nothing.
 - Rule: given a bad release, the CEO rolls the Worker back to its previous version in Cloudflare's dashboard (*Deployments*) or with `wrangler rollback`, with no new commit.
@@ -42,7 +43,7 @@ Every change can be tried on a phone **before it is merged**, in a **preview**: 
 ### Search engines *(M103)*
 
 - Rule: the prod app can be found by search engines: no `robots.txt` rule and no `noindex` keeps it out.
-- Rule: `index.html` says what the app is in a `<meta name="description">` and names its official address in a `<link rel="canonical">` — `https://setlist.halitestudios.workers.dev/`.
+- Rule: `index.html` says what the app is in a `<meta name="description">` and names its official address in a `<link rel="canonical">` — `https://playsetlist.halitestudios.dev/`.
 - Rule: every file of a preview is served with `X-Robots-Tag: noindex` (Cloudflare adds it to `workers.dev` previews; the build adds it too, so a custom domain for previews later does not change that).
 - Rule: no address has a `robots.txt` that forbids pages: a crawler that may not fetch a page never sees its `noindex`.
 
@@ -81,11 +82,10 @@ How previews and prod are built and published: [ARCHITECTURE.md](../../../ARCHIT
 
 ## Out of scope
 
-- The own domain: a separate decision of the CEO (about 10–15 € a year), best before other people start using the app, so they install from the final address once ([ADR P-0013](../decisions/P-0013-previews-and-prod-on-cloudflare-workers.md), point 10; [inbox](../../plan/inbox.md)). When it comes, the origin changes once more and users move their data with the backup.
 - A shared test app after every merge, and a manual *Publish to prod*: the preview before the merge replaces both.
 - A `config.js` or any other code in the app that knows which environment it runs in: a preview differs only by static edits of its copy.
 - Previews locked behind a sign-in (Cloudflare Access): they show only sample songs; can be added if that changes.
 - Previews of pull requests from forks.
-- A page at the old address saying that the app has moved: only the CEO used the old address.
+- A page or a redirect at an old address saying that the app has moved: only the CEO used the old addresses.
 - Moving the data automatically between addresses: the backup (M008) does it.
 - Open Graph tags, a sitemap, Google Search Console: on the landing page if anywhere ([landing-page.md](landing-page.md); an Open Graph image at stage 3), which is what people will search for; the app itself shows search engines only its start screen (the songs live in the browser).

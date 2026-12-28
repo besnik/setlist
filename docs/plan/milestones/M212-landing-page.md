@@ -10,7 +10,7 @@ A visitor who hears about Setlist finds a page that says what the app is, shows 
 
 ## Try it
 
-Open `https://www.halitestudios.workers.dev/` (the studio home page with a card for Setlist) and `https://www.halitestudios.workers.dev/setlist/` (the landing page): *Open the app* and *Read the guide* open the prod app and its guide. In the app, *More → About Setlist → Homepage* opens the landing page; the README links it next to the live preview.
+Open `https://halitestudios.dev/` (the studio home page with a card for Setlist) and `https://halitestudios.dev/playsetlist/` (the landing page): *Open the app* and *Read the guide* open the prod app and its guide. In the app, *More → About Setlist → Homepage* opens the landing page; the README links it next to the live preview.
 
 ## Scope
 

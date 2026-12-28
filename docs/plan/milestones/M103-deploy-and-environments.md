@@ -11,7 +11,7 @@ Every change can be tried on a phone before it is merged, in a preview with its 
 ## Try it
 
 - **Preview:** open a pull request that changes the app; when its CI run passes, the run's summary links `https://pr-<number>-setlist.halitestudios.workers.dev/`. Every screen starts with the red strip `Preview - GitHub PR-<number>`; More → *About* shows the version with the commit. Closing the pull request deletes the preview.
-- **Prod:** `https://setlist.halitestudios.workers.dev/` — every merge to `main` that passes the tests is published there; the version is shown below the song list and on the About screen.
+- **Prod:** `https://playsetlist.halitestudios.dev/` — every merge to `main` that passes the tests is published there; the version is shown below the song list and on the About screen.
 
 ## Scope
 

@@ -77,7 +77,7 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule: the screen shows, from the top:
   - a **card**: the app icon, the name "Setlist" (the screen's heading), one line "Your songs and setlists, ready for the stage.", a muted line "Made by Slavomir Hudak · Halite Studios" (CEO, 2026-12-13) and the **version** of the app, e.g. `Version 2026.11.30`. Given the version is not known (no service worker yet, e.g. the very first visit or the dev server), then the version is not shown;
   - the **User guide card** *(M211; CEO, 2026-12-19)*, right below the card of the app: an accent-framed link with a book icon, the title "User guide", the line "New here? Learn how to use Setlist." and "Open ›" at its end (the whole card is the target);
-  - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://www.halitestudios.workers.dev/setlist/`, M212), then the row **Terms and privacy** *(M213)*; there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only);
+  - **Links** (a section heading and a card): the row **Homepage** (the Setlist landing page, `https://halitestudios.dev/playsetlist/`, M212), then the row **Terms and privacy** *(M213)*; there is no link to the source code here (CEO, 2026-12-19: the source is linked from the landing page and the guide only);
   - **Feedback** (a section heading and a card; "Help and feedback" until M211), the last section *(CEO, 2026-12-19: after Links)*: the line "A problem, a question or an idea:", below it the contact address as a link, and the button **Copy address**;
   - a short muted text: "Free and open source under the MIT license. Your songs stay on this device unless you share or sync them."
 - Rule: the version is shown here and as a small muted line below the song list of the Songs screen ([install-offline.md](install-offline.md#updates)).
@@ -87,7 +87,7 @@ A place for who makes Setlist, which version this is and how to write to the aut
 - Rule *(M213)*: the **Terms and privacy** row opens the page of the app ([terms-and-privacy.md](terms-and-privacy.md)) in the language the app shows *(M311)*, **in the same window**, also offline; it looks like the Homepage row (the same ↗ icon, CEO, 2026-12-19) but never opens a new tab, for the same reason as the User guide card.
 - Rule *(M211)*: the **User guide card** opens the guide of this version of the app ([user-guide.md](user-guide.md#opening-and-leaving-it-m211)), in the language the app shows once it is translated *(M311)*, **in the same window**, also offline; it has no "Needs an internet connection" note and no ↗ sign. It is a card and not a plain row, so a new user sees at once that it can be tapped (CEO, 2026-12-19, chosen from a prototype of four looks). The guide replaces the *Documentation* row planned in M101: the guide is that page. It is never a link row of the guidelines: a link row opens another website in a new tab, and a new tab of the iPhone home screen app opens Safari, which has no offline copy.
 - Rule: the app sends nothing by itself. Nothing is stored about a message, and the screen works offline (only the e-mail itself needs a network, which the mail app handles).
-- Rule: the contact address is kept in one constant in the code (and the same address in the README). It is `skippovic@gmail.com` (CEO, 2026-12-13); an own address on the app's own domain may replace it later (see the inbox).
+- Rule: the contact address is kept in one constant in the code (and the same address in the README). It is `contact@halitestudios.dev` (CEO, 2026-12-28), an address on the own domain that Cloudflare forwards to the CEO's mailbox.
 
 ### Reset data *(M009)*
 
@@ -307,4 +307,4 @@ Play mode setting (T-095): see the *Video* notes in [songs.md](songs.md#notes-fo
 
 ## Open questions
 
-- None. The contact address was chosen on 2026-12-13 (`skippovic@gmail.com`); an address on the app's own domain may come with the domain (see the inbox).
+None.

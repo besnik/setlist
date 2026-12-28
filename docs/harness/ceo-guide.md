@@ -107,9 +107,11 @@ Next time start the session directly in the `setlist` folder.
 
 **Before merging — the preview of a pull request.** When all tests of a pull request pass, its code is published as a preview at its own address, e.g. `https://pr-212-setlist.halitestudios.workers.dev/` for pull request #212. Find the link in the PR: *Checks* → workflow *CI* → *Summary* (section *Preview*). The job that publishes it is **Cloudflare preview**; it runs after `check` and the two `e2e` jobs, only when they pass. Every new push updates the same address. A preview shows a red strip `Preview - GitHub PR-212` at the top of the page; tapping it opens the pull request on GitHub; its version and commit are in More → *About*. A preview has its own songs (it starts with the sample songs; bring yours by import or a backup), so trying it never touches your songbook. It is deleted when the pull request is closed (workflow *Delete preview*, job *Cloudflare preview delete*). A pull request that changes only markdown files gets no preview.
 
-**After merging — prod.** Every merge to `main` is published a few minutes later (tab *Actions* → workflow *Deploy*) to **https://setlist.halitestudios.workers.dev/** (prod; job *Cloudflare prod*).
+**After merging — prod.** Every merge to `main` is published a few minutes later (tab *Actions* → workflow *Deploy*) to **https://playsetlist.halitestudios.dev/** (prod; job *Cloudflare prod*).
 
-**Rolling back the Worker.** If a release on `setlist.halitestudios.workers.dev` is bad: Cloudflare dashboard → *Workers & Pages* → `setlist` → *Deployments* → pick the previous version → *Rollback*. No commit is needed.
+**Rolling back the Worker.** If a release on `playsetlist.halitestudios.dev` is bad: Cloudflare dashboard → *Workers & Pages* → `setlist` → *Deployments* → pick the previous version → *Rollback*. No commit is needed.
+
+**The domains** (since 2026-12-28, [M314](../plan/milestones/M314-own-domain.md)). The app is at `playsetlist.halitestudios.dev`, the website at `halitestudios.dev`. You manage them only in Cloudflare: *Workers & Pages* → `setlist` or `www` → *Domains*. The repository does not hold them, because the token of GitHub may not change domains, and a release leaves them as they are. In the domain `halitestudios.dev`, keep *Email Address Obfuscation* and the automatic setup of *Web Analytics* off: they would put a script into the app. *Caching → Configuration → Browser Cache TTL* belongs on *Respect Existing Headers*, so browsers ask for new files at once. Mail to `contact@halitestudios.dev` is forwarded to your mailbox (*Email Routing*).
 
 **Cloudflare access** (set up 2026-12-13): an API token *setlist-github-actions* (*Workers Scripts: Edit*, *Account Settings: Read*, this account only) and the GitHub secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (Settings → Secrets and variables → Actions). When the token expires or leaks: create a new one with the same permissions, replace the secret, delete the old token.
 
@@ -165,7 +167,7 @@ What is counted and what is not: the [spec](../product/specs/usage-statistics.md
 
 | You want to see | In Cloudflare | Through the AI |
 |---|---|---|
-| **Visits of the landing page**: how many, from which country, device, browser and website | [Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) → `www.halitestudios.workers.dev` | "Odkiaľ prichádzajú návštevy?" |
+| **Visits of the landing page**: how many, from which country, device, browser and website | [Web Analytics](https://dash.cloudflare.com/?to=/:account/web-analytics) → `halitestudios.dev` | "Odkiaľ prichádzajú návštevy?" |
 | **Openings of the app**: how many, from which country, device, system and browser | [Workers & Pages](https://dash.cloudflare.com/?to=/:account/workers-and-pages) → `setlist` → **Metrics**, after you add a panel (below) | "Koľkokrát sa otvorila appka?" |
 | **Live rooms**: rooms, members, songs switched | *Data Studio*, [step by step with queries](../product/live-room-server.md#looking-at-the-data-data-studio); only read | "Ukáž štatistiky live room za 7 dní." in the environment *setlist-admin* |
 | **Everything together** | — | "Ukáž štatistiky." (last 30 days), "Ukáž štatistiky za 7 dní.", "Ukáž grafy." (a private page) |
@@ -202,7 +204,7 @@ The vertical lines in the chart are deployments, not openings (*Chart settings* 
 ```sql
 SELECT toStartOfInterval(timestamp, INTERVAL '1' DAY) AS day, COUNT(*) AS visits
 FROM events.rumPageloadEvents
-WHERE requestHost = 'www.halitestudios.workers.dev' AND refererHost != 'www.halitestudios.workers.dev' AND bot = 0
+WHERE requestHost = 'halitestudios.dev' AND refererHost != 'halitestudios.dev' AND bot = 0
 GROUP BY day ORDER BY day LIMIT 100
 ```
 
@@ -211,7 +213,7 @@ The websites that visitors came from (*Top List*); for the country, device, syst
 ```sql
 SELECT CASE WHEN refererHost = '' THEN 'direct' ELSE refererHost END AS source, COUNT(*) AS visits
 FROM events.rumPageloadEvents
-WHERE requestHost = 'www.halitestudios.workers.dev' AND refererHost != 'www.halitestudios.workers.dev' AND bot = 0
+WHERE requestHost = 'halitestudios.dev' AND refererHost != 'halitestudios.dev' AND bot = 0
 GROUP BY source ORDER BY visits DESC LIMIT 20
 ```
 
@@ -246,16 +248,16 @@ How the server works, its API and its tables: the [server reference](../product/
 
 ## Google sign-in project
 
-The Google project of sync (Google Cloud console, your own Google account) is **In production** without brand verification since [M214](../plan/milestones/M214-google-production.md); the brand (name and logo) comes with the own domain ([inbox](../plan/inbox.md)).
+The Google project of sync (Google Cloud console, your own Google account) is **In production** without brand verification since [M214](../plan/milestones/M214-google-production.md); the brand (name and logo) can be verified now that the app has its own domain ([inbox](../plan/inbox.md)).
 
 **Publishing (once, M214):**
 
 1. *Google Auth Platform → Data Access*: the only scope is `drive.appdata`, listed under *non-sensitive scopes*; remove any other.
-2. *Clients → the web client*: the redirect URI and the JavaScript origin are only prod (`https://setlist.halitestudios.workers.dev`) and `localhost` — no preview addresses.
-3. *Branding*: the support e-mail and the developer contact are the contact address of the About screen; leave the logo empty (a logo starts brand verification). *App domain* is required for publishing: home page `https://www.halitestudios.workers.dev/setlist/`, privacy policy `https://setlist.halitestudios.workers.dev/terms/#privacy`, terms `https://setlist.halitestudios.workers.dev/terms/`; the authorized domain is `halitestudios.workers.dev` (needed by the redirect; nothing to verify in Search Console without brand verification). Never submit the branding for verification on `workers.dev`: it cannot pass.
+2. *Clients → the web client*: the redirect URI and the JavaScript origin are only prod (`https://playsetlist.halitestudios.dev`) and `localhost` — no preview addresses.
+3. *Branding*: the support e-mail and the developer contact are the contact address of the About screen; leave the logo empty (a logo starts brand verification). *App domain* is required for publishing: home page `https://halitestudios.dev/playsetlist/`, privacy policy `https://playsetlist.halitestudios.dev/terms/#privacy`, terms `https://playsetlist.halitestudios.dev/terms/`; the authorized domain is `halitestudios.dev` (nothing to verify in Search Console without brand verification).
 4. *Audience → Publish app → Confirm*. The dialog asks for verification only with more than 10 domains, a logo, or a sensitive or restricted scope — none applies. The test users are no longer needed.
 
-**Check after publishing:** with a Google account that was never a test user, connect Google Drive on prod and sync two devices — no "Google hasn't verified this app" warning; also from the installed app on an iPhone and an Android phone. Cancel the consent once ("Not connected. You cancelled the sign-in.") and remove the app's access in the Google account's settings, then *Sync now* ("Google Drive refused access. Connect again."). Note what the consent screen shows instead of the app's name. If the warning shows: *Audience → Back to testing* and tell the GM — the own domain then comes first.
+**Check after publishing:** with a Google account that was never a test user, connect Google Drive on prod and sync two devices — no "Google hasn't verified this app" warning; also from the installed app on an iPhone and an Android phone. Cancel the consent once ("Not connected. You cancelled the sign-in.") and remove the app's access in the Google account's settings, then *Sync now* ("Google Drive refused access. Connect again."). Note what the consent screen shows instead of the app's name. If the warning shows: *Audience → Back to testing* and tell the GM.
 
 **Keeping the project healthy:**
 

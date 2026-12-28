@@ -80,7 +80,7 @@ A band plays one setlist together from their own phones and tablets. The leader 
 
 ### Link to join
 
-- Rule: the link is the app's own address with the PIN, `<origin>/#/join/<PIN>` (on prod `https://setlist.halitestudios.workers.dev/#/join/4821`; on a preview, the preview's address). Opening it opens the app on the Join form with the PIN filled in; the nickname as above. The link joins nothing by itself.
+- Rule: the link is the app's own address with the PIN, `<origin>/#/join/<PIN>` (on prod `https://playsetlist.halitestudios.dev/#/join/4821`; on a preview, the preview's address). Opening it opens the app on the Join form with the PIN filled in; the nickname as above. The link joins nothing by itself.
 - Rule: a link with something other than 4 digits opens the Join form empty.
 - Rule: the form opens with the focus on what is left to do: the PIN while it is not complete, then the nickname while it is empty, else **Join**.
 - Rule: a link opened on a device that leads a room, or is in one or waits for one, changes nothing there: the Join screen shows what it shows without a link (*Start a room*, *Join a room*).

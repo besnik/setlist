@@ -15,7 +15,7 @@ A musician — at first a friend of the CEO, later anyone — can read how to in
 ### Where it lives *(M211)*
 
 - Rule: the guide is one static page of the app per language, in the folder `app/guide/` (English: `app/guide/index.html`), published with every version of the app. Everything of the guide lives in that folder. Prod has the prod guide and each preview the guide of its pull request; there is no choice of a guide version.
-- Rule: the prod guide opens at `https://setlist.halitestudios.workers.dev/guide/` (Cloudflare's address for `guide/index.html`; `…/guide` and `…/guide/index.html` lead there too). A preview's guide is at the same path of the preview's address, e.g. `https://pr-212-setlist.halitestudios.workers.dev/guide/` (CEO, 2026-12-19: one folder, one file per language).
+- Rule: the prod guide opens at `https://playsetlist.halitestudios.dev/guide/` (Cloudflare's address for `guide/index.html`; `…/guide` and `…/guide/index.html` lead there too). A preview's guide is at the same path of the preview's address, e.g. `https://pr-212-setlist.halitestudios.workers.dev/guide/` (CEO, 2026-12-19: one folder, one file per language).
 - Rule: the guide is one page with chapters, not one page per chapter: it can be read top to bottom, searched with the browser's *Find in page*, and printed or saved as a PDF in one go.
 - Rule: the guide shows no app version: it comes from the same version as the app around it (the same offline copy), so it cannot describe another one.
 - Rule: given the app's own scripts fail to start (an unexpected error, [app-shell.md](app-shell.md#unexpected-errors-m101)), then the guide still opens and reads in full: it is plain HTML and needs no JavaScript of the app.
@@ -94,13 +94,13 @@ These rules hold for both static pages of the app, the guide and *Terms and priv
 - Rule: the files:
   - one file per language in `app/guide/`, named by the language code: `index.html` (English, the default) at `…/guide/`, `sk.html` at `…/guide/sk`, `cs.html` at `…/guide/cs` and `de.html` at `…/guide/de`; a further language is one more file of the same kind (CEO, 2026-12-19);
   - each file holds only its text and the markup; the look lives in one shared style sheet, `app/guide/guide.css`, so a translation never copies a style;
-  - all language files sit in the same folder, so they link the app's files by the same relative paths (`../`, `../styles/…`, `guide.css`) and a translation copies no path; the same files work at every address — prod, previews, an own domain later; the only absolute addresses are the canonical and the `hreflang` links (see *Search engines*);
+  - all language files sit in the same folder, so they link the app's files by the same relative paths (`../`, `../styles/…`, `guide.css`) and a translation copies no path; the same files work at every address — prod and previews; the only absolute addresses are the canonical and the `hreflang` links (see *Search engines*);
   - the chapter anchors are the same in every language (see *Contents*).
 - Rule: a unit test goes through every page of `app/guide/` *(T-273)* and fails when one has other chapters, or in another order, than the English one, when a name in italics is no text of the app in the language of the page (names of the browser and the phone are on a short list in the test), or when *Back* or the subject of the contact e-mail is not the app's text in that language.
 
 ### Search engines *(M211)*
 
-- Rule: the prod guide can be found by search engines: it has the title "Setlist user guide", a `<meta name="description">` and a `<link rel="canonical">` to `https://setlist.halitestudios.workers.dev/guide/`, and real headings for its chapters.
+- Rule: the prod guide can be found by search engines: it has the title "Setlist user guide", a `<meta name="description">` and a `<link rel="canonical">` to `https://playsetlist.halitestudios.dev/guide/`, and real headings for its chapters.
 - Rule *(M311)*: a page in another language has its own title, description and canonical link (`…/guide/sk`) in that language. Every page that exists in more languages names all of them, itself too, by `<link rel="alternate" hreflang="…">` with absolute prod addresses, and the English one also as `x-default`. The same holds for *Terms and privacy*.
 - Rule: a preview's guide is `noindex`, as every file of a preview ([environments.md — Search engines](environments.md#search-engines-m103)).
 - Rule: the guide is linked from the landing page ([landing-page.md](landing-page.md)); there is no second copy of its text there.

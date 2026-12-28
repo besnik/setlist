@@ -34,7 +34,7 @@
     const { hostname, pathname } = new URL(document.referrer);
     const switched = hostname === location.hostname && pathname.replace(/[^/]*$/, '') === folder;
     if (switched) return withStorage((storage) => storage.getItem(KEY)) === 'setlist';
-    return hostname === location.hostname || hostname.endsWith('.halitestudios.workers.dev');
+    return hostname === location.hostname || hostname === 'halitestudios.dev';
   }
 
   document.querySelector('.guide-back')?.addEventListener('click', (event) => {

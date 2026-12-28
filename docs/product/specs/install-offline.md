@@ -41,12 +41,12 @@ These values are hard to change after the first users install the app: browsers 
 
 | Value | Setting | Resolves to |
 |---|---|---|
-| App identity (`id`) | `./` | `https://setlist.halitestudios.workers.dev/` |
+| App identity (`id`) | `./` | `https://playsetlist.halitestudios.dev/` |
 | Scope (`scope`) | `./` | everything under the root of the address |
-| Start address (`start_url`) | `./` | `https://setlist.halitestudios.workers.dev/` |
+| Start address (`start_url`) | `./` | `https://playsetlist.halitestudios.dev/` |
 | Offline worker | `app/sw.js` | controls the whole address |
 
-Each preview's address resolves the same settings to its own root: a new origin, so a new app on the device. An own domain later is a new origin too: the app is installed once more and the songbook moves with the backup ([environments.md](environments.md#addresses-m103)).
+Each preview's address resolves the same settings to its own root: a new origin, so a new app on the device. A change of the prod address is a new origin too: the app is installed once more and the songbook moves with the backup or sync ([environments.md](environments.md#addresses-m103)).
 
 ### Good to know (affects M005 and M008)
 

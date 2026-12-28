@@ -135,8 +135,8 @@ Not connected                         Connected
 Preview (no sign-in registered for this address)
 ┌────────────────────────────────┐
 │ Sync works only in the app at  │  body, muted; the address in ink,
-│ https://setlist.halitestudios. │  wraps anywhere; no button
-│ workers.dev.                   │
+│ https://playsetlist.           │  wraps anywhere; no button
+│ halitestudios.dev.             │
 └────────────────────────────────┘
 ```
 
@@ -202,4 +202,4 @@ The layers, the connector contract, the sign-in, the steps of Sync now, the sync
 
 ## Open questions
 
-Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project in phase 2 ([M214](../../plan/milestones/M214-google-production.md), CEO 2026-12-19: without brand verification), owned by the CEO's own Google account, whose address is the contact on the consent screen, on the `workers.dev` address (no own domain).
+Agreed in chat (CEO, 2026-12-13): the 1-hour sign-in by redirect, nothing stored long-term; samples at a fixed old time; *Reset data* also disconnects; sync only on prod (and localhost); deletion marks kept for ever; conflicts decided by the user song by song; the Google project is External, in *Testing* for phase 1 and published to *Production* in the same project in phase 2 ([M214](../../plan/milestones/M214-google-production.md), CEO 2026-12-19: without brand verification), owned by the CEO's own Google account, with the contact address of the About screen on the consent screen; on the own domain since [M314](../../plan/milestones/M314-own-domain.md).

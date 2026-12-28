@@ -18,7 +18,7 @@ export const readPage = (/** @type {string} */ path) => readFileSync(new URL(`..
 export const pagesOf = (folder) => readdirSync(new URL(`../../app/${folder}/`, import.meta.url)).filter((name) => name.endsWith('.html')).map((name) => {
   const path = `${folder}/${name}`;
   const code = name === 'index.html' ? '' : name.replace('.html', '');
-  return { path, html: readPage(path), language: code || 'en', canonical: `https://setlist.halitestudios.workers.dev/${folder}/${code}` };
+  return { path, html: readPage(path), language: code || 'en', canonical: `https://playsetlist.halitestudios.dev/${folder}/${code}` };
 });
 
 /**

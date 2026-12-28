@@ -7,8 +7,8 @@
 // for the user come in from ui/, in the language shown; the line of the version stays in
 // English, it is for the author. Pure.
 
-/** The contact address (CEO, 2026-12-13). */
-export const FEEDBACK_ADDRESS = 'skippovic@gmail.com';
+/** The contact address (CEO, 2026-12-28). */
+export const FEEDBACK_ADDRESS = 'contact@halitestudios.dev';
 
 /** The source code (the public repository); linked from the guide, not from the About screen. */
 export const SOURCE_CODE_URL = 'https://github.com/besnik/setlist';

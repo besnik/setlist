@@ -11,8 +11,8 @@ import { aboutView } from '../../../app/src/ui/views/about-view.js';
 
 const ABOUT = {
   version: '2026.12.11',
-  mailto: 'mailto:skippovic@gmail.com?subject=Setlist%20feedback',
-  address: 'skippovic@gmail.com',
+  mailto: 'mailto:contact@halitestudios.dev?subject=Setlist%20feedback',
+  address: 'contact@halitestudios.dev',
 };
 const view = (changes = {}) => String(aboutView({ ...ABOUT, ...changes }));
 
@@ -24,7 +24,7 @@ test('the screen shows the card, Feedback and the note', () => {
   assert.match(html, /<p class="about-card__author">Made by Slavomir Hudak · Halite Studios<\/p>/);
   assert.match(html, /<p class="about-card__version">Version 2026\.12\.11<\/p>/);
   assert.match(html, /<h2[^>]*>Feedback<\/h2>/);
-  assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:skippovic@gmail\.com\?subject=Setlist%20feedback" id="about-address">skippovic@gmail\.com<\/a>/);
+  assert.match(html, /A problem, a question or an idea:<\/p>\s*<p class="about-contact__address"><a href="mailto:contact@halitestudios\.dev\?subject=Setlist%20feedback" id="about-address">contact@halitestudios\.dev<\/a>/);
   assert.doesNotMatch(html, /Or write to|Send feedback/);
   assert.match(html, /data-action="copy-address"><span class="about-copy__label">Copy address/);
   assert.match(html, /Free and open source under the MIT license\. Your songs stay on this device unless you share or sync them\./);
@@ -41,7 +41,7 @@ test('an unknown version is not shown', () => {
 test('the Links section shows the homepage in a new tab and no source code', () => {
   const html = view();
   assert.match(html, /<h2[^>]*>Links<\/h2>/);
-  assert.match(html, /<a class="link-row" href="https:\/\/www\.halitestudios\.workers\.dev\/setlist\/" target="_blank" rel="noopener noreferrer">.*Homepage/s);
+  assert.match(html, /<a class="link-row" href="https:\/\/halitestudios\.dev\/playsetlist\/" target="_blank" rel="noopener noreferrer">.*Homepage/s);
   assert.doesNotMatch(html, /internet connection/);
   assert.doesNotMatch(html, /Source code|github/i);
 });
@@ -78,6 +78,6 @@ test('the Terms and privacy row opens the page in the same window', () => {
 test('in Slovak the Homepage and Terms and privacy rows open the Slovak pages', async (context) => {
   context.after(() => setLanguage('en'));
   await setLanguage('sk');
-  assert.match(view(), /<a class="link-row" href="https:\/\/www\.halitestudios\.workers\.dev\/setlist\/sk\/" target="_blank"/);
+  assert.match(view(), /<a class="link-row" href="https:\/\/halitestudios\.dev\/playsetlist\/sk\/" target="_blank"/);
   assert.match(view(), /<a class="link-row" href="terms\/sk">/);
 });

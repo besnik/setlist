@@ -30,6 +30,14 @@ test('a preview has the same Durable Object bindings as production (it inherits 
   assert.deepEqual(config.previews?.durable_objects?.bindings, config.durable_objects.bindings);
 });
 
+test('production is only on its own domain, attached outside the repository; previews are on workers.dev (T-295)', () => {
+  const config = readWranglerConfig();
+  assert.equal(config.workers_dev, false);
+  assert.equal(config.preview_urls, true);
+  // The token of GitHub Actions may not change domains: with a route here the deploy fails.
+  assert.equal(config.routes ?? config.route, undefined);
+});
+
 test('only sw.js of the app goes through the code, and only production counts openings (T-292)', () => {
   const config = readWranglerConfig();
   assert.deepEqual(config.assets.run_worker_first, [SERVICE_WORKER_PATH]);

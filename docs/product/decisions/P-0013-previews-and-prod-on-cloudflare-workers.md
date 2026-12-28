@@ -61,6 +61,7 @@ Other forces:
 8. **`wrangler`** (Cloudflare's command-line tool) runs only in the workflows, by `npx` with an exact version; it is not a dependency in `package.json` and never part of the app. No third-party GitHub action.
 9. **Secrets:** a Cloudflare API token limited to editing Workers scripts of this account, and the account ID, are GitHub Actions secrets (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`), never in the repository. Only the upload steps get them.
 10. **The own domain** (about 10–15 € a year) is a separate decision of the CEO. It is attached to the Worker's production; previews stay on `workers.dev`.
+    Amended (CEO, 2026-12-28, [M314](../../plan/milestones/M314-own-domain.md)): the domain is `halitestudios.dev`; the app is at `https://playsetlist.halitestudios.dev/` and its `workers.dev` address is switched off, with no redirect. The domain is attached in Cloudflare by the CEO, not in `wrangler.jsonc`: there `wrangler deploy` would attach it, so the token of GitHub Actions would need the right to change domains — more power for a secret of a public repository, for a step done once. The price: the repository does not hold this one setting, so it is written in [ARCHITECTURE.md](../../../ARCHITECTURE.md#addresses). The Worker keeps its name `setlist`.
 
 ## Consequences
 

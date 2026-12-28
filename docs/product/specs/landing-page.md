@@ -3,7 +3,7 @@
 - **Status:** approved
 
 <!-- A marketing page, not a feature of the app: it lives in the repository besnik/halite-studios,
-     folder setlist/ (built in M212). This spec says what it must be; the page itself is edited only there. -->
+     folder playsetlist/ (built in M212). This spec says what it must be; the page itself is edited only there. -->
 
 ## Purpose
 
@@ -13,8 +13,8 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 
 ### Address and place
 
-- Rule: the page is `setlist/index.html` of the repository `besnik/halite-studios`, published at `https://www.halitestudios.workers.dev/setlist/` (`…/setlist` leads there too, by Cloudflare's static assets). A pull request's preview has it at the same path of the preview's address.
-- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `setlist/` folder and linked by relative paths, so the page works on prod, on every preview and on a later own domain without a change. The only links to other pages of this site are the footer link to the studio home page and the language switch.
+- Rule: the page is `playsetlist/index.html` of the repository `besnik/halite-studios`, published at `https://halitestudios.dev/playsetlist/` (`…/playsetlist` leads there too, by Cloudflare's static assets). A pull request's preview has it at the same path of the preview's address.
+- Rule: everything the page uses (styles, fonts, icon, screenshots) is in the `playsetlist/` folder and linked by relative paths, so the page works on prod and on every preview without a change. The only links to other pages of this site are the footer link to the studio home page and the language switch.
 - Rule: the page is edited only in `halite-studios`; this repository holds only its spec. Nothing is copied or synced between the two repositories by a script. A Setlist session adds `halite-studios` to the session and opens the pull request there.
 
 ### Sections
@@ -23,7 +23,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 1. **Header** — the Setlist icon and the name "Setlist", and on the right the language switch *(M311)*.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
-   - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://setlist.halitestudios.workers.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://setlist.halitestudios.workers.dev/guide/` in the same tab.
+   - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://playsetlist.halitestudios.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://playsetlist.halitestudios.dev/guide/` in the same tab.
    - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).
 3. **How it works** — three steps, each with a short heading, one or two sentences and a screenshot: *Add your songs* → *Build a setlist* → *Play the gig*.
 4. **Live room** — a section of its own (CEO, 2026-12-23, T-243): what a live room is, that nobody needs an account, and two screenshots (the leader's room, a member with *Follow*).
@@ -35,21 +35,21 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
 9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page.
-   - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://setlist.halitestudios.workers.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
+   - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://playsetlist.halitestudios.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
 
 ### Screenshots
 
-- Rule: the page uses six of the README's screenshots (`docs/screenshots/`: song, song-edit, setlists, play, room, room-follow; 920 × 1720 px, light theme, phone), copied into `setlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlists* and *play*; *Live room* uses *room* and *room-follow*.
+- Rule: the page uses six of the README's screenshots (`docs/screenshots/`: song, song-edit, setlists, play, room, room-follow; 920 × 1720 px, light theme, phone), copied into `playsetlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlists* and *play*; *Live room* uses *room* and *room-follow*.
 - Rule: the names of setlists and rooms in the screenshots (the README's too) are ones a musician would really type — *Friday gig*, *Band rehearsal*, *SK-CZ mix*, *Christmas* — not invented catchy ones (CEO, 2026-12-23).
 - Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
 - Rule: screenshots are served small enough for a phone: WebP, each image at most ~150 kB, a 1× and a 2× size by `srcset`.
-- Rule *(M311)*: the Slovak and the Czech page show the same six screens with the app in their language (CEO, 2026-12-25), in `setlist/images/sk/` and `setlist/images/cs/`, with the names of the setlists, rooms and people, the tags and the artist *Traditional* in that language, and one of its songs from the samples in the hero. The README keeps the English ones.
-- Rule *(M312, T-290)*: the German page (`setlist/de/`) follows the same rule, with its screenshots in `setlist/images/de/`; there is no German sample song, so its hero shows an English one.
+- Rule *(M311)*: the Slovak and the Czech page show the same six screens with the app in their language (CEO, 2026-12-25), in `playsetlist/images/sk/` and `playsetlist/images/cs/`, with the names of the setlists, rooms and people, the tags and the artist *Traditional* in that language, and one of its songs from the samples in the hero. The README keeps the English ones.
+- Rule *(M312, T-290)*: the German page (`playsetlist/de/`) follows the same rule, with its screenshots in `playsetlist/images/de/`; there is no German sample song, so its hero shows an English one.
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
 ### Languages
 
-- Rule *(M311)*: the page is in English at `…/setlist/`, in Slovak at `…/setlist/sk/` (`setlist/sk/index.html`), in Czech at `…/setlist/cs/` and in German *(M312)* at `…/setlist/de/`. The address without a language stays English and nothing redirects; a post for a group in another language links its own page directly (CEO, 2026-12-25).
+- Rule *(M311)*: the page is in English at `…/playsetlist/`, in Slovak at `…/playsetlist/sk/` (`playsetlist/sk/index.html`), in Czech at `…/playsetlist/cs/` and in German *(M312)* at `…/playsetlist/de/`. The address without a language stays English and nothing redirects; a post for a group in another language links its own page directly (CEO, 2026-12-25).
 - Rule *(M311)*: every page has a **language switch** in the header: a link for each language under its own name (English · Slovenčina · Čeština · Deutsch), the one shown now marked.
 - Rule *(M311)*: a translated page has the same sections in the same order, its own `lang`, title, description and canonical link. Every page names all of them by `<link rel="alternate" hreflang="…">` with absolute addresses, and the English one also as `x-default`.
 - Rule *(M311)*: the words are those of the app's [vocabulary](languages.md#vocabulary), the reader is addressed informally, and a native speaker reads the page before it is published (German is the exception of [languages.md](languages.md#choosing-the-language-m310)). *Copy* below holds the English text only; the translations live in their files, and a change of the English copy changes them in the same pull request.
@@ -59,14 +59,14 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Search and sharing
 
-- Rule: the page has the title "Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://www.halitestudios.workers.dev/setlist/` (with the `hreflang` links the only absolute addresses of the site's own pages; they change with an own domain).
+- Rule: the page has the title "Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://halitestudios.dev/playsetlist/` (with the `hreflang` links the only absolute addresses of the site's own pages).
 - Rule: headings are real headings (`h1` the headline, `h2` each section), so search engines and screen readers read the structure.
 - Search ranking is not a goal of the first version; there is no copy of the guide on the page.
 
 ### Privacy and technology
 
 - Rule: plain HTML and CSS, no JavaScript of its own — the page has nothing that needs it.
-- Rule: no cookies, no third-party fonts and no third-party script but one: Cloudflare Web Analytics counts the visits *(T-293, [usage-statistics.md](usage-statistics.md#visits-of-the-landing-page-t-293))*. Without it the page makes no request outside `www.halitestudios.workers.dev` until the visitor follows a link. What it collects is in [Terms and privacy](terms-and-privacy.md#text), and the two change together.
+- Rule: no cookies, no third-party fonts and no third-party script but one: Cloudflare Web Analytics counts the visits *(T-293, [usage-statistics.md](usage-statistics.md#visits-of-the-landing-page-t-293))*. Without it the page makes no request outside `halitestudios.dev` until the visitor follows a link. What it collects is in [Terms and privacy](terms-and-privacy.md#text), and the two change together.
 - Rule: the page works without a service worker and is not offline (it is a website, not the app).
 - Rule: the fonts are published with their OFL licence files next to them; the site's own licence (all rights reserved) covers the page and the screenshots, not the fonts.
 - No ADR, no dependency and no change of the app come with the page; the app only links it (About → *Homepage*, [settings.md](settings.md#about-and-feedback-m101)) and so does the README.
@@ -77,14 +77,14 @@ The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the 
 
 - **Stage 2 (friends):** all sections above, the status line "free and ready to use", e-mail as the feedback channel.
 - **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). A social channel, if the CEO opens one, is added to *Author* then.
-- **Stage 4:** an own domain (an [inbox](../../plan/inbox.md) decision); the site and the app move to it, and only the canonical link and the two button addresses change on this page.
+- **Stage 4:** nothing planned yet. The own domain, planned for this stage, came earlier ([M314](../../plan/milestones/M314-own-domain.md)).
 
 ## UX and visual design
 
 The look follows the app's [design guidelines](../design/guidelines.md): the page should feel like the app's own front door.
 
-- **Tokens copied, not linked:** the page has its own `setlist/landing.css` with the colour, type and spacing values copied from the app's tokens — the Orange accent only, light and dark by `prefers-color-scheme` (no theme switch). The app's `tokens.css` is not linked across sites: the page must not break when the app's styles change.
-- **Fonts:** Bricolage Grotesque 700 (headings) and DM Sans 400 and 600 (text), the app's WOFF2 files with their OFL licence files copied into `setlist/fonts/`; `font-display: swap`. No JetBrains Mono (no song text on the page).
+- **Tokens copied, not linked:** the page has its own `playsetlist/landing.css` with the colour, type and spacing values copied from the app's tokens — the Orange accent only, light and dark by `prefers-color-scheme` (no theme switch). The app's `tokens.css` is not linked across sites: the page must not break when the app's styles change.
+- **Fonts:** Bricolage Grotesque 700 (headings) and DM Sans 400 and 600 (text), the app's WOFF2 files with their OFL licence files copied into `playsetlist/fonts/`; `font-display: swap`. No JetBrains Mono (no song text on the page).
 - **Icon:** the app's icon (`icon-192.png`) in the header and its small logo (`favicon-48.png`) as the page's favicon, both copied from `app/assets/icons/`.
 - **Column:** one centered column with the app's content width and gutters; some sections use a somewhat wider row. Mobile first from 320 px wide; nothing widens the page.
 - **Buttons:** pill buttons at least 44 px high (the app's touch size); *Open the app* filled in the accent, *Read the guide* outlined. Both stay on one row from 360 px wide and stack below it.
@@ -103,7 +103,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - *Questions*: each question opens its answer in place (`<details>`, no script), one per row with a + / – marker.
 - Rule: the hero's headline, line and buttons fit the first screen of a phone.
 
-The exact sizes, breakpoints and copied token values live in `setlist/landing.css` of `halite-studios`.
+The exact sizes, breakpoints and copied token values live in `playsetlist/landing.css` of `halite-studios`.
 
 ## Copy
 
@@ -176,7 +176,7 @@ Intro: There is nothing to download from a store. Open Setlist in the browser, o
 
 Note: Open it once with a connection; after that it starts without one.
 
-Link: Install details in the guide (to `https://setlist.halitestudios.workers.dev/guide/#install`)
+Link: Install details in the guide (to `https://playsetlist.halitestudios.dev/guide/#install`)
 
 ### Questions
 
@@ -184,7 +184,7 @@ Heading (`h2`): Questions
 
 - **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license.
 - **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos, sync and a live room need a connection; a setlist you got in a live room plays offline too.
-- **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://setlist.halitestudios.workers.dev/terms/).
+- **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://playsetlist.halitestudios.dev/terms/).
 - **Do I need an account?** No. There are no accounts in Setlist, not even for a live room. Only the optional sync uses your own Google account.
 - **Which devices?** Any phone, tablet or computer with a modern browser. Install it on Android, iPhone / iPad or a computer for its own icon and window. On iPhone, add it to the home screen so Safari does not clear your songs.
 - **Which languages?** The app, its guide and this page are in English, Slovak, Czech and German. The app starts in the language of your browser, and you can change it in Settings.
@@ -199,15 +199,15 @@ Slavomir Hudak
 
 I made Setlist so my songs are always at hand and organized into setlists, ready for any gig.
 
-Ideas or a problem? [Write to me](https://setlist.halitestudios.workers.dev/guide/#help) (Help and feedback in the guide).
+Ideas or a problem? [Write to me](https://playsetlist.halitestudios.dev/guide/#help) (Help and feedback in the guide).
 
 ### Footer
 
-- © 2026 Slavomir Hudak · [Halite Studios](https://www.halitestudios.workers.dev/) — nothing else.
+- © 2026 Slavomir Hudak · [Halite Studios](https://halitestudios.dev/) — nothing else.
 
 ## Out of scope
 
-- An own domain (inbox); a translated studio home page.
+- A translated studio home page.
 - A theme switch, an accent colour choice, animation, a video or a demo embedded in the page.
 - Analytics other than [usage-statistics.md](usage-statistics.md), a newsletter, a contact form, a social channel.
 - A copy of the user guide or of the release history.
