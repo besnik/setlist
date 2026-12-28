@@ -33,6 +33,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
 7. **Questions** (FAQ) — eight short answers: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
+   - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in the same tab, as the other links of the page, and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
+   - Rule *(T-301)*: the icons are part of the page's HTML; no script, picture or button comes from a social network, so nothing is asked from it until the visitor follows a link.
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
 9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page. From 2027 the year reads "2026–<current year>" (CEO, 2026-12-28, T-296).
    - Rule: a small script of the page's own folder writes the range from the visitor's date; without JavaScript the footer stays "© 2026". The studio home page has its own copy, so the two pages do not depend on each other (CEO, 2026-12-28).
@@ -77,7 +79,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
 - **Stage 2 (friends):** all sections above, the status line "free and ready to use", e-mail as the feedback channel.
-- **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). A social channel, if the CEO opens one, is added to *Author* then.
+- **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). The profiles on social networks are in *Author* (T-301).
 - **Stage 4:** nothing planned yet.
 
 ## UX and visual design
@@ -101,6 +103,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
 - *Install*: the three ways as small cards.
+- *Author (T-301; CEO, 2026-12-28, variant A of a prototype; rejected: icons alone in the footer, and a section of its own with three cards)*: the label in semibold, under it the three links as outlined pills on the surface, at least 44 px high, 10 px apart, each a 22 px icon and the name; they wrap on a phone. The icons are in the colour of the text, not in the colours of the networks, so they fit both themes.
 - *Questions*: each question opens its answer in place (`<details>`, no script), one per row with a + / – marker.
 - Rule: the hero's headline, line and buttons fit the first screen of a phone.
 
@@ -202,6 +205,10 @@ I made Setlist so my songs are always at hand and organized into setlists, ready
 
 Ideas or a problem? [Write to me](https://playsetlist.halitestudios.dev/guide/#help) (Help and feedback in the guide).
 
+**Follow Play Setlist:** YouTube · Instagram · Facebook (T-301)
+
+The label in the translations: Slovak and Czech *Sleduj Play Setlist:*, German *Folge Play Setlist:*.
+
 ### Footer
 
 - © 2026 Slavomir Hudak · [Halite Studios](https://halitestudios.dev/) — nothing else. From 2027: © 2026–<current year>.
@@ -210,7 +217,7 @@ Ideas or a problem? [Write to me](https://playsetlist.halitestudios.dev/guide/#h
 
 - A translated studio home page.
 - A theme switch, an accent colour choice, animation, a video or a demo embedded in the page.
-- Analytics other than [usage-statistics.md](usage-statistics.md), a newsletter, a contact form, a social channel.
+- Analytics other than [usage-statistics.md](usage-statistics.md), a newsletter, a contact form, posts or a feed of a social network shown on the page, buttons to share or like.
 - A copy of the user guide or of the release history.
 - Open Graph / social preview images (an option for stage 3, when the page is shared on social networks).
 

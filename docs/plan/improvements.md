@@ -14,6 +14,7 @@ Small changes that belong to no milestone: UX polish, bug fixes and small change
 
 | ID | Kind | Task | Difficulty | Spec | After | Status | PR |
 |---|---|---|---|---|---|---|---|
+| T-301 | change | **Links to the profiles of Play Setlist on social networks** (CEO, 2026-12-28, chosen from a prototype of five placements): YouTube, Instagram and Facebook as labelled links in *Author* of the landing page (four languages, code in `halite-studios`) and as three icons in the card of the About screen. App: `ui/components/social-links.js` (new: the addresses, the icons and their HTML), used by `ui/views/about-view.js`; styles in `about-screen.css`; one text in the four languages; unit tests of the view. Two pull requests, one per repository | standard — static links in existing places, no design choice open | [Landing page](../product/specs/landing-page.md#sections), [About and feedback](../product/specs/settings.md#about-and-feedback-m101) | M314 | proposed | |
 
 ## Closed
 
