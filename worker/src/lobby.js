@@ -7,7 +7,8 @@
 // revoked key creates no room, and its live rooms lose their entries at once, so nobody
 // can join them; the admin area then ends each of them (admin-room.js). It also lists the
 // live rooms, from which the admin closes one (T-214), and reads the daily statistics
-// (T-215).
+// (T-215). A key may have a last day (T-300): after it the key creates no room, but its
+// live rooms go on; the admin moves the day or removes it (`setValidUntil`).
 //
 // The daily statistics (T-211; live-room.md, *Privacy*): counts only, per day in UTC and
 // key label, never a room name, nickname, setlist or address. The Lobby counts what it
@@ -52,7 +53,9 @@
 //              the key itself is never stored
 //   label      TEXT, unique: a label without personal data, e.g. `K-008`
 //   created_at INTEGER: milliseconds since 1970 (UTC)
-//   revoked_at INTEGER: when the key was revoked (T-213), NULL while it is valid
+//   revoked_at INTEGER: when the key was revoked (T-213), NULL while it is not revoked
+//   valid_until TEXT: the last day (UTC) the key creates rooms, `YYYY-MM-DD` (T-300), NULL
+//              for a key without an end
 //
 // Table `rooms` — one row per live room, deleted when the room ends:
 //   pin        TEXT, the primary key: 4 digits, 1000–9999 (pin.js)
@@ -85,6 +88,7 @@
 //   refused_tries       INTEGER: tries refused for the limits of an address
 //                       (`too-many-tries`; label NO_KEY)
 //   refused_key_invalid INTEGER: tries with a key not valid or revoked (label NO_KEY)
+//   refused_key_expired INTEGER: tries with a key past its last day (`key-expired`)
 //   the primary key is (day, key_label); every count starts at 0
 
 import { DurableObject } from 'cloudflare:workers';
@@ -113,6 +117,7 @@ const STAT_COLUMNS = Object.freeze([
   'rooms_created', 'rooms_ended', 'members_joined', 'songs_switched',
   'refused_busy', 'refused_key_rooms', 'refused_key_daily', 'refused_too_big',
   'refused_room_full', 'refused_messages', 'refused_tries', 'refused_key_invalid',
+  'refused_key_expired',
 ]);
 
 /** The column of each refusal the Lobby counts itself. */
@@ -123,6 +128,7 @@ const REFUSAL_COLUMNS = Object.freeze({
   'too-big': 'refused_too_big',
   'too-many-tries': 'refused_tries',
   'key-invalid': 'refused_key_invalid',
+  'key-expired': 'refused_key_expired',
 });
 
 /** What a room reports when it ends (`endRoom`), its count → the column. */
@@ -163,7 +169,8 @@ export class Lobby extends DurableObject {
       hash TEXT PRIMARY KEY,
       label TEXT NOT NULL UNIQUE,
       created_at INTEGER NOT NULL,
-      revoked_at INTEGER
+      revoked_at INTEGER,
+      valid_until TEXT
     )`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS rooms (
       pin TEXT PRIMARY KEY,
@@ -179,15 +186,16 @@ export class Lobby extends DurableObject {
       ${STAT_COLUMNS.map((column) => `${column} INTEGER NOT NULL DEFAULT 0`).join(',\n      ')},
       PRIMARY KEY (day, key_label)
     )`);
-    // A Lobby made before a column existed gets it: the room name (T-214), a count
-    // (T-204 had only `rooms_created`).
+    // A Lobby made before a column existed gets it: a key's last day (T-300), the
+    // room name (T-214), a count (T-204 had only `rooms_created`).
+    this.#addMissingColumns('keys', ['valid_until'], 'TEXT');
     this.#addMissingColumns('rooms', ['name'], "TEXT NOT NULL DEFAULT ''");
     this.#addMissingColumns('daily_stats', STAT_COLUMNS, 'INTEGER NOT NULL DEFAULT 0');
   }
 
   /**
    * Adds the columns a table made by an older version does not have.
-   * @param {'rooms' | 'daily_stats'} table
+   * @param {'keys' | 'rooms' | 'daily_stats'} table
    * @param {readonly string[]} columns
    * @param {string} type the columns' type and default
    */
@@ -266,12 +274,13 @@ export class Lobby extends DurableObject {
    * @param {string} hash SHA-256 of the key, 64 hex digits (`hashKey` of band-key.js)
    * @param {string} label a label without personal data, e.g. `K-008`
    * @param {number} [now] milliseconds (tests pass their own)
+   * @param {string | null} [validUntil] the last day of the key (UTC), `YYYY-MM-DD`; null for no end
    * @returns {boolean} true when stored; false when the hash or the label is taken
    */
-  addKey(hash, label, now = Date.now()) {
+  addKey(hash, label, now = Date.now(), validUntil = null) {
     if (typeof hash !== 'string' || !HASH_PATTERN.test(hash)) throw new TypeError('A key hash is 64 hex digits.');
     if (typeof label !== 'string' || !LABEL_PATTERN.test(label)) throw new TypeError('A key label looks like K-008.');
-    return this.sql.exec('INSERT INTO keys (hash, label, created_at) VALUES (?, ?, ?) ON CONFLICT DO NOTHING RETURNING hash', hash, label, now).toArray().length === 1;
+    return this.sql.exec('INSERT INTO keys (hash, label, created_at, valid_until) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING hash', hash, label, now, validUntil).toArray().length === 1;
   }
 
   /**
@@ -279,15 +288,16 @@ export class Lobby extends DurableObject {
    * highest; keys are never deleted, so a label is never given twice). The admin API
    * makes the key and shows it once (T-213); the Lobby gets only its hash.
    * @param {string} hash SHA-256 of the key, 64 hex digits (`hashKey` of band-key.js)
+   * @param {string | null} validUntil the last day of the key (UTC), `YYYY-MM-DD`; null for no end
    * @param {number} [now] milliseconds (tests pass their own)
    * @returns {{ label: string, createdAt: number } | null} null when the hash is taken
    *   (a new random key never is) or no label is left
    */
-  createKey(hash, now = Date.now()) {
+  createKey(hash, validUntil, now = Date.now()) {
     const highest = Number(this.sql.exec("SELECT COALESCE(MAX(CAST(substr(label, 3) AS INTEGER)), 0) AS highest FROM keys").one().highest);
     const label = `K-${String(highest + 1).padStart(3, '0')}`;
     if (!LABEL_PATTERN.test(label)) return null;
-    return this.addKey(hash, label, now) ? { label, createdAt: now } : null;
+    return this.addKey(hash, label, now, validUntil) ? { label, createdAt: now } : null;
   }
 
   /**
@@ -295,10 +305,10 @@ export class Lobby extends DurableObject {
    * the rooms it created in the days the statistics keep (LIMITS.statsDays) and the last
    * day it created one (T-213). Never a hash.
    * @param {number} [now] milliseconds (tests pass their own)
-   * @returns {{ label: string, createdAt: number, revokedAt: number | null, liveRooms: number, roomsCreated: number, lastUsedDay: string | null }[]}
+   * @returns {{ label: string, createdAt: number, revokedAt: number | null, validUntil: string | null, liveRooms: number, roomsCreated: number, lastUsedDay: string | null }[]}
    */
   listKeys(now = Date.now()) {
-    return this.sql.exec(`SELECT k.label, k.created_at, k.revoked_at,
+    return this.sql.exec(`SELECT k.label, k.created_at, k.revoked_at, k.valid_until,
         (SELECT COUNT(*) FROM rooms r WHERE r.key_label = k.label AND r.ends_at > ?) AS live_rooms,
         (SELECT COALESCE(SUM(s.rooms_created), 0) FROM daily_stats s WHERE s.key_label = k.label) AS rooms_created,
         (SELECT MAX(s.day) FROM daily_stats s WHERE s.key_label = k.label AND s.rooms_created > 0) AS last_used_day
@@ -306,6 +316,7 @@ export class Lobby extends DurableObject {
       label: /** @type {string} */ (row.label),
       createdAt: Number(row.created_at),
       revokedAt: row.revoked_at === null ? null : Number(row.revoked_at),
+      validUntil: /** @type {string | null} */ (row.valid_until),
       liveRooms: Number(row.live_rooms),
       roomsCreated: Number(row.rooms_created),
       lastUsedDay: /** @type {string | null} */ (row.last_used_day),
@@ -332,6 +343,35 @@ export class Lobby extends DurableObject {
       const roomIds = this.sql.exec('DELETE FROM rooms WHERE key_label = ? RETURNING room_id', label).toArray().map((row) => /** @type {string} */ (row.room_id));
       return { revokedAt: now, roomIds };
     });
+  }
+
+  /**
+   * Changes the last day of a key (T-300), also of one already expired: the band goes on
+   * with the same key. A revoked key stays revoked. Live rooms are not touched.
+   * @param {string} label e.g. `K-008`
+   * @param {string | null} validUntil the last day (UTC), `YYYY-MM-DD`; null for no end
+   * @returns {boolean} false when no key has the label or it is revoked
+   */
+  setValidUntil(label, validUntil) {
+    return this.sql.exec('UPDATE keys SET valid_until = ? WHERE label = ? AND revoked_at IS NULL RETURNING label', validUntil, label).toArray().length === 1;
+  }
+
+  /**
+   * The key with a hash, if a room may be created with it now: the one place of what makes
+   * a key usable, for `checkCreate` and `openRoom`. Only who holds the right key learns
+   * that it expired.
+   * @param {string | null} keyHash
+   * @param {number} now milliseconds
+   * @returns {{ label: string, refused?: 'key-expired' } | { label?: undefined, refused: 'key-invalid' }}
+   */
+  #usableKey(keyHash, now) {
+    const key = typeof keyHash === 'string'
+      ? this.sql.exec('SELECT label, valid_until FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray()[0]
+      : undefined;
+    if (!key) return { refused: 'key-invalid' };
+    const label = /** @type {string} */ (key.label);
+    // Days as `YYYY-MM-DD` compare as text; the last day itself still counts.
+    return key.valid_until !== null && dayOf(now) > key.valid_until ? { label, refused: 'key-expired' } : { label };
   }
 
   /**
@@ -380,14 +420,15 @@ export class Lobby extends DurableObject {
 
   /**
    * The first check of a try to create a room, before the Worker reads its upload: the
-   * address within its tries, then the key valid (known and not revoked), so an unknown
-   * key costs no unpacking or checking. Each call counts a try of the address; a key not
-   * valid counts as a wrong key too (live-room.md, *Security*). `openRoom` checks the key
+   * address within its tries, then the key usable (known, not revoked, not expired), so
+   * any other costs no unpacking or checking. Each call counts a try of the address; a key
+   * not valid counts as a wrong key too (live-room.md, *Security*), an expired one does not:
+   * it is no guess. `openRoom` checks the key
    * again, as one step with the limits.
    * @param {string | null} keyHash the hash of the key (`hashKey`)
    * @param {string} address the caller's address (`addressOf` of address.js)
    * @param {number} [now] milliseconds (tests pass their own)
-   * @returns {'ok' | 'too-many-tries' | 'key-invalid'}
+   * @returns {'ok' | 'too-many-tries' | 'key-invalid' | 'key-expired'}
    */
   checkCreate(keyHash, address, now = Date.now()) {
     if (typeof address !== 'string' || address === '') throw new TypeError('An address is required.');
@@ -396,9 +437,12 @@ export class Lobby extends DurableObject {
       return 'too-many-tries';
     }
     this.tries.count('create', address, now);
-    const valid = typeof keyHash === 'string'
-      && this.sql.exec('SELECT 1 FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray().length === 1;
-    if (valid) return 'ok';
+    const key = this.#usableKey(keyHash, now);
+    if (!key.refused) return 'ok';
+    if (key.refused === 'key-expired') {
+      this.#refused('key-expired', key.label, now);
+      return 'key-expired';
+    }
     this.tries.count('key', address, now);
     this.#refusedNoKey('key-invalid', now);
     return 'key-invalid';
@@ -407,7 +451,7 @@ export class Lobby extends DurableObject {
   /**
    * Opens a new room: checks the key and the limits, then gives the room a PIN that no
    * live room has. The checks go in this order, so a wrong key learns nothing about the
-   * service: the key (`key-invalid`), the live rooms and the rooms of today of the whole
+   * service: the key (`key-invalid`, `key-expired`), the live rooms and the rooms of today of the whole
    * service (`busy`), the key's live rooms (`key-rooms-limit`), the key's rooms of today
    * (`key-daily-limit`). A room past its time no longer counts and its PIN is free again,
    * even before the room unregisters. A room opens once: a second call with the same
@@ -417,15 +461,13 @@ export class Lobby extends DurableObject {
    * @param {string} roomId the id of the room's Durable Object
    * @param {number} [now] the time of creation, milliseconds (tests pass their own)
    * @param {string} [name] the room name, for the admin's list (`listRooms`)
-   * @returns {Promise<{ pin: string, keyLabel: string, createdAt: number, endsAt: number } | { refused: 'key-invalid' | 'busy' | 'key-rooms-limit' | 'key-daily-limit' }>}
+   * @returns {Promise<{ pin: string, keyLabel: string, createdAt: number, endsAt: number } | { refused: 'key-invalid' | 'key-expired' | 'busy' | 'key-rooms-limit' | 'key-daily-limit' }>}
    */
   async openRoom(keyHash, roomId, now = Date.now(), name = '') {
     if (typeof roomId !== 'string' || roomId === '') throw new TypeError('A room id is required.');
-    const key = typeof keyHash === 'string'
-      ? this.sql.exec('SELECT label FROM keys WHERE hash = ? AND revoked_at IS NULL', keyHash).toArray()[0]
-      : undefined;
-    if (!key) return { refused: 'key-invalid' };
-    const label = /** @type {string} */ (key.label);
+    const key = this.#usableKey(keyHash, now);
+    if (key.refused) return { refused: key.refused };
+    const { label } = key;
 
     const day = dayOf(now);
     this.#dropEndedRooms(now);

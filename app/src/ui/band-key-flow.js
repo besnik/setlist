@@ -3,7 +3,7 @@
 // form on the device; anything else shows "Invalid key." and the question stays open.
 // The field shows capitals and dashes by itself while the user types.
 // Whether the server takes the key shows only when a room is created: the Start a room
-// screen then asks again with "Invalid key." (T-222).
+// screen then asks again and says why (T-222, T-300).
 
 import { getBandKey, setBandKey } from '../data/settings-repository.js';
 import { groupKey, normalizeKey } from '../domain/band-key.js';
@@ -15,8 +15,8 @@ import { t } from './texts.js';
 
 /**
  * @param {Element} opener the button that asks; gets the focus back
- * @param {string | null} [message] shown at once: `bandKey.invalid` when the server refused the
- *   kept key, which stays kept until another is entered
+ * @param {string | null} [message] shown at once: why the server refused the
+ *   kept key (`bandKeyLine`), which stays kept until another is entered
  * @returns {Promise<string>} the key entered, now kept on the device; '' when cancelled
  */
 export async function askBandKey(opener, message = null) {

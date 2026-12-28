@@ -134,6 +134,7 @@ export default {
   'bandKey.title': 'Prístupový kľúč kapely',
   'bandKey.text': 'Na spustenie miestnosti treba prístupový kľúč kapely. Na vstup do miestnosti nie.',
   'bandKey.invalid': 'Neplatný kľúč.',
+  'bandKey.expired': 'Platnosť kľúča vypršala. Požiadaj o predĺženie.',
   'bandKey.help.title': 'Ešte nemáš kľúč?',
   'bandKey.help.ask': 'Požiadaj oň e-mailom. Pre kapely pozvané vyskúšať live room je zadarmo.',
   'bandKey.help.get': 'Dostaneš jeden kľúč pre svoju kapelu.',

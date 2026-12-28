@@ -1,9 +1,10 @@
 // The live room's domain of the admin API `/api/admin/room/…` (live-room.md, *Back
 // office*; ADR P-0016). The admin area (admin.js) has checked the rate limit and the
 // admin token before any call gets here. Band access keys (T-213):
-//   POST /api/admin/room/keys                 a new key, shown once in the answer;
+//   POST /api/admin/room/keys?until=<day>     a new key, shown once in the answer;
 //                                             the server keeps only its hash
 //   GET  /api/admin/room/keys                 every key with its use
+//   POST /api/admin/room/keys/<label>/validity?until=<day>  changes its last day (T-300)
 //   POST /api/admin/room/keys/<label>/revoke  revokes the key and ends its live rooms
 // Live rooms (T-214):
 //   GET  /api/admin/room/rooms                every live room
@@ -34,17 +35,50 @@ const ROOM_ID_PATTERN = /^[0-9a-f]{64}$/;
 /** The days of the statistics when the call does not say how many. */
 const DEFAULT_STATS_DAYS = 30;
 
+/** The `until` of a key without an end. */
+const NEVER = 'never';
+
+/** A day in UTC as `YYYY-MM-DD`. @param {Date} date */
+const dayOf = (date) => date.toISOString().slice(0, 10);
+
+/** The last day of a new key when the call does not say: LIMITS.keyMonths from today (UTC). */
+function defaultUntil() {
+  const date = new Date();
+  // A day the month does not have (31 November) runs over into the next one: harmless here.
+  date.setUTCMonth(date.getUTCMonth() + LIMITS.keyMonths);
+  return dayOf(date);
+}
+
 /**
- * `POST /api/admin/room/keys`: a new key under the next label.
+ * Reads the parameter `until`: a real day from today on (UTC), or `never`.
+ * @param {string | null} text the parameter as sent, null when it is missing
+ * @returns {{ ok: true, validUntil: string | null } | { ok: false }}
+ */
+function readUntil(text) {
+  if (text === NEVER) return { ok: true, validUntil: null };
+  if (text === null || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return { ok: false };
+  const date = new Date(`${text}T00:00:00Z`);
+  // 2027-02-30 is no date, or (in some engines) becomes 2 March: both are refused.
+  if (Number.isNaN(date.getTime()) || dayOf(date) !== text || text < dayOf(new Date())) return { ok: false };
+  return { ok: true, validUntil: text };
+}
+
+/**
+ * `POST /api/admin/room/keys?until=<day>`: a new key under the next label, valid to the
+ * end of that day in UTC (`never`: without an end; not said: LIMITS.keyMonths).
  * @param {DurableObjectStub} lobby
+ * @param {string | null} until the parameter as sent, null when it is missing
  * @returns {Promise<Response>}
  */
-async function createKey(lobby) {
+async function createKey(lobby, until) {
+  const read = readUntil(until ?? defaultUntil());
+  if (!read.ok) return error('bad-request');
+  const { validUntil } = read;
   const key = randomKey();
-  const created = await lobby.createKey(await hashKey(key));
+  const created = await lobby.createKey(await hashKey(key), validUntil);
   // A random key of about 59 bits never meets a stored one; a failure here is a bug.
   if (created === null) return error('unavailable');
-  return json(201, { key, label: created.label, createdAt: iso(created.createdAt) });
+  return json(201, { key, label: created.label, createdAt: iso(created.createdAt), validUntil });
 }
 
 /**
@@ -57,6 +91,21 @@ async function listKeys(lobby) {
   return json(200, {
     keys: keys.map((key) => ({ ...key, createdAt: iso(key.createdAt), revokedAt: iso(key.revokedAt) })),
   });
+}
+
+/**
+ * `POST /api/admin/room/keys/<label>/validity?until=<day>`: the last day of a key, also of
+ * one already expired; the key itself stays the same. `until` must be said.
+ * @param {DurableObjectStub} lobby
+ * @param {string} label
+ * @param {string | null} until the parameter as sent, null when it is missing
+ * @returns {Promise<Response>} `not-found` for an unknown or a revoked key
+ */
+async function changeValidity(lobby, label, until) {
+  const read = readUntil(until);
+  if (!read.ok) return error('bad-request');
+  if (!(await lobby.setValidUntil(label, read.validUntil))) return error('not-found');
+  return json(200, { label, validUntil: read.validUntil });
 }
 
 /**
@@ -132,8 +181,9 @@ async function showStats(lobby, days) {
  */
 export async function adminRoom(request, path, env) {
   const lobby = env.LOBBY.getByName(LOBBY_NAME);
+  const param = (/** @type {string} */ name) => new URL(request.url).searchParams.get(name);
   if (path === 'keys') {
-    if (request.method === 'POST') return createKey(lobby);
+    if (request.method === 'POST') return createKey(lobby, param('until'));
     if (request.method === 'GET') return listKeys(lobby);
     return error('method', { headers: { allow: 'GET, POST' } });
   }
@@ -141,6 +191,11 @@ export async function adminRoom(request, path, env) {
   if (revoke && LABEL_PATTERN.test(revoke[1])) {
     if (request.method !== 'POST') return error('method', { headers: { allow: 'POST' } });
     return revokeKey(lobby, revoke[1], env);
+  }
+  const validity = /^keys\/([^/]+)\/validity$/.exec(path);
+  if (validity && LABEL_PATTERN.test(validity[1])) {
+    if (request.method !== 'POST') return error('method', { headers: { allow: 'POST' } });
+    return changeValidity(lobby, validity[1], param('until'));
   }
   if (path === 'rooms') {
     if (request.method !== 'GET') return error('method', { headers: { allow: 'GET' } });
@@ -153,7 +208,7 @@ export async function adminRoom(request, path, env) {
   }
   if (path === 'stats') {
     if (request.method !== 'GET') return error('method', { headers: { allow: 'GET' } });
-    return showStats(lobby, new URL(request.url).searchParams.get('days'));
+    return showStats(lobby, param('days'));
   }
   return error('not-found');
 }

@@ -199,6 +199,37 @@ test('the first check of a create knows a valid key only, not a revoked or unkno
 
 const MINUTE = 60 * 1000;
 
+test('a key creates rooms to the end of its last day in UTC, then is refused key-expired until it is extended', async () => {
+  const lobby = await lobbyWithKeys();
+  const midnight = Date.UTC(2026, 11, 22); // the end of the day of NOW
+  assert.equal(await lobby.setValidUntil('K-001', '2026-12-21'), true);
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.30', midnight - 1), 'ok');
+  const [{ pin }] = await open(lobby, KEY_A, 1, midnight - 1);
+
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.30', midnight), 'key-expired');
+  assert.equal(await refusal(lobby.openRoom(KEY_A, roomId(), midnight)), 'key-expired');
+  assert.equal(await lobby.checkCreate(KEY_B, '203.0.113.31', midnight), 'ok', 'a key without a last day has no end');
+  assert.equal(await refusal(lobby.findRoom(pin, '203.0.113.32', midnight)), undefined, 'the live room goes on');
+  assert.deepEqual(await sql("SELECT refused_key_expired, refused_key_invalid FROM daily_stats WHERE day = '2026-12-22' AND key_label = 'K-001'"), [{ refused_key_expired: 1, refused_key_invalid: 0 }]);
+
+  assert.equal(await lobby.setValidUntil('K-001', '2027-12-21'), true);
+  await open(lobby, KEY_A, 1, midnight);
+  assert.equal(await lobby.setValidUntil('K-001', null), true);
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.33', Date.UTC(2099, 0, 1)), 'ok');
+});
+
+test('an expired key is no wrong key of its address; a revoked key stays invalid and cannot be extended', async () => {
+  const lobby = await lobbyWithKeys();
+  await lobby.setValidUntil('K-001', '2026-12-20');
+  for (let i = 0; i <= LIMITS.failedKeyChecksPerAddressPerHour; i += 1) {
+    assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.40', NOW + i * MINUTE), 'key-expired');
+  }
+  await lobby.revokeKey('K-001', NOW);
+  assert.equal(await lobby.setValidUntil('K-001', null), false);
+  assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.41', NOW), 'key-invalid', 'revoked says nothing of the last day');
+  assert.equal(await lobby.setValidUntil('K-999', null), false);
+});
+
 test('an address tries to create at most its rooms a minute, a valid key or not; another address is not held up', async () => {
   const lobby = await lobbyWithKeys();
   for (let i = 0; i < LIMITS.roomsPerAddressPerMinute; i += 1) assert.equal(await lobby.checkCreate(KEY_A, '203.0.113.10', NOW + i), 'ok');

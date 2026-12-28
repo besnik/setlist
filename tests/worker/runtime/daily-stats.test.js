@@ -25,7 +25,7 @@ const TODAY = '2026-12-21';
 /** The counts of daily_stats (lobby.js), in its order. */
 const COUNTS = ['rooms_created', 'rooms_ended', 'members_joined', 'songs_switched',
   'refused_busy', 'refused_key_rooms', 'refused_key_daily', 'refused_too_big',
-  'refused_room_full', 'refused_messages', 'refused_tries', 'refused_key_invalid'];
+  'refused_room_full', 'refused_messages', 'refused_tries', 'refused_key_invalid', 'refused_key_expired'];
 
 let server, createRoom, connect, ask, lead, refused, letIn, lobbies;
 before(async () => {
@@ -141,7 +141,7 @@ test('the admin reads the last N days, newest first, with every count and the re
   for (let tries = 0; tries < 3; tries += 1) await lobby.checkCreate(null, '203.0.113.7', NOW); // two of them only in memory
 
   const read = async (days) => ({ ...(await lobby.dailyStats(days, NOW)) }); // a copy: Miniflare adds a symbol of its own to the answer
-  const none = { roomsCreated: 0, roomsEnded: 0, membersJoined: 0, songsSwitched: 0, refusedBusy: 0, refusedKeyRooms: 0, refusedKeyDaily: 0, refusedTooBig: 0, refusedRoomFull: 0, refusedMessages: 0, refusedTries: 0, refusedKeyInvalid: 0 };
+  const none = { roomsCreated: 0, roomsEnded: 0, membersJoined: 0, songsSwitched: 0, refusedBusy: 0, refusedKeyRooms: 0, refusedKeyDaily: 0, refusedTooBig: 0, refusedRoomFull: 0, refusedMessages: 0, refusedTries: 0, refusedKeyInvalid: 0, refusedKeyExpired: 0 };
   const today = [
     { day: TODAY, keyLabel: '-', ...none, refusedKeyInvalid: 3 },
     { day: TODAY, keyLabel: 'K-001', ...none, roomsCreated: 2, roomsEnded: 1, membersJoined: 4, songsSwitched: 17, refusedRoomFull: 1, refusedMessages: 2 },
