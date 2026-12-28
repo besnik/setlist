@@ -6,7 +6,7 @@
 export const ROOM_ERROR_CODES = Object.freeze([
   'offline',
   'room-not-found', 'room-locked', 'room-full', 'rejected', 'removed', 'nickname-taken',
-  'key-invalid', 'key-rooms-limit', 'key-daily-limit', 'too-big', 'too-many-tries', 'busy',
+  'key-invalid', 'key-expired', 'key-rooms-limit', 'key-daily-limit', 'too-big', 'too-many-tries', 'busy',
   'update', 'unavailable',
   'bad-request', 'not-allowed', 'not-found', 'method',
 ]);

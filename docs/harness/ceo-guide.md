@@ -234,8 +234,10 @@ How the server works, its API and its tables: the [server reference](../product/
 | You want | Write |
 |---|---|
 | Check that the token works | "Skontroluj admin token live room." |
-| A key for a band | "Vytvor kľúč pre kapelu." — have ready the **band**, the **contact person**, the **contact** (e-mail, phone or profile) and, if you like, a note. The agent asks for what is missing, shows a summary and creates the key only after you confirm it. The key shows **once**: send it to the band's leader. The data go with the label (e.g. `K-008`) into the register below, never the key |
+| A key for a band | "Vytvor kľúč pre kapelu." — have ready the **band**, the **contact person**, the **contact** (e-mail, phone or profile) and, if you like, a note and how long the key is valid (3 months unless you say otherwise). The agent asks for what is missing, shows a summary and creates the key only after you confirm it. The key shows **once**: send it to the band's leader. The data go with the label (e.g. `K-008`) into the register below, never the key |
 | Keys and how much they are used | "Ukáž kľúče kapiel." |
+| Extend a key, also an expired one | "Predĺž K-008 o rok.", "Nech K-008 platí do 31. 12. 2027.", "Nech K-001 platí bez obmedzenia." — the band goes on with the same key |
+| Keys that expire soon | "Ktoré kľúče čoskoro vypršia?" |
 | Stop a key | "Zruš kľúč K-008." — its live rooms end too; the agent asks you to confirm |
 | Who a key belongs to | "Komu patrí K-008?" |
 | Change or delete a band's data | "Zmeň kontakt pri K-008 na …", "Zmaž údaje kapely K-008 z registra." — deleting asks you to confirm |

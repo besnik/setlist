@@ -143,6 +143,7 @@ export default {
   'bandKey.title': 'Zugangsschlüssel der Band',
   'bandKey.text': 'Um einen Raum zu starten, brauchst du den Zugangsschlüssel der Band. Zum Beitreten brauchst du ihn nicht.',
   'bandKey.invalid': 'Ungültiger Schlüssel.',
+  'bandKey.expired': 'Der Schlüssel ist abgelaufen. Bitte um eine Verlängerung.',
   'bandKey.help.title': 'Noch kein Schlüssel?',
   'bandKey.help.ask': 'Frag per E-Mail danach. Für Bands, die zum Testen eingeladen sind, ist er kostenlos.',
   'bandKey.help.get': 'Du bekommst einen Schlüssel für deine Band.',

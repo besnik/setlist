@@ -36,6 +36,7 @@ export const LIMITS = Object.freeze({
   // One band access key (T-204): days in UTC.
   liveRoomsPerKey: 3, // at once
   roomsPerKeyPerDay: 10,
+  keyMonths: 3, // how long a new key is valid when the admin does not say (T-300; CEO, 2026-12-28)
 
   // One address (T-210; CEO, 2026-12-21): counted in the Lobby's memory (address-tries.js).
   roomsPerAddressPerMinute: 5, // every try to create a room
@@ -75,6 +76,7 @@ export const ERRORS = Object.freeze({
   removed: 403, // the leader removed the member from the room (T-209)
   'nickname-taken': 409,
   'key-invalid': 403, // missing, not valid or revoked
+  'key-expired': 403, // the right key, past its last day (T-300)
   'key-rooms-limit': 429, // the key already leads its live rooms
   'key-daily-limit': 429,
   'too-big': 413, // the setlist or a message

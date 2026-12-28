@@ -8,7 +8,7 @@
 //   1. the address and the key: no key or no key's form is `key-invalid` without the
 //      Lobby (no guess of a key); then the Lobby counts the try of the caller's address
 //      and refuses `too-many-tries` past its limits, and a key it does not know or
-//      revoked is `key-invalid` (`checkCreate`), all before the body is read;
+//      revoked is `key-invalid`, one past its last day `key-expired` (`checkCreate`), all before the body is read;
 //   2. the body: at most LIMITS.uploadCompressedBytes, unpacked at most
 //      LIMITS.uploadUnpackedBytes (upload.js), then the upload's rules (room-file.js);
 //      An upload refused as too big is counted in the Lobby's statistics (T-211);

@@ -29,7 +29,7 @@ The Worker talks to the Durable Objects over RPC (methods of the class), except 
 The leader's app calls `POST /api/room/create` with the band access key and the setlist (see [the app's API](#the-apps-api)). Cheapest check first; nothing is kept until all passed:
 
 1. **The key's form** (Worker, `band-key.js`): no key or no key's form → `key-invalid`, without asking the Lobby. The Worker hashes the key (SHA-256): the key itself never reaches the Lobby.
-2. **The address and the key** (Lobby, `checkCreate`): an address that used up its tries → `too-many-tries`; then the try is counted; a key the Lobby does not know or that is revoked → `key-invalid` (and counted as a wrong key of the address). All before the body is read.
+2. **The address and the key** (Lobby, `checkCreate`): an address that used up its tries → `too-many-tries`; then the try is counted; a key the Lobby does not know or that is revoked → `key-invalid` (and counted as a wrong key of the address); a key past its last day → `key-expired` (counted in the statistics under its label, not as a wrong key). All before the body is read.
 3. **The upload** (Worker, `upload.js`, `room-file.js`): the body at most 128 KB, unpacked at most 512 KB, then the app's own import check of the Setlist file plus the room's rules: exactly one setlist, 1–50 songs, all its songs and no other, no damaged record. Too big → `too-big` (counted in the statistics); anything else wrong → `bad-request`.
 4. **The limits and the PIN** (Lobby, `openRoom`, in one step): the key again, then the caps of the whole service (`busy`), the key's live rooms (`key-rooms-limit`), the key's rooms of today (`key-daily-limit`); then a random free PIN. The Lobby writes the row of `rooms`, counts `rooms_created` and starts its hourly check if it is not set.
 5. **The room opens** (Room, `open`): it keeps the setlist (written again from the checked records, gzip), the leader token's hash, the PIN, the name, the key's label, the times, and sets its alarm at `ends_at`. If this fails, the Worker frees the PIN again.
@@ -122,7 +122,7 @@ Creates a room ([workflow](#create-a-room)).
 201 { "pin": "4821", "name": "Friday at the Anchor", "endsAt": "2026-12-22T19:30:00.000Z", "leaderToken": "<43 characters>" }
 ```
 
-- **Errors:** `key-invalid`, `too-many-tries`, `too-big`, `bad-request`, `busy`, `key-rooms-limit`, `key-daily-limit`, `update`, `method`.
+- **Errors:** `key-invalid`, `key-expired`, `too-many-tries`, `too-big`, `bad-request`, `busy`, `key-rooms-limit`, `key-daily-limit`, `update`, `method`.
 
 ### `GET /api/room/socket?v=1&pin=<PIN>`
 
@@ -193,6 +193,7 @@ One table in the code (`ERRORS` of `limits.js`); the app maps each code to its o
 | `removed` | 403 | the leader removed the member |
 | `nickname-taken` | 409 | a member or a request has the nickname, or it is a word for the leader (`RESERVED_NICKNAMES`) |
 | `key-invalid` | 403 | the band access key is missing, not valid or revoked |
+| `key-expired` | 403 | the band access key is the right one, but past its last day |
 | `key-rooms-limit` | 429 | the key already leads 3 live rooms |
 | `key-daily-limit` | 429 | the key created 10 rooms today (UTC) |
 | `too-big` | 413 | the setlist (songs or bytes) or a WebSocket message |
@@ -226,6 +227,7 @@ All in `LIMITS` of `limits.js`, the one place of them. Conservative starting val
 | `messagesWindowSeconds` | 10 | seconds |
 | `liveRoomsPerKey` | 3 | live rooms of one key at once |
 | `roomsPerKeyPerDay` | 10 | rooms of one key per UTC day |
+| `keyMonths` | 3 | months a new key is valid when the admin does not say |
 | `roomsPerAddressPerMinute` | 5 | tries to create a room, per address |
 | `pinTriesPerAddressPerMinute` | 5 | PINs of no live room, per address |
 | `failedKeyChecksPerAddressPerHour` | 10 | keys not valid or revoked, per address |
@@ -271,19 +273,28 @@ The token is right; touches no data. For trying the token after setting it.
 
 A band access key is made by the server and shown **once**, in the answer that creates it; the Lobby stores only its hash (table `keys`). Times are ISO 8601 in UTC.
 
-**`POST /api/admin/room/keys`** — a new key, under the next free label (`K-001`, `K-002`, …; a label is never given twice, as keys are never deleted). No body.
+**`POST /api/admin/room/keys?until=<YYYY-MM-DD>`** — a new key, under the next free label (`K-001`, `K-002`, …; a label is never given twice, as keys are never deleted). No body. `until` is the last day (UTC) the key creates rooms, today or later; `never` is a key without an end; without `until` it is 3 months from today. Anything else → 400 `bad-request`, and no key is made.
 
 ```json
-201 { "key": "K7QF-2MZD-9XPA", "label": "K-008", "createdAt": "2026-12-21T20:15:00.000Z" }
+201 { "key": "K7QF-2MZD-9XPA", "label": "K-008", "createdAt": "2026-12-21T20:15:00.000Z", "validUntil": "2027-03-21" }
 ```
 
 **`GET /api/admin/room/keys`** — every key with its use, in the order of their labels; never a hash.
 
 ```json
-200 { "keys": [ { "label": "K-008", "createdAt": "…", "revokedAt": null, "liveRooms": 1, "roomsCreated": 12, "lastUsedDay": "2026-12-20" } ] }
+200 { "keys": [ { "label": "K-008", "createdAt": "…", "revokedAt": null, "validUntil": "2027-03-21", "liveRooms": 1, "roomsCreated": 12, "lastUsedDay": "2026-12-20" } ] }
 ```
 
+- `validUntil` — the last day (UTC) the key creates rooms, `null` for a key without an end; a day before today means that the key has expired.
 - `liveRooms` — rooms the key leads now; `roomsCreated` — rooms it created in the days the statistics keep (800); `lastUsedDay` — the last UTC day it created a room, `null` if none in the days the statistics keep.
+
+**`POST /api/admin/room/keys/<label>/validity?until=<YYYY-MM-DD>`** — changes the last day of a key, also of an expired one: the band goes on with the same key. No body. `until` as for a new key, but it must be said.
+
+```json
+200 { "label": "K-008", "validUntil": "2028-03-21" }
+```
+
+- Live rooms are not touched. A day that is not real or has passed → 400 `bad-request`; an unknown or a revoked label → 404 `not-found`; another method → 405 `method`.
 
 **`POST /api/admin/room/keys/<label>/revoke`** — the key creates no room any more (`key-invalid`), and its live rooms end. No body.
 
@@ -322,7 +333,7 @@ A key can be created only once the [admin token is set](#setting-the-admin-token
 **`GET /api/admin/room/stats?days=<N>`** — the [daily statistics](#daily-statistics) of the last N days in UTC, today included; N is 1–800 (`statsDays`), 30 when `days` is missing.
 
 ```json
-200 { "from": "2026-12-16", "to": "2026-12-22", "stats": [ { "day": "2026-12-20", "keyLabel": "K-008", "roomsCreated": 2, "roomsEnded": 2, "membersJoined": 7, "songsSwitched": 41, "refusedBusy": 0, "refusedKeyRooms": 0, "refusedKeyDaily": 0, "refusedTooBig": 0, "refusedRoomFull": 0, "refusedMessages": 0, "refusedTries": 0, "refusedKeyInvalid": 0 } ] }
+200 { "from": "2026-12-16", "to": "2026-12-22", "stats": [ { "day": "2026-12-20", "keyLabel": "K-008", "roomsCreated": 2, "roomsEnded": 2, "membersJoined": 7, "songsSwitched": 41, "refusedBusy": 0, "refusedKeyRooms": 0, "refusedKeyDaily": 0, "refusedTooBig": 0, "refusedRoomFull": 0, "refusedMessages": 0, "refusedTries": 0, "refusedKeyInvalid": 0, "refusedKeyExpired": 0 } ] }
 ```
 
 - One row per day and key label, newest day first; a day or a key without any count has no row. The label `-` holds the refusals before any key is known.
@@ -342,7 +353,8 @@ One row per band access key; never deleted, so the statistics keep the label.
 | `hash` | TEXT, primary key | SHA-256 of the key in its one form (12 capitals and digits, no dashes) |
 | `label` | TEXT, unique | a label without personal data, e.g. `K-008`; who the band is lives only in the CEO's register of bands, a Google Sheet kept by the skill `live-room-admin` |
 | `created_at` | INTEGER | when the key was stored |
-| `revoked_at` | INTEGER | when it was revoked (`/api/admin/room/keys/<label>/revoke`); NULL while it is valid |
+| `revoked_at` | INTEGER | when it was revoked (`/api/admin/room/keys/<label>/revoke`); NULL while it is not revoked |
+| `valid_until` | TEXT | the last day (UTC) the key creates rooms, `YYYY-MM-DD`; NULL for a key without an end |
 
 ### Lobby — table `rooms`
 
@@ -377,6 +389,7 @@ Counts per UTC day and key label, kept 800 days; the primary key is (`day`, `key
 | `refused_messages` | INTEGER | sockets closed for a message too big or too many, in rooms created that day |
 | `refused_tries` | INTEGER | tries refused for the limits of an address (`too-many-tries`; label `-`) |
 | `refused_key_invalid` | INTEGER | tries with a key not valid or revoked (label `-`) |
+| `refused_key_expired` | INTEGER | tries with a key past its last day (`key-expired`) |
 
 ### Lobby — in memory only
 

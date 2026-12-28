@@ -12,7 +12,7 @@ import { getBandKey } from '../../data/settings-repository.js';
 import { listLedRooms, saveLedRoom } from '../../data/led-rooms-repository.js';
 import { memberRoomName } from '../../data/room/member-room-connection.js';
 import { createRoom } from '../../data/room/room-client.js';
-import { roomLine } from '../wording/room-messages.js';
+import { bandKeyLine, roomLine } from '../wording/room-messages.js';
 import { cleanRoomName, roomNameError, roomNameOf } from '../../domain/room-name.js';
 import { setlistSongs, sortSetlists } from '../../domain/setlists.js';
 import { askBandKey } from '../band-key-flow.js';
@@ -102,11 +102,12 @@ export function createStartRoomScreen() {
             return;
           } catch (failure) {
             if (failure?.name !== 'RoomError') throw failure;
-            if (failure.code !== 'key-invalid') {
+            const keyLine = bandKeyLine(failure.code);
+            if (keyLine === null) {
               log.warn(`No room created (${failure.code})`, failure);
               return say(roomLine(failure.code));
             }
-            bandKey = shown && await askBandKey(button, t('bandKey.invalid'));
+            bandKey = shown && await askBandKey(button, keyLine);
           }
         }
       };

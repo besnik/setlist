@@ -33,8 +33,8 @@ test('a new key gets the next label, is stored only as its hash and creates room
   assert.match(created.key, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
   assert.ok(Date.parse(created.createdAt) <= Date.now());
 
-  const stored = await server.sqlOf('Lobby', LOBBY_NAME, 'SELECT hash, label, revoked_at FROM keys ORDER BY label');
-  assert.deepEqual(stored.at(-1), { hash: await hashKey(created.key), label: 'K-002', revoked_at: null });
+  const stored = await server.sqlOf('Lobby', LOBBY_NAME, 'SELECT hash, label, revoked_at, valid_until FROM keys ORDER BY label');
+  assert.deepEqual(stored.at(-1), { hash: await hashKey(created.key), label: 'K-002', revoked_at: null, valid_until: created.validUntil });
   assert.ok(!JSON.stringify(stored).includes(created.key.replaceAll('-', '')), 'the key itself is never stored');
 
   const room = await createRoom('Rehearsal', { key: created.key.toLowerCase() });
@@ -47,14 +47,15 @@ test('a new key gets the next label, is stored only as its hash and creates room
 });
 
 test('the list shows every key with its live rooms, rooms created and last day of use', async () => {
-  const { key } = await (await admin('keys', 'POST')).json();
+  const { key, label } = await (await admin('keys', 'POST')).json();
+  assert.equal((await admin(`keys/${label}/validity?until=2999-12-31`, 'POST')).status, 200);
   await createRoom('One', { key });
   await createRoom('Two', { key, keep: true });
   const keys = await keysOf();
   assert.deepEqual(keys.map((each) => each.label), keys.map((each) => each.label).toSorted((a, b) => Number(a.slice(2)) - Number(b.slice(2))));
   const mine = keys.at(-1);
   assert.deepEqual({ ...mine, createdAt: undefined }, {
-    label: mine.label, createdAt: undefined, revokedAt: null, liveRooms: 2, roomsCreated: 2, lastUsedDay: new Date().toISOString().slice(0, 10),
+    label: mine.label, createdAt: undefined, revokedAt: null, validUntil: '2999-12-31', liveRooms: 2, roomsCreated: 2, lastUsedDay: new Date().toISOString().slice(0, 10),
   });
   assert.ok(keys.every((each) => !('hash' in each)), 'no hash leaves the Lobby');
   const unused = keys.find((each) => each.roomsCreated === 0);
@@ -105,4 +106,12 @@ test('revoking again changes nothing; an unknown label is not-found', async () =
   const unknown = await admin('keys/K-999/revoke', 'POST');
   assert.equal(unknown.status, 404);
   assert.deepEqual(await unknown.json(), { error: { code: 'not-found' } });
+});
+
+test('a Lobby made before keys had a last day gets the column; its keys have no end and still create rooms (T-300)', async () => {
+  const { key, label } = await (await admin('keys', 'POST')).json();
+  await server.sqlOf('Lobby', LOBBY_NAME, 'ALTER TABLE keys DROP COLUMN valid_until');
+  await server.restart(); // every object is rebuilt: its constructor runs again
+  assert.equal((await keysOf()).find((each) => each.label === label).validUntil, null);
+  await createRoom('Old key', { key });
 });

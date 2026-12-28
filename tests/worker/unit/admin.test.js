@@ -145,8 +145,9 @@ test('the token is read only from Authorization: Bearer', async () => {
 function fakeRooms({ revoked = { revokedAt: 0, roomIds: [] }, rooms = [], failing = [] } = {}) {
   const calls = [];
   const lobby = {
-    createKey: async (hash) => { calls.push(['createKey', hash]); return { label: 'K-004', createdAt: Date.UTC(2026, 11, 21) }; },
-    listKeys: async () => { calls.push(['listKeys']); return [{ label: 'K-001', createdAt: 0, revokedAt: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }]; },
+    createKey: async (hash, validUntil) => { calls.push(['createKey', hash, validUntil]); return { label: 'K-004', createdAt: Date.UTC(2026, 11, 21) }; },
+    listKeys: async () => { calls.push(['listKeys']); return [{ label: 'K-001', createdAt: 0, revokedAt: null, validUntil: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }]; },
+    setValidUntil: async (label, validUntil) => { calls.push(['setValidUntil', label, validUntil]); return label !== 'K-404'; },
     revokeKey: async (label) => { calls.push(['revokeKey', label]); return label === 'K-404' ? null : revoked; },
     listRooms: async () => { calls.push(['listRooms']); return rooms; },
     dailyStats: async (days) => { calls.push(['dailyStats', days]); return { from: '2026-12-21', to: '2026-12-22', stats: [] }; },
@@ -170,13 +171,13 @@ const admin = (path, method = 'GET') => call(path, { method, authorization: `Bea
 
 test('a new key is shown once with its label; the Lobby gets only its hash', async () => {
   const { calls, env } = fakeRooms();
-  const response = await route(admin('/api/admin/room/keys', 'POST'), env);
+  const response = await route(admin('/api/admin/room/keys?until=2999-12-31', 'POST'), env);
   assert.equal(response.status, 201);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   const body = await response.json();
   assert.match(body.key, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/);
-  assert.deepEqual({ ...body, key: undefined }, { key: undefined, label: 'K-004', createdAt: '2026-12-21T00:00:00.000Z' });
-  assert.deepEqual(calls, [['createKey', await hashKey(body.key)]]);
+  assert.deepEqual({ ...body, key: undefined }, { key: undefined, label: 'K-004', createdAt: '2026-12-21T00:00:00.000Z', validUntil: '2999-12-31' });
+  assert.deepEqual(calls, [['createKey', await hashKey(body.key), '2999-12-31']]);
   assert.ok(lines.length > 0 && !JSON.stringify(lines).includes(body.key), 'the key is never logged');
 });
 
@@ -184,7 +185,43 @@ test('the list of keys shows times in ISO and no hash', async () => {
   const { env } = fakeRooms();
   const response = await route(admin('/api/admin/room/keys'), env);
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { keys: [{ label: 'K-001', createdAt: '1970-01-01T00:00:00.000Z', revokedAt: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }] });
+  assert.deepEqual(await response.json(), { keys: [{ label: 'K-001', createdAt: '1970-01-01T00:00:00.000Z', revokedAt: null, validUntil: null, liveRooms: 1, roomsCreated: 3, lastUsedDay: '2026-12-20' }] });
+});
+
+test('a new key is valid for 3 months unless the call says a day or never', async () => {
+  const { env } = fakeRooms();
+  const made = async (query) => (await (await route(admin(`/api/admin/room/keys${query}`, 'POST'), env)).json()).validUntil;
+  const usual = new Date();
+  usual.setUTCMonth(usual.getUTCMonth() + 3);
+  assert.equal(await made(''), usual.toISOString().slice(0, 10));
+  assert.equal(await made('?until=never'), null);
+  const today = new Date().toISOString().slice(0, 10);
+  assert.equal(await made(`?until=${today}`), today, 'today is still a day to come');
+});
+
+test('the last day of a key changes to a day or never; an unknown or revoked key is not-found', async () => {
+  const { calls, env } = fakeRooms();
+  const change = (label, until) => route(admin(`/api/admin/room/keys/${label}/validity?until=${until}`, 'POST'), env);
+  const response = await change('K-002', '2999-12-31');
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { label: 'K-002', validUntil: '2999-12-31' });
+  assert.deepEqual(await (await change('K-002', 'never')).json(), { label: 'K-002', validUntil: null });
+  assert.equal((await change('K-404', 'never')).status, 404);
+  assert.deepEqual(calls, [['setValidUntil', 'K-002', '2999-12-31'], ['setValidUntil', 'K-002', null], ['setValidUntil', 'K-404', null]]);
+});
+
+test('a last day that is not real or has passed is a bad request, for a new key and a change', async () => {
+  const { calls, env } = fakeRooms();
+  const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  for (const until of ['', yesterday, '2999-02-30', '2999-13-01', '2999-1-1', '31.12.2999', '2999-12-31T00:00', 'Never', '%202999-12-31']) {
+    for (const path of ['keys', 'keys/K-002/validity']) {
+      const refused = await route(admin(`/api/admin/room/${path}?until=${until}`, 'POST'), env);
+      assert.equal(refused.status, 400, `${path} ${until}`);
+      assert.deepEqual(await refused.json(), { error: { code: 'bad-request' } });
+    }
+  }
+  assert.equal((await route(admin('/api/admin/room/keys/K-002/validity', 'POST'), env)).status, 400, 'a change must say the day');
+  assert.deepEqual(calls, []);
 });
 
 test('revoking ends the rooms the Lobby gave and counts the ones it could not reach', async () => {
@@ -209,7 +246,7 @@ test('an unknown key label is not-found; a path that is no label never reaches t
 
 test('each address of keys takes only its methods', async () => {
   const { calls, env } = fakeRooms();
-  for (const [path, method, allow] of [['/api/admin/room/keys', 'DELETE', 'GET, POST'], ['/api/admin/room/keys', 'PUT', 'GET, POST'], ['/api/admin/room/keys/K-002/revoke', 'GET', 'POST']]) {
+  for (const [path, method, allow] of [['/api/admin/room/keys', 'DELETE', 'GET, POST'], ['/api/admin/room/keys', 'PUT', 'GET, POST'], ['/api/admin/room/keys/K-002/revoke', 'GET', 'POST'], ['/api/admin/room/keys/K-002/validity', 'GET', 'POST']]) {
     const response = await route(admin(path, method), env);
     assert.equal(response.status, 405, `${method} ${path}`);
     assert.equal(response.headers.get('allow'), allow);
@@ -281,7 +318,7 @@ test('the statistics take 1 to 800 days, 30 when not said, and anything else is 
 
 test('the domain room needs the token like every other', async () => {
   const { calls, env } = fakeRooms();
-  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST'], ['/api/admin/room/rooms', 'GET'], ['/api/admin/room/stats', 'GET'], [`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST']]) {
+  for (const [path, method] of [['/api/admin/room/keys', 'POST'], ['/api/admin/room/keys', 'GET'], ['/api/admin/room/keys/K-001/revoke', 'POST'], ['/api/admin/room/keys/K-001/validity?until=never', 'POST'], ['/api/admin/room/rooms', 'GET'], ['/api/admin/room/stats', 'GET'], [`/api/admin/room/rooms/${ROOM_ID}/close`, 'POST']]) {
     assert.equal((await route(call(path, { method, authorization: 'Bearer wrong' }), env)).status, 401);
   }
   assert.deepEqual(calls, []);

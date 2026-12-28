@@ -1,7 +1,7 @@
 // What the app says when a live room refuses or fails (live-room.md, *Messages*): one line
 // for a code of data/room/room-error.js or the reason a room was left; the state of the
 // connection to a room; and the text of Share link. A band access key that cannot be used
-// has its own question (ui/band-key-flow.js) and is not here.
+// has its own question (ui/band-key-flow.js), whose line is `bandKeyLine`.
 
 import { t } from '../texts.js';
 
@@ -29,6 +29,16 @@ const LINES = Object.freeze({
  * @returns {string}
  */
 export const roomLine = (code) => (Object.hasOwn(LINES, code) ? LINES[code]() : t('room.unavailable'));
+
+/**
+ * Why the server refused the band access key, for the question that asks for another.
+ * @param {string} code
+ * @returns {string | null} null: the code is not about the key
+ */
+export function bandKeyLine(code) {
+  if (code === 'key-invalid') return t('bandKey.invalid');
+  return code === 'key-expired' ? t('bandKey.expired') : null;
+}
 
 /**
  * The state of the connection to a room, while there is none.

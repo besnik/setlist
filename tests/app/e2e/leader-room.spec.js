@@ -9,13 +9,13 @@ import { inStore } from '../stored.js';
 
 const ROOM = { pin: '4821', name: 'Barn gig', endsAt: '2100-01-01T10:00:00.000Z', leaderToken: 'test-leader-token' };
 
-/** The room's server: refuses the first key, then plays a room with who waits and who is in. */
+/** The room's server: refuses the first key as not valid, the second as expired, then plays a room with who waits and who is in. */
 async function fakeRoom(page) {
   const room = { creates: 0, sent: [], waiting: [], members: [], song: 0, socket: null, people: () => {} };
   await page.route('**/api/room/create', (route) => {
     room.creates += 1;
-    return room.creates === 1
-      ? route.fulfill({ status: 403, json: { error: { code: 'key-invalid' } } })
+    return room.creates <= 2
+      ? route.fulfill({ status: 403, json: { error: { code: room.creates === 1 ? 'key-invalid' : 'key-expired' } } })
       : route.fulfill({ status: 201, json: ROOM });
   });
   room.people = () => room.socket.send(JSON.stringify({ type: 'people', leaderOnline: true, waiting: room.waiting, members: room.members }));
@@ -76,6 +76,9 @@ test('the leader creates a room, lets people in, gives the right to switch, remo
     await button('Create room').click();
     await expect(question.getByText('Invalid key.')).toBeVisible();
     await question.getByRole('textbox').fill('K7QF-2MZD-9XPB');
+    await question.getByRole('button', { name: 'Continue' }).click();
+    await expect(question.getByText('The key has expired. Request access to extend it.')).toBeVisible();
+    await question.getByRole('textbox').fill('K7QF-2MZD-9XPC');
     await question.getByRole('button', { name: 'Continue' }).click();
   });
 

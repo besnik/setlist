@@ -145,8 +145,10 @@ export default {
   // The band access key: the window that asks for it before a room starts, also opened from Settings. `title` is also the label of its field and of the key in Settings.
   'bandKey.title': 'Band access key',
   'bandKey.text': 'Starting a room needs a band access key. Joining a room does not.',
-  // For every key that cannot be used; it never says why.
+  // For every key that cannot be used but an expired one; it never says why.
   'bandKey.invalid': 'Invalid key.',
+  // The right key, past its last day. The button `bandKey.request` below prepares the e-mail; the same key works again once extended.
+  'bandKey.expired': 'The key has expired. Request access to extend it.',
   // How to get a key: three steps and the button that prepares an e-mail (`mail.bandKey.subject`).
   'bandKey.help.title': 'No key yet?',
   'bandKey.help.ask': 'Ask for a key by e-mail. It is free for bands invited to try live rooms.',
