@@ -1,7 +1,7 @@
 # T-300 — Last day of a band access key
 
 - **Description:** Band access keys are valid for 3 months unless the CEO says otherwise, and can be extended without a new key.
-- **PR:** #PR
+- **PR:** [#441](https://github.com/besnik/setlist/pull/441)
 - **Date:** 2026-12-28
 
 ## Lead runs
