@@ -602,8 +602,9 @@ export default {
   'about.homepage': 'Domovská stránka',
   'about.terms': 'Podmínky a soukromí',
   'about.feedback': 'Zpětná vazba',
-  'about.feedback.label': 'Problém, dotaz nebo nápad:',
+  'about.feedback.label': 'Jestli ti něco chybí, napiš mi.',
   'about.copy': 'Zkopírovat adresu',
   'about.copyFailed': 'Nepodařilo se zkopírovat. Označ adresu a zkopíruj ji.',
-  'about.note': 'Zdarma a s otevřeným zdrojovým kódem pod licencí MIT. Tvoje písně zůstávají na tomto zařízení, dokud je nesdílíš nebo nezapneš sync.',
+  'about.note': 'Když se spleteš, zahraj to ještě jednou. Bude to vypadat jako záměr :-)',
+  'about.wish': 'Ať ti to dnes hraje!',
 };

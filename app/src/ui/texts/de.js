@@ -588,8 +588,9 @@ export default {
   'about.guide.note': 'Neu hier? Lerne Setlist kennen.',
   'about.guide.open': 'Öffnen',
   'about.terms': 'Bedingungen und Datenschutz',
-  'about.feedback.label': 'Ein Problem, eine Frage oder eine Idee:',
+  'about.feedback.label': 'Fehlt dir etwas? Schreib mir.',
   'about.copy': 'Adresse kopieren',
   'about.copyFailed': 'Kopieren nicht möglich. Markiere die Adresse und kopiere sie.',
-  'about.note': 'Kostenlos und quelloffen unter der MIT-Lizenz. Deine Songs bleiben auf diesem Gerät, solange du sie nicht teilst oder synchronisierst.',
+  'about.note': 'Wenn du dich verspielst, spiel es noch einmal. Dann wirkt es wie Absicht :-)',
+  'about.wish': 'Viel Spaß heute beim Spielen!',
 };

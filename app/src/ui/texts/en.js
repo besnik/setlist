@@ -713,8 +713,9 @@ export default {
   'about.terms': 'Terms and privacy',
   'about.feedback': 'Feedback',
   // Followed by the e-mail address on its own line.
-  'about.feedback.label': 'A problem, a question or an idea:',
+  'about.feedback.label': 'Missing something? Write to me.',
   'about.copy': 'Copy address',
   'about.copyFailed': 'Could not copy. Select the address and copy it.',
-  'about.note': 'Free and open source under the MIT license. Your songs stay on this device unless you share or sync them.',
+  'about.note': 'If you slip up, play it again. It will look like you meant it :-)',
+  'about.wish': 'Enjoy playing today!',
 };
