@@ -707,6 +707,7 @@ export default {
   // The About screen.
   'about.pitch': 'Your songs and setlists, ready for the stage.',
   'about.author': 'Made by Slavomir Hudak · Halite Studios',
+  'about.profile': 'Play Setlist on {network}',
   'about.guide.title': 'User guide',
   'about.guide.note': 'New here? Learn how to use Setlist.',
   'about.guide.open': 'Open',

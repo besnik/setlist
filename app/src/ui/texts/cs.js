@@ -596,6 +596,7 @@ export default {
   // The About screen.
   'about.pitch': 'Tvoje písně a setlisty, připravené na pódium.',
   'about.author': 'Autor: Slavomir Hudak · Halite Studios',
+  'about.profile': 'Play Setlist na {network}',
   'about.guide.title': 'Příručka',
   'about.guide.note': 'Začínáš? Zjisti, jak používat Setlist.',
   'about.guide.open': 'Otevřít',
