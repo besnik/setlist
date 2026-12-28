@@ -21,7 +21,7 @@ Not recorded elsewhere (the hard switch without a redirect and the domains attac
 
 ## Architecture review
 
-Engineering lead, 2026-12-28: the structure is sound, M314 added no layer or module and no old address is left in the code. Cheap fixes in the close PR, texts only: the folder of the landing page, the list of places that hold the contact address. No cleanup task, no new tech debt.
+Engineering lead, 2026-12-28: the structure is sound, M314 added no layer or module and no old address is left in the code. Cheap fixes in the close PR, texts only: the folder of the landing page, the list of places that hold the contact address, the `cache-control` of `sw.js` confirmed on the own domain by the CEO. No cleanup task, no new tech debt.
 
 ## Tasks
 
