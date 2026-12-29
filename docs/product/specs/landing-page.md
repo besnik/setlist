@@ -32,7 +32,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
    - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
 6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
 7. **Questions** (FAQ) — nine short answers: What is a setlist? *(T-302)* · Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
-8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
+8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), a short story in the first person on why *(T-303: first made for personal use, then reworked for everyone; it says nothing about gigs of the author)*, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in a new tab, unlike the other links of the page (CEO, 2026-12-29), and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
    - Rule *(T-301)*: the icons are part of the page's HTML; no script, picture or button comes from a social network, so nothing is asked from it until the visitor follows a link.
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
@@ -117,7 +117,7 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 
 ## Copy
 
-*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23) and T-302 (2026-12-29). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
+*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23), T-302 and T-303 (2026-12-29). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
 
 ### Title and description
 
@@ -209,9 +209,9 @@ Heading (`h2`): Author
 
 Slavomir Hudak
 
-I made Setlist so my songs are always at hand and organized into setlists, ready for any gig.
+I play the guitar and I write software. I first made Setlist for myself, to have my songs with chords always at hand and organized into setlists. Step by step I reworked it so it would be useful to others too, and now it is here for everyone.
 
-Ideas or a problem? [Write to me](https://playsetlist.halitestudios.dev/guide/#help) (Help and feedback in the guide).
+If something is unclear or missing, [write to me](https://playsetlist.halitestudios.dev/guide/#help) (Help and feedback in the guide).
 
 **Follow Play Setlist:** YouTube · Instagram · Facebook (T-301)
 
