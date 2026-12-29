@@ -5,7 +5,7 @@ For every text a user or visitor reads outside the app's screens: *Terms and pri
 | Text | Person | Tone | Yes | No |
 |---|---|---|---|---|
 | [Terms and privacy](specs/terms-and-privacy.md), [SECURITY.md](../../SECURITY.md) | third person, or no person | plain, exact, no jokes | "The author of Setlist is not liable…" | "I am not liable…", "We are not liable…" |
-| [README](../../README.md), [landing page](specs/landing-page.md): story and introduction | "I" is welcome | personal, musician to musician, no hype | "I built Setlist as the one simple place for my songs" | "We are proud to present…" |
+| [README](../../README.md), [landing page](specs/landing-page.md): story and introduction | "I" is welcome | personal, musician to musician, no hype | "I built Setlist as the one place for my songs" | "We are proud to present…" |
 | README, landing page: features, privacy, questions | no author; the reader is "you" | friendly, short | "with no server in between" | "no server of mine" |
 | [User guide](specs/user-guide.md) | the reader is "you"; never speaks for the author | a friend from the band, exact in every step | "Tap *Save*." | "I recommend a backup." |
 
