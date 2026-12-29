@@ -132,7 +132,7 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 ### Hero
 
 - Headline (`h1`): Your songs and setlists, ready for the gig
-- Line: Play Setlist is a simple songbook app for guitarists and bands. Add your songs with chords, build a setlist and play it on stage — even offline. Free, no account needed.
+- Line: Play Setlist is a songbook app for guitarists and bands. Add your songs with chords, build a setlist and play it on stage — even offline. Free, no account needed.
 - Buttons: **Open the app** · Read the guide
 - Status line: Ready to use — I keep adding to it.
 - Screenshot *song*, alt: A song with lyrics and highlighted chords

@@ -26,4 +26,5 @@ The app has a full name, **Play Setlist**, and a short one, **Setlist** (CEO, 20
 
 - **Legal and security texts never say "I/me/my" or "we/us/our".** "I" is too personal, and "we" suggests a company; Setlist is a hobby app of a private person. Write "the author of Setlist" at the first mention, then "the author", or leave the person out. (Checked by machine: `SECURITY.md` by the project's check, *Terms and privacy* by a unit test.)
 - **The server is "the app's server" or "Setlist's server"**, never "our server".
+- **The app is not introduced as "simple"** (nor "jednoduchý", "einfach"): it makes the app look smaller than it is (CEO, 2026-12-29). Leave the word out or say what the app does. One step or form may be simple.
 - **Claims about privacy and data match the code.** Check them in the code before writing. Use "never", "only", "nothing" or "nobody" only when there is no exception; otherwise name the exception or link *Terms and privacy*.
