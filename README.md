@@ -53,7 +53,9 @@ Nobody needs an account. If the connection drops, everyone can keep playing: the
 
 ## Why Setlist?
 
-I am a guitarist and a programmer. Paper songbooks get lost, PDFs on a phone are hard to navigate mid-song, and most music apps need a connection exactly when the venue Wi-Fi fails. I built Setlist as the one place for my songs that just works on stage — and I am sharing it with other guitarists and musicians.
+I play the guitar and I write software. Paper songbooks get lost, and PDFs on a phone are hard to navigate mid-song. I first made Setlist for myself, to have my songs with chords always at hand and organized into setlists. Step by step I reworked it so it would be useful to others too, and now it is here for everyone.
+
+If something is unclear or missing, write to me: contact@halitestudios.dev.
 
 ## What you get
 
