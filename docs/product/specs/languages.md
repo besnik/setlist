@@ -123,7 +123,7 @@ One word for one thing in the whole app, in the guide, in *Terms and privacy* an
 
 - **The same in every further language** (CEO, 2026-12-25), so nobody has to ask again:
   - *tag*, *intro* and *sync* stay the English words, with the endings the language needs ("tagů", "syncu"). German too (CEO, 2026-12-26): "Tag, Tags", although "Tag" also means *day*; everybody understands it;
-  - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník").
+  - *songbook* and *library*, the user's own songs in the app, are both the language's word for a **library** ("knižnica", "knihovna"), not for a songbook. A printed songbook, as in the help of the notation, keeps its own word ("spevník", "zpěvník"). The landing page may say "spevník" and "pesničky" ("zpěvník", "písničky") where it introduces the app, because people search with these words ([landing-page.md](landing-page.md#search-and-sharing), T-302).
 - **Tone:** the reader is addressed informally ("Vyber piesne", "Vyber písně"), as one musician talks to another; buttons are in the infinitive ("Uložiť", "Zrušiť").
 
 ## Notes for Design / Engineering

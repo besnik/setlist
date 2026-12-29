@@ -24,16 +24,16 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 1. **Header** — the Setlist icon and the full name "Play Setlist" in the two colours of the logo ([which name where](../writing-style.md#the-name-of-the-app), T-298), and on the right the language switch *(M311)*.
 2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://playsetlist.halitestudios.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://playsetlist.halitestudios.dev/guide/` in the same tab.
-   - Rule: under the buttons a muted status line says that Setlist is free and ready to use and that it still grows, the same as the README (CEO, 2026-12-23).
+   - Rule: under the buttons a muted status line says that Setlist is ready to use and that it still grows (*free* stands in the line above the buttons, T-302), the same as the README (CEO, 2026-12-23).
 3. **How it works** — three steps, each with a short heading, one or two sentences and a screenshot: *Add your songs* → *Build a setlist* → *Play the gig*.
 4. **Live room** — a section of its own (CEO, 2026-12-23, T-243): what a live room is, that nobody needs an account, and two screenshots (the leader's room, a member with *Follow*).
    - Rule: it says that starting a room is by invitation, with no contact next to it.
 5. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
    - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
 6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
-7. **Questions** (FAQ) — eight short answers: Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
+7. **Questions** (FAQ) — nine short answers: What is a setlist? *(T-302)* · Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), one sentence in the first person on why, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
-   - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in the same tab, as the other links of the page, and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
+   - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in a new tab, unlike the other links of the page (CEO, 2026-12-29), and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
    - Rule *(T-301)*: the icons are part of the page's HTML; no script, picture or button comes from a social network, so nothing is asked from it until the visitor follows a link.
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
 9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page. From 2027 the year reads "2026–<current year>" (CEO, 2026-12-28, T-296).
@@ -62,9 +62,14 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Search and sharing
 
-- Rule: the page has the title "Play Setlist — setlist and songbook app for guitarists and musicians", a `<meta name="description">` (one sentence from the hero) and a `<link rel="canonical">` to `https://halitestudios.dev/playsetlist/` (with the `hreflang` links the only absolute addresses of the site's own pages).
+- Rule: people who search for such an app find the page *(T-302; CEO, 2026-12-29 — before, search ranking was not a goal)*. The words they type stand in its visible text, above all in the title, the description and the hero: songs, chords, setlist, band, songbook, offline, free, no account. *Playlist* stands once, in the answer *What is a setlist?*: most people mean Spotify by it. No text is hidden from the reader.
+- Rule *(T-302)*: the Slovak and the Czech page say *pesničky* / *písničky* and *spevník* / *zpěvník* in the title, the description, the first sentence and *What is a setlist?*, because people search with these words; the rest of the page keeps the words of the app ([vocabulary](languages.md#vocabulary)).
+- Rule: the page has the title and the `<meta name="description">` of [*Copy*](#title-and-description) and a `<link rel="canonical">` to `https://halitestudios.dev/playsetlist/` (with the `hreflang` links the only absolute addresses of the site's own pages).
 - Rule: headings are real headings (`h1` the headline, `h2` each section), so search engines and screen readers read the structure.
-- Search ranking is not a goal of the first version; there is no copy of the guide on the page.
+- Rule *(T-302)*: a shared link shows a preview (Open Graph and `twitter:card` tags): the page's own title and description, so a text has one source, and the picture `images/share.jpg` of the page's language (`images/sk/`, `images/cs/`, `images/de/`) — the orange banner with the logo, 1200 × 630 px, JPEG, at most ~150 kB. Its address is absolute, so a preview of a pull request names the picture of prod.
+- Rule *(T-302)*: the page describes the app to search engines as a schema.org `WebApplication` (JSON-LD): free, its languages, the author, the profiles and the keywords of the language. It says only what the page says, and has no ratings, because there are none.
+- Rule *(T-302)*: `playsetlist/sitemap.xml` names the pages of all languages. The CEO sends it to Google by hand (Search Console); a new language adds its page there.
+- There is no copy of the guide on the page.
 
 ### Privacy and technology
 
@@ -78,8 +83,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 The [inbox](../../plan/inbox.md) plans four stages: 1 the CEO, 2 friends, 3 the SK/CZ community, 4 the international community.
 
-- **Stage 2 (friends):** all sections above, the status line "free and ready to use", e-mail as the feedback channel.
-- **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). The profiles on social networks are in *Author* (T-301).
+- **Stage 2 (friends):** all sections above, that it is free and ready to use, e-mail as the feedback channel.
+- **Stage 3 (SK/CZ community):** the Slovak and the Czech page are there ([M311](../../plan/milestones/M311-guide-and-landing-translations.md)). The profiles on social networks are in *Author* (T-301). A shared link shows a preview with a picture (T-302).
 - **Stage 4:** nothing planned yet.
 
 ## UX and visual design
@@ -111,12 +116,13 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 
 ## Copy
 
-*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
+*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23) and T-302 (2026-12-29). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
 
 ### Title and description
 
-- `<title>`: Play Setlist — setlist and songbook app for guitarists and musicians
-- `<meta name="description">`: Setlist and songbook app for guitarists and musicians. Add your songs, create setlists and start your gig — even offline.
+- `<title>`: Play Setlist — songs, chords and setlist app for bands
+- `<meta name="description">`: Songbook app for guitarists and bands: your songs with lyrics and chords, in setlists ready for the gig. Works offline, free, no account needed.
+- The picture of a shared link: Play Setlist · Your songs, chords and setlists, ready for the gig
 
 ### Header
 
@@ -126,9 +132,9 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 ### Hero
 
 - Headline (`h1`): Your songs and setlists, ready for the gig
-- Line: Play Setlist is a simple songbook app for guitarists and musicians. Add your songs, build a setlist and play it on stage — even offline.
+- Line: Play Setlist is a simple songbook app for guitarists and bands. Add your songs with chords, build a setlist and play it on stage — even offline. Free, no account needed.
 - Buttons: **Open the app** · Read the guide
-- Status line: Free and ready to use — I keep adding to it.
+- Status line: Ready to use — I keep adding to it.
 - Screenshot *song*, alt: A song with lyrics and highlighted chords
 
 ### How it works
@@ -144,7 +150,7 @@ Heading (`h2`): How it works
 
 ### Live room
 
-Heading (`h2`): Live room: the whole band on the same song
+Heading (`h2`): Live room: share the setlist with the whole band
 
 Start a room from a setlist and send the band its PIN or a link. You let each player in, and everyone gets the setlist on their own device. When you move to the next song, their screens move too.
 
@@ -186,6 +192,7 @@ Link: Install details in the guide (to `https://playsetlist.halitestudios.dev/gu
 
 Heading (`h2`): Questions
 
+- **What is a setlist?** A playlist for your band: the songs in the order you will play them at a gig, a rehearsal or a jam.
 - **Is it free?** Yes. Setlist is free and [open source](https://github.com/besnik/setlist) under the MIT license.
 - **Does it work without internet?** Yes. Open the app once with a connection so it can store itself; after that it starts and works offline. Only YouTube videos, sync and a live room need a connection; a setlist you got in a live room plays offline too.
 - **Where are my songs stored?** On your device, in your browser. Back them up with Back up everything on the Songs screen, and keep a copy somewhere else. Sync through your own Google Drive is optional; it is not a backup. If you start a live room, its setlist with the songs goes through the app's server and is deleted there when the room ends, after 24 hours at the latest; the people you let in keep a copy. What Setlist does with your data: [Terms and privacy](https://playsetlist.halitestudios.dev/terms/).
@@ -219,7 +226,6 @@ The label in the translations: Slovak and Czech *Sleduj Play Setlist:*, German *
 - A theme switch, an accent colour choice, animation, a video or a demo embedded in the page.
 - Analytics other than [usage-statistics.md](usage-statistics.md), a newsletter, a contact form, posts or a feed of a social network shown on the page, buttons to share or like.
 - A copy of the user guide or of the release history.
-- Open Graph / social preview images (an option for stage 3, when the page is shared on social networks).
 
 ## Open questions
 
