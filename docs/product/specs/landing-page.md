@@ -69,6 +69,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 - Rule *(T-302)*: a shared link shows a preview (Open Graph and `twitter:card` tags): the page's own title and description, so a text has one source, and the picture `images/share.jpg` of the page's language (`images/sk/`, `images/cs/`, `images/de/`) — the orange banner with the logo, 1200 × 630 px, JPEG, at most ~150 kB. Its address is absolute, so a preview of a pull request names the picture of prod.
 - Rule *(T-302)*: the page describes the app to search engines as a schema.org `WebApplication` (JSON-LD): free, its languages, the author, the profiles and the keywords of the language. It says only what the page says, and has no ratings, because there are none.
 - Rule *(T-302)*: `playsetlist/sitemap.xml` names the pages of all languages. The CEO sends it to Google by hand (Search Console); a new language adds its page there.
+- Rule: AI crawlers may read the page, for search, for answers to a user and for training (CEO, 2026-12-29), so AI assistants can find and recommend the app. Nothing blocks them: no rule in `robots.txt`, and the protections against AI bots of `halitestudios.dev` in Cloudflare are off (checked 2026-12-29; they hold for the whole domain, so for the app and its guide too).
 - There is no copy of the guide on the page.
 
 ### Privacy and technology
