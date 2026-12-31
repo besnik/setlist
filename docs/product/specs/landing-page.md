@@ -35,7 +35,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
    - Rule: it says that starting a room is by invitation, with no contact next to it.
 6. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
    - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
-7. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
+7. **Install** — that there is nothing to download from a store; two numbered steps *(T-305)*: first open the app in the browser, with an *Open the app* button, then install it from there, with the three ways (Android, iPhone / iPad, computer) in one line each. That the first visit needs a connection stands only in *Questions* (CEO, 2026-12-31). A link to the guide's install chapter for details. No addresses of previews or test versions.
+   - Rule *(T-305; CEO, 2026-12-31)*: the section says plainly that the app cannot be installed from this page, and what to do when the browser says so. The page and the app have different addresses, so a browser cannot install the app from this page.
 8. **Questions** (FAQ) — nine short answers: What is a setlist? *(T-302)* · Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 9. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), a short story in the first person on why *(T-303: first made for personal use, then reworked for everyone; it says nothing about gigs of the author)*, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in a new tab, unlike the other links of the page (CEO, 2026-12-29), and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
@@ -115,7 +116,7 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
-- *Install*: the three ways as small cards.
+- *Install*: the two steps as headings with the numbers of *How it works* and *Open the app* as a filled button in the first *(T-305)*; the three ways as small cards in the second.
 - *Author (T-301; CEO, 2026-12-28, variant A of a prototype; rejected: icons alone in the footer, and a section of its own with three cards)*: the label in semibold, under it the three links as outlined pills on the surface, at least 44 px high, 10 px apart, each a 22 px icon and the name; they wrap on a phone. The icons are in the colour of the text, not in the colours of the networks, so they fit both themes.
 - *Questions*: each question opens its answer in place (`<details>`, no script), one per row with a + / – marker.
 - Rule: the hero's headline, line and buttons fit the first screen of a phone.
@@ -124,7 +125,7 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 
 ## Copy
 
-*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23), T-302 and T-303 (2026-12-29), T-304 (2026-12-31). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
+*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23), T-302 and T-303 (2026-12-29), T-304 and T-305 (2026-12-31). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
 
 ### Title and description
 
@@ -195,13 +196,23 @@ Heading (`h2`): What you get
 
 Heading (`h2`): Install
 
-Intro: There is nothing to download from a store. Open Setlist in the browser, or install it so it opens in its own window with its own icon.
+Intro: There is nothing to download from a store. You install Setlist from the browser, in two steps.
+
+Step 1 (`h3`): Open the app
+
+First open the app with this button. It cannot be installed from this page.
+
+Button: Open the app (to `https://playsetlist.halitestudios.dev/`)
+
+Step 2 (`h3`): Install the app
+
+When you see the app on the screen:
 
 - **Android (Chrome):** menu → Install and create shortcut.
 - **iPhone / iPad (Safari):** Share → Add to Home Screen.
 - **Computer (Chrome or Edge):** the install icon in the address bar.
 
-Note: Open it once with a connection; after that it starts without one.
+Help: Does the browser say that the app cannot be installed? You are still on this page. Open the app first.
 
 Link: Install details in the guide (to `https://playsetlist.halitestudios.dev/guide/#install`)
 
