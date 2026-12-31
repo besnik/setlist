@@ -22,21 +22,26 @@ A visitor who hears about Setlist — from a friend now, from a community post l
 The page is one column of these sections, in this order. Their texts are in *Copy* below.
 
 1. **Header** — the Setlist icon and the full name "Play Setlist" in the two colours of the logo ([which name where](../writing-style.md#the-name-of-the-app), T-298), and on the right the language switch *(M311)*.
-2. **Hero** — the headline, one line under it, the two buttons and one screenshot.
+2. **Hero** — the headline, one line under it, the two buttons and, from 720 px wide, one screenshot.
    - Rule: *Open the app* is the primary (filled accent) button and opens the prod app `https://playsetlist.halitestudios.dev/` in the same tab. *Read the guide* is the secondary button and opens the prod guide `https://playsetlist.halitestudios.dev/guide/` in the same tab.
    - Rule: under the buttons a muted status line says that Setlist is ready to use and that it still grows (*free* stands in the line above the buttons, T-302), the same as the README (CEO, 2026-12-23).
-3. **How it works** — three steps, each with a short heading, one or two sentences and a screenshot: *Add your songs* → *Build a setlist* → *Play the gig*.
-4. **Live room** — a section of its own (CEO, 2026-12-23, T-243): what a live room is, that nobody needs an account, and two screenshots (the leader's room, a member with *Follow*).
+3. **Video** *(T-304)* — the heading, the length and the picture of the video *What is Play Setlist* with a Play button: the visitor sees at once what the app does.
+   - Rule: the video plays **in the place of its picture**, and nothing is asked from YouTube before the visitor starts it (CEO, 2026-12-31). The player is YouTube's privacy-friendly one (`www.youtube-nocookie.com`), as in the app ([songs.md](songs.md)). The line next to the heading names YouTube, so the visitor knows it before the tap.
+   - Rule: the picture is an ordinary link to the video on YouTube in a new tab. Without JavaScript, or with a click that asks for a new tab, it works as one.
+   - Rule: the English and the German page have the English video (`https://youtu.be/rz0bmeY5s24`), the Slovak and the Czech page the Slovak one (`https://youtu.be/WzEk9uRBAi4`). The German and the Czech page say in which language it is.
+   - Rule: *Open the app* stays above the video, on a phone too, and is the only filled button of the page's first screen besides Play.
+4. **How it works** — three steps, each with a short heading, one or two sentences and a screenshot: *Add your songs* → *Build a setlist* → *Play the gig*.
+5. **Live room** — a section of its own (CEO, 2026-12-23, T-243): what a live room is, that nobody needs an account, and two screenshots (the leader's room, a member with *Follow*).
    - Rule: it says that starting a room is by invitation, with no contact next to it.
-5. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
+6. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
    - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
-6. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
-7. **Questions** (FAQ) — nine short answers: What is a setlist? *(T-302)* · Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
-8. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), a short story in the first person on why *(T-303: first made for personal use, then reworked for everyone; it says nothing about gigs of the author)*, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
+7. **Install** — that there is nothing to download from a store; the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
+8. **Questions** (FAQ) — nine short answers: What is a setlist? *(T-302)* · Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
+9. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), a short story in the first person on why *(T-303: first made for personal use, then reworked for everyone; it says nothing about gigs of the author)*, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in a new tab, unlike the other links of the page (CEO, 2026-12-29), and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
    - Rule *(T-301)*: the icons are part of the page's HTML; no script, picture or button comes from a social network, so nothing is asked from it until the visitor follows a link.
    - Rule: the page names no feedback channel itself; the guide's *Help and feedback* names both, the e-mail and the GitHub issues (CEO, 2026-12-19; before, e-mail was the only one, 2026-12-13).
-9. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page. From 2027 the year reads "2026–<current year>" (CEO, 2026-12-28, T-296).
+10. **Footer** — only "© 2026 Slavomir Hudak · Halite Studios", the same footer as the studio home page (CEO, 2026-12-19); *Halite Studios* in it links the studio home page. From 2027 the year reads "2026–<current year>" (CEO, 2026-12-28, T-296).
    - Rule: a small script of the page's own folder writes the range from the visitor's date; without JavaScript the footer stays "© 2026". The studio home page has its own copy, so the two pages do not depend on each other (CEO, 2026-12-28).
    - Rule: links live in the section they belong to, each in one place: the source code in the answer *Is it free?* (`https://github.com/besnik/setlist`), *Terms and privacy* (`https://playsetlist.halitestudios.dev/terms/`, [terms-and-privacy.md](terms-and-privacy.md), M213; same tab) in the answer *Where are my songs stored?*, feedback in *Author*.
 
@@ -44,10 +49,11 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 - Rule: the page uses six of the README's screenshots (`docs/screenshots/`: song, song-edit, setlists, play, room, room-follow; 920 × 1720 px, light theme, phone), copied into `playsetlist/images/` of `halite-studios` as part of the page (the site is all rights reserved; the CEO made them). The hero uses one of them (*song* — a song with highlighted chords); *How it works* uses *song-edit*, *setlists* and *play*; *Live room* uses *room* and *room-follow*.
 - Rule: the names of setlists and rooms in the screenshots (the README's too) are ones a musician would really type — *Friday gig*, *Band rehearsal*, *SK-CZ mix*, *Christmas* — not invented catchy ones (CEO, 2026-12-23).
-- Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"` except the hero's.
+- Rule: each screenshot has an `alt` text that says what it shows (as in the README), a fixed `width` and `height` so the page does not jump while it loads, and `loading="lazy"`. The hero's is lazy too *(T-304)*: a phone does not show it, and so does not download it.
 - Rule: screenshots are served small enough for a phone: WebP, each image at most ~150 kB, a 1× and a 2× size by `srcset`.
 - Rule *(M311)*: the Slovak and the Czech page show the same six screens with the app in their language (CEO, 2026-12-25), in `playsetlist/images/sk/` and `playsetlist/images/cs/`, with the names of the setlists, rooms and people, the tags and the artist *Traditional* in that language, and one of its songs from the samples in the hero. The README keeps the English ones.
 - Rule *(M312, T-290)*: the German page (`playsetlist/de/`) follows the same rule, with its screenshots in `playsetlist/images/de/`; there is no German sample song, so its hero shows an English one.
+- Rule *(T-304)*: the picture of the video is the CEO's, in two languages: `images/video-960.webp` and `video-1920.webp` (English) and the same names in `images/sk/` (Slovak), by the rules above. It has no Play button and no length in it; the page adds them. The words in the picture are the one exception to *every text of the page is in its HTML*: the German and the Czech page share the picture of the video they play.
 - When the app's look changes a lot, the screenshots are retaken in a Setlist task and copied again — the README's and the page's together, in one step of that task.
 
 ### Languages
@@ -57,7 +63,7 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 - Rule *(M311)*: a translated page has the same sections in the same order, its own `lang`, title, description and canonical link. Every page names all of them by `<link rel="alternate" hreflang="…">` with absolute addresses, and the English one also as `x-default`.
 - Rule *(M311)*: the words are those of the app's [vocabulary](languages.md#vocabulary), the reader is addressed informally, and a native speaker reads the page before it is published (German is the exception of [languages.md](languages.md#choosing-the-language-m310)). *Copy* below holds the English text only; the translations live in their files, and a change of the English copy changes them in the same pull request.
 - Rule *(M311)*: the studio home page stays in English.
-- Rule: every text of the page is in its HTML — none in CSS (`content:`) or in images — so a translation copies the HTML file and changes only texts; the styles, fonts and images are shared and linked by relative paths.
+- Rule: every text of the page is in its HTML — none in CSS (`content:`) or in images, except the [picture of the video](#screenshots) — so a translation copies the HTML file and changes only texts; the styles, fonts and images are shared and linked by relative paths.
 - Rule *(M311)*: the links to the guide and to *Terms and privacy* lead to the language of the page (`…/guide/sk`, `…/guide/sk#install`, `…/terms/sk`). *Open the app* has no language in its address: the app picks its own ([languages.md](languages.md#choosing-the-language-m310)).
 
 ### Search and sharing
@@ -74,8 +80,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
 
 ### Privacy and technology
 
-- Rule: plain HTML and CSS, no JavaScript of its own — the page has nothing that needs it.
-- Rule: no cookies, no third-party fonts and no third-party script but one: Cloudflare Web Analytics counts the visits *(T-293, [usage-statistics.md](usage-statistics.md#visits-of-the-landing-page-t-293))*. Without it the page makes no request outside `halitestudios.dev` until the visitor follows a link. What it collects is in [Terms and privacy](terms-and-privacy.md#text), and the two change together.
+- Rule: plain HTML and CSS. The page has two small scripts of its own, the year in the footer (T-296) and the start of the video (T-304), and works without them.
+- Rule: no cookies, no third-party fonts and no third-party script but one: Cloudflare Web Analytics counts the visits *(T-293, [usage-statistics.md](usage-statistics.md#visits-of-the-landing-page-t-293))*. Without it the page makes no request outside `halitestudios.dev` until the visitor follows a link or starts the video, which loads YouTube's player *(T-304)*. What it collects is in [Terms and privacy](terms-and-privacy.md#text), and the two change together.
 - Rule: the page works without a service worker and is not offline (it is a website, not the app).
 - Rule: the fonts are published with their OFL licence files next to them; the site's own licence (all rights reserved) covers the page and the screenshots, not the fonts.
 - No ADR, no dependency and no change of the app come with the page; the app only links it (About → *Homepage*, [settings.md](settings.md#about-and-feedback-m101)) and so does the README.
@@ -98,13 +104,14 @@ The look follows the app's [design guidelines](../design/guidelines.md): the pag
 - **Column:** one centered column with the app's content width and gutters; some sections use a somewhat wider row. Mobile first from 320 px wide; nothing widens the page.
 - **Buttons:** pill buttons at least 44 px high (the app's touch size); *Open the app* filled in the accent, *Read the guide* outlined. Both stay on one row from 360 px wide and stack below it.
 - **Screenshots:** in a rounded frame with a thin line border, so the light screenshots read on the dark page too.
-- **Contrast:** the pairs of the guidelines' *Contrast* table apply (ink and muted on bg and surface, on-accent on accent-fill); no new colour.
+- **Contrast:** the pairs of the guidelines' *Contrast* table apply (ink and muted on bg and surface, on-accent on accent-fill); no new colour except the Play button on the picture of the video (T-304).
 
 **Layout — B, split hero (CEO, 2026-12-19, from a prototype of three variants in T-194):**
 
-- On a phone the page is one column; the hero screenshot is below the status line.
+- On a phone the page is one column and the hero has no screenshot, so the video comes right after the status line (T-304).
 - On a wider screen the hero is two columns in the wider row: the headline, line, buttons and status line on the left, the *song* screenshot on the right, vertically centred. The header uses the same row, so the name and the language switch line up with the hero.
 - *The language switch* (M311): the look of [the guide's switch](user-guide.md#ux-and-visual-design), fitted to this header, at its right end; the links are at least 44 px high. Below 480 px the closed switch shows the flag alone, so the header fits a 320 px phone. It has no script, so it closes only by a second tap on it.
+- *Video (T-304; CEO, 2026-12-31, variant A2 of a prototype)*: a section of its own under the hero, in the wider row: the heading on the left, the length and *YouTube* in muted text on the right (under the heading where they do not fit), below them the picture over the whole width with a soft shadow. The Play button is a cream circle with an orange triangle in the middle of the picture, 104 px (60 px on a phone); under the mouse or with the keyboard focus it turns dark, grows a little and gets a light ring, and the focus outlines the whole picture. Its colours belong to the picture and are the same in both themes. Rejected: the video in the hero in place of the screenshot (it competes with the headline and *Open the app*), a small card over the screenshot with a player in a window, and a wide video right under a hero without a screenshot (the text and the buttons belong on the left).
 - *How it works*: three cards, each a numbered heading (the number in an accent circle), the text and the screenshot; side by side on a computer, one under another on a phone.
 - *Live room*: on a phone the text and under it the two screenshots side by side; from the hero's breakpoint two columns in the wider row, the text on the left and the screenshots on the right (CEO, 2026-12-23, from a prototype of two variants in T-243; the other one was a fourth step of *How it works*).
 - *What you get*: the list in two columns on wider screens, each item with a thin rule at its start.
@@ -117,7 +124,7 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 
 ## Copy
 
-*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23), T-302 and T-303 (2026-12-29). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
+*Approved by the CEO with this spec (2026-12-19), changed with T-243 and T-245 (2026-12-23), T-302 and T-303 (2026-12-29), T-304 (2026-12-31). The page uses it word for word; a change of the copy is a change of this section. Before changing it, read the [writing style of public texts](../writing-style.md).*
 
 ### Title and description
 
@@ -137,6 +144,15 @@ The exact sizes, breakpoints and copied token values live in `playsetlist/landin
 - Buttons: **Open the app** · Read the guide
 - Status line: Ready to use — I keep adding to it.
 - Screenshot *song*, alt: A song with lyrics and highlighted chords
+
+### Video
+
+Heading (`h2`): What is Play Setlist
+
+- Next to it: 44 seconds · YouTube
+- Picture, alt: Play the video: What is Play Setlist, 44 seconds
+
+In the translations: *Čo je Play Setlist*, 44 sekúnd · YouTube; *Co je Play Setlist*, 44 sekund · slovensky · YouTube; *Was ist Play Setlist*, 44 Sekunden · auf Englisch · YouTube.
 
 ### How it works
 
@@ -224,7 +240,7 @@ The label in the translations: Slovak and Czech *Sleduj Play Setlist:*, German *
 ## Out of scope
 
 - A translated studio home page.
-- A theme switch, an accent colour choice, animation, a video or a demo embedded in the page.
+- A theme switch, an accent colour choice, animation, a demo embedded in the page, a video other than the one in *Video* or one that plays on its own.
 - Analytics other than [usage-statistics.md](usage-statistics.md), a newsletter, a contact form, posts or a feed of a social network shown on the page, buttons to share or like.
 - A copy of the user guide or of the release history.
 
