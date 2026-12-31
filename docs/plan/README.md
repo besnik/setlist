@@ -6,7 +6,7 @@ What we are doing now and next. *What the app does* lives in [product specs](../
 |---|---|
 | [roadmap.md](roadmap.md) | Overview of milestones and their status |
 | [milestones/](milestones/) | One file per milestone: goal, scope and its **task table** |
-| [improvements.md](improvements.md) | Task tables for small changes that belong to no milestone: open tasks on top, closed ones (`done`, `rejected`) in an archive below; never closed |
+| [improvements.md](improvements.md) | Task tables for small changes that belong to no milestone: open tasks on top, recently closed ones (`done`, `rejected`) below, older ones in [improvements-archive.md](improvements-archive.md); never closed |
 | [inbox.md](inbox.md) | Raw ideas, not yet turned into tasks |
 | [tech-debt.md](tech-debt.md) | Known shortcuts and issues to clean up later |
 | [costs/](costs/) | Tokens and time spent by leads, per feature and step |

@@ -9,7 +9,7 @@ Kept up to date by the GM whenever the way we work changes.
 |---|---|
 | Overall progress | [docs/plan/roadmap.md](../plan/roadmap.md) — milestones grouped in phases; a milestone ID is `M` + the phase digit + two digits of order (`M101` = the first of phase 1) |
 | Current tasks | [docs/plan/milestones/](../plan/milestones/) |
-| Small changes outside milestones | [docs/plan/improvements.md](../plan/improvements.md) — open tasks on top, the archive of closed ones below |
+| Small changes outside milestones | [docs/plan/improvements.md](../plan/improvements.md) — open tasks on top, recently closed ones below; older ones in the [archive](../plan/improvements-archive.md) (ask to move them there from time to time) |
 | What the app does | [docs/product/specs/](../product/specs/) |
 | Why something was decided | [harness decisions](decisions/harness-decisions.md) (how we work), [product decisions](../product/decisions/product-decisions.md) (the app) |
 | Known shortcuts | [docs/plan/tech-debt.md](../plan/tech-debt.md) |

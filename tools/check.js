@@ -36,7 +36,7 @@
 //     matches the status line of the file each row links to. ADRs live only in
 //     docs/harness/decisions/ (Area: harness) and docs/product/decisions/ (Area: product);
 //     the file name carries the prefix of its folder (H-NNNN-… / P-NNNN-…), the Area field of an ADR equals its folder, and numbers are unique within a prefix.
-// 14. Task tables (milestones and improvements.md): every status is a lifecycle status,
+// 14. Task tables (milestones, improvements.md and its archive): every status is a lifecycle status,
 //     a done task has a PR link, Kind in improvements.md is fix or change, and each
 //     task ID appears only once across all files.
 // 15. Every link to a heading in a markdown file (`file.md#anchor`, or `#anchor` within
@@ -633,7 +633,7 @@ export function taskTableProblems(files) {
 
 /** Rule 14 over the repository's milestone and improvements files. */
 function taskTableCheck() {
-  const paths = ['docs/plan/improvements.md', ...readdirSync(join(ROOT, 'docs/plan/milestones')).filter((name) => name.endsWith('.md')).sort().map((name) => `docs/plan/milestones/${name}`)];
+  const paths = ['docs/plan/improvements.md', 'docs/plan/improvements-archive.md', ...readdirSync(join(ROOT, 'docs/plan/milestones')).filter((name) => name.endsWith('.md')).sort().map((name) => `docs/plan/milestones/${name}`)];
   return taskTableProblems(Object.fromEntries(paths.map((path) => [path, readFileSync(join(ROOT, path), 'utf8')])));
 }
 
