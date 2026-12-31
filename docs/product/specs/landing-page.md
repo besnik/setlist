@@ -35,8 +35,8 @@ The page is one column of these sections, in this order. Their texts are in *Cop
    - Rule: it says that starting a room is by invitation, with no contact next to it.
 6. **What you get** — the features as a short list (heading and one line each), no more than in the README's *What you get*; nothing planned is described as done.
    - Rule: it stays short: eight items chosen by the CEO, the strongest first (CEO, 2026-12-23, T-245). Play mode, the stage settings and the color theme are left to the README.
-7. **Install** — that there is nothing to download from a store; two numbered steps *(T-305)*: first open the app in the browser, with an *Open the app* button, then install it from there, with the three ways (Android, iPhone / iPad, computer) in one line each; that it works offline after the first visit. A link to the guide's install chapter for details. No addresses of previews or test versions.
-   - Rule *(T-305; CEO, 2026-12-31)*: the section says plainly that this page is not the app and cannot be installed, and what to do when the browser says so. The page and the app have different addresses, so a browser cannot install the app from this page.
+7. **Install** — that there is nothing to download from a store; two numbered steps *(T-305)*: first open the app in the browser, with an *Open the app* button, then install it from there, with the three ways (Android, iPhone / iPad, computer) in one line each. That the first visit needs a connection stands only in *Questions* (CEO, 2026-12-31). A link to the guide's install chapter for details. No addresses of previews or test versions.
+   - Rule *(T-305; CEO, 2026-12-31)*: the section says plainly that the app cannot be installed from this page, and what to do when the browser says so. The page and the app have different addresses, so a browser cannot install the app from this page.
 8. **Questions** (FAQ) — nine short answers: What is a setlist? *(T-302)* · Is it free? · Does it work without internet? · Where are my songs stored? (on the device; back them up; sync through the user's own Google Drive is optional; not a backup; what a live room sends to the server) · Do I need an account? (no, not even for a live room) · Which devices? · Which languages? *(M311)* · Which song formats? (chords over lyrics, ChordPro) · How do I get my songs in? Each answer is two or three sentences; anything longer links the guide.
 9. **Author** — the name "Slavomir Hudak" alone (the brand is already in the header and the footer), a short story in the first person on why *(T-303: first made for personal use, then reworked for everyone; it says nothing about gigs of the author)*, and one line linking the guide's *Help and feedback* chapter, which is the only place that names the e-mail address (CEO, 2026-12-19: no address on the page).
    - Rule *(T-301)*: below that line stand the **profiles of Play Setlist on social networks**: a short label and three links in this order, each an icon with the name of the network: YouTube (`https://www.youtube.com/@playsetlist`), Instagram (`https://www.instagram.com/playsetlist`), Facebook (`https://www.facebook.com/playsetlist`). They open in a new tab, unlike the other links of the page (CEO, 2026-12-29), and are the same on the four language pages. They stand only here: not in the header or the hero (they would lead visitors away before they open the app), not in the footer and not on the studio home page (they belong to Setlist, not to the studio).
@@ -198,13 +198,13 @@ Heading (`h2`): Install
 
 Intro: There is nothing to download from a store. You install Setlist from the browser, in two steps.
 
-Step 1 (`h3`): Open the app in the browser
+Step 1 (`h3`): Open the app
 
-This page only tells you about Setlist and cannot be installed. The app has its own address.
+First open the app with this button. It cannot be installed from this page.
 
 Button: Open the app (to `https://playsetlist.halitestudios.dev/`)
 
-Step 2 (`h3`): Install it from there
+Step 2 (`h3`): Install the app
 
 When you see the app on the screen:
 
@@ -213,8 +213,6 @@ When you see the app on the screen:
 - **Computer (Chrome or Edge):** the install icon in the address bar.
 
 Help: Does the browser say that the app cannot be installed? You are still on this page. Open the app first.
-
-Note: Open it once with a connection; after that it starts without one.
 
 Link: Install details in the guide (to `https://playsetlist.halitestudios.dev/guide/#install`)
 
